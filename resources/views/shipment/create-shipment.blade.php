@@ -1,8 +1,9 @@
 @extends('layouts.app')
 
 @section('styles')
-    {{-- <link href="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/smart_wizard.min.css" rel="stylesheet" --}}
-    {{-- type="text/css" /> --}}
+    {{--  --}}
+    <link href="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/smart_wizard.min.css" rel="stylesheet" --}}
+        type="text/css" />
     <link href="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/smart_wizard_theme_arrows.min.css" rel="stylesheet"
         type="text/css" />
     <style>
@@ -41,12 +42,12 @@
 
         </div>
     </div>
-    <form action="#" method="POST">
+    <form id="shipment">
         <div id="smartwizard">
             <ul>
-                <li><a href="#step-1">Step 1<br /><small>Ship From</small></a></li>
-                <li><a href="#step-2">Step 2<br /><small>Ship To</small></a></li>
-                <li><a href="#step-3">Step 3<br /><small>Package Information</small></a></li>
+                <li><a href="#step-1" id="#step-1">Step 1<br /><small>Ship From</small></a></li>
+                <li><a href="#step-2" id="#step-2">Step 2<br /><small>Ship To</small></a></li>
+                <li><a href="#step-3" id="#step-3">Step 3<br /><small>Package Information</small></a></li>
                 {{-- <li><a href="#step-4">Step 4<br /><small>Confirm and Send</small></a></li> --}}
             </ul>
             <div class="mt-2">
@@ -56,7 +57,8 @@
                             <div class="form-group">
                                 <label for="shipFromName">Full Name or Company Name<span style="color: red">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="shipFromName" id="shipFromName"
-                                    aria-label="Ship From Name" placeholder="Full name or Company name">
+                                    aria-label="Ship From Name" placeholder="Full name or Company name" required>
+                                <span id="msg_ship_from_name" class="text-danger"></span>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -75,6 +77,8 @@
                                     id="shipFromCountryOrTerritory" aria-label="Ship From Country or Territory">
                                     <option value="" selected disabled>Select Country or Territory</option>
                                 </select>
+                                <span id="msg_ship_from_country_territory" class="text-danger"></span>
+
                             </div>
                         </div>
                     </div>
@@ -85,6 +89,7 @@
                                 <input type="text" class="form-control form-control-sm" name="shipFromPhoneNumber"
                                     id="shipFromPhoneNumber" aria-label="Ship From Phone Number"
                                     placeholder="Ship From Phone Number">
+                                <span id="msg_ship_from_phone" class="text-danger"></span>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -93,90 +98,76 @@
                                 <textarea class="form-control" name="shipFromAddressLine" id="shipFromAddressLine"
                                     aria-label="Ship From Address Line"
                                     placeholder="The Ship from street address including name and number "></textarea>
+                                <span id="msg_ship_from_address_line" class="text-danger"></span>
                             </div>
                         </div>
-                        {{-- <div class="col-md-4">
-                        <div class="form-group">
-                                <label for="shipFromCountryCode">Country Code <span style="color: red">*</span></label>
-                                <select class="form-control form-control" name="shipFromCountryCode" id="shipFromCountryCode"
-                                aria-label="Ship From Country Code" placeholder="Ship From Country Code">
-                                    <option value="" selected disabled>Ship From Country Code</option>
-                                </select>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipFromCity">City <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control" name="shipFromCity" id="shipFromCity"
+                                    aria-label="Ship From City" placeholder="Ship From City">
+                                <span id="msg_ship_from_city" class="text-danger"></span>
                             </div>
-
-                        </div> --}}
+                        </div>
                     </div>
                 </div>
                 <div id="step-2">
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="shipToName">Ship To Name <span style="color: red">*</span></label>
+                                <label for="shipToName">Full Name or Company Name<span style="color: red">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="shipToName" id="shipToName"
-                                    aria-label="Consignee's company name." placeholder="Consignee's Company Name.">
-                                <span class="error" id="ship_from_name"></span>
+                                    aria-label="Ship To Name" placeholder="Full name or Company name" required>
+                                <span id="msg_ship_to_name" class="text-danger"></span>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="shipToAccountName">Ship To Account Name <span
+                                <label for="shipToAttentionName">Attention Name</label>
+                                <input type="text" class="form-control form-control-sm" name="shipToAttentionName"
+                                    id="shipToAttentionName" aria-label="Ship To Attention Name"
+                                    placeholder="Ship To Attention Name">
+                                <span id="msg_ship_to_attention_name" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipToCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToAccountName"
-                                    id="shipToAccountName" aria-label="Contact name at the consinee's location."
-                                    placeholder="Contact name at the consinee's location.">
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="shipToCity">Ship To City <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToCity" id="shipToCity"
-                                    aria-label="Consignee's City." placeholder="Consignee's City.">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="shipToPhone">Ship To Phone <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToPhone" id="shipToPhone"
-                                    aria-label="Consignee's phone Number." placeholder="Consignee's phone Number.">
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="shipToAddressLine">Ship To Address Line <span
-                                        style="color: red">*</span></label>
-                                <textarea class="form-control form-control-sm" name="shipToAddressLine"
-                                    id="shipToAddressLine" aria-label="Consignee's Address Line."
-                                    placeholder="Consignee's Address Line."></textarea>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="shipToAddressLine">Ship To State/Provice Code <span style="color: red">*
-                                        US/CA</span></label>
-                                <textarea class="form-control form-control-sm" name="shipToAddressLine"
-                                    id="shipToAddressLine" aria-label="Consignee's Address Line."
-                                    placeholder="Consignee's Address Line."></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="shipToPhone">Ship To Postal Code <span style="color: red">* US/CA</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToPhone" id="shipToPhone"
-                                    aria-label="Consignee's phone Number." placeholder="Consignee's phone Number.">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="shipToCountryCode">Ship To Country Code <span
-                                        style="color: red">*</span></label>
-                                <select class="form-control form-control" name="shipToCountryCode" id="shipToCountryCode"
-                                    aria-label="Ship From Country Code" placeholder="Ship From Country Code">
-                                    <option value="" selected disabled>Ship From Country Code</option>
+                                <select class="form-control form-control-sm" name="shipToCountryOrTerritory"
+                                    id="shipToCountryOrTerritory" aria-label="Ship From Country or Territory">
+                                    <option value="" selected disabled>Select Country or Territory</option>
                                 </select>
+                                <span id="msg_ship_to_country_territory" class="text-danger"></span>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipToPhoneNumber">Phone Number <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="shipToPhoneNumber"
+                                    id="shipToPhoneNumber" aria-label="Ship From Phone Number"
+                                    placeholder="Ship To Phone Number">
+                                <span id="msg_ship_to_phone" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipToAddressLine">Address Line <span style="color: red">*</span></label>
+                                <textarea class="form-control" name="shipToAddressLine" id="shipToAddressLine"
+                                    aria-label="Ship From Address Line"
+                                    placeholder="The Ship To street address including name and number "></textarea>
+                                <span id="msg_ship_to_address_line" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipToCity">City <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control" name="shipToCity" id="shipToCity"
+                                    aria-label="Ship To City" placeholder="Ship To City">
+                                <span id="msg_ship_to_city" class="text-danger"></span>
                             </div>
                         </div>
                     </div>
@@ -187,14 +178,14 @@
                             <label for="packageType">Package Type<span style="color: red">*</span></label>
                             <select class="form-control form-control-sm" name="packageType" id="packageType"
                                 aria-label="Ship From Package Type">
-                                <option value="" selected>UPS Express Envelope</option>
-                                <option value="">My Packaging</option>
+                                <option value="02" selected>My Packaging</option>
                             </select>
                         </div>
                         <div class="col-md-3">
                             <label for="packageWeight">Package Weight (kg)<span style="color: red">*</span></label>
                             <input type="text" class="form-control" placeholder="Package Weight" name="packageWeight"
                                 id="packageWeight">
+                                <span id="msg_package_weight" class="text-danger"></span>
                         </div>
                     </div>
                     <div class="row mt-2 pb-2">
@@ -206,16 +197,19 @@
                                         <label for="length">Length(cm)</label>
                                         <input type="text" class="form-control" placeholder="Package Length"
                                             name="packageLength" id="packageLength">
+                                          <span id="msg_package_length" class="text-danger"></span>
                                     </td>
                                     <td>
                                         <label for="width">Width(cm)</label>
                                         <input type="text" class="form-control" placeholder="Package Widht"
                                             name="packageWidth" id="packageWidth">
+
                                     </td>
                                     <td>
                                         <label for="height">Height(cm)</label>
                                         <input type="text" class="form-control" placeholder="Package Height"
                                             name="packageHeight" id="packageHeight">
+                                            <span id="msg_package_height" class="text-danger"></span>
                                     </td>
                                 </tr>
                             </table>
@@ -249,21 +243,65 @@
                 });
                 $('#shipToCountryCode').append(code);
                 $('#shipFromCountryOrTerritory').append(code);
+                $('#shipToCountryOrTerritory').append(code);
             });
         });
     </script>
-    {{-- <script type="text/javascript" src="https://code.jquery.com/jquery-3.3.1.min.js"></script> --}}
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/jquery.smartWizard.min.js">
     </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.0/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
     <script>
         $(document).ready(function() {
 
             var btnFinish = $('<button></button>').text('SUBMIT')
-                .addClass('btn btn-info submit ')
+                .addClass('btn btn-info submit btn-sm')
                 .on('click', function() {
-                    alert('sherie');
+                    // validate the form
+                    // console.log('validating');
+                    $("form").on('submit', function(e) {
+                        e.preventDefault();
+                        // validate weight
+                        var package_weight = $("#packageWeight").val();
+                        if (!package_weight && package_weight.length <= 0) {
+                            $("#msg_package_weight").html("Package Weight Is Required");
+                            return false;
+                        } else {
+                            $("#msg_package_weight").html("").hide();
+                        }
+                        // validate length
+                        var package_length = $("#packageLength").val();
+                        if (!package_length && package_length.length <= 0) {
+                            $("#msg_package_length").html("Package Weight Is Required");
+                            return false;
+                        } else {
+                            $("#msg_package_length").html("").hide();
+                        }
+                        // validate width
+                        var package_width = $("#packageWidth").val();
+                        if (!package_width && package_width.length <= 0) {
+                            $("#msg_package_width").html("Package Weight Is Required");
+                            return false;
+                        } else {
+                            $("#msg_package_width").html("").hide();
+                        }
+                        // validate height
+                        var package_height = $("#packageHeight").val();
+                        if (!package_height && package_height.length <= 0) {
+                            $("#msg_package_height").html("Package Weight Is Required");
+                            return false;
+                        } else {
+                            $("#msg_package_height").html("").hide();
+                        }
+                        // get form inputs
+                        var form_data = $(this).serialize();
+                        console.log(form_data);
+                        $.ajax({
+                            
+                        })
+                    });
                 });
-
 
             $('#smartwizard').smartWizard({
                 selected: 0, // Initial selected step, 0 = first step
@@ -320,12 +358,97 @@
                 }
 
                 //validation
-                // if (stepNumber == 0 && stepDirection == 'forward') {
-                //     alert('stepOne');
+                if (stepNumber == 0 && stepDirection == 'forward') {
+                    // validate ship from name
+                    var ship_from_name = $("#shipFromName").val()
+                    if (!ship_from_name && ship_from_name.length <= 0) {
+                        $("#msg_ship_from_name").html("Ship From Name Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_from_name").html("").hide();
+                    }
+                    //    validate country or territory
+                    var ship_from_country_territory = $("#shipFromCountryOrTerritory").val();
+                    if (!ship_from_country_territory && ship_from_country_territory == null) {
+                        $("#msg_ship_from_country_territory").html(
+                            "Ship From Country Or Territory Is Required")
+                        return false;
+                    } else {
+                        $("#msg_ship_from_country_territory").html("").hide();
+                    }
 
-                // } else {
+                    // validate ship from phone number
+                    var ship_from_phone = $("#shipFromPhoneNumber").val()
+                    if (!ship_from_phone && ship_from_phone.length <= 0) {
+                        $("#msg_ship_from_phone").html("Ship From Phone Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_from_phone").html("").hide();
+                    }
 
-                // }
+                    // validate addressline
+                    var ship_from_address_line = $("#shipFromAddressLine").val()
+                    if (!ship_from_address_line && ship_from_address_line.length <= 0) {
+                        $("#msg_ship_from_address_line").html("Ship From Phone Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_from_address_line").html("").hide();
+                    }
+                    // validate addressline
+                    var ship_from_city = $("#shipFromCity").val()
+                    if (!ship_from_city && ship_from_city.length <= 0) {
+                        $("#msg_ship_from_city").html("Ship From City Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_from_city").html("").hide();
+                    }
+                }
+
+                if (stepNumber == 1 && stepDirection == 'forward') {
+                    // validate ship to name
+                    var ship_to_name = $("#shipToName").val()
+                    if (!ship_to_name && ship_to_name.length <= 0) {
+                        $("#msg_ship_to_name").html("Ship To Name Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_to_name").html("").hide();
+                    }
+                    // validate ship to name
+                    var ship_to_country_territory = $("#shipToCountryOrTerritory :selected").val();
+                    if (!ship_to_country_territory && ship_to_country_territory.length <= 0) {
+                        $("#msg_ship_to_country_territory").html("Ship To Country or Territory Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_to_country_territory").html("").hide();
+                    }
+
+                     // validate ship from phone number
+                    var ship_to_phone = $("#shipToPhoneNumber").val();
+                    if (!ship_to_phone && ship_to_phone.length <= 0) {
+                        $("#msg_ship_to_phone").html("Ship To Phone Number Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_to_phone").html("").hide();
+                    }
+                    // validate ship from phone number
+                    var ship_to_address_line = $("#shipToAddressLine").val();
+                    if (!ship_to_address_line && ship_to_address_line.length <= 0) {
+                        $("#msg_ship_to_address_line").html("Ship To Address line Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_to_address_line").html("").hide();
+                    }
+
+                     // validate ship to address line
+                    var ship_to_city = $("#shipToCity").val()
+                    if (!ship_to_city && ship_to_city.length <= 0) {
+                        $("#msg_ship_to_city").html("Ship To City Is Required");
+                        return false;
+                    } else {
+                        $("#msg_ship_to_city").html("").hide();
+                    }
+
+                }
 
             });
 
@@ -333,11 +456,34 @@
             $("#reset-btn").on("click", function() {
                 // Reset wizard
                 $('#smartwizard').smartWizard("reset");
+
                 $('.submit').hide();
+                $('#shipment')[0].reset();
                 return true;
             });
 
+            // remember the selected value
+            var selectedVal = jQuery.cookie("selected-val");
+            var selectedVal2 = jQuery.cookie("selected-val2");
+            if (selectedVal || selectedVal2) {
+                jQuery("#ship_from_country_territory").val(selectedVal);
+                jQuery("#ship_to_country_territory").val(selectedVal2);
+            }
+            jQuery("#ship_from_country_territory").on("change", function() {
+                var selection = jQuery(this).val();
+                jQuery.cookie("selected-val", selection, {
+                    expires: 365,
+                    path: '/shipment/create#step-1'
+                })
+            });
 
+            jQuery("#ship_to_country_territory").on("change", function() {
+                var selection2 = jQuery(this).val();
+                jQuery.cookie("selected-val2", selection2, {
+                    expires: 365,
+                    path: '/shipment/create#step-2'
+                })
+            });
         });
     </script>
 @endsection
