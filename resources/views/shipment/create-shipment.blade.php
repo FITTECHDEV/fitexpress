@@ -35,17 +35,23 @@
 @endsection
 
 @section('content')
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        <div id="form-errors"></div>
+
+    </div>
+</div>
     <div class="row m-1">
         <div class="col">
             <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
             <button class="btn btn-danger btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
-
+            <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         </div>
     </div>
     <form id="shipment">
         <div id="smartwizard">
             <ul>
-                <li><a href="#step-1" id="#step-1">Step 1<br /><small>Ship From</small></a></li>
+                <li><a href="#step-1" id="#step_1_res">Step 1<br /><small>Ship From</small></a></li>
                 <li><a href="#step-2" id="#step-2">Step 2<br /><small>Ship To</small></a></li>
                 <li><a href="#step-3" id="#step-3">Step 3<br /><small>Package Information</small></a></li>
                 {{-- <li><a href="#step-4">Step 4<br /><small>Confirm and Send</small></a></li> --}}
@@ -56,8 +62,13 @@
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="shipFromName">Full Name or Company Name<span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipFromName" id="shipFromName"
-                                    aria-label="Ship From Name" placeholder="Full name or Company name" required>
+                                <input type="text" value="{{old('shipFromName')}}" class="form-control form-control-sm @error('shipFromName') is-invalid @enderror" name="shipFromName" id="shipFromName"
+                                    aria-label="Ship From Name" placeholder="Full name or Company name" autofocus>
+                                    @error('shipFromName')
+                                        <span class="invalid-feedback">
+                                            <strong>{{$message}}</strong>
+                                        </span>
+                                    @enderror
                                 <span id="msg_ship_from_name" class="text-danger"></span>
                             </div>
                         </div>
@@ -117,7 +128,7 @@
                             <div class="form-group">
                                 <label for="shipToName">Full Name or Company Name<span style="color: red">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="shipToName" id="shipToName"
-                                    aria-label="Ship To Name" placeholder="Full name or Company name" required>
+                                    aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
                                 <span id="msg_ship_to_name" class="text-danger"></span>
                             </div>
                         </div>
@@ -184,7 +195,7 @@
                         <div class="col-md-3">
                             <label for="packageWeight">Package Weight (kg)<span style="color: red">*</span></label>
                             <input type="text" class="form-control" placeholder="Package Weight" name="packageWeight"
-                                id="packageWeight">
+                                id="packageWeight" autofocus>
                                 <span id="msg_package_weight" class="text-danger"></span>
                         </div>
                     </div>
@@ -254,6 +265,7 @@
     <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
     <script>
         $(document).ready(function() {
+            $( '#form-errors' ).hide();
 
             var btnFinish = $('<button></button>').text('SUBMIT')
                 .addClass('btn btn-info submit btn-sm')
@@ -295,11 +307,47 @@
                             $("#msg_package_height").html("").hide();
                         }
                         // get form inputs
-                        var form_data = $(this).serialize();
-                        console.log(form_data);
+                        var form_data = $(this).serializeArray();
+                        // console.log(form_data);
+                        $.ajaxSetup({
+                                headers: {
+                                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                                }
+                            });
                         $.ajax({
-                            
-                        })
+                            url :'{{route("shipment.store")}}',
+                            type: 'POST',
+                            dataType: 'json',
+                            data:  form_data,
+                            success:function(response){
+                                // console.log(response);
+                                $( '#form-errors' ).hide();
+                                $('#reset-btn').click();
+                                alert('shipment created');
+                            },
+                            error:function(err){
+                                console.log(err);
+                                // var errorsHtml = '';
+                                // $.each(errors['errors'], function (index, value) {
+                                //     console.log(value);
+                                //     if (index == "shipFromName") {
+                                //         // got to step one
+                                //         //TODO: go to step function
+
+                                //     }
+                                //     $.each(value, function(k, v){
+                                //         errorsHtml += '<li>'+ v + '</li>'; //showing only the first error.
+                                //     });
+                                // });
+                                // $( '#form-errors' ).show();
+                                // $( '#form-errors' ).html( errorsHtml );
+                                // // step 1 errors
+
+                                // step 2 errors
+
+                                // step 3 errors
+                            }
+                        });
                     });
                 });
 
@@ -335,7 +383,7 @@
                     enableAnchorOnDoneStep: true // Enable/Disable the done steps navigation
                 },
                 keyboardSettings: {
-                    keyNavigation: true, // Enable/Disable keyboard navigation(left and right keys are used if enabled)
+                    keyNavigation: false, // Enable/Disable keyboard navigation(left and right keys are used if enabled)
                     keyLeft: [37], // Left key code
                     keyRight: [39] // Right key code
                 },
@@ -351,6 +399,7 @@
             $('.submit').hide();
 
             $('#smartwizard').on("leaveStep", function(e, anchorObject, stepNumber, stepDirection) {
+
                 if (stepNumber != 1 || stepDirection != 'forward') {
                     $('.submit').hide();
                 } else {

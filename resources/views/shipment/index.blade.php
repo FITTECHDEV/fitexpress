@@ -8,7 +8,7 @@
     <div class="row">
         <div class="col-6 col-xl-8 mb-4 mb-xl-0">
             {{-- <h3 class="font-weight-bold">{{ config('app.name', "FIT EXPRESS")}}</h3> --}}
-            <h2 class="font-weight-normal mb-0">Shipment Details</h2>
+            <h2 class="font-weight-normal mb-1">Shipment Details</h2>
         </div>
         <div class="col-6 col-xl-4">
             <div class="text-right">
