@@ -6,6 +6,7 @@ use App\Models\Shipment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class ShipmentController extends Controller
 {
@@ -38,25 +39,33 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-        // $validator = Validator::make($request->all(), [
-        //     "shipFromName"=> "required|min:3|string",
-        //     "shipFromAttentionName" => '',
-        //     "shipFromCountryOrTerritory" => "required",
-        //     "shipFromPhoneNumber" => "required",
-        //     "shipFromAddressLine" => "required",
-        //     "shipFromCity" => "required",
-        //     "shipToName" => "required",
-        //     "shipToAttentionName" => '',
-        //     "shipToCountryOrTerritory" => "required",
-        //     "shipToPhoneNumber" => "required",
-        //     "shipToAddressLine" => "required",
-        //     "shipToCity" => "required",
-        //     "packageType" => "required",
-        //     "packageWeight" => "required",
-        //     "packageLength" => "required",
-        //     "packageWidth" => "required",
-        //     "packageHeight" => "required"
-        // ]);
+        $validator = $request->validate([
+            "shipFromName"=> "required|min:3|string",
+            "shipFromAttentionName" => '',
+            "shipFromCountryOrTerritory" => "required",
+            "shipFromPhoneNumber" => "required",
+            "shipFromAddressLine" => "required",
+            "shipFromCity" => "required",
+            "shipToName" => "required",
+            "shipToAttentionName" => '',
+            "shipToCountryOrTerritory" => "required",
+            "shipToPhoneNumber" => "required",
+            "shipToAddressLine" => "required",
+            "shipToCity" => "required",
+            "packageType" => "required",
+            "packageWeight" => "required",
+            "packageLength" => "required",
+            "packageWidth" => "required",
+            "packageHeight" => "required",
+
+            "shippersVATNo" => "required",
+            "shipperAccountNumber" => "required",
+            "shipFromPostalCode" => "required",
+            "receiversAccountNumber" => "required",
+            "receiversVATNo"=> "required",
+            "shipToPostalCode" => "required",
+            // "serviceLevel" => "required"
+        ]);
 
         // if ($validator->fails()) {
 
@@ -244,9 +253,6 @@ class ShipmentController extends Controller
 
             }
 
-
-
-
             // generate label
             $label_file = $request->shipToName.".gif"; //label name
             $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
@@ -262,16 +268,22 @@ class ShipmentController extends Controller
 
             $shipped ->save();
 
+            Alert::success('Shipment Created Successfully!!');
+
 
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
-           var_dump($e);
+        //    var_dump($e);
+            // session()->put('error',$e->getMessage());
+            return response()->json(['success'=>false,'error' => $e->getMessage()], 200);
+            // return redirect('/shipment/create')->withError($e->getMessage())->withInput();
         }
 
 
 
-        return response()->json(['data' => $confirm], 200);
+        return response()->json(['success'=>true,'data' => $confirm], 200);
+
     }
 
     /**

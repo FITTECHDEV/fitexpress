@@ -22,6 +22,8 @@
 
     <link rel="stylesheet" href="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.css')}}">
     <link rel="stylesheet" type="text/css" href="{{ asset('css/select.dataTables.min.css') }}">
+
+
     @yield('styles')
 </head>
 
@@ -33,6 +35,7 @@
             <div class="main-panel">
                 <div class="content-wrapper">
                     <main class="py-4">
+                        @include('sweetalert::alert')
                         @yield('content')
                     </main>
                 </div>
@@ -42,10 +45,14 @@
      <!-- Scripts -->
      <script src="{{ asset('js/app.js') }}"></script>
      <script src="{{ asset('js/template.js') }}"></script>
+     <script src="{{ asset('js/off-canvas.js') }}"></script>
      <script src="{{ asset('vendors/datatables.net/jquery.dataTables.js') }}"></script>
      <script src="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.js') }}"></script>
      <script src="{{ asset('js/dataTables.select.min.js') }}"></script>
      <script src="{{ asset('js/data-table.js') }}"></script>
+
+     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
      @yield('scripts')
 </body>
 </html>

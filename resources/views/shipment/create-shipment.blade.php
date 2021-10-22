@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('styles')
-    {{--  --}}
+    <link href="{{ asset('css/smart_wizard.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/smart_wizard_theme_arrows.min.css') }}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/smart_wizard.min.css" rel="stylesheet" --}}
         type="text/css" />
     <link href="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/smart_wizard_theme_arrows.min.css" rel="stylesheet"
@@ -27,25 +28,24 @@
             margin-top: 200px
         }
 
-        .error {
-            color: red,
+        #form-errors {
+            border-color: red color: orange,
         }
 
     </style>
 @endsection
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-4">
-        <div id="form-errors"></div>
-
+    <div class="row justify-content-center">
+        <div class="col col-md-6 col-sm-3 mb-2">
+            <div id="form-errors"></div>
+        </div>
     </div>
-</div>
     <div class="row m-1">
         <div class="col">
             <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
             <button class="btn btn-danger btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
-            <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
+            {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
     </div>
     <form id="shipment">
@@ -54,21 +54,39 @@
                 <li><a href="#step-1" id="#step_1_res">Step 1<br /><small>Ship From</small></a></li>
                 <li><a href="#step-2" id="#step-2">Step 2<br /><small>Ship To</small></a></li>
                 <li><a href="#step-3" id="#step-3">Step 3<br /><small>Package Information</small></a></li>
-                {{-- <li><a href="#step-4">Step 4<br /><small>Confirm and Send</small></a></li> --}}
+                <li><a href="#step-4">Step 4<br /><small>Terms And Conditions</small></a></li>
             </ul>
             <div class="mt-2">
                 <div id="step-1">
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
+                                <label for="shippersAccountNumber">Shiper's UPS Account No.<span
+                                        style="color: red">*</span></label>
+                                <input type="text" value="{{ old('shippersAccountNumber') }}"
+                                    class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
+                                    name="shippersAccountNumber" id="shippersAccountNumber" aria-label="Ship From Name"
+                                    placeholder="Full name or Company name" autofocus>
+                                @error('shippersAccountNumber')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                                <span id="msg_shiper_account_number" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
                                 <label for="shipFromName">Full Name or Company Name<span style="color: red">*</span></label>
-                                <input type="text" value="{{old('shipFromName')}}" class="form-control form-control-sm @error('shipFromName') is-invalid @enderror" name="shipFromName" id="shipFromName"
-                                    aria-label="Ship From Name" placeholder="Full name or Company name" autofocus>
-                                    @error('shipFromName')
-                                        <span class="invalid-feedback">
-                                            <strong>{{$message}}</strong>
-                                        </span>
-                                    @enderror
+                                <input type="text" value="{{ old('shipFromName') }}"
+                                    class="form-control form-control-sm @error('shipFromName') is-invalid @enderror"
+                                    name="shipFromName" id="shipFromName" aria-label="Ship From Name"
+                                    placeholder="Full name or Company name" autofocus>
+                                @error('shipFromName')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                                 <span id="msg_ship_from_name" class="text-danger"></span>
                             </div>
                         </div>
@@ -80,6 +98,37 @@
                                     placeholder="Ship From Attention Name">
                             </div>
                         </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shippersVATNo">Shipper's V.A.T. No. <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm number_input" name="shippersVATNo"
+                                    id="shippersVATNo" aria-label="Ship From Phone Number" placeholder="Shipper's VAT No">
+                                <span id="msg_shippers_vat_no" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipFromPhoneNumber">Phone Number <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm number_input"
+                                    name="shipFromPhoneNumber" id="shipFromPhoneNumber" aria-label="Ship From Phone Number"
+                                    placeholder="Ship From Phone Number">
+                                <span id="msg_ship_from_phone" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipFromPostalCode">Postal Code <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control" name="shipFromPostalCode"
+                                    id="shipFromPostalCode" aria-label="Ship From Postal Code"
+                                    placeholder="Ship From Postal Code">
+                                <span id="msg_ship_from_postal_code" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="shipFromCountryOrTerritory">Country or Territory<span
@@ -89,18 +138,14 @@
                                     <option value="" selected disabled>Select Country or Territory</option>
                                 </select>
                                 <span id="msg_ship_from_country_territory" class="text-danger"></span>
-
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="shipFromPhoneNumber">Phone Number <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipFromPhoneNumber"
-                                    id="shipFromPhoneNumber" aria-label="Ship From Phone Number"
-                                    placeholder="Ship From Phone Number">
-                                <span id="msg_ship_from_phone" class="text-danger"></span>
+                                <label for="shipFromCity">City <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control" name="shipFromCity" id="shipFromCity"
+                                    aria-label="Ship From City" placeholder="Ship From City">
+                                <span id="msg_ship_from_city" class="text-danger"></span>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -112,18 +157,26 @@
                                 <span id="msg_ship_from_address_line" class="text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="shipFromCity">City <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control" name="shipFromCity" id="shipFromCity"
-                                    aria-label="Ship From City" placeholder="Ship From City">
-                                <span id="msg_ship_from_city" class="text-danger"></span>
-                            </div>
-                        </div>
                     </div>
                 </div>
                 <div id="step-2">
                     <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="receiversAccountNumber">Receivers's UPS Account No.<span
+                                        style="color: red">*</span></label>
+                                <input type="text" value="{{ old('receiversAccountNumber') }}"
+                                    class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
+                                    name="receiversAccountNumber" id="receiversAccountNumber" aria-label="Ship From Name"
+                                    placeholder="Full name or Company name" autofocus>
+                                @error('receiversAccountNumber')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                                <span id="msg_receivers_account_number" class="text-danger"></span>
+                            </div>
+                        </div>
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="shipToName">Full Name or Company Name<span style="color: red">*</span></label>
@@ -141,6 +194,37 @@
                                 <span id="msg_ship_to_attention_name" class="text-danger"></span>
                             </div>
                         </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="receiversVATNo">Receiver's V.A.T. No. <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm number_input" name="receiversVATNo"
+                                    id="receiversVATNo" aria-label="Ship From Phone Number" placeholder="Receiver's VAT No">
+                                <span id="msg_receivers_vat_no" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipToPhoneNumber">Phone Number <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm number_input"
+                                    name="shipToPhoneNumber" id="shipToPhoneNumber" aria-label="Ship From Phone Number"
+                                    placeholder="Ship To Phone Number">
+                                <span id="msg_ship_to_phone" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="shipToPostalCode">Postal Code <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control" name="shipToPostalCode"
+                                    id="shipToPostalCode" aria-label="Ship From Postal Code"
+                                    placeholder="Ship From Postal Code">
+                                <span id="msg_ship_to_postal_code" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="shipToCountryOrTerritory">Country or Territory<span
@@ -150,18 +234,14 @@
                                     <option value="" selected disabled>Select Country or Territory</option>
                                 </select>
                                 <span id="msg_ship_to_country_territory" class="text-danger"></span>
-
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="shipToPhoneNumber">Phone Number <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToPhoneNumber"
-                                    id="shipToPhoneNumber" aria-label="Ship From Phone Number"
-                                    placeholder="Ship To Phone Number">
-                                <span id="msg_ship_to_phone" class="text-danger"></span>
+                                <label for="shipToCity">City <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control" name="shipToCity" id="shipToCity"
+                                    aria-label="Ship To City" placeholder="Ship To City">
+                                <span id="msg_ship_to_city" class="text-danger"></span>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -173,68 +253,146 @@
                                 <span id="msg_ship_to_address_line" class="text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="shipToCity">City <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control" name="shipToCity" id="shipToCity"
-                                    aria-label="Ship To City" placeholder="Ship To City">
-                                <span id="msg_ship_to_city" class="text-danger"></span>
-                            </div>
-                        </div>
                     </div>
                 </div>
-                <div id="step-3" class="">
-                    <div class="row">
-                        <div class="col-md-6">
+                <div id="step-3">
+                    <div class="row ">
+                        <div class="col-md-3">
                             <label for="packageType">Package Type<span style="color: red">*</span></label>
                             <select class="form-control form-control-sm" name="packageType" id="packageType"
                                 aria-label="Ship From Package Type">
                                 <option value="02" selected>My Packaging</option>
+                                <option value="01">UPS Express Envelope</option>
+                                <option value="21" disabled>UPS Express Box</option>
                             </select>
                         </div>
                         <div class="col-md-3">
                             <label for="packageWeight">Package Weight (kg)<span style="color: red">*</span></label>
-                            <input type="text" class="form-control" placeholder="Package Weight" name="packageWeight"
-                                id="packageWeight" autofocus>
-                                <span id="msg_package_weight" class="text-danger"></span>
+                            <input type="text" class="form-control number_input" placeholder="Package Weight"
+                                name="packageWeight" id="packageWeight" autofocus>
+                            <span id="msg_package_weight" class="text-danger"></span>
                         </div>
+                        <div class="col-md-3" id="no_of_identical_packages">
+                            <label for="noOfIdenticalPackages">No of Identical Packages<span
+                                    style="color: red">*</span></label>
+                            <input type="text" class="form-control number_input" placeholder="No of identical packages"
+                                name="noOfIdenticalPackages" id="noOfIdenticalPackages" autofocus>
+                            <span id="msg_no_of_identical_packages" class="text-danger"></span>
+                        </div>
+
                     </div>
-                    <div class="row mt-2 pb-2">
-                        <div class="col-md-6">
+                    <div class="row mt-2 pb-2 justify-content-center">
+                        <div class="col-md-6" id="package_dimension">
                             <label for="packageDimension">Package Dimention <span style="color: red">*</span></label>
                             <table>
                                 <tr>
                                     <td>
                                         <label for="length">Length(cm)</label>
-                                        <input type="text" class="form-control" placeholder="Package Length"
+                                        <input type="text" class="form-control number_input" placeholder="Package Length"
                                             name="packageLength" id="packageLength">
-                                          <span id="msg_package_length" class="text-danger"></span>
+                                        <span id="msg_package_length" class="text-danger"></span>
                                     </td>
                                     <td>
                                         <label for="width">Width(cm)</label>
-                                        <input type="text" class="form-control" placeholder="Package Widht"
+                                        <input type="text" class="form-control number_input" placeholder="Package Widht"
                                             name="packageWidth" id="packageWidth">
-
+                                        <span id="msg_package_width" class="text-danger"></span>
                                     </td>
                                     <td>
                                         <label for="height">Height(cm)</label>
-                                        <input type="text" class="form-control" placeholder="Package Height"
+                                        <input type="text" class="form-control number_input" placeholder="Package Height"
                                             name="packageHeight" id="packageHeight">
-                                            <span id="msg_package_height" class="text-danger"></span>
+                                        <span id="msg_package_height" class="text-danger"></span>
                                     </td>
                                 </tr>
                             </table>
                         </div>
+                        <div class="col-md-6  pt-4" id="package_of_same_size_and_weight">
+                            <div class="form-check ">
+                                <label class="form-check-label">
+                                    <input class="checkbox" type="checkbox" class="form-control "
+                                        name="packageOfTheSameSizeAndWeight" id="packageOfTheSameSizeAndWeight">
+                                    Packages of the same size and weight
+                                </label>
+                            </div>
+                            <span id="msg_package_of_same_size_and_weight" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="declaredValueForCarriage">Declared Value For Carriage</label>
+                                <input type="text" name="declaredValueForCarriage" class="form-control"
+                                    id="declaredValueForCarriage" placeholder="Declared Value for carriage">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="referenceOne">Reference #1</label>
+                                <input type="text" name="referenceOne" class="form-control" id="referenceOne"
+                                    placeholder="Reference #1">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="referenceTwo">Reference #2</label>
+                                <input type="text" name="referenceTwo" class="form-control" id="referenceTwo"
+                                    placeholder="Reference #2">
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="descriptionOfGoods">Description of goods</label>
+                                <textarea name="descriptonOfGoods" id="descriptonOfGoods"
+                                    class="form-control"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-6 pt-4">
+                            <div class="form-check">
+                                <label class="form-check-label">
+                                    <input class="checkbox" type="checkbox" class="form-control"
+                                        name="documentsOnly" id="documentsOnly">
+                                    Documents Only
+                                </label>
+                            </div>
+                            <span id="msg_package_of_same_size_and_weight" class="text-danger"></span>
+                        </div>
                     </div>
                 </div>
-                <div id="step-4" class="">
+                <div id="step-4">
                     <div class="row">
-                        <div class="col-md-12">
-
+                        <div class="col-md-12 p-4">
+                            <div class="form-check">
+                                <label class="form-check-label text-center">
+                                    <input class="checkbox" type="checkbox" class="form-control "
+                                        name="termsAndConditions" id="termsAndConditions">
+                                    The shipper aggrees to the UPS terms and Conditions sert out on the reverse of the
+                                    shipper's
+                                    Copy of the Waybill.
+                                    Unless a greater value for carriage is declared on the waybill, the limit of liability
+                                    specified under the Warsaw, lMontreal of CMR Conventions(if applicable) or
+                                    set out in clause 9 of the Terms and Condition will apply. The time limit for making any
+                                    claim are set out in clause 12.
+                                    The shipper authorises UPS to act as forwarding agent fro the export control and customs
+                                    purposes.
+                                </label>
+                            </div>
+                            <span id="msg_package_of_same_size_and_weight" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center m-2 p-2" id="create_shipment">
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-info btn-inline shadow"><i class="icon-plus"></i>
+                                Create
+                                Shipment</button>
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
     </form>
 @endsection
@@ -242,6 +400,31 @@
 @section('scripts')
     <script>
         $(document).ready(function() {
+            // hide the create shipment button
+            $('#create_shipment').hide();
+            //display the create shipment button on checking the terms and conditions
+            $('#termsAndConditions').change(function() {
+                if($(this).is(":checked")) {
+                    // var returnVal = confirm("Are you sure?");
+                    // $(this).attr("checked", returnVal);
+                    $('#create_shipment').show(1000);
+                }else{
+                    $('#create_shipment').hide(500);
+                }
+            });
+            // hide l w h for letters
+            $('#packageType').on('change', function() {
+                var package_type = $(this).val();
+                if (package_type == 01) {
+                    $('#no_of_identical_packages').hide(2000);
+                    $('#package_of_same_size_and_weight').hide(2000);
+                    $('#package_dimension').hide(2000);
+                } else {
+                    $('#no_of_identical_packages').show(1000);
+                    $('#package_of_same_size_and_weight').show(2000);
+                    $('#package_dimension').show(1000);
+                }
+            });
 
             // FETCHING DATA FROM JSON FILE
             $.getJSON("../files/country.json", function(data) {
@@ -258,98 +441,187 @@
             });
         });
     </script>
-    <script type="text/javascript" src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    {{-- <script type="text/javascript" src="https://code.jquery.com/jquery-3.3.1.min.js"></script> --}}
     <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/jquery.smartWizard.min.js">
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.0/jquery.validate.min.js"></script>
+    {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.0/jquery.validate.min.js"></script> --}}
     <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
     <script>
         $(document).ready(function() {
-            $( '#form-errors' ).hide();
 
-            var btnFinish = $('<button></button>').text('SUBMIT')
-                .addClass('btn btn-info submit btn-sm')
-                .on('click', function() {
-                    // validate the form
-                    // console.log('validating');
-                    $("form").on('submit', function(e) {
-                        e.preventDefault();
-                        // validate weight
-                        var package_weight = $("#packageWeight").val();
-                        if (!package_weight && package_weight.length <= 0) {
-                            $("#msg_package_weight").html("Package Weight Is Required");
-                            return false;
-                        } else {
-                            $("#msg_package_weight").html("").hide();
-                        }
-                        // validate length
-                        var package_length = $("#packageLength").val();
-                        if (!package_length && package_length.length <= 0) {
-                            $("#msg_package_length").html("Package Weight Is Required");
-                            return false;
-                        } else {
-                            $("#msg_package_length").html("").hide();
-                        }
-                        // validate width
-                        var package_width = $("#packageWidth").val();
-                        if (!package_width && package_width.length <= 0) {
-                            $("#msg_package_width").html("Package Weight Is Required");
-                            return false;
-                        } else {
-                            $("#msg_package_width").html("").hide();
-                        }
-                        // validate height
-                        var package_height = $("#packageHeight").val();
-                        if (!package_height && package_height.length <= 0) {
-                            $("#msg_package_height").html("Package Weight Is Required");
-                            return false;
-                        } else {
-                            $("#msg_package_height").html("").hide();
-                        }
-                        // get form inputs
-                        var form_data = $(this).serializeArray();
-                        // console.log(form_data);
-                        $.ajaxSetup({
-                                headers: {
-                                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                                }
-                            });
-                        $.ajax({
-                            url :'{{route("shipment.store")}}',
-                            type: 'POST',
-                            dataType: 'json',
-                            data:  form_data,
-                            success:function(response){
-                                // console.log(response);
-                                $( '#form-errors' ).hide();
-                                $('#reset-btn').click();
-                                alert('shipment created');
-                            },
-                            error:function(err){
-                                console.log(err);
-                                // var errorsHtml = '';
-                                // $.each(errors['errors'], function (index, value) {
-                                //     console.log(value);
-                                //     if (index == "shipFromName") {
-                                //         // got to step one
-                                //         //TODO: go to step function
+            $('#form-errors').hide();
 
-                                //     }
-                                //     $.each(value, function(k, v){
-                                //         errorsHtml += '<li>'+ v + '</li>'; //showing only the first error.
-                                //     });
-                                // });
-                                // $( '#form-errors' ).show();
-                                // $( '#form-errors' ).html( errorsHtml );
-                                // // step 1 errors
+            // Submit the form
+            $("form").on('submit', function(e) {
+                e.preventDefault();
+                // validate weight
 
-                                // step 2 errors
-
-                                // step 3 errors
-                            }
-                        });
-                    });
+                // get form inputs
+                var form_data = $(this).serializeArray();
+                // console.log(form_data);
+                $.ajaxSetup({
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    }
                 });
+                $.ajax({
+                    url: '{{ route('shipment.store') }}',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: form_data,
+                    success: function(response) {
+                        // console.log("response "+response);
+                        if (response.success) {
+                            $('#form-errors').hide();
+                            $('#reset-btn').click();
+                            // alert('shipment created');
+                            swal("Great!", JSON.parse(JSON.stringify(response.data)), "error");
+
+                        } else {
+                            // reset wizard
+                            $('#smartwizard').smartWizard("reset");
+                            // $('#form-errors').show(5000).html('<span class="alert alert-danger>"'+JSON.parse(JSON.stringify(response.error))+'</span>');
+                            swal("Something went wrong!", JSON.parse(JSON.stringify(response
+                                .error)), "error");
+                            // log error
+                            console.log("response " + JSON.parse(JSON.stringify(response)));
+                        }
+                    },
+                    error: function(response) {
+
+                        if (response.responseJSON.errors) {
+                            $('#smartwizard').smartWizard("reset");
+                        }
+
+                        swal("Check the data again!", response.responseJSON.message, "error");
+
+                        $('#form-errors').show();
+                        $('#form-errors').html("<span class='alert alert-danger'>" + response
+                            .responseJSON.message + "</span>");
+                        if (response.responseJSON.errors.receiversVATNo) {
+                            $("#msg_receivers_vat_no").html(response.responseJSON.errors
+                                .receiversVATNo);
+                        } else {
+                            $("#msg_receivers_vat_no").html("");
+                        }
+                        if (response.responseJSON.errors.shippersVATNo) {
+                            $("#msg_shippers_vat_no").html(response.responseJSON.errors
+                                .shippersVATNo);
+                        } else {
+                            $("#msg_shippers_vat_no").html("");
+                        }
+                        if (response.responseJSON.errors.shipperAccountNumber) {
+                            $("#msg_shiper_account_number").html(response.responseJSON.errors
+                                .shipperAccountNumber);
+                        } else {
+                            $("#msg_shiper_account_number").html("");
+                        }
+                        if (response.responseJSON.errors.receiversAccountNumber) {
+                            $("#msg_receivers_account_number").html(response.responseJSON.errors
+                                .receiversAccountNumber);
+                        } else {
+                            $("#msg_receivers_account_number").html("");
+                        }
+                        if (response.responseJSON.errors.shipToPostalCode) {
+                            $("#msg_ship_to_postal_code").html(response.responseJSON.errors
+                                .shipToPostalCode);
+                        } else {
+                            $("#msg_ship_to_postal_code").html("");
+                        }
+                        if (response.responseJSON.errors.shipFromPostalCode) {
+                            $("#msg_ship_from_postal_code").html(response.responseJSON.errors
+                                .shipFromPostalCode);
+                        } else {
+                            $("#msg_ship_from_postal_code").html("");
+                        }
+                        if (response.responseJSON.errors.packageLength) {
+                            $("#msg_package_length").html(response.responseJSON.errors
+                                .packageLength);
+                        } else {
+                            $("#msg_package_length").html("");
+                        }
+                        if (response.responseJSON.errors.packageWidth) {
+                            $("#msg_package_width").html(response.responseJSON.errors
+                                .packageWidth);
+                        } else {
+                            $("#msg_package_width").html("");
+                        }
+                        if (response.responseJSON.errors.packageHeight) {
+                            $("#msg_package_height").html(response.responseJSON.errors
+                                .packageHeight);
+                        } else {
+                            $("#msg_package_height").html();
+                        }
+                        if (response.responseJSON.errors.shipFromName) {
+                            $("#msg_ship_from_name").html(response.responseJSON.errors
+                                .shipFromName);
+                        } else {
+                            $("#msg_ship_from_name").html("");
+                        }
+                        if (response.responseJSON.errors.shipFromCountryOrTerritory) {
+                            $("#msg_ship_from_country_territory").html(response.responseJSON
+                                .errors.shipFromCountryOrTerritory);
+                        } else {
+                            $("#msg_ship_from_country_territory").html();
+                        }
+                        if (response.responseJSON.errors.shipFromPhoneNumber) {
+                            $("#msg_ship_from_phone").html(response.responseJSON.errors
+                                .shipFromPhoneNumber);
+                        } else {
+                            $("#msg_ship_from_phone").html("");
+                        }
+                        if (response.responseJSON.errors.shipFromAddressLine) {
+                            $("#msg_ship_from_address_line").html(response.responseJSON.errors
+                                .shipFromAddressLine);
+                        } else {
+                            $("#msg_ship_from_address_line").html("");
+                        }
+                        if (response.responseJSON.errors.shipFromCity) {
+                            $("#msg_ship_from_city").html(response.responseJSON.errors
+                                .shipFromCity);
+                        } else {
+                            $("#msg_ship_from_city").html("");
+                        }
+                        if (response.responseJSON.errors.shipToName) {
+                            $("#msg_ship_to_name").html(response.responseJSON.errors
+                                .shipToName);
+                        } else {
+                            $("#msg_ship_to_name").html("");
+                        }
+                        // if (response.responseJSON.errors.serviceLevel) {
+                        //     $("#msg_service_level").html(response.responseJSON.errors.serviceLevel);
+                        // } else {
+                        //     $("#msg_service_level").html("");
+                        // }
+                        if (response.responseJSON.errors.shipToCountryOrTerritory) {
+                            $("#msg_ship_to_country_territory").html(response.responseJSON
+                                .errors.shipToCountryOrTerritory);
+                        } else {
+                            $("#msg_ship_to_country_territory").html("");
+                        }
+                        if (response.responseJSON.errors.shipToPhoneNumber) {
+                            $("#msg_ship_to_phone").html(response.responseJSON.errors
+                                .shipToPhoneNumber);
+                        } else {
+                            $("#msg_ship_to_phone").html("");
+                        }
+                        if (response.responseJSON.errors.shipToAddressLine) {
+                            $("#msg_ship_to_address_line").html(response.responseJSON.errors
+                                .shipToAddressLine);
+                        } else {
+                            $("#msg_ship_to_address_line").html("");
+                        }
+                        if (response.responseJSON.errors.shipToCity) {
+                            $("#msg_ship_to_city").html(response.responseJSON.errors
+                                .shipToCity);
+                        } else {
+                            $("#msg_ship_to_city").html();
+                        }
+
+                    }
+                });
+            });
+            //   var btnFinish = $('').on('click', function() {  });
 
             $('#smartwizard').smartWizard({
                 selected: 0, // Initial selected step, 0 = first step
@@ -361,7 +633,7 @@
                 backButtonSupport: true, // Enable the back button support
                 enableURLhash: true, // Enable selection of the step based on url hash
                 transition: {
-                    animation: 'slide-swing', // Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing
+                    animation: 'slide-vertical', // Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing
                     speed: '400', // Transion animation speed
                     easing: '' // Transition animation easing. Not supported without a jQuery easing plugin
                 },
@@ -371,7 +643,7 @@
                     showNextButton: true, // show/hide a Next button
                     showPreviousButton: true, // show/hide a Previous button
                     toolbarExtraButtons: [
-                        btnFinish
+                        // btnFinish
                     ] // Extra buttons to show on toolbar, array of jQuery input/buttons elements
                 },
                 anchorSettings: {
@@ -393,146 +665,66 @@
                 },
                 disabledSteps: [], // Array Steps disabled
                 errorSteps: [], // Highlight step with errors
-                hiddenSteps: [] // Hidden steps
+                hiddenSteps: [], // Hidden steps
+                goToStep: function(stepNum) {
+                    this._showStep(stepNum);
+                },
             });
 
             $('.submit').hide();
 
-            $('#smartwizard').on("leaveStep", function(e, anchorObject, stepNumber, stepDirection) {
+            // Regular Expression to Check for Alphabets.
+            var regExp = new RegExp('[a-zA-Z]'),
+                inputVal = '';
 
-                if (stepNumber != 1 || stepDirection != 'forward') {
-                    $('.submit').hide();
+            $('.number_input').on('keydown keyup', function(e) {
+
+                var value = $(this).val();
+
+                // Do not allow alphabets to be entered.
+                if (regExp.test(value)) {
+                    $(this).val(inputVal)
                 } else {
-                    $('.submit').show(); // show the button extra only in the last page
+                    inputVal = value
                 }
 
-                //validation
-                if (stepNumber == 0 && stepDirection == 'forward') {
-                    // validate ship from name
-                    var ship_from_name = $("#shipFromName").val()
-                    if (!ship_from_name && ship_from_name.length <= 0) {
-                        $("#msg_ship_from_name").html("Ship From Name Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_from_name").html("").hide();
-                    }
-                    //    validate country or territory
-                    var ship_from_country_territory = $("#shipFromCountryOrTerritory").val();
-                    if (!ship_from_country_territory && ship_from_country_territory == null) {
-                        $("#msg_ship_from_country_territory").html(
-                            "Ship From Country Or Territory Is Required")
-                        return false;
-                    } else {
-                        $("#msg_ship_from_country_territory").html("").hide();
-                    }
-
-                    // validate ship from phone number
-                    var ship_from_phone = $("#shipFromPhoneNumber").val()
-                    if (!ship_from_phone && ship_from_phone.length <= 0) {
-                        $("#msg_ship_from_phone").html("Ship From Phone Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_from_phone").html("").hide();
-                    }
-
-                    // validate addressline
-                    var ship_from_address_line = $("#shipFromAddressLine").val()
-                    if (!ship_from_address_line && ship_from_address_line.length <= 0) {
-                        $("#msg_ship_from_address_line").html("Ship From Phone Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_from_address_line").html("").hide();
-                    }
-                    // validate addressline
-                    var ship_from_city = $("#shipFromCity").val()
-                    if (!ship_from_city && ship_from_city.length <= 0) {
-                        $("#msg_ship_from_city").html("Ship From City Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_from_city").html("").hide();
-                    }
-                }
-
-                if (stepNumber == 1 && stepDirection == 'forward') {
-                    // validate ship to name
-                    var ship_to_name = $("#shipToName").val()
-                    if (!ship_to_name && ship_to_name.length <= 0) {
-                        $("#msg_ship_to_name").html("Ship To Name Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_to_name").html("").hide();
-                    }
-                    // validate ship to name
-                    var ship_to_country_territory = $("#shipToCountryOrTerritory :selected").val();
-                    if (!ship_to_country_territory && ship_to_country_territory.length <= 0) {
-                        $("#msg_ship_to_country_territory").html("Ship To Country or Territory Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_to_country_territory").html("").hide();
-                    }
-
-                     // validate ship from phone number
-                    var ship_to_phone = $("#shipToPhoneNumber").val();
-                    if (!ship_to_phone && ship_to_phone.length <= 0) {
-                        $("#msg_ship_to_phone").html("Ship To Phone Number Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_to_phone").html("").hide();
-                    }
-                    // validate ship from phone number
-                    var ship_to_address_line = $("#shipToAddressLine").val();
-                    if (!ship_to_address_line && ship_to_address_line.length <= 0) {
-                        $("#msg_ship_to_address_line").html("Ship To Address line Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_to_address_line").html("").hide();
-                    }
-
-                     // validate ship to address line
-                    var ship_to_city = $("#shipToCity").val()
-                    if (!ship_to_city && ship_to_city.length <= 0) {
-                        $("#msg_ship_to_city").html("Ship To City Is Required");
-                        return false;
-                    } else {
-                        $("#msg_ship_to_city").html("").hide();
-                    }
-
-                }
-
-            });
+            }); // End of 'keydown keyup' method.
 
             // External Button Events
             $("#reset-btn").on("click", function() {
-                // Reset wizard
-                $('#smartwizard').smartWizard("reset");
-
-                $('.submit').hide();
-                $('#shipment')[0].reset();
-                return true;
+                var rtn = confirm("Resetting this form will clear all the data. \nAre your sure ??");
+                if (rtn) {
+                    // Reset wizard
+                    $('#smartwizard').smartWizard("reset");
+                    $('.submit').hide();
+                    $('#shipment')[0].reset();
+                    return true;
+                }
+                return false;
             });
 
             // remember the selected value
-            var selectedVal = jQuery.cookie("selected-val");
-            var selectedVal2 = jQuery.cookie("selected-val2");
-            if (selectedVal || selectedVal2) {
-                jQuery("#ship_from_country_territory").val(selectedVal);
-                jQuery("#ship_to_country_territory").val(selectedVal2);
-            }
-            jQuery("#ship_from_country_territory").on("change", function() {
-                var selection = jQuery(this).val();
-                jQuery.cookie("selected-val", selection, {
-                    expires: 365,
-                    path: '/shipment/create#step-1'
-                })
-            });
+            // var selectedVal = jQuery.cookie("selected-val");
+            // var selectedVal2 = jQuery.cookie("selected-val2");
+            // if (selectedVal || selectedVal2) {
+            //     jQuery("#ship_from_country_territory").val(selectedVal);
+            //     jQuery("#ship_to_country_territory").val(selectedVal2);
+            // }
+            // jQuery("#ship_from_country_territory").on("change", function() {
+            //     var selection = jQuery(this).val();
+            //     jQuery.cookie("selected-val", selection, {
+            //         expires: 365,
+            //         path: '/shipment/create#step-1'
+            //     })
+            // });
 
-            jQuery("#ship_to_country_territory").on("change", function() {
-                var selection2 = jQuery(this).val();
-                jQuery.cookie("selected-val2", selection2, {
-                    expires: 365,
-                    path: '/shipment/create#step-2'
-                })
-            });
+            // jQuery("#ship_to_country_territory").on("change", function() {
+            //     var selection2 = jQuery(this).val();
+            //     jQuery.cookie("selected-val2", selection2, {
+            //         expires: 365,
+            //         path: '/shipment/create#step-2'
+            //     })
+            // });
         });
     </script>
 @endsection
