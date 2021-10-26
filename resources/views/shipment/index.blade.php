@@ -20,52 +20,118 @@
         </div>
     </div>
     <div class="table-responsive">
-        <div id="example_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+        <div id="example_wrapper" class="r">
             <div class="row">
                 <div class="col-sm-12">
-                    <table id="shipmentTable" class="display expandable-table dataTable no-footer" style="width: 100%;"
-                        role="grid">
+                    <table id="shipmentTable" class="display expandable-table dataTable" style="width: 100%;" role="grid">
                         <thead>
-                            <tr role="row">
-                                <th class="select-checkbox sorting_disabled" rowspan="1" colspan="1" aria-label="Quote#"
-                                    style="width: 56px;">Quote#</th>
-                                <th class="sorting_asc" tabindex="0" aria-controls="example" rowspan="1" colspan="1"
-                                    aria-label="Product: activate to sort column descending" aria-sort="ascending"
-                                    style="width: 61px;">Product</th>
-                                <th class="sorting" tabindex="0" aria-controls="example" rowspan="1" colspan="1"
-                                    aria-label="Business type: activate to sort column ascending" style="width: 103px;">
-                                    Business type</th>
-                                <th class="sorting" tabindex="0" aria-controls="example" rowspan="1" colspan="1"
-                                    aria-label="Policy holder: activate to sort column ascending" style="width: 98px;">
-                                    Policy holder</th>
-                                <th class="sorting" tabindex="0" aria-controls="example" rowspan="1" colspan="1"
-                                    aria-label="Premium: activate to sort column ascending" style="width: 69px;">Premium
-                                </th>
-                                <th class="sorting" tabindex="0" aria-controls="example" rowspan="1" colspan="1"
-                                    aria-label="Status: activate to sort column ascending" style="width: 51px;">Status</th>
-                                <th class="sorting" tabindex="0" aria-controls="example" rowspan="1" colspan="1"
-                                    aria-label="Updated at: activate to sort column ascending" style="width: 84px;">Updated
-                                    at</th>
-                                <th class="details-control sorting_disabled" rowspan="1" colspan="1" aria-label=""
-                                    style="width: 3px;"></th>
-                            </tr>
+                            <th>ID</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>DESTN Country</th>
+                            <th>Weight</th>
+                            <th>Tracking No.</th>
+                            <th>Label</th>
+                            <th>Status</th>
+                            <th>Operation</th>
                         </thead>
                         <tbody>
-                            <tr class="odd">
-                                <td valign="top" colspan="8" class="dataTables_empty">No data available in table</td>
-                            </tr>
+                            @forelse ($shipments as $key => $shipment)
+                                <tr>
+                                    <td>{{ ++$key }}</td>
+                                    <td>{{ $shipment->fit_express_party_detail[0]->CompanyName }}</td>
+                                    <td>{{ $shipment->fit_express_party_detail[1]->CompanyName }}</td>
+                                    <td>{{ $shipment->fit_express_party_detail[1]->CountryCode }}</td>
+                                    <td>{{ $shipment->fit_express_product_details->GrossWeight }}</td>
+                                    <td>{{$shipment->UPSTrackingNo ?? '-' }}</td>
+                                    <td>
+                                        @if ($shipment->Filename)
+                                            <a href="{{asset($shipment->Filename)}}" target="_blank">{{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}</a>
+                                            @else
+                                            '-'
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if (Session::get('user_profile')->Role == 'Agent')
+                                            @if ($shipment->Filename == null)
+                                                <span class="badge badge-outline-warning">Pending Payment</span>
+                                            @else
+                                                <span class="badge badge-success">Payed</span>
+                                            @endif
+                                        @else
+                                            @if ($shipment->Filename == null)
+                                                <span class="badge badge-outline-primary">Pending Submission</span>
+                                            @else
+                                                <span class="badge badge-success">Submitted</span>
+                                            @endif
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if (Session::get('user_profile')->Role == 'Agent')
+                                            @if ($shipment->Filename == null)
+                                                <a href="#" id="{{ $shipment->Id }}"
+                                                    class="btn btn-sm btn-warning pay">Pay</a>
+                                            @else
+                                                <span class="badge badge-success">Payed</span>
+                                                {{-- <span class="btn btn-outline-info btn-sm p-1"><i class="icon-eye"></i></span> --}}
+                                            @endif
+                                        @else
+                                            <a href="#" class="btn btn-primary">Submit</a>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
-            {{-- <div class="row">
-                <div class="col-sm-12 col-md-5"></div>
-                <div class="col-sm-12 col-md-7"></div>
-            </div> --}}
         </div>
     </div>
 @endsection
 
 @section('scripts')
+    <script>
+        $(function() {
+            $('#shipmentTable').DataTable();
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            $('.pay').each(function() {
+                $(this).on('click', function() {
+                    var id = $(this).attr('id');
+                    /* send request for processing */
+                    $.ajax({
+                        url: '{{ route('processShipment') }}',
+                        type: 'POST',
+                        data: {
+                            'shipmentID': id
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                swal('SUCCESS', 'Shipment Created Successfully!!', 'success');
+                            }else{
+                                swal('ERROR !', response.error, 'error');
+                            }
+                        },
+                        beforeSend: function() {
+                            $('.loader').show();
+                        },
+                        complete: function() {
+                            $('.loader').hide();
+                        },
+                        error: function(err) {
+                            console.log(err);
+                        }
+                    });
+
+
+                });
+            })
+        });
+    </script>
 
 @endsection

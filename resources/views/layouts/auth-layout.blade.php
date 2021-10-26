@@ -19,9 +19,7 @@
     <link href="{{ asset('css/vertical-layout-light/style.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('vendors/feather/feather.css') }}">
     <link rel="stylesheet" href="{{ asset('vendors/ti-icons/css/themify-icons.css') }}">
-
-    <link rel="stylesheet" href="../vendors/datatables.net-bs4/dataTables.bootstrap4.css">
-    <link rel="stylesheet" type="text/css" href="../css/select.dataTables.min.css">
+    <link rel="stylesheet" href="{{ asset('css/vendor.bundle.base.css') }}">
     @yield('styles')
 </head>
 
@@ -30,7 +28,7 @@
         <div class="container">
             <div class="main-panel">
                 <div class="">
-                    <main class="py-4">
+                    <main class="">
                         @yield('content')
                     </main>
                 </div>
@@ -41,10 +39,6 @@
      <script src="{{ asset('js/app.js') }}"></script>
      <script src="{{ asset('js/template.js') }}"></script>
 
-     <script src="../vendors/datatables.net/jquery.dataTables.js"></script>
-     {{-- <script src="../vendors/datatables.net-bs4/dataTables.bootstrap4.js"></script> --}}
-     {{-- <script src="../js/dataTables.select.min.js"></script> --}}
-     {{-- <script src="../js/data-table.js"></script> --}}
      @yield('scripts')
 </body>
 </html>

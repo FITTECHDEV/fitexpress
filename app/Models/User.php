@@ -12,16 +12,34 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    protected $table = 'UPS_User';
+
+    // protected $primaryKey = 'uuid';
+
+    public $timestamps = false;
+
+    protected $primaryKey  = 'LoginID';
+
+    protected $keyType = 'string';
+    
+    public $incrementing = false;
+
     /**
      * The attributes that are mass assignable.
      *
      * @var string[]
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+        'Name',
+        'LoginID',
+        'ID',
+        'OfficeCode',
+        'Role',
+        'IsActive',
+        'ChangePassword',
+        'Code',
+        'password'
+];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -41,4 +59,5 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
 }

@@ -22,19 +22,39 @@
 
     <link rel="stylesheet" href="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.css')}}">
     <link rel="stylesheet" type="text/css" href="{{ asset('css/select.dataTables.min.css') }}">
-
-
+    <style>
+        .overlay{
+            display: none;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 999;
+            background: rgba(255,255,255,0.8) url({{asset('images/loader.svg')}}) center no-repeat;
+        }
+        /* Turn off scrollbar when body element has the loading class */
+        body.loading{
+            overflow: hidden;
+        }
+        /* Make spinner image visible when body element has the loading class */
+        body.loading .overlay{
+            display: block;
+        }
+        </style>
     @yield('styles')
 </head>
 
 <body>
     <div id="app">
+        <div class="overlay"></div>
+
         <div class="container-fluid page-body-wrapper">
             @include('includes._navbar')
             @include('includes._sidebar')
             <div class="main-panel">
                 <div class="content-wrapper">
-                    <main class="py-4">
+                    <main class="">
                         @include('sweetalert::alert')
                         @yield('content')
                     </main>
@@ -50,9 +70,19 @@
      <script src="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.js') }}"></script>
      <script src="{{ asset('js/dataTables.select.min.js') }}"></script>
      <script src="{{ asset('js/data-table.js') }}"></script>
+     <script src="{{asset('js/hoverable-collapse.js')}}"></script>
 
      <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
-
+  <script>
+         $(document).on({
+            ajaxStart: function(){
+                $("body").addClass("loading");
+            },
+            ajaxStop: function(){
+                $("body").removeClass("loading");
+            }
+        });
+        </script>
      @yield('scripts')
 </body>
 </html>
