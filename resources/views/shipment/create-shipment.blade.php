@@ -298,7 +298,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <label for="shipToCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
@@ -314,13 +314,39 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="shipToCountryCode">Code <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="shipToCountryCode" id="shipToCountryCode"
+                                    aria-label="Ship To City" placeholder="Ship To Country Code">
+                                <span id="msg_ship_to_city" class="text-danger"></span>
+                                @error('shipToCountryCode')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <label for="shipToCity">City <span style="color: red">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="shipToCity" id="shipToCity"
                                     aria-label="Ship To City" placeholder="Ship To City">
                                 <span id="msg_ship_to_city" class="text-danger"></span>
                                 @error('shipToCity')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="shipToProvince">Province <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="shipToProvince" id="shipToProvince"
+                                    aria-label="Ship To City" placeholder="Ship To Province">
+                                <span id="msg_ship_to_city" class="text-danger"></span>
+                                @error('shipToProvince')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
