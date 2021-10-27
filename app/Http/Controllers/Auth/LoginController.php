@@ -84,6 +84,7 @@ class LoginController extends Controller
         );
        // login user
         $user = User::where('LoginID',$request->LoginID)->first();
+        // dd($user);
         // success status
         if ($results[0]->Status === "Sucess") {
             // dd(json_encode($results[0]));

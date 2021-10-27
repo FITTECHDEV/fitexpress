@@ -4,9 +4,9 @@
             {{-- <img src="images/logo.svg" class="mr-2" alt="logo"/> --}}
             {{ config('app.name', 'Fit Express') }}
         </a>
-        <a class="navbar-brand brand-logo-mini" href="index.html">
+        <a class="navbar-brand brand-logo-mini" href="/home">
             {{-- <img src="images/logo-mini.svg" alt="logo"/> --}}
-            {{ env('APP_NAME', 'Fit Express') }}
+            {{ 'FITEXpr' }}
         </a>
     </div>
     <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">

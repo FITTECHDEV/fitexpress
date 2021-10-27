@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
 @section('styles')
-
+<style>
+    #shipmentTable td{
+        padding: 2px;
+        text-align: center;
+    }
+</style>
 @endsection
 
 @section('content')
@@ -20,10 +25,10 @@
         </div>
     </div>
     <div class="table-responsive">
-        <div id="example_wrapper" class="r">
+        <div id="example_wrapper" class="">
             <div class="row">
                 <div class="col-sm-12">
-                    <table id="shipmentTable" class="display expandable-table dataTable" style="width: 100%;" role="grid">
+                    <table id="shipmentTable" class="table display expandable-table dataTable table-bordered table-hover table-striped" style="width: 100%;" role="grid">
                         <thead>
                             <th>ID</th>
                             <th>From</th>
@@ -39,28 +44,30 @@
                             @forelse ($shipments as $key => $shipment)
                                 <tr>
                                     <td>{{ ++$key }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail[0]->CompanyName }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail[1]->CompanyName }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail[1]->CountryCode }}</td>
+                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->AddressLine1 }}</td>
+                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->AddressLine1}}</td>
+                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
                                     <td>{{ $shipment->fit_express_product_details->GrossWeight }}</td>
-                                    <td>{{$shipment->UPSTrackingNo ?? '-' }}</td>
+                                    <td>{{$shipment->UPSTrackingNo ?? "-" }}</td>
                                     <td>
                                         @if ($shipment->Filename)
-                                            <a href="{{asset($shipment->Filename)}}" target="_blank">{{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}</a>
+                                            <a href="{{asset($shipment->Filename)}}" target="_blank">
+                                                {{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}
+                                            </a>
                                             @else
-                                            '-'
+                                            {{ "-" }}
                                         @endif
                                     </td>
                                     <td>
                                         @if (Session::get('user_profile')->Role == 'Agent')
-                                            @if ($shipment->Filename == null)
-                                                <span class="badge badge-outline-warning">Pending Payment</span>
+                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                                <span class="badge badge-outline-warning ">Pending Payment</span>
                                             @else
                                                 <span class="badge badge-success">Payed</span>
                                             @endif
                                         @else
-                                            @if ($shipment->Filename == null)
-                                                <span class="badge badge-outline-primary">Pending Submission</span>
+                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                                <a href="#"  id="{{ $shipment->Id }}" class="btn btn-outline-primary pay">Pending Submission</a>
                                             @else
                                                 <span class="badge badge-success">Submitted</span>
                                             @endif
@@ -68,15 +75,18 @@
                                     </td>
                                     <td>
                                         @if (Session::get('user_profile')->Role == 'Agent')
-                                            @if ($shipment->Filename == null)
+                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
                                                 <a href="#" id="{{ $shipment->Id }}"
                                                     class="btn btn-sm btn-warning pay">Pay</a>
                                             @else
                                                 <span class="badge badge-success">Payed</span>
-                                                {{-- <span class="btn btn-outline-info btn-sm p-1"><i class="icon-eye"></i></span> --}}
                                             @endif
                                         @else
-                                            <a href="#" class="btn btn-primary">Submit</a>
+                                        @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                            <a href="#"  id="{{ $shipment->Id }}" class="btn btn-outline-primary pay">Submit</a>
+                                        @else
+                                            <span class="badge badge-success">Submitted</span>
+                                        @endif
                                         @endif
                                     </td>
                                 </tr>
@@ -113,6 +123,7 @@
                         success: function(response) {
                             if (response.success) {
                                 swal('SUCCESS', 'Shipment Created Successfully!!', 'success');
+                                location.reload();
                             }else{
                                 swal('ERROR !', response.error, 'error');
                             }

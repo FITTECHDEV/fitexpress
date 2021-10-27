@@ -33,7 +33,7 @@
 @endsection
 
 @section('content')
-       <div class="row">
+    <div class="row">
         <div class="col-md-12 text-center">
             <span id="form-errors"></span>
         </div>
@@ -335,7 +335,7 @@
                                 <textarea class="form-control form-control-sm" name="shipToAddressLineOne"
                                     id="shipToAddressLineOne" aria-label="Ship From Address Line"
                                     placeholder="The Ship To street address including name and number "></textarea>
-                                <span id="msg_ship_to_address_line" class="text-danger"></span>
+                                <span id="msg_ship_to_address_line_one" class="text-danger"></span>
                                 @error('shipToAddressLineOne')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -349,7 +349,7 @@
                                 <textarea class="form-control form-control-sm" name="shipToAddressLineTwo"
                                     id="shipToAddressLineTwo" aria-label="Ship From Address Line"
                                     placeholder="Alternative Ship To street address including name and number "></textarea>
-                                <span id="msg_ship_to_address_line" class="text-danger"></span>
+                                <span id="msg_ship_to_address_line_two" class="text-danger"></span>
                                 @error('shipToAddressLineTwo')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -462,10 +462,11 @@ is-invalid
 
                         <div class="col-md-6">
                             <div class="form-group pt-4">
-                                <label for="    ">Declared Value For Carriage</label>
+                                <label for="    ">Declared Value For Carriage <span style="color: red">*</span></label>
                                 <input type="text" name="declaredValueForCarriage"
                                     class="form-control @error('declaredValueForCarriage')  is-invalid @enderror"
                                     id="declaredValueForCarriage" placeholder="Declared Value for carriage">
+                                <span id="msg_declared_value_for_carriage" class="text-danger"></span>
                                 @error('declaredValueForCarriage')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -528,7 +529,7 @@ is-invalid
                     </div>
                     <div class="row justify-content-center p-2" id="create_shipment">
                         <div class="col-md-4 text-center">
-                            <button type="submit" class="btn btn-info btn-inline shadow" id="create_shipment_btn"><i
+                            <button type="button" class="btn btn-info btn-inline shadow" id="create_shipment_btn"><i
                                     class="icon-plus"></i>
                                 Create
                                 Shipment</button>
@@ -580,7 +581,7 @@ is-invalid
 
             $input.on('keyup', function() {
                 clearTimeout(typingTimer);
-                if ($(this).val() != null) {
+                if ($(this).val() != '') {
                     typingTimer = setTimeout(() => {
                         doneTyping($(this).val());
                     }, doneTypingInterval);
@@ -602,26 +603,34 @@ is-invalid
                     },
                     success: function(data) {
                         if (data[0].Status === 'Failed') {
-                            $("#msg_shiper_account_number").html(data[0].Status);
+                            /* $("#msg_shiper_account_number").html(data[0].Status);*/
+                            $("#msg_shiper_account_number").html('Account Not Found');
                             console.log(data[0]);
-                        }else if(data[0].Status === 'Success'){
-                            $("#msg_shiper_account_number").removeClass('text-danger').addClass('text-success').html(data[0].Status);
+                        } else if (data[0].Status === 'Success') {
+                            /*$("#msg_shiper_account_number").removeClass('text-danger').addClass('text-success').html(data[0].Status);*/
+                            $("#msg_shiper_account_number").removeClass('text-danger').addClass(
+                                'text-success').html('OK !');
                             console.log(data[0]);
                             /* populate the values to the inputs */
-                             $('#shipFromName').val(data[0].PartyName);
-                             $('#shipFromAddressLineOne').val(data[0].AddressLine1);
-                             $('#shipFromAddressLineTwo').val(data[0].AddressLine2);
-                             $('#shipFromPhoneNumber').val(data[0].PhoneNumber);
-                             $('#shipFromCity').val(data[0].City);
-                             $('#shipFromEmail').val(data[0].Email);
-                             $('#shipFromCountryOrTerritory').val(data[0].CountryCode);
-                             $('#shipFromPostalCode').val(data[0].Pin);
+                            $('#shipFromName').val(data[0].PartyName);
+                            $('#shipFromAddressLineOne')[0].value=data[0].AddressLine1;
+                            $('#shipFromAddressLineTwo').val(data[0].AddressLine2);
+                            $('#shipFromPhoneNumber')[0].value=data[0].PhoneNumber;
+                            $('#shipFromCity').val(data[0].City);
+
+
+                            if (data[0].Email != null) {
+                                $('#shipFromEmail').val(data[0].Email);
+                            }
+                            $('#shipFromCountryOrTerritory').val(data[0].CountryCode);
+                            $('#shipFromPostalCode').val(data[0].Pin);
+                            $('#shipFromAttentionName').val(data[0].FirstName);
                             /**shippersVATNo
-                            shipFromAttentionName
+
                              */
                         }
                     },
-                    error: function(error){
+                    error: function(error) {
                         console.log('error');
                     }
                 });
@@ -691,35 +700,49 @@ is-invalid
                         if (response.success) {
                             $('#form-errors').hide();
                             $('#reset-btn').click();
-                            swal("Success!", JSON.parse(JSON.stringify(response.success)),
-                                "success");
+                            swal("Success!", JSON.parse(JSON.stringify(response.success)), "success");
                             /* $('#smartwizard').smartWizard("reset");*/
 
                         } else {
-                            /*$('.loader').hide();
-                             $('#smartwizard').smartWizard("reset");*/
+                            /*$('.loader').hide();*/
+                            $('#smartwizard').smartWizard("reset");
                             swal("Something went wrong!", JSON.parse(JSON.stringify(response
                                 .error)), "error");
                             console.log("response " + JSON.parse(JSON.stringify(response)));
                         }
                     },
-                   /* beforeSend: function() {
-                        $('.loader').show();
-                    },
-                    complete: function() {
-                        $('.loader').hide();
-                    },*/
+                    /* beforeSend: function() {
+                         $('.loader').show();
+                     },
+                     complete: function() {
+                         $('.loader').hide();
+                     },*/
                     error: function(response) {
                         console.log(response);
                         $('.loader').hide();
 
                         $('#smartwizard').smartWizard("reset");
 
-                        swal("Check the data again!", response.responseJSON.message, "error");
-
-                        $('#form-errors').show();
-                        $('#form-errors').html("<span class='alert alert-danger'>" + response
-                            .responseJSON.message + "</span>");
+                        if (response.responseJSON.message) {
+                            $('#form-errors').show();
+                            swal("Check the data again!", response.responseJSON.message,
+                                "error");
+                            $('#form-errors').html("<span class='alert alert-danger'>" +
+                                response.responseJSON.message + "</span>");
+                        }
+                        if (response.responseJSON.errors.declaredValueForCarriage) {
+                            $("#msg_declared_value_for_carriage").html(response.responseJSON
+                                .errors
+                                .declaredValueForCarriage);
+                        } else {
+                            $("#msg_declared_value_for_carriage").html("");
+                        }
+                        if(response.responseJSON.errors.shipToAttentionName) {
+                            $("#msg_ship_to_attention_name").html(response.responseJSON
+                                .errors.shipToAttentionName);
+                        } else {
+                            $("#msg_ship_to_attention_name").html("");
+                        }
                         if (response.responseJSON.errors.receiversVATNo) {
                             $("#msg_receivers_vat_no").html(response.responseJSON.errors
                                 .receiversVATNo);
@@ -737,6 +760,12 @@ is-invalid
                                 .shipFromEmail);
                         } else {
                             $("#msg_ship_from_email").html("");
+                        }
+                        if (response.responseJSON.errors.packageWeight) {
+                            $("#msg_package_weight").html(response.responseJSON.errors
+                                .packageWeight);
+                        } else {
+                            $("#msg_package_weight").html("");
                         }
                         if (response.responseJSON.errors.shipperAccountNumber) {
                             $("#msg_shiper_account_number").html(response.responseJSON.errors
@@ -842,20 +871,20 @@ is-invalid
                             $("#msg_ship_to_phone").html("");
                         }
                         if (response.responseJSON.errors.shipToAddressLineOne) {
-                            $("#msg_ship_to_address_line").html(response.responseJSON.errors
+                            $("#msg_ship_to_address_line_one").html(response.responseJSON.errors
                                 .shipToAddressLineOne);
                         } else {
-                            $("#msg_ship_to_address_line").html("");
+                            $("#msg_ship_to_address_line_one").html("");
                         }
                         if (response.responseJSON.errors.shipToAddressLineTwo) {
-                            $("#msg_ship_to_address_line").html(response.responseJSON.errors
+                            $("#msg_ship_to_address_line_two").html(response.responseJSON.errors
                                 .shipToAddressLineTwo);
                         } else {
-                            $("#msg_ship_to_address_line").html("");
+                            $("#msg_ship_to_address_line_two").html("");
                         }
                         if (response.responseJSON.errors.shipToCity) {
                             $("#msg_ship_to_city").html(response.responseJSON.errors
-                                .shipToCity);
+                            .shipToCity);
                         } else {
                             $("#msg_ship_to_city").html();
                         }
@@ -864,48 +893,73 @@ is-invalid
             });
 
             $('#smartwizard').smartWizard({
-                selected: 0, /* Initial selected step, 0 = first step*/
-                theme: 'arrows', /* theme for the wizard, related css need to include for other than default theme*/
-                justified: true, /* Nav menu justification. true/false*/
-                darkMode: false, /* Enable/disable Dark Mode if the theme supports. true/false*/
-                autoAdjustHeight: true, /* Automatically adjust content height*/
-                cycleSteps: false, /* Allows to cycle the navigation of steps*/
-                backButtonSupport: true, /* Enable the back button support*/
-                enableURLhash: true, /* Enable selection of the step based on url hash*/
+                selected: 0,
+                /* Initial selected step, 0 = first step*/
+                theme: 'arrows',
+                /* theme for the wizard, related css need to include for other than default theme*/
+                justified: true,
+                /* Nav menu justification. true/false*/
+                darkMode: false,
+                /* Enable/disable Dark Mode if the theme supports. true/false*/
+                autoAdjustHeight: true,
+                /* Automatically adjust content height*/
+                cycleSteps: false,
+                /* Allows to cycle the navigation of steps*/
+                backButtonSupport: true,
+                /* Enable the back button support*/
+                enableURLhash: true,
+                /* Enable selection of the step based on url hash*/
                 transition: {
-                    animation: 'slide-vertical', /* Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing*/
-                    speed: '400', /* Transion animation speed*/
+                    animation: 'slide-vertical',
+                    /* Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing*/
+                    speed: '400',
+                    /* Transion animation speed*/
                     easing: '' /* Transition animation easing. Not supported without a jQuery easing plugin*/
                 },
                 toolbarSettings: {
-                    toolbarPosition: 'bottom', /* none, top, bottom, both*/
-                    toolbarButtonPosition: 'center', /* left, right, center*/
-                    showNextButton: true, /* show/hide a Next button*/
-                    showPreviousButton: true, /* show/hide a Previous button*/
+                    toolbarPosition: 'bottom',
+                    /* none, top, bottom, both*/
+                    toolbarButtonPosition: 'center',
+                    /* left, right, center*/
+                    showNextButton: true,
+                    /* show/hide a Next button*/
+                    showPreviousButton: true,
+                    /* show/hide a Previous button*/
                     toolbarExtraButtons: [
                         /* btnFinish*/
                     ] /* Extra buttons to show on toolbar, array of jQuery input/buttons elements*/
                 },
                 anchorSettings: {
-                    anchorClickable: true, /* Enable/Disable anchor navigation*/
-                    enableAllAnchors: false, /* Activates all anchors clickable all times*/
-                    markDoneStep: true, /* Add done state on navigation*/
-                    markAllPreviousStepsAsDone: true, /* When a step selected by url hash, all previous steps are marked done*/
-                    removeDoneStepOnNavigateBack: false, /* While navigate back done step after active step will be cleared*/
+                    anchorClickable: true,
+                    /* Enable/Disable anchor navigation*/
+                    enableAllAnchors: false,
+                    /* Activates all anchors clickable all times*/
+                    markDoneStep: true,
+                    /* Add done state on navigation*/
+                    markAllPreviousStepsAsDone: true,
+                    /* When a step selected by url hash, all previous steps are marked done*/
+                    removeDoneStepOnNavigateBack: false,
+                    /* While navigate back done step after active step will be cleared*/
                     enableAnchorOnDoneStep: true /* Enable/Disable the done steps navigation*/
                 },
                 keyboardSettings: {
-                    keyNavigation: false, /* Enable/Disable keyboard navigation(left and right keys are used if enabled)*/
-                    keyLeft: [37], /* Left key code*/
+                    keyNavigation: false,
+                    /* Enable/Disable keyboard navigation(left and right keys are used if enabled)*/
+                    keyLeft: [37],
+                    /* Left key code*/
                     keyRight: [39] /* Right key code*/
                 },
-                lang: { /* Language variables for button*/
+                lang: {
+                    /* Language variables for button*/
                     next: 'Next',
                     previous: 'Previous'
                 },
-                disabledSteps: [], /* Array Steps disabled*/
-                errorSteps: [], /* Highlight step with errors*/
-                hiddenSteps: [], /* Hidden steps*/
+                disabledSteps: [],
+                /* Array Steps disabled*/
+                errorSteps: [],
+                /* Highlight step with errors*/
+                hiddenSteps: [],
+                /* Hidden steps*/
                 goToStep: function(stepNum) {
                     this._showStep(stepNum);
                 }
@@ -944,27 +998,27 @@ is-invalid
             });
 
             /* remember the selected value
-            /* var selectedVal = jQuery.cookie("selected-val");
-            /* var selectedVal2 = jQuery.cookie("selected-val2");
-            /* if (selectedVal || selectedVal2) {
-            /*     jQuery("#ship_from_country_territory").val(selectedVal);
-            /*     jQuery("#ship_to_country_territory").val(selectedVal2);
-            /* }
-            /* jQuery("#ship_from_country_territory").on("change", function() {
-            /*     var selection = jQuery(this).val();
-            /*     jQuery.cookie("selected-val", selection, {
-            /*         expires: 365,
-            /*         path: '/shipment/create#step-1'
-            /*     })
-            /* });
+                /* var selectedVal = jQuery.cookie("selected-val");
+                /* var selectedVal2 = jQuery.cookie("selected-val2");
+                /* if (selectedVal || selectedVal2) {
+                /*     jQuery("#ship_from_country_territory").val(selectedVal);
+                /*     jQuery("#ship_to_country_territory").val(selectedVal2);
+                /* }
+                /* jQuery("#ship_from_country_territory").on("change", function() {
+                /*     var selection = jQuery(this).val();
+                /*     jQuery.cookie("selected-val", selection, {
+                /*         expires: 365,
+                /*         path: '/shipment/create#step-1'
+                /*     })
+                /* });
 
-           jQuery("#ship_to_country_territory").on("change", function() {
-               var selection2 = jQuery(this).val();
-               jQuery.cookie("selected-val2", selection2, {
-                   expires: 365,
-                   path: '/shipment/create#step-2'
-               })
-           });*/
+               jQuery("#ship_to_country_territory").on("change", function() {
+                   var selection2 = jQuery(this).val();
+                   jQuery.cookie("selected-val2", selection2, {
+                       expires: 365,
+                       path: '/shipment/create#step-2'
+                   })
+               });*/
         });
     </script>
 @endsection

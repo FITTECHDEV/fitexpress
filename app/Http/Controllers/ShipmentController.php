@@ -7,6 +7,7 @@ use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\Shipment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Session;
@@ -26,7 +27,11 @@ class ShipmentController extends Controller
     public function index()
     {
         // get shipmentinfor
-        $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details','fit_express_party_detail'])->get();
+        $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details','fit_express_party_detail'])
+                    ->where('CreatedBy', Auth::user()->Name)
+                    ->select('Id', 'UPSTrackingNo', 'Filename')
+                    ->latest('CreatedOn')
+                    ->get();
         return view('shipment.index', ['shipments' => $shipments]);
     }
 
@@ -201,7 +206,7 @@ class ShipmentController extends Controller
                 // var_dump($accept); // Accept holds the label and additional information
 
                 // generate label
-                $label_file = $request->shipToName.'_'.time().".gif"; //label name
+                $label_file = $accept->PackageResults->TrackingNumber.".gif"; //label name
                 $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
                 $ifp = fopen($label_file, 'wb'); //file
                 fwrite($ifp, base64_decode($base64_string));//create fiel
@@ -212,7 +217,7 @@ class ShipmentController extends Controller
 
                 // save shipment number and tracking number
                 FIT_ExpressShipmentInfo::where('Id', $validated['shipmentID'])->update([
-                    'UPSShipmentNo' => $accept->ShipmentIdentificationNumber,
+                    // 'UPSShipmentNo' => $accept->ShipmentIdentificationNumber,
                     'UPSTrackingNo' => $accept->PackageResults->TrackingNumber,
                     'Filename' => 'labels/'.$label_file,
                     'UPSSubmitDate' => \Carbon\Carbon::now()
@@ -318,26 +323,27 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+
         $validator = $request->validate([
             "shipFromName"=> "required|min:1|max:35|string",
             "shipFromAttentionName" => 'max:35|string',
             "shipFromCountryOrTerritory" => "required|string|max:2",
             "shipFromPhoneNumber" => "required",
             "shipFromAddressLineOne" => "required|min:1|max:30",
-            "shipFromAddressLineTwo" => "min:1|max:30",
+            "shipFromAddressLineTwo" => "max:30",
             "shipFromPostalCode" => "min:1|max:9",
             "shipFromCity" => "required|min:1|max:30",
             "shipperStateProvinceCode" => "min:2|max:5",
-            "shipFromEmail" =>  "email",
+            "shipFromEmail" =>  "",
             "shippersVATNo" => "",
             "shipperAccountNumber" => "required",
 
             "shipToName" => "required|min:1|max:35|string",
-            "shipToAttentionName" => 'max:35|string',
+            "shipToAttentionName" => "max:35",
             "shipToCountryOrTerritory" => "required|string|max:2",
             "shipToPhoneNumber" => "required",
             "shipToAddressLineOne" => "required||min:1|max:30",
-            "shipToAddressLineTwo" => "min:1|max:30",
+            "shipToAddressLineTwo" => "max:30",
             "shipToCity" => "required|min:1|max:30",
             "shipToPostalCode" => "required",
             "shippersVATNo" => "",
@@ -356,15 +362,18 @@ class ShipmentController extends Controller
             // "serviceLevel" => ""
         ]);
 
-        DB::beginTransaction();
+        // dd($request);
+
 
         try {
+            DB::beginTransaction();
 
             //* create shipment
             $fitExpressShipmentInfor = new FIT_ExpressShipmentInfo();
             $fitExpressShipmentInfor->Id = Str::uuid();
             $fitExpressShipmentInfor->ServiceLevel = "02";
             $fitExpressShipmentInfor->OfficeCode = Session::get('user_profile')->OfficeCode;
+            $fitExpressShipmentInfor->UPSShipmentNo = $request->shippersAccountNumber;
             $fitExpressShipmentInfor->GoodDescription = "test";
             $fitExpressShipmentInfor->TotalPackages = 0.0;
             $fitExpressShipmentInfor->TotalGrossWeight = 0.0;
@@ -375,6 +384,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->TotalDeclaredValueCurr = 'KSH';
             $fitExpressShipmentInfor->ShipmentReferenceNo1 = 'test1';
             $fitExpressShipmentInfor->ShipmentReferenceNo2 = "test2";
+            $fitExpressShipmentInfor->CreatedBy = Auth::user()->Name;
             $fitExpressShipmentInfor->save();
 
             //* express product details
@@ -430,7 +440,7 @@ class ShipmentController extends Controller
             $fitExpressPartyDetails->PartyType = 'shipTo';
             $fitExpressPartyDetails->UPSCode = Session::get('user_profile')->OfficeCode;
             $fitExpressPartyDetails->CompanyName = $request->shipToName;
-            $fitExpressPartyDetails->AddressLine1 = $request->shipToAddressLineTwo;
+            $fitExpressPartyDetails->AddressLine1 = $request->shipToAddressLineOne;
             $fitExpressPartyDetails->AddressLine2 = $request->shipToAddressLineTwo;
             $fitExpressPartyDetails->City = $request->shipToCity;
             $fitExpressPartyDetails->Province = '';
@@ -449,12 +459,12 @@ class ShipmentController extends Controller
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            var_dump($e->getMessage());
-            return response()->json([
-                'success' => false,
-                'error' => 'Shipment Not created !!',
-            ], 422);
-            // return response()->json(['success'=>false,'error' => $e->getMessage()], 200);
+            // var_dump($e->getMessage());
+            // return response()->json([
+            //     'success' => false,
+            //     'error' => 'Shipment Not created !!',
+            // ], 422);
+            return response()->json(['success'=>false,'error' => $e->getMessage()], 200);
 
         }
 
