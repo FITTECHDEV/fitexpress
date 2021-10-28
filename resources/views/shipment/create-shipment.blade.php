@@ -651,7 +651,7 @@ is-invalid
             // });*/
 
             /* FETCHING DATA FROM JSON FILE*/
-            $.getJSON("../files/country.json", function(data) {
+            $.getJSON('{{asset("files/country.json")}}', function(data) {
                 var code = '';
                 /* ITERATING THROUGH OBJECTS*/
                 $.each(data, function(key, value) {
@@ -710,7 +710,7 @@ is-invalid
                         $('.loader').hide();
                     },*/
                     error: function(response) {
-                        console.log(response);
+                        /*console.log(response);*/
                         $('.loader').hide();
 
                         $('#smartwizard').smartWizard("reset");
