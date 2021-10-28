@@ -163,6 +163,11 @@
                                     name="shipFromCountryOrTerritory" id="shipFromCountryOrTerritory"
                                     aria-label="Ship From Country or Territory">
                                     <option value="" selected disabled>Select Country or Territory</option>
+                                    @forelse ($countries as $country)
+                                        <option value="{{ json_encode([$country->CountryID, $country->CountryCode,$country->CountryName])}}">{{$country->CountryName}}</option>
+                                    @empty
+                                        <option value="" disabled>No Country Data</option>
+                                    @endforelse
                                 </select>
                                 <span id="msg_ship_from_country_territory" class="text-danger"></span>
                                 @error('shipFromCountryOrTerritory')
@@ -266,6 +271,71 @@
                                 @enderror
                             </div>
                         </div>
+                    </div><div class="row">
+                        <div class="col-md-6 " id="shipToCountryOrTerritoryCol">
+                            <div class="form-group">
+                                <label for="shipToCountryOrTerritory">Country or Territory<span
+                                        style="color: red">*</span></label>
+                                <select class="form-control form-control-sm" name="shipToCountryOrTerritory"
+                                    id="shipToCountryOrTerritory" aria-label="Ship From Country or Territory">
+                                    <option value="" selected disabled>Select Country or Territory</option>
+                                    @forelse ($countries as $country)
+                                        <option value="{{ json_encode([$country->CountryID, $country->CountryCode,$country->CountryName])}}">{{$country->CountryName}}</option>
+                                    @empty
+                                        <option value="" disabled>No Country Data</option>
+                                    @endforelse
+                                </select>
+                                <span id="msg_ship_to_country_territory" class="text-danger"></span>
+                                @error('shipToCountryOrTerritory')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6" id="shipToCityCol">
+                            <div class="form-group">
+                                <label for="shipToCity">City <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="shipToCity" id="shipToCity"
+                                    aria-label="Ship To City" placeholder="Ship To City">
+                                <span id="msg_ship_to_city" class="text-danger"></span>
+                                @error('shipToCity')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-none" id="shipToProvinceCol">
+                            <div class="form-group">
+                                <label for="shipToProvince">Province <span style="color: red">*</span></label>
+                                <select class="form-control form-control-sm" name="shipToProvince" id="shipToProvince"
+                                    aria-label="Ship To City">
+                                    <option value="" disabled selected>Select Province</option>
+                                </select>
+                                <span id="msg_ship_to_province" class="text-danger"></span>
+                                @error('shipToProvince')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-none" id="shipToStateCol">
+                            <div class="form-group">
+                                <label for="shipToState">State <span style="color: red">*</span></label>
+                                <select class="form-control form-control-sm" name="shipToState" id="shipToState"
+                                    aria-label="Ship To State">
+                                    <option value="" disabled selected>Select State</option>
+                                </select>
+                                <span id="msg_ship_to_state" class="text-danger"></span>
+                                @error('shipToState')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-md-6">
@@ -282,7 +352,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" id="shipToPostalCodeCol">
                             <div class="form-group">
                                 <label for="shipToPostalCode">Postal Code <span style="color: red">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="shipToPostalCode"
@@ -296,57 +366,13 @@
                                 @enderror
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-3">
+                        <div class="col-md-6 d-none" id="shipToZipCodeCol">
                             <div class="form-group">
-                                <label for="shipToCountryOrTerritory">Country or Territory<span
-                                        style="color: red">*</span></label>
-                                <select class="form-control form-control-sm" name="shipToCountryOrTerritory"
-                                    id="shipToCountryOrTerritory" aria-label="Ship From Country or Territory">
-                                    <option value="" selected disabled>Select Country or Territory</option>
-                                </select>
-                                <span id="msg_ship_to_country_territory" class="text-danger"></span>
-                                @error('shipToCountryOrTerritory')
-                                    <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="shipToCountryCode">Code <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToCountryCode" id="shipToCountryCode"
-                                    aria-label="Ship To City" placeholder="Ship To Country Code">
-                                <span id="msg_ship_to_city" class="text-danger"></span>
-                                @error('shipToCountryCode')
-                                    <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="shipToCity">City <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToCity" id="shipToCity"
-                                    aria-label="Ship To City" placeholder="Ship To City">
-                                <span id="msg_ship_to_city" class="text-danger"></span>
-                                @error('shipToCity')
-                                    <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="shipToProvince">Province <span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToProvince" id="shipToProvince"
-                                    aria-label="Ship To City" placeholder="Ship To Province">
-                                <span id="msg_ship_to_city" class="text-danger"></span>
-                                @error('shipToProvince')
+                                <label for="shipToZipCode">Zip Code <span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="shipToZipCode" id="shipToZipCode"
+                                    aria-label="Ship To Zip Code" placeholder="Ship To Zip Code">
+                                <span id="msg_ship_to_zip_code" class="text-danger"></span>
+                                @error('shipToZipCode')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
@@ -354,6 +380,7 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -424,9 +451,7 @@
                         <div class="col-md-3">
                             <label for="packageType">Package Type<span style="color: red">*</span></label>
                             <select
-                                class="form-control form-control-sm @error('packageType')
-is-invalid
-                            @enderror"
+                                class="form-control form-control-sm @error('packageType') is-invalid @enderror"
                                 name="packageType" id="packageType" aria-label="Ship From Package Type">
                                 <option value="02" selected>My Packaging</option>
                                 <option value="01">UPS Express Envelope</option>
@@ -448,9 +473,7 @@ is-invalid
                             <div class="form-group">
                                 <label for="descriptionOfGoods">Description of goods</label>
                                 <textarea name="descriptonOfGoods" id="descriptonOfGoods"
-                                    class="form-control @error('descriptionOfGoods')
-is-invalid
-                                    @enderror"></textarea>
+                                    class="form-control @error('descriptionOfGoods') is-invalid @enderror"></textarea>
                                 @error('descriptionOfGoods')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -598,8 +621,85 @@ is-invalid
 @endsection
 
 @section('scripts')
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script>
     <script>
         $(document).ready(function() {
+
+            $('#shipToCountryOrTerritory').on('change', function(e){
+                e.preventDefault();
+                var data = jQuery.parseJSON( $(this).val());
+                switch (data[1]) {
+                    /* show province postalcode city */
+                    case 'CA':
+                    /*reduce country and city inputs*/
+                    $('#shipToCountryOrTerritoryCol, #shipToCityCol').removeClass('col-md-6').addClass('col-md-3');
+                    /*display province*/
+                    $('#shipToProvinceCol').removeClass('d-none');
+                    /*fetch Add provinces*//*attach provinces to the select*/
+                    $.ajax({
+                            url: '{{ route("getProvinceState")}}',
+                            type: 'POST',
+                            data: {
+                                'CountryID' : data[0],
+                                '_token' : '{{ csrf_token() }}'
+                            },
+                            success: function(response) {
+                             var export_data = [];
+                                  /**/ var province_option ='';
+                                $.each(response, function(k , v) {
+                                    export_data.push([v.StateID, v.StateCode, v.StateName]);
+                                    province_option += '<option value='+export_data+'>'+v.StateName+'</option>';
+                                });
+                              /*   console.log(export_data); */
+                                $('#shipToProvince').append(province_option);
+                            },
+                            error: function (xmlHttpRequest, textStatus, errorThrown) {
+                                /* console.log(errorThrown);*/
+                            }
+                        });
+                        break;
+                    case 'US':
+                    $('#shipToCountryOrTerritoryCol, #shipToCityCol').removeClass('col-md-6').addClass('col-md-3');
+                    $('#shipToProvinceCol').addClass('d-none');
+                    /* remove postal code add zipcode */
+                    $('#shipToPostalCodeCol').addClass('d-none');
+                    $('#shipToZipCodeCol').removeClass('d-none');
+                    $('#shipToStateCol').removeClass('d-none');
+                        /*fetch Add states*//*attach provinces to the select*/
+                        $.ajax({
+                            url: '{{ route("getProvinceState")}}',
+                            type: 'POST',
+                            data: {
+                                'CountryID' : data[0],
+                                '_token' : '{{ csrf_token() }}'
+                            },
+                            success: function(response) {
+                                var export_data = [];
+                                  /**/ var province_option ='';
+                                $.each(response, function(k , v) {
+                                    export_data.push([v.StateID, v.StateCode, v.StateName]);
+                                    province_option += '<option value='+export_data+'>'+v.StateName+'</option>';
+                                });
+                                $('#shipToState').append(province_option);
+                            },
+                            error: function (xmlHttpRequest, textStatus, errorThrown) {
+                                /* console.log(errorThrown);*/
+                            }
+                        });
+
+
+                        break;
+                    default:
+                    $('#shipToCountryOrTerritoryCol, #shipToCityCol').removeClass('col-md-3').addClass('col-md-6');
+                    $('#shipToProvinceCol').addClass('d-none');
+                    $('#shipToStateCol').addClass('d-none');
+                    $('#shipToZipCodeCol').addClass('d-none');
+                    $('#shipToPostalCodeCol').removeClass('d-none');
+                        break;
+                }
+            });
+
+
 
             var typingTimer; /*timer identifier*/
             var doneTypingInterval = 3000; /*time in ms, 5 second for example*/
@@ -694,9 +794,8 @@ is-invalid
                     code += value.name + '(';
                     code += value.code + ')</option>';
                 });
-                $('#shipToCountryCode').append(code);
-                $('#shipFromCountryOrTerritory').append(code);
-                $('#shipToCountryOrTerritory').append(code);
+               /* $('#shipFromCountryOrTerritory').append(code);
+                $('#shipToCountryOrTerritory').append(code);*/
             });
         });
     </script>
@@ -705,8 +804,6 @@ is-invalid
     <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
     <script>
         $(document).ready(function() {
-
-
 
             $('#form-errors').hide();
             /* Submit the form*/
@@ -755,6 +852,27 @@ is-invalid
                                 "error");
                             $('#form-errors').html("<span class='alert alert-danger'>" +
                                 response.responseJSON.message + "</span>");
+                        }
+                        if (response.responseJSON.errors.shipToZipCode) {
+                            $("#msg_ship_to_zip_code").html(response.responseJSON
+                                .errors
+                                .shipToZipCode);
+                        } else {
+                            $("#msg_ship_to_zip_code").html("");
+                        }
+                        if (response.responseJSON.errors.shipToState) {
+                            $("#msg_ship_to_state").html(response.responseJSON
+                                .errors
+                                .shipToState);
+                        } else {
+                            $("#msg_ship_to_state").html("");
+                        }
+                        if (response.responseJSON.errors.shipToProvince) {
+                            $("#msg_ship_to_province").html(response.responseJSON
+                                .errors
+                                .shipToProvince);
+                        } else {
+                            $("#msg_ship_to_province").html("");
                         }
                         if (response.responseJSON.errors.declaredValueForCarriage) {
                             $("#msg_declared_value_for_carriage").html(response.responseJSON
@@ -1023,20 +1141,20 @@ is-invalid
                 /* return false;*/
             });
 
-            /* remember the selected value
-                /* var selectedVal = jQuery.cookie("selected-val");
-                /* var selectedVal2 = jQuery.cookie("selected-val2");
-                /* if (selectedVal || selectedVal2) {
-                /*     jQuery("#ship_from_country_territory").val(selectedVal);
-                /*     jQuery("#ship_to_country_territory").val(selectedVal2);
-                /* }
-                /* jQuery("#ship_from_country_territory").on("change", function() {
-                /*     var selection = jQuery(this).val();
-                /*     jQuery.cookie("selected-val", selection, {
-                /*         expires: 365,
-                /*         path: '/shipment/create#step-1'
-                /*     })
-                /* });
+            /* remember the selected value*/
+                 var selectedVal = jQuery.cookie("selected-val");
+                 var selectedVal2 = jQuery.cookie("selected-val2");
+                 if (selectedVal || selectedVal2) {
+                     jQuery("#ship_from_country_territory").val(selectedVal);
+                     jQuery("#ship_to_country_territory").val(selectedVal2);
+                 }
+                 jQuery("#ship_from_country_territory").on("change", function() {
+                     var selection = jQuery(this).val();
+                     jQuery.cookie("selected-val", selection, {
+                         expires: 365,
+                         path: '/shipment/create#step-1'
+                     })
+                 });
 
                jQuery("#ship_to_country_territory").on("change", function() {
                    var selection2 = jQuery(this).val();
@@ -1044,7 +1162,7 @@ is-invalid
                        expires: 365,
                        path: '/shipment/create#step-2'
                    })
-               });*/
+               });
         });
     </script>
 @endsection

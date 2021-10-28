@@ -8,6 +8,7 @@ use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\Shipment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Session;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use Ramsey\Uuid\Guid\Guid;
 use RealRashid\SweetAlert\Facades\Alert;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 class ShipmentController extends Controller
@@ -27,11 +29,12 @@ class ShipmentController extends Controller
     public function index()
     {
         // get shipmentinfor
-        $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details','fit_express_party_detail'])
-                    ->where('CreatedBy', Auth::user()->Name)
-                    ->select('Id', 'UPSTrackingNo', 'Filename')
-                    ->latest('CreatedOn')
-                    ->get();
+        $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
+            ->where('CreatedBy', Auth::user()->Name)
+            ->select('Id', 'UPSTrackingNo', 'Filename')
+            ->latest('CreatedOn')
+            ->get();
+
         return view('shipment.index', ['shipments' => $shipments]);
     }
 
@@ -42,8 +45,29 @@ class ShipmentController extends Controller
      */
     public function create()
     {
+        //Cache::forget('countries');
+        // countries
+        $countries = Cache::rememberForever('countries', function () {
+            return DB::table('Cust_Country')
+                ->select('Id as CountryID', 'Code as CountryCode', 'Name as CountryName')
+                ->orderBy('Name', 'ASC')
+                ->get();
+        });
 
-        return view('shipment.create-shipment');
+        return view('shipment.create-shipment', compact('countries'));
+    }
+
+    /**
+     * get province and state
+     * @param CountryID request
+     */
+    public function getProvinceState(Request $request)
+    {
+        $response = DB::table('Cust_State')
+            ->select('Id as StateID', 'Code as StateCode', 'Name as StateName')
+            ->where('CountryID', $request->CountryID)->get();
+
+        return response()->json($response, 200);
     }
 
     /**
@@ -57,7 +81,7 @@ class ShipmentController extends Controller
         ]);
 
         $shipment_package = FIT_ExpressShipmentInfo::findOrFail($validated['shipmentID'])
-                    ->with(['fit_express_product_details','fit_express_party_detail'])->first();
+            ->with(['fit_express_product_details', 'fit_express_party_detail'])->first();
 
         // dd($shipment_package);
 
@@ -101,7 +125,7 @@ class ShipmentController extends Controller
         $address->setAddressLine1($shipment_package->fit_express_party_detail[0]->AddressLine1);
         $address->setPostalCode($shipment_package->fit_express_party_detail[0]->PinCode);
         $address->setCity($shipment_package->fit_express_party_detail[0]->City);
-        // $address->setStateProvinceCode('');
+        $address->setStateProvinceCode($shipment_package->fit_express_party_detail[0]->ProvinceCode);
         $address->setCountryCode($shipment_package->fit_express_party_detail[0]->CountryCode);
         $shipFrom = new \Ups\Entity\ShipFrom();
         $shipFrom->setAddress($address);
@@ -206,12 +230,12 @@ class ShipmentController extends Controller
                 // var_dump($accept); // Accept holds the label and additional information
 
                 // generate label
-                $label_file = $accept->PackageResults->TrackingNumber.".gif"; //label name
+                $label_file = $accept->PackageResults->TrackingNumber . ".gif"; //label name
                 $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
                 $ifp = fopen($label_file, 'wb'); //file
-                fwrite($ifp, base64_decode($base64_string));//create fiel
+                fwrite($ifp, base64_decode($base64_string)); //create fiel
                 // store the file in the labels folder
-                File::move($label_file , 'labels/'.$label_file);
+                File::move($label_file, 'labels/' . $label_file);
                 fclose($ifp); //close the file
 
 
@@ -219,7 +243,7 @@ class ShipmentController extends Controller
                 FIT_ExpressShipmentInfo::where('Id', $validated['shipmentID'])->update([
                     // 'UPSShipmentNo' => $accept->ShipmentIdentificationNumber,
                     'UPSTrackingNo' => $accept->PackageResults->TrackingNumber,
-                    'Filename' => 'labels/'.$label_file,
+                    'Filename' => 'labels/' . $label_file,
                     'UPSSubmitDate' => \Carbon\Carbon::now()
                 ]);
             }
@@ -227,23 +251,23 @@ class ShipmentController extends Controller
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
-        //    var_dump($e);
+            //    var_dump($e);
             // session()->put('error',$e->getMessage());
-            return response()->json(['success'=>false,'error' => $e->getMessage()], 200);
+            return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
             // return redirect('/shipment/create')->withError($e->getMessage())->withInput();
         }
 
 
 
-        return response()->json(['success'=>true,'data' => $confirm], 200);
-
+        return response()->json(['success' => true, 'data' => $confirm], 200);
     }
 
     public function getShipper(Request $request)
     {
         if ($request->ajax()) {
 
-            $results = DB::select("
+            $results = DB::select(
+                "
             Declare
             @Status as Varchar(50),
             @Remark as Varchar(1000),
@@ -323,11 +347,10 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-
         $validator = $request->validate([
-            "shipFromName"=> "required|min:1|max:35|string",
+            "shipFromName" => "required|min:1|max:35|string",
             "shipFromAttentionName" => 'max:35|string',
-            "shipFromCountryOrTerritory" => "required|string|max:2",
+            "shipFromCountryOrTerritory" => "required|string",
             "shipFromPhoneNumber" => "required",
             "shipFromAddressLineOne" => "required|min:1|max:30",
             "shipFromAddressLineTwo" => "max:30",
@@ -340,7 +363,7 @@ class ShipmentController extends Controller
 
             "shipToName" => "required|min:1|max:35|string",
             "shipToAttentionName" => "max:35",
-            "shipToCountryOrTerritory" => "required|string|max:2",
+            "shipToCountryOrTerritory" => "required|string",
             "shipToPhoneNumber" => "required",
             "shipToAddressLineOne" => "required||min:1|max:30",
             "shipToAddressLineTwo" => "max:30",
@@ -362,7 +385,40 @@ class ShipmentController extends Controller
             // "serviceLevel" => ""
         ]);
 
+        $shipToCountryOrTerritory = json_decode($request->shipToCountryOrTerritory);
+        $shipFromCountryOrTerritory = json_decode($request->shipFromCountryOrTerritory);
+        $shipToProvince = explode(',',$request->shipToProvince);
+        $shipToState = explode(',',$request->shipToState);
+
+
+        // manual validation state and province
+        $validator =  Validator::make($request->input(), [
+            'shipToProvince' => Rule::requiredIf(function () use ($request) {
+                return json_decode($request->shipToCountryOrTerritory)[1] == 'CA';
+            }),
+            'shipToState' => Rule::requiredIf(function () use ($request) {
+                return json_decode($request->shipToCountryOrTerritory)[1] == 'US';
+            }),
+            'shipToZipCode' => Rule::requiredIf(function () use ($request) {
+                return json_decode($request->shipToCountryOrTerritory)[1] == 'US';
+            }),
+        ]);
+
+        if ($validator->fails()) {
+
+            if($request->ajax())
+            {
+                return response()->json(array(
+                    'success' => false,
+                    'message' => 'The given data was invalid.!',
+                    'errors' => $validator->getMessageBag()->toArray()
+                ), 422);
+            }
+            $this->throwValidationException($request, $validator);
+        }
+
         // dd($request);
+
 
 
         try {
@@ -424,9 +480,9 @@ class ShipmentController extends Controller
             $fitExpressPartyDetails->ProvinceCode = '';
             $fitExpressPartyDetails->ProvinceID = Str::uuid();
             $fitExpressPartyDetails->PinCode =  $request->shipFromPostalCode;
-            $fitExpressPartyDetails->Country = '';
-            $fitExpressPartyDetails->CountryCode =  $request->shipFromCountryOrTerritory;
-            $fitExpressPartyDetails->CountryID = Str::uuid();
+            $fitExpressPartyDetails->Country = $shipFromCountryOrTerritory[2];
+            $fitExpressPartyDetails->CountryCode =  $shipFromCountryOrTerritory[1];
+            $fitExpressPartyDetails->CountryID = $shipFromCountryOrTerritory[0];
             $fitExpressPartyDetails->ContactPerson = '';
             $fitExpressPartyDetails->ContactPhoneNo = '';
             $fitExpressPartyDetails->ContractEmailID = '';
@@ -443,13 +499,13 @@ class ShipmentController extends Controller
             $fitExpressPartyDetails->AddressLine1 = $request->shipToAddressLineOne;
             $fitExpressPartyDetails->AddressLine2 = $request->shipToAddressLineTwo;
             $fitExpressPartyDetails->City = $request->shipToCity;
-            $fitExpressPartyDetails->Province = '';
-            $fitExpressPartyDetails->ProvinceCode = '';
-            $fitExpressPartyDetails->ProvinceID = Str::uuid();
+            $fitExpressPartyDetails->Province = $shipToProvince[2];
+            $fitExpressPartyDetails->ProvinceCode = $shipToProvince[1];
+            $fitExpressPartyDetails->ProvinceID = $shipToProvince[0];
             $fitExpressPartyDetails->PinCode = $request->shipToPostalCode;
-            $fitExpressPartyDetails->Country = 'Kenya';
-            $fitExpressPartyDetails->CountryCode = $request->shipToCountryOrTerritory;
-            $fitExpressPartyDetails->CountryID = Str::uuid();
+            $fitExpressPartyDetails->Country = $shipToCountryOrTerritory[2];
+            $fitExpressPartyDetails->CountryCode = $shipToCountryOrTerritory[1];
+            $fitExpressPartyDetails->CountryID = $shipToCountryOrTerritory[0];
             $fitExpressPartyDetails->ContactPerson = '';
             $fitExpressPartyDetails->ContactPhoneNo = '';
             $fitExpressPartyDetails->ContractEmailID = '';
@@ -464,8 +520,7 @@ class ShipmentController extends Controller
             //     'success' => false,
             //     'error' => 'Shipment Not created !!',
             // ], 422);
-            return response()->json(['success'=>false,'error' => $e->getMessage()], 200);
-
+            return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
         }
 
         return response()->json(['success' => true, 'success' => 'Shipment Created !!'], 200);
