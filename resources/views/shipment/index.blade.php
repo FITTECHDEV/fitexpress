@@ -13,7 +13,7 @@
     <div class="row">
         <div class="col-6 col-xl-8 mb-4 mb-xl-0">
             {{-- <h3 class="font-weight-bold">{{ config('app.name', "FIT EXPRESS")}}</h3> --}}
-            <h2 class="font-weight-normal mb-1">Shipment Details</h2>
+            <h2 class="font-weight-normal mb-1">Shipments</h2>
         </div>
         <div class="col-6 col-xl-4">
             <div class="text-right">
@@ -79,13 +79,13 @@
                                                 <a href="#" id="{{ $shipment->Id }}"
                                                     class="btn btn-sm btn-warning pay">Pay</a>
                                             @else
-                                                <span class="badge badge-success">Payed</span>
+                                            <a href="/shipment/{{$shipment->Id}}"> <span class="badge badge-success">Payed</span> </a>
                                             @endif
                                         @else
                                         @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
                                             <a href="#"  id="{{ $shipment->Id }}" class="btn btn-outline-primary pay">Submit</a>
                                         @else
-                                            <span class="badge badge-success">Submitted</span>
+                                         <a href="/shipment/{{$shipment->Id}}"><span class="badge badge-success">Submitted</span></a>   
                                         @endif
                                         @endif
                                     </td>

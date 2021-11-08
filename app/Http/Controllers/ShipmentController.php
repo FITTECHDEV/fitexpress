@@ -368,7 +368,7 @@ class ShipmentController extends Controller
             "shipToAddressLineOne" => "required||min:1|max:30",
             "shipToAddressLineTwo" => "max:30",
             "shipToCity" => "required|min:1|max:30",
-            "shipToPostalCode" => "required",
+            "shipToPostalCode" => "",
             "shippersVATNo" => "",
             "shipperAccountNumber" => "",
 
@@ -551,9 +551,12 @@ class ShipmentController extends Controller
      * @param  \App\Models\Shipment  $shipment
      * @return \Illuminate\Http\Response
      */
-    public function show(Shipment $shipment)
+    public function show($shipment)
     {
-        //
+        $shipment_package = FIT_ExpressShipmentInfo::findOrFail($shipment)
+            ->with(['fit_express_product_details', 'fit_express_party_detail'])->first();
+            // dd($shipment_package);
+        return view('shipment.view-shipment',compact('shipment_package'));
     }
 
     /**

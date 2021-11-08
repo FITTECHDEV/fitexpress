@@ -246,6 +246,31 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
+                                <label for="receiversAccountNumber">Receivers's UPS Account No.</label>
+                                <input type="text" value="{{ old('receiversAccountNumber') }}"
+                                    class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
+                                    name="receiversAccountNumber" id="receiversAccountNumber" aria-label="Ship From Name"
+                                    placeholder="Full name or Company name" autofocus>
+                                @error('receiversAccountNumber')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                                <span id="msg_receivers_account_number" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="receiversVATNo">Receiver's V.A.T. No.</label>
+                                <input type="text" class="form-control form-control-sm number_input" name="receiversVATNo"
+                                    id="receiversVATNo" aria-label="Ship From Phone Number" placeholder="Receiver's VAT No">
+                                <span id="msg_receivers_vat_no" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
                                 <label for="shipToName">Full Name or Company Name<span style="color: red">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="shipToName" id="shipToName"
                                     aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
@@ -271,7 +296,8 @@
                                 @enderror
                             </div>
                         </div>
-                    </div><div class="row">
+                    </div>
+                    <div class="row">
                         <div class="col-md-6 " id="shipToCountryOrTerritoryCol">
                             <div class="form-group">
                                 <label for="shipToCountryOrTerritory">Country or Territory<span
@@ -380,7 +406,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -419,32 +444,7 @@
                                     id="shipToEmail">
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="receiversAccountNumber">Receivers's UPS Account No.</label>
-                                <input type="text" value="{{ old('receiversAccountNumber') }}"
-                                    class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
-                                    name="receiversAccountNumber" id="receiversAccountNumber" aria-label="Ship From Name"
-                                    placeholder="Full name or Company name" autofocus>
-                                @error('receiversAccountNumber')
-                                    <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                                <span id="msg_receivers_account_number" class="text-danger"></span>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="receiversVATNo">Receiver's V.A.T. No.</label>
-                                <input type="text" class="form-control form-control-sm number_input" name="receiversVATNo"
-                                    id="receiversVATNo" aria-label="Ship From Phone Number" placeholder="Receiver's VAT No">
-                                <span id="msg_receivers_vat_no" class="text-danger"></span>
-                            </div>
-                        </div>
-                    </div>
+                    </div>  
                 </div>
                 <div id="step-3">
                     <div class="row ">
@@ -635,6 +635,8 @@
                     $('#shipToCountryOrTerritoryCol, #shipToCityCol').removeClass('col-md-6').addClass('col-md-3');
                     /*display province*/
                     $('#shipToProvinceCol').removeClass('d-none');
+                    $('#shipToStateCol').addClass('d-none');
+
                     /*fetch Add provinces*//*attach provinces to the select*/
                     $.ajax({
                             url: '{{ route("getProvinceState")}}',
