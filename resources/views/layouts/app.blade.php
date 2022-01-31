@@ -19,9 +19,14 @@
     <link href="{{ asset('css/vertical-layout-light/style.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('vendors/feather/feather.css') }}">
     <link rel="stylesheet" href="{{ asset('vendors/ti-icons/css/themify-icons.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendors/icofont/icofont.min.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.0/css/select2.min.css">
+    {{-- <link rel="stylesheet" href="{{ asset('vendors/select2/select2.min.css') }}"> --}}
+    {{-- <link rel="stylesheet" href="{{ asset('vendors/select2-bootstrap-theme/select2-bootstrap.min.css') }}"> --}}
 
     <link rel="stylesheet" href="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.css')}}">
     <link rel="stylesheet" type="text/css" href="{{ asset('css/select.dataTables.min.css') }}">
+    <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/@mdi/font@6.5.95/css/materialdesignicons.min.css">
     <style>
         .overlay{
             display: none;
@@ -41,6 +46,7 @@
         body.loading .overlay{
             display: block;
         }
+
         </style>
     @yield('styles')
 </head>
@@ -62,11 +68,15 @@
             </div>
         </div>
     </div>
+     <!-- Include jQuery -->
+   <script src="https://code.jquery.com/jquery-3.5.0.min.js" integrity="sha256-xNzN2a4ltkB44Mc/Jz3pT4iU1cmeR0FkXs4pru/JxaQ=" crossorigin="anonymous"></script>
+
      <!-- Scripts -->
      <script src="{{ asset('js/app.js') }}"></script>
      <script src="{{ asset('js/template.js') }}"></script>
      <script src="{{ asset('js/off-canvas.js') }}"></script>
      <script src="{{ asset('vendors/datatables.net/jquery.dataTables.js') }}"></script>
+     <script src="{{ asset('vendors/select2/select2.min.js') }}"></script>
      <script src="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.js') }}"></script>
      <script src="{{ asset('js/dataTables.select.min.js') }}"></script>
      <script src="{{ asset('js/data-table.js') }}"></script>
@@ -81,6 +91,9 @@
             ajaxStop: function(){
                 $("body").removeClass("loading");
             }
+        });
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
         });
         </script>
      @yield('scripts')

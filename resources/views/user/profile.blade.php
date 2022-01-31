@@ -12,13 +12,11 @@
             <div class="card-body box-profile">
               <div class="text-center">
                 <img class="profile-user-img img-fluid img-circle"
-                     src="{{ asset('images/user.jpg')}}"
+                     src="{{ asset('images/no_profile_picture.jpg')}}"
                      alt="User profile picture">
               </div>
-
-              <h3 class="profile-username text-center">{{ Auth::user()->name ?? ""}}</h3>
-
-              <p class="text-muted text-center">Software Engineer</p>
+              <h3 class="profile-username text-center">{{ Auth::user()->full_name ?? ""}}</h3>
+              <p class="text-muted text-center">Role</p>
             </div>
             <!-- /.card-body -->
           </div>

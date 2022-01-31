@@ -82,10 +82,9 @@
                     <img src="{{ asset('images/user.jpg')}}" alt="profile" />
                 </a>
                 <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
-
                     <a class="dropdown-item" href="/profile">
                         <i class="ti-user text-primary"></i>
-                        {{ Auth::user()->Role}}
+                        {{ Auth::user()->userProfile->ClientCode ?? '' }}
                     </a>
                     <a class="dropdown-item" href="/profile">
                         <i class="ti-settings text-primary"></i>

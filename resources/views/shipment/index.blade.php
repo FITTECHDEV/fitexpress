@@ -59,7 +59,7 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if (Session::get('user_profile')->Role == 'Agent')
+                                        @if (Auth::user()->userProfile->Role == 'Agent')
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
                                                 <span class="badge badge-outline-warning ">Pending Payment</span>
                                             @else
@@ -74,18 +74,17 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if (Session::get('user_profile')->Role == 'Agent')
+                                        @if (Auth::user()->userProfile->Role == 'Agent')
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
-                                                <a href="#" id="{{ $shipment->Id }}"
-                                                    class="btn btn-sm btn-warning pay">Pay</a>
+                                                <a href="#" id="{{ $shipment->Id }}" class="btn btn-sm btn-warning pay">Pay</a>
                                             @else
-                                            <a href="/shipment/{{$shipment->Id}}"> <span class="badge badge-success">Payed</span> </a>
+                                                <a href="/shipment/{{$shipment->Id}}"> <span class="badge badge-success">Payed</span> </a>
                                             @endif
                                         @else
                                         @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
                                             <a href="#"  id="{{ $shipment->Id }}" class="btn btn-outline-primary pay">Submit</a>
                                         @else
-                                         <a href="/shipment/{{$shipment->Id}}"><span class="badge badge-success">Submitted</span></a>   
+                                            <a href="/shipment/{{$shipment->Id}}"><span class="badge badge-success">Submitted</span></a>
                                         @endif
                                         @endif
                                     </td>
