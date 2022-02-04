@@ -84,14 +84,14 @@
 
      <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
   <script>
-         $(document).on({
+        /* $(document).on({
             ajaxStart: function(){
                 $("body").addClass("loading");
             },
             ajaxStop: function(){
                 $("body").removeClass("loading");
             }
-        });
+        });*/
         $(function () {
             $('[data-toggle="tooltip"]').tooltip()
         });

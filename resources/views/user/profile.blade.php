@@ -12,11 +12,11 @@
             <div class="card-body box-profile">
               <div class="text-center">
                 <img class="profile-user-img img-fluid img-circle"
-                     src="{{ asset('images/no_profile_picture.jpg')}}"
+                     src="{{ asset('images/ups/LOGO_S.gif')}}"
                      alt="User profile picture">
               </div>
-              <h3 class="profile-username text-center">{{ Auth::user()->full_name ?? ""}}</h3>
-              <p class="text-muted text-center">Role</p>
+              <h3 class="profile-username text-center">{{ $user->full_name ?? ""}}</h3>
+              <p class="text-muted text-center">{{ $user->userProfile->AccountType ?? "" }}</p>
             </div>
             <!-- /.card-body -->
           </div>
@@ -34,11 +34,36 @@
             <div class="card-body">
               <div class="tab-content">
                 <div class="active tab-pane" id="profile">
-                  profile details
+                  <table class="table">
+                      <tr>
+                          <th>
+                              Full Name
+                          </th>
+                          <td>
+                              {{ $user->full_name  ?? ""}}
+                          </td>
+                      </tr>
+                      <tr>
+                          <th>
+                              Email
+                          </th>
+                          <td>
+                              {{ $user->Email }}
+                          </td>
+                      </tr>
+                      <tr>
+                          <th>Account</th>
+                          <td>{{ $user->userProfile->ClientCode }}</td>
+                      </tr>
+                      <tr>
+                          <th>Account Type</th>
+                          <td>{{ $user->userProfile->AccountType }}</td>
+                      </tr>
+                  </table>
                 </div>
                 <!-- /.tab-pane -->
                 <div class="tab-pane" id="addresses">
-                address details
+
                 </div>
                 <!-- /.tab-pane -->
               </div>
