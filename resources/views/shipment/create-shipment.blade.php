@@ -189,13 +189,12 @@
                                     <div class="form-group">
                                         <label for="shipFromCountryOrTerritory">Country or Territory<span style="color: red">*</span></label>
                                         <br>
-
                                         <select class="custom-select"
                                             name="shipFromCountryOrTerritory"
                                             id="shipFromCountryOrTerritory">
                                             <option value="" selected disabled></option>
                                             @forelse ($countries as $country)
-                                                <option value="{{$country->CountryName}}" id="{{  $country->CountryID }}" code="{{  $country->CountryCode }}" @if(old('shipFromCountryOrTerritory') == $country->CountryName) selected @endif>{{$country->CountryName}}</option>
+                                                <option value="{{$country->CountryName}}" id="{{  $country->CountryID }}" code="{{ $country->CountCode }}" @if(old('shipFromCountryOrTerritory') == $country->CountryName) selected @endif>{{$country->CountryName}}</option>
                                             @empty
                                                 <option value="" disabled>No Country Data</option>
                                             @endforelse
@@ -442,7 +441,7 @@
                                                     id="shipToCountryOrTerritory" aria-label="Ship From Country or Territory">
                                                 <option value="" selected disabled>Select Country or Territory</option>
                                                 @forelse ($countries as $country)
-                                                    <option value="{{$country->CountryName}}" id="{{$country->CountryID }}" code="{{ $country->CountryCode }}" @if(old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>{{$country->CountryName}}</option>
+                                                    <option value="{{$country->CountryName}}" id="{{$country->CountryID }}" code="{{$country->CountCode }}" @if(old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>{{$country->CountryName}}</option>
                                                 @empty
                                                     <option value="" disabled>No Country Data</option>
                                                 @endforelse
@@ -668,10 +667,10 @@
                                     <div class="col-md-3">Document Type</div>
                                     <div class="col-md-9">
                                         <select class="form-control form-control-sm" name="documentType" id="documentType">
-                                            <option value="L">Letter (ExpSaverL)</option>
-                                            <option value="D">Document (ExpSaverD)</option>
-                                            <option value="N">Non - Document (ExpSaver)</option>
-                                            <option value="O">Local (ExpSaverO)</option>
+                                            <option value="ExpSaverL">Letter </option>
+                                            <option value="ExpSaverD">Document</option>
+                                            <option value="ExpSaver">Non - Document</option>
+                                            <option value="ExpSaver">Local</option>
                                         </select>
                                     </div>
                                 </div>
@@ -682,9 +681,9 @@
                                         <label for="paymentTerms">Payment Terms</label>  </div>
                                     <div class="col-md-9">
                                         <select class="form-control form-control-sm" name="paymentTerms" id="paymentTerms">
-                                            <option value="P/P">Freight Prepaid (Prepaid)</option>
-                                            <option value="F/C">Freight Collect (Collect)</option>
-                                            <option value="F/D">Free Domicile (Prepaid)</option>
+                                            <option value="P/P">Freight Prepaid</option>
+                                            <option value="F/C">Freight Collect</option>
+                                            <option value="F/D">Free Domicile</option>
                                         </select>
                                     </div>
                                 </div>
@@ -751,55 +750,55 @@
                     <div class="row">
                         {{-- left column  --}}
                         <div class="col	col-sm-6 col-md-6 col-lg-12 col-xl-6 text-center">
-                            <h3 class="text-center border-bottom">Payment Summary</h3>
+                            {{-- <h3 class="text-center border-bottom">Payment Summary</h3> --}}
                             <div class="form-group row justify-content-center">
                                 <label for="currency" class="col-label col-md-3">Currency</label>
                                 <div class="col-md-8">
-                                    <input type="text" class="" name="currency" value="KSH" disabled>
+                                    <input type="text" class="" name="currency" id="currency" readonly>
                                 </div>
                             </div>
                             <div class="form-group row justify-content-center">
                                 <label for="paymentZone" class="col-label col-md-3">Zone</label>
                                 <div class="col-md-8">
-                                    <input type="text" class="" name="paymentZone" id="paymentZone" disabled>
+                                    <input type="text" class="num_input" name="paymentZone" id="paymentZone" readonly>
                                 </div>
                             </div>
                             <div class="form-group row justify-content-center">
                                 <label for="freight" class="col-label col-md-3">Freight</label>
                                 <div class="col-md-8">
-                                    <input type="text" class="" name="freight" id="freight" disabled>
+                                    <input type="text" class="num_input" name="freight" id="freight" readonly>
                                 </div>
                             </div>
                             <div class="form-group row justify-content-center">
                                 <label for="fsc" class="col-label col-md-3">FSC</label>
                                 <div class="col-md-8">
-                                    <input type="text" class="" name="fsc" id="fsc" disabled>
+                                    <input type="text" class="" name="fsc" id="fsc" readonly>
                                 </div>
                             </div>
                             <div class="form-group row justify-content-center">
                                 <label for="insurance" class="col-label col-md-3">Insurance</label>
                                 <div class="col-md-8 ">
-                                    <input type="text" class="" name="insurance" id="insurance" disabled>
+                                    <input type="text" class="num_input" name="insurance" id="insurance" readonly>
                                 </div>
                             </div>
                             <hr class="">
                             <div class="form-group row justify-content-center">
                                 <label for="subTotal" class="col-label col-md-3">Sub Total</label>
                                 <div class="col-md-8">
-                                    <input type="text" class="" name="subTotal" id="subTotal" disabled>
+                                    <input type="text" class="number_input num_input" name="subTotal" id="subTotal" readonly>
                                 </div>
                             </div>
                             <div class="form-group row justify-content-center">
                                 <label for="vat" class="col-label col-md-3">VAT <i class="icofont-info-circle" data-toggle="tooltip" title="Value Added Tax"></i></label>
                                 <div class="col-md-8">
-                                    <input type="text" class="" name="vat" id="vat" disabled>
+                                    <input type="text" class="number_input num_input" name="vat" id="vat" readonly>
                                 </div>
                             </div>
                             <hr class="">
                             <div class="form-group row justify-content-center">
                                 <label for="totalPayable" class="col-label col-md-3">TOTAL PAYABLE</label>
                                 <div class="col-md-8">
-                                    <input type="text" class="" name="totalPayable" id="totalPayable" disabled>
+                                    <input type="text" class="number_input num_input" name="totalPayable" id="totalPayable" readonly>
 
                                 </div>
                             </div>
@@ -811,13 +810,13 @@
                                 <div class="col-md-6 form-group">
                                     <label for="accountNo" class="">Account No.</label>
                                     <div class="">
-                                        <input type="text" name="accountNo" id="accountNo" class="" disabled>
+                                        <input type="text" name="accountNo" id="accountNo" class="" readonly>
                                     </div>
                                 </div>
                                 <div class="col-md-6 form-group">
                                     <label for="payment">Payment</label>
                                     <div class="">
-                                        <input type="text" name="accountNo" id="accountNo" class="" disabled>
+                                        <input type="text" name="accountNo" id="accountNo" class="" readonly>
                                     </div>
                                 </div>
                             </div>
@@ -825,13 +824,13 @@
                                 <div class="col-md-6 form-group">
                                     <label for="countryOfDestination">Destination Country</label>
                                     <div class="">
-                                        <input type="text" name="countryOfDestination" id="countryOfDestination" class="" disabled>
+                                        <input type="text" name="countryOfDestination" id="countryOfDestination" class="" readonly>
                                     </div>
                                 </div>
                                 <div class="col-md-6 form-group">
                                     <label for="shipmentType">Shipment Type</label>
                                     <div class="">
-                                        <input type="text" name="shipmentType" id="shipmentType" class="" disabled>
+                                        <input type="text" name="shipmentType" id="shipmentType" class="" readonly>
                                     </div>
                                 </div>
                             </div>
@@ -839,14 +838,14 @@
                                 <div class="col-md-6">
                                     <label for="chgWeight">Chg. Weight</label>
                                     <div class="">
-                                        <input type="text" name="chgWeightDisp" id="chgWeightDisp" class="" disabled>
+                                        <input type="text" name="chgWeightDisp" id="chgWeightDisp" class="num_input" readonly='true'>
                                         <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="insurance">Insurance</label>
                                     <div class="">
-                                        <input type="text" name="insurance" id="insurance" class="" disabled>
+                                        <input type="text" name="insurance" id="insurance" class="" readonly>
                                     </div>
                                 </div>
                             </div>
@@ -1160,6 +1159,7 @@
 
                 return validation;
             }
+
             /*Validate step two */
             function validateStepTwo(step = null) {
                 /*Variable declaration*/
@@ -1251,6 +1251,7 @@
 
                 return validation;
             }
+
             /*validate step three*/
             function validateStepThree(step = null) {
                 let validation = false;
@@ -1302,6 +1303,51 @@
 
                 return validation;
             }
+            /*Calculate Volumetric Weight*/
+            function volumetricWeight(l, w, h) {
+                let vw = (l*w*h)/5000;
+                /*chargeale weight */
+                let pkg_weight =  $('#packageWeight').val();
+                let chargeable_weight = '';
+
+                if (pkg_weight > vw) {
+                    chargeable_weight = pkg_weight;
+                }else{
+                    chargeable_weight = vw;
+                }
+
+                $('#chargeableWeight').val(chargeable_weight);
+                $('#chgWeightDisp').val(chargeable_weight);
+                $('#volumetricWeight').val(vw);
+
+                return true;
+            }
+            /*Get UOM */
+            let uom = $('#uomDimension option:selected').val();
+            $('#uomDimension').on('change', function(){
+                upm = $(this).val();
+            });
+            /*Get length*/
+            let length = $('#packageLength').val();
+             $('#packageLength').on('change', function(){
+                length = $(this).val();
+                volumetricWeight(height, width, length);
+             });
+            /*Get width*/
+            let width = $('#packageWidth').val();
+            $('#packageWidth').on('change', function(){
+                width = $(this).val();
+                volumetricWeight(height, width, length);
+            });
+            /*Get height*/
+            let height = $('#packageHeight').val();
+            $('#packageHeight').on('change', function(){
+                height = $(this).val();
+                volumetricWeight(height, width, length);
+            });
+
+            volumetricWeight(height, width, length);
+
 
             /* Initialize the step Content event*/
             $("#smartwizard").on("stepContent", function(e, anchorObject, stepIndex, stepDirection) {
@@ -1513,6 +1559,42 @@
 
                     return false;
                 },
+            });
+
+            /*set currency*/
+            $('#currency').val($('#declaredValueForCarriageCurr').val());
+            $('#declaredValueForCarriageCurr').on('change', function(){
+                $('#currency').val($(this).val());
+            });
+
+            /*Account on change */
+            $('#account').on('change', function(){
+                swal({
+                    title: "Are you sure ??",
+                    text: "This will clear  shipper's input information",
+                    icon: "warning",
+                    buttons: true,
+                    dangerMode: true,
+                }).then((allowClear) => {
+                    if (allowClear) {
+                        $('#shippersAccountNumber').val('');
+                        $('#shipFromName').val('');
+                        $('#shipFromAddressLineOne').val('');
+                        $('#shipFromAddressLineTwo').val('');
+                        $('#shipFromAttentionName').val('');
+                        $('#shipFromPhoneNumber').val('');
+                        $('#shipFromProvinceStateCode').val('');
+                        $('#shipFromProvinceState').val('');
+                        $('#shipFromCity').val('');
+                        $('#shipFromPostalZipCode').val('');
+                        $('#shipFromCountryOrTerritory').val('');
+                        $('#shipFromCountryCode').val('');
+                        $('#shipFromCountryId').val('');
+                        $('#shipFromEmail').val('');
+                    }else {
+                        $(this).val(0);
+                    }
+                });
             });
         });
 

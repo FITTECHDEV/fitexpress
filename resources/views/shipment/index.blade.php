@@ -28,15 +28,14 @@
         <div id="example_wrapper" class="">
             <div class="row">
                 <div class="col-sm-12">
-                    <table id="shipmentTable"
-                    class="table display expandable-table dataTable table-bordered table-hover table-striped"
-                    style="width: 100%;" role="grid">
+                    <div class="table-responsive">
+                       <table id="shipmentTable" class="table table-striped table-bordered" style="width: 100%;" role="grid">
                         <thead>
-                            <th>ID</th>
+                            {{-- <th>ID</th> --}}
                             <th>Tracking No.</th>
-                            <th>From</th>
+                            <th>Shipper</th>
                             <th>To</th>
-                            <th>DESTN Country</th>
+                            <th>Destination</th>
                             <th>Weight</th>
                             <th>Label</th>
                             <th>Status</th>
@@ -45,9 +44,9 @@
                         <tbody>
                             @forelse ($shipments as $key => $shipment)
                                 <tr>
-                                    <td>{{ ++$key }}</td>
+                                    {{-- <td>{{ ++$key }}</td> --}}
                                     <td>{{$shipment->UPSTrackingNo ?? "-" }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->AddressLine1 }}</td>
+                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->CompanyName }}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->AddressLine1}}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
                                     <td>{{ $shipment->fit_express_product_details->GrossWeight }}</td>
@@ -95,6 +94,8 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -129,10 +130,10 @@
                             }
                         },
                         beforeSend: function() {
-                            $('.loader').show();
+                            $('.overlay').show();
                         },
                         complete: function() {
-                            $('.loader').hide();
+                            $('.overlay').hide();
                         },
                         error: function(err) {
                             console.log(err);

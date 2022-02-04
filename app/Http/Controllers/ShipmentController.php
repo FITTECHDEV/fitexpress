@@ -52,17 +52,28 @@ class ShipmentController extends Controller
      */
     public function create()
     {
-        dd('here');
+        // dd('here');
         //Cache::forget('countries');
         // countries
 //        $countries = Cache::rememberForever('countries', function () {
-            $countries = DB::table('Cust_Country')
-                ->select('Id as CountryID', 'Code as CountryCode', 'Name as CountryName')
-                ->orderBy('Name', 'ASC')
-                ->get();
+            // $countries = DB::table('Cust_Country')
+            //     ->select('Id as CountryID', 'Code as CountryCode', 'Name as CountryName')
+            //     ->orderBy('Name', 'ASC')
+            //     ->get();
 //        });
 
-dd( $countries);
+// dd( $countries);
+            $countries =  DB::select(
+                'SET NOCOUNT ON;
+                Declare  @Filter as Varchar(50)
+                Exec sp_CountryList @Filter = ?',
+                ['']
+            );
+            // if (\request()->ajax()) {
+            //     return response()->json($countries);
+            // } else {
+                // return $countries;
+            // }
 
         $account = Auth::user()->userProfile->AccountType === 'Agent' ? true : false;
 
@@ -198,7 +209,8 @@ dd( $countries);
         // // Set service
         $service = new \Ups\Entity\Service;
         $service->setCode('65');
-        $service->setDescription($service->getName());
+        // $service->setDescription($service->getName());
+        $service->setDescription('Small Package');
         $shipment->setService($service);
 
         // // // Mark as a return (if return)
@@ -209,7 +221,7 @@ dd( $countries);
         // // }
 
         // // Set description
-        // $shipment->setDescription('Small Package');
+        $shipment->setDescription('Small Package');
 
         // // Add Package
         $package = new \Ups\Entity\Package();
@@ -235,7 +247,9 @@ dd( $countries);
         $package->setDimensions($dimensions);
 
         // Add descriptions because it is a package
-        $package->setDescription($shipment_package->fit_express_product_details->Description);
+        // $package->setDescription($shipment_package->fit_express_product_details->Description);
+        $package->setDescription('Small Package');
+
 
         // Add this package
         $shipment->addPackage($package);
@@ -250,9 +264,9 @@ dd( $countries);
         // //     $referenceNumber->setValue($order_id);
         // // }
         // // $shipment->setReferenceNumber($referenceNumber);
-
+            // dd($shipment);
         // // Set payment information
-        $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array('AccountNumber' => env('SHIPPER_ACCOUNT_NUMBER'))));
+        $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array("AccountNumber" => env('SHIPPER_ACCOUNT_NUMBER'))));
 
         // // Ask for negotiated rates (optional)
         // // $rateInformation = new \Ups\Entity\RateInformation;
@@ -261,18 +275,15 @@ dd( $countries);
 
         // // Get shipment info
         try {
+            // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD')env('UPS_SANDBOX')
+            $api = new \Ups\Shipping("CDA76E412E375CD1", "Shop2shopapi", "Fit@2021", true);
 
-            $api = new \Ups\Shipping(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'), env('UPS_SANDBOX'));
-
-            $confirm = $api->confirm(\Ups\Shipping::REQ_NONVALIDATE, $shipment);
-            // var_dump($confirm); // Confirm holds the digest you need to accept the result
-
-
+            $confirm = $api->confirm(\Ups\Shipping::REQ_VALIDATE, $shipment);
+             // Confirm holds the digest you need to accept the result
 
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
                 // var_dump($accept); // Accept holds the label and additional information
-
                 // generate label
                 $label_file = $accept->PackageResults->TrackingNumber . ".gif"; //label name
                 $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
@@ -295,13 +306,11 @@ dd( $countries);
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
-            //    var_dump($e);
+               dd($e);
             // session()->put('error',$e->getMessage());
             return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
             // return redirect('/shipment/create')->withError($e->getMessage())->withInput();
         }
-
-
 
         return response()->json(['success' => true, 'data' => $confirm], 200);
     }
