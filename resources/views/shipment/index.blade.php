@@ -28,14 +28,16 @@
         <div id="example_wrapper" class="">
             <div class="row">
                 <div class="col-sm-12">
-                    <table id="shipmentTable" class="table display expandable-table dataTable table-bordered table-hover table-striped" style="width: 100%;" role="grid">
+                    <table id="shipmentTable"
+                    class="table display expandable-table dataTable table-bordered table-hover table-striped"
+                    style="width: 100%;" role="grid">
                         <thead>
                             <th>ID</th>
+                            <th>Tracking No.</th>
                             <th>From</th>
                             <th>To</th>
                             <th>DESTN Country</th>
                             <th>Weight</th>
-                            <th>Tracking No.</th>
                             <th>Label</th>
                             <th>Status</th>
                             <th>Operation</th>
@@ -44,53 +46,52 @@
                             @forelse ($shipments as $key => $shipment)
                                 <tr>
                                     <td>{{ ++$key }}</td>
+                                    <td>{{$shipment->UPSTrackingNo ?? "-" }}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->AddressLine1 }}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->AddressLine1}}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
                                     <td>{{ $shipment->fit_express_product_details->GrossWeight }}</td>
-                                    <td>{{$shipment->UPSTrackingNo ?? "-" }}</td>
                                     <td>
                                         @if ($shipment->Filename)
                                             <a href="{{asset($shipment->Filename)}}" target="_blank">
                                                 {{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}
                                             </a>
                                             @else
-                                            {{ "-" }}
+                                            {{ "--" }}
                                         @endif
                                     </td>
                                     <td>
                                         @if (Auth::user()->userProfile->Role == 'Agent')
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
-                                                <span class="badge badge-outline-warning ">Pending Payment</span>
+                                                <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
                                             @else
-                                                <span class="badge badge-success">Payed</span>
+                                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
                                             @endif
                                         @else
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
-                                                <a href="#"  id="{{ $shipment->Id }}" class="btn btn-outline-primary pay">Pending Submission</a>
+                                                <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
                                             @else
-                                                <span class="badge badge-success">Submitted</span>
+                                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                                                {{-- <a href="#"  id="{{ $shipment->Id }}" class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</a> --}}
                                             @endif
                                         @endif
                                     </td>
                                     <td>
-                                        @if (Auth::user()->userProfile->Role == 'Agent')
+                                        <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip" title="View"><span class="mdi mdi-eye"></span></a>
+
+                                        @if (Auth::user()->userProfile->AccountType == 'Agent')
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
-                                                <a href="#" id="{{ $shipment->Id }}" class="btn btn-sm btn-warning pay">Pay</a>
-                                            @else
-                                                <a href="/shipment/{{$shipment->Id}}"> <span class="badge badge-success">Payed</span> </a>
+                                                <a href="#" id="{{ $shipment->Id }}" class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip" title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
                                             @endif
                                         @else
-                                        @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
-                                            <a href="#"  id="{{ $shipment->Id }}" class="btn btn-outline-primary pay">Submit</a>
-                                        @else
-                                            <a href="/shipment/{{$shipment->Id}}"><span class="badge badge-success">Submitted</span></a>
+                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                                <a href="#"  id="{{ $shipment->Id }}" class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip" title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
+                                           @endif
                                         @endif
-                                        @endif
+
                                     </td>
                                 </tr>
                             @empty
-
                             @endforelse
                         </tbody>
                     </table>
@@ -137,8 +138,6 @@
                             console.log(err);
                         }
                     });
-
-
                 });
             })
         });

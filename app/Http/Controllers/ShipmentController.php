@@ -7,6 +7,7 @@ use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\Shipment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -63,21 +64,55 @@ class ShipmentController extends Controller
 
 dd( $countries);
 
-        return view('shipment.create-shipment', compact('countries'));
+        $account = Auth::user()->userProfile->AccountType === 'Agent' ? true : false;
+
+        // auth
+
+        return view('shipment.create-shipment', compact('countries', 'account'));
+    }
+
+    public function getProvinceState()
+    {
+        if (\request()->ajax()) {
+            $request = \request()->all();
+            // exec countryList database procedure
+            $response =  DB::select(
+                'SET NOCOUNT ON;
+                Declare  @Country as char(2),
+                @Filter as Varchar(50)
+                Exec sp_StateList
+                @country = ?, @Filter = ?',
+                [$request['country_code'], $request['query']]
+            );
+            $cities = [];
+            if (count($response) > 0) {
+                foreach ($response as $resp) {
+                    if (isset($resp->CountryID)) {
+                        $cities[] = array(
+                            "value" => $resp->CountryID,
+                            "label" => $resp->CountryName,
+                            "code" => $resp->CountCode,
+                        );
+                    }
+                }
+            }
+
+            return $cities;
+        }
     }
 
     /**
      * get province and state
      * @param CountryID request
      */
-    public function getProvinceState(Request $request)
-    {
-        $response = DB::table('Cust_State')
-            ->select('Id as StateID', 'Code as StateCode', 'Name as StateName')
-            ->where('CountryID', $request->CountryID)->get();
+    // public function getProvinceState(Request $request)
+    // {
+    //     $response = DB::table('Cust_State')
+    //         ->select('Id as StateID', 'Code as StateCode', 'Name as StateName')
+    //         ->where('CountryID', $request->CountryID)->get();
 
-        return response()->json($response, 200);
-    }
+    //     return response()->json($response, 200);
+    // }
 
     /**
      * process shipment
@@ -271,80 +306,118 @@ dd( $countries);
         return response()->json(['success' => true, 'data' => $confirm], 200);
     }
 
-    public function getShipper(Request $request)
+    public function getShipper($accountNo = null)
     {
-        if ($request->ajax()) {
-
-            $results = DB::select(
-                "
-            Declare
-            @Status as Varchar(50),
-            @Remark as Varchar(1000),
-            @PartyID as Uniqueidentifier,
-            @PartyName as varchar(100),
-            @AddressLine1 as Varchar(100),
-            @AddressLine2 as Varchar(100),
-            @City as varchar(100),
-            @State as Varchar(100),
-            @CountryCode as Varchar(2),
-            @CountryName as Varchar(100),
-            @CountryId as Uniqueidentifier,
-            @ProvinceCode as Varchar(2),
-            @ProvinceName as Varchar(100),
-            @ProvinceId as Uniqueidentifier,
-            @Pin as Varchar(50),
-            @FirstName as Varchar(50),
-            @LastName as Varchar(50),
-            @PhoneNumber as Varchar(50),
-            @Email as Varchar(50)
-            EXEC dbo.sp_PartyInfo
-            @UPSAccountNo = ?,
-            @Status = @Status  OUTPUT,
-            @Remark = @Remark  OUTPUT,
-            @PartyID = @PartyID OUTPUT,
-            @PartyName= @PartyName  OUTPUT,
-            @AddressLine1 = @AddressLine1 OUTPUT,
-            @AddressLine2 =@AddressLine2 OUTPUT,
-            @City =@City  OUTPUT,
-            @State = @State OUTPUT,
-            @CountryCode =@CountryCode OUTPUT,
-            @CountryName=@CountryName  OUTPUT,
-            @CountryId =@CountryId OUTPUT,
-            @ProvinceCode =@ProvinceCode OUTPUT,
-            @ProvinceName=@ProvinceName  OUTPUT,
-            @ProvinceId =@ProvinceId OUTPUT,
-            @Pin = @Pin OUTPUT,
-            @FirstName =@FirstName OUTPUT,
-            @LastName=@LastName  OUTPUT,
-            @PhoneNumber =@PhoneNumber OUTPUT,
-            @Email = @Email OUTPUT
-            Select   @Status as Status,
-            @Remark as Remark,
-            @PartyID as PartyID,
-            @PartyName as PartyName,
-            @AddressLine1 as AddressLine1,
-            @AddressLine2 as AddressLine2,
-            @City as City,
-            @State as State,
-            @CountryCode as CountryCode,
-            @CountryName as CountryName,
-            @CountryId as CountryId,
-            @ProvinceCode as ProvinceCode,
-            @ProvinceName as ProvinceName,
-            @ProvinceId as ProvinceId,
-            @Pin as Pin,
-            @FirstName as FirstName,
-            @LastName as LastName,
-            @PhoneNumber as PhoneNumber,
-            @Email as Email",
-                [
-                    $request->search,
-                ]
-            );
-
-            return response()->json($results, 200);
+        $query="";
+        if (\request()->ajax()) {
+            $query = \request()['query'];
+        }else{
+            $query = $accountNo;
         }
+        $results = DB::select("EXEC [dbo].[sp_UPSClientList] @Filter = ?",[$query]);
+        $response = [];
+        if (count($results) > 0) {
+            foreach ($results as $res) {
+                if (isset($res->Code)) {
+                    $response[] = array(
+                        "label" => $res->Code,
+                        "value" => $res->Code,
+                        "Address_City" => $res->Address_City,
+                        "Address_CountryId" => $res->Address_CountryId,
+                        "Address_Line1" => $res->Address_Line1,
+                        "Address_Line2" => $res->Address_Line2,
+                        "Address_Pin" => $res->Address_Pin,
+                        "Address_State" => $res->Address_State,
+                        "Code" => $res->Code,
+                        "Country_Code" => $res->Country_Code,
+                        "Country_Name" => $res->Country_Name,
+                        "Email" => $res->Email,
+                        "FirstName" => $res->FirstName,
+                        "Id" => $res->Id,
+                        "LastName" => $res->LastName,
+                        "Name" => $res->Name,
+                        "PhoneNo" => $res->PhoneNo,
+                        "State_Code" => $res->State_Code,
+                        "State_Name" => $res->State_Name,
+                    );
+                }
+            }
+        }
+        // $results = get_object_vars($results);
+        return $response;
     }
+        // $results = DB::select(
+        //         "
+        //     Declare
+        //     @Status as Varchar(50),
+        //     @Remark as Varchar(1000),
+        //     @PartyID as Uniqueidentifier,
+        //     @PartyName as varchar(100),
+        //     @AddressLine1 as Varchar(100),
+        //     @AddressLine2 as Varchar(100),
+        //     @City as varchar(100),
+        //     @State as Varchar(100),
+        //     @CountryCode as Varchar(2),
+        //     @CountryName as Varchar(100),
+        //     @CountryId as Uniqueidentifier,
+        //     @ProvinceCode as Varchar(2),
+        //     @ProvinceName as Varchar(100),
+        //     @ProvinceId as Uniqueidentifier,
+        //     @Pin as Varchar(50),
+        //     @FirstName as Varchar(50),
+        //     @LastName as Varchar(50),
+        //     @PhoneNumber as Varchar(50),
+        //     @Email as Varchar(50)
+        //     EXEC dbo.sp_PartyInfo
+        //     @UPSAccountNo = ?,
+        //     @Status = @Status  OUTPUT,
+        //     @Remark = @Remark  OUTPUT,
+        //     @PartyID = @PartyID OUTPUT,
+        //     @PartyName= @PartyName  OUTPUT,
+        //     @AddressLine1 = @AddressLine1 OUTPUT,
+        //     @AddressLine2 =@AddressLine2 OUTPUT,
+        //     @City =@City  OUTPUT,
+        //     @State = @State OUTPUT,
+        //     @CountryCode =@CountryCode OUTPUT,
+        //     @CountryName=@CountryName  OUTPUT,
+        //     @CountryId =@CountryId OUTPUT,
+        //     @ProvinceCode =@ProvinceCode OUTPUT,
+        //     @ProvinceName=@ProvinceName  OUTPUT,
+        //     @ProvinceId =@ProvinceId OUTPUT,
+        //     @Pin = @Pin OUTPUT,
+        //     @FirstName =@FirstName OUTPUT,
+        //     @LastName=@LastName  OUTPUT,
+        //     @PhoneNumber =@PhoneNumber OUTPUT,
+        //     @Email = @Email OUTPUT
+        //     Select   @Status as Status,
+        //     @Remark as Remark,
+        //     @PartyID as PartyID,
+        //     @PartyName as PartyName,
+        //     @AddressLine1 as AddressLine1,
+        //     @AddressLine2 as AddressLine2,
+        //     @City as City,
+        //     @State as State,
+        //     @CountryCode as CountryCode,
+        //     @CountryName as CountryName,
+        //     @CountryId as CountryId,
+        //     @ProvinceCode as ProvinceCode,
+        //     @ProvinceName as ProvinceName,
+        //     @ProvinceId as ProvinceId,
+        //     @Pin as Pin,
+        //     @FirstName as FirstName,
+        //     @LastName as LastName,
+        //     @PhoneNumber as PhoneNumber,
+        //     @Email as Email",
+        //         [
+        //             $query
+        //         ]
+        //     );
+
+        //     return response()->json($results, 200);
+
+
+
+        // }
 
     /**
      * Store a newly created resource in storage.
@@ -354,67 +427,88 @@ dd( $countries);
      */
     public function store(Request $request)
     {
-        // dd($request);
         $validator = $request->validate([
             // step one
+            "shippersAccountNumber" => "required",
+            "shippersVATNo" => "",
             "shipFromName" => "required|min:1|max:35|string",
-            "shipFromAttentionName" => 'nullable|max:35|string',
-            "shipFromCountryOrTerritory" => "required|string",
-            "shipFromPhoneNumber" => "required",
+            "shipFromAttentionName" => "nullable|max:35|string",
             "shipFromAddressLineOne" => "required|min:1|max:30",
-            "shipFromAddressLineTwo" => "max:30",
-            "shipFromPostalCode" => "min:1|max:9|nullable",
+            "shipFromEmail" => "",
+            "shipFromAddressLineTwo" => "nullable|max:30",
+            "shipFromPhoneNumber" => "required",
+            "shipFromCountryOrTerritory" => "required|string",
+            "shipFromCountryCode" => "required",
+            "shipFromCountryId" => "required",
+            "shipFromProvinceState" => "",
+            "shipFromProvinceStateID" => "",
+            "shipFromProvinceStateCode" => "",
             "shipFromCity" => "required|min:1|max:30",
-            "shipperStateProvinceCode" => "min:2|max:5",
-            "shipFromEmail" =>  "",
-            "shippersVATNo" => "",
-            "shipperAccountNumber" => "required",
+            "shipFromPostalZipCode" => "min:1|max:9|nullable",
             // step two
-            "shipToName" => "required|min:1|max:35|string",
-            "shipToAttentionName" => "max:35",
-            "shipToCountryOrTerritory" => "required|string",
+            "receiversAccountNumber" => "",
+            "receiversVATNo" => "",
+            "shipToName" => "required|max:35|string",
+            "shipToAttentionName" => "max:35|nullable",
+            "shipToAddressLineOne" => "required|min:1|max:30",
+            "shipToEmail" => "",
+            "shipToAddressLineTwo" => "nullable|max:30",
             "shipToPhoneNumber" => "required",
-            "shipToAddressLineOne" => "required||min:1|max:30",
-            "shipToAddressLineTwo" => "max:30",
-            "shipToCity" => "required|min:1|max:30",
-            "shipToPostalCode" => "",
-            "shippersVATNo" => "",
-            "shipperAccountNumber" => "",
+            "shipToCountryOrTerritory" => "required|string",
+            "shipToCountryID" => "required",
+            "shipToCountryCode" => "required",
+            "shipToProvinceState" => "",
+            "shipToProvinceStateID" => "",
+            "shipToProvinceStateCode" => "",
+            "shipToCity" => "",
+            "shipToPostalZipCode" => "",
             // step three
+            "descriptonOfGoods" => "required|string|max:60",
+            "declaredValueForCarriage" => "required",
+            "declaredValueForCarriageCurr" => "required",
             "packageType" => "required",
-            "packageWeight" => "required",
-            "packageLength" => "required",
-            "packageWidth" => "required",
-            "packageHeight" => "required",
-            'descriptionOfGoods' => '',
-            "declaredValueForCarriage" => 'required',
-            "declaredValueForCarriageCurr" => 'required',
-            // "receiversAccountNumber" => "",
-            // "receiversVATNo"=> "",
-            // "serviceLevel" => ""
+            "packageQuantity" => "",
+            "insuranceCheckBox" => "",
+            "packageLength" => "nullable|numeric",
+            "packageWidth" => "nullable|numeric",
+            "packageHeight" => "nullable|numeric",
+            "uomDimension" => "",
+            "documentType" => "",
+            "paymentTerms" => "",
+            "packageWeight" => "",
+            "uomWeight" => "",
+            "referenceOne" => "",
+            "volumetricWeight" => "",
+            "chargeableWeight" => "",
+            "referenceTwo" => "",
             // step four
-            "paymentMethod" => "",
+            "paymentMethod" => "required",
             "transactionID" => ""
         ]);
 
         // $shipToCountryOrTerritory = json_decode($request->shipToCountryOrTerritory);
         // $shipFromCountryOrTerritory = json_decode($request->shipFromCountryOrTerritory);
-        $shipToProvince = explode(',',$request->shipToProvince);
-        $shipToState = explode(',',$request->shipToState);
+        // $shipToProvince = explode(',',$request->shipToProvince);
+        // $shipToState = explode(',',$request->shipToState);
 
 
         // manual validation state and province
         $validator =  Validator::make($request->input(), [
-            'shipToProvince' => Rule::requiredIf(function () use ($request) {
-                return $request->shipToCountryCode == 'CA';
+            'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
+                return( $request->shipToCountryCode == 'CA') ||  ($request->shipToCountryCode == 'IN') || ( $request->shipToCountryCode == 'US');
             }),
-            'shipToState' => Rule::requiredIf(function () use ($request) {
-                return $request->shipToCountryCode == 'US';
+            'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
+                return( $request->shipFromCountryCode == 'CA') ||  ($request->shipFromCountryCode == 'IN') || ( $request->shipFromCountryCode == 'US');
             }),
-            'shipToZipCode' => Rule::requiredIf(function () use ($request) {
-                return $request->shipToCountryCode == 'US';
+            'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+                return( $request->shipFromCountryCode == 'CA') ||  ($request->shipFromCountryCode == 'IN') || ( $request->shipFromCountryCode == 'US');
+            }),
+            'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+                return( $request->shipFromCountryCode == 'CA') ||  ($request->shipFromCountryCode == 'IN') || ( $request->shipFromCountryCode == 'US');
             }),
         ]);
+
+
         if ($validator->fails()) {
 
             return redirect()->route('shipment.create')
@@ -435,28 +529,32 @@ dd( $countries);
         //     $this->throwValidationException($request, $validator);
         // }
 
+        // dd((float)$request->packageWeight); exit();
+        // dd($request);
+
         try {
             DB::beginTransaction();
 
             //* create shipment
             $fitExpressShipmentInfor = new FIT_ExpressShipmentInfo();
             $fitExpressShipmentInfor->Id = Str::uuid();
-            $fitExpressShipmentInfor->OfficeCode = Auth::user()->userProfile->ClientCode;
-            $fitExpressShipmentInfor->OfficeID = Auth::user()->office->Id;
+            $fitExpressShipmentInfor->OfficeCode = Auth::user()->OfficeCode;
+            $fitExpressShipmentInfor->OfficeID = Auth::user()->OfficeID ?? null;
             $fitExpressShipmentInfor->UPSShipmentNo = $request->shippersAccountNumber;
-            $fitExpressShipmentInfor->UPSTrackingNo =  'test2';// ! Required on db ?? should be optional
-            $fitExpressShipmentInfor->ServiceLevel = "02";
+            $fitExpressShipmentInfor->UPSTrackingNo =  null;// ! Required on db ?? should be optional
+            $fitExpressShipmentInfor->ServiceLevel = (int)$request->packageType;
             $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
             $fitExpressShipmentInfor->TotalPackages = 1;
-            $fitExpressShipmentInfor->TotalGrossWeight = $request->packageWeight;
-            $fitExpressShipmentInfor->TotalVolumeWeight = $request->volumetricWeight;
-            $fitExpressShipmentInfor->TotalVolume = $request->packageVolume;
-            $fitExpressShipmentInfor->TotalChgWeight = $request->chargeableWeight;
-            $fitExpressShipmentInfor->TotalDeclaredValue = $request->declaredValueForCarriage;
+            $fitExpressShipmentInfor->TotalGrossWeight = (float)$request->packageWeight;
+            $fitExpressShipmentInfor->TotalVolumeWeight = (float)$request->volumetricWeight;
+            $fitExpressShipmentInfor->TotalVolume = (float)$request->packageVolume;
+            $fitExpressShipmentInfor->TotalChgWeight = (float)$request->chargeableWeight;
+            $fitExpressShipmentInfor->TotalDeclaredValue = (float)$request->declaredValueForCarriage;
             $fitExpressShipmentInfor->TotalDeclaredValueCurr = $request->declaredValueForCarriageCurr;
             $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;
             $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
             $fitExpressShipmentInfor->CreatedBy = Auth::user()->full_name;
+            $fitExpressShipmentInfor->LastModifiedBy = Auth::user()->full_name;
             $fitExpressShipmentInfor->save();
 
             //* express product details
@@ -468,15 +566,15 @@ dd( $countries);
             $fitExpressProductDetails->Description = $request->descriptonOfGoods;
             $fitExpressProductDetails->PackageType = $request->packageType;
             $fitExpressProductDetails->Packages = 1;
-            $fitExpressProductDetails->GrossWeight = $request->packageWeight;
-            $fitExpressProductDetails->Length = $request->packageLength;
-            $fitExpressProductDetails->Width = $request->packageWidth;
-            $fitExpressProductDetails->Height = $request->packageHeight;
-            $fitExpressProductDetails->Volume = $request->packageVolume;
-            $fitExpressProductDetails->VolumeWeight = $request->volumetricWeight;
-            $fitExpressProductDetails->ChgWeight =  $request->chargeableWeight;
-            $fitExpressProductDetails->DeclaredValue = $request->declaredValueForCarriage;
-            $fitExpressProductDetails->DeclaredValueCurr =  $request->declaredValueForCarriageCurr;
+            $fitExpressProductDetails->GrossWeight = (float)$request->packageWeight;
+            $fitExpressProductDetails->Length =(float) $request->packageLength;
+            $fitExpressProductDetails->Width = (float)$request->packageWidth;
+            $fitExpressProductDetails->Height = (float)$request->packageHeight;
+            $fitExpressProductDetails->Volume = (float)$request->packageVolume;
+            $fitExpressProductDetails->VolumeWeight = (float)$request->volumetricWeight;
+            $fitExpressProductDetails->ChgWeight =  (float)$request->chargeableWeight;
+            $fitExpressProductDetails->DeclaredValue = (float)$request->declaredValueForCarriage;
+            $fitExpressProductDetails->DeclaredValueCurr =  (float)$request->declaredValueForCarriageCurr;
             $fitExpressProductDetails->IsUpsExpressEnvelope = 0;
             $fitExpressProductDetails->IsAllPackageofSameSize = 0;
             $fitExpressProductDetails->IsOnlyDocuments = 0;
@@ -493,13 +591,13 @@ dd( $countries);
             $fitExpressPartyDetails->ShipFromAttentionName = $request->shipFromAttentionName;
             $fitExpressPartyDetails->AddressLine1 = $request->shipFromAddressLineOne;
             $fitExpressPartyDetails->AddressLine2 =  $request->shipFromAddressLineTwo;
-            $fitExpressPartyDetails->City =  $request->shipFromCity;
-            $fitExpressPartyDetails->Province = '';
-            $fitExpressPartyDetails->ProvinceCode = '';
-            $fitExpressPartyDetails->ProvinceID = Str::uuid();
-            $fitExpressPartyDetails->PinCode =  $request->shipFromPostalCode;
+            $fitExpressPartyDetails->City =  $request->shipFromCity ?? '';
+            $fitExpressPartyDetails->Province = $request->shipFromProvinceState ?? '';
+            $fitExpressPartyDetails->ProvinceCode = $request->shipFromProvinceStateCode ?? '';
+            $fitExpressPartyDetails->ProvinceID =  $request->shipFromProvinceStateID ?? null;
+            $fitExpressPartyDetails->PinCode =  $request->shipFromPostalZipCode;
             $fitExpressPartyDetails->Country = $request->shipFromCountryOrTerritory;
-            $fitExpressPartyDetails->CountryCode =  $request->shipFromCountryCode ?? 'KE'; //! Reads nulls from request
+            $fitExpressPartyDetails->CountryCode =  $request->shipFromCountryCode; //! Reads nulls from request
             $fitExpressPartyDetails->CountryID = $request->shipFromCountryId;
             $fitExpressPartyDetails->ContactPerson = '';
             $fitExpressPartyDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
@@ -518,13 +616,13 @@ dd( $countries);
             $fitExpressPartyDetails->AddressLine1 = $request->shipToAddressLineOne;
             $fitExpressPartyDetails->AddressLine2 = $request->shipToAddressLineTwo;
             $fitExpressPartyDetails->City = $request->shipToCity;
-            $fitExpressPartyDetails->Province = "";//! Need to be passed via request
-            $fitExpressPartyDetails->ProvinceCode = "";//! Need to be passed via request
-            $fitExpressPartyDetails->ProvinceID = Str::uuid();//! Need to be passed via request
-            $fitExpressPartyDetails->PinCode = $request->shipToPostalCode;
-            $fitExpressPartyDetails->Country = $request->shipToCountryOrTerritor ?? "Kenya";//! not in request ?? add it
-            $fitExpressPartyDetails->CountryCode = $request->shipToCountryId ?? "KE";//! not in request ?? add it
-            $fitExpressPartyDetails->CountryID = $request->shipToCountryCode ?? Str::uuid();//! not in request ?? add it
+            $fitExpressPartyDetails->Province = $request->shipToProvince ?? null;//! Need to be passed via request
+            $fitExpressPartyDetails->ProvinceCode = $request->shipToProvinceCode ?? null;//! Need to be passed via request
+            $fitExpressPartyDetails->ProvinceID = $request->shipToProvinceID ?? null;//! Need to be passed via request
+            $fitExpressPartyDetails->PinCode = $request->shipToPostalZipCode ?? null;
+            $fitExpressPartyDetails->Country = $request->shipToCountryOrTerritory;
+            $fitExpressPartyDetails->CountryCode = $request->shipToCountryCode;
+            $fitExpressPartyDetails->CountryID = $request->shipToCountryID;
             $fitExpressPartyDetails->ContactPerson = '';
             $fitExpressPartyDetails->ContactPhoneNo = $request->shipToPhoneNumber;
             $fitExpressPartyDetails->ContractEmailID = $request->shipToEmail;

@@ -1,37 +1,5 @@
 @extends('layouts.app')
 
-@section('styles')
-    {{-- <link href="{{ asset('css/smart_wizard.min.css') }}" rel="stylesheet"> --}}
-    {{-- <link href="{{ asset('css/smart_wizard_theme_arrows.min.css') }}" rel="stylesheet"> --}}
-    {{-- <style>
-        .form-control:focus {
-            color: #495057;
-            /* background-color: #fff; */
-            border-color: #80bdff;
-            outline: 0;
-            box-shadow: 0 0 0 0rem rgba(0, 123, 255, .25)
-        }
-
-        .btn-secondary:focus {
-            box-shadow: 0 0 0 0rem rgba(108, 117, 125, .5)
-        }
-
-        .close:focus {
-            box-shadow: 0 0 0 0rem rgba(108, 117, 125, .5)
-        }
-
-        .mt-200 {
-            margin-top: 200px
-        }
-
-        #form-errors {
-            border-color: red color: orange,
-        }
-
-    </style> --}}
-    <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet" type="text/css" />
-@endsection
-
 @section('content')
     <div class="row">
         <div class="col-md-12 text-center">
@@ -67,25 +35,40 @@
                 <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}} Shiper's UPS Account No. </label>
-                                <input type="text"
-                                       class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
-                                       name="shippersAccountNumber" id="shippersAccountNumber" aria-label="Ship From Name"
-                                       @if (Auth::user('user_profile')->Role == 'AccountCustomer')
-                                       value="{{ Auth::user('user_profile')->UPSAccount }}"
-                                       readonly="readonly"
-                                       @else
-                                       value="{{ old('shippersAccountNumber') }}"
-                                       @endif
-                                       placeholder="Shiper's UPS Account No.">
-                                @error('shippersAccountNumber')
-                                <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                                <span id="msg_shiper_account_number" class="text-danger text-sm"></span>
+                            <div class="row">
+                                <div class="col-md-7">
+                                    <div class="form-group">
+                                        <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}} Shiper's UPS Account No. </label>
+                                        <input type="text"
+                                            class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
+                                            name="shippersAccountNumber" id="shippersAccountNumber" aria-label="Ship From Name"
+                                            @if ($account)
+                                                value="{{ Auth::user('user_profile')->UPSAccount }}"
+                                                readonly="readonly"
+                                                @else
+                                                value="{{ old('shippersAccountNumber', ($account ?? '')) }}"
+                                            @endif
+                                        placeholder="Shiper's UPS Account No.">
+                                        @error('shippersAccountNumber')
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                        <span id="msg_shiper_account_number" class="text-danger text-sm"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label for="account">Account</label>
+                                        <select name="account" id="account" class="custom-select ">
+                                            <option value="0">Default</option>
+                                            <option value="1">New</option>
+                                            {{-- <option value="2">Search Account</option> --}}
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
+
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
@@ -151,7 +134,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label for="shipFromEmail">Ship From Email</label>
+                            <label for="shipFromEmail">Email </label>
                             <input type="email"
                                    class="form-control form-control-sm @error('shipFromEmail') is-invalid @enderror"
                                    value="{{ old('shipFromEmail') }}"
@@ -207,9 +190,9 @@
                                         <label for="shipFromCountryOrTerritory">Country or Territory<span style="color: red">*</span></label>
                                         <br>
 
-                                        <select class=""
-                                                name="shipFromCountryOrTerritory"
-                                                id="shipFromCountryOrTerritory">
+                                        <select class="custom-select"
+                                            name="shipFromCountryOrTerritory"
+                                            id="shipFromCountryOrTerritory">
                                             <option value="" selected disabled></option>
                                             @forelse ($countries as $country)
                                                 <option value="{{$country->CountryName}}" id="{{  $country->CountryID }}" code="{{  $country->CountryCode }}" @if(old('shipFromCountryOrTerritory') == $country->CountryName) selected @endif>{{$country->CountryName}}</option>
@@ -229,15 +212,17 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="shipFromCity">City <span style="color: red">*</span></label>
+                                        <label for="shipFromProvinceState">Province / State <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i></label>
                                         <input type="text"
-                                               class="form-control form-control-sm @error('shipFromCity') is-invalid @enderror"
-                                               value="{{ old('shipFromCity') }}"
-                                               name="shipFromCity" id="shipFromCity" aria-label="Ship From City"
-                                               placeholder="Ship From City">
-                                        <span id="msg_ship_from_city" class="text-danger text-sm"></span>
-                                        @error('shipFromCity')
-                                        <span class="invalid-feedback">
+                                            class="form-control form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
+                                            value="{{ old('shipFromProvinceState') }}"
+                                            name="shipFromProvinceState" id="shipFromProvinceState" aria-label="Ship From Province"
+                                            placeholder="Ship From Province">
+                                            <input type="hidden" name="shipFromProvinceStateID"  value="{{ old('shipFromProvinceStateID') }}" id="shipFromProvinceStateID">
+                                            <input type="hidden" name="shipFromProvinceStateCode" value="{{ old('shipFromProvinceStateCode') }}"  id="shipFromProvinceStateCode">
+                                            <span id="msg_ship_from_state_province" class="text-danger text-sm"></span>
+                                        @error('shipFromProvinceState')
+                                            <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -247,17 +232,18 @@
                         </div>
                         <div class="col-md-6">
                             <div class="row">
+                                {{-- shipFromCity --}}
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="shipFromProvince">Province / State <i style="color: red" class="d-none" id="shipToProvinceRequired">*</i></label>
+                                        <label for="shipFromCity">City <span style="color: red"  id="shipFromCityRequired">*</span></label>
                                         <input type="text"
-                                               class="form-control form-control form-control-sm @error('shipFromProvince') is-invalid @enderror"
-                                               value="{{ old('shipFromProvince') }}"
-                                               name="shipFromProvince" id="shipFromProvince" aria-label="Ship From Province"
-                                               placeholder="Ship From Province">
-                                        <span id="msg_ship_from_state_province" class="text-danger text-sm"></span>
-                                        @error('shipFromProvince')
-                                        <span class="invalid-feedback">
+                                            class="form-control form-control-sm @error('shipFromCity') is-invalid @enderror"
+                                            value="{{ old('shipFromCity') }}"
+                                            name="shipFromCity" id="shipFromCity" aria-label="Ship From City"
+                                            placeholder="Ship From City">
+                                        <span id="msg_ship_from_city" class="text-danger text-sm"></span>
+                                        @error('shipFromCity')
+                                            <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -281,15 +267,15 @@
                                 </div>--}}
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="shipFromPostalCode">Postal/Zip Code <span style="color: red" class="d-none" id="shipFromPostalCodeRequired">*</span></label>
+                                        <label for="shipFromPostalZipCode">Postal/Zip Code <span style="color: red" class="d-none" id="shipFromPostalZipCodeRequired">*</span></label>
                                         <input type="text"
-                                               class="form-control form-control form-control-sm @error('shipFromPostalCode') is-invalid @enderror"
-                                               value="{{ old('shipFromPostalCode') }}"
-                                               name="shipFromPostalCode" id="shipFromPostalCode" aria-label="Ship From Postal Code"
-                                               placeholder="Ship From Postal/Zip Code">
+                                            class="form-control form-control form-control-sm @error('shipFromPostalZipCode') is-invalid @enderror"
+                                            value="{{ old('shipFromPostalZipCode') }}"
+                                            name="shipFromPostalZipCode" id="shipFromPostalZipCode" aria-label="Ship From Postal Code"
+                                            placeholder="Ship From Postal/Zip Code">
                                         <span id="msg_ship_from_postal_code" class="text-danger text-sm"></span>
-                                        @error('shipFromPostalCode')
-                                        <span class="invalid-feedback">
+                                        @error('shipFromPostalZipCode')
+                                            <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -345,10 +331,11 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="shipToName">Full Name or Company Name<span style="color: red">*</span></label>
-                                <input type="text" class="form-control form-control-sm" name="shipToName" id="shipToName"
-                                       value="{{ old('shipToName') }}"
-                                       aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
+                                <label for="shipToName">Full Name / Company Name<span style="color: red">*</span></label>
+                                <input type="text" class="form-control form-control-sm @error('shipToName')
+                                is-invalid @enderror" name="shipToName" id="shipToName"
+                                value="{{ old('shipToName') }}"
+                                aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
                                 <span id="msg_ship_to_name" class="text-danger text-sm"></span>
                                 @error('shipToName')
                                 <span class="invalid-feedback">
@@ -377,9 +364,10 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="shipToAddressLineOne">Address Line 1<span style="color: red">*</span></label>
-                                <textarea class="form-control form-control-sm" name="shipToAddressLineOne"
-                                          id="shipToAddressLineOne" aria-label="Ship From Address Line"
-                                          placeholder="The Ship To street address including name and number ">{{ old('shipToAddressLineOne') }}</textarea>
+                                <textarea class="form-control form-control-sm @error('shipToAddressLineOne')
+                                is-invalid @enderror" name="shipToAddressLineOne"
+                                id="shipToAddressLineOne" aria-label="Ship From Address Line"
+                                    placeholder="The Ship To street address including name and number ">{{ old('shipToAddressLineOne') }}</textarea>
                                 <span id="msg_ship_to_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineOne')
                                 <span class="invalid-feedback">
@@ -390,7 +378,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="shipToEmail">Receiver's Email</label>
+                                <label for="shipToEmail">Email </label>
                                 <input type="email" class="form-control form-control-sm" name="shipToEmail"
                                        value="{{ old('shipToEmail') }}"
                                        id="shipToEmail">
@@ -428,7 +416,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-6 d-none" id="shipToZipCodeCol">
+                        {{-- <div class="col-md-6 d-none" id="shipToZipCodeCol">
                             <div class="form-group">
                                 <label for="shipToZipCode">Zip Code <span style="color: red">*</span></label>
                                 <input type="text" class="form-control form-control-sm" name="shipToZipCode" id="shipToZipCode"
@@ -441,7 +429,7 @@
                                     </span>
                                 @enderror
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
                     <div class="row">
                         <div class="col-md-6 " >
@@ -459,8 +447,8 @@
                                                     <option value="" disabled>No Country Data</option>
                                                 @endforelse
                                             </select>
-                                            <input type="hidden" name="shipToCountryName" id="shipToCountryName">
-                                            <input type="hidden" name="shipToCountryCode" id="shipToCountryCode">
+                                            <input type="hidden" name="shipToCountryID" id="shipToCountryID" value="{{ old('shipToCountryID') }}">
+                                            <input type="hidden" name="shipToCountryCode" id="shipToCountryCode" value="{{ old('shipToCountryCode') }}">
                                             <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
                                             @error('shipToCountryOrTerritory')
                                             <span class="invalid-feedback">
@@ -470,10 +458,36 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-md-6"  id="shipToProvinceStateCol">
+                                    <div class="form-group">
+                                        <label for="shipToProvinceState">Province / State <span style="color: red" class="d-none" id="shipToProvinceStateRequired">*</span></label>
+                                        <input type="text" class="form-control form-control-sm"
+                                        value="{{ old('shipToProvinceState') }}"
+                                        name="shipToProvinceState" id="shipToProvinceState" placeholder="Province/State">
+                                        <input type="hidden" name="shipToProvinceStateID"  value="{{ old('shipFromID') }}" id="shipToProvinceStateID">
+                                        <input type="hidden" name="shipToProvinceStateCode" value="{{ old('shipFromCode') }}"  id="shipToProvinceStateCode">
+                                        {{-- <select class="form-control form-control-sm" name="shipToProvinceState" id="shipToProvinceState"
+                                            aria-label="Ship To City">
+                                            <option value="" disabled selected>Select Province</option>
+                                        </select>
+                                        <span id="msg_ship_to_province" class="text-danger text-sm"></span>
+                                        @error('shipToProvinceState')
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror --}}
+                                        <span id="msg_ship_to_state_province" class="text-danger text-sm"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="row">
+                                {{-- shipToCity --}}
                                 <div class="col-md-6">
                                     <div id="shipToCityCol">
                                         <div class="form-group">
-                                            <label for="shipToCity">City <span style="color: red">*</span></label>
+                                            <label for="shipToCity">City <span style="color: red"  id="shipToCityRequired">*</span></label>
                                             <input type="text" class="form-control form-control-sm" name="shipToCity" id="shipToCity"
                                                    value="{{ old('shipToCity') }}"
                                                    aria-label="Ship To City" placeholder="Ship To City">
@@ -484,29 +498,6 @@
                                                 </span>
                                             @enderror
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="row">
-                                <div class="col-md-6"  id="shipToProvinceCol">
-                                    <div class="form-group">
-                                        <label for="shipToProvince">Province / State<span style="color: red" class="d-none" id="shipToProvinceStateRequired">*</span></label>
-                                        <input type="text" class="form-control form-control-sm"
-                                               value="{{ old('shipToProvince') }}"
-                                               name="shipToProvince" id="shipToProvince" placeholder="Ship To Province">
-                                        {{-- <select class="form-control form-control-sm" name="shipToProvince" id="shipToProvince"
-                                            aria-label="Ship To City">
-                                            <option value="" disabled selected>Select Province</option>
-                                        </select>
-                                        <span id="msg_ship_to_province" class="text-danger text-sm"></span>
-                                        @error('shipToProvince')
-                                            <span class="invalid-feedback">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
-                                        @enderror --}}
-                                        <span id="msg_ship_to_state_province" class="text-danger text-sm"></span>
                                     </div>
                                 </div>
                                 {{-- ship to state
@@ -526,16 +517,16 @@
                                     </div>
                                 </div>--}}
                                 {{-- ship to postal code --}}
-                                <div class="col-md-6" id="shipToPostalCodeCol">
+                                <div class="col-md-6" id="shipToPostalZipCodeCol">
                                     <div class="form-group">
-                                        <label for="shipToPostalCode">Postal/Zip Code <span style="color: red" class="d-none" id="shipToPostalCodeRequired">*</span></label>
-                                        <input type="text" class="form-control form-control-sm" name="shipToPostalCode"
-                                               value="{{ old('shipToPostalCode') }}"
-                                               id="shipToPostalCode" aria-label="Ship To Postal/Zip Code"
-                                               placeholder="Ship To Postal/Zip Code">
+                                        <label for="shipToPostalZipCode">Postal/Zip Code <span style="color: red" class="d-none" id="shipToPostalZipCodeRequired">*</span></label>
+                                        <input type="text" class="form-control form-control-sm" name="shipToPostalZipCode"
+                                        value="{{ old('shipToPostalZipCode') }}"
+                                        id="shipToPostalZipCode" aria-label="Ship To Postal/Zip Code"
+                                            placeholder="Ship To Postal/Zip Code">
                                         <span id="msg_ship_to_postal_code" class="text-danger text-sm"></span>
-                                        @error('shipToPostalCode')
-                                        <span class="invalid-feedback">
+                                        @error('shipToPostalZipCode')
+                                            <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -564,9 +555,9 @@
                     <div class="row ">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="descriptionOfGoods">Description of goods</label>
+                                <label for="descriptionOfGoods">Description of goods <span class="text-danger">*</span></label>
                                 <textarea name="descriptonOfGoods" id="descriptonOfGoods"
-                                          class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror">{{ old('descriptonOfGoods') }}</textarea>
+                                    class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods') }}</textarea>
                                 @error('descriptionOfGoods')
                                 <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -578,12 +569,12 @@
                         <div class="col-md-6">
                             <div class="form-group row">
                                 <div class="col-md-6"><label for="">Declared Value  <span style="color: red">*</span><i data-toggle="tooltip" title="" class="icofont-info-circle" data-original-title="Declared Value of Carriage"></i></label>
-                                    <input type="text" name="declaredValueForCarriage"
-                                           class="form-control form-control-sm @error('declaredValueForCarriage')  is-invalid @enderror number_input"
-                                           value="{{ old('declaredValueForCarriage') }}"
-                                           id="declaredValueForCarriage" placeholder="Declared Value for carriage">
-                                    <span id="msg_declared_value_for_carriage" class="text-danger text-sm"></span>
-                                    @error('declaredValueForCarriage')
+                                <input type="text" name="declaredValueForCarriage"
+                                    class="form-control form-control-sm @error('declaredValueForCarriage')  is-invalid @enderror number_input num_input"
+                                    value="{{ old('declaredValueForCarriage') }}"
+                                    id="declaredValueForCarriage" placeholder="Declared Value for carriage">
+                                <span id="msg_declared_value_for_carriage" class="text-danger text-sm"></span>
+                                @error('declaredValueForCarriage')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
@@ -620,7 +611,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label for="packageQuantity">Quantity</label>
-                                    <input type="number" name="packageQuantity" id="packageQuantity" min="1" value="1" class="form-control form-control-sm">
+                                    <input type="text" name="packageQuantity" id="packageQuantity" min="1" value="1" class="form-control form-control-sm text-right number_input">
                                     <span id="msg_package_quantity" class="text-danger text-sm"></span>
 
                                 </div>
@@ -639,25 +630,25 @@
                     <div class="row">
                         {{-- package dimension --}}
                         <div class="col-md-6" id="package_dimension">
-                            <label for="packageDimension">Package Dimention <span style="color: red">*</span></label>
+                            <label for="packageDimension">Package Dimention </label>
                             <div class="row">
                                 <div class="col-md-3">
                                     <label for="length">Length</label>
-                                    <input type="text" class="form-control form-control-sm number_input  @error('length') is-invalid @enderror" placeholder="Length"
-                                           name="packageLength" id="packageLength">
+                                    <input type="text" class="form-control form-control-sm number_input  @error('length') is-invalid @enderror num_input" placeholder="Length"
+                                        name="packageLength" id="packageLength">
                                     <span id="msg_package_length" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="width">Width</label>
-                                    <input type="text" class="form-control form-control-sm number_input  @error('width') is-invalid @enderror"
-                                           placeholder="Width"
-                                           name="packageWidth" id="packageWidth">
+                                    <input type="text" class="form-control form-control-sm number_input  @error('width') is-invalid @enderror num_input"
+                                        placeholder="Width"
+                                        name="packageWidth" id="packageWidth">
                                     <span id="msg_package_width" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="height">Height</label>
-                                    <input type="text" class="form-control form-control-sm number_input  @error('height') is-invalid @enderror" placeholder="Height"
-                                           name="packageHeight" id="packageHeight">
+                                    <input type="text" class="form-control form-control-sm number_input  @error('height') is-invalid @enderror num_input" placeholder="Height"
+                                        name="packageHeight" id="packageHeight">
                                     <span id="msg_package_height" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
@@ -677,7 +668,10 @@
                                     <div class="col-md-3">Document Type</div>
                                     <div class="col-md-9">
                                         <select class="form-control form-control-sm" name="documentType" id="documentType">
-                                            <option value=""></option>
+                                            <option value="L">Letter (ExpSaverL)</option>
+                                            <option value="D">Document (ExpSaverD)</option>
+                                            <option value="N">Non - Document (ExpSaver)</option>
+                                            <option value="O">Local (ExpSaverO)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -688,7 +682,9 @@
                                         <label for="paymentTerms">Payment Terms</label>  </div>
                                     <div class="col-md-9">
                                         <select class="form-control form-control-sm" name="paymentTerms" id="paymentTerms">
-                                            <option value=""></option>
+                                            <option value="P/P">Freight Prepaid (Prepaid)</option>
+                                            <option value="F/C">Freight Collect (Collect)</option>
+                                            <option value="F/D">Free Domicile (Prepaid)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -700,11 +696,11 @@
                         <div class="col-md-6">
                             <div class="row">
                                 <div class="col-md-9">
-                                    <label for="packageWeight">Package Weight <span style="color: red">*</span></label>
-                                    <input type="text" class="form-control form-control-sm number_input"
-                                           value="{{ old('packageWeight') }}"
-                                           placeholder="Package Weight"
-                                           name="packageWeight" id="packageWeight">
+                                    <label for="packageWeight">Package Weight </label>
+                                    <input type="number" min="0.5" value="0.5" class="form-control form-control-sm number_input num_input"
+                                    value="{{ old('packageWeight') }}"
+                                    placeholder="Package Weight"
+                                    name="packageWeight" id="packageWeight">
                                     <span id="msg_package_weight" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
@@ -720,8 +716,8 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="referenceOne">Reference #1</label>
-                                <input type="text" name="referenceOne" class="form-control form-control-sm" id="referenceOne"
-                                       placeholder="Reference #1">
+                                <input type="text" name="referenceOne" value="{{ old('referenceOne') }}" class="form-control form-control-sm" id="referenceOne"
+                                    placeholder="Reference #1">
                             </div>
                         </div>
                     </div>
@@ -737,16 +733,15 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="chargeableWeight">Chargeable Weight</label>
-                                <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"
-                                       class="form-control form-control-sm">
+                                <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"  class="form-control form-control-sm">
                             </div>
                         </div>
                         {{-- reference 2 --}}
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="referenceTwo">Reference #2</label>
-                                <input type="text" name="referenceTwo" class="form-control form-control-sm" id="referenceTwo"
-                                       placeholder="Reference #2">
+                                <input type="text" name="referenceTwo" value="{{ old('referenceTwo') }}" class="form-control form-control-sm " id="referenceTwo"
+                                    placeholder="Reference #2">
                             </div>
                         </div>
                     </div>
@@ -828,7 +823,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-6 form-group">
-                                    <label for="countryOfDestination">Country Of Destination.</label>
+                                    <label for="countryOfDestination">Destination Country</label>
                                     <div class="">
                                         <input type="text" name="countryOfDestination" id="countryOfDestination" class="" disabled>
                                     </div>
@@ -844,7 +839,8 @@
                                 <div class="col-md-6">
                                     <label for="chgWeight">Chg. Weight</label>
                                     <div class="">
-                                        <input type="text" name="chgWeight" id="chgWeight" class="" disabled>
+                                        <input type="text" name="chgWeightDisp" id="chgWeightDisp" class="" disabled>
+                                        <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -857,11 +853,17 @@
                             <div class="row justify-content-center">
                                 <div class="col	col-sm-12 col-md-12 col-lg-12 col-xl-8">
                                     <label for="paymentMethod">Payment Method</label>
-                                    <select name="paymentMethod" id="paymentMethod" class="form-control form-control-sm">
+                                    <select name="paymentMethod" id="paymentMethod" class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
+                                        <option value="Account" selected>Account</option>
                                         <option value="Cash">Cash</option>
                                         <option value="M-Pesa">M-Pesa</option>
                                         <option value="Card">Card</option>
                                     </select>
+                                    @error('paymentMethod')
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                    @enderror
                                     <label for="transactionID">Transaction ID</label>
                                     <input type="text" class="form-control form-control-sm" name="transactionID" id="transactionID">
 
@@ -880,32 +882,85 @@
 
 @endsection
 @section('styles')
-    style
-@endsection
+    {{-- <link href="{{ asset('css/smart_wizard.min.css') }}" rel="stylesheet"> --}}
+    {{-- <link href="{{ asset('css/smart_wizard_theme_arrows.min.css') }}" rel="stylesheet"> --}}
+    {{-- <style>
+        .form-control:focus {
+            color: #495057;
+            /* background-color: #fff; */
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 0 0rem rgba(0, 123, 255, .25)
+        }
+
+        .btn-secondary:focus {
+            box-shadow: 0 0 0 0rem rgba(108, 117, 125, .5)
+        }
+
+        .close:focus {
+            box-shadow: 0 0 0 0rem rgba(108, 117, 125, .5)
+        }
+
+        .mt-200 {
+            margin-top: 200px
+        }
+
+        #form-errors {
+            border-color: red color: orange,
+        }
+
+    </style> --}}
+    <style>
+        .num_input{
+            text-align: right;
+        }
+    </style>
+  <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  @endsection
 @section('scripts')
-    {{-- <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/jquery.smartWizard.min.js"></script> --}}
-    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"></script>
-    {{-- <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script> --}}
+   {{-- <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/jquery.smartWizard.min.js"></script> --}}
+   <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"></script>
+   {{-- <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script> --}}
     {{-- <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script> --}}
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
     <script>
         $(document).ready(function() {
-            $('#shipFromCountryOrTerritory').select2({
-                dropdownAutoWidth : true,
-                width: 'auto'
-            });
+            /* $('#shipFromCountryOrTerritory').select2({
+            //     dropdownAutoWidth : true,
+            //     width: 'auto'
+            // });*/
+            document.querySelector('.number_input').addEventListener('focus', function (evt) {
+                evt.target.select();
+                if ('ontouchstart' in window) {
+                setTimeout(function() {
+                    evt.target.setSelectionRange(0, 9999);
+                }, 1);
+                }
+            }, true);
+            $('.num_input').number(true, 2);
 
             /*Finish button*/
-            let btnFinish = $('<button></button>').text('Finish').addClass('btn btn-info').on('click', function(){
+            let btnFinish = $('<button></button>').text('Save').addClass('btn btn-info').on('click', function(e){
+                e.preventDefault();
+                console.log($('form').serializeArray());
+            });
 
+            let btnComplete = $('<button></button>').text('Complete').addClass('btn btn-danger').on('click', function(e){
+                e.preventDefault();
+                console.log($('form').serializeArray());
             });
             btnFinish.hide();
-            /*Prevent enter key */
+            /*btnComplete.hide();
+             Prevent enter key */
             $(window).keydown(function(event){
                 if(event.keyCode == 13) {
                     event.preventDefault();
                     return false;
                 }
             });
+
             /* smartwiz initialization */
             $('#smartwizard').smartWizard({
                 selected: 0,
@@ -922,7 +977,7 @@
                 /* Allows to cycle the navigation of steps*/
                 backButtonSupport: true,
                 /* Enable the back button support*/
-                enableURLhash: true,
+                enableURLhash: false,
                 /* Enable selection of the step based on url hash*/
                 transition: {
                     animation: 'slide-swing',
@@ -941,11 +996,12 @@
                     showPreviousButton: true,
                     /* show/hide a Previous button*/
                     toolbarExtraButtons: [
-                        btnFinish
+                        btnFinish,
+                        btnComplete
                     ] /* Extra buttons to show on toolbar, array of jQuery input/buttons elements*/
                 },
                 anchorSettings: {
-                    anchorClickable: false,
+                    anchorClickable: true,
                     /* Enable/Disable anchor navigation*/
                     enableAllAnchors: false,
                     /* Activates all anchors clickable all times*/
@@ -1005,6 +1061,7 @@
                 $('#smartwizard').smartWizard("loader", "show");
                 return true;
             });
+
             /* Initialize the showStep event*/
             $("#smartwizard").on("showStep", function(e, anchorObject, stepIndex, stepDirection) {
                 /*Validate step one
@@ -1012,6 +1069,7 @@
                 /* hide the loader*/
                 $('#smartwizard').smartWizard("loader", "hide");
             });
+
             /*Validate step one*/
             function validateStepOne(step = null) {
                 /*Variable declaration*/
@@ -1020,8 +1078,8 @@
                 let shipFromAddressLineOneVal = $('#shipFromAddressLineOne');
                 /* let shipFromCountryOrTerritoryVal = $('#shipFromCountryOrTerritory option:selected');*/
                 let shipFromCityVal = $('#shipFromCity');
-                let shipFromProvinceVal = $('#shipFromProvince');
-                let shipFromPostalCodeVal = $('#shipFromPostalCode');
+                let shipFromProvinceStateVal = $('#shipFromProvinceState');
+                let shipFromPostalZipCodeVal = $('#shipFromPostalZipCode');
                 let shipFromPhoneNumberVal = $('#shipFromPhoneNumber');
                 /*Ship from country or territory validation*/
                 if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0 ) {
@@ -1067,25 +1125,25 @@
                     /*$('#msg_ship_from_city').text('');*/
                 }
                 /*Ship from province/state validation*/
-                let attr = shipFromProvinceVal.attr('required');
-                if (shipFromProvinceVal.val() == '' && (typeof(attr) !== 'undefined' && attr !== false)) {
+                let attr = shipFromProvinceStateVal.attr('required');
+                if (shipFromProvinceStateVal.val() == '' && (typeof(attr) !== 'undefined' && attr !== false)) {
                     validation = false;
-                    shipFromProvinceVal.addClass('is-invalid');
-                    /* $('#msg_ship_from_state_province').text('This Field is Required.');*/
+                    shipFromProvinceStateVal.addClass('is-invalid');
+                   /* $('#msg_ship_from_state_province').text('This Field is Required.');*/
                 }else{
                     /*validation = true;*/
-                    shipFromProvinceVal.removeClass('is-invalid');
+                    shipFromProvinceStateVal.removeClass('is-invalid');
                     /*$('#msg_ship_from_state_province').text('');*/
                 }
 
                 /*Ship from postal or state code validation*/
-                let attrCode = shipFromPostalCodeVal.attr('required');
-                if (shipFromPostalCodeVal.val() == '' && (typeof(attr) !== 'undefined' && attrCode !== false)) {
+                let attrCode = shipFromPostalZipCodeVal.attr('required');
+                if (shipFromPostalZipCodeVal.val() == '' && (typeof(attrCode) !== 'undefined' && attrCode !== false)) {
                     validation = false;
-                    shipFromPostalCodeVal.addClass('is-invalid');
+                    shipFromPostalZipCodeVal.addClass('is-invalid');
                     /*$('#msg_ship_from_postal_code').text('This Field is Required.');*/
                 }else{
-                    shipFromPostalCodeVal.removeClass('is-invalid');
+                    shipFromPostalZipCodeVal.removeClass('is-invalid');
                     /*validation = true;*/
                     /*$('#msg_ship_from_postal_code').text('');*/
                 }
@@ -1110,8 +1168,8 @@
                 let shipToAddressLineOneVal = $('#shipToAddressLineOne');
                 /*let shipToCountryOrTerritoryVal = $('#shipToCountryOrTerritory option:selected');*/
                 let shipToCityVal = $('#shipToCity');
-                let shipToProvinceVal = $('#shipToProvince');
-                let shipToPostalCodeVal = $('#shipToPostalCode');
+                let shipToProvinceStateVal = $('#shipToProvinceState');
+                let shipToPostalZipCodeVal = $('#shipToPostalZipCode');
                 let shipToPhoneNumberVal =  $('#shipToPhoneNumber');
 
                 /*Ship ToName validation*/
@@ -1158,26 +1216,26 @@
                     /* validation = true;$('#msg_ship_to_city').text('');*/
                 }
                 /*Ship To province/state validation*/
-                let attr = shipToProvinceVal.attr('required');
-                if (shipToProvinceVal.val() == '' && (typeof(attr) !== 'undefined' && attr !== false)) {
+                let attr = shipToProvinceStateVal.attr('required');
+                if (shipToProvinceStateVal.val() == '' && (typeof(attr) !== 'undefined' && attr !== false)) {
                     validation = false;
-                    shipToProvinceVal.addClass('is-invalid');
+                    shipToProvinceStateVal.addClass('is-invalid');
                     /*$('#msg_ship_to_state_province').text('This Field is Required.');*/
                 }else{
 
-                    shipToProvinceVal.removeClass('is-invalid');
+                    shipToProvinceStateVal.removeClass('is-invalid');
                     /*validation = true;$('#msg_ship_to_state_province').text('');*/
                 }
 
                 /*Ship To postal or state code validation*/
-                let attrCode = shipToPostalCodeVal.attr('required');
-                if (shipToPostalCodeVal.val() == '' && (typeof(attr) !== 'undefined' && attrCode !== false)) {
+                let attrCode = shipToPostalZipCodeVal.attr('required');
+                if (shipToPostalZipCodeVal.val() == '' && (typeof(attr) !== 'undefined' && attrCode !== false)) {
                     validation = false;
-                    shipToPostalCodeVal.addClass('is-invalid');
+                    shipToPostalZipCodeVal.addClass('is-invalid');
                     /*$('#msg_ship_to_postal_code').text('This Field is Required.');*/
                 }else{
 
-                    shipToPostalCodeVal.removeClass('is-invalid');
+                    shipToPostalZipCodeVal.removeClass('is-invalid');
                     /*validation = true;$('#msg_ship_to_postal_code').text('');*/
                 }
                 /*Ship to phoneno validation*/
@@ -1199,9 +1257,19 @@
                 let packageTypeVal = $('#packageType option:selected');
                 let packageWeightVal =$('#packageWeight');
                 let declaredValueForCarriageVal =$('#declaredValueForCarriage');
-
+                let descriptionOfGoods =$('#descriptonOfGoods');
+                /* description of goods validation*/
+                if (descriptionOfGoods.val().length == 0) {
+                    validation = false;
+                    descriptionOfGoods.addClass('is-invalid');
+                    /*$('#msg_package_type').text('This Field is Required.');*/
+                }else{
+                    validation = true;
+                    descriptionOfGoods.removeClass('is-invalid');
+                    /*$('#msg_package_type').text('');*/
+                }
                 /*Ship packageType validation*/
-                if (packageTypeVal.val(),length == 0) {
+                if (packageTypeVal.val().length == 0) {
                     validation = false;
                     packageTypeVal.addClass('is-invalid');
                     /*$('#msg_package_type').text('This Field is Required.');*/
@@ -1211,16 +1279,16 @@
                     /*$('#msg_package_type').text('');*/
                 }
 
-                /*Ship packageWeight validation*/
+                /*Ship packageWeight validation
                 if (packageWeightVal.val() == '') {
                     validation = false;
-                    packageWeightVal.addClass('is-invalid');
-                    /*$('#msg_package_weight').text('This Field is Required.');*/
+                    packageWeightVal.addClass('is-invalid');*/
+                    /*$('#msg_package_weight').text('This Field is Required.');
                 }else{
                     validation = true;
-                    packageWeightVal.removeClass('is-invalid');
-                    /*$('#msg_package_weight').text('');*/
-                }
+                    packageWeightVal.removeClass('is-invalid');*/
+                    /*$('#msg_package_weight').text('');
+                }*/
                 /*Ship declared value of return validation*/
                 if (declaredValueForCarriageVal.val() == '') {
                     validation = false;
@@ -1235,62 +1303,126 @@
                 return validation;
             }
 
-
             /* Initialize the step Content event*/
             $("#smartwizard").on("stepContent", function(e, anchorObject, stepIndex, stepDirection) {
-
             });
+
             /*Init country codes for required states and or provinces*/
             let requiredStateProvinceArray = [ 'CA', 'US', 'IN'];
+            let shipFromCountryCode = '';
             /*ShipFrom Country on Change event*/
             $('#shipFromCountryOrTerritory').on('change',function(){
-                let code = $('#shipFromCountryOrTerritory option:selected').attr('code');
+                shipFromCountryCode = $('#shipFromCountryOrTerritory option:selected').attr('code');
                 let id = $('#shipFromCountryOrTerritory option:selected').attr('id');
                 /* console.log([code,id, $(this).val()]);*/
                 /*Update code and id value*/
-                $('#shipFromCountryCode').val(code);
+                $('#shipFromCountryCode').val(shipFromCountryCode);
                 $('#shipFromCountryId').val(id);
+                /*Clear the province and postal Code*/
+                $('#shipFromProvinceState').val('');
+                $('#shipFromProvinceStateID').val('');
+                $('#shipFromPostalZipCode').val('');
 
-
-                if (jQuery.inArray(code, requiredStateProvinceArray) >= 0) {
-                    /*show the required asteric on province/Status */
-                    toggleStateProvince($('#shipToProvinceRequired'), $('#shipFromProvince'));
-                    toggleStateProvince($('#shipFromPostalCodeRequired'), $('#shipFromPostalCode'));
+                if (jQuery.inArray(shipFromCountryCode, requiredStateProvinceArray) >= 0) {
+                    /*show the required asteric on province/Status*/
+                    toggleStateProvince($('#shipFromProvinceStateRequired'), $('#shipFromProvinceState'));
+                    toggleStateProvince($('#shipFromPostalZipCodeRequired'), $('#shipFromPostalZipCode'));
+                    console.info('Postal code required.');
                 }else{
-                    $('#shipToProvinceRequired').addClass('d-none');
-                    $('#shipFromPostalCodeRequired').addClass('d-none');
-                    $('#shipFromProvince').removeAttr('required');
-                    $('#shipFromPostalCode').removeAttr('required');
+                    console.info('Postal Code Not Required.');
+                    $('#shipFromProvinceStateRequired').addClass('d-none');
+                    $('#shipFromPostalZipCodeRequired').addClass('d-none');
+                    $('#shipFromProvinceState').removeAttr('required');
+                    $('#shipFromPostalZipCode').removeAttr('required');
                 }
             });
 
             /*ShipTo Country on Change event*/
+            let shipToCountryCode = '';
             $('#shipToCountryOrTerritory').on('change',function(){
-                let code = $('#shipToCountryOrTerritory option:selected').attr('code');
+                shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
                 let id = $('#shipToCountryOrTerritory option:selected').attr('id');
 
-                $('shipToCountryName').val(id);
-                $('shipToCountryCode').val(code);
+                $('#shipToCountryID').val(id);
+                $('#shipToCountryCode').val(shipToCountryCode);
 
-                if (jQuery.inArray(code, requiredStateProvinceArray) >= 0) {
-                    /*show the required asteric on province/Status */
-                    toggleStateProvince($('#shipToProvinceStateRequired'),$('#shipToProvince'));
-                    toggleStateProvince($('#shipToPostalCodeRequired'),$('#shipToPostalCode'));
+                /*Clear the province and postal Code*/
+                $('#shipFromProvinceState').val('');
+                $('#shipFromProvinceStateID').val('');
+                $('#shipFromPostalZipCode').val('');
+
+                if (jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0) {
+                    /*show the required asteric on province/Status*/
+                    toggleStateProvince($('#shipToProvinceStateRequired'),$('#shipToProvinceState'));
+                    toggleStateProvince($('#shipToPostalZipCodeRequired'),$('#shipToPostalZipCode'));
                 }else{
                     $('#shipToProvinceStateRequired').addClass('d-none');
-                    $('#shipToPostalCodeRequired').addClass('d-none');
-                    $('#shipToProvince').removeAttr('required');
-                    $('#shipToPostalCode').removeAttr('required');
+                    $('#shipToPostalZipCodeRequired').addClass('d-none');
+                    $('#shipToProvinceState').removeAttr('required');
+                    $('#shipToPostalZipCode').removeAttr('required');
                 }
             });
 
+            /*find ship from cities in that county (CA, IN, US) and procinces*/
+            $("#shipFromProvinceState").autocomplete({
+                source: function (request, response) {
+                    return $.get("/get-province-state", {
+                        'country_code': shipFromCountryCode, /*Country code*/
+                        'query': request.term,
+                        "_token": "{{ csrf_token() }}",
+                    }, function (data) {
+                    console.log(data);
+                        response(data);
+                    });
+                },
+                select: function (event, ui) {
+                    /* Set selection*/
+                    $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
+                    $('#shipFromProvinceStateID').val(ui.item.value);
+                    $('#shipFromProvinceStateCode').val(ui.item.code);
+                    return false;
+                },
+                focus: function (event, ui) {
+                    $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
+                    $('#shipFromProvinceStateID').val(ui.item.value);
+                    $('#shipFromProvinceStateCode').val(ui.item.code);
+                    return false;
+                },
+            });
+
+            /*find ship to cities in that county (CA, IN, US) and procinces*/
+            $("#shipToProvinceState").autocomplete({
+                source: function (request, response) {
+                    return $.get("/get-province-state", {
+                        'country_code': shipToCountryCode, /*Country code*/
+                        'query': request.term,
+                        "_token": "{{ csrf_token() }}",
+                    }, function (data) {
+                        response(data);
+                    });
+                },
+                select: function (event, ui) {
+                    /* Set selection*/
+                    $('#shipToProvinceState').val(ui.item.label); /* display the selected text*/
+                    $('#shipToProvinceStateID').val(ui.item.value);
+                    $('#shipToProvinceStateCode').val(ui.item.code);
+                    return false;
+                },
+                focus: function (event, ui) {
+                    $('#shipToProvinceState').val(ui.item.label); /* display the selected text*/
+                    $('#shipToProvinceStateID').val(ui.item.value);
+                    $('#shipToProvinceStateCode').val(ui.item.code);
+                    return false;
+                },
+            });
+
+            /*validateprovince and city*/
             function toggleStateProvince(element, input) {
                 if (element.hasClass('d-none')) {
                     element.removeClass('d-none');
                     input.attr('required', true);
                 }
             }
-
 
             /*Strictly number input*/
             let regExp = new RegExp('[a-zA-Z]');
@@ -1328,35 +1460,61 @@
             /*Form Submission*/
             $('#form-errors').hide();
 
+            $("#shippersAccountNumber").autocomplete({
+                minLength: 2,
+                source: function (request, response) {
+                    return $.get("/getShipper", {
+                        'query': request.term,
+                        "_token": "{{ csrf_token() }}",
+                    }, function (data) {
+                        console.log(data);
+                        response(data);
+                        /*response($.map(data, function (value, key) {
+                            return value.Code;
+                        }));*/
+                    });
+                },
+                select: function (event, ui) {
+                    /* Set selection*/
+                    $('#shippersAccountNumber').val(ui.item.Code);
+                    $('#shipFromName').val(ui.item.Name);
+                    $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
+                    $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
+                    $('#shipFromAttentionName').val(ui.item.FirstName+' '+ui.item.LastName);
+                    $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
+                    $('#shipFromProvinceStateCode').val(ui.item.State_Code);
+                    $('#shipFromProvinceState').val(ui.item.State_Name);
+                    $('#shipFromCity').val(ui.item.Address_City);
+                    $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
+                    /*$('#').val(ui.item.Address_State);*/
+                    $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+                    $('#shipFromCountryCode').val(ui.item.Country_Code);
+                    $('#shipFromCountryId').val(ui.item.Address_CountryId);
+                    $('#shipFromEmail').val(ui.item.Email);
+                    return false;
+                },
+                focus: function (event, ui) {
+                     /* Set selection*/
+                     $('#shippersAccountNumber').val(ui.item.Code);
+                    $('#shipFromName').val(ui.item.Name);
+                    $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
+                    $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
+                    $('#shipFromAttentionName').val(ui.item.FirstName+' '+ui.item.LastName);
+                    $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
+                    $('#shipFromProvinceStateCode').val(ui.item.State_Code);
+                    $('#shipFromProvinceState').val(ui.item.State_Name);
+                    $('#shipFromCity').val(ui.item.Address_City);
+                    $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
+                    /*$('#').val(ui.item.Address_State);*/
+                    $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+                    $('#shipFromCountryCode').val(ui.item.Country_Code);
+                    $('#shipFromCountryId').val(ui.item.Address_CountryId);
+                    $('#shipFromEmail').val(ui.item.Email);
 
+                    return false;
+                },
+            });
         });
-    </script>
 
-    <script>
-        $(document).ready(function() {
-            /* $('.submit').hide();*/
-            /* remember the selected value
-                 var selectedVal = jQuery.cookie("selected-val");
-                 var selectedVal2 = jQuery.cookie("selected-val2");
-                 if (selectedVal || selectedVal2) {
-                     jQuery("#ship_from_country_territory").val(selectedVal);
-                     jQuery("#ship_to_country_territory").val(selectedVal2);
-                 }
-                 jQuery("#ship_from_country_territory").on("change", function() {
-                     var selection = jQuery(this).val();
-                     jQuery.cookie("selected-val", selection, {
-                         expires: 365,
-                         path: '/shipment/create#step-1'
-                     })
-                 });
-
-               jQuery("#ship_to_country_territory").on("change", function() {
-                   var selection2 = jQuery(this).val();
-                   jQuery.cookie("selected-val2", selection2, {
-                       expires: 365,
-                       path: '/shipment/create#step-2'
-                   })
-               });*/
-        });
     </script>
 @endsection

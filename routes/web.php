@@ -29,5 +29,6 @@ Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getSh
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
 
 Route::resource('shipment', App\Http\Controllers\ShipmentController::class);
-Route::post('fetch/province/state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('getProvinceState');
+Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
+// Route::post('fetch/province/state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('getProvinceState');
 

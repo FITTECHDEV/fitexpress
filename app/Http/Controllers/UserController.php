@@ -16,11 +16,14 @@ class UserController extends Controller
     {
         $this->middleware('auth');
     }
-    
+
     public function profile()
     {
         $user = Auth::user();
 
-        return view('user.profile');
+        // addresses from the account no
+        $shipperDetails = app('App\Http\Controllers\ShipmentController')->getShipper($user->userProfile->AccountCode);
+        
+        return view('user.profile', compact('user'));
     }
 }
