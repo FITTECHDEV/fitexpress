@@ -51,14 +51,17 @@ class ShipmentController extends Controller
      */
     public function create()
     {
+        dd('here');
         //Cache::forget('countries');
         // countries
-        $countries = Cache::rememberForever('countries', function () {
-            return DB::table('Cust_Country')
+//        $countries = Cache::rememberForever('countries', function () {
+            $countries = DB::table('Cust_Country')
                 ->select('Id as CountryID', 'Code as CountryCode', 'Name as CountryName')
                 ->orderBy('Name', 'ASC')
                 ->get();
-        });
+//        });
+
+dd( $countries);
 
         return view('shipment.create-shipment', compact('countries'));
     }
