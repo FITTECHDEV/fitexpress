@@ -763,7 +763,7 @@
                                 <div class="col-md-9">
                                     <label for="packageWeight">Package Weight </label>
                                     <input type="number" min="0.5" value="0.5"
-                                           class="form-control form-control-sm number_input num_input"
+                                           class="form-control form-control-sm  text-right"
                                            value="{{ old('packageWeight') }}"
                                            placeholder="Package Weight"
                                            name="packageWeight" id="packageWeight">

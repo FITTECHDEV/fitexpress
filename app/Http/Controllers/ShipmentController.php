@@ -603,6 +603,7 @@ class ShipmentController extends Controller
         // dd($request);
 
         try {
+            $full_name = Auth::user()->FirstName." ".Auth::user()->LastName;
             DB::beginTransaction();
 
             //* create shipment
@@ -615,6 +616,8 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
             $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
             $fitExpressShipmentInfor->TotalPackages = 1;
+            $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
+            $fitExpressShipmentInfor->ProductType = $request->documentType;
             $fitExpressShipmentInfor->TotalGrossWeight = (float)$request->packageWeight;
             $fitExpressShipmentInfor->TotalVolumeWeight = (float)$request->volumetricWeight;
             $fitExpressShipmentInfor->TotalVolume = (float)$request->packageVolume;
@@ -623,8 +626,8 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->TotalDeclaredValueCurr = $request->declaredValueForCarriageCurr;
             $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;
             $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
-            $fitExpressShipmentInfor->CreatedBy = Auth::user()->full_name;
-            $fitExpressShipmentInfor->LastModifiedBy = Auth::user()->full_name;
+            $fitExpressShipmentInfor->CreatedBy = $full_name;
+            $fitExpressShipmentInfor->LastModifiedBy = $full_name;
             $fitExpressShipmentInfor->save();
 
             //* express product details
@@ -648,63 +651,66 @@ class ShipmentController extends Controller
             $fitExpressProductDetails->IsUpsExpressEnvelope = 0;
             $fitExpressProductDetails->IsAllPackageofSameSize = 0;
             $fitExpressProductDetails->IsOnlyDocuments = 0;
-            $fitExpressShipmentInfor->CreatedBy = Auth::user()->full_name;
-            $fitExpressShipmentInfor->LastModifiedBy = Auth::user()->full_name;
+            $fitExpressProductDetails->CreatedBy = $full_name;
+            $fitExpressProductDetails->LastModifiedBy = $full_name;
             $fitExpressProductDetails->save();
 
             //* create party FROM
-            $fitExpressPartyDetails = new FIT_ExpressPartyDetail();
-            $fitExpressPartyDetails->Id = Str::uuid();
-            $fitExpressPartyDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
-            $fitExpressPartyDetails->PartyType = 'shipFrom';
-            $fitExpressPartyDetails->UPSCode = $request->shippersAccountNumber;
-            $fitExpressPartyDetails->UPSID =  str::uuid();//TODO: get the right id
-            $fitExpressPartyDetails->CompanyName = $request->shipFromName;
-            $fitExpressPartyDetails->ShipFromAttentionName = $request->shipFromAttentionName;
-            $fitExpressPartyDetails->AddressLine1 = $request->shipFromAddressLineOne;
-            $fitExpressPartyDetails->AddressLine2 = $request->shipFromAddressLineTwo;
-            $fitExpressPartyDetails->City = $request->shipFromCity ?? '';
-            $fitExpressPartyDetails->Province = $request->shipFromProvinceState ?? '';
-            $fitExpressPartyDetails->ProvinceCode = $request->shipFromProvinceStateCode ?? '';
-            $fitExpressPartyDetails->ProvinceID = $request->shipFromProvinceStateID ?? null;
-            $fitExpressPartyDetails->PinCode = $request->shipFromPostalZipCode;
-            $fitExpressPartyDetails->Country = $request->shipFromCountryOrTerritory;
-            $fitExpressPartyDetails->CountryCode = $request->shipFromCountryCode; //! Reads nulls from request
-            $fitExpressPartyDetails->CountryID = $request->shipFromCountryId;
-            $fitExpressPartyDetails->ContactPerson = '';
-            $fitExpressPartyDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
-            $fitExpressPartyDetails->ContractEmailID = $request->shipToEmail;
-            $fitExpressPartyDetails->ReferenceNo = '';
-            $fitExpressShipmentInfor->CreatedBy = Auth::user()->full_name;
-            $fitExpressShipmentInfor->LastModifiedBy = Auth::user()->full_name;
-            $fitExpressPartyDetails->save();
+            $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
+            $fitExpressPartyFromDetails->Id = Str::uuid();
+            $fitExpressPartyFromDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
+            $fitExpressPartyFromDetails->PartyType = 'shipFrom';
+            $fitExpressPartyFromDetails->UPSCode = $request->shippersAccountNumber;
+            $fitExpressPartyFromDetails->UPSAccountNumber = $request->shippersAccountNumber;
+            $fitExpressPartyFromDetails->UPSID =  str::uuid();//TODO: get the right id
+            $fitExpressPartyFromDetails->CompanyName = $request->shipFromName;
+            $fitExpressPartyFromDetails->ShipFromAttentionName = $request->shipFromAttentionName;
+            $fitExpressPartyFromDetails->AddressLine1 = $request->shipFromAddressLineOne;
+            $fitExpressPartyFromDetails->AddressLine2 = $request->shipFromAddressLineTwo;
+            $fitExpressPartyFromDetails->City = $request->shipFromCity ?? '';
+            $fitExpressPartyFromDetails->Province = $request->shipFromProvinceState ?? '';
+            $fitExpressPartyFromDetails->ProvinceCode = $request->shipFromProvinceStateCode ?? '';
+            $fitExpressPartyFromDetails->ProvinceID = $request->shipFromProvinceStateID ?? null;
+            $fitExpressPartyFromDetails->PinCode = $request->shipFromPostalZipCode;
+            $fitExpressPartyFromDetails->Country = $request->shipFromCountryOrTerritory;
+            $fitExpressPartyFromDetails->CountryCode = $request->shipFromCountryCode; //! Reads nulls from request
+            $fitExpressPartyFromDetails->CountryID = $request->shipFromCountryId;
+            $fitExpressPartyFromDetails->ContactPerson = $request->shipFromAttentionName;
+            $fitExpressPartyFromDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
+            $fitExpressPartyFromDetails->ContractEmailID = $request->shipToEmail;
+            $fitExpressPartyFromDetails->ReferenceNo = $request->shipFromPhoneNumber;
+            $fitExpressPartyFromDetails->CreatedBy = $full_name;
+            $fitExpressPartyFromDetails->LastModifiedBy = $full_name;
+            $fitExpressPartyFromDetails->save();
 
             //* create party TO
-            $fitExpressPartyDetails = new FIT_ExpressPartyDetail();
-            $fitExpressPartyDetails->Id = Str::uuid();
-            $fitExpressPartyDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
-            $fitExpressPartyDetails->PartyType = 'shipTo';
-            $fitExpressPartyDetails->UPSCode = $request->receiversAccountNumber;
-            $fitExpressPartyDetails->UPSID = str::uuid(); //TODO: get the right id
-            $fitExpressPartyDetails->CompanyName = $request->shipToName;
-            $fitExpressPartyDetails->AddressLine1 = $request->shipToAddressLineOne;
-            $fitExpressPartyDetails->AddressLine2 = $request->shipToAddressLineTwo;
-            $fitExpressPartyDetails->City = $request->shipToCity;
-            $fitExpressPartyDetails->Province = $request->shipToProvince ?? null;//! Need to be passed via request
-            $fitExpressPartyDetails->ProvinceCode = $request->shipToProvinceCode ?? null;//! Need to be passed via request
-            $fitExpressPartyDetails->ProvinceID = $request->shipToProvinceID ?? null;//! Need to be passed via request
-            $fitExpressPartyDetails->PinCode = $request->shipToPostalZipCode ?? null;
-            $fitExpressPartyDetails->Country = $request->shipToCountryOrTerritory;
-            $fitExpressPartyDetails->CountryCode = $request->shipToCountryCode;
-            $fitExpressPartyDetails->CountryID = $request->shipToCountryID;
-            $fitExpressPartyDetails->ContactPerson = $request->attentionName;
-            $fitExpressPartyDetails->ContactPhoneNo = $request->shipToPhoneNumber;
-            $fitExpressPartyDetails->ContractEmailID = $request->shipToEmail;
-            $fitExpressPartyDetails->ReferenceNo = null;
-            $fitExpressShipmentInfor->CreatedBy = Auth::user()->full_name;
-            $fitExpressShipmentInfor->LastModifiedBy = Auth::user()->full_name;
-            $fitExpressPartyDetails->save();
-//          TODO:  Create payment details
+            $fitExpressPartyToDetails = new FIT_ExpressPartyDetail();
+            $fitExpressPartyToDetails->Id = Str::uuid();
+            $fitExpressPartyToDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
+            $fitExpressPartyToDetails->PartyType = 'shipTo';
+            $fitExpressPartyToDetails->UPSCode = $request->receiversAccountNumber;
+            $fitExpressPartyToDetails->UPSAccountNumber = $request->receiversAccountNumber;
+            $fitExpressPartyToDetails->UPSID = str::uuid(); //TODO: get the right id
+            $fitExpressPartyToDetails->CompanyName = $request->shipToName;
+            $fitExpressPartyToDetails->ShipFromAttentionName = $request->shipFromAttentionName;
+            $fitExpressPartyToDetails->AddressLine1 = $request->shipToAddressLineOne;
+            $fitExpressPartyToDetails->AddressLine2 = $request->shipToAddressLineTwo;
+            $fitExpressPartyToDetails->City = $request->shipToCity;
+            $fitExpressPartyToDetails->Province = $request->shipToProvinceState ?? null;//! Need to be passed via request
+            $fitExpressPartyToDetails->ProvinceCode = $request->shipToProvinceStateCode?? null;//! Need to be passed via request
+            $fitExpressPartyToDetails->ProvinceID = $request->shipToProvinceStateID ?? null;//! Need to be passed via request
+            $fitExpressPartyToDetails->PinCode = $request->shipToPostalZipCode ?? null;
+            $fitExpressPartyToDetails->Country = $request->shipToCountryOrTerritory;
+            $fitExpressPartyToDetails->CountryCode = $request->shipToCountryCode;
+            $fitExpressPartyToDetails->CountryID = $request->shipToCountryID;
+            $fitExpressPartyToDetails->ContactPerson = $request->shipToAttentionName;
+            $fitExpressPartyToDetails->ContactPhoneNo = $request->shipToPhoneNumber;
+            $fitExpressPartyToDetails->ContractEmailID = $request->shipToEmail;
+            $fitExpressPartyToDetails->ReferenceNo = $request->shipToPhoneNumber;
+            $fitExpressPartyToDetails->CreatedBy = $full_name;
+            $fitExpressPartyToDetails->LastModifiedBy = $full_name;
+            $fitExpressPartyToDetails->save();
+
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = $request->shipFromCountryCode;
@@ -724,55 +730,55 @@ class ShipmentController extends Controller
             $new_payment_details->Id = Str::uuid();
             $new_payment_details->ExpressShipmentInfoID =  $fitExpressShipmentInfor->Id;
             $new_payment_details->Zone =$payment_details[0]->Zone;
-            $new_payment_details->FRTQty =$payment_details[0]->Freight_Qty;
-            $new_payment_details->FRTRate =$payment_details[0]->Freight_Rate;
-            $new_payment_details->FRTAmt = $payment_details[0]->Freight;
+            $new_payment_details->FRTQty =(float)$payment_details[0]->Freight_Qty;
+            $new_payment_details->FRTRate =(float)$payment_details[0]->Freight_Rate;
+            $new_payment_details->FRTAmt = (float)$payment_details[0]->Freight;
             $new_payment_details->FRTDiscountPercentage = null;
             $new_payment_details->FRTDisAmount = null;
-            $new_payment_details->FRTBaseExRate = $payment_details[0]->Ex_Rate;
-            $new_payment_details->FRTBaseAmt = $payment_details[0]->Freight_In_Base;
-            $new_payment_details->FSCQty = $payment_details[0]->FSC_Qty;
+            $new_payment_details->FRTBaseExRate = (float)$payment_details[0]->Ex_Rate;
+            $new_payment_details->FRTBaseAmt = (float)$payment_details[0]->Freight_In_Base;
+            $new_payment_details->FSCQty = (float)$payment_details[0]->FSC_Qty;
             $new_payment_details->FSCRate = (float)$payment_details[0]->FSC_rate;
-            $new_payment_details->FSCAmt =$payment_details[0]->FSC_Amt;
-            $new_payment_details->FSCBaseExRate = $payment_details[0]->Ex_Rate;
-            $new_payment_details->FSCBaseAmt = $payment_details[0]->FSC_In_Base;
-            $new_payment_details->INSQty =$payment_details[0]->INS_Qty;
-            $new_payment_details->INSRate =$payment_details[0]->INS_Rate;
-            $new_payment_details->INSAmt =$payment_details[0]->InS_Amt;
-            $new_payment_details->INSBaseExRate = $payment_details[0]->Ex_Rate;
-            $new_payment_details->INSBaseAmt = $payment_details[0]->INS_Base_Amt;
+            $new_payment_details->FSCAmt =(float)$payment_details[0]->FSC_Amt;
+            $new_payment_details->FSCBaseExRate = (float)$payment_details[0]->Ex_Rate;
+            $new_payment_details->FSCBaseAmt = (float)$payment_details[0]->FSC_In_Base;
+            $new_payment_details->INSQty =(float)$payment_details[0]->INS_Qty;
+            $new_payment_details->INSRate =(float)$payment_details[0]->INS_Rate;
+            $new_payment_details->INSAmt =(float)$payment_details[0]->InS_Amt;
+            $new_payment_details->INSBaseExRate = (float)$payment_details[0]->Ex_Rate;
+            $new_payment_details->INSBaseAmt = (float)$payment_details[0]->INS_Base_Amt;
             $new_payment_details->BillingCurrencyID = str::uuid(); //TODO: get the right uuid
             $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
             $new_payment_details->ReceiptNo = $request->transactionID;
             $new_payment_details->PaymentMode = $request->paymentMethod;
-            $new_payment_details->AmtPaid = $request->totalPayable;
+            $new_payment_details->AmtPaid = (float)$request->totalPayable;
             $new_payment_details->RefNo = $request->transactionID;
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
-            $new_payment_details->CreatedBy = Auth::user()->full_name;
+            $new_payment_details->CreatedBy = $full_name;
             $new_payment_details->save();
 //            cost
              $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
 
             FIT_ExpressPaymentDetail::where('Id',$new_payment_details->Id)->update([
-                "FRTAPQty" => $payment_details[0]->Freight_Qty,
-                "FRTAPRate" => $payment_details[0]->Freight_Rate,
-                "FRTAPAmt" => $payment_details[0]->Freight,
+                "FRTAPQty" => (float)$payment_details[0]->Freight_Qty,
+                "FRTAPRate" => (float)$payment_details[0]->Freight_Rate,
+                "FRTAPAmt" => (float)$payment_details[0]->Freight,
                 "FRTAPDiscountPercentage" => null,
                 "FRTAPDisAmount" => null,
-                "FRTAPBaseExRate" => $payment_details[0]->Ex_Rate,
-                "FRTAPBaseAmt" => $payment_details[0]->Freight_In_Base,
-                "FSCAPQty" => $payment_details[0]->FSC_Qty,
-                "FSCAPRate" => $payment_details[0]->Ex_Rate,
-                "FSCAPAmt" => $payment_details[0]->InS_Amt,
+                "FRTAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
+                "FRTAPBaseAmt" => (float)$payment_details[0]->Freight_In_Base,
+                "FSCAPQty" => (float)$payment_details[0]->FSC_Qty,
+                "FSCAPRate" => (float)$payment_details[0]->Ex_Rate,
+                "FSCAPAmt" => (float)$payment_details[0]->InS_Amt,
                 "FSCAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
-                "FSCAPBaseAmt" => $payment_details[0]->Freight_In_Base,
-                "INSAPQty" => $payment_details[0]->INS_Qty,
-                "INSAPRate" => $payment_details[0]->Ex_Rate,
-                "INSAPAmt" => $payment_details[0]->InS_Amt,
-                "INSAPBaseExRate" => $payment_details[0]->Ex_Rate,
-                "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt,
-                "LastModifiedBy" => Auth::user()->full_name,
+                "FSCAPBaseAmt" => (float)$payment_details[0]->Freight_In_Base,
+                "INSAPQty" => (float)$payment_details[0]->INS_Qty,
+                "INSAPRate" => (float)$payment_details[0]->Ex_Rate,
+                "INSAPAmt" => (float)$payment_details[0]->InS_Amt,
+                "INSAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
+                "INSAPBaseAmt" => (float)$payment_details[0]->INS_Base_Amt,
+                "LastModifiedBy" => $full_name,
             ]);
 //            dd($new_payment_details);
 
@@ -819,8 +825,8 @@ class ShipmentController extends Controller
     public function show($shipment)
     {
         $shipment_package = FIT_ExpressShipmentInfo::findOrFail($shipment)
-            ->with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_detail'])->first();
-//         dd($shipment_package);
+           ->with(['payment_detail', 'fit_express_party_detail', 'fit_express_product_details'])->first();
+         dd($shipment_package);
         return view('shipment.view-shipment', compact('shipment_package'));
     }
 
