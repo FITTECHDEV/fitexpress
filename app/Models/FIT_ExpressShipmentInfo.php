@@ -32,19 +32,21 @@ class FIT_ExpressShipmentInfo extends Model
     ];
 
     // packages
-    public function fit_express_product_details()
+    public function fit_express_product_details(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(FIT_ExpressProductDetail::class, 'ExpressShipmentInfoID', 'Id');
     }
-    // payment
-    public function fit_express_payment_detail()
-    {
-        return $this->hasOne(FIT_ExpressPaymentDetail::class, 'ExpressShipmentInfoID', 'Id');
-    }
+
 
     //party details
     public function fit_express_party_detail()
     {
         return $this->hasMany(FIT_ExpressPartyDetail::class, 'ExpressShipmentInfoID', 'Id');
+    }
+
+    // payment
+    public function payment_detail(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne('App\Models\FIT_ExpressPaymentDetail', 'ExpressShipmentInfoID', 'Id');
     }
 }

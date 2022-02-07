@@ -25,7 +25,7 @@ class FIT_ExpressPaymentDetail extends Model
     protected $guarded = [];
 
     // shipment
-    public function fit_express_shipment_infos()
+    public function fit_express_shipment_info(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(FIT_ExpressShipmentInfo::class, 'ExpressShipmentInfoID', 'Id');
     }
