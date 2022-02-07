@@ -13,7 +13,9 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
-
+    <link rel="icon" href="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif" sizes="32x32"/>
+    <link rel="icon" href="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif" sizes="192x192"/>
+    <link rel="apple-touch-icon" href="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif"/>
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
     <link href="{{ asset('css/vertical-layout-light/style.css') }}" rel="stylesheet">
@@ -28,7 +30,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('css/select.dataTables.min.css') }}">
     <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/@mdi/font@6.5.95/css/materialdesignicons.min.css">
     <style>
-        .overlay{
+        .overlay {
             display: none;
             position: fixed;
             width: 100%;
@@ -36,66 +38,72 @@
             top: 0;
             left: 0;
             z-index: 999;
-            background: rgba(255,255,255,0.8) url({{asset('images/loader.svg')}}) center no-repeat;
+            background: rgba(255, 255, 255, 0.8) url({{asset('images/loader.svg')}}) center no-repeat;
         }
+
         /* Turn off scrollbar when body element has the loading class */
-        body.loading{
+        body.loading {
             overflow: hidden;
         }
+
         /* Make spinner image visible when body element has the loading class */
-        body.loading .overlay{
+        body.loading .overlay {
             display: block;
         }
 
-        </style>
+    </style>
     @yield('styles')
 </head>
 
 <body>
-    <div id="app">
-        <div class="overlay"></div>
+<div id="app">
+    <div class="overlay"></div>
 
-        <div class="container-fluid page-body-wrapper">
-            @include('includes._navbar')
-            @include('includes._sidebar')
-            <div class="main-panel">
-                <div class="content-wrapper">
-                    <main class="">
-                        @include('sweetalert::alert')
-                        @yield('content')
-                    </main>
-                </div>
+    <div class="container-fluid page-body-wrapper">
+        @include('includes._navbar')
+        @include('includes._sidebar')
+        <div class="main-panel">
+            <div class="content-wrapper">
+                <main class="">
+                    @include('sweetalert::alert')
+                    @yield('content')
+                </main>
             </div>
         </div>
     </div>
-     <!-- Include jQuery -->
-   <script src="https://code.jquery.com/jquery-3.5.0.min.js" integrity="sha256-xNzN2a4ltkB44Mc/Jz3pT4iU1cmeR0FkXs4pru/JxaQ=" crossorigin="anonymous"></script>
+</div>
+<!-- Include jQuery -->
+<script src="https://code.jquery.com/jquery-3.5.0.min.js"
+        integrity="sha256-xNzN2a4ltkB44Mc/Jz3pT4iU1cmeR0FkXs4pru/JxaQ=" crossorigin="anonymous"></script>
 
-     <!-- Scripts -->
-     <script src="{{ asset('js/app.js') }}"></script>
-     <script src="{{ asset('js/template.js') }}"></script>
-     <script src="{{ asset('js/off-canvas.js') }}"></script>
-     <script src="{{ asset('vendors/datatables.net/jquery.dataTables.js') }}"></script>
-     <script src="{{ asset('vendors/select2/select2.min.js') }}"></script>
-     <script src="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.js') }}"></script>
-     <script src="{{ asset('js/dataTables.select.min.js') }}"></script>
-     <script src="{{ asset('js/data-table.js') }}"></script>
-     <script src="{{asset('js/hoverable-collapse.js')}}"></script>
+<!-- Scripts -->
+<script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/template.js') }}"></script>
+<script src="{{ asset('js/off-canvas.js') }}"></script>
+<script src="{{ asset('vendors/datatables.net/jquery.dataTables.js') }}"></script>
+<script src="{{ asset('vendors/select2/select2.min.js') }}"></script>
+<script src="{{ asset('vendors/datatables.net-bs4/dataTables.bootstrap4.js') }}"></script>
+<script src="{{ asset('js/dataTables.select.min.js') }}"></script>
+<script src="{{ asset('js/data-table.js') }}"></script>
+<script src="{{asset('js/hoverable-collapse.js')}}"></script>
 
-     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
-  <script>
-        /* $(document).on({
-            ajaxStart: function(){
-                $("body").addClass("loading");
-            },
-            ajaxStop: function(){
-                $("body").removeClass("loading");
-            }
-        });*/
-        $(function () {
-            $('[data-toggle="tooltip"]').tooltip()
-        });
-        </script>
-     @yield('scripts')
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+<script>
+    /**/
+    $(document).on({
+        ajaxStart: function () {
+            /*$("body").addClass("loading");*/
+            $('.overlay').show();
+        },
+        ajaxStop: function () {
+            /*$("body").removeClass("loading");*/
+            $('.overlay').hide();
+        }
+    });
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    });
+</script>
+@yield('scripts')
 </body>
 </html>

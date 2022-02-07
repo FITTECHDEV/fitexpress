@@ -36,6 +36,11 @@ class FIT_ExpressShipmentInfo extends Model
     {
         return $this->hasOne(FIT_ExpressProductDetail::class, 'ExpressShipmentInfoID', 'Id');
     }
+    // payment
+    public function fit_express_payment_detail()
+    {
+        return $this->hasOne(FIT_ExpressPaymentDetail::class, 'ExpressShipmentInfoID', 'Id');
+    }
 
     //party details
     public function fit_express_party_detail()

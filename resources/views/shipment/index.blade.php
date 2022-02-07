@@ -2,11 +2,13 @@
 
 @section('styles')
 <style>
-    #shipmentTable td{
-        padding: 2px;
-        text-align: center;
-    }
+    /*#shipmentTable td{*/
+    /*    padding: 2px;*/
+    /*    text-align: center;*/
+    /*}*/
 </style>
+<link href="https://cdn.datatables.net/1.11.4/css/jquery.dataTables.min.css" type="stylesheet/css"/>
+<link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" type="stylesheet/css"/>
 @endsection
 
 @section('content')
@@ -24,22 +26,23 @@
             </div>
         </div>
     </div>
-    <div class="table-responsive">
+    <div class="">
         <div id="example_wrapper" class="">
             <div class="row">
                 <div class="col-sm-12">
                     <div class="table-responsive">
-                       <table id="shipmentTable" class="table table-striped table-bordered" style="width: 100%;" role="grid">
+                       <table id="shipmentTable" class="table table-striped table-bordered table-sm"
+                              style="width: 100%;" role="grid">
                         <thead>
                             {{-- <th>ID</th> --}}
                             <th>Tracking No.</th>
                             <th>Shipper</th>
+                            <th>From</th>
                             <th>To</th>
-                            <th>Destination</th>
                             <th>Weight</th>
                             <th>Label</th>
                             <th>Status</th>
-                            <th>Operation</th>
+                            <th>Functions</th>
                         </thead>
                         <tbody>
                             @forelse ($shipments as $key => $shipment)
@@ -47,9 +50,9 @@
                                     {{-- <td>{{ ++$key }}</td> --}}
                                     <td>{{$shipment->UPSTrackingNo ?? "-" }}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->CompanyName }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->AddressLine1}}</td>
+                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country }}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
-                                    <td>{{ $shipment->fit_express_product_details->GrossWeight }}</td>
+                                    <td>{{ round((float)$shipment->fit_express_product_details->GrossWeight, 2) }}</td>
                                     <td>
                                         @if ($shipment->Filename)
                                             <a href="{{asset($shipment->Filename)}}" target="_blank">
@@ -95,7 +98,6 @@
                         </tbody>
                     </table>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -103,9 +105,12 @@
 @endsection
 
 @section('scripts')
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
     <script>
         $(function() {
-            $('#shipmentTable').DataTable();
+            $('#shipmentTable').DataTable({
+                /* responsive: true*/
+            });
             $.ajaxSetup({
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -143,5 +148,4 @@
             })
         });
     </script>
-
 @endsection

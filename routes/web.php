@@ -30,5 +30,7 @@ Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController
 
 Route::resource('shipment', App\Http\Controllers\ShipmentController::class);
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
+Route::get('/get-ups-contracts', [App\Http\Controllers\ShipmentController::class, 'getUpsContracts'])->name('shipment.getUpsContracts');
+
 // Route::post('fetch/province/state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('getProvinceState');
 
