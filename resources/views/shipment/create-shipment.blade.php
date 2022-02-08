@@ -1498,10 +1498,11 @@
             }
 
             /*Calculate Volumetric Weight*/
+            let pkg_weight = 0;
             function volumetricWeight(l, w, h) {
                 let vw = (l * w * h) / 5000;
                 /*chargeale weight */
-                let pkg_weight = $('#packageWeight').val();
+                pkg_weight = $('#packageWeight').val();
                 let chargeable_weight = '';
 
                 if (pkg_weight > vw) {
@@ -1538,6 +1539,11 @@
             let height = $('#packageHeight').val();
             $('#packageHeight').on('change', function () {
                 height = $(this).val();
+                volumetricWeight(height, width, length);
+            });
+            /*recalculate on package weight change*/
+            $('#packageWeight').on('change', function () {
+                pkg_weight = $(this).val();
                 volumetricWeight(height, width, length);
             });
 

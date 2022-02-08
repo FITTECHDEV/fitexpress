@@ -10,6 +10,11 @@ class FIT_ExpressPaymentDetail extends Model
     use HasFactory;
     protected $table = 'FIT_ExpressPaymentDetails';
 
+//    protected $primaryKey = 'Id';
+
+    protected $guarded = [];
+
+
     /**
      * The attributes that should be cast.
      *
@@ -22,12 +27,5 @@ class FIT_ExpressPaymentDetail extends Model
     const CREATED_AT = 'CreatedOn';
     const UPDATED_AT = 'LastModifiedOn';
 
-    protected $guarded = [];
-
-    // shipment
-    public function fit_express_shipment_info(): \Illuminate\Database\Eloquent\Relations\BelongsTo
-    {
-        return $this->belongsTo(FIT_ExpressShipmentInfo::class, 'ExpressShipmentInfoID', 'Id');
-    }
 
 }
