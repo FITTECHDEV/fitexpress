@@ -11,6 +11,10 @@ class FIT_ExpressPartyDetail extends Model
 
     protected $table = "FIT_ExpressPartyDetails";
 
+//    protected $primaryKey = 'Id';
+
+    protected $guarded = [];
+
     const CREATED_AT = 'CreatedOn';
     const UPDATED_AT = 'LastModifiedOn';
 

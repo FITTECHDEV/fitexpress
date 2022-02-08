@@ -11,6 +11,13 @@
 @endsection
 
 @section('content')
+    <div class="row">
+        <div class="col-md-12">
+            <a href="/shipment" class="btn btn-primary btn-sm float-right"><i
+                    class="ti-angle-double-left"></i>
+                Back</a>
+        </div>
+    </div>
     <div id="accordion">
         <div class="row mb-2">
             <div class="col-md-6">
@@ -32,7 +39,7 @@
                                 </tr>
                                 <tr>
                                     <th>Shipper's V.A.T. No.</th>
-                                    <td></td>
+                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->VatNumber ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Full Name or Company Name</th>
@@ -87,9 +94,7 @@
                                     aria-expanded="false" aria-controls="collapseTwo">
                                 <h3>Ship To Details</h3>
                             </button>
-                            <a href="/shipment" class="btn btn-primary btn-sm float-right"><i
-                                    class="ti-angle-double-left"></i>
-                                Back</a>
+
                         </h5>
                     </div>
                     <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordion">
@@ -97,11 +102,11 @@
                             <table class="table table-sm">
                                 <tr>
                                     <th>Receivers's UPS Account No.</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->CountryCode ?? '-'}}</td>
+                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->UPSShipmentNo ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Receiver's V.A.T. No.</th>
-                                    <td></td>
+                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->VATNumber ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Full Name or Company Name</th>
@@ -165,11 +170,11 @@
                             <table class="table table-sm">
                                 <tr>
                                     <th>Package Type</th>
-                                    <td>{{$shipment_package->fit_express_product_details->PackageType}}</td>
+                                    <td>{{$product_details->PackageName}}</td>
                                 </tr>
                                 <tr>
                                     <th>Package Weight</th>
-                                    <td>{{$shipment_package->fit_express_product_details->GrossWeight}}</td>
+                                    <td>{{$product_details->GrossWeight}}  {{$product_details->UOMWeight}}</td>
                                 </tr>
                                 <tr>
                                     <th>Description of goods</th>
@@ -177,15 +182,15 @@
                                 </tr>
                                 <tr>
                                     <th>Length</th>
-                                    <td>{{$shipment_package->fit_express_product_details->Length}} CM</td>
+                                    <td>{{$product_details->Length}}  {{$product_details->UOMDimensions}}</td>
                                 </tr>
                                 <tr>
                                     <th>Width</th>
-                                    <td>{{$shipment_package->fit_express_product_details->Width}} CM</td>
+                                    <td>{{$product_details->Width}} {{$product_details->UOMDimensions}}</td>
                                 </tr>
                                 <tr>
                                     <th>Height</th>
-                                    <td>{{$shipment_package->fit_express_product_details->Height}} CM</td>
+                                    <td>{{$product_details->Height}}  {{$product_details->UOMDimensions}}</td>
                                 </tr>
                                 <tr>
                                     <th>Declared Value For Carriage</th>
@@ -193,11 +198,11 @@
                                 </tr>
                                 <tr>
                                     <th>Volumetric Weight</th>
-                                    <td>{{$shipment_package->fit_express_product_details->VolumeWeight}}</td>
+                                    <td>{{$product_details->VolumeWeight}} {{$product_details->UOMWeight}}</td>
                                 </tr>
                                 <tr>
                                     <th>Chargeable Weight</th>
-                                    <td>{{$shipment_package->fit_express_product_details->ChgWeight}}</td>
+                                    <td>{{$product_details->ChgWeight}} {{$product_details->UOMWeight}}</td>
                                 </tr>
                                 <tr>
                                     <th>Reference #1</th>
@@ -235,55 +240,51 @@
                                 </tr>
                                 <tr>
                                     <th>Shipment Type</th>
-                                    <td></td>
+                                    <td>{{$shipment_package->ProductType ?? "-"}}</td>
                                 </tr>
                                 <tr>
                                     <th>Chg. Weight</th>
-                                    <td>{{(float)$shipment_package->fit_express_product_details->ChgWeight}} CM</td>
+                                    <td>{{(float)$product_details->ChgWeight}} CM</td>
                                 </tr>
                                 <tr>
                                     <th>Insurance</th>
-                                    <td>{{$shipment_package->fit_express_payment_detail->INSAmt ?? ''}}</td>
+                                    <td>{{$payment_details->INSAmt ?? ''}}</td>
                                 </tr>
                                 <tr>
                                     <th>Payment Method</th>
-                                    <td></td>
+                                    <td>{{$payment_details->PaymentMode}}</td>
                                 </tr>
                                 <tr>
                                     <th>Transaction ID </th>
-                                    <td>{{$shipment_package->fit_express_payment_detail->RefNo ?? ""}}</td>
+                                    <td>{{$payment_details->RefNo ?? ""}}</td>
                                 </tr>
                                 <tr>
                                     <th>Currency</th>
-                                    <td>{{$shipment_package->fit_express_product_details->ChgWeight ?? ""}}</td>
+                                    <td>{{$payment_details->BillingCurrencyCode ?? ""}}</td>
                                 </tr>
                                 <tr>
                                     <th>Zone</th>
-                                    <td>{{$shipment_package->fit_express_product_details->Zone ?? ""}}</td>
+                                    <td>{{$payment_details->Zone ?? ""}}</td>
                                 </tr>
                                 <tr>
                                     <th>Freight</th>
-                                    <td>{{$shipment_package->fit_express_product_details->FRTAmt ?? ""}}</td>
+                                    <td>{{$payment_details->BillingCurrencyCode}} {{$payment_details->FRTAmt ?? ""}}</td>
                                 </tr>
                                 <tr>
                                     <th>FSC</th>
-                                    <td>{{$shipment_package->fit_express_product_details->FSCAmt ?? ""}}</td>
+                                    <td>{{$payment_details->BillingCurrencyCode}} {{$payment_details->FSCAmt ?? ""}}</td>
                                 </tr>
                                 <tr>
                                     <th>Insurance </th>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <th>Sub Total</th>
-                                    <td></td>
+                                    <td>{{$payment_details->BillingCurrencyCode}} {{number_format($payment_details->INSQty , 2)?? "-"}}</td>
                                 </tr>
                                 <tr>
                                     <th>VAT</th>
-                                    <td></td>
+                                    <td>{{$payment_details->BillingCurrencyCode}} {{number_format($payment_details->VAT , 2)?? "-"}}</td>
                                 </tr>
                                 <tr>
                                     <th>TOTAL AMOUNT PAYED</th>
-                                    <td>{{$shipment_package->fit_express_payment_detail->AmtPaid ?? ""}}</td>
+                                    <td>{{$payment_details->BillingCurrencyCode}} {{number_format($payment_details->AmtPaid , 2)?? "-"}}</td>
                                 </tr>
                             </table>
                         </div>

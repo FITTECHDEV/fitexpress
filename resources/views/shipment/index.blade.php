@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
 @section('styles')
-<style>
-    /*#shipmentTable td{*/
-    /*    padding: 2px;*/
-    /*    text-align: center;*/
-    /*}*/
-</style>
-<link href="https://cdn.datatables.net/1.11.4/css/jquery.dataTables.min.css" type="stylesheet/css"/>
-<link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" type="stylesheet/css"/>
+    <style>
+        /*#shipmentTable td{*/
+        /*    padding: 2px;*/
+        /*    text-align: center;*/
+        /*}*/
+    </style>
+    <link href="https://cdn.datatables.net/1.11.4/css/jquery.dataTables.min.css" type="stylesheet/css"/>
+    <link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" type="stylesheet/css"/>
 @endsection
 
 @section('content')
@@ -31,34 +31,39 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="table-responsive">
-                       <table id="shipmentTable" class="table table-striped table-bordered table-sm"
-                              style="width: 100%;" role="grid">
-                        <thead>
+                        <table id="shipmentTable" class="table table-striped table-bordered table-sm"
+                               style="width: 100%;">
+                            <thead>
                             {{-- <th>ID</th> --}}
                             <th>Tracking No.</th>
                             <th>Shipper</th>
                             <th>From</th>
                             <th>To</th>
-                            <th>Weight</th>
+                            <th>Chg Weight</th>
                             <th>Label</th>
                             <th>Status</th>
                             <th>Functions</th>
-                        </thead>
-                        <tbody>
+                            </thead>
+                            <tbody>
                             @forelse ($shipments as $key => $shipment)
                                 <tr>
                                     {{-- <td>{{ ++$key }}</td> --}}
                                     <td>{{$shipment->UPSTrackingNo ?? "-" }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->CompanyName }}</td>
+                                    <td>
+                                        @php
+                                            $shipFromCompanyName = $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->CompanyName;
+                                            echo substr($shipFromCompanyName,0,30).'...';
+                                        @endphp
+                                    </td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country }}</td>
                                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
-                                    <td>{{ round((float)$shipment->fit_express_product_details->GrossWeight, 2) }}</td>
+                                    <td>{{ number_format((float)$shipment->fit_express_product_details->ChgWeight, 2) }}</td>
                                     <td>
                                         @if ($shipment->Filename)
                                             <a href="{{asset($shipment->Filename)}}" target="_blank">
                                                 {{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}
                                             </a>
-                                            @else
+                                        @else
                                             {{ "--" }}
                                         @endif
                                     </td>
@@ -72,31 +77,40 @@
                                         @else
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
                                                 <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
+                                                <br><span
+                                                    class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
                                             @else
                                                 <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                                                <br> <span
+                                                    class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
                                                 {{-- <a href="#"  id="{{ $shipment->Id }}" class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</a> --}}
                                             @endif
                                         @endif
                                     </td>
                                     <td>
-                                        <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip" title="View"><span class="mdi mdi-eye"></span></a>
+                                        <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info"
+                                           data-toggle="tooltip" title="View"><span class="mdi mdi-eye"></span></a>
 
                                         @if (Auth::user()->userProfile->AccountType == 'Agent')
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
-                                                <a href="#" id="{{ $shipment->Id }}" class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip" title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
+                                                <a href="#" id="{{ $shipment->Id }}"
+                                                   class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip"
+                                                   title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
                                             @endif
                                         @else
                                             @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
-                                                <a href="#"  id="{{ $shipment->Id }}" class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip" title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
-                                           @endif
+                                                <a href="#" id="{{ $shipment->Id }}"
+                                                   class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip"
+                                                   title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
+                                            @endif
                                         @endif
 
                                     </td>
                                 </tr>
                             @empty
                             @endforelse
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -107,17 +121,18 @@
 @section('scripts')
     <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
     <script>
-        $(function() {
+        $(function () {
             $('#shipmentTable').DataTable({
                 /* responsive: true*/
             });
+            $('input[search]').addClass('form-control form-control-sm');
             $.ajaxSetup({
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
-            $('.pay').each(function() {
-                $(this).on('click', function() {
+            $('.pay').each(function () {
+                $(this).on('click', function () {
                     var id = $(this).attr('id');
                     /* send request for processing */
                     $.ajax({
@@ -126,21 +141,29 @@
                         data: {
                             'shipmentID': id
                         },
-                        success: function(response) {
+                        success: function (response) {
                             if (response.success) {
-                                swal('SUCCESS', 'Shipment Created Successfully!!', 'success');
+                                swal({
+                                    title: "Success",
+                                    text: "Shipment Created",
+                                    icon: "success",
+                                });
                                 location.reload();
-                            }else{
-                                swal('ERROR !', response.error, 'error');
+                            } else {
+                                swal({
+                                    title: "Error !",
+                                    text:  response.error,
+                                    icon: "warning",
+                                });
                             }
                         },
-                        beforeSend: function() {
+                        beforeSend: function () {
                             $('.overlay').show();
                         },
-                        complete: function() {
+                        complete: function () {
                             $('.overlay').hide();
                         },
-                        error: function(err) {
+                        error: function (err) {
                             console.log(err);
                         }
                     });
