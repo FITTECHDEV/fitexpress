@@ -826,7 +826,7 @@ class ShipmentController extends Controller
     {
         $shipment_package = FIT_ExpressShipmentInfo::findOrFail($shipment)
            ->with(['payment_detail', 'fit_express_party_detail', 'fit_express_product_details'])->first();
-         dd($shipment_package);
+        //  dd($shipment_package);
         return view('shipment.view-shipment', compact('shipment_package'));
     }
 
