@@ -51,52 +51,53 @@ class LoginController extends Controller
 
     // protected $username = 'LoginID';
 
-    protected function validateLogin(Request $request)
-    {
-        $this->validate($request, [
-            $this->username() => 'required|string',
-        ]);
-    }
+    // protected function validateLogin(Request $request)
+    // {
+    //     $this->validate($request, [
+    //         $this->username() => 'required|string',
+    //     ]);
+    // }
 
-    protected function credentials(Request $request)
-    {
-        return array_merge($request->only($this->username()));
-    }
+    // protected function credentials(Request $request)
+    // {
+    //     return array_merge($request->only($this->username()));
+    // }
 
-    public function login(Request $request)
-    {
+    // public function login(Request $request)
+    // {
 
-        $results = DB::select("
-        Declare @Remark as Varchar(1000), @Status as Varchar(100), @OfficeCode as Varchar(50), @Role as Varchar(50), @UPSAccount as Varchar(50)
-        EXEC dbo.SP_UserValidation
-        @LoginID = ?,
-        @Password = ?,
-        @Status = @Status OUTPUT,
-        @Remark = @Remark OUTPUT,
-        @OfficeCode = @OfficeCode OUTPUT,
-        @Role = @Role OUTPUT,
-        @UPSAccount = @UPSAccount OUTPUT
-        Select   @Status as Status, @Remark as Remark , @OfficeCode as OfficeCode, @Role as Role, @UPSAccount as UPSAccount",
-            [
-                $request->LoginID,
-                $request->password,
-            ]
-        );
-       // login user
-        $user = User::where('LoginID',$request->LoginID)->first();
-        // success status
-        if ($results[0]->Status === "Sucess") {
-            // dd(json_encode($results[0]));
-            // set input session
-            $request->session()->put('user_profile', $results[0]);
-            // login user
-            Auth::login($user);
-            return redirect()->route('home');
-        } else {
-            // return redirect back with errors
-            return redirect()->back()->withErrors(['LoginID' => $results[0]->Remark]);
-        }
-    }
+    //     $results = DB::select("
+    //     Declare @Remark as Varchar(1000), @Status as Varchar(100), @OfficeCode as Varchar(50), @Role as Varchar(50), @UPSAccount as Varchar(50)
+    //     EXEC dbo.SP_UserValidation
+    //     @LoginID = ?,
+    //     @Password = ?,
+    //     @Status = @Status OUTPUT,
+    //     @Remark = @Remark OUTPUT,
+    //     @OfficeCode = @OfficeCode OUTPUT,
+    //     @Role = @Role OUTPUT,
+    //     @UPSAccount = @UPSAccount OUTPUT
+    //     Select   @Status as Status, @Remark as Remark , @OfficeCode as OfficeCode, @Role as Role, @UPSAccount as UPSAccount",
+    //         [
+    //             $request->LoginID,
+    //             $request->password,
+    //         ]
+    //     );
+    //    // login user
+    //     $user = User::where('LoginID',$request->LoginID)->first();
+    //     // dd($user);
+    //     // success status
+    //     if ($results[0]->Status === "Sucess") {
+    //         // dd(json_encode($results[0]));
+    //         // set input session
+    //         $request->session()->put('user_profile', $results[0]);
+    //         // login user
+    //         Auth::login($user);
+    //         return redirect()->route('home');
+    //     } else {
+    //         // return redirect back with errors
+    //         return redirect()->back()->withErrors(['LoginID' => $results[0]->Remark]);
+    //     }
+    // }
 
 
 }

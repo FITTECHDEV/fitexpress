@@ -11,6 +11,8 @@ class FIT_ExpressShipmentInfo extends Model
 
     protected $table = "FIT_ExpressShipmentInfo";
 
+//    protected $primaryKey = 'Id';
+
     protected $guarded = [];
 
     protected $fillable = [
@@ -32,10 +34,11 @@ class FIT_ExpressShipmentInfo extends Model
     ];
 
     // packages
-    public function fit_express_product_details()
+    public function fit_express_product_details(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(FIT_ExpressProductDetail::class, 'ExpressShipmentInfoID', 'Id');
     }
+
 
     //party details
     public function fit_express_party_detail()

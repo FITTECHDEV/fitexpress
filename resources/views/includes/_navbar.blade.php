@@ -1,12 +1,12 @@
 <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
     <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
-        <a class="navbar-brand brand-logo mr-5" href="/home">
+        <a class="navbar-brand brand-logo mr-5" href="{{route('home')}}">
             {{-- <img src="images/logo.svg" class="mr-2" alt="logo"/> --}}
             {{ config('app.name', 'Fit Express') }}
         </a>
-        <a class="navbar-brand brand-logo-mini" href="index.html">
+        <a class="navbar-brand brand-logo-mini" href="{{route('home')}}">
             {{-- <img src="images/logo-mini.svg" alt="logo"/> --}}
-            {{ env('APP_NAME', 'Fit Express') }}
+            {{ 'FITEXpr' }}
         </a>
     </div>
     <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
@@ -27,7 +27,8 @@
             </li>
         </ul>
         <ul class="navbar-nav navbar-nav-right">
-            <li class="nav-item dropdown">
+            {{-- notification --}}
+            {{-- <li class="nav-item dropdown">
                 <a class="nav-link count-indicator dropdown-toggle" id="notificationDropdown" href="#"
                     data-toggle="dropdown">
                     <i class="icon-bell mx-0"></i>
@@ -76,21 +77,20 @@
                         </div>
                     </a>
                 </div>
-            </li>
+            </li> --}}
             <li class="nav-item nav-profile dropdown">
                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
                     <img src="{{ asset('images/user.jpg')}}" alt="profile" />
                 </a>
                 <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
-
                     <a class="dropdown-item" href="/profile">
                         <i class="ti-user text-primary"></i>
-                        {{ Auth::user()->Role}}
+                        {{ Auth::user()->full_name ?? '' }}
                     </a>
-                    <a class="dropdown-item" href="/profile">
+                    {{-- <a class="dropdown-item" href="/profile">
                         <i class="ti-settings text-primary"></i>
                         Settings
-                    </a>
+                    </a> --}}
                     <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
                                     document.getElementById('logout-form').submit();">
                         <i class="ti-power-off text-primary"></i> {{ __('Logout') }}
@@ -114,3 +114,4 @@
         </button>
     </div>
 </nav>
+

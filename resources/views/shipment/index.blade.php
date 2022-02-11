@@ -1,14 +1,21 @@
 @extends('layouts.app')
 
 @section('styles')
-
+    <style>
+        /*#shipmentTable td{*/
+        /*    padding: 2px;*/
+        /*    text-align: center;*/
+        /*}*/
+    </style>
+    <link href="https://cdn.datatables.net/1.11.4/css/jquery.dataTables.min.css" type="stylesheet/css"/>
+    <link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" type="stylesheet/css"/>
 @endsection
 
 @section('content')
     <div class="row">
         <div class="col-6 col-xl-8 mb-4 mb-xl-0">
             {{-- <h3 class="font-weight-bold">{{ config('app.name', "FIT EXPRESS")}}</h3> --}}
-            <h2 class="font-weight-normal mb-1">Shipment Details</h2>
+            <h2 class="font-weight-normal mb-1">Shipments</h2>
         </div>
         <div class="col-6 col-xl-4">
             <div class="text-right">
@@ -19,72 +26,99 @@
             </div>
         </div>
     </div>
-    <div class="table-responsive">
-        <div id="example_wrapper" class="r">
+    <div class="">
+        <div id="example_wrapper" class="">
             <div class="row">
                 <div class="col-sm-12">
-                    <table id="shipmentTable" class="display expandable-table dataTable" style="width: 100%;" role="grid">
-                        <thead>
-                            <th>ID</th>
+                    <div class="table-responsive">
+                        <table id="shipmentTable" class="table table-striped table-bordered table-sm"
+                               style="width: 100%;">
+                            <thead>
+                            {{-- <th>ID</th> --}}
+                            <th>Tracking No.</th>
+                            <th>Shipper</th>
                             <th>From</th>
                             <th>To</th>
-                            <th>DESTN Country</th>
-                            <th>Weight</th>
-                            <th>Tracking No.</th>
+                            <th>Chg Weight</th>
                             <th>Label</th>
                             <th>Status</th>
-                            <th>Operation</th>
-                        </thead>
-                        <tbody>
+                            <th>Functions</th>
+                            </thead>
+                            <tbody>
                             @forelse ($shipments as $key => $shipment)
                                 <tr>
-                                    <td>{{ ++$key }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail[0]->CompanyName }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail[1]->CompanyName }}</td>
-                                    <td>{{ $shipment->fit_express_party_detail[1]->CountryCode }}</td>
-                                    <td>{{ $shipment->fit_express_product_details->GrossWeight }}</td>
-                                    <td>{{$shipment->UPSTrackingNo ?? '-' }}</td>
+                                    {{-- <td>{{ ++$key }}</td> --}}
+                                    <td>{{$shipment->UPSTrackingNo ?? "-" }}</td>
+                                    <td>
+                                        @php
+                                            $shipFromCompanyName = $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->CompanyName;
+                                            echo substr($shipFromCompanyName,0,30).'...';
+                                        @endphp
+                                    </td>
+                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country }}</td>
+                                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
+                                    <td>{{ number_format((float)$shipment->fit_express_product_details->ChgWeight, 2) }}</td>
                                     <td>
                                         @if ($shipment->Filename)
-                                            <a href="{{asset($shipment->Filename)}}" target="_blank">{{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}</a>
-                                            @else
-                                            '-'
+                                            <a href="{{asset($shipment->Filename)}}" target="_blank">
+                                                {{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}
+                                            </a>
+                                            <i class="mdi mdi-printer"></i>
+                                        @else
+                                            {{ "--" }}
                                         @endif
                                     </td>
                                     <td>
-                                        @if (Session::get('user_profile')->Role == 'Agent')
-                                            @if ($shipment->Filename == null)
-                                                <span class="badge badge-outline-warning">Pending Payment</span>
+                                        @if (Auth::user()->userProfile->Role == 'Agent')
+                                            @if ($shipment->ShipmentStatus === 'Pending')
+                                                <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
                                             @else
-                                                <span class="badge badge-success">Payed</span>
+                                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
                                             @endif
                                         @else
-                                            @if ($shipment->Filename == null)
-                                                <span class="badge badge-outline-primary">Pending Submission</span>
+                                            @if ($shipment->ShipmentStatus === 'Pending')
+                                                <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
+                                                <br><span
+                                                    class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
                                             @else
-                                                <span class="badge badge-success">Submitted</span>
+                                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                                                <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
                                             @endif
                                         @endif
                                     </td>
                                     <td>
-                                        @if (Session::get('user_profile')->Role == 'Agent')
-                                            @if ($shipment->Filename == null)
+
+                                        <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info"
+                                            data-toggle="tooltip" title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
+                                            @if ($shipment->ShipmentStatus == 'Pending')
+                                                <span class="mdi mdi-lead-pencil"></span>
+                                            @else
+                                                <span class="mdi mdi-eye"></span>
+                                            @endif
+                                        </a>
+
+
+                                        @if (Auth::user()->userProfile->AccountType == 'Agent')
+                                        {{-- process shipment UPS --}}
+                                            @if ($shipment->ShipmentStatus == 'Pending')
                                                 <a href="#" id="{{ $shipment->Id }}"
-                                                    class="btn btn-sm btn-warning pay">Pay</a>
-                                            @else
-                                                <span class="badge badge-success">Payed</span>
-                                                {{-- <span class="btn btn-outline-info btn-sm p-1"><i class="icon-eye"></i></span> --}}
+                                                   class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip"
+                                                   title="Create"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
                                             @endif
                                         @else
-                                            <a href="#" class="btn btn-primary">Submit</a>
+                                            @if ($shipment->ShipmentStatus == 'Pending')
+                                                <a href="#" id="{{ $shipment->Id }}"
+                                                   class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip"
+                                                   title="Create"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
+                                            @endif
                                         @endif
                                     </td>
                                 </tr>
                             @empty
-
                             @endforelse
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -92,16 +126,20 @@
 @endsection
 
 @section('scripts')
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
     <script>
-        $(function() {
-            $('#shipmentTable').DataTable();
+        $(function () {
+            $('#shipmentTable').DataTable({
+                /* responsive: true*/
+            });
+            $('input[search]').addClass('form-control form-control-sm');
             $.ajaxSetup({
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
-            $('.pay').each(function() {
-                $(this).on('click', function() {
+            $('.pay').each(function () {
+                $(this).on('click', function () {
                     var id = $(this).attr('id');
                     /* send request for processing */
                     $.ajax({
@@ -110,28 +148,34 @@
                         data: {
                             'shipmentID': id
                         },
-                        success: function(response) {
+                        success: function (response) {
                             if (response.success) {
-                                swal('SUCCESS', 'Shipment Created Successfully!!', 'success');
-                            }else{
-                                swal('ERROR !', response.error, 'error');
+                                swal({
+                                    title: "Success",
+                                    text: "Shipment Created",
+                                    icon: "success",
+                                });
+                                location.reload();
+                            } else {
+                                swal({
+                                    title: "Error !",
+                                    text:  response.error,
+                                    icon: "warning",
+                                });
                             }
                         },
-                        beforeSend: function() {
-                            $('.loader').show();
+                        beforeSend: function () {
+                            $('.overlay').show();
                         },
-                        complete: function() {
-                            $('.loader').hide();
+                        complete: function () {
+                            $('.overlay').hide();
                         },
-                        error: function(err) {
+                        error: function (err) {
                             console.log(err);
                         }
                     });
-
-
                 });
             })
         });
     </script>
-
 @endsection

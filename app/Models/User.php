@@ -12,7 +12,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    protected $table = 'UPS_User';
+    protected $table = 'Cust_User';
 
     // protected $primaryKey = 'uuid';
 
@@ -21,8 +21,10 @@ class User extends Authenticatable
     protected $primaryKey  = 'LoginID';
 
     protected $keyType = 'string';
-    
+
     public $incrementing = false;
+
+    protected $appends = ['full_name'];
 
     /**
      * The attributes that are mass assignable.
@@ -60,4 +62,12 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    public function getFullNameAttribute(){
+        return $this->FirstName.' '.$this->LastName;
+    }
+
+    public function userProfile()
+    {
+        return $this->hasOne(UserProfile::class, 'UserID', 'ID');
+    }
 }
