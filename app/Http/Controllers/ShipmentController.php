@@ -38,30 +38,30 @@ class ShipmentController extends Controller
      */
     public function index()
     {
-        if (isset(\request()->filter)) {
-            if (\request()->filter === 'pending'){
-                $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
-                    // ->where('CreatedBy', Auth::user()->full_name)
-                    ->whereNull('UPSTrackingNo')
-                    ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
-                    ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-                    ->simplePaginate(50);
-            }else{
-                $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
-                    // ->where('CreatedBy', Auth::user()->full_name)
-                    ->whereNotNull('UPSTrackingNo')
-                    ->select('Id', 'UPSTrackingNo', 'Filename', 'ShipmentStatus','FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
-                    ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-                    ->simplePaginate(50);
-            }
+        // if (isset(\request()->filter)) {
+        //     if (\request()->filter === 'pending'){
+        //         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
+        //             // ->where('CreatedBy', Auth::user()->full_name)
+        //             ->whereNull('UPSTrackingNo')
+        //             ->select('Id', 'UPSTrackingNo', 'Filename', 'Status','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
+        //             ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
+        //             ->simplePaginate(50);
+        //     }else{
+        //         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
+        //             // ->where('CreatedBy', Auth::user()->full_name)
+        //             ->whereNotNull('UPSTrackingNo')
+        //             ->select('Id', 'UPSTrackingNo', 'Filename', 'Status', 'ShipmentStatus','FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
+        //             ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
+        //             ->simplePaginate(50);
+        //     }
 
-        } else {
+        // } else {
             $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
                 // ->where('CreatedBy', Auth::user()->full_name)
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
-        }
+        // }
 
 
 

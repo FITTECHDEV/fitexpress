@@ -1,6 +1,6 @@
 <nav class="sidebar sidebar-offcanvas" id="sidebar">
     <ul class="nav">
-        <li class="nav-item">
+        <li class="nav-item {{ \request()->is('/*') ? 'active' :'' }}">
             <a class="nav-link active" href="{{ route('home') }}">
                 <i class="icon-grid menu-icon"></i>
                 <span class="menu-title">Dashboard</span>
@@ -12,7 +12,7 @@
         {{--          <span class="menu-title">Shipment</span>--}}
         {{--        </a>--}}
         {{--      </li>--}}
-        <li class="nav-item {{ \request()->is('shipment/*') ? 'active' :'' }}">
+        {{-- <li class="nav-item {{ \request()->is('shipment/*') ? 'active' :'' }}">
             <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
                 <i class="icon-layout menu-icon"></i>
                 <span class="menu-title">Shipment Info</span>
@@ -26,6 +26,6 @@
                     <li class="nav-item"><a class="nav-link" href="{{route('shipment.index')}}?filter=submitted">Submitted</a></li>
                 </ul>
             </div>
-        </li>
+        </li> --}}
     </ul>
 </nav>
