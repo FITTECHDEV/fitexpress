@@ -63,48 +63,55 @@
                                             <a href="{{asset($shipment->Filename)}}" target="_blank">
                                                 {{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}
                                             </a>
+                                            <i class="mdi mdi-printer"></i>
                                         @else
                                             {{ "--" }}
                                         @endif
                                     </td>
                                     <td>
                                         @if (Auth::user()->userProfile->Role == 'Agent')
-                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                            @if ($shipment->ShipmentStatus === 'Pending')
                                                 <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
                                             @else
                                                 <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
                                             @endif
                                         @else
-                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                            @if ($shipment->ShipmentStatus === 'Pending')
                                                 <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
                                                 <br><span
                                                     class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
                                             @else
                                                 <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
-                                                <br> <span
-                                                    class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
-                                                {{-- <a href="#"  id="{{ $shipment->Id }}" class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</a> --}}
+                                                <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
                                             @endif
                                         @endif
                                     </td>
                                     <td>
+
                                         <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info"
-                                           data-toggle="tooltip" title="View"><span class="mdi mdi-eye"></span></a>
+                                            data-toggle="tooltip" title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
+                                            @if ($shipment->ShipmentStatus == 'Pending')
+                                                <span class="mdi mdi-lead-pencil"></span>
+                                            @else
+                                                <span class="mdi mdi-eye"></span>
+                                            @endif
+                                        </a>
+
 
                                         @if (Auth::user()->userProfile->AccountType == 'Agent')
-                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                        {{-- process shipment UPS --}}
+                                            @if ($shipment->ShipmentStatus == 'Pending')
                                                 <a href="#" id="{{ $shipment->Id }}"
                                                    class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip"
-                                                   title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
+                                                   title="Create"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
                                             @endif
                                         @else
-                                            @if ($shipment->Filename == null && $shipment->UPSTrackingNo == null)
+                                            @if ($shipment->ShipmentStatus == 'Pending')
                                                 <a href="#" id="{{ $shipment->Id }}"
                                                    class="btn btn-sm btn-outline-warning pay" data-toggle="tooltip"
-                                                   title="Submit"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
+                                                   title="Create"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
                                             @endif
                                         @endif
-
                                     </td>
                                 </tr>
                             @empty

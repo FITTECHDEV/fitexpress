@@ -39,47 +39,47 @@
                                 </tr>
                                 <tr>
                                     <th>Shipper's V.A.T. No.</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->VatNumber ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->VatNumber ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Full Name or Company Name</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->CompanyName ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->CompanyName ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Attention Name</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->ShipFromAttentionName ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->ShipFromAttentionName ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Phone Number</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->ContactPhoneNo ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->ContactPhoneNo ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Postal Code</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->PinCode ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->PinCode ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Country or Territory</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->Country ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Country Code</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->CountryCode ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->CountryCode ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>City</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->City ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->City ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Address Line 1</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->AddressLine1 ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->AddressLine1 ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Address Line 2</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->AddressLine2 ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->AddressLine2 ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Ship From Email</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->ContractEmailID ?? '-'}}</td>
+                                    <td>{{$ship_from_party_details->ContractEmailID ?? '-'}}</td>
                                 </tr>
                             </table>
                         </div>
@@ -102,51 +102,51 @@
                             <table class="table table-sm">
                                 <tr>
                                     <th>Receivers's UPS Account No.</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->UPSShipmentNo ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->UPSShipmentNo ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Receiver's V.A.T. No.</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->VATNumber ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->VATNumber ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Full Name or Company Name</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->CompanyName ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->CompanyName ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Attention Name</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->ShipFromAttentionName ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->ShipFromAttentionName ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Phone Number</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->ContactPhoneNo ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->ContactPhoneNo ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Postal Code</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->PinCode ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->PinCode ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Country or Territory</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->Country ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Country Code</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->CountryCode ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->CountryCode ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>City</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->City ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->City ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Address Line 1</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->AddressLine1 ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->AddressLine1 ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Address Line 2</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->AddressLine2 ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->AddressLine2 ?? '-'}}</td>
                                 </tr>
                                 <tr>
                                     <th>Ship To Email</th>
-                                    <td>{{$shipment_package->fit_express_party_detail->where('PartyType', 'shipTo')->first()->ContractEmailID ?? '-'}}</td>
+                                    <td>{{$ship_to_party_details->ContractEmailID ?? '-'}}</td>
                                 </tr>
                             </table>
                         </div>

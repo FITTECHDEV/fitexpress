@@ -12,7 +12,7 @@
         {{--          <span class="menu-title">Shipment</span>--}}
         {{--        </a>--}}
         {{--      </li>--}}
-        <li class="nav-item">
+        <li class="nav-item {{ \request()->is('shipment/*') ? 'active' :'' }}">
             <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
                 <i class="icon-layout menu-icon"></i>
                 <span class="menu-title">Shipment Info</span>
