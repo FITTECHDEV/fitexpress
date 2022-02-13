@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 use phpDocumentor\Reflection\Types\Array_;
@@ -523,94 +524,94 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+        // dd($request);
         // validate only if it is creation
         if ($request->complete) {
-
-        $validator = $request->validate([
-            // step one
-            "shippersAccountNumber" => "required",
-            "shippersVATNo" => "",
-            "shipFromName" => "required|min:1|max:35|string",
-            "shipFromAttentionName" => "nullable|max:35|string",
-            "shipFromAddressLineOne" => "required|min:1|max:30",
-            "shipFromEmail" => "",
-            "shipFromAddressLineTwo" => "nullable|max:30",
-            "shipFromPhoneNumber" => "required",
-            "shipFromCountryOrTerritory" => "required|string",
-            "shipFromCountryCode" => "required",
-            "shipFromCountryId" => "required",
-            "shipFromProvinceState" => "",
-            "shipFromProvinceStateID" => "",
-            "shipFromProvinceStateCode" => "",
-            "shipFromCity" => "required|min:1|max:30",
-            "shipFromPostalZipCode" => "min:1|max:9|nullable",
-            // step two
-            "receiversAccountNumber" => "",
-            "receiversVATNo" => "",
-            "shipToName" => "required|max:35|string",
-            "shipToAttentionName" => "max:35|nullable",
-            "shipToAddressLineOne" => "required|min:1|max:30",
-            "shipToEmail" => "",
-            "shipToAddressLineTwo" => "nullable|max:30",
-            "shipToPhoneNumber" => "required",
-            "shipToCountryOrTerritory" => "required|string",
-            "shipToCountryID" => "required",
-            "shipToCountryCode" => "required",
-            "shipToProvinceState" => "",
-            "shipToProvinceStateID" => "",
-            "shipToProvinceStateCode" => "",
-            "shipToCity" => "",
-            "shipToPostalZipCode" => "",
-            // step three
-            "descriptonOfGoods" => "required|string|max:60",
-            "declaredValueForCarriage" => "required",
-            "declaredValueForCarriageCurr" => "required",
-            "packageType" => "required",
-            "packageTypeName" => "",
-            "packageQuantity" => "",
-            "insuranceCheckBox" => "",
-            "packageLength" => "nullable",
-            "packageWidth" => "nullable",
-            "packageHeight" => "nullable",
-            "uomDimension" => "",
-            "documentType" => "",
-            "paymentTerms" => "",
-            "paymentTermsName" => "",
-            "packageWeight" => "",
-            "uomWeight" => "",
-            "referenceOne" => "",
-            "volumetricWeight" => "",
-            "chargeableWeight" => "",
-            "referenceTwo" => "",
-            "vat" => "",
-            // step four
-            "paymentMethod" => "required",
-            "transactionID" => ""
-        ]);
-
-
-        // manual validation state and province
-        $validator = Validator::make($request->input(), [
-            'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
-            }),
-            'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            }),
-            'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            }),
-            'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            }),
-        ]);
+            $validator = $request->validate([
+                // step one
+                "shippersAccountNumber" => "required",
+                "shippersVATNo" => "",
+                "shipFromName" => "required|min:1|max:35|string",
+                "shipFromAttentionName" => "nullable|max:35|string",
+                "shipFromAddressLineOne" => "required|min:1|max:30",
+                "shipFromEmail" => "",
+                "shipFromAddressLineTwo" => "nullable|max:30",
+                "shipFromPhoneNumber" => "required",
+                "shipFromCountryOrTerritory" => "required|string",
+                "shipFromCountryCode" => "required",
+                "shipFromCountryId" => "required",
+                "shipFromProvinceState" => "",
+                "shipFromProvinceStateID" => "",
+                "shipFromProvinceStateCode" => "",
+                "shipFromCity" => "required|min:1|max:30",
+                "shipFromPostalZipCode" => "min:1|max:9|nullable",
+                // step two
+                "receiversAccountNumber" => "",
+                "receiversVATNo" => "",
+                "shipToName" => "required|max:35|string",
+                "shipToAttentionName" => "max:35|nullable",
+                "shipToAddressLineOne" => "required|min:1|max:30",
+                "shipToEmail" => "",
+                "shipToAddressLineTwo" => "nullable|max:30",
+                "shipToPhoneNumber" => "required",
+                "shipToCountryOrTerritory" => "required|string",
+                "shipToCountryID" => "required",
+                "shipToCountryCode" => "required",
+                "shipToProvinceState" => "",
+                "shipToProvinceStateID" => "",
+                "shipToProvinceStateCode" => "",
+                "shipToCity" => "",
+                "shipToPostalZipCode" => "",
+                // step three
+                "descriptonOfGoods" => "required|string|max:60",
+                "declaredValueForCarriage" => "required",
+                "declaredValueForCarriageCurr" => "required",
+                "packageType" => "required",
+                "packageTypeName" => "",
+                "packageQuantity" => "",
+                "insuranceCheckBox" => "",
+                "packageLength" => "nullable",
+                "packageWidth" => "nullable",
+                "packageHeight" => "nullable",
+                "uomDimension" => "",
+                "documentType" => "",
+                "paymentTerms" => "",
+                "paymentTermsName" => "",
+                "packageWeight" => "",
+                "uomWeight" => "",
+                "referenceOne" => "",
+                "volumetricWeight" => "",
+                "chargeableWeight" => "",
+                "referenceTwo" => "",
+                "vat" => "",
+                // step four
+                "paymentMethod" => "required",
+                "transactionID" => ""
+            ]);
 
 
-        if ($validator->fails()) {
-            return redirect()->route('shipment.create')
-                ->withErrors($validator)
-                ->withInput();
-        }
+            // manual validation state and province
+            $validator = Validator::make($request->input(), [
+                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
+                }),
+                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+                }),
+                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+                }),
+                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+                }),
+            ]);
+
+
+            if ($validator->fails()) {
+                return redirect()->route('shipment.create')
+                    ->withErrors($validator)
+                    ->withInput();
+            }
         }
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
@@ -675,6 +676,7 @@ class ShipmentController extends Controller
             $fitExpressProductDetails->LastModifiedBy = $full_name;
             $fitExpressProductDetails->save();
 
+
             //* create party FROM
             $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
             $fitExpressPartyFromDetails->Id = Str::uuid();
@@ -714,7 +716,7 @@ class ShipmentController extends Controller
             $fitExpressPartyToDetails->UPSID = str::uuid(); //TODO: get the right id
             $fitExpressPartyToDetails->CompanyName = $request->shipToName;
             $fitExpressPartyToDetails->VATNumber = $request->receiversVATNo;
-            $fitExpressPartyToDetails->ShipFromAttentionName = $request->shipFromAttentionName;
+            $fitExpressPartyToDetails->ShipFromAttentionName = $request->shipToAttentionName;
             $fitExpressPartyToDetails->AddressLine1 = $request->shipToAddressLineOne;
             $fitExpressPartyToDetails->AddressLine2 = $request->shipToAddressLineTwo;
             $fitExpressPartyToDetails->City = $request->shipToCity;
@@ -751,30 +753,30 @@ class ShipmentController extends Controller
             $new_payment_details = new FIT_ExpressPaymentDetail();
             $new_payment_details->Id = Str::uuid();
             $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
-            $new_payment_details->Zone = $payment_details[0]->Zone;
-            $new_payment_details->FRTQty = (float)$payment_details[0]->Freight_Qty;
-            $new_payment_details->FRTRate = (float)$payment_details[0]->Freight_Rate;
-            $new_payment_details->FRTAmt = (float)$payment_details[0]->Freight;
+            $new_payment_details->Zone = $payment_details[0]->Zone ?? null;
+            $new_payment_details->FRTQty = (float)$payment_details[0]->Freight_Qty ?? null;
+            $new_payment_details->FRTRate = (float)$payment_details[0]->Freight_Rate ?? null;
+            $new_payment_details->FRTAmt = (float)$payment_details[0]->Freight ?? null;
             $new_payment_details->FRTDiscountPercentage = null;
             $new_payment_details->FRTDisAmount = null;
-            $new_payment_details->FRTBaseExRate = (float)$payment_details[0]->Ex_Rate;
-            $new_payment_details->FRTBaseAmt = (float)$payment_details[0]->Freight_In_Base;
-            $new_payment_details->FSCQty = (float)$payment_details[0]->FSC_Qty;
-            $new_payment_details->FSCRate = (float)$payment_details[0]->FSC_rate;
-            $new_payment_details->FSCAmt = (float)$payment_details[0]->FSC_Amt;
-            $new_payment_details->FSCBaseExRate = (float)$payment_details[0]->Ex_Rate;
-            $new_payment_details->FSCBaseAmt = (float)$payment_details[0]->FSC_In_Base;
-            $new_payment_details->INSQty = (float)$payment_details[0]->INS_Qty;
-            $new_payment_details->INSRate = (float)$payment_details[0]->INS_Rate;
-            $new_payment_details->INSAmt = (float)$payment_details[0]->InS_Amt;
-            $new_payment_details->INSBaseExRate = (float)$payment_details[0]->Ex_Rate;
-            $new_payment_details->INSBaseAmt = (float)$payment_details[0]->INS_Base_Amt;
+            $new_payment_details->FRTBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
+            $new_payment_details->FRTBaseAmt = (float)$payment_details[0]->Freight_In_Base ?? null;
+            $new_payment_details->FSCQty = (float)$payment_details[0]->FSC_Qty ?? null;
+            $new_payment_details->FSCRate = (float)$payment_details[0]->FSC_rate ?? null;
+            $new_payment_details->FSCAmt = (float)$payment_details[0]->FSC_Amt ?? null;
+            $new_payment_details->FSCBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
+            $new_payment_details->FSCBaseAmt = (float)$payment_details[0]->FSC_In_Base ?? null;
+            $new_payment_details->INSQty = (float)$payment_details[0]->INS_Qty ?? null;
+            $new_payment_details->INSRate = (float)$payment_details[0]->INS_Rate ?? null;
+            $new_payment_details->INSAmt = (float)$payment_details[0]->InS_Amt ?? null;
+            $new_payment_details->INSBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
+            $new_payment_details->INSBaseAmt = (float)$payment_details[0]->INS_Base_Amt ?? null;
             $new_payment_details->BillingCurrencyID = str::uuid(); //TODO: get the right uuid
             $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
             $new_payment_details->ReceiptNo = $request->transactionID;
             $new_payment_details->PaymentMode = $request->paymentMethod;
-            $new_payment_details->VAT = (float)str_replace(',', '', $request->vat);
-            $new_payment_details->AmtPaid = (float)str_replace(',', '', $request->totalPayable);
+            $new_payment_details->VAT = (float)str_replace(',', '', $request->vat) ?? null;
+            $new_payment_details->AmtPaid = (float)str_replace(',', '', $request->totalPayable) ?? null;
             // $new_payment_details->PaymentTerms = $request->paymentTerms;
             $new_payment_details->RefNo = $request->transactionID;
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
@@ -827,7 +829,7 @@ class ShipmentController extends Controller
                 $creation =  $this->processShipment($fitExpressShipmentInfor->Id);
                 if (!$creation) {
                  //   Alert::warning('Entity Not Created on UPS');
-                   return redirect()->back();
+                   return redirect()->back()->withInput();
                 }
              //    dd('here');
              }
@@ -845,6 +847,10 @@ class ShipmentController extends Controller
             // ], 422);
             // return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
         }
+        $myAudioFile = "/audio/Beep.mp3";
+        echo '<audio autoplay="true" style="display:none;">
+        <source src="'.$myAudioFile.'" type="audio/mp3">
+        </audio>';
         Alert::success('Success', 'Shipment Created');
         return redirect()->route('shipment.index');
     }
@@ -903,93 +909,95 @@ class ShipmentController extends Controller
      * @param \App\Models\Shipment $shipment
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request,$shipment)
+    public function update(Request $request, $shipment)
     {
         // dd($request);
-        $validator = $request->validate([
-            // step one
-            "shippersAccountNumber" => "required",
-            "shippersVATNo" => "",
-            "shipFromName" => "required|min:1|max:35|string",
-            "shipFromAttentionName" => "nullable|max:35|string",
-            "shipFromAddressLineOne" => "required|min:1|max:30",
-            "shipFromEmail" => "",
-            "shipFromAddressLineTwo" => "nullable|max:30",
-            "shipFromPhoneNumber" => "required",
-            "shipFromCountryOrTerritory" => "required|string",
-            "shipFromCountryCode" => "required",
-            "shipFromCountryId" => "required",
-            "shipFromProvinceState" => "",
-            "shipFromProvinceStateID" => "",
-            "shipFromProvinceStateCode" => "",
-            "shipFromCity" => "required|min:1|max:30",
-            "shipFromPostalZipCode" => "min:1|max:9|nullable",
-            // step two
-            "receiversAccountNumber" => "",
-            "receiversVATNo" => "",
-            "shipToName" => "required|max:35|string",
-            "shipToAttentionName" => "max:35|nullable",
-            "shipToAddressLineOne" => "required|min:1|max:30",
-            "shipToEmail" => "",
-            "shipToAddressLineTwo" => "nullable|max:30",
-            "shipToPhoneNumber" => "required",
-            "shipToCountryOrTerritory" => "required|string",
-            "shipToCountryID" => "required",
-            "shipToCountryCode" => "required",
-            "shipToProvinceState" => "",
-            "shipToProvinceStateID" => "",
-            "shipToProvinceStateCode" => "",
-            "shipToCity" => "",
-            "shipToPostalZipCode" => "",
-            // step three
-            "descriptonOfGoods" => "required|string|max:60",
-            "declaredValueForCarriage" => "required",
-            "declaredValueForCarriageCurr" => "required",
-            "packageType" => "required",
-            "packageTypeName" => "",
-            "packageQuantity" => "",
-            "insuranceCheckBox" => "",
-            "packageLength" => "nullable",
-            "packageWidth" => "nullable",
-            "packageHeight" => "nullable",
-            "uomDimension" => "",
-            "documentType" => "",
-            "paymentTerms" => "",
-            "paymentTermsName" => "",
-            "packageWeight" => "",
-            "uomWeight" => "",
-            "referenceOne" => "",
-            "volumetricWeight" => "",
-            "chargeableWeight" => "",
-            "referenceTwo" => "",
-            "vat" => "",
-            // step four
-            "paymentMethod" => "required",
-            "transactionID" => ""
-        ]);
+        Log::info('Updating : '.$request);
+        if ($request->complete) {
+
+            $validator = $request->validate([
+                // step one
+                "shippersAccountNumber" => "required",
+                "shippersVATNo" => "",
+                "shipFromName" => "required|min:1|max:35|string",
+                "shipFromAttentionName" => "nullable|max:35|string",
+                "shipFromAddressLineOne" => "required|min:1|max:30",
+                "shipFromEmail" => "",
+                "shipFromAddressLineTwo" => "nullable|max:30",
+                "shipFromPhoneNumber" => "required",
+                "shipFromCountryOrTerritory" => "required|string",
+                "shipFromCountryCode" => "required",
+                "shipFromCountryId" => "required",
+                "shipFromProvinceState" => "",
+                "shipFromProvinceStateID" => "",
+                "shipFromProvinceStateCode" => "",
+                "shipFromCity" => "required|min:1|max:30",
+                "shipFromPostalZipCode" => "min:1|max:9|nullable",
+                // step two
+                "receiversAccountNumber" => "",
+                "receiversVATNo" => "",
+                "shipToName" => "required|max:35|string",
+                "shipToAttentionName" => "max:35|nullable",
+                "shipToAddressLineOne" => "required|min:1|max:30",
+                "shipToEmail" => "",
+                "shipToAddressLineTwo" => "nullable|max:30",
+                "shipToPhoneNumber" => "required",
+                "shipToCountryOrTerritory" => "required|string",
+                "shipToCountryID" => "required",
+                "shipToCountryCode" => "required",
+                "shipToProvinceState" => "",
+                "shipToProvinceStateID" => "",
+                "shipToProvinceStateCode" => "",
+                "shipToCity" => "",
+                "shipToPostalZipCode" => "",
+                // step three
+                "descriptonOfGoods" => "required|string|max:60",
+                "declaredValueForCarriage" => "required",
+                "declaredValueForCarriageCurr" => "required",
+                "packageType" => "required",
+                "packageTypeName" => "",
+                "packageQuantity" => "",
+                "insuranceCheckBox" => "",
+                "packageLength" => "nullable",
+                "packageWidth" => "nullable",
+                "packageHeight" => "nullable",
+                "uomDimension" => "",
+                "documentType" => "",
+                "paymentTerms" => "",
+                "paymentTermsName" => "",
+                "packageWeight" => "",
+                "uomWeight" => "",
+                "referenceOne" => "",
+                "volumetricWeight" => "",
+                "chargeableWeight" => "",
+                "referenceTwo" => "",
+                "vat" => "",
+                // step four
+                "paymentMethod" => "required",
+                "transactionID" => ""
+            ]);
+            // manual validation state and province
+            $validator = Validator::make($request->input(), [
+                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
+                }),
+                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+                }),
+                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+                }),
+                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+                }),
+            ]);
 
 
-        // manual validation state and province
-        $validator = Validator::make($request->input(), [
-            'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
-            }),
-            'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            }),
-            'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            }),
-            'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-                return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            }),
-        ]);
-
-
-        if ($validator->fails()) {
-            return redirect()->route('shipment.create')
-                ->withErrors($validator)
-                ->withInput();
+            if ($validator->fails()) {
+                return redirect()->route('shipment.create')
+                    ->withErrors($validator)
+                    ->withInput();
+            }
         }
 
         try {
@@ -1006,15 +1014,15 @@ class ShipmentController extends Controller
                 'ServiceLevel' => $request->packageType,
                 'PackageType' => $request->packageType,
                 'GoodDescription' => $request->descriptonOfGoods,
-                'TotalPackages' => $request->packageQuantity,
+                'TotalPackages' => $request->packageQuantity ?? null,
                 'PaymentTerms' => $request->paymentTerms,
                 'PaymentTermsName' => $request->paymentTermsName,
                 'DocumentType' => $request->documentType,
-                'TotalGrossWeight' => (float)str_replace(',','',$request->packageWeight),
-                'TotalVolumeWeight' => (float)str_replace(',','',$request->volumetricWeight),
-                'TotalVolume' => (float)str_replace(',','',$request->packageVolume),
-                'TotalChgWeight' => (float)str_replace(',','',$request->chargeableWeight),
-                'TotalDeclaredValue' => (float)str_replace(',','',$request->declaredValueForCarriage),
+                'TotalGrossWeight' => (float)str_replace(',','',$request->packageWeight) ?? null,
+                'TotalVolumeWeight' => (float)str_replace(',','',$request->volumetricWeight) ?? null,
+                'TotalVolume' => (float)str_replace(',','',$request->packageVolume) ?? null,
+                'TotalChgWeight' => (float)str_replace(',','',$request->chargeableWeight) ?? null,
+                'TotalDeclaredValue' => (float)str_replace(',','',$request->declaredValueForCarriage) ?? null,
                 'TotalDeclaredValueCurr' => $request->declaredValueForCarriageCurr,
                 'ShipmentReferenceNo1' => $request->referenceOne,
                 'ShipmentReferenceNo2' => $request->referenceTwo,
@@ -1031,16 +1039,16 @@ class ShipmentController extends Controller
                 'Description' => $request->descriptonOfGoods,
                 'PackageType' => $request->packageType,
                 'PackageName' => $request->packageTypeName,
-                'Packages' => $request->packageQuantity,
+                'Packages' => $request->packageQuantity ?? null,
                 'UOMDimensions' => $request->uomDimension,
-                'UOMWeight' => $request->uomWeight,
-                'GrossWeight' => (float)str_replace(',', '', $request->packageWeight),
-                'Length' => (float)str_replace(',', '', $request->packageLength),
-                'Width' => (float)str_replace(',', '', $request->packageWidth),
-                'Height' => (float)str_replace(',', '', $request->packageHeight),
-                'Volume' => (float)$request->packageLength * (float)$request->packageWidth * (float)$request->packageHeight,
-                'VolumeWeight' => (float)$request->volumetricWeight,
-                'ChgWeight' => (float)str_replace(',', '', $request->chargeableWeight),
+                'UOMWeight' => $request->uomWeight ?? null,
+                'GrossWeight' => (float)str_replace(',', '', $request->packageWeight) ?? null,
+                'Length' => (float)str_replace(',', '', $request->packageLength) ?? null,
+                'Width' => (float)str_replace(',', '', $request->packageWidth) ?? null,
+                'Height' => (float)str_replace(',', '', $request->packageHeight) ?? null,
+                'Volume' => (float)$request->packageLength * (float)$request->packageWidth * (float)$request->packageHeight ?? null,
+                'VolumeWeight' => (float)$request->volumetricWeight ?? null,
+                'ChgWeight' => (float)str_replace(',', '', $request->chargeableWeight) ?? null,
                 'DeclaredValue' => (float)str_replace(',', '', $request->declaredValueForCarriage),
                 'DeclaredValueCurr' => $request->declaredValueForCarriageCurr,
                 'IsUpsExpressEnvelope' => 0,
@@ -1050,7 +1058,8 @@ class ShipmentController extends Controller
             ]);
 
             //* update party FROM
-            $fitExpressPartyFromDetails =FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)->where('PartyType', 'shipFrom')->update([
+            $fitExpressPartyFromDetails =FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
+            ->where('PartyType', 'shipFrom')->update([
                 'UPSCode' => $request->shippersAccountNumber,
                 'UPSAccountNumber' => $request->shippersAccountNumber,
                 'UPSID' => str::uuid(),//TODO: get the right id
@@ -1113,66 +1122,62 @@ class ShipmentController extends Controller
 
 
             $payment_details = $this->getUpsContracts($data);
-
-
             // Revenue
-            $new_payment_details =  FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
+            FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 'Zone' => $payment_details[0]->Zone,
-                'FRTQty' => (float)$payment_details[0]->Freight_Qty,
-                'FRTRate' => (float)$payment_details[0]->Freight_Rate,
-                'FRTAmt' => (float)$payment_details[0]->Freight,
+                'FRTQty' => $payment_details[0]->Freight_Qty ?? null,
+                'FRTRate' => $payment_details[0]->Freight_Rate ?? null,
+                'FRTAmt' => $payment_details[0]->Freight ?? null,
                 'FRTDiscountPercentage' => null,
                 'FRTDisAmount' => null,
-                'FRTBaseExRate' => (float)$payment_details[0]->Ex_Rate,
-                'FRTBaseAmt' => (float)$payment_details[0]->Freight_In_Base,
-                'FSCQty' => (float)$payment_details[0]->FSC_Qty,
-                'FSCRate' => (float)$payment_details[0]->FSC_rate,
-                'FSCAmt' => (float)$payment_details[0]->FSC_Amt,
-                'FSCBaseExRate' => (float)$payment_details[0]->Ex_Rate,
-                'FSCBaseAmt' => (float)$payment_details[0]->FSC_In_Base,
-                'INSQty' => (float)$payment_details[0]->INS_Qty,
-                'INSRate' => (float)$payment_details[0]->INS_Rate,
-                'INSAmt' => (float)$payment_details[0]->InS_Amt,
-                'INSBaseExRate' => (float)$payment_details[0]->Ex_Rate,
-                'INSBaseAmt' => (float)$payment_details[0]->INS_Base_Amt,
+                'FRTBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
+                'FRTBaseAmt' => $payment_details[0]->Freight_In_Base ?? null,
+                'FSCQty' => $payment_details[0]->FSC_Qty ?? null,
+                'FSCRate' => $payment_details[0]->FSC_rate ?? null,
+                'FSCAmt' => $payment_details[0]->FSC_Amt ?? null,
+                'FSCBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
+                'FSCBaseAmt' => $payment_details[0]->FSC_In_Base ?? null,
+                'INSQty' => $payment_details[0]->INS_Qty ?? null,
+                'INSRate' => $payment_details[0]->INS_Rate ?? null,
+                'INSAmt' => $payment_details[0]->InS_Amt ?? null,
+                'INSBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
+                'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
                 'BillingCurrencyID' => str::uuid(), //TODO: get the right uui
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'ReceiptNo' => $request->transactionID,
                 'PaymentMode' => $request->paymentMethod,
-                'VAT' => (float)str_replace(',', '', $request->vat),
-                'AmtPaid' => str_replace(',', '', $request->totalPayable),
+                'VAT' => str_replace(',', '', $request->vat) ?  str_replace(',', '', $request->vat) : null,
+                'AmtPaid' => str_replace(',', '', $request->totalPayable) ? str_replace(',', '', $request->totalPayable) : null,
                 'RefNo' => $request->transactionID,
                 'PaidOn' => \Carbon\Carbon::now(), //TODO: change to Update on shipment creation on UP
                 'CreatedBy' => $full_name,
                 // $new_payment_details->PaymentTerms = $request->paymentTerms;
-
-
             ]);
+
             //cost
             $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
 
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
-                "FRTAPQty" => (float)$payment_details[0]->Freight_Qty,
-                "FRTAPRate" => (float)$payment_details[0]->Freight_Rate,
-                "FRTAPAmt" => (float)$payment_details[0]->Freight,
+                "FRTAPQty" => $payment_details[0]->Freight_Qty ?? null,
+                "FRTAPRate" => $payment_details[0]->Freight_Rate ?? null,
+                "FRTAPAmt" => $payment_details[0]->Freight ?? null,
                 "FRTAPDiscountPercentage" => null,
                 "FRTAPDisAmount" => null,
-                "FRTAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
-                "FRTAPBaseAmt" => (float)$payment_details[0]->Freight_In_Base,
-                "FSCAPQty" => (float)$payment_details[0]->FSC_Qty,
-                "FSCAPRate" => (float)$payment_details[0]->Ex_Rate,
-                "FSCAPAmt" => (float)$payment_details[0]->InS_Amt,
-                "FSCAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
-                "FSCAPBaseAmt" => (float)$payment_details[0]->Freight_In_Base,
-                "INSAPQty" => (float)$payment_details[0]->INS_Qty,
-                "INSAPRate" => (float)$payment_details[0]->Ex_Rate,
-                "INSAPAmt" => (float)$payment_details[0]->InS_Amt,
-                "INSAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
-                "INSAPBaseAmt" => (float)$payment_details[0]->INS_Base_Amt,
+                "FRTAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
+                "FRTAPBaseAmt" => $payment_details[0]->Freight_In_Base ?? null,
+                "FSCAPQty" => $payment_details[0]->FSC_Qty ?? null,
+                "FSCAPRate" => $payment_details[0]->Ex_Rate ?? null,
+                "FSCAPAmt" => $payment_details[0]->InS_Amt ?? null,
+                "FSCAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
+                "FSCAPBaseAmt" => $payment_details[0]->Freight_In_Base ?? null,
+                "INSAPQty" => $payment_details[0]->INS_Qty ?? null,
+                "INSAPRate" => $payment_details[0]->Ex_Rate ?? null,
+                "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
+                "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
+                "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
                 "LastModifiedBy" => $full_name,
             ]);
-
 
             //            $payment_details[0]->Comm_Amt;
             //            $payment_details[0]->Comm_ate;
@@ -1201,12 +1206,14 @@ class ShipmentController extends Controller
             }
             DB::commit();
         } catch (QueryException  $e) {
+            dd($e); exit();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);;
             DB::rollBack();
             return redirect()->back()->withInput();
         }
+
         Alert::success('Success', 'Shipment Updated !');
-        return redirect()->route('shipment.index');
+        return redirect()->route('shipment.show', [$shipment]);
 
     }
 

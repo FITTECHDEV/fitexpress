@@ -10,6 +10,7 @@ $(() => {
         }, true);
         $('.num_input').number(true, 2);
 
+        /*package Type*/
         $('#packageTypeName').val($('#packageType option:selected').val());
         $('#packageType').on('change', function () {
             let val = $(this).val();
@@ -17,9 +18,18 @@ $(() => {
         });
 
         /*payment terms on change*/
+        $("#paymentTermsTblDisp").text($('#paymentTerms option:selected').text());
         $('#paymentTerms').on('change', function () {
             let text = $('#paymentTerms option:selected').text();
             $('#paymentTermsName').val(text);
+            $("#paymentTermsTblDisp").text(text);
+        });
+
+        /*document Type on change*/
+        $("#documentTypeTblDisp").text($('#documentType option:selected').text());
+        $('#documentType').on('change', function () {
+            let text = $('#documentType option:selected').text();
+            $("#documentTypeTblDisp").text(text);
         });
 
         /*Finish Button*/
@@ -44,11 +54,35 @@ $(() => {
                 transID.addClass('is-invalid');
             } else {
                 transID.removeClass('is-invalid');
-              /*Append complete input to form*/
-              $('form').append('<input type="hidden" name="complete" value="true"/>');
-              $('form').submit();
+                play();
+                /*Confirm upload*/
+                swal({
+                    title: "Confirm !!",
+                    text: "This action will submit the details to UPS.",
+                    icon: "warning",
+                    buttons: true,
+                    dangerMode: true,
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        /*Append complete input to form*/
+                        $('form').append('<input type="hidden" name="complete" value="true"/>');
+                        $('form').submit();
+                    } else {
+                    }
+                });
             }
         });
+
+
+        function play() {
+            /*Beep_3_alert*/
+            let url = "/audio/Beep.mp3";
+            console.log(url);
+            /*https://media.geeksforgeeks.org/wp-content/uploads/20190531135120/beep.mp3*/
+            var audio = new Audio(url);
+            audio.play();
+        }
+
         /*Toggle finish and complete buttons
         btnFinish.hide();*/
         /*btnComplete.hide();*/
@@ -135,7 +169,6 @@ $(() => {
             }
         });
 
-
         /* Initialize the leaveStep event*/
         $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
 
@@ -185,7 +218,7 @@ $(() => {
             return true;
         });
 
-
+        /*Process contract details*/
         function processContract() {
             let status = true;
             /* Get Scm rates and charges*/
@@ -221,34 +254,64 @@ $(() => {
                     } else {
 
                         $('#paymentZone').val(response.Zone);
+                        $('.paymentZoneVal').text(response.Zone);
+                        $('#zoneTblDisp').text(response.Zone);
+
                         $('#freight').val(response.Freight);
+                        $('.freightTblDisp').text(formatCurrency(response.Freight));
+
                         $('#fsc').val(response.FSC);
+                        $('.fscTblDisp').text(formatCurrency(response.FSC));
+
 
                         let inc = $('#insuranceCheckBox').is(':checked');
 
                         if (inc){
                             $('#insuranceDisp').val(response.INS);
                             $('#insurance').val(response.INS);
+                            $('.insuranceVal').text(formatCurrency(response.INS));
                         }else {
                             $('#insuranceDisp').val(0.00);
                             $('#insurance').val(0.00);
+                            $('.insuranceVal').text(formatCurrency(0.00));
                         }
 
                         $('#vat').val(response.VAT);
+                        $('.vatTblDisp').text(formatCurrency(response.VAT));
+
                         let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat($('#insuranceDisp').val());
                         $('#subTotal').val(sub_total);
+                        $('.subTotalTblDisp').text(formatCurrency(sub_total));
+
                         let total_payable = parseFloat(response.VAT) + sub_total;
                         $('#totalPayable').val(total_payable);
+                        $('.totalPayableTblDisp').text(formatCurrency(total_payable));
 
                         $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
                         $('#accountNo').val($('#shippersAccountNumber').val());
+                        $('#accountNoDisp').text($('#shippersAccountNumber').val());
                         $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
+
                         $('#shipmentType').val($('#documentType option:selected').text());
+                        $('#shipmentTblDisp').text($('#documentType option:selected').text());
+
                     }
                 }
             });
             return status;
         }
+
+
+
+        /*Format Currency*/
+        function formatCurrency(total) {
+            if(total < 0) {
+                total = Math.abs(total);
+            }
+            return  parseFloat(total, 10).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString();
+        }
+
+
 
         /* Initialize the showStep event*/
         $("#smartwizard").on("showStep", function (e, anchorObject, stepIndex, stepDirection) {
@@ -267,6 +330,8 @@ $(() => {
             let shipFromProvinceStateVal = $('#shipFromProvinceState');
             let shipFromPostalZipCodeVal = $('#shipFromPostalZipCode');
             let shipFromPhoneNumberVal = $('#shipFromPhoneNumber');
+            let shipFromEmailVal = $('#shipFromEmail');
+
             /*Ship from country or territory validation*/
             if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0) {
                 validation = false;
@@ -276,6 +341,16 @@ $(() => {
                 /*validation = true;*/
                 $('#shipFromCountryOrTerritory').removeClass('is-invalid');
                 /*$('#msg_ship_from_country_territory').text('');*/
+            }
+
+            /*Validate Email*/
+            if (shipFromEmailVal.val() != '' || shipFromEmailVal.val() != undefined) {
+                if (!validateEmail(shipFromEmailVal.val())) {
+                    validation = false;
+                    $('#shipFromEmail').addClass('is-invalid');
+                }else{
+                    $('#shipFromEmail').removeClass('is-invalid');
+                }
             }
 
             /*/*Ship FromName validation*/
@@ -359,6 +434,17 @@ $(() => {
             let shipToPostalZipCodeVal = $('#shipToPostalZipCode');
             let shipToPhoneNumberVal = $('#shipToPhoneNumber');
 
+            let shipToEmailVal = $('#shipToEmail');
+
+            /*Validate Email*/
+            if (shipToEmailVal.val() != '' || shipToEmailVal.val() != undefined) {
+                if (!validateEmail(shipToEmailVal.val())) {
+                    validation = false;
+                    $('#shipToEmail').addClass('is-invalid');
+                }else{
+                    $('#shipToEmail').removeClass('is-invalid');
+                }
+            }
             /*Ship ToName validation*/
             if (shipToNameVal.val() == '') {
                 validation = false;
@@ -517,10 +603,25 @@ $(() => {
             console.log(validation);
             return validation;
         }
+        /**/
+        function validateEmail(inputEmail) {
+            if (inputEmail.length != 0) {
+                const emailRegexp = new RegExp(
+                    /^[a-zA-Z0-9][\-_\.\+\!\#\$\%\&\'\*\/\=\?\^\`\{\|]{0,1}([a-zA-Z0-9][\-_\.\+\!\#\$\%\&\'\*\/\=\?\^\`\{\|]{0,1})*[a-zA-Z0-9]@[a-zA-Z0-9][-\.]{0,1}([a-zA-Z][-\.]{0,1})*[a-zA-Z0-9]\.[a-zA-Z0-9]{1,}([\.\-]{0,1}[a-zA-Z]){0,}[a-zA-Z0-9]{0,}$/i
+                );
 
+                return emailRegexp.test(inputEmail);
+            }
+            return true;
+        }
         /*Calculate Volumetric Weight*/
         let pkg_weight = 0;
         let pkg_qty = 0;
+        let uomWeight = $('#uomWeight option:selected').val();
+        $('#uomWeight').on('change', function(){
+            uomWeight = $(this).val();
+        });
+
         function volumetricWeight(l, w, h) {
             /*chargeale weight */
             pkg_weight = $('#packageWeight').val();
@@ -538,11 +639,13 @@ $(() => {
 
             $('#chargeableWeight').val(chargeable_weight);
             $('#chgWeightDisp').val(chargeable_weight);
+            $('#chgWeightTblDisp').text(chargeable_weight+' '+uomWeight);
             $('#volumetricWeight').val(vw);
-
             return true;
         }
+
         $('#chgWeightDisp').val($('#chargeableWeight').val());
+        $('#chgWeightTblDisp').text($('#chargeableWeight').val()+' '+ uomWeight);
 
         /*Get UOM */
         let uom = $('#uomDimension option:selected').val();
@@ -616,9 +719,14 @@ $(() => {
 
         /*ShipTo Country on Change event*/
         let shipToCountryCode = '';
+        $('#destinationCountryTblDisp').text($('#shipToCountryOrTerritory option:selected').text());
+
         $('#shipToCountryOrTerritory').on('change', function () {
             shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
             let id = $('#shipToCountryOrTerritory option:selected').attr('id');
+
+            $('#destinationCountryTblDisp').text($('#shipToCountryOrTerritory option:selected').text());
+
 
             $('#shipToCountryID').val(id);
             $('#shipToCountryCode').val(shipToCountryCode);
@@ -715,6 +823,7 @@ $(() => {
 
         /* Reset Button Event*/
         $("#reset-btn").on("click", function () {
+            play();
             swal({
                 title: "Are you sure ??",
                 text: "Resetting this form will clear all the data",
@@ -746,6 +855,7 @@ $(() => {
                 });
             },
             select: function (event, ui) {
+                play();
                 swal({
                     title: "Are you sure ??",
                     text: "This will clear  shipper's input information",
@@ -773,7 +883,6 @@ $(() => {
                         return false;
                     }
                 });
-
             },
             focus: function (event, ui) {
                 /* Set selection
@@ -797,10 +906,21 @@ $(() => {
         });
 
         /*set currency*/
-        $('#currency').val($('#declaredValueForCarriageCurr').val());
+         $('#currency').val($('#declaredValueForCarriageCurr').val());
+        let currency =$('#declaredValueForCarriageCurr').val();
         $('#declaredValueForCarriageCurr').on('change', function () {
-            $('#currency').val($(this).val());
+            currency = $(this).val();console.log(currency);
+            $('#currency').val(currency);
+            setStepThreeCurrency(currency);
         });
+        setStepThreeCurrency(currency);
+         /*Set Billing currency to the table*/
+         function setStepThreeCurrency(currency){
+           $('.bilcurr').each(() => {
+                   $('.bilcurr').text(currency);
+               });
+         }
+
 
         /*Account on change */
         $('#account').on('change', function () {

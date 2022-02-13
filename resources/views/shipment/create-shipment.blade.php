@@ -726,10 +726,10 @@
                                         <select
                                             class="form-control form-control-sm @error('documentType') is-invalid @enderror"
                                             name="documentType" id="documentType">
-                                            <option value="ExpSaverL">Letter</option>
-                                            <option value="ExpSaverD">Document</option>
-                                            <option value="ExpSaver">Non - Document</option>
-                                            <option value="ExpSaver">Local</option>
+                                            <option value="ExpSaverL" @if(old("documentType") == "ExpSaverL") selected @endif>Letter</option>
+                                            <option value="ExpSaverD" @if(old("documentType") == "ExpSaverD") selected @endif>Document</option>
+                                            <option value="ExpSaver" @if(old("documentType") == "ExpSaver") selected @endif>Non - Document</option>
+                                            <option value="ExpSaverLC" @if(old("documentType") == "ExpSaverLC") selected @endif>Local</option>
                                         </select>
                                     </div>
                                 </div>
@@ -853,9 +853,9 @@
                             <div class="form-group row">
                                 <label for="chgWeight" class="control-label col-md-4">Chg. Weight</label>
                                 <div class="col-md-8">
-                                    <input type="text" name="chgWeightDisp" id="chgWeightDisp"
+                                    <input type="text" name="chgWeightDisp" id="chgWeightDisp" value="{{ old('chgWeightDisp', 0.50) }}"
                                            class="form-control form-control-sm num_input" readonly='true'>
-                                    <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
+                                    <input type="hidden" name="chgWeightVal" value="{{ old('chgWeightVal', 0.50) }}" id="chgWeightVal" class="">
                                 </div>
                             </div>
                             <div class="form-group row">

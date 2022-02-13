@@ -121,8 +121,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="shipFromAttentionName">Attention Name</label>
-                                <input type="text"
-                                       class="form-control form-control-sm @error('shipFromAttentionName') is-invalid @enderror"
+                                <input type="text" class="form-control form-control-sm @error('shipFromAttentionName') is-invalid @enderror"
                                        value="{{ old('shipFromAttentionName', $ship_from_party_details->ShipFromAttentionName) }}"
                                        name="shipFromAttentionName" id="shipFromAttentionName"
                                        aria-label="Ship From Attention Name" placeholder="Ship From Attention Name">
@@ -220,7 +219,8 @@
                                                 <option value="" disabled>No Country Data</option>
                                             @endforelse
                                         </select>
-                                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                                        <input type="hidden" name="shipFromCountryCode"
+                                                id="shipFromCountryCode"
                                                value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
                                         <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                                value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}">
@@ -596,6 +596,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="descriptionOfGoods">Description of goods <span class="text-danger">*</span></label>
+
                                 <textarea name="descriptonOfGoods" id="descriptonOfGoods"
                                           class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods', $product_details->Description) }}</textarea>
                                 @error('descriptionOfGoods')
@@ -799,7 +800,7 @@
                             <div class="form-group">
                                 <label for="chargeableWeight">Chargeable Weight</label>
                                 <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"
-                                value="{{ old('chargeableWeight', $product_details ->ChgWeight) }}}"
+                                value="{{ old('chargeableWeight', number_format($product_details ->ChgWeight, 2)) }}}"
                                        class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
                             </div>
                         </div>
@@ -819,148 +820,124 @@
                     <div class="row">
                         {{-- left column  --}}
                         <div class="col-md-6">
-                            <div class="form-group row">
-                                <label for="accountNo" class="control-label col-md-4">Account No.</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="accountNo" id="accountNo"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="paymentTermsDisp" class="control-label col-md-4">Payment Terms</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="paymentTermsDisp" id="paymentTermsDisp"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
+                            <input type="hidden" name="accountNo" id="accountNo"  class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp" class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="countryOfDestination" id="countryOfDestination" class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="shipmentType" id="shipmentType" class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="chgWeightDisp" id="chgWeightDisp" class="form-control form-control-sm num_input" readonly='true'>
+                            <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
+                            <input type="hidden" name="insurance" id="insurance" class="form-control form-control-sm num_input" readonly>
 
-                            <div class="form-group row">
-                                <label for="countryOfDestination" class="col-md-4 control-label">Destination
-                                    Country</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="countryOfDestination" id="countryOfDestination"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="shipmentType" class="col-md-4 cotrol-label">Shipment Type</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="shipmentType" id="shipmentType"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="chgWeight" class="control-label col-md-4">Chg. Weight</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="chgWeightDisp" id="chgWeightDisp"
-                                           class="form-control form-control-sm num_input" readonly='true'>
-                                    <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="insurance" class="col-md-4">Insurance</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="insurance" id="insurance"
-                                           class="form-control form-control-sm num_input" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="paymentMethod" class="control-label col-md-4">Payment Method</label>
-                                <div class="col-md-8">
-                                    <select name="paymentMethod" id="paymentMethod"
-                                            class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                        <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Account') selected @endif>Account</option>
-                                        <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
-                                        <option value="M-Pesa" @if(old('paymentMethod', $payment_details->PaymentMode) == 'M-Pesa') selected @endif>M-Pesa</option>
-                                        <option value="Card" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Card') selected @endif>Card</option>
-                                    </select>
-                                    @error('paymentMethod')
-                                    <span class="invalid-feedback">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="transactionID" class="control-label col-md-4">Transaction ID</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm" name="transactionID"
-                                    value="{{ old('transactionID', $payment_details->ReceiptNo) }}"
-                                           id="transactionID" required>
-                                </div>
-                            </div>
+                            <input type="hidden" class="form-control form-control-sm text-right" name="currency" id="currency" readonly>
+                            <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone" id="paymentZone" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input" name="freight" id="freight" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input text-right" name="insuranceDisp" id="insuranceDisp" value="{{old('insuranceDisp')}}" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="subTotal" id="subTotal" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat" id="vat" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="totalPayable" id="totalPayable" readonly>
+
+                            <table class="table table-striped table-hover table-sm ">
+                                <tr>
+                                    <th>Account</th>
+                                    <td id="accountNoDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Terms</th>
+                                    <td id="paymentTermsTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Zone</th>
+                                    <td id="zoneTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Shipment Type</th>
+                                    <td id="shipmentTblDisp">  </td>
+                                </tr>
+                                <tr>
+                                    <th>Chargeable Weight</th>
+                                    <td id="chgWeightTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Destination Country</th>
+                                    <td id="destinationCountryTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Method</th>
+                                    <td>
+                                        <select name="paymentMethod" id="paymentMethod" class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
+                                            <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Account') selected @endif>Account</option>
+                                            <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
+                                            <option value="M-Pesa" @if(old('paymentMethod', $payment_details->PaymentMode) == 'M-Pesa') selected @endif>M-Pesa</option>
+                                            <option value="Card" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Card') selected @endif>Card</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" name="transactionID" value="{{ old('transactionID', $payment_details->ReceiptNo) }}" id="transactionID" required>
+                                    </td>
+                                </tr>
+                            </table>
                         </div>
                         {{-- /end of left column --}}
                         {{-- right column --}}
                         <div class="col-md-6">
-                            {{-- <h3 class="text-center border-bottom">Payment Summary</h3> --}}
-                            <div class="form-group row justify-content-center">
-                                <label for="currency" class="col-label col-md-3">Currency</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm text-right" name="currency"
-                                           id="currency" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="paymentZone" class="col-label col-md-3">Zone</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm text-right" name="paymentZone"
-                                           id="paymentZone" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="freight" class="col-label col-md-3">Freight</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm num_input" name="freight"
-                                           id="freight" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="fsc" class="col-label col-md-3">FSC</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm num_input" name="fsc"
-                                           id="fsc" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="insuranceDisp" class="col-label col-md-3">Insurance</label>
-                                <div class="col-md-8 ">
-                                    <input type="text" class="form-control form-control-sm num_input text-right"
-                                           name="insuranceDisp" id="insuranceDisp" value="{{old('insuranceDisp')}}" readonly>
-                                </div>
-                            </div>
-                            {{--                            <hr class="">--}}
-                            <div class="form-group row justify-content-center">
-                                <label for="subTotal" class="col-label col-md-3">Sub Total</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm number_input num_input"
-                                           name="subTotal" id="subTotal" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="vat" class="col-label col-md-3">VAT <i class="icofont-info-circle"
-                                                                                   data-toggle="tooltip"
-                                                                                   title="Value Added Tax"></i></label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm number_input num_input"
-                                           name="vat" id="vat" readonly>
-                                </div>
-                            </div>
-                            {{--                            <hr class="">--}}
-                            <div class="form-group row justify-content-center">
-                                <label for="totalPayable" class="col-label col-md-3">TOTAL PAYABLE</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm number_input num_input"
-                                           name="totalPayable" id="totalPayable" readonly>
-                                    {{-- <button type="submit"
-                                            class="btn btn-outline-success btn-sm shadow float-right mt-3"
-                                            id="create_shipment_btn">
-                                        <i class="icofont-truck-loaded"></i> Create Shipment
-                                    </button> --}}
-                                </div>
+                            <div class="pricing card-deck flex-column flex-md-row mb-3">
+                                <div class="card card-pricing popular shadow text-center px-3 mb-4">
+                                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary</span>
 
+                                    <div class="card-body pt-0">
+                                        <table class="table freight">
+                                        <tr>
+                                            <th>FREIGHT</th>
+                                                <td>
+                                                    <span class="text-muted float-left bilcurr"></span>
+                                                    <span class="float-right freightTblDisp"></span>
+                                                </td>
+                                        </tr>
+                                        <tr>
+                                            <th>FSC</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right fscTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>INSURANCE</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right insuranceVal"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>SUB TOTAL</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right subTotalTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>VAT</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right vatTblDisp"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL</th>
+                                            <td>
+                                                <span class="font-weight-bold float-left bilcurr"></span>
+                                                <span class="float-right font-weight-bold totalPayableTblDisp"></span></td>
+                                        </tr>
+                                        </table>
+                                        {{-- <div class="bg-transparent card-header pt-4 border-0">
+                                            <h1 class="h2 font-weight-normal text-primary text-center mb-0" data-pricing-value="">
+                                            <span class="text-muted">Total</span> <span class="bilcurr totalVal">{{ $payment_details->BillingCurrencyCode }} </span>   <span class="price">{{ number_format($payment_details->AmtPaid,2) }}</span></h1>
+                                        </div> --}}
+                                        {{-- <a href="#" class="btn btn-primary btn-sm mb-3">Print</a> --}}
+                                    </div>
+                                </div>
                             </div>
-
                         </div>
                         {{-- end of right column --}}
                     </div>
@@ -972,6 +949,11 @@
 
 @endsection
 @section('styles')
+<style>
+    .freight th{
+        text-align: left;
+    }
+</style>
     {{-- <link href="{{ asset('css/smart_wizard.min.css') }}" rel="stylesheet"> --}}
     {{-- <link href="{{ asset('css/smart_wizard_theme_arrows.min.css') }}" rel="stylesheet"> --}}
     {{-- <style>
