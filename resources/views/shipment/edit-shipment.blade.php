@@ -237,6 +237,7 @@
                                         <label for="shipFromProvinceState">Province / State
                                             <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
                                         </label>
+                                        {{-- {{ dd($ship_from_party_details->shipFromProvinceState) }} --}}
                                         <input type="text" class="form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
                                                value="{{ old('shipFromProvinceState', $ship_from_party_details->Province) }}" name="shipFromProvinceState" id="shipFromProvinceState" placeholder="Ship From Province">
                                         <input type="hidden" name="shipFromProvinceStateID"
@@ -793,7 +794,7 @@
                                 <label for="volumetricWeight">Volumetric Weight</label>
                                 <input type="text" readonly="readonly" name="volumetricWeight" id="volumetricWeight"
                                 value="{{ old('volumetricWeight', $product_details ->VolumeWeight) }}"
-                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror">
+                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                             </div>
                         </div>
                         <div class="col-md-3">

@@ -22,8 +22,10 @@ use Ramsey\Uuid\Guid\Guid;
 use RealRashid\SweetAlert\Facades\Alert;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use stdClass;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Ups\Entity\PaymentInformation;
+use Ups\Entity\ShipmentRequestLabelSpecification;
 
 class ShipmentController extends Controller
 {
@@ -63,10 +65,22 @@ class ShipmentController extends Controller
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
         // }
+        $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
+                    ->groupBy('ShipmentStatus')->get();
 
+        $data = $counts->toArray();
+        $values = array_values($data);
 
+        // get labels
+        $labels = [];
+        foreach ($values as $key => $value) {
+            $labels[$key] = $value['ShipmentStatus'];
+        }
+        $stringKeys = array_map('strval', $labels);
+            // dd($stringKeys);
+        $data = array_combine($stringKeys, $values);
 
-        return view('shipment.index', ['shipments' => $shipments]);
+        return view('shipment.index', ['shipments' => $shipments, 'data'=> $data]);
     }
 
     /**
@@ -335,15 +349,15 @@ class ShipmentController extends Controller
         $shipment = new \Ups\Entity\Shipment;
         // Set shipper
         $shipper = $shipment->getShipper();
-        $shipper->setShipperNumber('9W376F'); //
-        $shipper->setName($shipFromPartyDetails->CompanyName);
-        $shipper->setCompanyName($shipFromPartyDetails->CompanyName);
-        $shipper->setAttentionName( $shipFromPartyDetails->ShipFromAttentionName);
+        $shipper->setShipperNumber($shipFromPartyDetails->UPSAccountNumber); //TODO: use shipper number '9W376F'
+        $shipper->setName(htmlentities($shipFromPartyDetails->CompanyName));
+        $shipper->setCompanyName(htmlentities($shipFromPartyDetails->CompanyName));
+        $shipper->setAttentionName(htmlentities( $shipFromPartyDetails->ShipFromAttentionName));
         $shipperAddress = $shipper->getAddress();
-        $shipperAddress->setAddressLine1($shipFromPartyDetails->AddressLine1);
-        $shipperAddress->setAddressLine2( $shipFromPartyDetails->AddressLine2);
+        $shipperAddress->setAddressLine1(htmlentities($shipFromPartyDetails->AddressLine1));
+        $shipperAddress->setAddressLine2(htmlentities( $shipFromPartyDetails->AddressLine2));
         $shipperAddress->setPostalCode( $shipFromPartyDetails->PinCode);
-        $shipperAddress->setCity( $shipFromPartyDetails->City);
+        $shipperAddress->setCity($shipFromPartyDetails->City);
         $shipperAddress->setStateProvinceCode( $shipFromPartyDetails->ProvinceCode); // required in US
         $shipperAddress->setCountryCode( $shipFromPartyDetails->CountryCode);
         $shipper->setAddress($shipperAddress);
@@ -354,15 +368,15 @@ class ShipmentController extends Controller
         // ship To
         $shipTo = new \Ups\Entity\ShipTo();
         $shipToAddress = new \Ups\Entity\Address();
-        $shipToAddress->setAddressLine1($shipToPartyDetails->AddressLine1);
-        $shipToAddress->setAddressLine2($shipToPartyDetails->AddressLine2);
+        $shipToAddress->setAddressLine1(htmlentities($shipToPartyDetails->AddressLine1));
+        $shipToAddress->setAddressLine2(htmlentities($shipToPartyDetails->AddressLine2));
         $shipToAddress->setPostalCode($shipToPartyDetails->PinCode);
         $shipToAddress->setCity($shipToPartyDetails->City);
         $shipToAddress->setStateProvinceCode($shipToPartyDetails->ProvinceCode);  // Required in US
         $shipToAddress->setCountryCode($shipToPartyDetails->CountryCode);
         $shipTo->setAddress($shipToAddress);
-        $shipTo->setCompanyName($shipToPartyDetails->CompanyName);
-        $shipTo->setAttentionName($shipToPartyDetails->ShipFromAttentionName);
+        $shipTo->setCompanyName(htmlentities($shipToPartyDetails->CompanyName));
+        $shipTo->setAttentionName(htmlentities($shipToPartyDetails->ShipFromAttentionName));
         $shipTo->setEmailAddress($shipToPartyDetails->ContractEmailID);
         $shipTo->setPhoneNumber($shipToPartyDetails->ContactPhoneNo);
         $shipment->setShipTo($shipTo);
@@ -422,18 +436,20 @@ class ShipmentController extends Controller
             // dd($shipment);
         // Get shipment info
         try {
-            // Set payment information env('SHIPPER_ACCOUNT_NUMBER')
-            $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array("AccountNumber" => '9W376F')));
+            // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F'
+            $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array("AccountNumber" => $shipFromPartyDetails->UPSAccountNumber)));
 
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD')env('UPS_SANDBOX')
             $api = new \Ups\Shipping("CDA76E412E375CD1", "Shop2shopapi", "Fit@2021", true);
+
+            // $label_specs = new ShipmentRequestLabelSpecification('');
 
             $confirm = $api->confirm(\Ups\Shipping::REQ_VALIDATE, $shipment);
             // Confirm holds the digest you need to accept the result
 
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
-                // var_dump($accept); // Accept holds the label and additional information
+                // dd($accept); // Accept holds the label and additional information
                 // generate label
                 $label_file = $accept->PackageResults->TrackingNumber . ".gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
                 $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
@@ -456,7 +472,7 @@ class ShipmentController extends Controller
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
-            // dd($e->getMessage());
+            dd($e); exit();
             // session()->put('error',$e->getMessage());
             if (\request()->ajax()) {
                  return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
@@ -466,7 +482,7 @@ class ShipmentController extends Controller
             }
             // return redirect('/shipment/create')->withError($e->getMessage())->withInput();
         }
-        toast('Label Generated !!','success');
+        // toast('Label Generated !!','success');
         if (\request()->ajax()) {
             return response()->json(['success' => true, 'data' => $confirm], 200);
         }else{
@@ -608,7 +624,7 @@ class ShipmentController extends Controller
 
 
             if ($validator->fails()) {
-                return redirect()->route('shipment.create')
+                return redirect()->back()
                     ->withErrors($validator)
                     ->withInput();
             }
@@ -675,7 +691,7 @@ class ShipmentController extends Controller
             $fitExpressProductDetails->CreatedBy = $full_name;
             $fitExpressProductDetails->LastModifiedBy = $full_name;
             $fitExpressProductDetails->save();
-
+// dd($request->shipFromProvinceState);
 
             //* create party FROM
             $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
@@ -690,9 +706,9 @@ class ShipmentController extends Controller
             $fitExpressPartyFromDetails->ShipFromAttentionName = $request->shipFromAttentionName;
             $fitExpressPartyFromDetails->AddressLine1 = $request->shipFromAddressLineOne;
             $fitExpressPartyFromDetails->AddressLine2 = $request->shipFromAddressLineTwo;
-            $fitExpressPartyFromDetails->City = $request->shipFromCity ?? '';
-            $fitExpressPartyFromDetails->Province = $request->shipFromProvinceState ?? '';
-            $fitExpressPartyFromDetails->ProvinceCode = $request->shipFromProvinceStateCode ?? '';
+            $fitExpressPartyFromDetails->City = $request->shipFromCity;
+            $fitExpressPartyFromDetails->Province = $request->shipFromProvinceState;
+            $fitExpressPartyFromDetails->ProvinceCode = $request->shipFromProvinceStateCode;
             $fitExpressPartyFromDetails->ProvinceID = $request->shipFromProvinceStateID ?? null;
             $fitExpressPartyFromDetails->PinCode = $request->shipFromPostalZipCode;
             $fitExpressPartyFromDetails->Country = $request->shipFromCountryOrTerritory;
@@ -700,7 +716,7 @@ class ShipmentController extends Controller
             $fitExpressPartyFromDetails->CountryID = $request->shipFromCountryId;
             $fitExpressPartyFromDetails->ContactPerson = $request->shipFromAttentionName;
             $fitExpressPartyFromDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
-            $fitExpressPartyFromDetails->ContractEmailID = $request->shipToEmail;
+            $fitExpressPartyFromDetails->ContractEmailID = $request->shipFromEmail;
             $fitExpressPartyFromDetails->ReferenceNo = $request->shipFromPhoneNumber;
             $fitExpressPartyFromDetails->CreatedBy = $full_name;
             $fitExpressPartyFromDetails->LastModifiedBy = $full_name;
@@ -824,34 +840,30 @@ class ShipmentController extends Controller
             //            $payment_details[0]->Del_Base_Amt;
             //            $payment_details[0]->Chg_Curr;
 
-            // if the user clicked create > create on scm else save
-            if ($request->complete) {
-                $creation =  $this->processShipment($fitExpressShipmentInfor->Id);
-                if (!$creation) {
-                 //   Alert::warning('Entity Not Created on UPS');
-                   return redirect()->back()->withInput();
-                }
-             //    dd('here');
-             }
             DB::commit();
         } catch (\Exception $e) {
-            // dd($e);
-            // exit(0);
+            // dd($e); exit(0);
             DB::rollBack();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
-            return redirect()->route('shipment.index');
-            // var_dump($e->getMessage());
-            // return response()->json([
-            //     'success' => false,
-            //     'error' => 'Shipment Not created !!',
-            // ], 422);
-            // return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
+            return redirect()->back()->withInput();
         }
-        $myAudioFile = "/audio/Beep.mp3";
-        echo '<audio autoplay="true" style="display:none;">
-        <source src="'.$myAudioFile.'" type="audio/mp3">
-        </audio>';
-        Alert::success('Success', 'Shipment Created');
+
+
+        // if the user clicked create > create on scm else save
+        if ($request->complete) {
+            $creation =  $this->processShipment($fitExpressShipmentInfor->Id);
+            if (!$creation) {
+             //   Alert::warning('Entity Not Created on UPS');
+               return redirect()->back()->withInput();
+            }
+         }
+
+        if ($request->complete) {
+            Alert::success('Success', 'Shipment Created');
+        }else{
+            toast()->success('Shipement Saved');
+        }
+
         return redirect()->route('shipment.index');
     }
 
@@ -912,9 +924,8 @@ class ShipmentController extends Controller
     public function update(Request $request, $shipment)
     {
         // dd($request);
-        Log::info('Updating : '.$request);
+        Log::info('Updating : '.$shipment);
         if ($request->complete) {
-
             $validator = $request->validate([
                 // step one
                 "shippersAccountNumber" => "required",
@@ -991,10 +1002,8 @@ class ShipmentController extends Controller
                     return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
                 }),
             ]);
-
-
             if ($validator->fails()) {
-                return redirect()->route('shipment.create')
+                return redirect()->back()
                     ->withErrors($validator)
                     ->withInput();
             }
@@ -1033,7 +1042,8 @@ class ShipmentController extends Controller
 
 
             //*update product details
-            $fitExpressProductDetails = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)->update([
+            $fitExpressProductDetails = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)
+            ->update([
                 // $fitExpressProductDetails->CountryCode = $request->shipFromCountryCode;//! Required on the db
                 'ProductCode' => Str::uuid(),// TODO: get the right id
                 'Description' => $request->descriptonOfGoods,
@@ -1078,19 +1088,20 @@ class ShipmentController extends Controller
                 'CountryID' => $request->shipFromCountryId,
                 'ContactPerson' => $request->shipFromAttentionName,
                 'ContactPhoneNo' => $request->shipFromPhoneNumber,
-                'ContractEmailID' => $request->shipToEmail,
+                'ContractEmailID' => $request->shipFromEmail,
                 'ReferenceNo' => $request->shipFromPhoneNumber,
                 'LastModifiedBy' => $full_name,
             ]);
 
             //* update party TO
-            $fitExpressPartyToDetails =FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)->where('PartyType' , 'shipTo')->update([
+            $fitExpressPartyToDetails =FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
+            ->where('PartyType' , 'shipTo')->update([
                 'UPSCode' => $request->receiversAccountNumber,
                 'UPSAccountNumber' => $request->receiversAccountNumber,
                 'UPSID' => str::uuid(), //TODO: get the right id
                 'CompanyName' => $request->shipToName,
                 'VATNumber' => $request->receiversVATNo,
-                'ShipFromAttentionName' => $request->shipFromAttentionName,
+                'ShipFromAttentionName' => $request->shipToAttentionName,
                 'AddressLine1' => $request->shipToAddressLineOne,
                 'AddressLine2' => $request->shipToAddressLineTwo,
                 'City' => $request->shipToCity,
@@ -1194,25 +1205,28 @@ class ShipmentController extends Controller
             //            $payment_details[0]->Del_Qty;
             //            $payment_details[0]->Del_Base_Amt;
             //            $payment_details[0]->Chg_Curr;
-
-            // if the user clicked create > create on scm else save
-            if ($request->complete) {
-               $creation =  $this->processShipment($shipment);
-               if (!$creation) {
-                //   Alert::warning('Entity Not Created on UPS');
-                  return redirect()->back();
-               }
-            //    dd('here');
-            }
             DB::commit();
         } catch (QueryException  $e) {
-            dd($e); exit();
+            // dd($e); exit();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);;
             DB::rollBack();
             return redirect()->back()->withInput();
         }
 
-        Alert::success('Success', 'Shipment Updated !');
+         // if the user clicked create > create on scm else save
+         if ($request->complete) {
+            $creation =  $this->processShipment($shipment);
+            if (!$creation) {
+               return redirect()->back();
+            }
+         }
+
+        if ($request->complete) {
+            Alert::success('Success', 'Shipment Created');
+        }else{
+            toast()->success('Shipement Updated');
+        }
+        // Alert::success('Success', 'Shipment Updated !');
         return redirect()->route('shipment.show', [$shipment]);
 
     }

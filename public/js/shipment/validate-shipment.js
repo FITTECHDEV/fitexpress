@@ -54,7 +54,7 @@ $(() => {
                 transID.addClass('is-invalid');
             } else {
                 transID.removeClass('is-invalid');
-                play();
+                /*play();*/
                 /*Confirm upload*/
                 swal({
                     title: "Confirm !!",
@@ -72,6 +72,7 @@ $(() => {
                 });
             }
         });
+
 
 
         function play() {
@@ -536,6 +537,39 @@ $(() => {
             let descriptionOfGoods = $('#descriptonOfGoods');
             let documentType = $('#documentType');
             let paymentTerms = $('#paymentTerms');
+
+            let packageLength = $('#packageLength');
+            let packageWidth = $('#packageWidth');
+            let packageHeight = $('#packageHeight');
+
+            /* package length */
+            if (packageHeight.val().length <= 0) {
+                validation = false;
+                packageHeight.addClass('is-invalid');
+                /*$('#msg_package_type').text('This Field is Required.');*/
+            } else {
+                packageHeight.removeClass('is-invalid');
+                /*$('#msg_package_type').text('');*/
+            }
+            /* package width */
+            if (packageWidth.val().length <= 0) {
+                validation = false;
+                packageWidth.addClass('is-invalid');
+                /*$('#msg_package_type').text('This Field is Required.');*/
+            } else {
+                packageWidth.removeClass('is-invalid');
+                /*$('#msg_package_type').text('');*/
+            }
+            /* package length */
+            if (packageLength.val().length <= 0) {
+                validation = false;
+                packageLength.addClass('is-invalid');
+                /*$('#msg_package_type').text('This Field is Required.');*/
+            } else {
+                packageLength.removeClass('is-invalid');
+                /*$('#msg_package_type').text('');*/
+            }
+
             /* package quantity */
             if (packageQuantitytVal.val().length == 0) {
                 validation = false;
@@ -640,7 +674,7 @@ $(() => {
             $('#chargeableWeight').val(chargeable_weight);
             $('#chgWeightDisp').val(chargeable_weight);
             $('#chgWeightTblDisp').text(chargeable_weight+' '+uomWeight);
-            $('#volumetricWeight').val(vw);
+            $('#volumetricWeight').val( formatCurrency(vw));
             return true;
         }
 
@@ -823,7 +857,7 @@ $(() => {
 
         /* Reset Button Event*/
         $("#reset-btn").on("click", function () {
-            play();
+            /*play();*/
             swal({
                 title: "Are you sure ??",
                 text: "Resetting this form will clear all the data",
@@ -855,7 +889,7 @@ $(() => {
                 });
             },
             select: function (event, ui) {
-                play();
+                /*play();*/
                 swal({
                     title: "Are you sure ??",
                     text: "This will clear  shipper's input information",

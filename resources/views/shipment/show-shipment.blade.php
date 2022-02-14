@@ -721,7 +721,7 @@
                                 <label for="volumetricWeight">Volumetric Weight</label>
                                 <input type="text" readonly="readonly" name="volumetricWeight" id="volumetricWeight"
                                 value="{{ old('volumetricWeight', $product_details ->VolumeWeight) }}"
-                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror">
+                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                                        @error('volumetricWeight')
                                         <span class="invalid-feedback">
                                             <strong>{{ $message }}</strong>
@@ -805,6 +805,17 @@
                                 <tr>
                                     <th>Transaction ID</th>
                                     <td>{{ $payment_details->ReceiptNo }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Label</th>
+                                    <td>
+                                      <span onclick='copyText(this)' data-toggle="tooltip" title="Click to copy" > {{$shipment_package->UPSTrackingNo}}</span>
+                                    @if ($shipment_package->ShipmentStatus === 'Submitted')
+                                    <a href="{{asset($shipment_package->Filename)}}" target="_blank">
+                                        <span class="mdi mdi-open-in-new"></span>
+                                    </a>
+                                    @endif
+                                    </td>
                                 </tr>
                             </table>
                         </div>
@@ -895,7 +906,18 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"></script>
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
-    <script language="javascript">
+   <script>
+       /**Function to copy text */
+       function copyText(element) {
+            var $temp = $("<input>");
+            $("body").append($temp);
+            $temp.val($(element).html()).select();
+            document.execCommand("copy");
+            $('.tooltip .tooltip-inner').text('Copied!');
+            $temp.remove();
+        }
+   </script>
+   <script language="javascript">
         $(document).ready(function () {
             /*Disable all inputs*/
             $("form :input").not("[name=next], [name=previous]").prop("disabled", true);

@@ -680,21 +680,21 @@
                     <div class="row">
                         {{-- package dimension --}}
                         <div class="col-md-6" id="package_dimension">
-                            <label for="packageDimension">Package Dimention </label>
+                            <label for="packageDimension" id="packageDimension">Package Dimention </label>
                             <div class="row">
                                 <div class="col-md-3">
                                     <label for="length">Length</label>
                                     <input type="text"
                                            class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
                                            placeholder="Length"
-                                           name="packageLength" id="packageLength" min="1.00" value="{{old('packageLength','1.00')}}">
+                                           name="packageLength" id="packageLength" min="1.00" value="{{old('packageLength')}}">
                                     <span id="msg_package_length" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="width">Width</label>
                                     <input type="text"
                                            class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
-                                           placeholder="Width" min="1.00" value="{{old('packageWidth', '1.00')}}"
+                                           placeholder="Width" min="1.00" value="{{old('packageWidth')}}"
                                            name="packageWidth" id="packageWidth"  >
                                     <span id="msg_package_width" class="text-danger text-sm"></span>
                                 </div>
@@ -703,7 +703,7 @@
                                     <input type="text"
                                            class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
                                            placeholder="Height"
-                                           name="packageHeight" id="packageHeight" min="1.00" value="{{old('packageHeight', '1.00')}}">
+                                           name="packageHeight" id="packageHeight" min="1.00" value="{{old('packageHeight')}}">
                                     <span id="msg_package_height" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
@@ -760,8 +760,8 @@
                                     <label for="packageWeight">Package Weight </label>
                                     <input type="text" min="0.5"
                                            class="form-control form-control-sm  text-right"
-                                           value="{{ old('packageWeight', "0.5") }}"
-                                           onchange="if((this.value < 0.5)){this.value = ''}"
+                                           value="{{ old('packageWeight', "0.00") }}"
+                                           onchange="if((this.value < 0.50)){this.value = '0.50'}"
                                            placeholder="Package Weight"
                                            name="packageWeight" id="packageWeight">
                                     <span id="msg_package_weight" class="text-danger text-sm"></span>
@@ -793,15 +793,14 @@
                                 <label for="volumetricWeight">Volumetric Weight</label>
                                 <input type="text" readonly="readonly" name="volumetricWeight" id="volumetricWeight"
                                 value="{{ old('volumetricWeight') }}"
-                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror">
+                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="chargeableWeight">Chargeable Weight</label>
                                 <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"
-                                value="{{ old('chargeableWeight') }}}"
-                                       class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
+                                value="0.5" class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
                             </div>
                         </div>
                         {{-- reference 2 --}}
@@ -817,8 +816,8 @@
                 </div>
                 <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
                     {{-- outer row --}}
-                    <div class="row">
-                        {{-- left column  --}}
+                    {{-- <div class="row"> --}}
+                        {{-- left column  --
                         <div class="col-md-6">
                             <div class="form-group row">
                                 <label for="accountNo" class="control-label col-md-4">Account No.</label>
@@ -891,10 +890,10 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- /end of left column --}}
-                        {{-- right column --}}
+                        {{-- /end of left column --}
+                        {{-- right column --}
                         <div class="col-md-6">
-                            {{-- <h3 class="text-center border-bottom">Payment Summary</h3> --}}
+                            {{-- <h3 class="text-center border-bottom">Payment Summary</h3> --}
                             <div class="form-group row justify-content-center">
                                 <label for="currency" class="col-label col-md-3">Currency</label>
                                 <div class="col-md-8">
@@ -930,7 +929,6 @@
                                            name="insuranceDisp" id="insuranceDisp" value="{{old('insuranceDisp')}}" readonly>
                                 </div>
                             </div>
-                            {{--                            <hr class="">--}}
                             <div class="form-group row justify-content-center">
                                 <label for="subTotal" class="col-label col-md-3">Sub Total</label>
                                 <div class="col-md-8">
@@ -947,7 +945,6 @@
                                            name="vat" id="vat" readonly>
                                 </div>
                             </div>
-                            {{--                            <hr class="">--}}
                             <div class="form-group row justify-content-center">
                                 <label for="totalPayable" class="col-label col-md-3">TOTAL PAYABLE</label>
                                 <div class="col-md-8">
@@ -957,13 +954,135 @@
                                             class="btn btn-outline-success btn-sm shadow float-right mt-3"
                                             id="create_shipment_btn">
                                         <i class="icofont-truck-loaded"></i> Create Shipment
-                                    </button> --}}
+                                    </button> --}
+                                </div>
+                            </div>
+                        </div>
+                        {{-- end of right column --}
+                    </div>
+                    {{-- /end of outer row --}}
+                      {{-- outer row --}}
+                      <div class="row">
+                        {{-- left column  --}}
+                        <div class="col-md-6">
+                            <input type="hidden" name="accountNo" id="accountNo"  class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp" class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="countryOfDestination" id="countryOfDestination" class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="shipmentType" id="shipmentType" class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="chgWeightDisp" id="chgWeightDisp" class="form-control form-control-sm num_input" readonly='true'>
+                            <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
+                            <input type="hidden" name="insurance" id="insurance" class="form-control form-control-sm num_input" readonly>
+
+                            <input type="hidden" class="form-control form-control-sm text-right" name="currency" id="currency" readonly>
+                            <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone" id="paymentZone" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input" name="freight" id="freight" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input text-right" name="insuranceDisp" id="insuranceDisp" value="{{old('insuranceDisp')}}" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="subTotal" id="subTotal" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat" id="vat" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="totalPayable" id="totalPayable" readonly>
+
+                            <table class="table table-striped table-hover table-sm ">
+                                <tr>
+                                    <th>Account</th>
+                                    <td id="accountNoDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Terms</th>
+                                    <td id="paymentTermsTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Zone</th>
+                                    <td id="zoneTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Shipment Type</th>
+                                    <td id="shipmentTblDisp">  </td>
+                                </tr>
+                                <tr>
+                                    <th>Chargeable Weight</th>
+                                    <td id="chgWeightTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Destination Country</th>
+                                    <td id="destinationCountryTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Method</th>
+                                    <td >
+                                        <select name="paymentMethod" id="paymentMethod" class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
+                                            <option value="Account" @if(old('paymentMethod') == 'Account') selected @endif>Account</option>
+                                            <option value="Cash" @if(old('paymentMethod') == 'Cash') selected @endif>Cash</option>
+                                            <option value="M-Pesa" @if(old('paymentMethod') == 'M-Pesa') selected @endif>M-Pesa</option>
+                                            <option value="Card" @if(old('paymentMethod') == 'Card') selected @endif>Card</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" name="transactionID" value="{{ old('transactionID') }}" id="transactionID" required>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        {{-- /end of left column --}}
+                        {{-- right column --}}
+                        <div class="col-md-6">
+                            <div class="pricing card-deck flex-column flex-md-row mb-3">
+                                <div class="card card-pricing popular shadow text-center px-3 mb-4">
+                                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary</span>
+
+                                    <div class="card-body pt-0">
+                                        <table class="table freight">
+                                        <tr>
+                                            <th>FREIGHT</th>
+                                                <td>
+                                                    <span class="text-muted float-left bilcurr"></span>
+                                                    <span class="float-right freightTblDisp"></span>
+                                                </td>
+                                        </tr>
+                                        <tr>
+                                            <th>FSC</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right fscTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>INSURANCE</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right insuranceVal"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>SUB TOTAL</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right subTotalTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>VAT</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right vatTblDisp"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL</th>
+                                            <td>
+                                                <span class="font-weight-bold float-left bilcurr"></span>
+                                                <span class="float-right font-weight-bold totalPayableTblDisp"></span></td>
+                                        </tr>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         {{-- end of right column --}}
                     </div>
                     {{-- /end of outer row --}}
+
                 </div>
             </div>
         </div>
@@ -972,6 +1091,9 @@
 @endsection
 @section('styles')
     <style>
+        .freight th{
+        text-align: left;
+        }
         .num_input {
             text-align: right;
         }
@@ -992,7 +1114,9 @@
 
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
-
+<script>
+    $('#chargeableWeight').val($('#packageWeight').val());
+</script>
 @endsection
 
 
