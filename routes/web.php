@@ -1,9 +1,14 @@
 <?php
 
+use App\Models\FIT_ExpressPartyDetail;
+use App\Models\FIT_ExpressPaymentDetail;
+use App\Models\FIT_ExpressProductDetail;
+use App\Models\FIT_ExpressShipmentInfo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use PhpParser\Node\Expr\PostDec;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,11 +21,31 @@ use PhpParser\Node\Expr\PostDec;
 |
 */
 
-// Route::get('/', function () {
+Route::get('/invoice/{id}', function ($id) {
+    $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
+    $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
+    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+    $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+            ->where('PartyType', 'shipFrom')->pluck('Country');
+    $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+            ->where('PartyType', 'shipFrom')->pluck('CompanyName');
 
-//     return redirect('/home');
 
-// });
+    return view('invoice.index', compact('shipment', 'product', 'payment', 'shipTo', 'shipFrom'));
+
+})->middleware('auth')->name('shipment.invoice');
+
+Route::get('/get-pdf',function()
+{
+    $data = [
+        'title' => 'Welcome to Tutsmake.com',
+        'date' => date('m/d/Y')
+    ];
+
+    $pdf = PDF::loadView('testPDF', $data);
+
+    return $pdf->stream();
+});
 
 Auth::routes();
 

@@ -472,7 +472,7 @@ class ShipmentController extends Controller
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
-            dd($e); exit();
+            // dd($e); exit();
             // session()->put('error',$e->getMessage());
             if (\request()->ajax()) {
                  return response()->json(['success' => false, 'error' => $e->getMessage()], 200);

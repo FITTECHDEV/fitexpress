@@ -168,8 +168,8 @@ return [
          */
         RealRashid\SweetAlert\SweetAlertServiceProvider::class,
         RenatoMarinho\LaravelPageSpeed\ServiceProvider::class,
-        Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider::class,
-
+        // Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider::class,
+        Barryvdh\DomPDF\ServiceProvider::class,
         /*
          * Application Service Providers...
          */
@@ -235,6 +235,7 @@ return [
 
         'Alert' => RealRashid\SweetAlert\Facades\Alert::class,
 
+        'PDF' => Barryvdh\DomPDF\Facade::class,
     ],
 
 ];

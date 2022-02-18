@@ -135,12 +135,14 @@
                         <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip"
                             title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
                             @if ($shipment->ShipmentStatus == 'Pending')
-                            <span class="mdi mdi-lead-pencil"></span>
+                                <span class="mdi mdi-lead-pencil"></span>
                             @else
-                            <span class="mdi mdi-eye"></span>
+                                <span class="mdi mdi-eye"></span>
                             @endif
                         </a>
-
+                        @if ($shipment->ShipmentStatus == 'Submitted')
+                        <a href="/invoice/{{ $shipment->Id }}"  class="btn btn-sm btn-outline-success"> <span class="mdi mdi-receipt"></span> </a>
+                        @endif
 
                         @if (Auth::user()->userProfile->AccountType == 'Agent')
                         {{-- process shipment UPS --}}
