@@ -237,9 +237,13 @@
                                         <label for="shipFromProvinceState">Province / State
                                             <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
                                         </label>
-                                        <input type="text" class="form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
-                                               value="{{ old('shipFromProvinceState') }}" name="shipFromProvinceState" id="shipFromProvinceState" placeholder="Ship From Province">
-                                        <input type="hidden" name="shipFromProvinceStateID"
+
+                                        <input type="text" name="shipFromProvinceState" class="form-control form-control-sm
+                                                @error('shipFromProvinceState') is-invalid @enderror"
+                                               value="{{ old('shipFromProvinceState') }}" id="shipFromProvinceState"
+                                               placeholder="Ship From Province">
+
+                                               <input type="hidden" name="shipFromProvinceStateID"
                                               value="{{ old('shipFromProvinceStateID') }}" id="shipFromProvinceStateID">
                                         <input type="hidden" name="shipFromProvinceStateCode"
                                                value="{{ old('shipFromProvinceStateCode') }}" id="shipFromProvinceStateCode">

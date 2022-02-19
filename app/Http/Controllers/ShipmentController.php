@@ -349,7 +349,7 @@ class ShipmentController extends Controller
         $shipment = new \Ups\Entity\Shipment;
         // Set shipper
         $shipper = $shipment->getShipper();
-        $shipper->setShipperNumber($shipFromPartyDetails->UPSAccountNumber); //TODO: use shipper number '9W376F'
+        $shipper->setShipperNumber("9W376F"); //TODO: use shipper number '9W376F'
         $shipper->setName(htmlentities($shipFromPartyDetails->CompanyName));
         $shipper->setCompanyName(htmlentities($shipFromPartyDetails->CompanyName));
         $shipper->setAttentionName(htmlentities( $shipFromPartyDetails->ShipFromAttentionName));

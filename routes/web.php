@@ -60,4 +60,12 @@ Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class,
 
 
 // Route::post('fetch/province/state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('getProvinceState');
-
+Route::get('/calculator', function(){
+     $countries = DB::select(
+        'SET NOCOUNT ON;
+        Declare  @Filter as Varchar(50)
+        Exec sp_CountryList @Filter = ?',
+        ['']
+    );
+    return view('shipment.calculator', compact('countries'));
+})->name('calculator');

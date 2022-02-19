@@ -648,6 +648,7 @@ $(() => {
             }
             return true;
         }
+
         /*Calculate Volumetric Weight*/
         let pkg_weight = 0;
         let pkg_qty = 0;
@@ -795,13 +796,13 @@ $(() => {
             },
             select: function (event, ui) {
                 /* Set selection*/
-                $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
+                /* $('#shipFromProvinceState').val(ui.item.label); display the selected text*/
                 $('#shipFromProvinceStateID').val(ui.item.value);
                 $('#shipFromProvinceStateCode').val(ui.item.code);
                 return false;
             },
             focus: function (event, ui) {
-                $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
+               /* $('#shipFromProvinceState').val(ui.item.label);  display the selected text*/
                 $('#shipFromProvinceStateID').val(ui.item.value);
                 $('#shipFromProvinceStateCode').val(ui.item.code);
                 return false;

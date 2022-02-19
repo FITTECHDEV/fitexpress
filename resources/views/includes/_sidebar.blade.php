@@ -6,6 +6,12 @@
                 <span class="menu-title">Dashboard</span>
             </a>
         </li>
+        <li class="nav-item {{ \request()->is('/calculator') ? 'active' :'' }}">
+            <a class="nav-link active" href="{{ route('calculator') }}">
+                <i class="mdi mdi-calculator menu-icon"></i>
+                <span class="menu-title">Calculator</span>
+            </a>
+        </li>
         {{--      <li class="nav-item">--}}
         {{--        <a class="nav-link" href="{{route('shipment.index')}}">--}}
         {{--          <i class="icon-layout menu-icon"></i>--}}
