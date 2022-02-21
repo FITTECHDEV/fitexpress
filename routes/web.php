@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use PhpParser\Node\Expr\PostDec;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\DomPDF\Facade\Pdf as PDF;
+use Illuminate\Support\Facades\Response;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,7 +36,7 @@ Route::get('/invoice/{id}', function ($id) {
 
 })->middleware('auth')->name('shipment.invoice');
 
-Route::get('/get-pdf',function()
+Route::get('/pdf/master',function()
 {
     $data = [
         'title' => 'Welcome to Tutsmake.com',
@@ -44,7 +45,7 @@ Route::get('/get-pdf',function()
 
     $pdf = PDF::loadView('testPDF', $data);
 
-    return $pdf->stream();
+    return Response::download('pdfview.pdf');
 });
 
 Auth::routes();

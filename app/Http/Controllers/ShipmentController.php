@@ -91,6 +91,8 @@ class ShipmentController extends Controller
     public function create()
     {
 
+        // dd(Auth::user());
+
         $countries = DB::select(
             'SET NOCOUNT ON;
             Declare  @Filter as Varchar(50)
@@ -98,9 +100,38 @@ class ShipmentController extends Controller
             ['']
         );
 
-        $account = Auth::user()->userProfile->AccountType === 'Agent';
+        $user = Auth::user();
+        $currencies = $this->getCurrencyList($user->OfficeID);
+// dd($currencies);
+        return view('shipment.create-shipment', compact('countries', 'user', 'currencies'));
+    }
+    public function getCurrencyList($var = null)
+    {
+        $query = '';
+        if (\request()->ajax()) {
+            $query = \request()['query'];
+        } else {
+            $query = $var;
+        }
+        // dd($query);
+        //validate empty
+        if (!empty($query)) {
+            $response =  DB::select(
+                'SET NOCOUNT ON;
+                Declare
+                @OfficeID as Uniqueidentifier,
+                @Filter as Varchar(50)
+                Exec [dbo].[sp_CurrencyList]
+                @OfficeID = ?,
+                @Filter = ?',
+                [$query, '']
+            );
+        } else {
+            $response = [];
+        }
 
-        return view('shipment.create-shipment', compact('countries', 'account'));
+
+        return $response;
     }
 
     public function getProvinceState()
@@ -582,6 +613,7 @@ class ShipmentController extends Controller
                 "descriptonOfGoods" => "required|string|max:60",
                 "declaredValueForCarriage" => "required",
                 "declaredValueForCarriageCurr" => "required",
+                "declaredValueForCarriageCurrID" => "",
                 "packageType" => "required",
                 "packageTypeName" => "",
                 "packageQuantity" => "",
@@ -736,10 +768,10 @@ class ShipmentController extends Controller
             $fitExpressPartyToDetails->AddressLine1 = $request->shipToAddressLineOne;
             $fitExpressPartyToDetails->AddressLine2 = $request->shipToAddressLineTwo;
             $fitExpressPartyToDetails->City = $request->shipToCity;
-            $fitExpressPartyToDetails->Province = $request->shipToProvinceState ?? null;//! Need to be passed via request
-            $fitExpressPartyToDetails->ProvinceCode = $request->shipToProvinceStateCode ?? null;//! Need to be passed via request
+            $fitExpressPartyToDetails->Province = $request->shipToProvinceState;//! Need to be passed via request
+            $fitExpressPartyToDetails->ProvinceCode = $request->shipToProvinceStateCode;//! Need to be passed via request
             $fitExpressPartyToDetails->ProvinceID = $request->shipToProvinceStateID ?? null;//! Need to be passed via request
-            $fitExpressPartyToDetails->PinCode = $request->shipToPostalZipCode ?? null;
+            $fitExpressPartyToDetails->PinCode = $request->shipToPostalZipCode;
             $fitExpressPartyToDetails->Country = $request->shipToCountryOrTerritory;
             $fitExpressPartyToDetails->CountryCode = $request->shipToCountryCode;
             $fitExpressPartyToDetails->CountryID = $request->shipToCountryID;
@@ -787,7 +819,7 @@ class ShipmentController extends Controller
             $new_payment_details->INSAmt = (float)$payment_details[0]->InS_Amt ?? null;
             $new_payment_details->INSBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
             $new_payment_details->INSBaseAmt = (float)$payment_details[0]->INS_Base_Amt ?? null;
-            $new_payment_details->BillingCurrencyID = str::uuid(); //TODO: get the right uuid
+            $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
             $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
             $new_payment_details->ReceiptNo = $request->transactionID;
             $new_payment_details->PaymentMode = $request->paymentMethod;
@@ -899,8 +931,12 @@ class ShipmentController extends Controller
         }elseif($shipment_package->ShipmentStatus == "Submitted"){
             $view = 'shipment.show-shipment';
         }
+        $user = Auth::user();
+
+        $currencies =$this->getCurrencyList($user->OfficeID);
+
         return view($view,
-        compact('countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
+        compact('currencies','countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
     }
 
     /**
@@ -965,6 +1001,7 @@ class ShipmentController extends Controller
                 "descriptonOfGoods" => "required|string|max:60",
                 "declaredValueForCarriage" => "required",
                 "declaredValueForCarriageCurr" => "required",
+                "declaredValueForCarriageCurrID" => "",
                 "packageType" => "required",
                 "packageTypeName" => "",
                 "packageQuantity" => "",
@@ -1153,7 +1190,7 @@ class ShipmentController extends Controller
                 'INSAmt' => $payment_details[0]->InS_Amt ?? null,
                 'INSBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
-                'BillingCurrencyID' => str::uuid(), //TODO: get the right uui
+                'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'ReceiptNo' => $request->transactionID,
                 'PaymentMode' => $request->paymentMethod,

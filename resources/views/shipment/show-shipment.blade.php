@@ -789,6 +789,14 @@
                                     <th>Chargeable Weight</th>
                                     <td>{{ number_format($product_details->ChgWeight,2) }} {{ $product_details->UOMWeight }}</td>
                                 </tr>
+                                 <tr>
+                                    <th>Declared Value</th>
+                                    <td id="declaredValueTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Insurance Required</th>
+                                    <td id="insuranceRequiredTblDisp"></td>
+                                </tr>
                                 <tr>
                                     <th>Destination Country</th>
                                     <td>{{ $ship_to_party_details->Country }}</td>

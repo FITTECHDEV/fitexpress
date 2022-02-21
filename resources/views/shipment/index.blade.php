@@ -193,6 +193,7 @@
             function searchTable(param) {
                 shipmentTable.columns( 5 )
                 .search(param)
+                .order( [ 5, 'desc' ] )
                 .draw();
             }
 

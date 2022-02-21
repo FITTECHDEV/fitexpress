@@ -243,6 +243,7 @@ $(() => {
                 data: data,
                 dataType: 'json',
                 success: function (response) {
+                    console.log(response);
                     if (response.Status === 'Failed') {
                         status = false;
                         swal({
@@ -250,11 +251,20 @@ $(() => {
                             text: response.Status_Remark,
                             icon: "warning",
                             button: "Okay",
-                            dangerMode: true,
+                            /*dangerMode: true,*/
                         });
                     } else {
-
-                        $('#paymentZone').val(response.Zone);
+                        if (response.FSC == null ||  response.Freight == null || response.VAT == null) {
+                            status = false;
+                            swal({
+                                title: "Be Informed !!",
+                                text: "Rates not Set. Kindly verify input.",
+                                icon: "info",
+                                button: "Okay",
+                                /*dangerMode: true,*/
+                            });
+                        }else{
+                            $('#paymentZone').val(response.Zone);
                         $('.paymentZoneVal').text(response.Zone);
                         $('#zoneTblDisp').text(response.Zone);
 
@@ -296,6 +306,9 @@ $(() => {
                         $('#shipmentType').val($('#documentType option:selected').text());
                         $('#shipmentTblDisp').text($('#documentType option:selected').text());
 
+                        $('#declaredValueTblDisp').text($('#declaredValueForCarriageCurr').val()+' '+formatCurrency($('#declaredValueForCarriage').val()));
+                        $('#insuranceRequiredTblDisp').text($('#insuranceCheckBox').is(':checked') ? 'YES' : 'NO');
+                        }
                     }
                 }
             });
@@ -543,7 +556,7 @@ $(() => {
             let packageHeight = $('#packageHeight');
 
             /* package length */
-            if (packageHeight.val().length <= 0) {
+            if (packageHeight.val() <= 0) {
                 validation = false;
                 packageHeight.addClass('is-invalid');
                 /*$('#msg_package_type').text('This Field is Required.');*/
@@ -552,7 +565,7 @@ $(() => {
                 /*$('#msg_package_type').text('');*/
             }
             /* package width */
-            if (packageWidth.val().length <= 0) {
+            if (packageWidth.val() <= 0) {
                 validation = false;
                 packageWidth.addClass('is-invalid');
                 /*$('#msg_package_type').text('This Field is Required.');*/
@@ -561,7 +574,7 @@ $(() => {
                 /*$('#msg_package_type').text('');*/
             }
             /* package length */
-            if (packageLength.val().length <= 0) {
+            if (packageLength.val() <= 0) {
                 validation = false;
                 packageLength.addClass('is-invalid');
                 /*$('#msg_package_type').text('This Field is Required.');*/
@@ -580,7 +593,7 @@ $(() => {
                 /*$('#msg_package_type').text('');*/
             }
             /* package weight */
-            if (packageWeightVal.val().length == 0) {
+            if (packageWeightVal.val().length <= 0) {
                 validation = false;
                 packageWeightVal.addClass('is-invalid');
                 /*$('#msg_package_type').text('This Field is Required.');*/
@@ -766,10 +779,10 @@ $(() => {
             $('#shipToCountryID').val(id);
             $('#shipToCountryCode').val(shipToCountryCode);
 
-            /*Clear the province and postal Code*/
+            /*Clear the province and postal Code
             $('#shipFromProvinceState').val('');
             $('#shipFromProvinceStateID').val('');
-            $('#shipFromPostalZipCode').val('');
+            $('#shipFromPostalZipCode').val('');*/
 
             if (jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0) {
                 /*show the required asteric on province/Status*/
@@ -796,13 +809,14 @@ $(() => {
             },
             select: function (event, ui) {
                 /* Set selection*/
-                /* $('#shipFromProvinceState').val(ui.item.label); display the selected text*/
+                console.log(ui.item.label == null);
+                $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
                 $('#shipFromProvinceStateID').val(ui.item.value);
                 $('#shipFromProvinceStateCode').val(ui.item.code);
                 return false;
             },
             focus: function (event, ui) {
-               /* $('#shipFromProvinceState').val(ui.item.label);  display the selected text*/
+                $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
                 $('#shipFromProvinceStateID').val(ui.item.value);
                 $('#shipFromProvinceStateCode').val(ui.item.code);
                 return false;
@@ -943,11 +957,17 @@ $(() => {
         /*set currency*/
          $('#currency').val($('#declaredValueForCarriageCurr').val());
         let currency =$('#declaredValueForCarriageCurr').val();
+        /*set currency id*/
+        $('#declaredValueForCarriageCurrID').val($('#declaredValueForCarriageCurr option:selected').attr('id'));
         $('#declaredValueForCarriageCurr').on('change', function () {
-            currency = $(this).val();console.log(currency);
+
+            $('#declaredValueForCarriageCurrID').val($('#declaredValueForCarriageCurr option:selected').attr('id'));
+
+            currency = $(this).val();
             $('#currency').val(currency);
             setStepThreeCurrency(currency);
         });
+
         setStepThreeCurrency(currency);
          /*Set Billing currency to the table*/
          function setStepThreeCurrency(currency){

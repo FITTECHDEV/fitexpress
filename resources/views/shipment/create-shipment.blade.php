@@ -208,14 +208,13 @@
                                         <label for="shipFromCountryOrTerritory">Country or Territory<span
                                                 style="color: red">*</span></label>
                                         <br>
-                                        <select class="custom-select"
-                                                name="shipFromCountryOrTerritory"
-                                                id="shipFromCountryOrTerritory">
-                                            <option value="" selected disabled></option>
+                                        {{-- {{ dd($countries) }} --}}
+                                        <select class="custom-select"  name="shipFromCountryOrTerritory" id="shipFromCountryOrTerritory">
+                                            {{-- <option value="" selected disabled></option> --}}
                                             @forelse ($countries as $country)
                                                 <option value="{{$country->CountryName}}"
                                                         id="{{  $country->CountryID }}" code="{{ $country->CountCode }}"
-                                                        @if(old('shipFromCountryOrTerritory') == $country->CountryName) selected @endif>{{$country->CountryName}}</option>
+                                                        @if($country->CountCode == trim($user->OfficeCode)) selected @else disabled @endif>{{$country->CountryName}}</option>
                                             @empty
                                                 <option value="" disabled>No Country Data</option>
                                             @endforelse
@@ -630,8 +629,13 @@
                                     <label for="declaredValueForCarriageCurr">Currency</label>
                                     <select name="declaredValueForCarriageCurr" id="declaredValueForCarriageCurr"
                                             class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror">
-                                        <option value="KES" selected>KSH</option>
-                                        <option value="USD" >USD</option>
+                                            <option value="" disabled selected></option>
+                                        @foreach ($currencies as $currency)
+                                            <option value="{{ $currency->CurrencyCode }}" id="{{ $currency->CurrencyID }}" @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif>{{ $currency->CurrencyCode }}</option>
+                                        @endforeach
+                                        <input type="hidden" value="{{ old("declaredValueForCarriageCurrID")}}" name="declaredValueForCarriageCurrID" id="declaredValueForCarriageCurrID">
+                                        {{-- <option value="KES" selected>KSH</option>
+                                        <option value="USD" >USD</option> --}}
                                     </select>
                                 </div>
                             </div>
@@ -691,14 +695,14 @@
                                     <input type="text"
                                            class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
                                            placeholder="Length"
-                                           name="packageLength" id="packageLength" min="1.00" value="{{old('packageLength')}}">
+                                           name="packageLength" id="packageLength" min="1.00" value="{{old('packageLength', 0.00)}}">
                                     <span id="msg_package_length" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="width">Width</label>
                                     <input type="text"
                                            class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
-                                           placeholder="Width" min="1.00" value="{{old('packageWidth')}}"
+                                           placeholder="Width" min="1.00" value="{{old('packageWidth', 0.00)}}"
                                            name="packageWidth" id="packageWidth"  >
                                     <span id="msg_package_width" class="text-danger text-sm"></span>
                                 </div>
@@ -707,7 +711,7 @@
                                     <input type="text"
                                            class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
                                            placeholder="Height"
-                                           name="packageHeight" id="packageHeight" min="1.00" value="{{old('packageHeight')}}">
+                                           name="packageHeight" id="packageHeight" min="1.00" value="{{old('packageHeight', 0.00)}}">
                                     <span id="msg_package_height" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
@@ -1006,6 +1010,14 @@
                                 <tr>
                                     <th>Chargeable Weight</th>
                                     <td id="chgWeightTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Declared Value</th>
+                                    <td id="declaredValueTblDisp"></td>
+                                </tr>
+                                <tr>
+                                    <th>Insurance Required</th>
+                                    <td id="insuranceRequiredTblDisp"></td>
                                 </tr>
                                 <tr>
                                     <th>Destination Country</th>
