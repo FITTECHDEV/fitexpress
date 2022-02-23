@@ -5,12 +5,15 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Invoice #: {{ substr($shipment->UPSTrackingNo, 10) }}</title>
     <style>
+        body{
+            font-size: 11px;
+        }
         .invoice-box {
             max-width: 800px;
             margin: auto;
             padding: 30px;
             border: 1px solid #eee;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+            /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.15); */
             /* font-size: 16px; */
             /* line-height: 24px; */
             font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
@@ -39,7 +42,7 @@
         .invoice-box table tr.top table td.title {
             /* font-size: 14px; */
             /* line-height: 45px; */
-            color: #333;
+            /* color: #333; */
         }
 
         .invoice-box table tr.information table td {
@@ -67,10 +70,10 @@
         .invoice-box table tr.total td:nth-child(3) {
             border-top: 2px solid #eee;
             font-weight: bold;
-            text-align: right
+            text-align: right;
         }
 
-        @media only screen and (max-width: 600px) {
+        /* @media only screen and (max-width: 600px) {
             .invoice-box table tr.top table td {
                 width: 100%;
                 display: block;
@@ -82,7 +85,7 @@
                 display: block;
                 text-align: center;
             }
-        }
+        } */
 
         /** RTL
         .invoice-box.rtl {
@@ -111,32 +114,32 @@
 
 <body>
     <div class="invoice-box" style="margin-top: 10px; ">
-        <a href="{{ url()->previous() }}}}" class="noPrint"><button>Back</button> &nbsp; </a>
         <a href="/shipment" class="noPrint"><button>Home</button> &nbsp; </a>
         <button onclick="window.print();" class="noPrint"> Print </button>
         <table>
             <tr>
                 <td class="title">
-                    <img src="/images/freight-in-time-logo-Edit.png" style="display: block;
+                    <img src="/images/freight-in-time-logo-Edit.png" style="
                         margin-left: auto;
                         margin-right: auto;
                         width: 100%; max-width: 200px" />
                 </td>
-                <td style=" text-align: center;">
+                <td style="">
                     Freight In Time<br />
                     FIT Building<br />
                     JKIA, Second Freight Lane<br />
                     Nairobi, Kenya<br />
                     fitsales@freight-in-time.com
                 </td>
-                <td>
+                <td style="text-center">
                     <?php
                         $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
-                        echo '<img style="float: right" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
+                        echo '<img style="" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
                     ?> <br>
-                    <span style="float: right"> <b>Invoice #:</b> {{ substr($shipment->UPSTrackingNo, 10)
-                        }}</span> <br>
-                    <span style="float: right"> <b>Created: </b>{{ date('M d, Y') }}</span>
+                   <p><b>Invoice #:</b> {{ substr($shipment->UPSTrackingNo, 10) }}</p>
+                       <p>
+                       <b>Created: </b>{{ date('M d, Y') }}
+                       </p>
                 </td>
             </tr>
         </table>
@@ -247,18 +250,20 @@
         </footer>
     </div>
     <div class="" style="max-width: 800px; margin: auto;">
-        <hr style="margin-top:10px; border-top: 5px dashed grey; ">
+        <hr style="margin-top:10px; border-top: 3px dashed grey; ">
     </div>
     <div class="invoice-box">
+        <a href="/shipment" class="noPrint"><button>Home</button> &nbsp; </a>
+        <button onclick="window.print();" class="noPrint"> Print </button>
         <table>
             <tr>
                 <td class="title">
-                    <img src="/images/freight-in-time-logo-Edit.png" style="display: block;
+                    <img src="/images/freight-in-time-logo-Edit.png" style="
                         margin-left: auto;
                         margin-right: auto;
                         width: 100%; max-width: 200px" />
                 </td>
-                <td style=" text-align: center;">
+                <td style="">
                     Freight In Time<br />
                     FIT Building<br />
                     JKIA, Second Freight Lane<br />
@@ -268,11 +273,12 @@
                 <td>
                     <?php
                         $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
-                        echo '<img style="float: right" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
+                        echo '<img style="" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
                     ?> <br>
-                    <span style="float: right"> <b>Invoice #:</b> {{ substr($shipment->UPSTrackingNo, 10)
-                        }}</span> <br>
-                    <span style="float: right"> <b>Created: </b>{{ date('M d, Y') }}</span>
+                   <p><b>Invoice #:</b> {{ substr($shipment->UPSTrackingNo, 10) }}</p>
+                       <p>
+                       <b>Created: </b>{{ date('M d, Y') }}
+                       </p>
                 </td>
             </tr>
         </table>

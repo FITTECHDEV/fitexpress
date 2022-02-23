@@ -1,8 +1,6 @@
 @extends('layouts.app')
 
 @section('styles')
-<link href="https://cdn.datatables.net/1.11.4/css/jquery.dataTables.min.css" type="stylesheet/css" />
-<link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" type="stylesheet/css" />
 @endsection
 
 @section('content')
@@ -68,7 +66,8 @@
 </ul>
 <div class="tab-content" id="pills-tabContent">
     <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
-        <table id="shipmentTable" class=" table table-striped table-hover table-bordered table-sm" style="width: 100%;">
+       <div class="table-responsive">
+           <table id="shipmentTable"class="display nowrap table table-bordered table-hover table-sm " >
             <thead>
                 {{-- <th>ID</th> --}}
                 <th>Tracking No.</th>
@@ -162,6 +161,8 @@
                 @endforelse
             </tbody>
         </table>
+       </div>
+
     </div>
     <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
     <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
@@ -170,13 +171,22 @@
 @endsection
 
 @section('scripts')
-<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+{{-- <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script> --}}
+{{-- <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.js"></script> --}}
 <script>
     $(function () {
+
            let shipmentTable = $('#shipmentTable').DataTable({
-                /* "order": [[ 5, "desc" ]]
-                 responsive: true*/
+                /* "order": [[ 5, "desc" ]]*/
+                 responsive: true,
+               /* dom: 'Blfrtip',
+                buttons: [
+                     'copy',
+                    'excel', 'pdf','print'
+                ]*/
             });
+
+
             searchTable('Pending');
             $('#all').on( 'click', function () {
                 searchTable('');
