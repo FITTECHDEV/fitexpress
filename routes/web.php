@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ShipmentController;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
@@ -54,11 +55,13 @@ Route::get('/', [App\Http\Controllers\ShipmentController::class, 'index'])->name
 Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('profile');
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
-
 Route::resource('shipment', App\Http\Controllers\ShipmentController::class);
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
 Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class, 'getUpsContracts'])->name('shipment.getUpsContracts');
 
+// send mail
+Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class,'sendShipperMail']);
+// send whatsapp
 
 // Route::post('fetch/province/state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('getProvinceState');
 Route::get('/calculator', function(){

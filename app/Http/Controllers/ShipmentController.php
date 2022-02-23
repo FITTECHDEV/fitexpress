@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\LabelGenerated;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\Shipment;
+use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 use phpDocumentor\Reflection\Types\Array_;
@@ -32,6 +35,26 @@ class ShipmentController extends Controller
     public function __construct()
     {
         $this->middleware(['auth']);
+    }
+
+    public function sendShipperMail($id)
+    {
+        $shipment_package = FIT_ExpressShipmentInfo::where('Id', $id)->select('FileName')->first();
+
+        $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+        ->where('PartyType', 'shipFrom')->select('ContractEmailID','ContactPerson')->first();
+        // filename & shipfrom email
+        $data['mailToName'] = $shipFromPartyDetails->ContactPerson;
+        $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
+        $data['mailToAttachment'] = $shipment_package->FileName;
+        try{
+            Mail::to($data['mailTo'])->queue(new LabelGenerated($data));
+
+        }catch(Exception $e){
+            Alert::warning('Warning', $e->getMessage());
+        }
+        Alert::success('Success !!', 'Email Sent To the shipper');
+        return redirect()->back();
     }
 
     /**

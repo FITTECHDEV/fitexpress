@@ -819,10 +819,37 @@
                                     <td>
                                       <span onclick='copyText(this)' data-toggle="tooltip" title="Click to copy" > {{$shipment_package->UPSTrackingNo}}</span>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted')
-                                    <a href="{{asset($shipment_package->Filename)}}" target="_blank">
-                                        <span class="mdi mdi-open-in-new"></span>
-                                    </a>
+                                        &nbsp;
+                                        <a href="{{asset($shipment_package->Filename)}}" target="_blank">
+                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                        </a>
+                                        &nbsp;
+                                        <a href="{{asset($shipment_package->Filename)}}">
+                                            <span class="btn-md mdi mdi-arrow-down-bold-circle-outline" data-toggle="tooltip" title="Download"></span>
+                                        </a>
+                                        &nbsp;
+                                        {{-- <a href="#" data-toggle="modal"><span class="mdi mdi-share-variant"></span></a> --}}
+                                        <div class="btn-group dropup">
+                                             <span type="button" class="dropdown-toggle dropdown-toggle-split" id="dropdownMenuIconButton3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                             <i class="mdi mdi-share-variant"></i>
+                                            </span>
+                                            <div class="dropdown-menu" aria-labelledby="dropdownMenuIconButton3" style="">
+                                                <a class="dropdown-item" href="/shipment/send-shipper-mail/{{$shipment_package->Id}}"><span class="mdi mdi-email-outline"></span> Mail</a>
+                                                <div class="dropdown-divider"></div>
+                                                <a class="dropdown-item" href="#"><span class="mdi mdi-whatsapp"></span> WhatsApp</a>
+                                            </div>
+                                          </div>
+
+
                                     @endif
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Invoice/Receipt</th>
+                                    <td>
+                                        @if ($shipment_package->ShipmentStatus === 'Submitted')
+                                            <a href="/invoice/{{ $shipment_package->Id }}"  class="btn btn-sm btn-outline-success">Download <span class="mdi mdi-arrow-down-bold-circle-outline"></span> </a>
+                                        @endif
                                     </td>
                                 </tr>
                             </table>
