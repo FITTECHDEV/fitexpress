@@ -128,6 +128,7 @@ class ShipmentController extends Controller
             Exec sp_CountryList @Filter = ?',
             ['']
         );
+        // dd($countries);
 
         $user = Auth::user();
         $currencies = $this->getCurrencyList($user->OfficeID);
@@ -613,6 +614,7 @@ class ShipmentController extends Controller
                 "shipFromEmail" => "",
                 "shipFromAddressLineTwo" => "nullable|max:30",
                 "shipFromPhoneNumber" => "required",
+                "shipFromPhoneNumberCode" => "",
                 "shipFromCountryOrTerritory" => "required|string",
                 "shipFromCountryCode" => "required",
                 "shipFromCountryId" => "required",
@@ -773,10 +775,11 @@ class ShipmentController extends Controller
             $fitExpressPartyFromDetails->ProvinceID = $request->shipFromProvinceStateID ?? null;
             $fitExpressPartyFromDetails->PinCode = $request->shipFromPostalZipCode;
             $fitExpressPartyFromDetails->Country = $request->shipFromCountryOrTerritory;
-            $fitExpressPartyFromDetails->CountryCode = $request->shipFromCountryCode; //! Reads nulls from request
+            $fitExpressPartyFromDetails->CountryCode = $request->shipFromCountryCode; 
             $fitExpressPartyFromDetails->CountryID = $request->shipFromCountryId;
             $fitExpressPartyFromDetails->ContactPerson = $request->shipFromAttentionName;
             $fitExpressPartyFromDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
+            $fitExpressPartyFromDetails->ContactPhoneNoCode = $request->shipFromPhoneNumberCode;
             $fitExpressPartyFromDetails->ContractEmailID = $request->shipFromEmail;
             $fitExpressPartyFromDetails->ReferenceNo = $request->shipFromPhoneNumber;
             $fitExpressPartyFromDetails->CreatedBy = $full_name;
@@ -1001,6 +1004,7 @@ class ShipmentController extends Controller
                 "shipFromEmail" => "",
                 "shipFromAddressLineTwo" => "nullable|max:30",
                 "shipFromPhoneNumber" => "required",
+                "shipFromPhoneNumberCode" => "",
                 "shipFromCountryOrTerritory" => "required|string",
                 "shipFromCountryCode" => "required",
                 "shipFromCountryId" => "required",
@@ -1154,6 +1158,7 @@ class ShipmentController extends Controller
                 'CountryID' => $request->shipFromCountryId,
                 'ContactPerson' => $request->shipFromAttentionName,
                 'ContactPhoneNo' => $request->shipFromPhoneNumber,
+                'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
                 'ContractEmailID' => $request->shipFromEmail,
                 'ReferenceNo' => $request->shipFromPhoneNumber,
                 'LastModifiedBy' => $full_name,

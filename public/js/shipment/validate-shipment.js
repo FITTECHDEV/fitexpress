@@ -46,6 +46,7 @@ $(() => {
             }
 
         });
+
         /*Complete Button*/
         let btnComplete = $('<button data-toggle="tooltip" title="Push To UPS"></button>').text('Create').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function (e) {
             e.preventDefault();
@@ -74,7 +75,6 @@ $(() => {
         });
 
 
-
         function play() {
             /*Beep_3_alert*/
             let url = "/audio/Beep.mp3";
@@ -84,6 +84,10 @@ $(() => {
             audio.play();
         }
 
+        /*get selected shipfrom country*/
+        let option = $('#shipFromCountryOrTerritory option:selected');
+        /*Assign the isd to the code option*/
+        $('#shipFromPhoneNumberCode').append('<option val='+option.attr('isd')+' selected>'+option.attr('isd')+'</option>');
         /*Toggle finish and complete buttons
         btnFinish.hide();*/
         /*btnComplete.hide();*/
@@ -105,7 +109,7 @@ $(() => {
             /* Nav menu justification. true/false*/
             darkMode: false,
             /* Enable/disable Dark Mode if the theme supports. true/false*/
-            autoAdjustHeight: true,
+            autoAdjustHeight: false,
             /* Automatically adjust content height*/
             cycleSteps: false,
             /* Allows to cycle the navigation of steps*/
