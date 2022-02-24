@@ -73,3 +73,9 @@ Route::get('/calculator', function(){
     );
     return view('shipment.calculator', compact('countries'));
 })->name('calculator');
+
+Route::get('/country/list', function(){
+return DB::select('SET NOCOUNT ON;
+    Declare  @Filter as Varchar(50)
+    Exec sp_CountryList @Filter = ?', ['']);
+})->middleware('auth');
