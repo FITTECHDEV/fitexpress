@@ -17,6 +17,7 @@ class FIT_ExpressPartyDetail extends Model
 
     const CREATED_AT = 'CreatedOn';
     const UPDATED_AT = 'LastModifiedOn';
+    const DELETED_AT = 'DeletedOn';
 
     /**
      * The attributes that should be cast.

@@ -45,9 +45,10 @@ class ShipmentController extends Controller
     {
 
 
-        $shipment_package = FIT_ExpressShipmentInfo::where('Id', $id)->select('FileName')->first();
+        $shipment_package = FIT_ExpressShipmentInfo::where('Id', $id)
+        ->whereNull('DeletedOn')->select('FileName')->first();
 
-        $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+        $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
         ->where('PartyType', 'shipFrom')->select('ContractEmailID','ContactPerson')->first();
         // filename & shipfrom email
         $data['mailToName'] = $shipFromPartyDetails->ContactPerson;
@@ -90,11 +91,13 @@ class ShipmentController extends Controller
         // } else {
             $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
                 // ->where('CreatedBy', Auth::user()->full_name)
+                ->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
         // }
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
+                    ->whereNull('DeletedOn')
                     ->groupBy('ShipmentStatus')->get();
 
         $data = $counts->toArray();
