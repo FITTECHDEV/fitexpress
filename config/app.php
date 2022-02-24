@@ -169,7 +169,8 @@ return [
         RealRashid\SweetAlert\SweetAlertServiceProvider::class,
         RenatoMarinho\LaravelPageSpeed\ServiceProvider::class,
         // Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider::class,
-        Barryvdh\DomPDF\ServiceProvider::class,
+        // Barryvdh\DomPDF\ServiceProvider::class,
+        Barryvdh\Snappy\ServiceProvider::class,
         /*
          * Application Service Providers...
          */
@@ -235,7 +236,9 @@ return [
 
         'Alert' => RealRashid\SweetAlert\Facades\Alert::class,
 
-        'PDF' => Barryvdh\DomPDF\Facade::class,
+        // 'PDF' => 'Barryvdh\DomPDF\Facade\Pdf',
+        'PDF' => Barryvdh\Snappy\Facades\SnappyPdf::class,
+'SnappyImage' => Barryvdh\Snappy\Facades\SnappyImage::class,
     ],
 
 ];

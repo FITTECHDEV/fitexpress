@@ -6,7 +6,8 @@
     "license": "MIT",
     "require": {
         "php": "^7.3|^8.0",
-        "barryvdh/laravel-dompdf": "^1.0",
+        "barryvdh/laravel-dompdf": "1.0.0",
+        "barryvdh/laravel-snappy": "^1.0",
         "dompdf/dompdf": "^1.2",
         "fruitcake/laravel-cors": "^2.0",
         "gabrielbull/ups-api": "^2.0",

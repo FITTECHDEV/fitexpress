@@ -12,6 +12,7 @@ use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,9 @@ use stdClass;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Ups\Entity\PaymentInformation;
 use Ups\Entity\ShipmentRequestLabelSpecification;
+// use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
+use PDF;
 
 class ShipmentController extends Controller
 {
@@ -39,6 +43,8 @@ class ShipmentController extends Controller
 
     public function sendShipperMail($id)
     {
+
+
         $shipment_package = FIT_ExpressShipmentInfo::where('Id', $id)->select('FileName')->first();
 
         $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -51,9 +57,9 @@ class ShipmentController extends Controller
             Mail::to($data['mailTo'])->queue(new LabelGenerated($data));
 
         }catch(Exception $e){
-            Alert::warning('Warning', $e->getMessage());
+            Alert::warning('Error !!', $e->getMessage())->persistent(false,true);
         }
-        Alert::success('Success !!', 'Email Sent To the shipper');
+        Alert::success('Success !!', 'Email Sent To the shipper')->persistent(false,true);
         return redirect()->back();
     }
 
