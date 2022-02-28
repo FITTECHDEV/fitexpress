@@ -114,15 +114,15 @@
 
 <body>
     <div class="invoice-box" style="margin-top: 10px; ">
-        <a href="/shipment" class="noPrint"><button>Home</button> &nbsp; </a>
-        <button onclick="window.print();" class="noPrint"> Print </button>
+        {{-- <a href="/shipment" class="noPrint"><button>Home</button> &nbsp; </a>
+        <button onclick="window.print();" class="noPrint"> Print </button>--}}
         <table>
             <tr>
                 <td class="title">
-                    <img src="/images/freight-in-time-logo-Edit.png" style="
+                    {{-- <img src="/images/freight-in-time-logo-Edit.png" style="
                         margin-left: auto;
                         margin-right: auto;
-                        width: 100%; max-width: 200px" />
+                        width: 100%; max-width: 200px" /> --}}
                 </td>
                 <td style="">
                     Freight In Time<br />
@@ -133,8 +133,8 @@
                 </td>
                 <td style="text-center">
                     <?php
-                        $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
-                        echo '<img style="" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
+                        // $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
+                        // echo '<img style="" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
                     ?> <br>
                    <p><b>Invoice #:</b> {{ substr($shipment->UPSTrackingNo, 10) }}</p>
                        <p>
@@ -234,7 +234,7 @@
                 </td>
             </tr>
         </table>
-        <section id="disclaimer" style="text-align: center">
+        <div id="disclaimer" style="text-align: center">
             <p>Amount Received from <b>{{ $shipFrom[0] }} </b> of <b>{{ date('F d, Y') }}</b> In words <b>
                     <?php
                  $split = explode('.',$payment->AmtPaid);
@@ -244,24 +244,24 @@
                 </b>, for shipment Details
                 Mentioned Above. <br>
                 Payment Mode : <b>{{ $payment->PaymentMode }}</b> Transaction Number : <b>{{ $payment->RefNo }}</b></p>
-        </section>
-        <footer style="text-align: center; font-style: italic; font-weight: bold; padding-top: 0px;">
+        </div>
+        <div style="text-align: center; font-style: italic; font-weight: bold; padding-top: 0px;">
             This is computer generated receipt and does not require any authorized Signature
-        </footer>
+        </div>
     </div>
     <div class="" style="max-width: 800px; margin: auto;">
         <hr style="margin-top:10px; border-top: 3px dashed grey; ">
     </div>
     <div class="invoice-box">
-        <a href="/shipment" class="noPrint"><button>Home</button> &nbsp; </a>
-        <button onclick="window.print();" class="noPrint"> Print </button>
+        {{-- <a href="/shipment" class="noPrint"><button>Home</button> &nbsp; </a>
+        <button onclick="window.print();" class="noPrint"> Print </button>--}}
         <table>
             <tr>
                 <td class="title">
-                    <img src="/images/freight-in-time-logo-Edit.png" style="
+                    {{-- <img src="/images/freight-in-time-logo-Edit.png" style="
                         margin-left: auto;
                         margin-right: auto;
-                        width: 100%; max-width: 200px" />
+                        width: 100%; max-width: 200px" /> --}}
                 </td>
                 <td style="">
                     Freight In Time<br />
@@ -272,8 +272,8 @@
                 </td>
                 <td>
                     <?php
-                        $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
-                        echo '<img style="" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
+                        // $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
+                        // echo '<img style="" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';
                     ?> <br>
                    <p><b>Invoice #:</b> {{ substr($shipment->UPSTrackingNo, 10) }}</p>
                        <p>
@@ -373,7 +373,7 @@
                 </td>
             </tr>
         </table>
-        <section id="disclaimer" style="text-align: center">
+        <div id="disclaimer" style="text-align: center">
             <p>Amount Received from <b>{{ $shipFrom[0] }} </b> of <b>{{ date('F d, Y') }}</b> In words <b>
                     <?php
                  $split = explode('.',$payment->AmtPaid);
@@ -383,10 +383,11 @@
                 </b>, for shipment Details
                 Mentioned Above. <br>
                 Payment Mode : <b>{{ $payment->PaymentMode }}</b> Transaction Number : <b>{{ $payment->RefNo }}</b></p>
-        </section>
-        <footer style="text-align: center; font-style: italic; font-weight: bold; padding-top: 0px;">
+        </div>
+        <div style="text-align: center; font-style: italic; font-weight: bold; padding-top: 0px; font-size:9px;">
+            <br>
             This is computer generated receipt and does not require any authorized Signature
-        </footer>
+        </div>
     </div>
 </body>
 

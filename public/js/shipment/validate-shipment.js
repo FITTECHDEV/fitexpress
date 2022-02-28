@@ -48,7 +48,7 @@ $(() => {
         });
 
         /*Complete Button*/
-        let btnComplete = $('<button data-toggle="tooltip" title="Push To UPS"></button>').text('Create').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function (e) {
+        let btnComplete = $('<button data-toggle="tooltip" title="Push To UPS"></button>').text('Submit').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function (e) {
             e.preventDefault();
             let transID = $('#transactionID');
             if (transID.val().length == 0) {
@@ -59,10 +59,10 @@ $(() => {
                 /*Confirm upload*/
                 swal({
                     title: "Confirm !!",
-                    text: "This action will submit the details to UPS.",
-                    icon: "warning",
-                    buttons: true,
-                    dangerMode: true,
+                    text: "On Confirm the shipment will be submitted to UPS and no Charges will be allowed.",
+                    icon: "info",
+                    buttons: [true, 'Confirm'],
+                    dangerMode: false,
                 }).then((willDelete) => {
                     if (willDelete) {
                         /*Append complete input to form*/
@@ -290,6 +290,7 @@ $(() => {
                 'DeclaredValueCurr': $('#declaredValueForCarriageCurr').val(),
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
+                'InsuranceRequired' :  $('#insuranceCheckBox').is(':checked') ? true : false,
             };
 
             $.ajax({
@@ -793,10 +794,14 @@ $(() => {
         /* Initialize the step Content event*/
         $("#smartwizard").on("stepContent", function (e, anchorObject, stepIndex, stepDirection) {
         });
+        console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));
+
+        $('#shipFromCountryCode').val($('#shipFromCountryOrTerritory option:selected').attr('code'));
+        $('#shipFromCountryId').val($('#shipFromCountryOrTerritory option:selected').attr('id'));
 
         /*Init country codes for required states and or provinces*/
         let requiredStateProvinceArray = ['CA', 'US', 'IN'];
-        let shipFromCountryCode = '';
+        let shipFromCountryCode = $('#shipFromCountryOrTerritory option:selected').attr('code');
         /*ShipFrom Country on Change event*/
         $('#shipFromCountryOrTerritory').on('change', function () {
             shipFromCountryCode = $('#shipFromCountryOrTerritory option:selected').attr('code');
@@ -822,7 +827,7 @@ $(() => {
         });
 
         /*ShipTo Country on Change event*/
-        let shipToCountryCode = '';
+        let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');;
         $('#destinationCountryTblDisp').text($('#shipToCountryOrTerritory option:selected').text());
 
         /*find ship from cities in that county (CA, IN, US) and procinces*/
@@ -1039,5 +1044,9 @@ $(() => {
         $('form').on('submit', function (e) {
             /* e.preventDefault();*/
             $('.overlay').show();
+        });
+
+        $('#sendMail').on('click', function(){
+             $('.overlay').show();
         });
     });

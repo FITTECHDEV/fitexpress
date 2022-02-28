@@ -18,7 +18,8 @@
         "laravel/ui": "^3.3",
         "picqer/php-barcode-generator": "^2.2",
         "realrashid/sweet-alert": "^4.1",
-        "renatomarinho/laravel-page-speed": "^1.8"
+        "renatomarinho/laravel-page-speed": "^1.8",
+        "spipu/html2pdf": "^5.2"
     },
     "require-dev": {
         "facade/ignition": "^2.5",

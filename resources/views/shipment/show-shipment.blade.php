@@ -19,7 +19,7 @@
         <div class="col">
             {{-- <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span> --}}
             {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button> --}}
-            <a href="/shipment" class="btn btn-info btn-sm float-right" >All Shipment</a>
+            <a href="/shipment" class="btn btn-info btn-sm float-right" >Home</a>
             {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
     </div>
@@ -784,11 +784,11 @@
                                 </tr>
                                  <tr>
                                     <th>Declared Value</th>
-                                    <td id="declaredValueTblDisp"></td>
+                                    <td id="declaredValueTblDisp">{{ $product_details->DeclaredValue ?? '0.00' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Insurance Required</th>
-                                    <td id="insuranceRequiredTblDisp"></td>
+                                    <td id="insuranceRequiredTblDisp">{{ $shipment_package->IsInsured ? 'YES' : 'No' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Destination Country</th>
@@ -805,7 +805,7 @@
                                 </tr>
                                 <tr>
                                     <th>Transaction ID</th>
-                                    <td>{{ $payment_details->ReceiptNo }}</td>
+                                    <td>{{ $payment_details->RefNo }}</td>
                                 </tr>
                                 <tr>
                                     <th>Label</th>
@@ -813,27 +813,20 @@
                                       <span onclick='copyText(this)' data-toggle="tooltip" title="Click to copy" > {{$shipment_package->UPSTrackingNo}}</span>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted')
                                         &nbsp;
-                                        <a href="{{asset($shipment_package->Filename)}}" target="_blank">
+                                        <a href="{{asset('labels/'.$shipment_package->UPSTrackingNo.'.gif')}}" target="_blank">
                                             <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
                                         </a>
                                         &nbsp;
-                                        <a href="{{asset($shipment_package->Filename)}}">
-                                            <span class="btn-md mdi mdi-arrow-down-bold-circle-outline" data-toggle="tooltip" title="Download"></span>
-                                        </a>
-                                        &nbsp;
-                                        {{-- <a href="#" data-toggle="modal"><span class="mdi mdi-share-variant"></span></a> --}}
                                         <div class="btn-group dropup">
                                              <span type="button" class="dropdown-toggle dropdown-toggle-split" id="dropdownMenuIconButton3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                              <i class="mdi mdi-share-variant"></i>
                                             </span>
                                             <div class="dropdown-menu" aria-labelledby="dropdownMenuIconButton3" style="">
-                                                <a class="dropdown-item" href="/shipment/send-shipper-mail/{{$shipment_package->Id}}"><span class="mdi mdi-email-outline"></span> Mail</a>
+                                                <a class="dropdown-item" id="sendMail" href="/shipment/send-shipper-mail/{{$shipment_package->Id}}"><span class="mdi mdi-email-outline"></span> Mail</a>
                                                 <div class="dropdown-divider"></div>
                                                 <a class="dropdown-item" href="#"><span class="mdi mdi-whatsapp"></span> WhatsApp</a>
                                             </div>
                                           </div>
-
-
                                     @endif
                                     </td>
                                 </tr>
@@ -841,7 +834,10 @@
                                     <th>Invoice/Receipt</th>
                                     <td>
                                         @if ($shipment_package->ShipmentStatus === 'Submitted')
-                                            <a href="/invoice/{{ $shipment_package->Id }}"  class="btn btn-sm btn-outline-success">Download <span class="mdi mdi-arrow-down-bold-circle-outline"></span> </a>
+                                            {{ substr($shipment_package->UPSTrackingNo, 10) }}
+                                            <a href="/invoice/{{ $shipment_package->Id }}" target="_blank">
+                                                <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                            </a>
                                         @endif
                                     </td>
                                 </tr>
@@ -852,46 +848,45 @@
                         <div class="col-md-6">
                             <div class="pricing card-deck flex-column flex-md-row mb-3">
                                 <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary</span>
+                                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
 
                                     <div class="card-body pt-0">
                                         <table class="table freight">
                                         <tr>
                                             <th>FREIGHT</th>
                                                 <td>
-                                                    <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span>
+                                                    {{-- <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span> --}}
                                                     <span class="float-right">{{ number_format($payment_details->FRTBaseAmt,2) }}</span>
-
                                                 </td>
                                         </tr>
                                         <tr>
                                             <th>FSC</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span>
+                                                {{-- <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span> --}}
                                                     <span class="float-right">{{ number_format($payment_details->FSCBaseAmt,2) }}</span></td>
                                         </tr>
                                         <tr>
                                             <th>INSURANCE</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span>
+                                                {{-- <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span> --}}
                                                     <span class="float-right">{{ number_format($payment_details->INSBaseAmt,2) }}</span></td>
                                         </tr>
                                         <tr>
                                             <th>SUB TOTAL</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span>
+                                                {{-- <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span> --}}
                                                     <span class="float-right">{{ number_format($payment_details->AmtPaid - $payment_details->VAT,2) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <th>VAT</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span>
+                                                {{-- <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span> --}}
                                                 <span class="float-right">{{ number_format($payment_details->VAT,2) }}</span></td>
                                         </tr><tr>
                                             <th>TOTAL</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span>
+                                                {{-- <span class="text-muted float-left bilcurr">{{ $payment_details->BillingCurrencyCode }}</span> --}}
                                                 <span class="float-right">{{ number_format($payment_details->AmtPaid,2) }}</span></td>
                                         </tr>
                                         </table>
@@ -1060,6 +1055,10 @@
             $("#smartwizard").on("showStep", function(e, anchorObject, stepIndex, stepDirection) {
              $('#smartwizard').smartWizard("loader", "hide");
                 return true;
+            });
+
+            $('#sendMail').on('click', function(){
+                $('.overlay').show();
             });
 
         });

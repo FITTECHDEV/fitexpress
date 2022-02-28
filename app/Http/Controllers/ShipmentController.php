@@ -30,9 +30,9 @@ use stdClass;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Ups\Entity\PaymentInformation;
 use Ups\Entity\ShipmentRequestLabelSpecification;
-// use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
-use PDF;
+use Spipu\Html2Pdf\Html2Pdf;
+
 
 class ShipmentController extends Controller
 {
@@ -46,19 +46,47 @@ class ShipmentController extends Controller
 
 
         $shipment_package = FIT_ExpressShipmentInfo::where('Id', $id)
-        ->whereNull('DeletedOn')->select('FileName')->first();
+        ->whereNull('DeletedOn')->select('FileName','UPSTrackingNo', 'TotalPackages', 'TotalChgWeight')->first();
 
         $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
         ->where('PartyType', 'shipFrom')->select('ContractEmailID','ContactPerson')->first();
+        $shipToPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
+        ->where('PartyType', 'shipTo')->select('ContractEmailID','ContactPerson','Country')->first();
+
+        $paymentInformation = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
+        ->select('AmtPaid', 'PaymentMode', 'RefNo', 'ReceiptNo')->first();
+
         // filename & shipfrom email
         $data['mailToName'] = $shipFromPartyDetails->ContactPerson;
         $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
-        $data['mailToAttachment'] = $shipment_package->FileName;
+        $invoice_path =public_path() . '/' .'invoices/'.$paymentInformation->ReceiptNo.'.pdf';
+        $label_path = public_path() . '/' .'labels/'.$shipment_package->UPSTrackingNo.'.gif';
+        $data['mailToAttachment'] = [$invoice_path, $label_path];
+        $data['shipmentInfo'] = [
+            'shipmentNo' => $shipment_package->UPSTrackingNo,
+            'destCountry' =>$shipToPartyDetails->Country,
+            'totalPackages' =>$shipment_package->TotalPackages,
+            'chgWeight' =>$shipment_package->TotalChgWeight,
+        ];
+
+        $data['paymentDetails'] = [
+            'amountPaid'=> $paymentInformation->AmtPaid,
+            'paymentMode'=> $paymentInformation->PaymentMode,
+            'transactionNo'=> $paymentInformation->RefNo,
+            'receiptNo'=> $paymentInformation->ReceiptNo,
+        ];
+
+        $data['shipToCountry'] = $shipToPartyDetails->Country;
+            // dd($data); exit();
+
         try{
-            Mail::to($data['mailTo'])->queue(new LabelGenerated($data));
+            Mail::to($data['mailTo'])
+                ->send(new LabelGenerated($data));
 
         }catch(Exception $e){
+            // dd($e); exit();
             Alert::warning('Error !!', $e->getMessage())->persistent(false,true);
+            return redirect()->back();
         }
         Alert::success('Success !!', 'Email Sent To the shipper')->persistent(false,true);
         return redirect()->back();
@@ -89,16 +117,21 @@ class ShipmentController extends Controller
         //     }
 
         // } else {
-            $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
-                // ->where('CreatedBy', Auth::user()->full_name)
-                ->whereNull('DeletedOn')
+            $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail']);
+            if (Auth::user()->Role == 1) {
+               $shipments =  $shipments->where('CreatedBy', Auth::user()->full_name);
+            }
+            $shipments =   $shipments->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
         // }
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
-                    ->whereNull('DeletedOn')
-                    ->groupBy('ShipmentStatus')->get();
+                    ->whereNull('DeletedOn');
+                    if (Auth::user()->Role == 1) {
+                        $counts =  $counts->where('CreatedBy', Auth::user()->full_name);
+                     }
+                    $counts =  $counts->groupBy('ShipmentStatus')->get();
 
         $data = $counts->toArray();
         $values = array_values($data);
@@ -207,7 +240,9 @@ class ShipmentController extends Controller
             $ServiceClass = \request()->ServiceClass;
             $ServiceType = \request()->ServiceType;
             $WeightinKG = \request()->WeightinKG;
-            $DeclaredValue = \request()->DeclaredValue;
+
+            $DeclaredValue = \request()->InsuranceRequired ? \request()->DeclaredValue : 0;
+
             $DeclaredValueCurr = \request()->DeclaredValueCurr;
             $ChargeType = \request()->ChargeType;
             $FreightType = \request()->FreightType;
@@ -218,7 +253,9 @@ class ShipmentController extends Controller
             $ServiceClass = $data['ServiceClass'];
             $ServiceType = $data['ServiceType'];
             $WeightinKG = $data['WeightinKG'];
-            $DeclaredValue = $data['DeclaredValue'];
+
+            $DeclaredValue = $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0;
+
             $DeclaredValueCurr = $data['DeclaredValueCurr'];
             $ChargeType = $data['ChargeType'];
             $FreightType = $data['FreightType'];
@@ -340,7 +377,7 @@ class ShipmentController extends Controller
         // if kes return base else return usd
 
         if (\request()->ajax()) {
-            if ($DeclaredValueCurr == 'KES') {
+        //     if ($DeclaredValueCurr == 'KES') {
                 $ajax_response = [
                     'Status' => $response[0]->Status,
                     'Remark' => $response[0]->Status_Remark,
@@ -350,17 +387,17 @@ class ShipmentController extends Controller
                     'INS' => $response[0]->INS_Base_Amt,
                     'VAT' =>$response[0]->VAT_Base_Amt,
                 ];
-            }else{
-                $ajax_response = [
-                    'Status' => $response[0]->Status,
-                    'Remark' => $response[0]->Status_Remark,
-                    'Zone' => $response[0]->Zone,
-                    'Freight' => $response[0]->Freight,
-                    'FSC' =>$response[0]->FSC_Amt,
-                    'INS' => $response[0]->InS_Amt,
-                    'VAT' =>$response[0]->VAT_Amt,
-                ];
-            }
+            // }else{
+            //     $ajax_response = [
+            //         'Status' => $response[0]->Status,
+            //         'Remark' => $response[0]->Status_Remark,
+            //         'Zone' => $response[0]->Zone,
+            //         'Freight' => $response[0]->Freight,
+            //         'FSC' =>$response[0]->FSC_Amt,
+            //         'INS' => $response[0]->InS_Amt,
+            //         'VAT' =>$response[0]->VAT_Amt,
+            //     ];
+            // }
             // dd($ajax_response);
             return response()->json($ajax_response);
         }
@@ -368,24 +405,60 @@ class ShipmentController extends Controller
 
         return $response;
     }
-    /**
-     * get province and state
-     * @param CountryID request
-     */
-    // public function getProvinceState(Request $request)
-    // {
-    //     $response = DB::table('Cust_State')
-    //         ->select('Id as StateID', 'Code as StateCode', 'Name as StateName')
-    //         ->where('CountryID', $request->CountryID)->get();
 
-    //     return response()->json($response, 200);
-    // }
+    public function generateInvoice($id)
+    {
+        $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
+        $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
+
+        $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+        // update the receipt no columnt
+        if ($payment->ReceiptNo == '') {
+            $pay = new FIT_ExpressPaymentDetail();
+            // generate invoice / receipt no
+          $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
+                'ReceiptNo' => $pay->generateReceiptNo()
+            ]);
+        }
+
+        $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+                ->where('PartyType', 'shipTo')->pluck('Country');
+        $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+                ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
+
+        $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
+        // pdf
+        $content = view('invoice',['shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
+        'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
+
+        $invoice_path = public_path('invoices/'.$payment->ReceiptNo.'.pdf');
+
+        if(!file_exists($invoice_path)){
+            $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
+            $html2pdf->setDefaultFont('arial');
+            // $html2pdf->setModeDebug();
+            $html2pdf->writeHTML($content);
+            // save to invoice folder i
+            $html2pdf->Output($invoice_path, 'F');
+        }
+        return true;
+    }
 
     /**
      * process shipment
      */
     public function processShipment($shipment = null)
     {
+        $account = auth()->user()->userProfile;
+        //* DICTIONARY
+        /**
+         * ClientCode - 9W376F ups account number
+         * UPSPassCode - Fit@2021 ups login password
+         * ShippingAccount - 9W376F ups account number for shipping
+         * UPSAPIID - CDA76E412E375CD1 ups api id
+         * UPSLoginID - ups login id / username
+         */
+        // dd($account);
         $validated['shipmentID'] = '';
         //ajax request
         if (\request()->ajax()) {
@@ -413,7 +486,7 @@ class ShipmentController extends Controller
         $shipment = new \Ups\Entity\Shipment;
         // Set shipper
         $shipper = $shipment->getShipper();
-        $shipper->setShipperNumber("9W376F"); //TODO: use shipper number '9W376F'
+        $shipper->setShipperNumber($account->ShippingAccount);
         $shipper->setName(htmlentities($shipFromPartyDetails->CompanyName));
         $shipper->setCompanyName(htmlentities($shipFromPartyDetails->CompanyName));
         $shipper->setAttentionName(htmlentities( $shipFromPartyDetails->ShipFromAttentionName));
@@ -426,7 +499,7 @@ class ShipmentController extends Controller
         $shipperAddress->setCountryCode( $shipFromPartyDetails->CountryCode);
         $shipper->setAddress($shipperAddress);
         $shipper->setEmailAddress($shipFromPartyDetails->ContractEmailID);
-        $shipper->setPhoneNumber($shipFromPartyDetails->ContactPhoneNo);
+        $shipper->setPhoneNumber($shipFromPartyDetails->ContactPhoneNoCode.''.$shipFromPartyDetails->ContactPhoneNo);
         $shipment->setShipper($shipper);
 
         // ship To
@@ -442,7 +515,7 @@ class ShipmentController extends Controller
         $shipTo->setCompanyName(htmlentities($shipToPartyDetails->CompanyName));
         $shipTo->setAttentionName(htmlentities($shipToPartyDetails->ShipFromAttentionName));
         $shipTo->setEmailAddress($shipToPartyDetails->ContractEmailID);
-        $shipTo->setPhoneNumber($shipToPartyDetails->ContactPhoneNo);
+        $shipTo->setPhoneNumber($shipToPartyDetails->ContactPhoneNoCode.''.$shipToPartyDetails->ContactPhoneNo);
         $shipment->setShipTo($shipTo);
 
         // From address
@@ -460,7 +533,7 @@ class ShipmentController extends Controller
         $shipFrom->setAttentionName($shipFromPartyDetails->ShipToAttentionName);
         $shipFrom->setCompanyName($shipFromPartyDetails->CompanyName);
         $shipFrom->setEmailAddress( $shipFromPartyDetails->ContractEmailID);
-        $shipFrom->setPhoneNumber( $shipFromPartyDetails->ContactPhoneNo);
+        $shipFrom->setPhoneNumber($shipFromPartyDetails->ContactPhoneNoCode.''.$shipFromPartyDetails->ContactPhoneNo);
         $shipment->setShipFrom($shipFrom);
 
         // Set shipment service
@@ -500,11 +573,11 @@ class ShipmentController extends Controller
             // dd($shipment);
         // Get shipment info
         try {
-            // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F'
-            $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array("AccountNumber" => $shipFromPartyDetails->UPSAccountNumber)));
+            // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
+            $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array("AccountNumber" => $account->ShippingAccount)));
 
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD')env('UPS_SANDBOX')
-            $api = new \Ups\Shipping("CDA76E412E375CD1", "Shop2shopapi", "Fit@2021", true);
+            $api = new \Ups\Shipping($account->UPSAPIID,$account->UPSLoginID, $account->UPSPassCode , true);
 
             // $label_specs = new ShipmentRequestLabelSpecification('');
 
@@ -513,21 +586,30 @@ class ShipmentController extends Controller
 
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
-                // dd($accept); // Accept holds the label and additional information
+
+
                 // generate label
                 $label_file = $accept->PackageResults->TrackingNumber . ".gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
                 $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
                 $ifp = fopen($label_file, 'wb'); //file
                 fwrite($ifp, base64_decode($base64_string)); //create fiel
+
+                // $html2pdf = new Html2Pdf();
+                $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
+                // $html2pdf->setModeDebug();
+                $html2pdf->writeHTML('<page><img src="'.$label_file.'" alt="logo"></page>');
+                $html2pdf->output(public_path('labels/pdf/'.$accept->PackageResults->TrackingNumber.'.pdf'),'F');
+                // generate invoice
+
                 // store the file in the labels folder
                 File::move($label_file, 'labels/' . $label_file);
+                // File::move($label_file, 'labels/pdf/' . $label_file);
                 fclose($ifp); //close the file
-
                 // save shipment number and tracking number
                 FIT_ExpressShipmentInfo::where('Id', $validated['shipmentID'])->update([
                     // 'UPSShipmentNo' => $accept->ShipmentIdentificationNumber,
                     'UPSTrackingNo' => $accept->PackageResults->TrackingNumber,
-                    'Filename' => 'labels/' . $label_file,
+                    'Filename' => 'labels/pdf/' . explode('.',$label_file)[0].'.pdf',
                     'ShipmentStatus' => 'Submitted',
                     'UPSSubmitDate' => \Carbon\Carbon::now()
                 ]);
@@ -672,7 +754,6 @@ class ShipmentController extends Controller
                 "transactionID" => ""
             ]);
 
-
             // manual validation state and province
             $validator = Validator::make($request->input(), [
                 'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
@@ -688,7 +769,6 @@ class ShipmentController extends Controller
                     return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
                 }),
             ]);
-
 
             if ($validator->fails()) {
                 return redirect()->back()
@@ -758,7 +838,7 @@ class ShipmentController extends Controller
             $fitExpressProductDetails->CreatedBy = $full_name;
             $fitExpressProductDetails->LastModifiedBy = $full_name;
             $fitExpressProductDetails->save();
-// dd($request->shipFromProvinceState);
+
 
             //* create party FROM
             $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
@@ -831,6 +911,7 @@ class ShipmentController extends Controller
             $data['DeclaredValueCurr'] = $request->declaredValueForCarriageCurr;
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
+            $data['InsuranceRequired'] = isset($request->insuranceCheckBox) ? true : false;
 
 
             $payment_details = $this->getUpsContracts($data);
@@ -858,7 +939,9 @@ class ShipmentController extends Controller
             $new_payment_details->INSBaseAmt = (float)$payment_details[0]->INS_Base_Amt ?? null;
             $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
             $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
-            $new_payment_details->ReceiptNo = $request->transactionID;
+
+            // $new_payment_details->ReceiptNo = $new_payment_details->generateReceeiptNo();
+
             $new_payment_details->PaymentMode = $request->paymentMethod;
             $new_payment_details->VAT = (float)str_replace(',', '', $request->vat) ?? null;
             $new_payment_details->AmtPaid = (float)str_replace(',', '', $request->totalPayable) ?? null;
@@ -923,7 +1006,17 @@ class ShipmentController extends Controller
             $creation =  $this->processShipment($fitExpressShipmentInfor->Id);
             if (!$creation) {
              //   Alert::warning('Entity Not Created on UPS');
-               return redirect()->back()->withInput();
+               return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+            }else{
+                // generate invoice
+                try{
+                    $this->generateInvoice($fitExpressShipmentInfor->Id);
+
+                }catch(Exception $e){
+
+                }
+                // send mail
+                $this->sendShipperMail($fitExpressShipmentInfor->Id);
             }
          }
 
@@ -1208,6 +1301,8 @@ class ShipmentController extends Controller
             $data['DeclaredValueCurr'] = $request->declaredValueForCarriageCurr;
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
+            $data['InsuranceRequired'] = isset($request->insuranceCheckBox) ? true : false;
+
 
 
             $payment_details = $this->getUpsContracts($data);
@@ -1233,7 +1328,7 @@ class ShipmentController extends Controller
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
-                'ReceiptNo' => $request->transactionID,
+                // 'ReceiptNo' => $request->transactionID,
                 'PaymentMode' => $request->paymentMethod,
                 'VAT' => str_replace(',', '', $request->vat) ?  str_replace(',', '', $request->vat) : null,
                 'AmtPaid' => str_replace(',', '', $request->totalPayable) ? str_replace(',', '', $request->totalPayable) : null,
@@ -1296,6 +1391,15 @@ class ShipmentController extends Controller
             $creation =  $this->processShipment($shipment);
             if (!$creation) {
                return redirect()->back();
+            }else{
+                // generate invoice
+                try{
+                    $this->generateInvoice($shipment);
+                }catch(Exception $e){
+
+                }
+                // send mail
+             $this->sendShipperMail($shipment);
             }
          }
 

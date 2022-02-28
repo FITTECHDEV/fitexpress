@@ -55,13 +55,13 @@
     New</a>
 <ul class="nav nav-pills" id="pills-tab" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-outline-warning" id="pending">Pending</button>
+        <button class="btn btn-sm btn-warning" id="pending">Pending</button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-outline-success" id="submitted">Submitted</button>
+        <button class="btn btn-sm btn-success" id="submitted">Submitted</button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-outline-info" id="all">All</button>
+        <button class="btn btn-sm btn-info" id="all">All</button>
     </li>
 </ul>
 <div class="tab-content" id="pills-tabContent">

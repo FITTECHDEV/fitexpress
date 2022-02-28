@@ -19,7 +19,7 @@
         <div class="col">
             <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
             <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
-            <a href="/shipment" class="btn btn-info btn-sm float-right" >All Shipment</a>
+            <a href="/shipment" class="btn btn-info btn-sm float-right" >Home</a>
 
             {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
@@ -998,47 +998,47 @@
                         <div class="col-md-6">
                             <div class="pricing card-deck flex-column flex-md-row mb-3">
                                 <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary</span>
+                                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
 
                                     <div class="card-body pt-0">
                                         <table class="table freight">
                                         <tr>
                                             <th>FREIGHT</th>
                                                 <td>
-                                                    <span class="text-muted float-left bilcurr"></span>
+                                                    {{-- <span class="text-muted float-left bilcurr"></span>--}}
                                                     <span class="float-right freightTblDisp"></span>
                                                 </td>
                                         </tr>
                                         <tr>
                                             <th>FSC</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr"></span>
+                                                {{-- <span class="text-muted float-left bilcurr"></span>--}}
                                                 <span class="float-right fscTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <th>INSURANCE</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr"></span>
+                                                {{-- <span class="text-muted float-left bilcurr"></span>--}}
                                                 <span class="float-right insuranceVal"></span></td>
                                         </tr>
                                         <tr>
                                             <th>SUB TOTAL</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr"></span>
+                                                {{-- <span class="text-muted float-left bilcurr"></span>--}}
                                                 <span class="float-right subTotalTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <th>VAT</th>
                                             <td>
-                                                <span class="text-muted float-left bilcurr"></span>
+                                                {{-- <span class="text-muted float-left bilcurr"></span>--}}
                                                 <span class="float-right vatTblDisp"></span></td>
                                         </tr>
                                         <tr>
                                             <th>TOTAL</th>
                                             <td>
-                                                <span class="font-weight-bold float-left bilcurr"></span>
+                                                {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
                                                 <span class="float-right font-weight-bold totalPayableTblDisp"></span></td>
                                         </tr>
                                         </table>

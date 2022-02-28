@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class FIT_ExpressPaymentDetail extends Model
 {
@@ -13,6 +14,8 @@ class FIT_ExpressPaymentDetail extends Model
     //    protected $primaryKey = 'Id';
 
     protected $guarded = [];
+
+    protected $fillable = ['ReceiptNo'];
 
 
     /**
@@ -28,9 +31,22 @@ class FIT_ExpressPaymentDetail extends Model
     const UPDATED_AT = 'LastModifiedOn';
     const DELETED_AT = 'DeletedOn';
 
+public function generateReceiptNo()
+{
+    $max_num = DB::table('FIT_ExpressPaymentDetails')
+        ->select(DB::raw('Isnull(Max(cast(right(ReceiptNo,6) as numeric(18,0))),0) +1 AS max_num'))
+        ->whereRaw('Len(ReceiptNo) != 9')
+        ->pluck('max_num');
 
+        $sequence_number = str_pad($max_num[0], 6, '0', STR_PAD_LEFT);
+        $y = date('y');
+        $m = date('m');
+        $invoice_number = $y.''.$m.''.$sequence_number;
 
-    function convertNumber($number)
+    return $invoice_number;
+}
+
+   public function convertNumber($number)
     {
         list($integer, $fraction) = explode(".", (string) $number);
 

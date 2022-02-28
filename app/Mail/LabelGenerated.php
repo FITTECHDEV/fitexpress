@@ -11,16 +11,16 @@ class LabelGenerated extends Mailable
 {
     use Queueable, SerializesModels;
 
-    protected $shipmentEmailDetaiils;
+    protected $shipmentEmailDetails;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($shipmentEmailDetaiils)
+    public function __construct($shipmentEmailDetails)
     {
-        $this->shipmentEmailDetaiils = $shipmentEmailDetaiils;
+        $this->shipmentEmailDetails = $shipmentEmailDetails;
     }
 
     /**
@@ -30,10 +30,16 @@ class LabelGenerated extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.shipment.label-generated')
-                    ->with([
-                        'attentionName' =>$this->shipmentEmailDetaiils['mailToName']
-                    ])
-                    ->attach($this->shipmentEmailDetaiils['mailToAttachment']);
+        $message = $this->subject("Shipment ".$this->shipmentEmailDetails['shipmentInfo']['shipmentNo']." to ".$this->shipmentEmailDetails['shipToCountry']." has been confirmed")
+            ->markdown('emails.shipment.label-generated')
+            ->with([
+                'attentionName' => $this->shipmentEmailDetails['mailToName'],
+                'shipmentInfo' => $this->shipmentEmailDetails['shipmentInfo'],
+                'paymentDetails' => $this->shipmentEmailDetails['paymentDetails'],
+            ]);
+        foreach ($this->shipmentEmailDetails['mailToAttachment'] as $attachment) {
+            $message->attach($attachment);
+        }
+        return $message;
     }
 }
