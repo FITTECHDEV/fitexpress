@@ -11,8 +11,19 @@ class UserProfile extends Model
 
     protected $table = 'Cust_UserProfile';
 
+    protected $guarded;
+
+    const   CREATED_AT = 'CreatedOn';
+    const   UPDATED_AT = 'LastModifiedOn';
+    const   DELETED_AT = 'DeletedOn';
+
     public function user()
     {
        return $this->belongsTo(User::class, 'UserID', 'ID');
+    }
+
+    public function isAdmin()
+    {
+       return $this->IsAdmin == 1;
     }
 }

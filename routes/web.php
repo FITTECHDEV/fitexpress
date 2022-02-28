@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use PhpParser\Node\Expr\PostDec;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 
@@ -76,10 +78,23 @@ Route::get('/invoice/{id}', function ($id) {
 
 Route::get('/pdf/master',function()
 {
-//    $p = new FIT_ExpressPaymentDetail();
+//     // dd(auth()->User()->userProfile->UPSPassCode);
+//     try {
+//         //code...
+//         $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
+// // dd(auth()->User()->userProfile->UPSLoginID, $upsLoginPassword);
+//     } catch (\Throwable $th) {
+//         dd($th);
+//     }
 
-//     return $p->generateReceeiptNo();
+    // $data = [
+    //     'title' => 'Welcome to Tutsmake.com',
+    //     'date' => date('m/d/Y')
+    // ];
 
+    // $pdf = PDF::loadView('testPDF', $data);
+
+    // return Response::download('pdfview.pdf');
 });
 
 Auth::routes();
@@ -119,10 +134,12 @@ Route::get('/calculator', function(){
         ['']
     );
     return view('shipment.calculator', compact('countries'));
-})->name('calculator');
+})->middleware('auth')->name('calculator');
 
 Route::get('/country/list', function(){
 return DB::select('SET NOCOUNT ON;
     Declare  @Filter as Varchar(50)
     Exec sp_CountryList @Filter = ?', ['']);
 })->middleware('auth');
+
+Route::resource('settings', SettingsController::class);

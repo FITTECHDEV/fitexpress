@@ -8,7 +8,9 @@ use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\Shipment;
+use App\Models\UserProfile;
 use Exception;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -31,11 +33,18 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Ups\Entity\PaymentInformation;
 use Ups\Entity\ShipmentRequestLabelSpecification;
 use Illuminate\Http\Response;
-use Spipu\Html2Pdf\Html2Pdf;
-
+use Illuminate\Support\Facades\Crypt;
+use PDF;
 
 class ShipmentController extends Controller
 {
+    /**
+     *
+     */
+    protected $upsLoginID;
+    protected $upsLoginPassword;
+    protected $upsApiID;
+
     public function __construct()
     {
         $this->middleware(['auth']);
@@ -99,41 +108,23 @@ class ShipmentController extends Controller
      */
     public function index()
     {
-        // if (isset(\request()->filter)) {
-        //     if (\request()->filter === 'pending'){
-        //         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
-        //             // ->where('CreatedBy', Auth::user()->full_name)
-        //             ->whereNull('UPSTrackingNo')
-        //             ->select('Id', 'UPSTrackingNo', 'Filename', 'Status','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
-        //             ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-        //             ->simplePaginate(50);
-        //     }else{
-        //         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
-        //             // ->where('CreatedBy', Auth::user()->full_name)
-        //             ->whereNotNull('UPSTrackingNo')
-        //             ->select('Id', 'UPSTrackingNo', 'Filename', 'Status', 'ShipmentStatus','FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
-        //             ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-        //             ->simplePaginate(50);
-        //     }
 
-        // } else {
-            $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail']);
-            if (Auth::user()->Role == 1) {
-               $shipments =  $shipments->where('CreatedBy', Auth::user()->full_name);
-            }
-            $shipments =   $shipments->whereNull('DeletedOn')
-                ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'LastModifiedOn')
+            $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
+                ->whereNull('DeletedOn')
+                ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
-        // }
+
+
+
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
                     ->whereNull('DeletedOn');
-                    if (Auth::user()->Role == 1) {
-                        $counts =  $counts->where('CreatedBy', Auth::user()->full_name);
-                     }
-                    $counts =  $counts->groupBy('ShipmentStatus')->get();
 
-        $data = $counts->toArray();
+            if (!auth()->User()->userProfile->isAdmin()){
+                $shipments =  $shipments->where('CreatedBy', Auth::user()->full_name);
+                $counts = $counts->where('CreatedBy', Auth::user()->full_name);
+            }
+        $data = $counts->groupBy('ShipmentStatus')->get()->toArray();
         $values = array_values($data);
 
         // get labels
@@ -576,8 +567,15 @@ class ShipmentController extends Controller
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
             $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array("AccountNumber" => $account->ShippingAccount)));
 
+            // decrypt logins
+
+            $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
+            $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
+            $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
+
+
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD')env('UPS_SANDBOX')
-            $api = new \Ups\Shipping($account->UPSAPIID,$account->UPSLoginID, $account->UPSPassCode , true);
+            $api = new \Ups\Shipping($upsApiId, $upsLoginId, $upsLoginPassword , true);
 
             // $label_specs = new ShipmentRequestLabelSpecification('');
 

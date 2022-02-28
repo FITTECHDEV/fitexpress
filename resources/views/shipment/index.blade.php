@@ -77,6 +77,10 @@
                 <th>Chg Weight</th>
                 {{-- <th>Label</th> --}}
                 <th>Status</th>
+                @if(auth()->User()->userProfile->isAdmin())
+                <th>Created By</th>
+                @endif
+
                 <th>Functions</th>
             </thead>
             <tbody>
@@ -129,6 +133,9 @@
                         @endif
                         @endif
                     </td>
+                    @if(auth()->User()->userProfile->isAdmin())
+                        <td>{{ $shipment->CreatedBy ?? '' }}</td>
+                    @endif
                     <td>
 
                         <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip"
