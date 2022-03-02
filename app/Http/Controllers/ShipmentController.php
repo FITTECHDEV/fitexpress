@@ -97,7 +97,7 @@ class ShipmentController extends Controller
 
         try{
             Mail::to($data['mailTo'])
-                ->send(new LabelGenerated($data));
+                ->queue(new LabelGenerated($data));
 
         }catch(Exception $e){
             Log::warning($e->getMessage());
@@ -124,7 +124,7 @@ class ShipmentController extends Controller
     public function index()
     {
 
-            $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
+    $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
                 ->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
@@ -132,9 +132,7 @@ class ShipmentController extends Controller
 
                 // $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-
-
-        $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
+    $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
                     ->whereNull('DeletedOn');
 
             if (!auth()->User()->userProfile->isAdmin()){
@@ -164,12 +162,14 @@ class ShipmentController extends Controller
     public function create()
     {
 
-        $countries = DB::select(
-            'SET NOCOUNT ON;
-            Declare  @Filter as Varchar(50)
-            Exec sp_CountryList @Filter = ?',
-            ['']
-        );
+        $countries = Cache::remember('countries', 1440, function(){
+                return DB::select(
+                'SET NOCOUNT ON;
+                Declare  @Filter as Varchar(50)
+                Exec sp_CountryList @Filter = ?',
+                ['']
+            );
+        });
 
         $user = Auth::user();
         $currencies = $this->getCurrencyList($user->OfficeID);
@@ -676,7 +676,9 @@ class ShipmentController extends Controller
         } else {
             $query = $accountNo;
         }
+
         $results = DB::select("EXEC [dbo].[sp_UPSClientList] @Filter = ?", [$query]);
+
         $response = [];
         if (count($results) > 0) {
             foreach ($results as $res) {
@@ -705,7 +707,6 @@ class ShipmentController extends Controller
                 }
             }
         }
-        // $results = get_object_vars($results);
         return $response;
     }
 
@@ -1098,12 +1099,10 @@ class ShipmentController extends Controller
             // abort(404,'Shipment Not Found');
             return redirect()->route('home');
         }
-        $countries = DB::select(
-            'SET NOCOUNT ON;
-            Declare  @Filter as Varchar(50)
-            Exec sp_CountryList @Filter = ?',
-            ['']
-        );
+
+        $countries = Cache::remember('countries', 1440, function(){
+            return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
+        });
 
         //if shipment status is pending > edit else > show
         $view = '';

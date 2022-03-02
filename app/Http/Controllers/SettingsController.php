@@ -6,9 +6,13 @@ use App\Models\User;
 use App\Models\UserProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SettingsController extends Controller
 {
@@ -23,13 +27,18 @@ class SettingsController extends Controller
             return redirect('/');
         }
 
-        $userProfiles = User::join('Cust_UserProfile', 'Cust_User.ID', '=', 'Cust_UserProfile.UserID')
-                        ->whereNotNull('Cust_UserProfile.UserID')
-                        ->paginate(10);
+        $userProfiles =  User::join('Cust_UserProfile', 'Cust_User.ID', '=', 'Cust_UserProfile.UserID')
+                            ->whereNotNull('Cust_UserProfile.UserID')
+                            ->paginate(10);
 
-                        // dd($userProfiles);
+        $users = Cache::remember('users', 720, function(){
+            return User::latest('CreatedOn')->get();
+        });
+        // Log::info($users);
+        // $users = [];
 
-        return view('settings.index',compact('userProfiles'));
+
+        return view('settings.index',compact('userProfiles', 'users'));
     }
 
     /**
@@ -50,7 +59,36 @@ class SettingsController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
+        $validated = $request->validate([
+            "UserID" => 'required',
+            "Upsaccountno" => 'required',
+            "Upsloginid"   => 'required',
+            "Upsapiid"   => 'required',
+            "Upsshippingaccountno"   => 'required',
+            "Upsloginpassword" => 'same:Confirm_Upsloginpassword',
+            "Confirm_Upsloginpassword" => ''
+        ]);
+
+        UserProfile::create([
+            "Id" => Str::uuid(),
+            "UserID" => $validated['UserID'],
+            "ClientCode" => $validated['Upsaccountno'],
+            "AccountType" => 'Agent',
+            "UPSLoginID" => Crypt::encryptString($validated['Upsloginid']),
+            "UPSPassCode" => Crypt::encryptString($validated['Upsloginpassword']),
+            "UPSAPIID" => Crypt::encryptString($validated['Upsapiid']),
+            "ShippingAccount" => $validated['Upsshippingaccountno'],
+            "IsAdmin" => 0,
+            "Status" => "Active",
+            "CreatedBy" =>  Auth::user()->full_name,
+            "CreatedOn" => Carbon::now(),
+            "LastModifiedOn" => Carbon::now(),
+            "DeletedOn" => null,
+        ]);
+
+        return response()->json(['status' => true, 'message' => 'User Created']);
+
     }
 
     /**
