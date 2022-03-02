@@ -459,6 +459,7 @@
                 data: data,
                 dataType: 'json',
                 success: function (response) {
+                    console.log(response);
                     if (response.Status === 'Failed') {
                         status = false;
                     swal({
@@ -481,7 +482,7 @@
                         $('.fscTblDisp').text(formatCurrency(response.FSC));
 
 
-                        let inc = $('#insuranceCheckBox').is(':checked');
+                        let inc = $('#insuranceCheckBox').is(':checked') ? true : false ;
 
                         if (inc){
                             $('#insuranceDisp').val(response.INS);

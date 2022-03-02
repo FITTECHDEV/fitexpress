@@ -8,6 +8,12 @@
     <link rel="stylesheet" href="{{ asset('vendors/ti-icons/css/themify-icons.css') }}">
     <link rel="stylesheet" href="{{ asset('css/vertical-layout-light/style.css') }}">
     <link rel="shortcut icon" href="{{ asset('images/favicon.png') }}" />
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script>
+        function onSubmit(token) {
+          document.getElementById("login-form").submit();
+        }
+    </script>
 </head>
 
 <body>
@@ -24,7 +30,7 @@
                                 </div>
                                 {{-- <h4 class="text-center">Hello! let's get started</h4> --}}
                                 <h6 class="font-weight-light text-center">Sign in to continue.</h6>
-                                <form class="" method="POST" action="{{ route('login') }}">
+                                <form id="login-form" class="" method="POST" action="{{ route('login') }}">
                                     @csrf
                                     <div class="form-group">
                                         <input id="LoginID" type="text"
@@ -60,9 +66,7 @@
                                     </div> --}}
 
                                     <div class="mt-3">
-                                        <button
-                                            class="btn btn-block  btn-primary btn-sm shadow font-weight-medium auth-form-btn">SIGN
-                                            IN</button>
+                                        <button data-sitekey="6LfrB6keAAAAAFONabYFG6eUQJkt1qgohd6zc4C7" data-callback='onSubmit' class="g-recaptcha btn btn-block  btn-primary btn-sm shadow font-weight-medium auth-form-btn">SIGN IN</button>
                                     </div>
                                     {{-- <div class="my-2 d-flex justify-content-between align-items-center">
                                         <a href="{{ route('password.request') }}" class="auth-link text-black">Forgot

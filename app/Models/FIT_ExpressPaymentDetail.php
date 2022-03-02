@@ -35,6 +35,7 @@ public function generateReceiptNo()
 {
     $max_num = DB::table('FIT_ExpressPaymentDetails')
         ->select(DB::raw('Isnull(Max(cast(right(ReceiptNo,6) as numeric(18,0))),0) +1 AS max_num'))
+        ->whereNull('DeletedOn')
         ->whereRaw('Len(ReceiptNo) != 9')
         ->pluck('max_num');
 

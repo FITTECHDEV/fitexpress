@@ -19,6 +19,12 @@
                     <span class="menu-title">Settings</span>
                 </a>
             </li>
+            <li class="nav-item {{ \request()->is('/logs') ? 'active' :'' }}">
+                <a class="nav-link active" href="{{ url('/logs') }}">
+                    <i class="mdi mdi-block-helper menu-icon"></i>
+                    <span class="menu-title">Logs</span>
+                </a>
+            </li>
         @endif
 
 

@@ -834,8 +834,8 @@
                                     <th>Invoice/Receipt</th>
                                     <td>
                                         @if ($shipment_package->ShipmentStatus === 'Submitted')
-                                            {{ substr($shipment_package->UPSTrackingNo, 10) }}
-                                            <a href="/invoice/{{ $shipment_package->Id }}" target="_blank">
+                                            {{ $payment_details->ReceiptNo }}
+                                            <a href="{{ asset('/invoices/'.$payment_details->ReceiptNo.'.pdf') }}" target="_blank">
                                                 <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
                                             </a>
                                         @endif

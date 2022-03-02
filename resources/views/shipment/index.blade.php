@@ -90,11 +90,11 @@
                     <td>
                         {!! $shipment->UPSTrackingNo ?? '<span class="text-warning"><i
                                 class="mdi mdi-information-outline"></i> Pending</span>'!!}
-                        @if ($shipment->ShipmentStatus === 'Submitted')
+                        {{-- @if ($shipment->ShipmentStatus === 'Submitted')
                         <a href="{{asset($shipment->Filename)}}" target="_blank">
                             <span class="mdi mdi-open-in-new"></span>
                         </a>
-                        @endif
+                        @endif --}}
                     </td>
                     <td>
                         @php
@@ -147,7 +147,14 @@
                             @endif
                         </a>
                         @if ($shipment->ShipmentStatus == 'Submitted')
-                        <a href="/invoice/{{ $shipment->Id }}"  class="btn btn-sm btn-outline-success"> <span class="mdi mdi-receipt"></span> </a>
+                        <a href="{{ asset('/invoices/'.\Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0].'.pdf') }}" target="_black"  class="btn btn-sm btn-outline-success" data-toggle="tooltip" title="Receipt">
+                            <span class="mdi mdi-receipt"></span>
+                        </a>
+                        {{-- /invoice/{{ $shipment->Id }} --}}
+                        <a href="{{asset('labels/'.$shipment->UPSTrackingNo.'.gif')}}" target="_blank" class="btn btn-sm btn-outline-primary" data-toggle="tooltip"
+                            title="Label">
+                            <span class="mdi mdi-label-outline"></span>
+                        </a>
                         @endif
 
                         @if (Auth::user()->userProfile->AccountType == 'Agent')

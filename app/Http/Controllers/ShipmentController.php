@@ -50,21 +50,28 @@ class ShipmentController extends Controller
         $this->middleware(['auth']);
     }
 
-    public function sendShipperMail($id)
+    public function sendShipperMail($id, $criteria = false)
     {
 
-
         $shipment_package = FIT_ExpressShipmentInfo::where('Id', $id)
-        ->whereNull('DeletedOn')->select('FileName','UPSTrackingNo', 'TotalPackages', 'TotalChgWeight')->first();
+            ->whereNull('DeletedOn')->select('FileName','UPSTrackingNo', 'TotalPackages', 'TotalChgWeight')->first();
 
         $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
-        ->where('PartyType', 'shipFrom')->select('ContractEmailID','ContactPerson')->first();
+            ->where('PartyType', 'shipFrom')->select('ContractEmailID','ContactPerson')->first();
+
         $shipToPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
         ->where('PartyType', 'shipTo')->select('ContractEmailID','ContactPerson','Country')->first();
 
         $paymentInformation = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
         ->select('AmtPaid', 'PaymentMode', 'RefNo', 'ReceiptNo')->first();
 
+        if (empty($shipment_package) || empty($shipFromPartyDetails) ||  empty($shipToPartyDetails)) {
+            if ($criteria) {
+               return false;
+            }
+            Alert::info('Shipment Not Found.');
+            return redirect()->route('home');
+        }
         // filename & shipfrom email
         $data['mailToName'] = $shipFromPartyDetails->ContactPerson;
         $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
@@ -94,9 +101,15 @@ class ShipmentController extends Controller
 
         }catch(Exception $e){
             // dd($e); exit();
+            if ($criteria) {
+                return false;
+            }
             Alert::warning('Error !!', $e->getMessage())->persistent(false,true);
             return redirect()->back();
         }
+        if ($criteria) {
+            return true;
+         }
         Alert::success('Success !!', 'Email Sent To the shipper')->persistent(false,true);
         return redirect()->back();
     }
@@ -114,6 +127,8 @@ class ShipmentController extends Controller
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
+
+                // $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
 
 
@@ -147,19 +162,16 @@ class ShipmentController extends Controller
     public function create()
     {
 
-        // dd(Auth::user());
-
         $countries = DB::select(
             'SET NOCOUNT ON;
             Declare  @Filter as Varchar(50)
             Exec sp_CountryList @Filter = ?',
             ['']
         );
-        // dd($countries);
 
         $user = Auth::user();
         $currencies = $this->getCurrencyList($user->OfficeID);
-// dd($currencies);
+
         return view('shipment.create-shipment', compact('countries', 'user', 'currencies'));
     }
     public function getCurrencyList($var = null)
@@ -170,7 +182,7 @@ class ShipmentController extends Controller
         } else {
             $query = $var;
         }
-        // dd($query);
+
         //validate empty
         if (!empty($query)) {
             $response =  DB::select(
@@ -403,15 +415,22 @@ class ShipmentController extends Controller
         $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
 
         $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+
+        $rcpt = '';
         // update the receipt no columnt
         if ($payment->ReceiptNo == '') {
             $pay = new FIT_ExpressPaymentDetail();
+            $rcpt = $pay->generateReceiptNo();
             // generate invoice / receipt no
-          $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
-                'ReceiptNo' => $pay->generateReceiptNo()
+          FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
+                'ReceiptNo' => $rcpt
             ]);
+        }else{
+           $rcpt = $payment->ReceiptNo;
         }
+        $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
+//   dd($payment->ReceiptNo == '');exit();
         $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
                 ->where('PartyType', 'shipTo')->pluck('Country');
         $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -422,17 +441,22 @@ class ShipmentController extends Controller
         $content = view('invoice',['shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
         'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
 
-        $invoice_path = public_path('invoices/'.$payment->ReceiptNo.'.pdf');
+        $invoice_path = public_path('invoices/'.$rcpt.'.pdf');
 
         if(!file_exists($invoice_path)){
-            $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
-            $html2pdf->setDefaultFont('arial');
-            // $html2pdf->setModeDebug();
-            $html2pdf->writeHTML($content);
-            // save to invoice folder i
-            $html2pdf->Output($invoice_path, 'F');
+            try{
+                $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
+                $html2pdf->setDefaultFont('arial');
+                // $html2pdf->setModeDebug();
+                $html2pdf->writeHTML($content);
+                // save to invoice folder i
+                $html2pdf->Output($invoice_path, 'F');
+            }catch(Exception $e){
+                log::info($e->getMessage());
+            }
+
         }
-        return true;
+        // return true;
     }
 
     /**
@@ -462,17 +486,23 @@ class ShipmentController extends Controller
         }
 
 
-        $shipment_package = FIT_ExpressShipmentInfo::where('Id',$validated['shipmentID'])->first();
+        $shipment_package = FIT_ExpressShipmentInfo::where('Id',$validated['shipmentID'])
+                            ->whereNull('DeletedOn')->first();
 
-        $product_details = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment_package->Id)->first();
+        $product_details = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment_package->Id)
+                            ->whereNull('DeletedOn')->first();
 
         $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment_package->Id)
+                                ->whereNull('DeletedOn')
                                 ->where('PartyType','=','shipFrom')->first();
 
         $shipToPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment_package->Id)
                                 ->where('PartyType','shipTo')->first();
                                 // dd($shipToPartyDetails);
-
+        if (empty($shipment_package) || empty($product_details) ||  empty($shipFromPartyDetails)) {
+            Alert::info('No Shipment Found.');
+            return redirect()->route('home');
+        }
         // Start shipment
         $shipment = new \Ups\Entity\Shipment;
         // Set shipper
@@ -585,6 +615,7 @@ class ShipmentController extends Controller
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
 
+                // dd($accept); exit();
 
                 // generate label
                 $label_file = $accept->PackageResults->TrackingNumber . ".gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
@@ -1001,9 +1032,11 @@ class ShipmentController extends Controller
 
         // if the user clicked create > create on scm else save
         if ($request->complete) {
+
             $creation =  $this->processShipment($fitExpressShipmentInfor->Id);
+
             if (!$creation) {
-             //   Alert::warning('Entity Not Created on UPS');
+               Alert::warning('Entity Not Created on UPS');
                return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
             }else{
                 // generate invoice
@@ -1011,16 +1044,21 @@ class ShipmentController extends Controller
                     $this->generateInvoice($fitExpressShipmentInfor->Id);
 
                 }catch(Exception $e){
-
+                    Alert::info('Info', 'Generating the receipt'.$e->getMessage());
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
                 }
                 // send mail
-                $this->sendShipperMail($fitExpressShipmentInfor->Id);
-            }
-         }
+               $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
+               if ($status) {
+                     Alert::success('Success', 'Shipment Created');
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
 
-        if ($request->complete) {
-            Alert::success('Success', 'Shipment Created');
-        }else{
+               }else{
+                    Alert::info('Email was not Sent to shipper.');
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+               }
+            }
+         }else{
             toast()->success('Shipement Saved');
         }
 
@@ -1036,15 +1074,23 @@ class ShipmentController extends Controller
     public function show($shipment)
     {
 
-        $shipment_package = FIT_ExpressShipmentInfo::where('Id',$shipment)->first();
+        $shipment_package = FIT_ExpressShipmentInfo::where('Id',$shipment)
+                ->whereNull('DeletedOn')->first();
+
 
        $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
-                                ->where('PartyType','shipFrom')->first();
+                                ->whereNull('DeletedOn')->where('PartyType','shipFrom')->first();
         $ship_to_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
-                                ->where('PartyType','shipTo')->first();
-        $product_details = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)->first();
-        $payment_details = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->first();
-
+                                ->whereNull('DeletedOn')->where('PartyType','shipTo')->first();
+        $product_details = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)
+                                ->whereNull('DeletedOn')->first();
+        $payment_details = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)
+                            ->whereNull('DeletedOn')->first();
+        if (empty($shipment_package) || empty($ship_from_party_details) || empty($product_details) || empty($payment_details)) {
+            Alert::info('Shipment Not Found');
+            // abort(404,'Shipment Not Found');
+            return redirect()->route('home');
+        }
         $countries = DB::select(
             'SET NOCOUNT ON;
             Declare  @Filter as Varchar(50)
@@ -1058,13 +1104,16 @@ class ShipmentController extends Controller
            $view = 'shipment.edit-shipment';
         }elseif($shipment_package->ShipmentStatus == "Submitted"){
             $view = 'shipment.show-shipment';
+        }else{
+            Log::info('Shipment details has error');
+            Alert::success('Kindly contact Admin.');
+            return redirect()->back();
         }
         $user = Auth::user();
 
         $currencies =$this->getCurrencyList($user->OfficeID);
 
-        return view($view,
-        compact('currencies','countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
+        return view($view, compact('currencies','countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
     }
 
     /**
@@ -1394,21 +1443,25 @@ class ShipmentController extends Controller
                 try{
                     $this->generateInvoice($shipment);
                 }catch(Exception $e){
-
+                    Alert::info('Info', 'Generating the receipt \n'.$e->getMessage())->persistent(true, false);
+                    return redirect()->route('shipment.show', [$shipment]);
                 }
                 // send mail
-             $this->sendShipperMail($shipment);
-            }
-         }
+                $status = $this->sendShipperMail($shipment, true);
+                 if ($status) {
+                    Alert::success('Success', 'Shipment Created')->persistent(true, false);
+                    return redirect()->route('shipment.show', [$shipment]);
 
-        if ($request->complete) {
-            Alert::success('Success', 'Shipment Created');
-        }else{
+                  }else{
+                       Alert::info('Email was not Sent to shipper.')->persistent(true, false);
+                    return redirect()->route('shipment.show', [$shipment]);
+
+                  }
+            }
+         }else{
             toast()->success('Shipement Updated');
         }
-        // Alert::success('Success', 'Shipment Updated !');
         return redirect()->route('shipment.show', [$shipment]);
-
     }
 
     /**
