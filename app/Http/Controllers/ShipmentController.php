@@ -100,6 +100,8 @@ class ShipmentController extends Controller
                 ->send(new LabelGenerated($data));
 
         }catch(Exception $e){
+            Log::warning($e->getMessage());
+
             // dd($e); exit();
             if ($criteria) {
                 return false;
@@ -452,7 +454,7 @@ class ShipmentController extends Controller
                 // save to invoice folder i
                 $html2pdf->Output($invoice_path, 'F');
             }catch(Exception $e){
-                log::info($e->getMessage());
+                log::warning($e->getMessage());
             }
 
         }
@@ -604,8 +606,8 @@ class ShipmentController extends Controller
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
 
 
-            // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD')env('UPS_SANDBOX')
-            $api = new \Ups\Shipping($upsApiId, $upsLoginId, $upsLoginPassword , true);
+            // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
+            $api = new \Ups\Shipping($upsApiId, $upsLoginId, $upsLoginPassword , env('UPS_SANDBOX', true));
 
             // $label_specs = new ShipmentRequestLabelSpecification('');
 
@@ -647,6 +649,7 @@ class ShipmentController extends Controller
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
+            Log::warning($e->getMessage());
             // dd($e); exit();
             // session()->put('error',$e->getMessage());
             if (\request()->ajax()) {
@@ -1023,6 +1026,8 @@ class ShipmentController extends Controller
 
             DB::commit();
         } catch (\Exception $e) {
+            Log::warning($e->getMessage());
+
             // dd($e); exit(0);
             DB::rollBack();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
@@ -1044,6 +1049,8 @@ class ShipmentController extends Controller
                     $this->generateInvoice($fitExpressShipmentInfor->Id);
 
                 }catch(Exception $e){
+                    Log::warning($e->getMessage());
+
                     Alert::info('Info', 'Generating the receipt'.$e->getMessage());
                     return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
                 }
@@ -1427,6 +1434,8 @@ class ShipmentController extends Controller
             //            $payment_details[0]->Chg_Curr;
             DB::commit();
         } catch (QueryException  $e) {
+            Log::warning($e->getMessage());
+
             // dd($e); exit();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);;
             DB::rollBack();
@@ -1443,6 +1452,8 @@ class ShipmentController extends Controller
                 try{
                     $this->generateInvoice($shipment);
                 }catch(Exception $e){
+                    Log::warning($e->getMessage());
+
                     Alert::info('Info', 'Generating the receipt \n'.$e->getMessage())->persistent(true, false);
                     return redirect()->route('shipment.show', [$shipment]);
                 }
