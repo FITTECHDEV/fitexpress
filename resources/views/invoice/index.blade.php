@@ -124,14 +124,14 @@
                         margin-right: auto;
                         width: 100%; max-width: 200px" /> --}}
                 </td>
-                <td style="">
+                <td >
                     Freight In Time<br />
                     FIT Building<br />
                     JKIA, Second Freight Lane<br />
                     Nairobi, Kenya<br />
                     fitsales@freight-in-time.com
                 </td>
-                <td style="text-center">
+                <td>
                     <?php
                         // $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
                         // echo '<img style="" src="data:image/png;base64,' . base64_encode($generator->getBarcode(substr($shipment->UPSTrackingNo, 10), $generator::TYPE_CODE_128)) . '">';

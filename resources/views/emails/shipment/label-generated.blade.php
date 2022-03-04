@@ -14,7 +14,7 @@ This is to confirm that you package been booked with Freight In Time Ltd. - UPS 
     </tr>
     <tbody>
         <tr>
-            <td>Shipment / Tracking No:</td>
+            <td>Tracking No:</td>
             <td>{{$shipmentInfo['shipmentNo']}}</td>
         </tr>
         <tr>
@@ -58,7 +58,7 @@ This is to confirm that you package been booked with Freight In Time Ltd. - UPS 
     </tr>
 </table>
 <br>
-Kindly use the Shipment / Tracking no in the subject for further communication with us.
+Kindly use the  Tracking no in the subject for further communication with us.
 
 For any enquiry or clarification kindly send an email to <a
     href="mailto:customercare.ups@freight-in-time.com">customercare.ups@freight-in-time.com</a> or call 0709 348 000

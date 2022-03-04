@@ -96,10 +96,10 @@ class ShipmentController extends Controller
             // dd($data); exit();
 
         try{
-            Mail::to($data['mailTo'])
-                ->send(new LabelGenerated($data));
+            Mail::to($data['mailTo'])->send(new LabelGenerated($data));
 
         }catch(Exception $e){
+            Log::warning($e->getMessage());
             // dd($e); exit();
             if ($criteria) {
                 return false;
@@ -452,7 +452,7 @@ class ShipmentController extends Controller
                 // save to invoice folder i
                 $html2pdf->Output($invoice_path, 'F');
             }catch(Exception $e){
-                log::info($e->getMessage());
+                log::warning($e->getMessage());
             }
 
         }
@@ -500,6 +500,7 @@ class ShipmentController extends Controller
                                 ->where('PartyType','shipTo')->first();
                                 // dd($shipToPartyDetails);
         if (empty($shipment_package) || empty($product_details) ||  empty($shipFromPartyDetails)) {
+            Log::info('No Shipment Found. ID: '.$shipment_package->Id);
             Alert::info('No Shipment Found.');
             return redirect()->route('home');
         }
@@ -647,6 +648,7 @@ class ShipmentController extends Controller
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
+            Log::warning($e->getMessage());
             // dd($e); exit();
             // session()->put('error',$e->getMessage());
             if (\request()->ajax()) {
@@ -1024,6 +1026,7 @@ class ShipmentController extends Controller
             DB::commit();
         } catch (\Exception $e) {
             // dd($e); exit(0);
+            Log::warning($e->getMessage());
             DB::rollBack();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
             return redirect()->back()->withInput();
@@ -1044,6 +1047,7 @@ class ShipmentController extends Controller
                     $this->generateInvoice($fitExpressShipmentInfor->Id);
 
                 }catch(Exception $e){
+                    Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt'.$e->getMessage());
                     return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
                 }
@@ -1443,6 +1447,7 @@ class ShipmentController extends Controller
                 try{
                     $this->generateInvoice($shipment);
                 }catch(Exception $e){
+                    Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt \n'.$e->getMessage())->persistent(true, false);
                     return redirect()->route('shipment.show', [$shipment]);
                 }

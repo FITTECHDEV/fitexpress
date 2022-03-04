@@ -61,10 +61,10 @@
                             </tr>
                             <tr class="details" style="">
                                 <td>
-                                    <div style="width: 150">Shipment / TrackingNo</div>
+                                    <div style="width: 150">TrackingNo</div>
                                 </td>
                                 <td>
-                                    {{ $shipmentNo }}/{{ $shipment->UPSTrackingNo }}
+                                   {{ $shipment->UPSTrackingNo }}
                                 </td>
                             </tr>
                             <tr class="details">
