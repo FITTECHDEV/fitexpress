@@ -676,8 +676,8 @@ $(() => {
                 documentType.removeClass('is-invalid');
                 /*$('#msg_package_type').text('');*/
             }
-            console.log('goods desc', descriptionOfGoods.val().length);
-            /* description of goods validation*/
+            /*console.log('goods desc', descriptionOfGoods.val().length);
+             description of goods validation*/
             if (descriptionOfGoods.val().length == 0) {
                 validation = false;
                 descriptionOfGoods.addClass('is-invalid');
@@ -794,7 +794,7 @@ $(() => {
         /* Initialize the step Content event*/
         $("#smartwizard").on("stepContent", function (e, anchorObject, stepIndex, stepDirection) {
         });
-        console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));
+       /* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
 
         $('#shipFromCountryCode').val($('#shipFromCountryOrTerritory option:selected').attr('code'));
         $('#shipFromCountryId').val($('#shipFromCountryOrTerritory option:selected').attr('id'));
@@ -842,8 +842,8 @@ $(() => {
                 });
             },
             select: function (event, ui) {
-                /* Set selection*/
-                console.log(ui.item.label == null);
+                /* Set selection
+                console.log(ui.item.label == null);*/
                 $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
                 $('#shipFromProvinceStateID').val(ui.item.value);
                 $('#shipFromProvinceStateCode').val(ui.item.code);
