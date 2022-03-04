@@ -13,6 +13,7 @@
             </a>
         </li>
         @if (Auth::User()->userProfile->isAdmin())
+    
             <li class="nav-item {{ \request()->is('/settings') ? 'active' :'' }}">
                 <a class="nav-link active" href="{{ route('settings.index') }}">
                     <i class="mdi mdi-account-settings menu-icon"></i>
