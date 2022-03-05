@@ -13,9 +13,9 @@
             margin: 1px;
             /* border: 1px dashed black; */
         }
-        table{
+        /* table{
             width: 500px;
-        }
+        } */
     </style>
 </head>
 
@@ -24,7 +24,7 @@
         <table id="header">
             <tr >
                 <td>
-                    <img src="http://fitexpress.freightintime.com/images/freight-in-time-logo-Edit.png" style="width:160" />
+                    <img src="{{asset('images/freight-in-time-logo-Edit.png')}}" style="width:160" />
                 </td>
                 <td>
                     <div style="width:390">

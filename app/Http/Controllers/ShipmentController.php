@@ -453,6 +453,7 @@ class ShipmentController extends Controller
 
         $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
                 ->where('PartyType', 'shipTo')->pluck('Country');
+
         $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
                 ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
 
@@ -471,12 +472,14 @@ class ShipmentController extends Controller
                 $html2pdf->writeHTML($content);
                 // save to invoice folder i
                 $html2pdf->Output($invoice_path, 'F');
+                return true;
             }catch(Exception $e){
                 log::warning($e->getMessage());
+                return false;
             }
 
         }
-        // return true;
+        return true;
     }
 
     /**
@@ -1425,22 +1428,6 @@ class ShipmentController extends Controller
                 "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
                 "LastModifiedBy" => $full_name,
             ]);
-
-            //            $payment_details[0]->Comm_Amt;
-            //            $payment_details[0]->Comm_ate;
-            //            $payment_details[0]->Comm_Qty;
-            //            $payment_details[0]->Comm_Base_Amt;
-            //
-            //            $payment_details[0]->VAT_Amt;
-            //            $payment_details[0]->VAT_Rate;
-            //            $payment_details[0]->VAT_Qty;
-            //            $payment_details[0]->VAT_Base_Amt;
-            //
-            //            $payment_details[0]->Del_Amt;
-            //            $payment_details[0]->Del_Rate;
-            //            $payment_details[0]->Del_Qty;
-            //            $payment_details[0]->Del_Base_Amt;
-            //            $payment_details[0]->Chg_Curr;
             DB::commit();
         } catch (QueryException  $e) {
             Log::warning($e->getMessage());

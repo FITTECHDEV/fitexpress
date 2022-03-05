@@ -31,9 +31,11 @@ class SettingsController extends Controller
                             ->whereNotNull('Cust_UserProfile.UserID')
                             ->paginate(10);
 
-        $users = Cache::remember('users', 720, function(){
-            return User::latest('CreatedOn')->get();
-        });
+        $users =
+        //  Cache::remember('users', 720, function(){
+                            
+                            User::orderBy('FirstName', 'asc')->get();
+        // });
         // Log::info($users);
         // $users = [];
 
