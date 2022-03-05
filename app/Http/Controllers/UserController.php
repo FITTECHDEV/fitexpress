@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\ShipmentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class UserController extends Controller
 {
@@ -25,7 +26,10 @@ class UserController extends Controller
         $user = Auth::user();
 //    get user UPS profile
         $upsProfile = $this->shipmentController->getShipper($user->userProfile->ClientCode);
-//        dd($upsProfile);
+       if(count($upsProfile) < 1){
+        Alert::info('Your Profile is not set on SCM')->persistent(true, false);
+        return redirect()->back();
+       }
         return view('user.profile', compact('user','upsProfile'));
     }
 }

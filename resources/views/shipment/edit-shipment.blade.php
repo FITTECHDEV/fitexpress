@@ -101,7 +101,7 @@
                             <label for="shipFromCountryOrTerritory">Country or Territory<span
                                     style="color: red">*</span></label>
                             <br>
-                            <select class="custom-select" name="shipFromCountryOrTerritory"
+                            {{-- <select class="custom-select" name="shipFromCountryOrTerritory"
                                 id="shipFromCountryOrTerritory">
                                 <option value="" selected disabled></option>
                                 @forelse ($countries as $country)
@@ -112,11 +112,19 @@
                                 @empty
                                 <option value="" disabled>No Country Data</option>
                                 @endforelse
-                            </select>
-                            <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                            </select> --}}
+                            {{-- <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
                                 value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
                             <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}">
+                                value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
+                                <input type="text" name="shipFromCountryOrTerritory" 
+                                class="form-control form-control-sm"
+                                value="{{$shipperCountry->CountryName }}" 
+                                id="shipFromCountryOrTerritory" readonly aria-readonly="true">
+                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode" 
+                                value="{{ $shipperCountry->CountryCode }}">
+                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId" 
+                                value="{{ $shipperCountry->CountryID }}">
                             <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                             @error('shipFromCountryOrTerritory')
                             <span class="invalid-feedback">
@@ -210,7 +218,10 @@
                         <div class="form-group row">
                             <div class="col-md-4">
                                 <label for="shipFromPhoneNumberCode">Code</label>
-                                <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode"></select>
+                                {{-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode"></select> --}}
+                                <input type="text" class="form-control form-control-sm" 
+                                value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
+                                id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                             </div>
                             <div class="col-md-8">
                                     <label for="shipFromPhoneNumber">Phone Number <span style="color: red">*</span></label>

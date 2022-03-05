@@ -19,7 +19,9 @@
         <div class="col">
             {{-- <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span> --}}
             {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button> --}}
-            <a href="/shipment" class="btn btn-info btn-sm float-right" >Home</a>
+           <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i class="icon-plus"></i>
+    New</a> <a href="/shipment" class="btn btn-info btn-sm float-right" >Home</a>
+            
             {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
     </div>
@@ -94,7 +96,7 @@
                             <div class="form-group">
                                 <label for="shipFromCountryOrTerritory">Country or Territory</label>
                                 <br>
-                                <select class="custom-select"
+                                {{-- <select class="custom-select"
                                         name="shipFromCountryOrTerritory"
                                         id="shipFromCountryOrTerritory">
                                     <option value="" selected disabled></option>
@@ -105,12 +107,20 @@
                                     @empty
                                         <option value="" disabled>No Country Data</option>
                                     @endforelse
-                                </select>
-                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                                </select> --}}
+                                {{-- <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
                                        value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
                                 <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                       value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}">
-                                <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
+                                       value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
+                                       <input type="text" name="shipFromCountryOrTerritory" 
+                                       class="form-control form-control-sm"
+                                       value="{{$shipperCountry->CountryName }}" 
+                                       id="shipFromCountryOrTerritory" readonly aria-readonly="true">
+                               <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode" 
+                                       value="{{ $shipperCountry->CountryCode }}">
+                               <input type="hidden" name="shipFromCountryId" id="shipFromCountryId" 
+                                       value="{{ $shipperCountry->CountryID }}">
+                                 <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                                 @error('shipFromCountryOrTerritory')
                                 <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -203,7 +213,10 @@
                             <div class="form-group row">
                                 <div class="col-md-4">
                                     <label for="shipFromNumberCode">Code</label>
-                                    <input type="text"  class="form-control form-control-sm" value="{{ old('shipFromPhoneNumberCode', $ship_from_party_details->ContactPhoneNoCode) }}">
+                                    {{-- <input type="text"  class="form-control form-control-sm" value="{{ old('shipFromPhoneNumberCode', $ship_from_party_details->ContactPhoneNoCode) }}"> --}}
+                                    <input type="text" class="form-control form-control-sm" 
+                                    value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
+                                    id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                 </div>
                                 <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number  </label>

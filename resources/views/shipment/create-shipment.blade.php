@@ -19,7 +19,7 @@
         <div class="col">
             <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
             <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
-            <a href="/shipment" class="btn btn-info btn-sm float-right" >Home</a>
+            <a href="/shipment" class="btn btn-info btn-sm float-right mr-1" >Home</a>
 
             {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
@@ -93,9 +93,9 @@
                                 <label for="shipFromCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
                                 <br>
-                                {{-- {{ dd($countries) }} --}}
+                                {{-- {{ dd($countries) }} 
                                 <select class="custom-select"  name="shipFromCountryOrTerritory" id="shipFromCountryOrTerritory">
-                                    {{-- <option value="" selected disabled></option> --}}
+                                    <option value="" selected disabled></option> 
                                     @forelse ($countries as $country)
                                         <option value="{{$country->CountryName}}"
                                                 id="{{  $country->CountryID }}"
@@ -105,11 +105,16 @@
                                     @empty
                                         <option value="" disabled>No Country Data</option>
                                     @endforelse
-                                </select>
-                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                       value="{{ old('shipFromCountryCode') }}">
-                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                       value="{{ old('shipFromCountryId') }}">
+                                </select>--}}
+                                {{-- <!-- {{dd($shipperCountry->CountryCode)}} --> --}}
+                                <input type="text" name="shipFromCountryOrTerritory" 
+                                        class="form-control form-control-sm"
+                                        value="{{$shipperCountry->CountryName }}" 
+                                        id="shipFromCountryOrTerritory" readonly aria-readonly="true">
+                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode" 
+                                        value="{{ $shipperCountry->CountryCode }}">
+                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId" 
+                                        value="{{ $shipperCountry->CountryID }}">
                                 <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                                 @error('shipFromCountryOrTerritory')
                                 <span class="invalid-feedback">
@@ -203,10 +208,14 @@
                         <div class="col-md-6">
                             <div class="form-group row">
                                 <div class="col-md-4">
+                                    {{--  dd($shipperCountry) --}}
                                     <label for="shipFromPhoneNumberCode">Code</label>
-                                    <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
+                                    <input type="text" class="form-control form-control-sm" 
+                                    value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
+                                    id="shipFromPhoneNumberCode" readonly aria-readonly="true">
+                                    <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
                                         <option value=""></option>
-                                    </select>
+                                    </select> -->
                                 </div>
                                 <div class="col-md-8">
                                     <label for="shipFromPhoneNumber">Phone Number <span style="color: red">*</span></label>
@@ -581,9 +590,11 @@
                                     <select name="declaredValueForCarriageCurr" id="declaredValueForCarriageCurr"
                                             class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror">
                                             <option value="" disabled selected></option>
-                                        @foreach ($currencies as $currency)
+                                        @forelse ($currencies as $currency)
                                             <option value="{{ $currency->CurrencyCode }}" id="{{ $currency->CurrencyID }}" @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif>{{ $currency->CurrencyCode }}</option>
-                                        @endforeach
+                                        @empty  
+                                        <option value="" disabled>No Currencies</option>
+                                            @endforelse
                                         <input type="hidden" value="{{ old("declaredValueForCarriageCurrID")}}" name="declaredValueForCarriageCurrID" id="declaredValueForCarriageCurrID">
                                         {{-- <option value="KES" selected>KSH</option>
                                         <option value="USD" >USD</option> --}}

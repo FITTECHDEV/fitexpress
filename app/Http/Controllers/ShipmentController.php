@@ -34,6 +34,7 @@ use Ups\Entity\PaymentInformation;
 use Ups\Entity\ShipmentRequestLabelSpecification;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Gate;
 use PDF;
 
 class ShipmentController extends Controller
@@ -48,6 +49,7 @@ class ShipmentController extends Controller
     public function __construct()
     {
         $this->middleware(['auth']);
+        
     }
 
     public function sendShipperMail($id, $criteria = false)
@@ -124,6 +126,17 @@ class ShipmentController extends Controller
     public function index()
     {
 
+        $user = Auth::user();
+        if (!Gate::allows('express-user', $user)) {
+            Log::info('Unauthorised Access ',[$user->full_name, $user->EmployeeCode]);
+            Alert::warning('Alert', 'UNAUTHORISED !!')->persistent(true,false);
+            toast('Error','warning','top-right');
+            Auth::logout();
+            return redirect('/login');
+            // abort(403);
+            
+        }
+
     $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
                 ->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
@@ -134,11 +147,11 @@ class ShipmentController extends Controller
 
     $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
                     ->whereNull('DeletedOn');
-// dd(Auth::user()->userProfile);
-            if (!auth()->User()->userProfile->isAdmin()){
-                $shipments =  $shipments->where('CreatedBy', Auth::user()->full_name);
-                $counts = $counts->where('CreatedBy', Auth::user()->full_name);
-            }
+        // dd(Auth::user()->userProfile);
+        if (!auth()->User()->userProfile->isAdmin()){
+            $shipments =  $shipments->where('CreatedBy', Auth::user()->full_name);
+            $counts = $counts->where('CreatedBy', Auth::user()->full_name);
+        }
         $data = $counts->groupBy('ShipmentStatus')->get()->toArray();
         $values = array_values($data);
 
@@ -161,20 +174,28 @@ class ShipmentController extends Controller
      */
     public function create()
     {
+        $user = Auth::user();
+
+        $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
 
         $countries = Cache::remember('countries', 1440, function(){
-                return DB::select(
-                'SET NOCOUNT ON;
+                return DB::select('SET NOCOUNT ON;
                 Declare  @Filter as Varchar(50)
-                Exec sp_CountryList @Filter = ?',
-                ['']
-            );
+                Exec sp_CountryList @Filter = ?', ['']);
         });
 
-        $user = Auth::user();
-        $currencies = $this->getCurrencyList($user->OfficeID);
+        $shipperCountry = DB::select('SET NOCOUNT ON;
+                Declare  @OfficeID as Varchar(50)
+                Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID]);
 
-        return view('shipment.create-shipment', compact('countries', 'user', 'currencies'));
+        $shipperCountry = $shipperCountry[0];
+        
+        // dd($shipperCountry);
+
+
+        $currencies = $this->getCurrencyList($SCMOfficeID[0]);
+        // dd($currencies);
+        return view('shipment.create-shipment', compact('countries', 'user', 'currencies','shipperCountry'));
     }
     public function getCurrencyList($var = null)
     {
@@ -185,22 +206,20 @@ class ShipmentController extends Controller
             $query = $var;
         }
 
+        // dd($var);
+
         //validate empty
         if (!empty($query)) {
-            $response =  DB::select(
-                'SET NOCOUNT ON;
+            $response =  DB::select('SET NOCOUNT ON;
                 Declare
                 @OfficeID as Uniqueidentifier,
                 @Filter as Varchar(50)
-                Exec [dbo].[sp_CurrencyList]
+                    Exec [dbo].[sp_CurrencyList]
                 @OfficeID = ?,
-                @Filter = ?',
-                [$query, '']
-            );
+                @Filter = ?', [$query, '']);
         } else {
             $response = [];
         }
-
 
         return $response;
     }
@@ -432,7 +451,6 @@ class ShipmentController extends Controller
         }
         $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-//   dd($payment->ReceiptNo == '');exit();
         $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
                 ->where('PartyType', 'shipTo')->pluck('Country');
         $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -627,7 +645,7 @@ class ShipmentController extends Controller
                 fwrite($ifp, base64_decode($base64_string)); //create fiel
 
                 // $html2pdf = new Html2Pdf();
-                $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
+                $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A4', 'en');
                 // $html2pdf->setModeDebug();
                 $html2pdf->writeHTML('<page><img src="'.$label_file.'" alt="logo"></page>');
                 $html2pdf->output(public_path('labels/pdf/'.$accept->PackageResults->TrackingNumber.'.pdf'),'F');
@@ -650,6 +668,7 @@ class ShipmentController extends Controller
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
 
         } catch (\Exception $e) {
+            // Alert::warning();
             Log::warning($e->getMessage());
             // dd($e); exit();
             // session()->put('error',$e->getMessage());
@@ -657,15 +676,15 @@ class ShipmentController extends Controller
                  return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
             }else{
                 Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
-                return false;
+                return [false, $e->getMessage()];
             }
             // return redirect('/shipment/create')->withError($e->getMessage())->withInput();
         }
-        // toast('Label Generated !!','success');
+       
         if (\request()->ajax()) {
             return response()->json(['success' => true, 'data' => $confirm], 200);
         }else{
-            return true;
+            return [true, 'Entity Created On SCM'];
         }
     }
 
@@ -1009,23 +1028,6 @@ class ShipmentController extends Controller
                 "LastModifiedBy" => $full_name,
             ]);
 
-
-            //            $payment_details[0]->Comm_Amt;
-            //            $payment_details[0]->Comm_ate;
-            //            $payment_details[0]->Comm_Qty;
-            //            $payment_details[0]->Comm_Base_Amt;
-            //
-            //            $payment_details[0]->VAT_Amt;
-            //            $payment_details[0]->VAT_Rate;
-            //            $payment_details[0]->VAT_Qty;
-            //            $payment_details[0]->VAT_Base_Amt;
-            //
-            //            $payment_details[0]->Del_Amt;
-            //            $payment_details[0]->Del_Rate;
-            //            $payment_details[0]->Del_Qty;
-            //            $payment_details[0]->Del_Base_Amt;
-            //            $payment_details[0]->Chg_Curr;
-
             DB::commit();
         } catch (\Exception $e) {
             Log::warning($e->getMessage());
@@ -1043,8 +1045,8 @@ class ShipmentController extends Controller
 
             $creation =  $this->processShipment($fitExpressShipmentInfor->Id);
 
-            if (!$creation) {
-               Alert::warning('Entity Not Created on UPS');
+            if (!$creation[0]) {
+               Alert::warning($creation[1]);
                return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
             }else{
                 // generate invoice
@@ -1116,11 +1118,19 @@ class ShipmentController extends Controller
             Alert::success('Kindly contact Admin.');
             return redirect()->back();
         }
+        // $user = Auth::user();
+
+        // $currencies =$this->getCurrencyList($user->OfficeID);
+
         $user = Auth::user();
 
-        $currencies =$this->getCurrencyList($user->OfficeID);
+        $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
+        $shipperCountry = DB::select('SET NOCOUNT ON; Declare  @OfficeID as Varchar(50)
+                        Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID]);
+        $shipperCountry = $shipperCountry[0];
+        $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        return view($view, compact('currencies','countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
+        return view($view, compact('shipperCountry','currencies','countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
     }
 
     /**
@@ -1144,7 +1154,6 @@ class ShipmentController extends Controller
     public function update(Request $request, $shipment)
     {
         // dd($request);
-        Log::info('Updating : '.$shipment);
         if ($request->complete) {
             $validator = $request->validate([
                 // step one
@@ -1445,7 +1454,8 @@ class ShipmentController extends Controller
          // if the user clicked create > create on scm else save
          if ($request->complete) {
             $creation =  $this->processShipment($shipment);
-            if (!$creation) {
+            if (!$creation[0]) {
+                Alert::warning($creation[1]);
                return redirect()->back();
             }else{
                 // generate invoice
@@ -1471,6 +1481,9 @@ class ShipmentController extends Controller
          }else{
             toast()->success('Shipement Updated');
         }
+
+        // Log::info('Updated : '.$shipment);
+
         return redirect()->route('shipment.show', [$shipment]);
     }
 

@@ -81,6 +81,12 @@
                                                 class="form-control form-control-sm" required>
                                         </div>
                                     </div>
+                                    <!-- <div class="custom-control custom-switch row">
+                                        <label class="custom-control-label col-md-4" for="isAdmin">Is Admin</label>
+                                        <div class="col-md-8">
+                                         <input type="checkbox" class="custom-control-input" id="isAdmin" name="isAdmin">
+                                        <div>    
+                                    </div> -->
                                     <ul id="addUserFormErrors" class="alert alert-danger d-none"></ul>
                                 </div>
                                 <!-- Modal footer -->

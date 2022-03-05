@@ -28,7 +28,9 @@ Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class,
 
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
-
+Route::get('/test', function(){
+    return ' <img src="images/freight-in-time-logo-Edit.png" style="width:160" />';
+});
 // send whatsapp
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/calculator', function () {

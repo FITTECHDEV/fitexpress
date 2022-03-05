@@ -14,19 +14,19 @@ This is to confirm that you package been booked with Freight In Time Ltd. - UPS 
     </tr>
     <tbody>
         <tr>
-            <td>Tracking No:</td>
+            <td>Tracking No<span style="float: right;">:</span></td>
             <td>{{$shipmentInfo['shipmentNo']}}</td>
         </tr>
         <tr>
-            <td>Destination Country:</td>
+            <td>Destination Country<span style="float: right;">:</span></td>
             <td>{{$shipmentInfo['destCountry']}}</td>
         </tr>
         <tr>
-            <td>No of Package:</td>
+            <td>No of Package<span style="float: right;">:</span></td>
             <td>{{$shipmentInfo['totalPackages']}}</td>
         </tr>
         <tr>
-            <td>Total Weight:</td>
+            <td>Total Weight<span style="float: right;">:</span></td>
             <td>{{number_format($shipmentInfo['chgWeight'], 2)}}</td>
         </tr>
     </tbody>
@@ -39,19 +39,19 @@ This is to confirm that you package been booked with Freight In Time Ltd. - UPS 
         </thead>
         <tbody>
             <tr>
-                <td>Payment Mode:</td>
+                <td>Payment Mode<span style="float: right;">:</span></td>
                 <td>{{$paymentDetails['paymentMode'] }}</td>
             </tr>
             <tr>
-                <td>Transaction ID:</td>
+                <td>Transaction ID<span style="float: right;">:</span></td>
                 <td>{{$paymentDetails['transactionNo'] }}</td>
             </tr>
             <tr>
-                <td>Receipt No:</td>
+                <td>Receipt No<span style="float: right;">:</span></td>
                 <td>{{$paymentDetails['receiptNo'] }}</td>
             </tr>
             <tr>
-                <td>Amount Paid:</td>
+                <td>Amount Paid<span style="float: right;">:</span></td>
                 <td>{{number_format($paymentDetails['amountPaid'],2) }}</td>
             </tr>
         </tbody>
