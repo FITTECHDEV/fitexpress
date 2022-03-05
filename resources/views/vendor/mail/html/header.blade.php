@@ -5,6 +5,7 @@
 <img src="https://laravel.com/img/notification-logo.png" class="logo" alt="Laravel Logo">
 @else
 {{ $slot }}
+{{-- <img src="{{asset('images/freight-in-time-logo-Edit.png')}}" alt="Company Logo"> --}}
 @endif
 </a>
 </td>

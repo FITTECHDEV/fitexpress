@@ -4,12 +4,15 @@
 Dear {{ $attentionName ?? 'Hi ' }},
 
 
-This is to confirm that you package been booked with Freight In Time Ltd. - UPS as per the details mentioned below
+<p style="font-size: 16px;">
+    This is to confirm that you package been booked with Freight In Time Ltd. - UPS as per the details mentioned below
+</p>
 
-<table style="width: 95%; margin: auto;">
+<table style="" class="table">
     <tr>
         <thead>
-            <th colspan="2">Shipment Details</th>
+            <th>Shipment Details</th>
+            <th></th>
         </thead>
     </tr>
     <tbody>
@@ -32,10 +35,11 @@ This is to confirm that you package been booked with Freight In Time Ltd. - UPS 
     </tbody>
 </table>
 <br>
-<table style="width: 95%; margin: auto;">
+<table style="" class="table">
     <tr>
         <thead>
-            <th colspan="2">Payment Details</th>
+            <th>Payment Details</th>
+            <th></th>
         </thead>
         <tbody>
             <tr>
@@ -58,12 +62,15 @@ This is to confirm that you package been booked with Freight In Time Ltd. - UPS 
     </tr>
 </table>
 <br>
+<p style="font-size: 16px;">
 Kindly use the  Tracking no in the subject for further communication with us.
-
-For any enquiry or clarification kindly send an email to <a
-    href="mailto:customercare.ups@freight-in-time.com">customercare.ups@freight-in-time.com</a> or call 0709 348 000
-
-<i><b>Note:</b> We have attached the AWB and Receipt for your reference.</i>
+</p>
+<p style="font-size: 12px;">
+    For any enquiry or clarification kindly send an email to <a href="mailto:customercare.ups@freight-in-time.com">customercare.ups@freight-in-time.com</a> or call 0709 348 000
+</p>
+<p style="font-size: 12px;">
+    <i><b>Note:</b> We have attached the AWB and Receipt for your reference.</i>
+</p>
 
 Regards,<br>
 FIT Customer Care <br>

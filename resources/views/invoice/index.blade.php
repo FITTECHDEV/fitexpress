@@ -119,10 +119,10 @@
         <table>
             <tr>
                 <td class="title">
-                    {{-- <img src="/images/freight-in-time-logo-Edit.png" style="
+                    <img src="/images/freight-in-time-logo-Edit.png" style="
                         margin-left: auto;
                         margin-right: auto;
-                        width: 100%; max-width: 200px" /> --}}
+                        width: 100%; max-width: 200px" />
                 </td>
                 <td >
                     Freight In Time<br />

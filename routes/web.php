@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use PhpParser\Node\Expr\PostDec;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,50 +29,68 @@ Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class,
 
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
-Route::get('/test/{id}', function($id){
-    $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
-    $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
+// Route::get('/test/{id}', function($id){
+    // dd($id);
+//     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
+//     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
 
-    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+//     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-    $rcpt = '';
-    // update the receipt no columnt
-    if ($payment->ReceiptNo == '') {
-        $pay = new FIT_ExpressPaymentDetail();
-        $rcpt = $pay->generateReceiptNo();
-        // generate invoice / receipt no
-      FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
-            'ReceiptNo' => $rcpt
-        ]);
-    }else{
-       $rcpt = $payment->ReceiptNo;
-    }
-    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+//     $rcpt = '';
+//     // update the receipt no columnt
+//     if ($payment->ReceiptNo == '') {
+//         $pay = new FIT_ExpressPaymentDetail();
+//         $rcpt = $pay->generateReceiptNo();
+//         // generate invoice / receipt no
+//       FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
+//             'ReceiptNo' => $rcpt
+//         ]);
+//     }else{
+//        $rcpt = $payment->ReceiptNo;
+//     }
+//     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-    $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-            ->where('PartyType', 'shipTo')->pluck('Country');
-    $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-            ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
+//     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+//             ->where('PartyType', 'shipTo')->pluck('Country');
+//     $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+//             ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
 
-    $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
-    $content = view('invoice',['shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
-    'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
+//     $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
+//     // pdf
+//     $content = view('invoice',['shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
+//     'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
 
-    // $invoice_path = public_path('invoices/'.$rcpt.'.pdf');
+//     $invoice_path = public_path('invoices/'.$rcpt.'.pdf');
 
-        try{
-            $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
-            $html2pdf->setDefaultFont('arial');
-            // $html2pdf->setModeDebug();
-            $html2pdf->writeHTML($content);
-            // save to invoice folder i
-            $html2pdf->Output();
-        }catch(Exception $e){
-            dd($e);
-            Log::warning($e->getMessage());
-        }
+//         try{
+//             $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
+//             $html2pdf->setDefaultFont('arial');
+//             // $html2pdf->setModeDebug();
+//             $html2pdf->writeHTML($content);
+//             // save to invoice folder i
+//             $html2pdf->Output();
+//         }catch(Exception $e){
+//             dd($e);
+//             Log::warning($e->getMessage());
+//         }
 
-});
+// });
+
+// Route::get('/resources/{filename}', function($filename){
+//     // $path = public_path() . '/images/' . $filename;
+//     // if(!File::exists($path)) {
+//     //     return response()->json(['message' => 'Image not found.'], 404);
+//     // }
+
+//     // $file = File::get($path);
+//     // $type = File::mimeType($path);
+
+//     // $response = Response::make($file, 200);
+//     // $response->header("Content-Type", $type);
+
+//     // return $response;
+// });
+
 // send whatsapp
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/calculator', function () {

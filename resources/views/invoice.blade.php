@@ -24,7 +24,7 @@
         <table id="header">
             <tr >
                 <td>
-                    <img src="{{asset('images/freight-in-time-logo-Edit.png')}}" style="width:160" />
+                    <img src='{{asset('images/freight-in-time-logo-Edit.png')}}' style="width:160" />
                 </td>
                 <td>
                     <div style="width:390">
