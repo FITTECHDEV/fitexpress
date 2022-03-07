@@ -39,7 +39,13 @@ class Handler extends ExceptionHandler
     public function register()
     {
         $this->reportable(function (FileNotFoundException $e) {
-            Alert::info($e->getMessage());
+            Log::info($e->getMessage());
+        });
+
+        $this->renderable(function(Exception $exception){
+            if ($exception instanceof \Illuminate\Session\TokenMismatchException) {
+                return redirect()->route('login');
+            }
         });
     }
 }

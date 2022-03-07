@@ -84,14 +84,14 @@
     @yield('styles')
 </head>
 
-<body>
+<body class="sidebar-icon-only">
 <div id="app">
     <div class="overlay"></div>
-    <div class="container-fluid page-body-wrapper">
+    <div class="container-fluid page-body-wrapper ml-1 pl-0">
         @include('includes._navbar')
         @include('includes._sidebar')
         <div class="main-panel">
-            <div class="content-wrapper">
+            <div class="content-wrapper m-0">
                 <main class="">
                     @include('sweetalert::alert')
                     @yield('content')

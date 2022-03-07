@@ -13,7 +13,7 @@
             </a>
         </li>
         @if (Auth::User()->userProfile->isAdmin())
-    
+
             <li class="nav-item {{ \request()->is('/settings') ? 'active' :'' }}">
                 <a class="nav-link active" href="{{ route('settings.index') }}">
                     <i class="mdi mdi-account-settings menu-icon"></i>
@@ -21,7 +21,7 @@
                 </a>
             </li>
             <li class="nav-item {{ \request()->is('/logs') ? 'active' :'' }}">
-                <a class="nav-link active" href="{{ url('/logs') }}">
+                <a class="nav-link active" href="{{ url('/log-viewer') }}">
                     <i class="mdi mdi-block-helper menu-icon"></i>
                     <span class="menu-title">Logs</span>
                 </a>

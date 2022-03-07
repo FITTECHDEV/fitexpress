@@ -136,8 +136,8 @@
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6">
                                         <label for="packageWeight">Package Weight </label>
-                                        <input type="text" min="0.5" class="form-control form-control-sm  text-right"
-                                            value="{{ old('packageWeight', " 0.00") }}"
+                                        <input type="text" min="0.5" class="form-control form-control-sm  text-right number_input"
+                                            value="{{ old('packageWeight', 0.50) }}"
                                             onchange="if((this.value < 0.50)){this.value = '0.50'}" name="packageWeight"
                                             id="packageWeight">
                                         <span id="msg_package_weight" class="text-danger text-sm"></span>
@@ -174,7 +174,6 @@
                                 </div>
                             </div>
                         </div>
-
                         <div class="row">
                             <div class="col-md-6 col-sm-6">
                                 <div class="row">
@@ -184,7 +183,7 @@
                                                 data-original-title="Declared Value of Carriage"></i></label>
                                         <input type="text" name="declaredValueForCarriage"
                                             class="form-control form-control-sm @error('declaredValueForCarriage')  is-invalid @enderror number_input num_input"
-                                            value="{{ old('declaredValueForCarriage') }}" id="declaredValueForCarriage">
+                                            value="{{ old('declaredValueForCarriage', 0) }}" id="declaredValueForCarriage">
                                         <span id="msg_declared_value_for_carriage" class="text-danger text-sm"></span>
 
                                     </div>
@@ -209,66 +208,75 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <button class="btn btn-primary btn-sm float-right mb-3" id="submit"
-                                    type="submit">Calculate</button>
+                        <div class="row justify-content-center">
+                            <div class="col-md-4 text-center ">
+                                <button  class="btn btn-primary btn-block btn-md  mb-3 mt-2"
+                                  id="submit" type="submit"><span class="h4">Calculate</span> </button>
                             </div>
                         </div>
                     </form>
                 </div>
-                <div class="col-md-4 "><input type="hidden" name="shippersAccountNumber" id="shippersAccountNumber"
-                                    value="{{ Auth::user()->userProfile->ClientCode }}">
-                    <table class="table">
-                        <tr>
-                            <th>ACCOUNT</th>
-                            <td>
-                                {{ Auth::user()->userProfile->ClientCode }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>FREIGHT</th>
-                            <td>
-                                <span class="text-muted float-left bilcurr"></span>
-                                <span class="float-right freightTblDisp"></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>FSC</th>
-                            <td>
-                                <span class="text-muted float-left bilcurr"></span>
-                                <span class="float-right fscTblDisp"></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>INSURANCE</th>
-                            <td>
-                                <span class="text-muted float-left bilcurr"></span>
-                                <span class="float-right insuranceVal"></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>SUB TOTAL</th>
-                            <td>
-                                <span class="text-muted float-left bilcurr"></span>
-                                <span class="float-right subTotalTblDisp"></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>VAT</th>
-                            <td>
-                                <span class="text-muted float-left bilcurr"></span>
-                                <span class="float-right vatTblDisp"></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>TOTAL</th>
-                            <td>
-                                <span class="font-weight-bold float-left bilcurr"></span>
-                                <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-                            </td>
-                        </tr>
-                    </table>
+                <div class="col-md-4">
+                    <div class="pricing card-deck flex-column  mb-3">
+                        <div class="card card-pricing popular shadow px-3 mb-4">
+                            <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
+                            <div class="card-body pt-0">
+                                <input type="hidden" name="shippersAccountNumber" id="shippersAccountNumber" value="{{ Auth::user()->userProfile->ClientCode }}">
+                                <table class="table">
+                                    <tr>
+                                        <th>ACCOUNT</th>
+                                        <td>
+                                            <span class="float-right">{{ Auth::user()->userProfile->ClientCode }}</span>    
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>FREIGHT</th>
+                                        <td>
+                                            <span class="text-muted float-left bilcurr"></span>
+                                            <span class="float-right freightTblDisp"></span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>FSC</th>
+                                        <td>
+                                            <span class="text-muted float-left bilcurr"></span>
+                                            <span class="float-right fscTblDisp"></span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>INSURANCE</th>
+                                        <td>
+                                            <span class="text-muted float-left bilcurr"></span>
+                                            <span class="float-right insuranceVal"></span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>SUB TOTAL</th>
+                                        <td>
+                                            <span class="text-muted float-left bilcurr"></span>
+                                            <span class="float-right subTotalTblDisp"></span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>VAT</th>
+                                        <td>
+                                            <span class="text-muted float-left bilcurr"></span>
+                                            <span class="float-right vatTblDisp"></span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>TOTAL</th>
+                                        <td>
+                                            <span class="font-weight-bold float-left bilcurr"></span>
+                                            <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                   
                 </div>
             </div>
         </div>
@@ -278,12 +286,30 @@
 </div>
 @endsection
 @section('styles')
+<style>
+    .num_input {
+            text-align: right;
+        }
+</style>
 <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
     type="text/css" />
 <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" />
 @endsection
 @section('scripts')
-
+<script>
+    /*Strictly number input*/
+    let regExp = new RegExp('[a-zA-Z]');
+        let inputVal = '';
+        $('.number_input').on('keydown keyup', function (e) {
+            let value = $(this).val();
+            /* Do not allow alphabets to be entered.*/
+            if (regExp.test(value)) {
+                $(this).val(inputVal);
+            } else {
+                inputVal = value;
+            }
+        });
+</script>
 <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js"></script>
@@ -423,15 +449,15 @@
                 /*$('#msg_package_type').text('');*/
             }
 
-              /*Ship declared value of return validation*/
+              /*Ship declared value of return validation
             if (declaredValueForCarriageVal.val() == '') {
                 validation = false;
-                declaredValueForCarriageVal.addClass('is-invalid');
-                /*$('#msg_declared_value_for_carriage').text('This Field is Required.');*/
+                declaredValueForCarriageVal.addClass('is-invalid');*/
+                /*$('#msg_declared_value_for_carriage').text('This Field is Required.');
             } else {
-                declaredValueForCarriageVal.removeClass('is-invalid');
-                /*$('#msg_declared_value_for_carriage').text('');*/
-            }
+                declaredValueForCarriageVal.removeClass('is-invalid');*/
+                /*$('#msg_declared_value_for_carriage').text('');
+            }*/
             return validation;
         }
 
@@ -450,8 +476,8 @@
                 'DeclaredValueCurr': $('#declaredValueForCarriageCurr').val(),
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
+                'InsuranceRequired' :  $('#insuranceCheckBox').is(':checked') ? true : false,
             };
-            console.log(data);
             $.ajax({
                 url: '/get-ups-contracts',
                 type: 'get',
@@ -459,7 +485,6 @@
                 data: data,
                 dataType: 'json',
                 success: function (response) {
-                    console.log(response);
                     if (response.Status === 'Failed') {
                         status = false;
                     swal({

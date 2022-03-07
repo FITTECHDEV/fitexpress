@@ -166,7 +166,8 @@
                                     class="form-control form-control-sm @error('shipFromAddressLineOne') is-invalid @enderror"
                                     name="shipFromAddressLineOne" id="shipFromAddressLineOne"
                                     aria-label="Ship From Address Line 1" value="{{ old('shipFromAddressLineOne') }}"
-                                    placeholder="The Ship from street address including name and number">
+                                    placeholder="The Ship from street address including name and number" onkeyup="countChar(this,30,'addresslineOneCountVal')" >
+                                    <div id="addresslineOneCountVal"></div>
                                 <span id="msg_ship_from_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineOne')
                                 <span class="invalid-feedback">
@@ -196,8 +197,10 @@
                                 <input
                                     class="form-control form-control-sm @error('shipFromAddressLineTwo') is-invalid @enderror"
                                     name="shipFromAddressLineTwo" id="shipFromAddressLineTwo" value="{{ old('shipFromAddressLineTwo') }}"
-                                    placeholder="Alternative Ship from street address">
-                                <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
+                                    placeholder="Alternative Ship from street address" onkeyup="countChar(this,30,'addresslineTwoCountVal')">
+                                    
+                                    <div id="addresslineTwoCountVal"></div>
+                                    <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineTwo')
                                 <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -431,7 +434,9 @@
                                 <input class="form-control form-control-sm @error('shipToAddressLineOne')
                                     is-invalid @enderror" name="shipToAddressLineOne" value="{{ old('shipToAddressLineOne') }}"
                                           id="shipToAddressLineOne" aria-label="Ship From Address Line"
-                                          placeholder="The Ship To street address including name and number ">
+                                          placeholder="The Ship To street address including name and number " onkeyup="countChar(this,30,'ToAddresslineOneCountVal')">
+                                          
+<div id="ToAddresslineOneCountVal"></div>
                                 <span id="msg_ship_to_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineOne')
                                 <span class="invalid-feedback">
@@ -455,8 +460,10 @@
                                 <label for="shipToAddressLineTwo">Address Line Two</label>
                                 <input class="form-control form-control-sm" name="shipToAddressLineTwo" value="{{ old('shipToAddressLineTwo') }}"
                                           id="shipToAddressLineTwo" aria-label="Ship To Address Line Two"
-                                          placeholder="Alternative Ship To street address including name and number ">
-                                <span id="msg_ship_to_address_line_two" class="text-danger text-sm"></span>
+                                          placeholder="Alternative Ship To street address including name and number" onkeyup="countChar(this,30,'ToAddresslineTwoCountVal')">
+                                          
+                                          <div id="ToAddresslineTwoCountVal"></div>
+                                          <span id="msg_ship_to_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineTwo')
                                 <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
