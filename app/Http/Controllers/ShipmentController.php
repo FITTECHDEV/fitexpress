@@ -49,7 +49,7 @@ class ShipmentController extends Controller
     public function __construct()
     {
         $this->middleware(['auth']);
-        
+
     }
 
     public function sendShipperMail($id, $criteria = false)
@@ -99,14 +99,26 @@ class ShipmentController extends Controller
 
         try{
             if(\request()->ajax()){
-                $ajax_request = \request()->all();
-                
-                return response()->json([true,  $ajax_request]);
+                $ajax_request = \request()->emailAddresses;
+                $array_emails = explode(',', $ajax_request);
+                // validate emails
+            $valid_emails = [];
+            foreach($array_emails as $key => $email){
+                $email = trim($email);
+                if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    array_push($valid_emails, $email);
+                  }
+            }
+
+            // send emails to respective recipients
+            Mail::to($valid_emails)->queue(new LabelGenerated($data));
+
+
             }else{
                 Mail::to($data['mailTo'])
                 ->queue(new LabelGenerated($data));
             }
-            
+
 
         }catch(Exception $e){
             Log::warning($e->getMessage());
@@ -118,8 +130,14 @@ class ShipmentController extends Controller
             Alert::warning('Error !!', $e->getMessage())->persistent(false,true);
             return redirect()->back();
         }
+
         if ($criteria) {
             return true;
+         }
+         if(\request()->ajax()){
+            Alert::success('Success !!', 'Emails Sent.')->persistent(false,true);
+            return response()->json([true,  'Emails Sent']);
+            exit();
          }
         Alert::success('Success !!', 'Email Sent To the shipper')->persistent(false,true);
         return redirect()->back();
@@ -141,17 +159,17 @@ class ShipmentController extends Controller
             Auth::logout();
             return redirect('/login');
             // abort(403);
-            
+
         }
 
-    $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
-                ->whereNull('DeletedOn')
+        $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
+                  ->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
 
 
-    $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
+        $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
                     ->whereNull('DeletedOn');
 
        if (!auth()->User()->userProfile->isAdmin()){
@@ -194,7 +212,7 @@ class ShipmentController extends Controller
                 Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID]);
 
         $shipperCountry = $shipperCountry[0];
-        
+
         // dd($shipperCountry);
 
 
@@ -688,7 +706,7 @@ class ShipmentController extends Controller
             }
             // return redirect('/shipment/create')->withError($e->getMessage())->withInput();
         }
-       
+
         if (\request()->ajax()) {
             return response()->json(['success' => true, 'data' => $confirm], 200);
         }else{
@@ -747,7 +765,6 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request);
         // validate only if it is creation
         if ($request->complete) {
             $validator = $request->validate([
@@ -1046,13 +1063,10 @@ class ShipmentController extends Controller
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
             return redirect()->back()->withInput();
         }
-
-
         // if the user clicked create > create on scm else save
         if ($request->complete) {
-
+            // process shipment ups
             $creation =  $this->processShipment($fitExpressShipmentInfor->Id);
-
             if (!$creation[0]) {
                Alert::warning($creation[1]);
                return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);

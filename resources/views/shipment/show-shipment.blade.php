@@ -1073,15 +1073,17 @@
                 success: function(response){
                     if (response[0]) {
                         console.log(response);
+                        $("form").reset();
+                        $('.overlay').hide();
                     }else{
                         console.log(response);
                     }
-                },  
+                },
                 error: function(error){
                     console.log(error);
                 }
             });
-           
+
         });
             /*Disable all inputs*/
             $("form :input").not("[name=next], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]").prop("disabled", true);
