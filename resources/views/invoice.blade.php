@@ -23,8 +23,8 @@
     <div style="border: 1 solid black; margin-top: 20px;">
         <table id="header">
             <tr >
-                <td>
-                    <img src='{{asset('images/freight-in-time-logo-Edit.png')}}' style="width:160" />
+                <td>     
+                    <img src="{{$logo}}" style="width:160" />
                 </td>
                 <td>
                     <div style="width:390">
@@ -103,7 +103,7 @@
                 <td>
                     <div style="height:150; margin-right: 5px">
                         <table class="">
-                            <tr >
+                            <tr>
                                 <th>
                                     <div style="width: 150">PAYMENT DETAILS</div>
                                 </th>

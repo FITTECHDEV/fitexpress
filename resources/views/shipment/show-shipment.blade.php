@@ -1073,7 +1073,7 @@
                 success: function(response){
                     if (response[0]) {
                         console.log(response);
-                        $("form").reset();
+                       /* $("form").reset();*/
                         $('.overlay').hide();
                     }else{
                         console.log(response);

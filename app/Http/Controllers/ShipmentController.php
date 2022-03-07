@@ -481,8 +481,15 @@ class ShipmentController extends Controller
                 ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
 
         $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
+
+        // append the logo
+        $path = public_path().'/images/freight-in-time-logo-Edit.png';
+        $type = pathinfo($path, PATHINFO_EXTENSION);
+        $data = file_get_contents($path);
+        $logo = 'data:image/' . $type . ';base64,' . base64_encode($data); 
+
         // pdf
-        $content = view('invoice',['shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
+        $content = view('invoice',['logo'=>$logo,'shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
         'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
 
         $invoice_path = public_path('invoices/'.$rcpt.'.pdf');

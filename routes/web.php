@@ -30,7 +30,17 @@ Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class,
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
 // Route::get('/test/{id}', function($id){
-    // dd($id);
+//     try{
+//         $path = public_path().'/images/freight-in-time-logo-Edit.png';
+//         $type = pathinfo($path, PATHINFO_EXTENSION);
+//         $data = file_get_contents($path);
+//         $base64 = 'data:image/' . $type . ';base64,' . base64_encode($data); 
+//         // dd(Storage::get('images/freight-in-time-logo-Edit.png'));  
+//     }catch(Exception $e){
+//         dd($e); exit();
+//     }
+                       
+//     // dd($id);
 //     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
 //     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
 
@@ -57,7 +67,7 @@ Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'send
 
 //     $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
 //     // pdf
-//     $content = view('invoice',['shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
+//     $content = view('invoice',['logo' => $base64,'shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
 //     'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
 
 //     $invoice_path = public_path('invoices/'.$rcpt.'.pdf');
