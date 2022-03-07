@@ -53,4 +53,9 @@ class FIT_ExpressShipmentInfo extends Model
     {
         return $this->hasOne(FIT_ExpressPaymentDetail::class, 'ExpressShipmentInfoID', 'Id');
     }
+    // has many documents
+    public function fit_express_documents()
+    {
+        return $this->hasMany(FIT_ExpressDocument::class, 'ExpressShipmentInfoID', 'Id');
+    }
 }

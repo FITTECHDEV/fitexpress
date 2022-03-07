@@ -24,7 +24,7 @@
             {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
     </div>
-    <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}">
+    <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}" enctype="multipart/form-data">
         @csrf
         <div id="smartwizard">
             <ul class="nav">
@@ -93,20 +93,6 @@
                                 <label for="shipFromCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
                                 <br>
-                                {{-- {{ dd($countries) }} 
-                                <select class="custom-select"  name="shipFromCountryOrTerritory" id="shipFromCountryOrTerritory">
-                                    <option value="" selected disabled></option> 
-                                    @forelse ($countries as $country)
-                                        <option value="{{$country->CountryName}}"
-                                                id="{{  $country->CountryID }}"
-                                                code="{{ $country->CountCode }}"
-                                                isd="{{ $country->ISDCode }}"
-                                                @if($country->CountCode == trim($user->OfficeCode)) selected @else disabled @endif>{{$country->CountryName}}</option>
-                                    @empty
-                                        <option value="" disabled>No Country Data</option>
-                                    @endforelse
-                                </select>--}}
-                                {{-- <!-- {{dd($shipperCountry->CountryCode)}} --> --}}
                                 <input type="text" name="shipFromCountryOrTerritory" 
                                         class="form-control form-control-sm"
                                         value="{{$shipperCountry->CountryName }}" 
@@ -436,7 +422,7 @@
                                           id="shipToAddressLineOne" aria-label="Ship From Address Line"
                                           placeholder="The Ship To street address including name and number " onkeyup="countChar(this,30,'ToAddresslineOneCountVal')">
                                           
-<div id="ToAddresslineOneCountVal"></div>
+                    <div id="ToAddresslineOneCountVal"></div>
                                 <span id="msg_ship_to_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineOne')
                                 <span class="invalid-feedback">
@@ -792,152 +778,6 @@
                     </div>
                 </div>
                 <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
-                    {{-- outer row --}}
-                    {{-- <div class="row"> --}}
-                        {{-- left column  --
-                        <div class="col-md-6">
-                            <div class="form-group row">
-                                <label for="accountNo" class="control-label col-md-4">Account No.</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="accountNo" id="accountNo"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="paymentTermsDisp" class="control-label col-md-4">Payment Terms</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="paymentTermsDisp" id="paymentTermsDisp"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
-
-                            <div class="form-group row">
-                                <label for="countryOfDestination" class="col-md-4 control-label">Destination
-                                    Country</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="countryOfDestination" id="countryOfDestination"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="shipmentType" class="col-md-4 cotrol-label">Shipment Type</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="shipmentType" id="shipmentType"
-                                           class="form-control form-control-sm" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="chgWeight" class="control-label col-md-4">Chg. Weight</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="chgWeightDisp" id="chgWeightDisp" value="{{ old('chgWeightDisp', 0.50) }}"
-                                           class="form-control form-control-sm num_input" readonly='true'>
-                                    <input type="hidden" name="chgWeightVal" value="{{ old('chgWeightVal', 0.50) }}" id="chgWeightVal" class="">
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="insurance" class="col-md-4">Insurance</label>
-                                <div class="col-md-8">
-                                    <input type="text" name="insurance" id="insurance"
-                                           class="form-control form-control-sm num_input" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="paymentMethod" class="control-label col-md-4">Payment Method</label>
-                                <div class="col-md-8">
-                                    <select name="paymentMethod" id="paymentMethod"
-                                            class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                        <option value="Account" @if(old('paymentMethod') == 'Account') selected @endif>Account</option>
-                                        <option value="Cash" @if(old('paymentMethod') == 'Cash') selected @endif>Cash</option>
-                                        <option value="M-Pesa" @if(old('paymentMethod') == 'M-Pesa') selected @endif>M-Pesa</option>
-                                        <option value="Card" @if(old('paymentMethod') == 'Card') selected @endif>Card</option>
-                                    </select>
-                                    @error('paymentMethod')
-                                    <span class="invalid-feedback">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="transactionID" class="control-label col-md-4">Transaction ID</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm" name="transactionID"
-                                    value="{{ old('transactionID') }}"
-                                           id="transactionID" required>
-                                </div>
-                            </div>
-                        </div>
-                        {{-- /end of left column --}
-                        {{-- right column --}
-                        <div class="col-md-6">
-                            {{-- <h3 class="text-center border-bottom">Payment Summary</h3> --}
-                            <div class="form-group row justify-content-center">
-                                <label for="currency" class="col-label col-md-3">Currency</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm text-right" name="currency"
-                                           id="currency" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="paymentZone" class="col-label col-md-3">Zone</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm text-right" name="paymentZone"
-                                           id="paymentZone" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="freight" class="col-label col-md-3">Freight</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm num_input" name="freight"
-                                           id="freight" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="fsc" class="col-label col-md-3">FSC</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm num_input" name="fsc"
-                                           id="fsc" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="insuranceDisp" class="col-label col-md-3">Insurance</label>
-                                <div class="col-md-8 ">
-                                    <input type="text" class="form-control form-control-sm num_input text-right"
-                                           name="insuranceDisp" id="insuranceDisp" value="{{old('insuranceDisp')}}" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="subTotal" class="col-label col-md-3">Sub Total</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm number_input num_input"
-                                           name="subTotal" id="subTotal" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="vat" class="col-label col-md-3">VAT <i class="icofont-info-circle"
-                                                                                   data-toggle="tooltip"
-                                                                                   title="Value Added Tax"></i></label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm number_input num_input"
-                                           name="vat" id="vat" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row justify-content-center">
-                                <label for="totalPayable" class="col-label col-md-3">TOTAL PAYABLE</label>
-                                <div class="col-md-8">
-                                    <input type="text" class="form-control form-control-sm number_input num_input"
-                                           name="totalPayable" id="totalPayable" readonly>
-                                    {{-- <button type="submit"
-                                            class="btn btn-outline-success btn-sm shadow float-right mt-3"
-                                            id="create_shipment_btn">
-                                        <i class="icofont-truck-loaded"></i> Create Shipment
-                                    </button> --}
-                                </div>
-                            </div>
-                        </div>
-                        {{-- end of right column --}
-                    </div>
-                    {{-- /end of outer row --}}
                       {{-- outer row --}}
                       <div class="row">
                         {{-- left column  --}}
@@ -1007,6 +847,33 @@
                                     <th>Transaction ID</th>
                                     <td>
                                         <input type="text" class="form-control form-control-sm" name="transactionID" value="{{ old('transactionID') }}" id="transactionID" required>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table>
+                                <tr>
+                                    <th for="">Attachment(s)</th>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="input-group hdtuto control-group lst increment" >
+                                            <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
+                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                            <div class="input-group-btn"> 
+                                              <button class="btn btn-success" type="button" style="width: 100px;">
+                                                  <i class="fldemo fa fa-plus"></i>Add</button>
+                                            </div>
+                                        </div>
+                                        <div class="clone d-none">
+                                            <div class="hdtuto control-group lst input-group" style="margin-top:10px">
+                                                <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
+                                                <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                                <div class="input-group-btn"> 
+                                                    <button class="btn btn-danger" type="button" style="width: 100px;">
+                                                    <i class="fldemo fa fa-minus"></i> Remove</button>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             </table>
@@ -1101,6 +968,14 @@
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 <script>
     $('#chargeableWeight').val($('#packageWeight').val());
+
+    $(".btn-success").click(function(){ 
+          var lsthmtl = $(".clone").html();
+          $(".increment").after(lsthmtl);
+      });
+      $("body").on("click",".btn-danger",function(){ 
+          $(this).parents(".hdtuto").remove();
+      });
 </script>
 @endsection
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\LabelGenerated;
+use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
@@ -33,6 +34,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Ups\Entity\PaymentInformation;
 use Ups\Entity\ShipmentRequestLabelSpecification;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Gate;
 use PDF;
@@ -763,6 +765,10 @@ class ShipmentController extends Controller
         return $response;
     }
 
+    public function processDocuments($shipmentID)
+    {
+        
+    }
 
     /**
      * Store a newly created resource in storage.
@@ -1069,7 +1075,57 @@ class ShipmentController extends Controller
             DB::rollBack();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
             return redirect()->back()->withInput();
-        }
+        } 
+        try {
+            // if the request has files 
+            $files = [];
+            if($request->hasfile('attachmentNames'))
+            {
+                $input_data = $request->only(['attachmentNames','attachmentDescription']);
+
+                $validator = Validator::make(
+                    $input_data, [
+                    'attachmentNames.*' => 'mimes:txt,xls,doc,docx,ppt,jpg,jpeg,png,bmp|max:20000'
+                    ],[
+                        'attachmentNames.*.required' => 'Please upload an image',
+                        'attachmentNames.*.mimes' => 'Only txt,xls,doc,docx,ppt,jpeg,png and bmp images are allowed',
+                        'attachmentNames.*.max' => 'Sorry! Maximum allowed size for an image is 20MB',
+                    ]
+                );
+
+                if ($validator->fails()) {
+                    DB::rollBack();
+                    Alert::info(array_values($validator->getMessageBag()->toArray()));
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                }
+                foreach($input_data['attachmentNames'] as $i => $file)
+                {
+                    // move file to the public storage folder (documents)
+                    $ext =$file->extension();
+                    $name = $file->getClientOriginalName();
+
+                    $file->move(public_path('documents'), $name);  
+                    $storage_path = public_path('documents')."\\".$name;
+                    // create a new file record 
+                    $expressDocument = new FIT_ExpressDocument();
+                    $expressDocument->Id =  Str::uuid();
+                    $expressDocument->ExpressShipmentInfoID =  $fitExpressShipmentInfor->Id;
+                    $expressDocument->DocumentType = $input_data['attachmentDescription'][$i] ?? $name;
+                    $expressDocument->Name = $name;
+                    // $expressDocument->Description = $request->file('attachmentDescription')[$i];
+                    $expressDocument->FilePath = $storage_path;
+                    $expressDocument->CreatedBy = Auth::user()->full_name;
+                    $expressDocument->LastModifiedBy = Auth::user()->full_name;
+                    $expressDocument->CreatedOn = Carbon::now();
+                    $expressDocument->LastModifiedOn = Carbon::now();
+                    $expressDocument->save();                    
+                }
+            }
+        } catch (Exception $e) {
+            Alert::warning($e->getMessage())->persistent(true, false);
+            return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+        }      
+        
         // if the user clicked create > create on scm else save
         if ($request->complete) {
             // process shipment ups
@@ -1101,7 +1157,6 @@ class ShipmentController extends Controller
          }else{
             toast()->success('Shipement Saved');
         }
-
         return redirect()->route('shipment.index');
     }
 
@@ -1126,6 +1181,10 @@ class ShipmentController extends Controller
                                 ->whereNull('DeletedOn')->first();
         $payment_details = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)
                             ->whereNull('DeletedOn')->first();
+        $shipment_documents = FIT_ExpressDocument::where('ExpressShipmentInfoID', $shipment)
+                                // ->whereNull('DeletedOn')
+                                ->get();
+
         if (empty($shipment_package) || empty($ship_from_party_details) || empty($product_details) || empty($payment_details)) {
             Alert::info('Shipment Not Found');
             // abort(404,'Shipment Not Found');
@@ -1159,7 +1218,7 @@ class ShipmentController extends Controller
         $shipperCountry = $shipperCountry[0];
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        return view($view, compact('shipperCountry','currencies','countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
+        return view($view, compact('shipment_documents','shipperCountry','currencies','countries','shipment_package', 'payment_details', 'product_details','ship_to_party_details', 'ship_from_party_details'));
     }
 
     /**
@@ -1462,6 +1521,55 @@ class ShipmentController extends Controller
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);;
             DB::rollBack();
             return redirect()->back()->withInput();
+        }
+        try {
+            // if the request has files 
+            $files = [];
+            if($request->hasfile('attachmentNames'))
+            {
+                $input_data = $request->only(['attachmentNames','attachmentDescription']);
+
+                $validator = Validator::make(
+                    $input_data, [
+                    'attachmentNames.*' => 'mimes:txt,xls,doc,docx,ppt,jpg,jpeg,png,bmp|max:20000'
+                    ],[
+                        'attachmentNames.*.required' => 'Please upload an image',
+                        'attachmentNames.*.mimes' => 'Only txt,xls,doc,docx,ppt,jpeg,png and bmp images are allowed',
+                        'attachmentNames.*.max' => 'Sorry! Maximum allowed size for an image is 20MB',
+                    ]
+                );
+
+                if ($validator->fails()) {
+                    DB::rollBack();
+                    Alert::info(array_values($validator->getMessageBag()->toArray()));
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                }
+                foreach($input_data['attachmentNames'] as $i => $file)
+                {
+                    // move file to the public storage folder (documents)
+                    $ext =$file->extension();
+                    $name = $file->getClientOriginalName();
+
+                    $file->move(public_path('documents'), $name);  
+                    $storage_path = public_path('documents')."\\".$name;
+                    // create a new file record 
+                    $expressDocument = new FIT_ExpressDocument();
+                    $expressDocument->Id =  Str::uuid();
+                    $expressDocument->ExpressShipmentInfoID =  $shipment;
+                    $expressDocument->DocumentType = $input_data['attachmentDescription'][$i] ?? $name;
+                    $expressDocument->Name = $name;
+                    // $expressDocument->Description = $request->file('attachmentDescription')[$i];
+                    $expressDocument->FilePath = $storage_path;
+                    $expressDocument->CreatedBy = Auth::user()->full_name;
+                    $expressDocument->LastModifiedBy = Auth::user()->full_name;
+                    $expressDocument->CreatedOn = Carbon::now();
+                    $expressDocument->LastModifiedOn = Carbon::now();
+                    $expressDocument->save();                    
+                }
+            }
+        } catch (Exception $e) {
+            Alert::warning($e->getMessage())->persistent(true, false);
+            return redirect()->route('shipment.show', [$shipment]);
         }
 
          // if the user clicked create > create on scm else save

@@ -19,12 +19,15 @@
     <div class="col">
         <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
         <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
-        <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
+        <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
+            class="icon-plus"></i>
+        New</a> 
+        <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
     </div>
 </div>
-<form id="shipment" role="form" method="POST" action="{{ route('shipment.update',[$shipment_package->Id]) }}">
+<form id="shipment" role="form" method="POST" action="{{ route('shipment.update',[$shipment_package->Id]) }}" enctype="multipart/form-data">
     @csrf
     @method('PUT')
     <div id="smartwizard">
@@ -895,6 +898,44 @@
                                     <input type="text" class="form-control form-control-sm" name="transactionID"
                                         value="{{ old('transactionID', $payment_details->RefNo) }}"
                                         id="transactionID" required>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Attachment(s)</th>
+                                <td>
+                                    @forelse ($shipment_documents as $document)
+                                        <p>{{explode('.',$document->Name)[0]}} <a href="{{ asset('/documents/'.$document) }}"
+                                            target="_blank">
+                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                        </a></p>
+                                    @empty
+                                        --
+                                    @endforelse
+                                </td>
+                            </tr>
+                        </table>
+                        <table>
+                            
+                            <tr>
+                                <td>
+                                    <div class="input-group hdtuto control-group lst increment" >
+                                        <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
+                                        <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                        <div class="input-group-btn"> 
+                                          <button class="btn btn-success" type="button" style="width: 100px;">
+                                              <i class="fldemo fa fa-plus"></i>Add</button>
+                                        </div>
+                                    </div>
+                                    <div class="clone d-none">
+                                        <div class="hdtuto control-group lst input-group" style="margin-top:10px">
+                                            <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
+                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                            <div class="input-group-btn"> 
+                                                <button class="btn btn-danger" type="button" style="width: 100px;">
+                                                <i class="fldemo fa fa-minus"></i> Remove</button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         </table>

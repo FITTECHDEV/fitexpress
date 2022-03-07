@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
+use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
@@ -13,6 +14,7 @@ use PhpParser\Node\Expr\PostDec;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 
@@ -29,62 +31,31 @@ Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class,
 
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
-// Route::get('/test/{id}', function($id){
-//     try{
-//         $path = public_path().'/images/freight-in-time-logo-Edit.png';
-//         $type = pathinfo($path, PATHINFO_EXTENSION);
-//         $data = file_get_contents($path);
-//         $base64 = 'data:image/' . $type . ';base64,' . base64_encode($data); 
-//         // dd(Storage::get('images/freight-in-time-logo-Edit.png'));  
-//     }catch(Exception $e){
-//         dd($e); exit();
-//     }
-                       
-//     // dd($id);
-//     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
-//     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
+Route::get('/test/', function(Request $request){
+    dd(public_path('documents'));
+    exit();
+    $this->validate($request, [
+        'filenames' => 'required',
+        'filenames.*' => 'required'
+    ]);
 
-//     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+    $files = [];
+    if($request->hasfile('filenames'))
+    {
+        foreach($request->file('filenames') as $file)
+        {
+            $name = time().rand(1,100).'.'.$file->extension();
+            $file->move(public_path('documents'), $name);  
+            $files[] = $name;  
+        }
+    }
 
-//     $rcpt = '';
-//     // update the receipt no columnt
-//     if ($payment->ReceiptNo == '') {
-//         $pay = new FIT_ExpressPaymentDetail();
-//         $rcpt = $pay->generateReceiptNo();
-//         // generate invoice / receipt no
-//       FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
-//             'ReceiptNo' => $rcpt
-//         ]);
-//     }else{
-//        $rcpt = $payment->ReceiptNo;
-//     }
-//     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+    $file= new FIT_ExpressDocument();
+    $file->filenames = $files;
+    $file->save();
 
-//     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-//             ->where('PartyType', 'shipTo')->pluck('Country');
-//     $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-//             ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
-
-//     $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
-//     // pdf
-//     $content = view('invoice',['logo' => $base64,'shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
-//     'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
-
-//     $invoice_path = public_path('invoices/'.$rcpt.'.pdf');
-
-//         try{
-//             $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
-//             $html2pdf->setDefaultFont('arial');
-//             // $html2pdf->setModeDebug();
-//             $html2pdf->writeHTML($content);
-//             // save to invoice folder i
-//             $html2pdf->Output();
-//         }catch(Exception $e){
-//             dd($e);
-//             Log::warning($e->getMessage());
-//         }
-
-// });
+    return back()->with('success', 'Data Your files has been successfully added');
+});
 
 // Route::get('/resources/{filename}', function($filename){
 //     // $path = public_path() . '/images/' . $filename;

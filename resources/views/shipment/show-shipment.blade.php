@@ -22,7 +22,8 @@
         --}}
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
                 class="icon-plus"></i>
-            New</a> <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
+            New</a> 
+            <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
 
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
@@ -891,8 +892,7 @@
                                                 <div class="modal-body">
                                                     <form id="resendEmail">
                                                         @csrf
-                                                        <label for="emailAddresses">Email Addresses ( <small>Separate By
-                                                                comma</small> )</label>
+                                                        <label for="emailAddresses">Email Addresses ( <small>Separate By comma</small> )</label>
                                                         <textarea name="emailAddresses" id="emailAddresses"
                                                             class="form-control form-control-sm">{{ old('emailAddresses', $ship_from_party_details->ContractEmailID.", ") }}</textarea>
                                                         <input type="hidden" name="shipmentID" id="shipmentID"
@@ -924,7 +924,22 @@
                                     @endif
                                 </td>
                             </tr>
+                            <tr>
+                                <th>Attachment(s)</th>
+                                <td>
+                                    @forelse ($shipment_documents as $document)
+                                        <span class="mr-2">{{ $document->DocumentType }} <a href="{{ asset('/documents/'.$document->Name) }}"
+                                            target="_blank">
+                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                        </a>,
+                                    </span>
+                                    @empty
+                                        --
+                                    @endforelse
+                                </td>
+                            </tr>
                         </table>
+                        
                     </div>
                     {{-- /end of left column --}}
                     {{-- right column --}}
@@ -1072,9 +1087,9 @@
                 data: data,
                 success: function(response){
                     if (response[0]) {
-                        console.log(response);
                        /* $("form").reset();*/
                         $('.overlay').hide();
+                        window.location.reload();
                     }else{
                         console.log(response);
                     }
