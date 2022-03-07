@@ -1,4 +1,14 @@
+/**Count the number of words and prevent further input */
+function countChar(val, count, show = nul) {
+    var len = val.value.length;
+    if (len > count) {
+      val.value = val.value.substring(0, count);
+    } else {
+      $('#'+show).text(count - len);
+    }
+  }
 $(() => {
+    
         /*Number input formatter*/
         document.querySelector('.number_input').addEventListener('focus', function (evt) {
             evt.target.select();

@@ -55,13 +55,19 @@
     New</a>
 <ul class="nav nav-pills" id="pills-tab" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-warning" id="pending">Pending</button>
+        <button class="btn btn-sm btn-warning" style="width:90px;" id="pending">Pending</button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-success" id="submitted">Submitted</button>
+        <button class="btn btn-sm btn-success"style="width:90px;"  id="submitted">Submitted</button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-info" id="all">All</button>
+        <button class="btn btn-sm btn-info" style="width:90px;" id="all">All</button>
+    </li>
+    <li>
+        <div id="export-shipments"></div>
+    </li>
+    <li>
+        <div id="print-shipments"></div>
     </li>
 </ul>
 <div class="tab-content" id="pills-tabContent">
@@ -72,14 +78,19 @@
                 {{-- <th>ID</th> --}}
                 <th>Tracking No.</th>
                 <th>Shipper</th>
-                <th>From</th>
-                <th>To</th>
+                <th>Consignee</th>
+                <th>Ship To</th>
+                <th>Package</th>
                 <th>Chg Weight</th>
-                {{-- <th>Label</th> --}}
+                <th>From</th>
+                <th>Receipt No</th>
+                <th>Mode Of Pay</th>
+                <th>Transaction ID</th>
+                <th>Amount</th>
                 <th>Status</th>
-                @if(auth()->User()->userProfile->isAdmin())
+                {{-- @if(auth()->User()->userProfile->isAdmin())
                 <th>Created By</th>
-                @endif
+                @endif --}}
 
                 <th>Functions</th>
             </thead>
@@ -103,39 +114,36 @@
                         echo substr($shipFromCompanyName,0,30).'...';
                         @endphp
                     </td>
-                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country }}</td>
+                    <td>Consignee</td>
                     <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
+                    <td>Package</td>
                     <td>{{ number_format((float)$shipment->fit_express_product_details->ChgWeight, 2) }}</td>
-                    {{-- <td>
-                        @if ($shipment->Filename)
-                        <a href="{{asset($shipment->Filename)}}" target="_blank">
-                            {{ pathinfo($shipment->Filename, PATHINFO_FILENAME)}}
-                        </a>
-                        <i class="mdi mdi-printer"></i>
-                        @else
-                        {{ "--" }}
-                        @endif
-                    </td> --}}
+                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country }}</td>
+                    <td>{{  $shipment->fit_express_payment_details->ReceiptNo ?? 'Pending' }}</td>
+                    <td>{{  $shipment->fit_express_payment_details->PaymentMode ?? 'Pending' }}</td>
+                    <td>{{  $shipment->fit_express_payment_details->RefNo ?? 'Pending' }}</td>
+                    <td>{{  number_format($shipment->fit_express_payment_details->AmtPaid, 2) }}</td>
+
                     <td>
                         @if (Auth::user()->userProfile->Role == 'Agent')
-                        @if ($shipment->ShipmentStatus === 'Pending')
-                        <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
+                            @if ($shipment->ShipmentStatus === 'Pending')
+                            <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
+                            @else
+                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                            @endif
                         @else
-                        <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
-                        @endif
-                        @else
-                        @if ($shipment->ShipmentStatus === 'Pending')
-                        <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
-                        <br><span class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
-                        @else
-                        <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
-                        <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
-                        @endif
+                            @if ($shipment->ShipmentStatus === 'Pending')
+                            <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
+                            <br><span class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
+                            @else
+                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                            <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
+                            @endif
                         @endif
                     </td>
-                    @if(auth()->User()->userProfile->isAdmin())
+                    {{-- @if(auth()->User()->userProfile->isAdmin())
                         <td>{{ $shipment->CreatedBy ?? '' }}</td>
-                    @endif
+                    @endif --}}
                     <td>
 
                         <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip"
@@ -200,6 +208,58 @@
                 ]*/
             });
 
+            /**Export file name */
+            let today = new Date().toISOString().slice(0, 10);
+            let export_filename = 'Search-'+today;
+
+            /* Configure Export Buttons*/
+        new $.fn.dataTable.Buttons( shipmentTable, {
+            buttons: [
+                {
+                    text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
+                    extend: 'copy',
+                    className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-copy ttip'
+                }, {
+                    text: '<i class="fa fa-lg fa-file-text-o"  title="CSV"></i>',
+                    extend: 'csv',
+                    className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-csv ttip',
+                    title: export_filename,
+                    extension: '.csv'
+                }, {
+                    text: '<i class="fa fa-lg fa-file-excel-o"  title="Excel"></i>',
+                    extend: 'excel',
+                    className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-xls ttip',
+                    title: export_filename,
+                    extension: '.xls'
+                }, {
+                    text: '<i class="fa fa-lg fa-file-pdf-o"  title="Pdf"></i>',
+                    extend: 'pdf',
+                    className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-pdf ttip',
+                    title: export_filename,
+                    extension: '.pdf',
+                    orientation: 'landscape',
+                    pageSize: 'A4'
+                }
+            ]
+        } );
+
+            /* Add the Export buttons to the toolbox*/
+            shipmentTable.buttons( 0, null ).container().appendTo( '#export-shipments' );
+
+            /* Configure Print Button
+            new $.fn.dataTable.Buttons( shipmentTable, {
+                buttons: [
+                    {
+                        text: '<i class="fa fa-lg fa-print"></i> Print Assets',
+                        extend: 'print',
+                        className: 'btn btn-primary btn-sm m-1 width-140 assets-select-btn export-print'
+                    }
+                ]
+            } );*/
+ 
+            /* Add the Print button to the toolbox
+            shipmentTable.buttons( 1, null ).container().appendTo( '#print-shipments' );*/
+            
 
             searchTable('Pending');
             $('#all').on( 'click', function () {
@@ -215,9 +275,9 @@
             });
 
             function searchTable(param) {
-                shipmentTable.columns( 5 )
+                shipmentTable.columns( 11 )
                 .search(param)
-                .order( [ 5, 'desc' ] )
+                .order( [ 11, 'desc' ] )
                 .draw();
             }
 
@@ -227,10 +287,11 @@
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
-            $('.pay').each(function () {
+
+            /*$('.pay').each(function () {
                 $(this).on('click', function () {
                     var id = $(this).attr('id');
-                    /* send request for processing */
+                    /* send request for processing *
                     $.ajax({
                         url: '{{ route('processShipment') }}',
                         type: 'POST',
@@ -264,7 +325,7 @@
                         }
                     });
                 });
-            })
+            });*/
         });
 </script>
 @endsection

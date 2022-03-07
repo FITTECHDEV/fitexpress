@@ -98,8 +98,15 @@ class ShipmentController extends Controller
             // dd($data); exit();
 
         try{
-            Mail::to($data['mailTo'])
+            if(\request()->ajax()){
+                $ajax_request = \request()->all();
+                
+                return response()->json([true,  $ajax_request]);
+            }else{
+                Mail::to($data['mailTo'])
                 ->queue(new LabelGenerated($data));
+            }
+            
 
         }catch(Exception $e){
             Log::warning($e->getMessage());
@@ -137,18 +144,17 @@ class ShipmentController extends Controller
             
         }
 
-    $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail'])
+    $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
                 ->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->simplePaginate(50);
 
-                // $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
     $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
                     ->whereNull('DeletedOn');
-        // dd(Auth::user()->userProfile);
-        if (!auth()->User()->userProfile->isAdmin()){
+
+       if (!auth()->User()->userProfile->isAdmin()){
             $shipments =  $shipments->where('CreatedBy', Auth::user()->full_name);
             $counts = $counts->where('CreatedBy', Auth::user()->full_name);
         }
@@ -161,9 +167,8 @@ class ShipmentController extends Controller
             $labels[$key] = $value['ShipmentStatus'];
         }
         $stringKeys = array_map('strval', $labels);
-            // dd($stringKeys);
         $data = array_combine($stringKeys, $values);
-
+        // dd($shipments);
         return view('shipment.index', ['shipments' => $shipments, 'data'=> $data]);
     }
 
