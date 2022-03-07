@@ -103,7 +103,7 @@
                 <td>
                     <div style="height:150; margin-right: 5px">
                         <table class="">
-                            <tr class="" style="">
+                            <tr >
                                 <th>
                                     <div style="width: 150">PAYMENT DETAILS</div>
                                 </th>

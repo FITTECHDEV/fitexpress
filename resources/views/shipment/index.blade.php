@@ -232,7 +232,7 @@
                     title: export_filename,
                     extension: '.xls'
                 }, {
-                    text: '<i class="fa fa-lg fa-file-pdf-o"  title="Pdf"></i>',
+                    text: '<i class="fa fa-lg fa-file-pdf-o" title="Pdf"></i>',
                     extend: 'pdf',
                     className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-pdf ttip',
                     title: export_filename,

@@ -116,7 +116,7 @@
                 </tr>
                 @foreach ($userProfiles as $userProfile)
                 <tr
-                    style="background-color: rgb({{ $userProfile->userProfile->Status == 'Active' ? '' : '240, 236, 223' }})">
+                    style="background-color: rgb({{ $userProfile->userProfile->Status == 'Active' ? '' : '240, 236, 223' }});">
                     <td>{{ $userProfile->full_name }}</td>
                     <td>{{ $userProfile->Email }}</td>
                     <td>{{ $userProfile->userProfile->AccountType ?? '' }}</td>

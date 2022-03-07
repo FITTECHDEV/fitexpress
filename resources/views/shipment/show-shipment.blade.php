@@ -861,7 +861,7 @@
                                             aria-expanded="false">
                                             <i class="mdi mdi-share-variant"></i>
                                         </span>
-                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuIconButton3" style="">
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuIconButton3" >
 
                                             {{-- <a id="sendMail"
                                                 href="/shipment/send-shipper-mail/{{$shipment_package->Id}}">
