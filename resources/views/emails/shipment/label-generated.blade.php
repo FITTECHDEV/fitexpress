@@ -8,58 +8,56 @@ Dear {{ $attentionName ?? 'Hi ' }},
     This is to confirm that you package been booked with Freight In Time Ltd. - UPS as per the details mentioned below
 </p>
 
-<table  class="table">
+<table class="table">
     <tr>
         <thead>
-            <th style="">Shipment Details</th>
-            <th></th>
+            <th colspan="3" style="text-align: left;">Shipment Details</th>
         </thead>
     </tr>
     <tbody>
         <tr>
-            <td>Tracking No<span style="float: right;">:</span></td>
+            <td>Tracking No </td>
+            <td style="padding-right:10px;">:</td>
             <td>{{$shipmentInfo['shipmentNo']}}</td>
         </tr>
         <tr>
-            <td>Destination Country<span style="float: right;">:</span></td>
+            <td>Destination Country </td>
+            <td style="padding-right:10px;">:</td>
             <td>{{$shipmentInfo['destCountry']}}</td>
         </tr>
         <tr>
-            <td>No of Package<span style="float: right;">:</span></td>
+            <td>No of Package </td>
+            <td style="padding-right:10px;">:</td>
             <td>{{$shipmentInfo['totalPackages']}}</td>
         </tr>
         <tr>
-            <td>Total Weight<span style="float: right;">:</span></td>
+            <td>Total Weight </td>
+            <td style="padding-right:10px;">:</td>
             <td>{{number_format($shipmentInfo['chgWeight'], 2)}}</td>
         </tr>
-    </tbody>
-</table>
-<br>
-<table class="table">
-    <tr>
-        <thead>
-            <th>Payment Details</th>
-            <th></th>
-        </thead>
-        <tbody>
+        <tr>
+            <th colspan="3" style="text-align: left;">Payment Details</th>
+        </tr>
             <tr>
-                <td>Payment Mode<span style="float: right;">:</span></td>
+                <td>Payment Mode</td>
+                <td style="padding-right:10px;">:</td>
                 <td>{{$paymentDetails['paymentMode'] }}</td>
             </tr>
             <tr>
-                <td>Transaction ID<span style="float: right;">:</span></td>
+                <td>Transaction ID </td>
+                <td style="padding-right:10px;">:</td>
                 <td>{{$paymentDetails['transactionNo'] }}</td>
             </tr>
             <tr>
-                <td>Receipt No<span style="float: right;">:</span></td>
+                <td>Receipt No </td>
+                <td style="padding-right:10px;">:</td>
                 <td>{{$paymentDetails['receiptNo'] }}</td>
             </tr>
             <tr>
-                <td>Amount Paid<span style="float: right;">:</span></td>
+                <td>Amount Paid </td>
+                <td style="padding-right:10px;">:</td>
                 <td>{{number_format($paymentDetails['amountPaid'],2) }}</td>
             </tr>
-        </tbody>
-    </tr>
 </table>
 <br>
 <p style="font-size: 16px;">
