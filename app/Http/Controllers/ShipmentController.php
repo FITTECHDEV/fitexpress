@@ -488,7 +488,7 @@ class ShipmentController extends Controller
         $path = public_path().'/images/freight-in-time-logo-Edit.png';
         $type = pathinfo($path, PATHINFO_EXTENSION);
         $data = file_get_contents($path);
-        $logo = 'data:image/' . $type . ';base64,' . base64_encode($data); 
+        $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
 
         // pdf
         $content = view('invoice',['logo'=>$logo,'shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
@@ -509,6 +509,15 @@ class ShipmentController extends Controller
                 log::warning($e->getMessage());
                 return false;
             }
+
+            $data = [
+                'shipmentID' => $id,
+                'description' => 'Receipt',
+                'documentName' => $rcpt.'.pdf',
+                'documentPath' => $invoice_path,
+            ];
+
+            $this->processDocument($data);
 
         }
         return true;
@@ -698,6 +707,15 @@ class ShipmentController extends Controller
                     'ShipmentStatus' => 'Submitted',
                     'UPSSubmitDate' => \Carbon\Carbon::now()
                 ]);
+
+                $data = [
+                    'shipmentID' => $validated['shipmentID'],
+                    'description' => 'AWB',
+                    'documentName' => $label_file,
+                    'documentPath' => public_path('labels/'.$label_file),
+                ];
+
+                $this->processDocument($data);
             }
 
             // return response()->json(['success' => true, 'message' => $confirm->Response->ResponseStatusDescription]);
@@ -721,6 +739,30 @@ class ShipmentController extends Controller
         }else{
             return [true, 'Entity Created On SCM'];
         }
+    }
+/**
+ * @data array
+ *  shipmentID
+ *  description
+ *  documentName
+ *  documentPath
+ */
+    public function processDocument($data)
+    {
+        // create a new file record
+        $expressDocument = new FIT_ExpressDocument();
+        $expressDocument->Id =  Str::uuid();
+        $expressDocument->ExpressShipmentInfoID =  $data['shipmentID'];
+        $expressDocument->DocumentType = $data['description'];
+        $expressDocument->Name = $data['documentName'];
+        $expressDocument->FilePath = $data['documentPath'];
+        $expressDocument->CreatedBy = Auth::user()->full_name;
+        $expressDocument->LastModifiedBy = Auth::user()->full_name;
+        $expressDocument->CreatedOn = Carbon::now();
+        $expressDocument->LastModifiedOn = Carbon::now();
+        $expressDocument->save();
+
+        return true;
     }
 
     public function getShipper($accountNo = null)
@@ -767,7 +809,7 @@ class ShipmentController extends Controller
 
     public function processDocuments($shipmentID)
     {
-        
+
     }
 
     /**
@@ -1075,9 +1117,9 @@ class ShipmentController extends Controller
             DB::rollBack();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
             return redirect()->back()->withInput();
-        } 
+        }
         try {
-            // if the request has files 
+            // if the request has files
             $files = [];
             if($request->hasfile('attachmentNames'))
             {
@@ -1104,9 +1146,9 @@ class ShipmentController extends Controller
                     $ext =$file->extension();
                     $name = $file->getClientOriginalName();
 
-                    $file->move(public_path('documents'), $name);  
+                    $file->move(public_path('documents'), $name);
                     $storage_path = public_path('documents')."\\".$name;
-                    // create a new file record 
+                    // create a new file record
                     $expressDocument = new FIT_ExpressDocument();
                     $expressDocument->Id =  Str::uuid();
                     $expressDocument->ExpressShipmentInfoID =  $fitExpressShipmentInfor->Id;
@@ -1118,14 +1160,14 @@ class ShipmentController extends Controller
                     $expressDocument->LastModifiedBy = Auth::user()->full_name;
                     $expressDocument->CreatedOn = Carbon::now();
                     $expressDocument->LastModifiedOn = Carbon::now();
-                    $expressDocument->save();                    
+                    $expressDocument->save();
                 }
             }
         } catch (Exception $e) {
             Alert::warning($e->getMessage())->persistent(true, false);
             return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-        }      
-        
+        }
+
         // if the user clicked create > create on scm else save
         if ($request->complete) {
             // process shipment ups
@@ -1523,15 +1565,14 @@ class ShipmentController extends Controller
             return redirect()->back()->withInput();
         }
         try {
-            // if the request has files 
+            // if the request has files
             $files = [];
             if($request->hasfile('attachmentNames'))
             {
                 $input_data = $request->only(['attachmentNames','attachmentDescription']);
 
-                $validator = Validator::make(
-                    $input_data, [
-                    'attachmentNames.*' => 'mimes:txt,xls,doc,docx,ppt,jpg,jpeg,png,bmp|max:20000'
+                $validator = Validator::make($input_data, [
+                    'attachmentNames.*' => 'mimes:txt,xls,xlsx,doc,docx,ppt,jpg,jpeg,png,bmp|max:20000'
                     ],[
                         'attachmentNames.*.required' => 'Please upload an image',
                         'attachmentNames.*.mimes' => 'Only txt,xls,doc,docx,ppt,jpeg,png and bmp images are allowed',
@@ -1541,8 +1582,8 @@ class ShipmentController extends Controller
 
                 if ($validator->fails()) {
                     DB::rollBack();
-                    Alert::info(array_values($validator->getMessageBag()->toArray()));
-                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                    Alert::info(array_values($validator->getMessageBag()->toArray()))->persistent(true, false);
+                    return redirect()->route('shipment.show', [$shipment]);
                 }
                 foreach($input_data['attachmentNames'] as $i => $file)
                 {
@@ -1550,21 +1591,20 @@ class ShipmentController extends Controller
                     $ext =$file->extension();
                     $name = $file->getClientOriginalName();
 
-                    $file->move(public_path('documents'), $name);  
+                    $file->move(public_path('documents'), $name);
                     $storage_path = public_path('documents')."\\".$name;
-                    // create a new file record 
+                    // create a new file record
                     $expressDocument = new FIT_ExpressDocument();
                     $expressDocument->Id =  Str::uuid();
                     $expressDocument->ExpressShipmentInfoID =  $shipment;
                     $expressDocument->DocumentType = $input_data['attachmentDescription'][$i] ?? $name;
                     $expressDocument->Name = $name;
-                    // $expressDocument->Description = $request->file('attachmentDescription')[$i];
                     $expressDocument->FilePath = $storage_path;
                     $expressDocument->CreatedBy = Auth::user()->full_name;
                     $expressDocument->LastModifiedBy = Auth::user()->full_name;
                     $expressDocument->CreatedOn = Carbon::now();
                     $expressDocument->LastModifiedOn = Carbon::now();
-                    $expressDocument->save();                    
+                    $expressDocument->save();
                 }
             }
         } catch (Exception $e) {
