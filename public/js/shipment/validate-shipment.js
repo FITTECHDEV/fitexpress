@@ -432,6 +432,11 @@ $(() => {
                 }else{
                     $('#shipFromEmail').removeClass('is-invalid');
                 }
+            }else if(shipFromEmailVal.val() == '' || shipFromEmailVal.val() == undefined){
+                validation = false;
+                    $('#shipFromEmail').addClass('is-invalid');
+            }else{
+                $('#shipFromEmail').removeClass('is-invalid');
             }
 
             /*/*Ship FromName validation*/

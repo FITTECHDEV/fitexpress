@@ -1085,7 +1085,7 @@ class ShipmentController extends Controller
 
                 $validator = Validator::make(
                     $input_data, [
-                    'attachmentNames.*' => 'mimes:txt,xls,doc,docx,ppt,jpg,jpeg,png,bmp|max:20000'
+                    'attachmentNames.*' => 'mimes:jpg,jpeg,jfif,pjpeg,pjp,png,gif,bmp,tif,tiff|max:20000'
                     ],[
                         'attachmentNames.*.required' => 'Please upload an image',
                         'attachmentNames.*.mimes' => 'Only txt,xls,doc,docx,ppt,jpeg,png and bmp images are allowed',
@@ -1528,10 +1528,10 @@ class ShipmentController extends Controller
             if($request->hasfile('attachmentNames'))
             {
                 $input_data = $request->only(['attachmentNames','attachmentDescription']);
-
+// 'mimes:txt,xls,xlsx,doc,docx,ppt,pptx,pdf, jpg,jpeg,png,bmp|max:20000'
                 $validator = Validator::make(
                     $input_data, [
-                    'attachmentNames.*' => 'mimes:txt,xls,doc,docx,ppt,jpg,jpeg,png,bmp|max:20000'
+                    'attachmentNames.*' => 'mimes:jpg,jpeg,jfif,pjpeg,pjp,png,gif,bmp,tif,tiff|max:20000'
                     ],[
                         'attachmentNames.*.required' => 'Please upload an image',
                         'attachmentNames.*.mimes' => 'Only txt,xls,doc,docx,ppt,jpeg,png and bmp images are allowed',

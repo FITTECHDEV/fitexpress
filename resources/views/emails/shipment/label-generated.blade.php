@@ -8,10 +8,10 @@ Dear {{ $attentionName ?? 'Hi ' }},
     This is to confirm that you package been booked with Freight In Time Ltd. - UPS as per the details mentioned below
 </p>
 
-<table style="" class="table">
+<table  class="table">
     <tr>
         <thead>
-            <th>Shipment Details</th>
+            <th style="">Shipment Details</th>
             <th></th>
         </thead>
     </tr>
@@ -35,7 +35,7 @@ Dear {{ $attentionName ?? 'Hi ' }},
     </tbody>
 </table>
 <br>
-<table style="" class="table">
+<table class="table">
     <tr>
         <thead>
             <th>Payment Details</th>

@@ -904,7 +904,7 @@
                                 <th>Attachment(s)</th>
                                 <td>
                                     @forelse ($shipment_documents as $document)
-                                        <p>{{explode('.',$document->Name)[0]}} <a href="{{ asset('/documents/'.$document) }}"
+                                        <p>{{$document->Name}} <a href="{{ asset('/documents/'.$document) }}"
                                             target="_blank">
                                             <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
                                         </a></p>
@@ -1045,5 +1045,15 @@
     src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script> --}}
 <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
 <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
+<script>
+    $('#chargeableWeight').val($('#packageWeight').val());
 
+    $(".btn-success").click(function(){ 
+          var lsthmtl = $(".clone").html();
+          $(".increment").after(lsthmtl);
+      });
+      $("body").on("click",".btn-danger",function(){ 
+          $(this).parents(".hdtuto").remove();
+      });
+</script>
 @endsection

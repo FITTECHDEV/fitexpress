@@ -73,7 +73,8 @@
 <div class="tab-content" id="pills-tabContent">
     <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
        <div class="table-responsive">
-           <table id="shipmentTable"class="display nowrap table table-bordered table-hover table-sm " >
+           <table id="shipmentTable" class="table table-sm table-hover">
+           {{-- class="display nowrap table table-bordered table-hover table-sm " > --}}
             <thead>
                 {{-- <th>ID</th> --}}
                 <th>Tracking No.</th>
@@ -109,16 +110,16 @@
                     </td>
                     <td>
                         @php
-                        $shipFromCompanyName = $shipment->fit_express_party_detail->where('PartyType',
-                        'shipFrom')->first()->CompanyName;
-                        echo substr($shipFromCompanyName,0,30).'...';
+                        $shipTo = $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first();
+                        $shipFrom = $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first();
+                        echo $shipFrom->CompanyName;
                         @endphp
                     </td>
-                    <td>Consignee</td>
-                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
+                    <td>{{$shipTo->CompanyName ?? ''}}</td>
+                    <td>{{ $shipTo->Country ?? ''}}</td>
                     <td>Package</td>
                     <td>{{ number_format((float)$shipment->fit_express_product_details->ChgWeight, 2) }}</td>
-                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country }}</td>
+                    <td>{{ $shipFrom->ShipFromAttentionName }} : {{$shipFrom->ContactPhoneNo}}</td>
                     <td>{{  $shipment->fit_express_payment_details->ReceiptNo ?? 'Pending' }}</td>
                     <td>{{  $shipment->fit_express_payment_details->PaymentMode ?? 'Pending' }}</td>
                     <td>{{  $shipment->fit_express_payment_details->RefNo ?? 'Pending' }}</td>
@@ -199,8 +200,8 @@
     $(function () {
 
            let shipmentTable = $('#shipmentTable').DataTable({
-                /* "order": [[ 5, "desc" ]]*/
-                 responsive: true,
+                /* "order": [[ 5, "desc" ]]*
+                 responsive: true,*/
                /* dom: 'Blfrtip',
                 buttons: [
                      'copy',
@@ -215,17 +216,19 @@
             /* Configure Export Buttons*/
         new $.fn.dataTable.Buttons( shipmentTable, {
             buttons: [
-                {
+               /* {
                     text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
                     extend: 'copy',
                     className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-copy ttip'
-                }, {
+                }, 
+                {
                     text: '<i class="fa fa-lg fa-file-text-o"  title="CSV"></i>',
                     extend: 'csv',
                     className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-csv ttip',
                     title: export_filename,
                     extension: '.csv'
-                }, {
+                }, */
+                {
                     text: '<i class="fa fa-lg fa-file-excel-o"  title="Excel"></i>',
                     extend: 'excel',
                     className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-xls ttip',
@@ -244,7 +247,7 @@
         } );
 
             /* Add the Export buttons to the toolbox*/
-            shipmentTable.buttons( 0, null ).container().appendTo( '#export-shipments' );
+            shipmentTable.buttons( 0, null ).container().appendTo('#export-shipments');
 
             /* Configure Print Button
             new $.fn.dataTable.Buttons( shipmentTable, {
