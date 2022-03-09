@@ -23,6 +23,7 @@ class SettingsController extends Controller
      */
     public function index()
     {
+        //  check is user is admin
         if (!Auth::User()->userProfile->isAdmin()) {
             return redirect('/');
         }
@@ -31,14 +32,7 @@ class SettingsController extends Controller
                             ->whereNotNull('Cust_UserProfile.UserID')
                             ->paginate(10);
 
-        $users =
-        //  Cache::remember('users', 720, function(){
-                            
-                            User::orderBy('FirstName', 'asc')->get();
-        // });
-        // Log::info($users);
-        // $users = [];
-
+        $users = User::orderBy('FirstName', 'asc')->get();
 
         return view('settings.index',compact('userProfiles', 'users'));
     }
@@ -90,7 +84,6 @@ class SettingsController extends Controller
         ]);
 
         return response()->json(['status' => true, 'message' => 'User Created']);
-
     }
 
     /**
@@ -130,9 +123,8 @@ class SettingsController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id): \Illuminate\Http\Response
     {
-
         $validated = $request->validate([
             'UPSAPIID' =>  'required',
             'UPSLoginID' => 'required',

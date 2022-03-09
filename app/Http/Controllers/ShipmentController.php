@@ -160,15 +160,13 @@ class ShipmentController extends Controller
             toast('Error','warning','top-right');
             Auth::logout();
             return redirect('/login');
-            // abort(403);
-
         }
 
         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
-                  ->whereNull('DeletedOn')
-                ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
-                ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-                ->simplePaginate(50);
+                    ->whereNull('DeletedOn')
+                    ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
+                    ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
+                    ->simplePaginate(50);
 
 
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
@@ -180,7 +178,6 @@ class ShipmentController extends Controller
         }
         $data = $counts->groupBy('ShipmentStatus')->get()->toArray();
         $values = array_values($data);
-
         // get labels
         $labels = [];
         foreach ($values as $key => $value) {
@@ -188,7 +185,6 @@ class ShipmentController extends Controller
         }
         $stringKeys = array_map('strval', $labels);
         $data = array_combine($stringKeys, $values);
-        // dd($shipments);
         return view('shipment.index', ['shipments' => $shipments, 'data'=> $data]);
     }
 
@@ -201,13 +197,15 @@ class ShipmentController extends Controller
     {
         $user = Auth::user();
 
-        $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
+        $SCMOfficeID = DB::table('Cust_office')
+                        ->where('ID', $user->OfficeID)
+                        ->pluck('SCMOfficeID');
 
         $countries = Cache::remember('countries', 1440, function(){
-                return DB::select('SET NOCOUNT ON;
-                Declare  @Filter as Varchar(50)
-                Exec sp_CountryList @Filter = ?', ['']);
-        });
+                    return DB::select('SET NOCOUNT ON;
+                    Declare  @Filter as Varchar(50)
+                    Exec sp_CountryList @Filter = ?', ['']);
+                });
 
         $shipperCountry = DB::select('SET NOCOUNT ON;
                 Declare  @OfficeID as Varchar(50)
@@ -215,11 +213,8 @@ class ShipmentController extends Controller
 
         $shipperCountry = $shipperCountry[0];
 
-        // dd($shipperCountry);
-
-
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
-        // dd($currencies);
+
         return view('shipment.create-shipment', compact('countries', 'user', 'currencies','shipperCountry'));
     }
     public function getCurrencyList($var = null)
@@ -230,14 +225,10 @@ class ShipmentController extends Controller
         } else {
             $query = $var;
         }
-
-        // dd($var);
-
         //validate empty
         if (!empty($query)) {
             $response =  DB::select('SET NOCOUNT ON;
-                Declare
-                @OfficeID as Uniqueidentifier,
+                Declare @OfficeID as Uniqueidentifier,
                 @Filter as Varchar(50)
                     Exec [dbo].[sp_CurrencyList]
                 @OfficeID = ?,
@@ -245,7 +236,6 @@ class ShipmentController extends Controller
         } else {
             $response = [];
         }
-
         return $response;
     }
 
@@ -255,11 +245,8 @@ class ShipmentController extends Controller
             $request = \request()->all();
             // exec countryList database procedure
             $response = DB::select(
-                'SET NOCOUNT ON;
-                Declare  @Country as char(2),
-                @Filter as Varchar(50)
-                Exec sp_StateList
-                @country = ?, @Filter = ?',
+                'SET NOCOUNT ON; Declare  @Country as char(2),
+                @Filter as Varchar(50) Exec sp_StateList @country = ?, @Filter = ?',
                 [$request['country_code'], $request['query']]
             );
             $cities = [];
@@ -281,7 +268,6 @@ class ShipmentController extends Controller
 
     public function getUpsContracts($data = [])
     {
-
         if (\request()->ajax()) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
@@ -289,9 +275,7 @@ class ShipmentController extends Controller
             $ServiceClass = \request()->ServiceClass;
             $ServiceType = \request()->ServiceType;
             $WeightinKG = \request()->WeightinKG;
-
             $DeclaredValue = \request()->InsuranceRequired ? \request()->DeclaredValue : 0;
-
             $DeclaredValueCurr = \request()->DeclaredValueCurr;
             $ChargeType = \request()->ChargeType;
             $FreightType = \request()->FreightType;
@@ -302,115 +286,67 @@ class ShipmentController extends Controller
             $ServiceClass = $data['ServiceClass'];
             $ServiceType = $data['ServiceType'];
             $WeightinKG = $data['WeightinKG'];
-
             $DeclaredValue = $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0;
-
             $DeclaredValueCurr = $data['DeclaredValueCurr'];
             $ChargeType = $data['ChargeType'];
             $FreightType = $data['FreightType'];
         }
         $response = DB::select("SET NOCOUNT ON;
         Declare @Status as Varchar(30),
-        @Remark as Varchar(100),
-        @FRT as decimal(18,2),
-        @FRTRate as decimal(18,4),
-        @FrtQty as decimal(18,2),
-        @FRTBase as decimal(18,2),
-        @FSC as decimal(18,2),
-        @FSCRate as decimal(18,4),
-        @FSCQty as decimal(18,2),
-        @FSCBase as decimal(18,2),
-        @INS as decimal(18,2),
-        @INSRate as Decimal(18,2),
-        @INSQty as decimal(18,2),
-        @INSBase as decimal(18,2),
-        @Comm as decimal(18,2),
-        @CommRate as decimal(18,4),
-        @CommQty as decimal(18,2),
-        @CommBase as decimal(18,2),
-        @VAT as decimal(18,2),
-        @VATRate as decimal(18,4),
-        @VATQty as decimal(18,2),
-        @VATBase as decimal(18,2),
-        @Delivery as decimal(18,2),
-        @DeliveryRate as decimal(18,4),
-        @DeliveryQty as decimal(18,2),
-        @DeliveryBase as decimal(18,2),
-        @ExRate as Decimal(18,8),
-        @ChargCurr as char(3),
-        @Zone1 as varchar(20)
+        @Remark as Varchar(100), @FRT as decimal(18,2),
+        @FRTRate as decimal(18,4), @FrtQty as decimal(18,2),
+        @FRTBase as decimal(18,2), @FSC as decimal(18,2),
+        @FSCRate as decimal(18,4), @FSCQty as decimal(18,2),
+        @FSCBase as decimal(18,2), @INS as decimal(18,2),
+        @INSRate as Decimal(18,2), @INSQty as decimal(18,2),
+        @INSBase as decimal(18,2), @Comm as decimal(18,2),
+        @CommRate as decimal(18,4), @CommQty as decimal(18,2),
+        @CommBase as decimal(18,2), @VAT as decimal(18,2),
+        @VATRate as decimal(18,4), @VATQty as decimal(18,2),
+        @VATBase as decimal(18,2), @Delivery as decimal(18,2),
+        @DeliveryRate as decimal(18,4), @DeliveryQty as decimal(18,2),
+        @DeliveryBase as decimal(18,2), @ExRate as Decimal(18,8),
+        @ChargCurr as char(3), @Zone1 as varchar(20)
 
         EXEC [Get_UPSContractRate]
 
-        @ClientCode = ?,
-        @OriginCountry = ?,
-        @DestCountryCode = ?,
-        @ServiceClass = ?,
-        @ServiceType = ?,
-        @WeightinKG = ?,
-        @DeclaredValue = ?,
-        @DeclaredValueCurr = ?,
-        @ChargeType = ?,
-        @FreightType = ?,
+        @ClientCode = ?, @OriginCountry = ?,
+        @DestCountryCode = ?, @ServiceClass = ?,
+        @ServiceType = ?, @WeightinKG = ?,
+        @DeclaredValue = ?, @DeclaredValueCurr = ?,
+        @ChargeType = ?, @FreightType = ?,
 
-        @Status = @Status Output ,
-        @Remark = @Remark Output,
-        @FRT = @FRT Output,
-        @FRTRate = @FRTRate Output,
-        @FrtQty = @FrtQty Output,
-        @FRTBase = @FRTBase Output,
-        @FSC = @FSC Output,
-        @FSCRate = @FSCRate Output,
-        @FSCQty = @FSCQty Output,
-        @FSCBase = @FSCBase Output,
-        @INS = @INS Output,
-        @INSRate = @INSRate Output,
-        @INSQty = @INSQty Output,
-        @INSBase = @INSBase Output,
-        @Comm = @Comm Output,
-        @CommRate = @CommRate  Output,
-        @CommQty = @CommQty Output,
-        @CommBase = @CommBase Output,
-        @VAT =@VAT Output,
-        @VATRate = @VATRate Output,
-        @VATQty = @VATQty Output,
-        @VATBase = @VATBase Output,
-        @Delivery =@Delivery Output,
-        @DeliveryRate = @DeliveryRate Output,
-        @DeliveryQty = @DeliveryQty Output,
-        @DeliveryBase = @DeliveryBase Output,
-        @ExRate = @ExRate Output,
-        @ChargCurr = @ChargCurr Output,
+        @Status = @Status Output , @Remark = @Remark Output,
+        @FRT = @FRT Output, @FRTRate = @FRTRate Output,
+        @FrtQty = @FrtQty Output, @FRTBase = @FRTBase Output,
+        @FSC = @FSC Output, @FSCRate = @FSCRate Output,
+        @FSCQty = @FSCQty Output, @FSCBase = @FSCBase Output,
+        @INS = @INS Output, @INSRate = @INSRate Output,
+        @INSQty = @INSQty Output, @INSBase = @INSBase Output,
+        @Comm = @Comm Output, @CommRate = @CommRate  Output,
+        @CommQty = @CommQty Output, @CommBase = @CommBase Output,
+        @VAT =@VAT Output, @VATRate = @VATRate Output,
+        @VATQty = @VATQty Output, @VATBase = @VATBase Output,
+        @Delivery =@Delivery Output, @DeliveryRate = @DeliveryRate Output,
+        @DeliveryQty = @DeliveryQty Output, @DeliveryBase = @DeliveryBase Output,
+        @ExRate = @ExRate Output, @ChargCurr = @ChargCurr Output,
         @Zone1 = @Zone1 Output
-        Select @Status as 'Status',
-        @Remark as 'Status_Remark' ,
-        @FRT  as 'Freight',
-        @FRTRate  as 'Freight_Rate',
-        @FrtQty  as 'Freight_Qty',
-        @FRTBase  as 'Freight_In_Base',
-        @FSC  as 'FSC_Amt',
-        @FSCRate  as 'FSC_rate',
-        @FSCQty  as 'FSC_Qty',
-        @FSCBase  as 'FSC_In_Base',
-        @INS  as 'InS_Amt',
-        @INSRate  as 'INS_Rate',
-        @INSQty  as 'INS_Qty',
-        @INSBase  as 'INS_Base_Amt',
-        @Comm  as 'Comm_Amt',
-        @CommRate  as 'Comm_Rate',
-        @CommQty  as 'Comm_Qty',
-        @CommBase  as 'Comm_Base_Amt',
-        @VAT  as 'VAT_Amt',
-        @VATRate  as 'VAT_Rate',
-        @VATQty  as 'VAT_Qty',
-        @VATBase  as 'VAT_Base_Amt',
-        @Delivery  as 'Del_Amt',
-        @DeliveryRate  as 'Del_Rate',
-        @DeliveryQty  as 'Del_Qty',
-        @DeliveryBase  as 'Del_Base_Amt',
-        @ExRate  as 'Ex_Rate',
-        @ChargCurr  as 'Chg_Curr',
-        @Zone1  as 'Zone'", [
+            Select @Status as 'Status',
+        @Remark as 'Status_Remark' , @FRT  as 'Freight',
+        @FRTRate  as 'Freight_Rate', @FrtQty  as 'Freight_Qty',
+        @FRTBase  as 'Freight_In_Base', @FSC  as 'FSC_Amt',
+        @FSCRate  as 'FSC_rate', @FSCQty  as 'FSC_Qty',
+        @FSCBase  as 'FSC_In_Base', @INS  as 'InS_Amt',
+        @INSRate  as 'INS_Rate', @INSQty  as 'INS_Qty',
+        @INSBase  as 'INS_Base_Amt', @Comm  as 'Comm_Amt',
+        @CommRate  as 'Comm_Rate', @CommQty  as 'Comm_Qty',
+        @CommBase  as 'Comm_Base_Amt',  @VAT  as 'VAT_Amt',
+        @VATRate  as 'VAT_Rate', @VATQty  as 'VAT_Qty',
+        @VATBase  as 'VAT_Base_Amt', @Delivery  as 'Del_Amt',
+        @DeliveryRate  as 'Del_Rate', @DeliveryQty  as 'Del_Qty',
+        @DeliveryBase  as 'Del_Base_Amt', @ExRate  as 'Ex_Rate',
+        @ChargCurr  as 'Chg_Curr', @Zone1  as 'Zone'",
+            [
             $ClientCode,
             $OriginCountry,
             $DestCountryCode,
@@ -423,10 +359,7 @@ class ShipmentController extends Controller
             $FreightType,
         ]);
 
-        // if kes return base else return usd
-
         if (\request()->ajax()) {
-        //     if ($DeclaredValueCurr == 'KES') {
                 $ajax_response = [
                     'Status' => $response[0]->Status,
                     'Remark' => $response[0]->Status_Remark,
@@ -436,21 +369,8 @@ class ShipmentController extends Controller
                     'INS' => $response[0]->INS_Base_Amt,
                     'VAT' =>$response[0]->VAT_Base_Amt,
                 ];
-            // }else{
-            //     $ajax_response = [
-            //         'Status' => $response[0]->Status,
-            //         'Remark' => $response[0]->Status_Remark,
-            //         'Zone' => $response[0]->Zone,
-            //         'Freight' => $response[0]->Freight,
-            //         'FSC' =>$response[0]->FSC_Amt,
-            //         'INS' => $response[0]->InS_Amt,
-            //         'VAT' =>$response[0]->VAT_Amt,
-            //     ];
-            // }
-            // dd($ajax_response);
             return response()->json($ajax_response);
         }
-
 
         return $response;
     }
@@ -459,7 +379,6 @@ class ShipmentController extends Controller
     {
         $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
         $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
-
         $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
         $rcpt = '';
@@ -529,12 +448,12 @@ class ShipmentController extends Controller
     public function processShipment($shipment = null)
     {
         $account = auth()->user()->userProfile;
-        //* DICTIONARY
+        //DICTIONARY
         /**
-         * ClientCode - 9W376F ups account number
-         * UPSPassCode - Fit@2021 ups login password
-         * ShippingAccount - 9W376F ups account number for shipping
-         * UPSAPIID - CDA76E412E375CD1 ups api id
+         * ClientCode - 9W37** ups account number
+         * UPSPassCode - Fi**21 ups login password
+         * ShippingAccount - 9W**** ups account number for shipping
+         * UPSAPIID - CDA&*&*&5CD1 ups api id
          * UPSLoginID - ups login id / username
          */
         // dd($account);
@@ -655,8 +574,6 @@ class ShipmentController extends Controller
 
         // Add this package
         $shipment->addPackage($package);
-
-            // dd($shipment);
         // Get shipment info
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
@@ -680,8 +597,6 @@ class ShipmentController extends Controller
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
 
-                // dd($accept); exit();
-
                 // generate label
                 $label_file = $accept->PackageResults->TrackingNumber . ".gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
                 $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
@@ -693,7 +608,6 @@ class ShipmentController extends Controller
                 // $html2pdf->setModeDebug();
                 $html2pdf->writeHTML('<page><img src="'.$label_file.'" alt="logo"></page>');
                 $html2pdf->output(public_path('labels/pdf/'.$accept->PackageResults->TrackingNumber.'.pdf'),'F');
-                // generate invoice
 
                 // store the file in the labels folder
                 File::move($label_file, 'labels/' . $label_file);
@@ -723,15 +637,12 @@ class ShipmentController extends Controller
         } catch (\Exception $e) {
             // Alert::warning();
             Log::warning($e->getMessage());
-            // dd($e); exit();
-            // session()->put('error',$e->getMessage());
             if (\request()->ajax()) {
                  return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
             }else{
                 Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);
                 return [false, $e->getMessage()];
             }
-            // return redirect('/shipment/create')->withError($e->getMessage())->withInput();
         }
 
         if (\request()->ajax()) {
@@ -747,7 +658,7 @@ class ShipmentController extends Controller
  *  documentName
  *  documentPath
  */
-    public function processDocument($data)
+    public function processDocument($data): bool
     {
         // create a new file record
         $expressDocument = new FIT_ExpressDocument();
@@ -765,7 +676,7 @@ class ShipmentController extends Controller
         return true;
     }
 
-    public function getShipper($accountNo = null)
+    public function getShipper($accountNo = null): array
     {
         $query = "";
         if (\request()->ajax()) {
@@ -1283,7 +1194,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        // dd($request);
+
         if ($request->complete) {
             $validator = $request->validate([
                 // step one

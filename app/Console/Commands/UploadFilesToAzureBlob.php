@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class UploadFilesToAzureBlob extends Command
 {
@@ -11,7 +13,7 @@ class UploadFilesToAzureBlob extends Command
      *
      * @var string
      */
-    protected $signature = 'Files:Upload {shipmentInfoID: Shipment Unique ID}';
+    protected $signature = 'Files:Upload';
 
     /**
      * The console command description.
@@ -37,8 +39,17 @@ class UploadFilesToAzureBlob extends Command
      */
     public function handle()
     {
-        $shipmentInfoID = $this->argument('shipmentInfoID');
-        // exec command 
+        // get all files that have not been uploaded
+        $files = DB::table('FIT_ExpressDocument')
+                ->whereNull('UploadedOn')
+                ->pluck('ExpressShipmentInfoID');
 
+//        $results = DB::select('SET NOCOUNT;
+//                    Declare
+//                        @ShipmentInfoID as Uniqueidentifier
+//                    exec Sp_AddDocumentRecord
+//                        @ShipmentInfoID = ?'["397BDAA9-1F59-4F97-9947-320DC20CA0AB"]);
+
+        Log::info("Sp_AddDocumentRecord procedure waits on booking automation to EXEC ".$files->count()." Shipments Awaits upload.");
     }
 }
