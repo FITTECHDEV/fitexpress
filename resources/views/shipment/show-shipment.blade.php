@@ -924,20 +924,30 @@
                                     @endif
                                 </td>
                             </tr>
-                            <tr>
-                                <th>Attachment(s)</th>
-                                <td>
-                                    @forelse ($shipment_documents as $document)
-                                        <span class="mr-2">{{ $document->DocumentType }} <a href="{{ asset('/documents/'.$document->Name) }}"
-                                            target="_blank">
-                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                        </a>,
-                                    </span>
+                            <tr >
+                                <th class="mb-0">Attachment(s) <br>
+                                    {{-- <small class="muted">
+                                        <a class="addAttachment" type="" style="">
+                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                        </a>
+                                    </small> --}}
+                                </th>
+                                <td class="mb-0">
+                                    <ul class="mb-0"  style="list-style-type: none">
+                                        @forelse ($shipment_documents as $document)
+                                        <li class=""> 
+                                                {{$document->DocumentType}} 
+                                                <a href="{{ asset('/documents/'.$document->Name) }}"
+                                                target="_blank">
+                                                <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                            </a>
+                                        
+                                        </li>
                                     @empty
-                                        --
                                     @endforelse
+                                    </ul>                                    
                                 </td>
-                            </tr>
+                            </tr>  
                         </table>
                         
                     </div>

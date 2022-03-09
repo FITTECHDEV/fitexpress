@@ -843,7 +843,7 @@
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
                             name="totalPayable" id="totalPayable" readonly>
 
-                        <table class="table table-striped table-hover table-sm ">
+                        <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
                                 <th>Account</th>
                                 <td id="accountNoDisp"></td>
@@ -900,39 +900,48 @@
                                         id="transactionID" required>
                                 </td>
                             </tr>
-                            <tr>
-                                <th>Attachment(s)</th>
-                                <td>
-                                    @forelse ($shipment_documents as $document)
-                                        <p>{{$document->Name}} <a href="{{ asset('/documents/'.$document) }}"
-                                            target="_blank">
-                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                        </a></p>
+                            <tr >
+                                <th class="mb-0">Attachment(s) <br>
+                                    <small class="muted">
+                                        <a class="addAttachment" type="" style="">
+                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                        </a>
+                                    </small>
+                                </th>
+                                <td class="mb-0">
+                                    <ul class="mb-0"  style="list-style-type: none">
+                                        @forelse ($shipment_documents as $document)
+                                        <li class=""> 
+                                                {{$document->DocumentType}} 
+                                                <a href="{{ asset('/documents/'.$document->Name) }}"
+                                                target="_blank">
+                                                <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                            </a>
+                                        
+                                        </li>
                                     @empty
-                                        --
                                     @endforelse
+                                    </ul>                                    
                                 </td>
-                            </tr>
+                            </tr>                            
                         </table>
-                        <table>
-                            
+                        <table class="w-100">
                             <tr>
                                 <td>
                                     <div class="input-group hdtuto control-group lst increment" >
                                         <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                         <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                        <div class="input-group-btn"> 
-                                          <button class="btn btn-success" type="button" style="width: 100px;">
-                                              <i class="fldemo fa fa-plus"></i>Add</button>
-                                        </div>
+                                        {{-- <div class="input-group-btn"> 
+                                          
+                                        </div> --}}
                                     </div>
                                     <div class="clone d-none">
                                         <div class="hdtuto control-group lst input-group" style="margin-top:10px">
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
                                             <div class="input-group-btn"> 
-                                                <button class="btn btn-danger" type="button" style="width: 100px;">
-                                                <i class="fldemo fa fa-minus"></i> Remove</button>
+                                                <button class="btn btn-danger btn-sm" type="button" style="">
+                                                <i class="fldemo fa fa-minus"></i> </button>
                                             </div>
                                         </div>
                                     </div>
@@ -1048,7 +1057,7 @@
 <script>
     $('#chargeableWeight').val($('#packageWeight').val());
 
-    $(".btn-success").click(function(){ 
+    $(".addAttachment").click(function(){ 
           var lsthmtl = $(".clone").html();
           $(".increment").after(lsthmtl);
       });

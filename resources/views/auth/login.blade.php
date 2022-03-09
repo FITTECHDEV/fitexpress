@@ -29,7 +29,7 @@
                             <div class="auth-form-light text-left py-5 px-4 px-sm-5">
                                 <div class="brand-logo text-center">
                                     {{-- <img src="{{asset('images/ups/LOGO_S.gif')}}" alt="logo"> --}}
-                                    <h2>FIT EXPRESS</h2>
+                                    <h2>{{ config('app.name', "FIT EXPRESS")}}</h2>
                                 </div>
                                 {{-- <h4 class="text-center">Hello! let's get started</h4> --}}
                                 <h6 class="font-weight-light text-center">Sign in to continue.</h6>
