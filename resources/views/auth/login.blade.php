@@ -20,26 +20,26 @@
 </head>
 
 <body>
-    <div id="app">
-        <div class="container-scroller">
-            <div class="container-fluid page-body-wrapper full-page-wrapper">
-                <div class="content-wrapper d-flex align-items-center auth px-0">
-                    <div class="row w-100 mx-0">
-                        <div class="col-lg-4 col-md-6 col-sm-6 col-xs-6 mx-auto">
-                            <div class="auth-form-light text-left py-5 px-4 px-sm-5">
-                                <div class="brand-logo text-center">
-                                    {{-- <img src="{{asset('images/ups/LOGO_S.gif')}}" alt="logo"> --}}
-                                    <h2>FIT EXPRESS</h2>
-                                </div>
-                                {{-- <h4 class="text-center">Hello! let's get started</h4> --}}
-                                <h6 class="font-weight-light text-center">Sign in to continue.</h6>
-                                <!-- id="login-form" -->
-                                <form  class="" method="POST" action="{{ route('login') }}">
-                                    @csrf
-                                    <div class="form-group">
-                                        <input id="LoginID" type="text"
-                                            class="form-control form-control-sm @error('LoginID') is-invalid @enderror"
-                                            name="LoginID" value="{{ old('LoginID') }}" required
+<div id="app">
+    <div class="container-scroller">
+        <div class="container-fluid page-body-wrapper full-page-wrapper">
+            <div class="content-wrapper d-flex align-items-center auth px-0">
+                <div class="row w-100 mx-0">
+                    <div class="col-lg-4 col-md-6 col-sm-6 col-xs-6 mx-auto">
+                        <div class="auth-form-light text-left py-5 px-4 px-sm-5">
+                            <div class="brand-logo text-center">
+                                {{-- <img src="{{asset('images/ups/LOGO_S.gif')}}" alt="logo"> --}}
+                                <h2>{{ config('app.name', "FIT EXPRESS")}}</h2>
+                            </div>
+                            {{-- <h4 class="text-center">Hello! let's get started</h4> --}}
+                            <h6 class="font-weight-light text-center">Sign in to continue.</h6>
+                            <!-- id="login-form" -->
+                            <form class="" method="POST" action="{{ route('login') }}">
+                                @csrf
+                                <div class="form-group">
+                                    <input id="LoginID" type="text"
+                                           class="form-control form-control-sm @error('LoginID') is-invalid @enderror"
+                                           name="LoginID" value="{{ old('LoginID') }}" required
                                             autocomplete="LoginID" autofocus placeholder="Login ID">
                                         @error('LoginID')
                                             <span class="invalid-feedback" role="alert">

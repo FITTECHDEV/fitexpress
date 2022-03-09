@@ -21,7 +21,7 @@
         <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
             class="icon-plus"></i>
-        New</a> 
+        New</a>
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
@@ -120,13 +120,13 @@
                                 value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
                             <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                 value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
-                                <input type="text" name="shipFromCountryOrTerritory" 
+                                <input type="text" name="shipFromCountryOrTerritory"
                                 class="form-control form-control-sm"
-                                value="{{$shipperCountry->CountryName }}" 
+                                value="{{$shipperCountry->CountryName }}"
                                 id="shipFromCountryOrTerritory" readonly aria-readonly="true">
-                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode" 
+                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
                                 value="{{ $shipperCountry->CountryCode }}">
-                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId" 
+                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                 value="{{ $shipperCountry->CountryID }}">
                             <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                             @error('shipFromCountryOrTerritory')
@@ -222,8 +222,8 @@
                             <div class="col-md-4">
                                 <label for="shipFromPhoneNumberCode">Code</label>
                                 {{-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode"></select> --}}
-                                <input type="text" class="form-control form-control-sm" 
-                                value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
+                                <input type="text" class="form-control form-control-sm"
+                                value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                 id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                             </div>
                             <div class="col-md-8">
@@ -835,15 +835,15 @@
                         <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc"
                             readonly>
                         <input type="hidden" class="form-control form-control-sm num_input text-right"
-                            name="insuranceDisp" id="insuranceDisp" value="{{old('insuranceDisp')}}" readonly>
+                               name="insuranceDisp" id="insuranceDisp" value="{{old('insuranceDisp')}}" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input" name="subTotal"
-                            id="subTotal" readonly>
+                               id="subTotal" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat"
-                            id="vat" readonly>
+                               id="vat" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
-                            name="totalPayable" id="totalPayable" readonly>
+                               name="totalPayable" id="totalPayable" readonly>
 
-                        <table class="table table-striped table-hover table-sm ">
+                        <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
                                 <th>Account</th>
                                 <td id="accountNoDisp"></td>
@@ -896,43 +896,55 @@
                                 <th>Transaction ID</th>
                                 <td>
                                     <input type="text" class="form-control form-control-sm" name="transactionID"
-                                        value="{{ old('transactionID', $payment_details->RefNo) }}"
-                                        id="transactionID" required>
+                                           value="{{ old('transactionID', $payment_details->RefNo) }}"
+                                           id="transactionID" required>
                                 </td>
                             </tr>
                             <tr>
-                                <th>Attachment(s)</th>
-                                <td>
-                                    @forelse ($shipment_documents as $document)
-                                        <p>{{$document->Name}} <a href="{{ asset('/documents/'.$document) }}"
-                                            target="_blank">
-                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                        </a></p>
-                                    @empty
-                                        --
-                                    @endforelse
+                                <th class="mb-0">Attachment(s) <br>
+                                    <small class="muted">
+                                        <a class="addAttachment" type="" style="">
+                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                        </a>
+                                    </small>
+                                </th>
+                                <td class="mb-0">
+                                    <ul class="mb-0" style="list-style-type: none">
+                                        @forelse ($shipment_documents as $document)
+                                            <li class="">
+                                                {{$document->DocumentType}}
+                                                <a href="{{ asset('/documents/'.$document->Name) }}"
+                                                   target="_blank">
+                                                    <span class="mdi mdi-open-in-new" data-toggle="tooltip"
+                                                          title="Preview"></span>
+                                                </a>
+
+                                            </li>
+                                        @empty
+                                        @endforelse
+                                    </ul>
                                 </td>
                             </tr>
                         </table>
-                        <table>
-                            
+                        <table class="w-100">
                             <tr>
                                 <td>
-                                    <div class="input-group hdtuto control-group lst increment" >
+                                    <div class="input-group hdtuto control-group lst increment">
                                         <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                        <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                        <div class="input-group-btn"> 
-                                          <button class="btn btn-success" type="button" style="width: 100px;">
-                                              <i class="fldemo fa fa-plus"></i>Add</button>
-                                        </div>
+                                        <input type="text" name="attachmentDescription[]" class="myfrm form-control"
+                                               placeholder="Description">
+                                        {{-- <div class="input-group-btn">
+
+                                        </div> --}}
                                     </div>
                                     <div class="clone d-none">
                                         <div class="hdtuto control-group lst input-group" style="margin-top:10px">
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                            <div class="input-group-btn"> 
-                                                <button class="btn btn-danger" type="button" style="width: 100px;">
-                                                <i class="fldemo fa fa-minus"></i> Remove</button>
+                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control"
+                                                   placeholder="Description">
+                                            <div class="input-group-btn">
+                                                <button class="btn btn-danger btn-sm" type="button" style="">
+                                                    <i class="fldemo fa fa-minus"></i></button>
                                             </div>
                                         </div>
                                     </div>
@@ -1048,12 +1060,12 @@
 <script>
     $('#chargeableWeight').val($('#packageWeight').val());
 
-    $(".btn-success").click(function(){ 
-          var lsthmtl = $(".clone").html();
-          $(".increment").after(lsthmtl);
-      });
-      $("body").on("click",".btn-danger",function(){ 
-          $(this).parents(".hdtuto").remove();
-      });
+    $(".addAttachment").click(function () {
+        var lsthmtl = $(".clone").html();
+        $(".increment").after(lsthmtl);
+    });
+    $("body").on("click", ".btn-danger", function () {
+        $(this).parents(".hdtuto").remove();
+    });
 </script>
 @endsection
