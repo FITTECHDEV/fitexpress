@@ -132,13 +132,19 @@ class SettingsController extends Controller
      */
     public function update(Request $request, $id)
     {
-
+// dd($request);
         $validated = $request->validate([
             'UPSAPIID' =>  'required',
             'UPSLoginID' => 'required',
             'UPSPassCode' => '',
-            'UserID' => 'required',
+            'UserIDVal' => 'required',
         ]);
+
+        $validated['UserID'] = $validated['UserIDVal'];
+
+        $validated = Arr::except($validated, array('UserIDVal'));
+
+    
 
         if (!empty($validated['UPSPassCode'])) {
             $validated['UPSPassCode'] = Crypt::encryptString($validated['UPSPassCode']);
@@ -149,7 +155,7 @@ class SettingsController extends Controller
         $validated['UPSLoginID'] = Crypt::encryptString($validated['UPSLoginID']);
         $validated['UPSAPIID'] = Crypt::encryptString($validated['UPSAPIID']);
 
-        UserProfile::where('UserID', $validated['UserID'])->update($validated);
+        UserProfile::where('UserID', $id)->update($validated);
 
         return response()->json(['ok'=>true]);
     }

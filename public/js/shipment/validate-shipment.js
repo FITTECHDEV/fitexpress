@@ -8,7 +8,7 @@ function countChar(val, count, show = nul) {
     }
   }
 $(() => {
-    
+
         /*Number input formatter*/
         document.querySelector('.number_input').addEventListener('focus', function (evt) {
             evt.target.select();
@@ -88,7 +88,6 @@ $(() => {
         function play() {
             /*Beep_3_alert*/
             let url = "/audio/Beep.mp3";
-            console.log(url);
             /*https://media.geeksforgeeks.org/wp-content/uploads/20190531135120/beep.mp3*/
             var audio = new Audio(url);
             audio.play();
@@ -289,20 +288,31 @@ $(() => {
         function processContract() {
             let status = true;
             /* Get Scm rates and charges*/
+            let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
+            let val = ''; let curr = '';
+            if (inc) {
+               val = parseFloat($('#declaredValueForCarriage').val());
+               curr = $('#declaredValueForCarriageCurr').val();
+            }
+
+            /* Get Scm rates and charges*/
             let data = {
                 'ClientCode': $('#shippersAccountNumber').val(),
                 'OriginCountry': $('#shipFromCountryCode').val(),
                 'DestCountryCode': $('#shipToCountryCode').val(),
                 'ServiceClass': $('#documentType').val(),
                 'ServiceType': 'Export',
-                'WeightinKG': $('#chargeableWeight').val(),
-                'DeclaredValue': $('#declaredValueForCarriage').val(),
-                'DeclaredValueCurr': $('#declaredValueForCarriageCurr').val(),
+                'WeightinKG': parseFloat($('#chargeableWeight').val()),
+
+                'DeclaredValue': val,
+                'DeclaredValueCurr': curr,
+
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
-                'InsuranceRequired' :  $('#insuranceCheckBox').is(':checked') ? true : false,
+
+                'InsuranceRequired' :  inc,
             };
-            console.log(data);
+
             $.ajax({
                 url: '/get-ups-contracts',
                 type: 'get',
@@ -310,12 +320,11 @@ $(() => {
                 data: data,
                 dataType: 'json',
                 success: function (response) {
-                    console.log(response);
                     if (response.Status === 'Failed') {
                         status = false;
                         swal({
                             title: response.Status,
-                            text: response.Status_Remark,
+                            text: response.Remark,
                             icon: "warning",
                             button: "Okay",
                             /*dangerMode: true,*/
@@ -331,7 +340,7 @@ $(() => {
                                 /*dangerMode: true,*/
                             });
                         }else{
-                            $('#paymentZone').val(response.Zone);
+                        $('#paymentZone').val(response.Zone);
                         $('.paymentZoneVal').text(response.Zone);
                         $('#zoneTblDisp').text(response.Zone);
 
@@ -362,8 +371,23 @@ $(() => {
                         $('.subTotalTblDisp').text(formatCurrency(sub_total));
 
                         let total_payable = parseFloat(response.VAT) + sub_total;
-                        $('#totalPayable').val(total_payable);
                         $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+
+                        /** round */
+                        let int_part = Math.trunc(total_payable); /** int part */
+                        let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
+
+                        /** Total amount payable */                        
+                        $('#roundAmnt').val(round);
+                        $('.roundTblDisp').text(formatCurrency(round));
+                        let totalVal = total_payable;
+                        if (round < 1) {
+                            totalVal = Number(totalVal+round).toFixed(2);
+                        }
+                        $('#totalAmnt').val(totalVal);
+                        $('#totalPayable').val(totalVal);
+
+                        $('.totalAmntroundTblDisp').text(totalVal);
 
                         $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
                         $('#accountNo').val($('#shippersAccountNumber').val());
@@ -417,7 +441,7 @@ $(() => {
             if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0) {
                 validation = false;
                 $('#shipFromCountryOrTerritory').addClass('is-invalid');
-                /*$('#msg_ship_from_country_territory').text('This Field is Required.'); 
+                /*$('#msg_ship_from_country_territory').text('This Field is Required.');
             } else {
                 /*validation = true;*
                 $('#shipFromCountryOrTerritory').removeClass('is-invalid');
@@ -719,7 +743,6 @@ $(() => {
                 declaredValueForCarriageVal.removeClass('is-invalid');
                 /*$('#msg_declared_value_for_carriage').text('');*/
             }
-            console.log(validation);
             return validation;
         }
         /**/

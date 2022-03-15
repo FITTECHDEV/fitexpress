@@ -179,8 +179,7 @@
                                 </div>
                             </div>
                             <ul id="errors" class="alert alert-danger d-none"> </ul>
-                            <input type="hidden" name="UserID" id="UserID">
-
+                            <input type="hidden" name="UserIDVal" id="UserIDVal" >
                         </div>
 
                         <!-- Modal footer -->
@@ -241,6 +240,7 @@
     });
     /*Show update modal*/
     function editProfile(id) {
+        console.log(id);
         /* get the profile data ajax*/
         let data = id;
         $.ajax({
@@ -248,6 +248,7 @@
             type: 'GET',
             datatype: 'json',
             success: function(response){
+                console.log(response);
                 if (response.toString().length > 0) {
                     /*Show the modal*/
                     $('#editModal').modal('show');
@@ -256,7 +257,7 @@
 
                     $('#userAccountType').text(response.user_profile.AccountType);
 
-                    $('#UserID').val(response.user_profile.UserID);
+                    $('#UserIDVal').val(response.user_profile.UserID);
                     $('#UPSLoginID').val(response.user_profile.UPSLoginID);
                     $('#UPSAPIID').val(response.user_profile.UPSAPIID);
                     /*$('#UPSPassCode').val(response.user_profile.UPSPassCode);*/
@@ -274,7 +275,7 @@
     function updateProfile(){
         /*Get form data -- serialize*/
         let data = $('#editForm').serializeArray();
-        let id = $('#UserID').val();
+        let id = $('#UserIDVal').val();
         $.ajax({
             url: 'settings/'+id,
             type: 'POST',

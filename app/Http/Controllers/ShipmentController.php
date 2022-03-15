@@ -434,7 +434,7 @@ class ShipmentController extends Controller
                     'Freight' => $response[0]->Freight_In_Base,
                     'FSC' =>$response[0]->FSC_In_Base,
                     'INS' => $response[0]->INS_Base_Amt,
-                    'VAT' =>$response[0]->VAT_Base_Amt,
+                    'VAT' =>$response[0]->VAT_Base_Amt
                 ];
             // }else{
             //     $ajax_response = [
@@ -528,6 +528,7 @@ class ShipmentController extends Controller
     public function processShipment($shipment = null)
     {
         $account = auth()->user()->userProfile;
+        // dd( $account);
         //* DICTIONARY
         /**
          * ClientCode - 9W376F ups account number
@@ -813,6 +814,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+        // dd($request);
         // validate only if it is creation
         if ($request->complete) {
             $validator = $request->validate([
@@ -1065,7 +1067,8 @@ class ShipmentController extends Controller
             $new_payment_details->INSBaseAmt = (float)$payment_details[0]->INS_Base_Amt ?? null;
             $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
             $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
-
+            $new_payment_details->RoundoffBase = $request->roundAmnt;
+            
             // $new_payment_details->ReceiptNo = $new_payment_details->generateReceeiptNo();
 
             $new_payment_details->PaymentMode = $request->paymentMethod;
@@ -1217,7 +1220,7 @@ class ShipmentController extends Controller
         $payment_details = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)
                             ->whereNull('DeletedOn')->first();
         $shipment_documents = FIT_ExpressDocument::where('ExpressShipmentInfoID', $shipment)
-                                // ->whereNull('DeletedOn')
+                                ->whereNotIn('DocumentType',['Receipt', 'AWB'])
                                 ->get();
 
         if (empty($shipment_package) || empty($ship_from_party_details) || empty($product_details) || empty($payment_details)) {
@@ -1276,7 +1279,9 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        // dd($request);
+        
+        // dd( (float)str_replace(',', '', $request->packageLength));
+
         if ($request->complete) {
             $validator = $request->validate([
                 // step one
@@ -1514,6 +1519,8 @@ class ShipmentController extends Controller
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
+                'RoundoffBase' => $request->roundAmnt,
+
                 // 'ReceiptNo' => $request->transactionID,
                 'PaymentMode' => $request->paymentMethod,
                 'VAT' => str_replace(',', '', $request->vat) ?  str_replace(',', '', $request->vat) : null,

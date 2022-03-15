@@ -272,7 +272,6 @@
                                     <label for="shipFromProvinceState">Province / State
                                         <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
                                     </label>
-                                    {{-- {{ dd($ship_from_party_details->shipFromProvinceState) }} --}}
                                     <input type="text"
                                         class="form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
                                         value="{{ old('shipFromProvinceState', $ship_from_party_details->Province) }}"
@@ -669,7 +668,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
                                     placeholder="Length" name="packageLength" id="packageLength" min="1.00"
-                                    value="{{old('packageLength','1.00')}}">
+                                    value="{{old('packageLength', $product_details ->Length)}}"> 
                                 <span id="msg_package_length" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-3">
@@ -842,7 +841,8 @@
                             id="vat" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
                             name="totalPayable" id="totalPayable" readonly>
-
+                        <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt" id="roundAmnt" readonly>
+                                    
                         <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
                                 <th>Account</th>
@@ -1000,6 +1000,18 @@
                                             <td>
                                                 {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
                                                 <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>ROUND</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold roundTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
                                             </td>
                                         </tr>
                                     </table>
