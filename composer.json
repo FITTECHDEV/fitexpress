@@ -19,6 +19,7 @@
         "laravel/sanctum": "^2.11",
         "laravel/tinker": "^2.5",
         "laravel/ui": "^3.3",
+        "laravolt/avatar": "^4.1",
         "picqer/php-barcode-generator": "^2.2",
         "realrashid/sweet-alert": "^4.1",
         "renatomarinho/laravel-page-speed": "^1.8",

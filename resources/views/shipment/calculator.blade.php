@@ -271,6 +271,18 @@
                                             <span class="float-right font-weight-bold totalPayableTblDisp"></span>
                                         </td>
                                     </tr>
+                                    <tr>
+                                        <th>ROUND</th>
+                                        <td>
+                                            <span class="float-right font-weight-bold roundTblDisp"></span>
+                                        </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                            </td>
+                                        </tr>
                                 </table>
                             </div>
                         </div>
@@ -464,6 +476,14 @@
         /*Process contract details*/
         function calculate() {
             let status = true;
+
+            let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
+            let val = ''; let curr = '';
+            if (inc) {
+               val = parseFloat($('#declaredValueForCarriage').val());
+               curr = $('#declaredValueForCarriageCurr').val();
+            }
+
             /* Get Scm rates and charges*/
             let data = {
                 'ClientCode': $('#shippersAccountNumber').val(),
@@ -472,12 +492,16 @@
                 'ServiceClass': $('#documentType').val(),
                 'ServiceType': 'Export',
                 'WeightinKG': parseFloat($('#chargeableWeight').val()),
-                'DeclaredValue': parseFloat($('#declaredValueForCarriage').val()),
-                'DeclaredValueCurr': $('#declaredValueForCarriageCurr').val(),
+
+                'DeclaredValue': val,
+                'DeclaredValueCurr': curr,
+
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
-                'InsuranceRequired' :  $('#insuranceCheckBox').is(':checked') ? true : false,
+
+                'InsuranceRequired' :  inc,
             };
+
             $.ajax({
                 url: '/get-ups-contracts',
                 type: 'get',

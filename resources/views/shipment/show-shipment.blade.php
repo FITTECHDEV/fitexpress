@@ -1014,8 +1014,32 @@
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
-                                                <span class="float-right">{{ number_format($payment_details->AmtPaid,2)
-                                                    }}</span>
+                                                <span class="float-right">
+                                                    <?php 
+echo                                                    number_format((float)($payment_details->AmtPaid) - (float)($payment_details->RoundoffBase), 2);
+                                                    ?>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>ROUND</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold roundTblDisp">
+                                                    <?php
+                                                        echo number_format((float)$payment_details->RoundoffBase,2);
+                                                    ?>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp">
+                                                <?php 
+                                                //   echo  ($payment_details->RoundoffBase,2) + number_format($payment_details->AmtPaid,2);
+                                                echo         number_format((float)($payment_details->AmtPaid),2);
+?>
+                                                </span>
                                             </td>
                                         </tr>
                                     </table>

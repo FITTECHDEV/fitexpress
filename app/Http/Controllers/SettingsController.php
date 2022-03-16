@@ -23,7 +23,6 @@ class SettingsController extends Controller
      */
     public function index()
     {
-        //  check is user is admin
         if (!Auth::User()->userProfile->isAdmin()) {
             return redirect('/');
         }
@@ -32,7 +31,14 @@ class SettingsController extends Controller
                             ->whereNotNull('Cust_UserProfile.UserID')
                             ->paginate(10);
 
-        $users = User::orderBy('FirstName', 'asc')->get();
+        $users =
+        //  Cache::remember('users', 720, function(){
+                            
+                            User::orderBy('FirstName', 'asc')->get();
+        // });
+        // Log::info($users);
+        // $users = [];
+
 
         return view('settings.index',compact('userProfiles', 'users'));
     }
@@ -84,6 +90,7 @@ class SettingsController extends Controller
         ]);
 
         return response()->json(['status' => true, 'message' => 'User Created']);
+
     }
 
     /**
@@ -123,14 +130,21 @@ class SettingsController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, int $id): \Illuminate\Http\Response
+    public function update(Request $request, $id)
     {
+// dd($request);
         $validated = $request->validate([
             'UPSAPIID' =>  'required',
             'UPSLoginID' => 'required',
             'UPSPassCode' => '',
-            'UserID' => 'required',
+            'UserIDVal' => 'required',
         ]);
+
+        $validated['UserID'] = $validated['UserIDVal'];
+
+        $validated = Arr::except($validated, array('UserIDVal'));
+
+    
 
         if (!empty($validated['UPSPassCode'])) {
             $validated['UPSPassCode'] = Crypt::encryptString($validated['UPSPassCode']);
@@ -141,7 +155,7 @@ class SettingsController extends Controller
         $validated['UPSLoginID'] = Crypt::encryptString($validated['UPSLoginID']);
         $validated['UPSAPIID'] = Crypt::encryptString($validated['UPSAPIID']);
 
-        UserProfile::where('UserID', $validated['UserID'])->update($validated);
+        UserProfile::where('UserID', $id)->update($validated);
 
         return response()->json(['ok'=>true]);
     }

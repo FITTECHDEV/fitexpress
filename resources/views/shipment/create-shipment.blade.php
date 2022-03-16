@@ -197,7 +197,6 @@
                         <div class="col-md-6">
                             <div class="form-group row">
                                 <div class="col-md-4">
-                                    {{--  dd($shipperCountry) --}}
                                     <label for="shipFromPhoneNumberCode">Code</label>
                                     <input type="text" class="form-control form-control-sm" 
                                     value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
@@ -798,6 +797,7 @@
                             <input type="hidden" class="form-control form-control-sm number_input num_input" name="subTotal" id="subTotal" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat" id="vat" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input" name="totalPayable" id="totalPayable" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt" id="roundAmnt" readonly>
 
                             <table class="table table-striped table-hover table-sm ">
                                 <tr>
@@ -925,6 +925,18 @@
                                             <td>
                                                 {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
                                                 <span class="float-right font-weight-bold totalPayableTblDisp"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>ROUND</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold roundTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                            </td>
                                         </tr>
                                         </table>
                                     </div>
