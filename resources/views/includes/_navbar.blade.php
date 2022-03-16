@@ -6,7 +6,7 @@
         </a>
         <a class="navbar-brand brand-logo-mini" href="{{route('home')}}">
             {{-- <img src="images/logo-mini.svg" alt="logo"/> --}}
-            {{ 'FITEXpr' }}
+            {{ 'FITEXp' }}
         </a>
     </div>
     <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">

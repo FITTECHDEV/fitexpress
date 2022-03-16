@@ -690,7 +690,7 @@ class ShipmentController extends Controller
                 // $html2pdf = new Html2Pdf();
                 $html2pdf = new Html2Pdf('L', 'A4', 'en');
                 // $html2pdf->setModeDebug();
-                $html2pdf->writeHTML('<page><img src="'.$label_file.'" alt="logo"></page>');
+                $html2pdf->writeHTML('<page><img src="'.$label_file.'" alt="label"></page>');
                 $html2pdf->output(public_path('labels/pdf/'.$accept->PackageResults->TrackingNumber.'.pdf'),'F');
                 // generate invoice
 
