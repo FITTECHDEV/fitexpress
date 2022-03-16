@@ -1067,7 +1067,7 @@
 <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
 <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 <script>
-    $('#chargeableWeight').val($('#packageWeight').val());
+    /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
     $(".addAttachment").click(function(){ 
           var lsthmtl = $(".clone").html();

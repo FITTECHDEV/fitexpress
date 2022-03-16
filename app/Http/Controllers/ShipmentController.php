@@ -1400,6 +1400,7 @@ class ShipmentController extends Controller
                 'LastModifiedBy' => $full_name,
             ]);
 
+// dd($request->chargeableWeight);
 
             //*update product details
             $fitExpressProductDetails = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)
