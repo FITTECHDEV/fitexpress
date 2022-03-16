@@ -834,10 +834,11 @@
                                 </tr>
                                 <tr>
                                     <th>Payment Method</th>
-                                    <td >
+                                    <td>
                                         <select name="paymentMethod" id="paymentMethod" class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                             <option value="Account" @if(old('paymentMethod') == 'Account') selected @endif>Account</option>
                                             <option value="Cash" @if(old('paymentMethod') == 'Cash') selected @endif>Cash</option>
+                                            <option value="Cheque" @if(old('paymentMethod') == 'Cheque') selected @endif>Cheque</option>
                                             <option value="M-Pesa" @if(old('paymentMethod') == 'M-Pesa') selected @endif>M-Pesa</option>
                                             <option value="Card" @if(old('paymentMethod') == 'Card') selected @endif>Card</option>
                                         </select>

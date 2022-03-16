@@ -465,6 +465,14 @@
         function calculate() {
             let status = true;
             /* Get Scm rates and charges*/
+            let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
+            let val = ''; let curr = '';
+            if (inc) {
+               val = parseFloat($('#declaredValueForCarriage').val());
+               curr = $('#declaredValueForCarriageCurr').val();
+            }
+
+            /* Get Scm rates and charges*/
             let data = {
                 'ClientCode': $('#shippersAccountNumber').val(),
                 'OriginCountry': $('#shipFromCountryCode').val(),
@@ -472,11 +480,14 @@
                 'ServiceClass': $('#documentType').val(),
                 'ServiceType': 'Export',
                 'WeightinKG': parseFloat($('#chargeableWeight').val()),
-                'DeclaredValue': parseFloat($('#declaredValueForCarriage').val()),
-                'DeclaredValueCurr': $('#declaredValueForCarriageCurr').val(),
+
+                'DeclaredValue': val,
+                'DeclaredValueCurr': curr,
+
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
-                'InsuranceRequired' :  $('#insuranceCheckBox').is(':checked') ? true : false,
+
+                'InsuranceRequired' :  inc,
             };
             $.ajax({
                 url: '/get-ups-contracts',

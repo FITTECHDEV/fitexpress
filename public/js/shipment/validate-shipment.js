@@ -88,7 +88,6 @@ $(() => {
         function play() {
             /*Beep_3_alert*/
             let url = "/audio/Beep.mp3";
-            console.log(url);
             /*https://media.geeksforgeeks.org/wp-content/uploads/20190531135120/beep.mp3*/
             var audio = new Audio(url);
             audio.play();
@@ -289,20 +288,31 @@ $(() => {
         function processContract() {
             let status = true;
             /* Get Scm rates and charges*/
+            let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
+            let val = ''; let curr = '';
+            if (inc) {
+               val = parseFloat($('#declaredValueForCarriage').val());
+               curr = $('#declaredValueForCarriageCurr').val();
+            }
+
+            /* Get Scm rates and charges*/
             let data = {
                 'ClientCode': $('#shippersAccountNumber').val(),
                 'OriginCountry': $('#shipFromCountryCode').val(),
                 'DestCountryCode': $('#shipToCountryCode').val(),
                 'ServiceClass': $('#documentType').val(),
                 'ServiceType': 'Export',
-                'WeightinKG': $('#chargeableWeight').val(),
-                'DeclaredValue': $('#declaredValueForCarriage').val(),
-                'DeclaredValueCurr': $('#declaredValueForCarriageCurr').val(),
+                'WeightinKG': parseFloat($('#chargeableWeight').val()),
+
+                'DeclaredValue': val,
+                'DeclaredValueCurr': curr,
+
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
-                'InsuranceRequired' :  $('#insuranceCheckBox').is(':checked') ? true : false,
-            };
-            console.log(data);
+
+                'InsuranceRequired' :  inc,
+            };  
+
             $.ajax({
                 url: '/get-ups-contracts',
                 type: 'get',
@@ -310,12 +320,11 @@ $(() => {
                 data: data,
                 dataType: 'json',
                 success: function (response) {
-                    console.log(response);
                     if (response.Status === 'Failed') {
                         status = false;
                         swal({
                             title: response.Status,
-                            text: response.Status_Remark,
+                            text: response.Remark,
                             icon: "warning",
                             button: "Okay",
                             /*dangerMode: true,*/
@@ -719,7 +728,6 @@ $(() => {
                 declaredValueForCarriageVal.removeClass('is-invalid');
                 /*$('#msg_declared_value_for_carriage').text('');*/
             }
-            console.log(validation);
             return validation;
         }
         /**/

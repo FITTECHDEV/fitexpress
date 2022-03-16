@@ -10,9 +10,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use PhpParser\Node\Stmt\TryCatch;
 
 class SettingsController extends Controller
 {
@@ -29,6 +31,7 @@ class SettingsController extends Controller
 
         $userProfiles =  User::join('Cust_UserProfile', 'Cust_User.ID', '=', 'Cust_UserProfile.UserID')
                             ->whereNotNull('Cust_UserProfile.UserID')
+                            ->orderBy('Cust_User.FirstName')
                             ->paginate(10);
 
         $users =
@@ -133,12 +136,14 @@ class SettingsController extends Controller
     public function update(Request $request, $id)
     {
 
+
         $validated = $request->validate([
             'UPSAPIID' =>  'required',
             'UPSLoginID' => 'required',
             'UPSPassCode' => '',
-            'UserID' => 'required',
+            // 'UserID' => 'required',
         ]);
+
 
         if (!empty($validated['UPSPassCode'])) {
             $validated['UPSPassCode'] = Crypt::encryptString($validated['UPSPassCode']);
@@ -149,9 +154,9 @@ class SettingsController extends Controller
         $validated['UPSLoginID'] = Crypt::encryptString($validated['UPSLoginID']);
         $validated['UPSAPIID'] = Crypt::encryptString($validated['UPSAPIID']);
 
-        UserProfile::where('UserID', $validated['UserID'])->update($validated);
+        UserProfile::where('Id', $id)->update($validated);
 
-        return response()->json(['ok'=>true]);
+        return response()->json(['success'=>true, 'message' => 'Profile Updated!!']);
     }
 
     /**

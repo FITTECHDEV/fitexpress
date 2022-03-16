@@ -669,7 +669,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
                                     placeholder="Length" name="packageLength" id="packageLength" min="1.00"
-                                    value="{{old('packageLength','1.00')}}">
+                                    value="{{old('packageLength',$product_details->Length)}}">
                                 <span id="msg_package_length" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-3">
@@ -677,7 +677,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
                                     placeholder="Width" min="1.00"
-                                    value="{{old('packageWidth', $product_details ->Width)}}" name="packageWidth"
+                                    value="{{old('packageWidth', $product_details->Width)}}" name="packageWidth"
                                     id="packageWidth">
                                 <span id="msg_package_width" class="text-danger text-sm"></span>
                             </div>
@@ -686,7 +686,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
                                     placeholder="Height" name="packageHeight" id="packageHeight" min="1.00"
-                                    value="{{old('packageHeight', $product_details ->Height)}}">
+                                    value="{{old('packageHeight', $product_details->Height)}}">
                                 <span id="msg_package_height" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-3">
@@ -882,9 +882,9 @@
                                     <select name="paymentMethod" id="paymentMethod"
                                         class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                         <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode)
-                                            == 'Account') selected @endif>Account</option>
-                                        <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) ==
-                                            'Cash') selected @endif>Cash</option>
+                                            == 'Account') selected @endif>Account</option> 
+                                        <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
+                                        <option value="Cheque" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>Cheque</option>
                                         <option value="M-Pesa" @if(old('paymentMethod', $payment_details->PaymentMode)
                                             == 'M-Pesa') selected @endif>M-Pesa</option>
                                         <option value="Card" @if(old('paymentMethod', $payment_details->PaymentMode) ==
@@ -1046,7 +1046,7 @@
 <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
 <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 <script>
-    $('#chargeableWeight').val($('#packageWeight').val());
+    /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
     $(".btn-success").click(function(){ 
           var lsthmtl = $(".clone").html();

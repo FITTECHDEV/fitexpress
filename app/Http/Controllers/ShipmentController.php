@@ -670,7 +670,7 @@ class ShipmentController extends Controller
 
 
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
-            $api = new \Ups\Shipping($upsApiId, $upsLoginId, $upsLoginPassword , env('UPS_SANDBOX', true));
+            $api = new \Ups\Shipping($upsApiId, $upsLoginId, $upsLoginPassword , env('UPS_SANDBOX', false));
 
             // $label_specs = new ShipmentRequestLabelSpecification('');
 
@@ -1224,7 +1224,7 @@ class ShipmentController extends Controller
         $payment_details = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)
                             ->whereNull('DeletedOn')->first();
         $shipment_documents = FIT_ExpressDocument::where('ExpressShipmentInfoID', $shipment)
-                                // ->whereNull('DeletedOn')
+                                ->whereNotIn('DocumentType',['Receipt', 'AWB'])
                                 ->get();
 
         if (empty($shipment_package) || empty($ship_from_party_details) || empty($product_details) || empty($payment_details)) {
