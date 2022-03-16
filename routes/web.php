@@ -32,6 +32,9 @@ Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class,
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
 
+Route::get('/tracking/{tracking_number}',[ShipmentController::class, 'track'] )->middleware('auth');
+
+
 Route::get('/test/xml', [\App\Http\Controllers\SCMController::class, 'generateAndPushXML'])->middleware('auth');
 
 Route::get('/xml', function(){
