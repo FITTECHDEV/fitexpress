@@ -477,14 +477,6 @@
         /*Process contract details*/
         function calculate() {
             let status = true;
-
-            let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
-            let val = ''; let curr = '';
-            if (inc) {
-               val = parseFloat($('#declaredValueForCarriage').val());
-               curr = $('#declaredValueForCarriageCurr').val();
-            }
-
             /* Get Scm rates and charges*/
             let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
             let val = ''; let curr = '';
