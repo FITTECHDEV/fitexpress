@@ -1,6 +1,9 @@
 /node_modules
 /public/hot
 /public/storage
+/public/invoices
+/public/documents
+/public/labels
 /storage/*.key
 /vendor
 .env
@@ -13,3 +16,4 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+/version

@@ -55,7 +55,7 @@
         <table id="body">
             <tr>
                 <td>
-                    <div style="height:160; margin-right: 20px; margin-left: 10px ">
+                    <div style="height:130; margin-right: 20px; margin-left: 10px ">
                         <table class="">
                             <tr style="width: 380;">
                                 <th colspan="2">
@@ -101,7 +101,7 @@
                     </div>
                 </td>
                 <td>
-                    <div style="height:150; margin-right: 5px">
+                    {{-- <div style="height:150; margin-right: 5px">
                         <table class="">
                             <tr>
                                 <th>
@@ -140,16 +140,19 @@
                             <tr class="amnt">
                                 <th>
                                     <hr>
+                                    Total <br>
+                                    Round <br>
                                     Amt. Payable
                                 </th>
-
                                 <th style="text-align: right">
                                     <hr>
+                                    {{ number_format(($payment->AmtPaid - $payment->RoundoffBase),2) }} <br>
+                                    {{number_format($payment->RoundoffBase,2)}} <br>
                                     {{ number_format($payment->AmtPaid,2) }}
                                 </th>
                             </tr>
                         </table>
-                    </div>
+                    </div> --}}
 
                 </td>
             </tr>

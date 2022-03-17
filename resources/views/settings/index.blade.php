@@ -176,8 +176,12 @@
                                 </div>
                             </div>
                             <ul id="errors" class="alert alert-danger d-none"> </ul>
+<<<<<<< HEAD
                             <input type="hidden" name="UpdateUserID" id="UpdateUserID" class="">
 
+=======
+                            <input type="hidden" name="UserIDVal" id="UserIDVal" >
+>>>>>>> e258759df89c8617f36199b20809415640df56d9
                         </div>
 
                         <!-- Modal footer -->
@@ -241,6 +245,7 @@
     
     /*Show update modal*/
     function editProfile(id) {
+        console.log(id);
         /* get the profile data ajax*/
         let data = id;
         $.ajax({
@@ -248,6 +253,7 @@
             type: 'GET',
             datatype: 'json',
             success: function(response){
+                console.log(response);
                 if (response.toString().length > 0) {
                     /*Show the modal*/
                     $('#editModal').modal('show');
@@ -256,7 +262,11 @@
 
                     $('#userAccountType').text(response.user_profile.AccountType);
 
+<<<<<<< HEAD
                     $('#UpdateUserID').val(response.user_profile.Id);
+=======
+                    $('#UserIDVal').val(response.user_profile.UserID);
+>>>>>>> e258759df89c8617f36199b20809415640df56d9
                     $('#UPSLoginID').val(response.user_profile.UPSLoginID);
                     $('#UPSAPIID').val(response.user_profile.UPSAPIID);
                     /*$('#UPSPassCode').val(response.user_profile.UPSPassCode);*/
@@ -274,7 +284,11 @@
     function updateProfile(){
         /*Get form data -- serialize*/
         let data = $('#editForm').serializeArray();
+<<<<<<< HEAD
         let id = $('#UpdateUserID').val();
+=======
+        let id = $('#UserIDVal').val();
+>>>>>>> e258759df89c8617f36199b20809415640df56d9
         $.ajax({
             url: 'settings/'+id,
             type: 'POST',

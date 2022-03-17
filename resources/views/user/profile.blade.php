@@ -6,7 +6,6 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-md-3">
-
                     <!-- Profile Image -->
                     <div class="card card-primary card-outline">
                         <div class="card-body box-profile">
@@ -22,7 +21,6 @@
                     </div>
                     <!-- /.card -->
                 </div>
-{{--                {{dd($upsProfile[0])}}--}}
                 <!-- /.col -->
                 <div class="col-md-9">
                     <div class="card">
@@ -66,20 +64,6 @@
                                 </div>
                                 <!-- /.tab-pane -->
                                 <div class="tab-pane" id="addresses">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <label class="font-weight-500">Address Line One</label>
-                                            <div class="well">
-                                                {{$upsProfile[0]['Address_Line1']}}
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="font-weight-500">Address Line Two</label>
-                                            <div class="well">
-                                                {{$upsProfile[0]['Address_Line2']}}
-                                            </div></div>
-                                    </div>
-
                                 </div>
                                 <!-- /.tab-pane -->
                             </div>

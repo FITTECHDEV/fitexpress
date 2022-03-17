@@ -141,9 +141,14 @@ class SettingsController extends Controller
             'UPSAPIID' =>  'required',
             'UPSLoginID' => 'required',
             'UPSPassCode' => '',
-            // 'UserID' => 'required',
+            'UserIDVal' => 'required',
         ]);
 
+        $validated['UserID'] = $validated['UserIDVal'];
+
+        $validated = Arr::except($validated, array('UserIDVal'));
+
+    
 
         if (!empty($validated['UPSPassCode'])) {
             $validated['UPSPassCode'] = Crypt::encryptString($validated['UPSPassCode']);
@@ -154,7 +159,7 @@ class SettingsController extends Controller
         $validated['UPSLoginID'] = Crypt::encryptString($validated['UPSLoginID']);
         $validated['UPSAPIID'] = Crypt::encryptString($validated['UPSAPIID']);
 
-        UserProfile::where('Id', $id)->update($validated);
+        UserProfile::where('UserID', $id)->update($validated);
 
         return response()->json(['success'=>true, 'message' => 'Profile Updated!!']);
     }

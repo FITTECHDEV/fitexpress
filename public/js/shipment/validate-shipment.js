@@ -8,7 +8,7 @@ function countChar(val, count, show = nul) {
     }
   }
 $(() => {
-    
+
         /*Number input formatter*/
         document.querySelector('.number_input').addEventListener('focus', function (evt) {
             evt.target.select();
@@ -311,13 +311,12 @@ $(() => {
                 'FreightType': 'Prepaid',
 
                 'InsuranceRequired' :  inc,
-            };  
-
+            };
             $.ajax({
                 url: '/get-ups-contracts',
                 type: 'get',
                 async: false,
-                data: data,
+                "data": data,
                 dataType: 'json',
                 success: function (response) {
                     if (response.Status === 'Failed') {
@@ -340,7 +339,7 @@ $(() => {
                                 /*dangerMode: true,*/
                             });
                         }else{
-                            $('#paymentZone').val(response.Zone);
+                        $('#paymentZone').val(response.Zone);
                         $('.paymentZoneVal').text(response.Zone);
                         $('#zoneTblDisp').text(response.Zone);
 
@@ -371,8 +370,23 @@ $(() => {
                         $('.subTotalTblDisp').text(formatCurrency(sub_total));
 
                         let total_payable = parseFloat(response.VAT) + sub_total;
-                        $('#totalPayable').val(total_payable);
                         $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+
+                        /** round */
+                        let int_part = Math.trunc(total_payable); /** int part */
+                        let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
+
+                        /** Total amount payable */                        
+                        $('#roundAmnt').val(round);
+                        $('.roundTblDisp').text(formatCurrency(round));
+                        let totalVal = total_payable;
+                        if (round < 1) {
+                            totalVal = Number(totalVal+round).toFixed(2);
+                        }
+                        $('#totalAmnt').val(totalVal);
+                        $('#totalPayable').val(totalVal);
+
+                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
 
                         $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
                         $('#accountNo').val($('#shippersAccountNumber').val());
@@ -426,7 +440,7 @@ $(() => {
             if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0) {
                 validation = false;
                 $('#shipFromCountryOrTerritory').addClass('is-invalid');
-                /*$('#msg_ship_from_country_territory').text('This Field is Required.'); 
+                /*$('#msg_ship_from_country_territory').text('This Field is Required.');
             } else {
                 /*validation = true;*
                 $('#shipFromCountryOrTerritory').removeClass('is-invalid');

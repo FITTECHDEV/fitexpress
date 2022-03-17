@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
+    <Header>
+        <MessageType>Normal</MessageType>
+        <MessageVersion>1</MessageVersion>
+        <MessageIdentifier>7da71745-11f3-484e-8f0b-56127f2db8c5</MessageIdentifier>
+        <MessageDateTime>20200326053057</MessageDateTime>
+        <Partners>
+            <PartnerInformation>
+                <PartnerIdentifier>SCMProFit</PartnerIdentifier>
+                <PartnerName>SCMProFit</PartnerName>
+                <ContactInformation>
+                    <ContactName>Administrator</ContactName>
+                    <ContactNumber>1234569872</ContactNumber>
+                    <ContactEmail>admin@aurionpro.com</ContactEmail>
+                </ContactInformation>
+            </PartnerInformation>
+        </Partners>
+    </Header>
+    <Bookings>
+        <Booking>
+            <Action>Add</Action>
+            <BasicDetails>
+                <BookingType>Normal</BookingType>
+                <BookingNo>BKG_TEST1</BookingNo>
+                <ServiceClass>
+                    <Code>CLS</Code>
+                </ServiceClass>
+                <BookingDate>20200313</BookingDate>
+                <Client>
+                    <Code>TSTC01</Code>
+                </Client>
+                <Shipper>
+                    <Code>TSTSHP01</Code>
+                </Shipper>
+                <ShipperClient>false</ShipperClient>
+                <ShipperReferenceNo/>
+                <Consignee>
+                    <Code>TSTCON01</Code>
+                </Consignee>
+                <ConsigneeClient>false</ConsigneeClient>
+                <ConsigneeReferenceNo/>
+                <INCOTerms/>
+                <PaymentTerms/>
+                <PONo/>
+                <PODate/>
+                <AccountManagement>
+                    <SalesPIC>
+                        <Code> </Code>
+                    </SalesPIC>
+                    <CustomerServicePIC>
+                        <Code> </Code>
+                    </CustomerServicePIC>
+                </AccountManagement>
+                <Movement>
+                    <MovementType/>
+                    <ShipmentMode/>
+                    <PlaceOfReceipt>
+                        <Code> </Code>
+                    </PlaceOfReceipt>
+                    <PlaceOfDelivery>
+                        <Code> </Code>
+                    </PlaceOfDelivery>
+                    <RequestedShipmentDate>
+                        <Date>20190320</Date>
+                        <Time>0000</Time>
+                        <TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
+                    </RequestedShipmentDate>
+                    <RequestedArrivalDate>
+                        <Date>20190320</Date>
+                        <Time>0000</Time>
+                        <TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
+                    </RequestedArrivalDate>
+                    <TransportationMode/>
+                    <ShipmentType/>
+                </Movement>
+                <PackageSummary>
+                    <TotalPackages>
+                        <Value></Value>
+                        <Uom></UOM>
+                    </TotalPackages>
+                    <Volume>
+                        <Value>10</Value>
+                        <Uom></Uom>
+                    </Volume>
+                    <Weight>
+                        <NetWeight></NetWeight>
+                        <GrossWeight></GrossWeight>
+                        <Uom>KG</Uom>
+                    </Weight>
+                    <Remarks> </Remarks>
+                    <ShippingInstruction> </ShippingInstruction>
+                    <HandlingInfo> </HandlingInfo>
+                    <NatureOfGoods> </NatureOfGoods>
+                </PackageSummary>
+                <SystemInformation>
+                    <BookingOffice>
+                        <Code>TST</Code>
+                    </BookingOffice>
+                    <Source>Entry</Source>
+                </SystemInformation>
+                <ServiceTemplateName/>
+            </BasicDetails>
+            <Products>
+                <Product>
+                    <Action>Add</Action>
+                    <ProductCode>TSTPD01</ProductCode>
+                    AirCommodityCode
+                    Remarks
+                    <Quantity>
+                        <Value>200</Value>
+                        <Uom>PCS</Uom>
+                    </Quantity>
+                    <UnitVolume>
+                        <Value>1</Value>
+                        <Uom>CBM</Uom>
+                    </UnitVolume>
+                    <UnitWeight>
+                        <NetWeight>1</NetWeight>
+                        <GrossWeight>1.1</GrossWeight>
+                        <VolumeWeight></VolumeWeight>
+                        <ChargeableWeight></ChargeableWeight>
+                        <Uom>CBM</Uom>
+                    </UnitWeight>
+                    <UnitRate>
+                        <Value></Value>
+                        <Currency></Currency>
+                    </UnitRate>
+                    <OrderDetails>
+                        <ManufacturingDate/>
+                        <ExpiryDate/>
+                        <PONo/>
+                        <InvoiceNo/>
+                        <CountryOfManufacturing>
+                            <Code></Code>
+                        </CountryOfManufacturing>
+                        <SKULineNo>000010</SKULineNo>
+                        <UPCNo/>
+                        <BatchNo/>
+                        <LotNo/>
+                        <SerialNo/>
+                        <MarksAndNumbers/>
+                        <PackageUom/>
+                        <KittingDeKittingPreference/>
+                        <Grade/>
+                        <InventoryMark/>
+                        <InventoryCategory/>
+                    </OrderDetails>
+                    <IntegrationDetails>
+                        <ItemTypeCode/>
+                        <HSCode/>
+                    </IntegrationDetails>
+                    <Customs>
+                        <ImportCustomsEntryNo/>
+                        <ExportCustomsEntryNo/>
+                    </Customs>
+                </Product>
+            </Products>
+            <Services>
+                <Service>
+                    <ServiceType>Warehouse</ServiceType>
+                    <ProcessType>Inbound</ProcessType>
+                    <PlaceOfReceipt>
+                        <Code> </Code>
+                    </PlaceOfReceipt>
+                    <PlaceOfDelivery>
+                        <Code> </Code>
+                    </PlaceOfDelivery>
+                    <PortOfLoading>
+                        <Code> </Code>
+                    </PortOfLoading>
+                    <PortOfDischarge>
+                        <Code> </Code>
+                    </PortOfDischarge>
+                    <ETD>
+                        <Date>20190320</Date>
+                        <Time>0000</Time>
+                        <TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
+                    </ETD>
+                    <ETA>
+                        <Date>20190320</Date>
+                        <Time>0000</Time>
+                        <TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
+                    </ETA>
+                    <ServiceClass>
+                        <Code>CLS</Code>
+                    </ServiceClass>
+                    <ManagedBy/>
+                    <OwnerOfficeorSite>
+                        <Code>TST</Code>
+                    </OwnerOfficeorSite>
+                    <ExecutingOfficeorSite>
+                        <Code>TST</Code>
+                    </ExecutingOfficeorSite>
+                    <PrimaryService>true</PrimaryService>
+                    <Action>Execute</Action>
+                </Service>
+            </Services>
+        </Booking>
+    </Bookings>
+</Message>
