@@ -312,12 +312,11 @@ $(() => {
 
                 'InsuranceRequired' :  inc,
             };
-
             $.ajax({
                 url: '/get-ups-contracts',
                 type: 'get',
                 async: false,
-                data: data,
+                "data": data,
                 dataType: 'json',
                 success: function (response) {
                     if (response.Status === 'Failed') {
@@ -387,7 +386,7 @@ $(() => {
                         $('#totalAmnt').val(totalVal);
                         $('#totalPayable').val(totalVal);
 
-                        $('.totalAmntroundTblDisp').text(totalVal);
+                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
 
                         $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
                         $('#accountNo').val($('#shippersAccountNumber').val());

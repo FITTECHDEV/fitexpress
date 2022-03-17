@@ -281,8 +281,9 @@ class ShipmentController extends Controller
 
     public function getUpsContracts($data = [])
     {
+        // dd(request());
 
-        if (\request()->ajax()) {
+        if (\request()->method() == 'GET') {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
             $DestCountryCode = \request()->DestCountryCode;
@@ -425,7 +426,7 @@ class ShipmentController extends Controller
 
         // if kes return base else return usd
 
-        if (\request()->ajax()) {
+        if (\request()->method() == 'GET') {
         //     if ($DeclaredValueCurr == 'KES') {
                 $ajax_response = [
                     'Status' => $response[0]->Status,
@@ -634,7 +635,7 @@ class ShipmentController extends Controller
         // Add shipment Package
         $package = new \Ups\Entity\Package();
         $package->getPackagingType()->setCode(\Ups\Entity\PackagingType::PT_PACKAGE); //02
-        $package->getPackageWeight()->setWeight($product_details->GrossWeight);
+        $package->getPackageWeight()->setWeight($product_details->ChgWeight);
         $unit = new \Ups\Entity\UnitOfMeasurement;
         $unit->setCode(\Ups\Entity\UnitOfMeasurement::UOM_KGS);//KGS
         $package->getPackageWeight()->setUnitOfMeasurement($unit);
@@ -655,8 +656,19 @@ class ShipmentController extends Controller
 
         // Add this package
         $shipment->addPackage($package);
+        // dd($shipment);
+        // reference
+        // Set Reference Number
+        $referenceNumber = new \Ups\Entity\ReferenceNumber;
+        if (true) {
+            $referenceNumber->setCode(\Ups\Entity\ReferenceNumber::CODE_RETURN_AUTHORIZATION_NUMBER);
+            $referenceNumber->setValue($shipment_package->ShipementReferenceNo1);
+        } else {
+            $referenceNumber->setCode(\Ups\Entity\ReferenceNumber::CODE_INVOICE_NUMBER);
+            $referenceNumber->setValue($shipment_package->ShipementReferenceNo1);
+        }
+        $shipment->setReferenceNumber($referenceNumber);
 
-            // dd($shipment);
         // Get shipment info
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
@@ -686,12 +698,12 @@ class ShipmentController extends Controller
                 $label_file = $accept->PackageResults->TrackingNumber . ".gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
                 $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
                 $ifp = fopen($label_file, 'wb'); //file
-                fwrite($ifp, base64_decode($base64_string)); //create fiel
+                fwrite($ifp, base64_decode($base64_string)); //create file
 
                 // $html2pdf = new Html2Pdf();
-                $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A4', 'en');
+                $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
                 // $html2pdf->setModeDebug();
-                $html2pdf->writeHTML('<page><img src="'.$label_file.'" alt="logo"></page>');
+                $html2pdf->writeHTML('<img src="data:image/gif;base64, '.$base64_string.'" alt="logo">');
                 $html2pdf->output(public_path('labels/pdf/'.$accept->PackageResults->TrackingNumber.'.pdf'),'F');
                 // generate invoice
 
@@ -1280,7 +1292,6 @@ class ShipmentController extends Controller
     public function update(Request $request, $shipment)
     {
         
-        // dd( (float)str_replace(',', '', $request->packageLength));
 
         if ($request->complete) {
             $validator = $request->validate([
@@ -1400,7 +1411,6 @@ class ShipmentController extends Controller
                 'LastModifiedBy' => $full_name,
             ]);
 
-// dd($request->chargeableWeight);
 
             //*update product details
             $fitExpressProductDetails = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)
@@ -1560,7 +1570,6 @@ class ShipmentController extends Controller
         } catch (QueryException  $e) {
             Log::warning($e->getMessage());
 
-            // dd($e); exit();
             Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);;
             DB::rollBack();
             return redirect()->back()->withInput();

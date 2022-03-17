@@ -89,9 +89,9 @@
                 <th>Transaction ID</th>
                 <th>Amount</th>
                 <th>Status</th>
-                {{-- @if(auth()->User()->userProfile->isAdmin())
+                @if(auth()->User()->userProfile->isAdmin())
                 <th>Created By</th>
-                @endif --}}
+                @endif
 
                 <th>Functions</th>
             </thead>
@@ -142,9 +142,9 @@
                             @endif
                         @endif
                     </td>
-                    {{-- @if(auth()->User()->userProfile->isAdmin())
+                    @if(auth()->User()->userProfile->isAdmin())
                         <td>{{ $shipment->CreatedBy ?? '' }}</td>
-                    @endif --}}
+                    @endif 
                     <td>
 
                         <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip"

@@ -18,8 +18,9 @@
                                     <select class="custom-select" name="shipFromCountryCode" id="shipFromCountryCode">
                                         <option value="" selected disabled></option>
                                         @forelse ($countries as $country)
+                                       {{-- <!-- $country->CountCode -->--}}
                                         <option value="{{$country->CountCode}}"
-                                            @if(old('shipFromCountryCode')==$country->CountCode) selected
+                                            @if(old('shipFromCountryCode',$country->CountCode) == 'KE') selected
                                             @endif>{{$country->CountryName}}</option>
                                         @empty
                                         <option value="" disabled>No Country Data</option>
@@ -555,6 +556,22 @@
                         let total_payable = parseFloat(response.VAT) + sub_total;
                         $('#totalPayable').val(total_payable);
                         $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+
+                         /** round */
+                         let int_part = Math.trunc(total_payable); /** int part */
+                        let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
+
+                        /** Total amount payable */                        
+                        $('#roundAmnt').val(round);
+                        $('.roundTblDisp').text(formatCurrency(round));
+                        let totalVal = total_payable;
+                        if (round < 1) {
+                            totalVal = Number(totalVal+round).toFixed(2);
+                        }
+                        $('#totalAmnt').val(totalVal);
+                        $('#totalPayable').val(totalVal);
+
+                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
 
                         $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
                         $('#accountNo').val($('#shippersAccountNumber').val());
