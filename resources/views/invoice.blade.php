@@ -165,7 +165,7 @@
             $split = explode('.',$payment->AmtPaid);
             $whole = $payment->convertNumber($split[0].".0");
             $cents = $payment->convertNumber($split[1].".0");
-            echo $whole." "; echo ($payment->BillingCurrencyCode == 'USD') ? ' USD' : ' KSH'; echo " and ".$cents." cents"; ?>
+            echo $whole." "; echo ' KSH'; echo " and ".$cents." cents"; ?>
                 </b>), for shipment Details Mentioned Above. </p><p>
                 Payment Mode : <b>{{ $payment->PaymentMode }}</b> Transaction Number : <b>{{ $payment->RefNo }}</b>
             </p>

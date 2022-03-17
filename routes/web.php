@@ -31,54 +31,55 @@ Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class,
 
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
-// Route::get('/test/{id}', function($id){
-//     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
-//     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
+Route::get('/test/{id}', function($id){
+    abort(404);
+    $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
+    $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
 
-//     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-//     $rcpt = '';
-//     // update the receipt no columnt
-//     if ($payment->ReceiptNo == '') {
-//         $pay = new FIT_ExpressPaymentDetail();
-//         $rcpt = $pay->generateReceiptNo();
-//         // generate invoice / receipt no
-//       FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
-//             'ReceiptNo' => $rcpt
-//         ]);
-//     }else{
-//        $rcpt = $payment->ReceiptNo;
-//     }
-//     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+    $rcpt = '';
+    // update the receipt no columnt
+    if ($payment->ReceiptNo == '') {
+        $pay = new FIT_ExpressPaymentDetail();
+        $rcpt = $pay->generateReceiptNo();
+        // generate invoice / receipt no
+      FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
+            'ReceiptNo' => $rcpt
+        ]);
+    }else{
+       $rcpt = $payment->ReceiptNo;
+    }
+    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-//     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-//             ->where('PartyType', 'shipTo')->pluck('Country');
+    $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+            ->where('PartyType', 'shipTo')->pluck('Country');
 
-//     $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-//             ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
+    $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+            ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName','CompanyName')->first();
 
-//     $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
+    $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
 
-//     // append the logo
-//     $path = public_path().'/images/freight-in-time-logo-Edit.png';
-//     $type = pathinfo($path, PATHINFO_EXTENSION);
-//     $data = file_get_contents($path);
-//     $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
+    // append the logo
+    $path = public_path().'/images/freight-in-time-logo-Edit.png';
+    $type = pathinfo($path, PATHINFO_EXTENSION);
+    $data = file_get_contents($path);
+    $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
 
-//     // pdf
-//     $content = view('invoice',['logo'=>$logo,'shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
-//     'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
+    // pdf
+    $content = view('invoice',['logo'=>$logo,'shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
+    'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
 
    
-//             $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
-//             $html2pdf->setDefaultFont('arial');
-//             // $html2pdf->setModeDebug();
-//             $html2pdf->writeHTML($content);
-//             // save to invoice folder i
-//           return  $html2pdf->Output();
+            $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
+            $html2pdf->setDefaultFont('arial');
+            // $html2pdf->setModeDebug();
+            $html2pdf->writeHTML($content);
+            // save to invoice folder i
+          return  $html2pdf->Output();
           
 
-// });
+});
 
 // Route::get('/rate', function(){
 

@@ -634,7 +634,7 @@ class ShipmentController extends Controller
         // Add shipment Package
         $package = new \Ups\Entity\Package();
         $package->getPackagingType()->setCode(\Ups\Entity\PackagingType::PT_PACKAGE); //02
-        $package->getPackageWeight()->setWeight($product_details->GrossWeight);
+        $package->getPackageWeight()->setWeight($product_details->ChgWeight);
         $unit = new \Ups\Entity\UnitOfMeasurement;
         $unit->setCode(\Ups\Entity\UnitOfMeasurement::UOM_KGS);//KGS
         $package->getPackageWeight()->setUnitOfMeasurement($unit);
