@@ -22,7 +22,7 @@
         --}}
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
                 class="icon-plus"></i>
-            New</a> 
+            New</a>
             <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
 
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
@@ -916,15 +916,16 @@
                                 <th>Invoice/Receipt</th>
                                 <td>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted')
-                                    {{ $payment_details->ReceiptNo }}
-                                    <a href="{{ asset('/invoices/'.$payment_details->ReceiptNo.'.pdf') }}"
-                                        target="_blank">
-                                        <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                    </a>
+                                        {{ $payment_details->ReceiptNo }}
+                                        <a href="{{ asset('/invoices/'.$payment_details->ReceiptNo.'.pdf') }}"
+                                           target="_blank">
+                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip"
+                                                  title="Preview"></span>
+                                        </a>
                                     @endif
                                 </td>
                             </tr>
-                            <tr >
+                            <tr>
                                 <th class="mb-0">Attachment(s) <br>
                                     {{-- <small class="muted">
                                         <a class="addAttachment" type="" style="">
@@ -933,23 +934,24 @@
                                     </small> --}}
                                 </th>
                                 <td class="mb-0">
-                                    <ul class="mb-0"  style="list-style-type: none">
+                                    <ul class="mb-0" style="list-style-type: none">
                                         @forelse ($shipment_documents as $document)
-                                        <li class=""> 
-                                                {{$document->DocumentType}} 
+                                            <li class="">
+                                                {{$document->DocumentType}}
                                                 <a href="{{ asset('/documents/'.$document->Name) }}"
-                                                target="_blank">
-                                                <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                            </a>
-                                        
-                                        </li>
-                                    @empty
-                                    @endforelse
-                                    </ul>                                    
+                                                   target="_blank">
+                                                    <span class="mdi mdi-open-in-new" data-toggle="tooltip"
+                                                          title="Preview"></span>
+                                                </a>
+
+                                            </li>
+                                        @empty
+                                        @endforelse
+                                    </ul>
                                 </td>
-                            </tr>  
+                            </tr>
                         </table>
-                        
+
                     </div>
                     {{-- /end of left column --}}
                     {{-- right column --}}

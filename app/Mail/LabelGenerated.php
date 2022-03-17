@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
@@ -30,7 +29,7 @@ class LabelGenerated extends Mailable
      */
     public function build()
     {
-        $message = $this->subject("Shipment ".$this->shipmentEmailDetails['shipmentInfo']['shipmentNo']." to ".$this->shipmentEmailDetails['shipToCountry']." has been confirmed")
+        $message = $this->subject("Shipment " . $this->shipmentEmailDetails['shipmentInfo']['shipmentNo'] . " to " . $this->shipmentEmailDetails['shipToCountry'] . " has been confirmed")
             ->markdown('emails.shipment.label-generated')
             ->with([
                 'attentionName' => $this->shipmentEmailDetails['mailToName'],
