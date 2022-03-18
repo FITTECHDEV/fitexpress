@@ -654,28 +654,29 @@ class ShipmentController extends Controller
         $package->setDescription($product_details->GoodDescription);
         // $package->setDescription('Small Package');
 
+
         // Add this package
         $shipment->addPackage($package);
-        // dd($shipment);
-        // reference
+      
         // Set Reference Number
         $referenceNumber = new \Ups\Entity\ReferenceNumber;
-        if (true) {
-            $referenceNumber->setCode(\Ups\Entity\ReferenceNumber::CODE_RETURN_AUTHORIZATION_NUMBER);
-            $referenceNumber->setValue($shipment_package->ShipementReferenceNo1);
-        } else {
-            $referenceNumber->setCode(\Ups\Entity\ReferenceNumber::CODE_INVOICE_NUMBER);
-            $referenceNumber->setValue($shipment_package->ShipementReferenceNo1);
-        }
+        $referenceNumber->setCode(\Ups\Entity\ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+        $referenceNumber->setValue($shipment_package->ShipmentReferenceNo1);
+        $referenceNumber->setBarCodeIndicator(1);
         $shipment->setReferenceNumber($referenceNumber);
 
+        $referenceNumber2 = new \Ups\Entity\ReferenceNumber;
+        $referenceNumber2->setCode(\Ups\Entity\ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+        $referenceNumber2->setValue($shipment_package->ShipmentReferenceNo2);
+        $shipment->setReferenceNumber2($referenceNumber2);
+
+        // dd($shipment);
         // Get shipment info
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
             $shipment->setPaymentInformation(new \Ups\Entity\PaymentInformation('prepaid', (object)array("AccountNumber" => $account->ShippingAccount)));
-
+           
             // decrypt logins
-
             $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
             $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);

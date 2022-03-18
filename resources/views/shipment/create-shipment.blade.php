@@ -741,7 +741,7 @@
                         {{-- reference 1 --}}
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="referenceOne">Reference #1</label>
+                                <label for="referenceOne">Reference #1 (Waybill Number)</label>
                                 <input type="text" name="referenceOne" value="{{ old('referenceOne') }}"
                                        class="form-control form-control-sm" id="referenceOne"
                                        placeholder="Reference #1">
@@ -768,7 +768,7 @@
                         {{-- reference 2 --}}
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="referenceTwo">Reference #2</label>
+                                <label for="referenceTwo">Reference #2 (Other)</label>
                                 <input type="text" name="referenceTwo" value="{{ old('referenceTwo') }}"
                                        class="form-control form-control-sm " id="referenceTwo"
                                        placeholder="Reference #2">
