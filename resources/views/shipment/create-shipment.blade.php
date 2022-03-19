@@ -741,7 +741,7 @@
                         {{-- reference 1 --}}
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="referenceOne">Reference #1</label>
+                                <label for="referenceOne">Reference #1 (Waybill Number)</label>
                                 <input type="text" name="referenceOne" value="{{ old('referenceOne') }}"
                                        class="form-control form-control-sm" id="referenceOne"
                                        placeholder="Reference #1">
@@ -768,7 +768,7 @@
                         {{-- reference 2 --}}
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="referenceTwo">Reference #2</label>
+                                <label for="referenceTwo">Reference #2 (Other)</label>
                                 <input type="text" name="referenceTwo" value="{{ old('referenceTwo') }}"
                                        class="form-control form-control-sm " id="referenceTwo"
                                        placeholder="Reference #2">
@@ -797,6 +797,7 @@
                             <input type="hidden" class="form-control form-control-sm number_input num_input" name="subTotal" id="subTotal" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat" id="vat" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input" name="totalPayable" id="totalPayable" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt" id="roundAmnt" readonly>
 
                             <table class="table table-striped table-hover table-sm ">
                                 <tr>
@@ -833,10 +834,11 @@
                                 </tr>
                                 <tr>
                                     <th>Payment Method</th>
-                                    <td >
+                                    <td>
                                         <select name="paymentMethod" id="paymentMethod" class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                             <option value="Account" @if(old('paymentMethod') == 'Account') selected @endif>Account</option>
                                             <option value="Cash" @if(old('paymentMethod') == 'Cash') selected @endif>Cash</option>
+                                            <option value="Cheque" @if(old('paymentMethod') == 'Cheque') selected @endif>Cheque</option>
                                             <option value="M-Pesa" @if(old('paymentMethod') == 'M-Pesa') selected @endif>M-Pesa</option>
                                             <option value="Card" @if(old('paymentMethod') == 'Card') selected @endif>Card</option>
                                         </select>
@@ -924,6 +926,18 @@
                                             <td>
                                                 {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
                                                 <span class="float-right font-weight-bold totalPayableTblDisp"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>ROUND</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold roundTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                            </td>
                                         </tr>
                                         </table>
                                     </div>

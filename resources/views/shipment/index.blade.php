@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('styles')
+
 @endsection
 
 @section('content')
@@ -20,10 +21,6 @@
                 <div class="card-body p-2">
                     <p class="mb-3">Pending</p>
                     <p class="fs-30">{{ $data['Pending']['aggregate'] ?? 0}}</p>
-                    {{-- <p>{{ isset($data['Pending']['aggregate']) ? number_format((($data['Pending']['aggregate'] > 0 &&
-                        $shipments->count() > 0) ? ($data['Pending']['aggregate']/$shipments->count())*100 : ''),2) :
-                        '0.00' }}%</p> --}}
-
                 </div>
             </div>
         </div>
@@ -32,9 +29,6 @@
                 <div class="card-body p-2">
                     <p class="mb-3">Submitted</p>
                     <p class="fs-30">{{ $data['Submitted']['aggregate'] ?? 0}}</p>
-                    {{-- <p>{{ isset($data['Submitted']['aggregate']) ? number_format((($data['Submitted']['aggregate'] > 0
-                        && $shipments->count() > 0) ? ($data['Submitted']['aggregate']/$shipments->count())*100 : ''),2)
-                        : '0.00' }}%</p> --}}
                 </div>
             </div>
         </div>
@@ -43,9 +37,6 @@
                 <div class="card-body p-2">
                     <p class="mb-3">Cancelled</p>
                     <p class="fs-30">{{ $data['Cancelled']['aggregate'] ?? 0 }}</p>
-                    {{-- <p>{{ isset($data['Cancelled']['aggregate']) ? number_format((($data['Cancelled']['aggregate'] > 0
-                        && $shipments->count() > 0) ? ($data['Cancelled']['aggregate']/$shipments->count())*100 : ''),2)
-                        : '0.00' }}%</p> --}}
                 </div>
             </div>
         </div>
@@ -73,9 +64,9 @@
 <div class="tab-content" id="pills-tabContent">
     <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
        <div class="table-responsive">
-           <table id="shipmentTable"class="display nowrap table table-bordered table-hover table-sm " >
+           <table id="shipmentTable" class="table table-sm table-hover">
+           {{-- class="display nowrap table table-bordered table-hover table-sm " > --}}
             <thead>
-                {{-- <th>ID</th> --}}
                 <th>Tracking No.</th>
                 <th>Shipper</th>
                 <th>Consignee</th>
@@ -88,64 +79,55 @@
                 <th>Transaction ID</th>
                 <th>Amount</th>
                 <th>Status</th>
-                {{-- @if(auth()->User()->userProfile->isAdmin())
+                @if(auth()->User()->userProfile->isAdmin())
                 <th>Created By</th>
-                @endif --}}
+                @endif
 
                 <th>Functions</th>
             </thead>
             <tbody>
                 @forelse ($shipments as $key => $shipment)
                 <tr>
-                    {{-- <td>{{ ++$key }}</td> --}}
                     <td>
-                        {!! $shipment->UPSTrackingNo ?? '<span class="text-warning"><i
-                                class="mdi mdi-information-outline"></i> Pending</span>'!!}
-                        {{-- @if ($shipment->ShipmentStatus === 'Submitted')
-                        <a href="{{asset($shipment->Filename)}}" target="_blank">
-                            <span class="mdi mdi-open-in-new"></span>
-                        </a>
-                        @endif --}}
+                        {!! $shipment->UPSTrackingNo ?? '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>'!!}
                     </td>
                     <td>
                         @php
-                        $shipFromCompanyName = $shipment->fit_express_party_detail->where('PartyType',
-                        'shipFrom')->first()->CompanyName;
-                        echo substr($shipFromCompanyName,0,30).'...';
+                            $shipTo = $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first();
+                            $shipFrom = $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first();
                         @endphp
+                        {{ $shipFrom->CompanyName ?? ''}}
                     </td>
-                    <td>Consignee</td>
-                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first()->Country }}</td>
+                    <td>{{$shipTo->CompanyName ?? ''}}</td>
+                    <td>{{ $shipTo->Country ?? ''}}</td>
                     <td>Package</td>
                     <td>{{ number_format((float)$shipment->fit_express_product_details->ChgWeight, 2) }}</td>
-                    <td>{{ $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first()->Country }}</td>
+                    <td>{{ $shipFrom->ShipFromAttentionName }} : {{$shipFrom->ContactPhoneNo}}</td>
                     <td>{{  $shipment->fit_express_payment_details->ReceiptNo ?? 'Pending' }}</td>
                     <td>{{  $shipment->fit_express_payment_details->PaymentMode ?? 'Pending' }}</td>
                     <td>{{  $shipment->fit_express_payment_details->RefNo ?? 'Pending' }}</td>
                     <td>{{  number_format($shipment->fit_express_payment_details->AmtPaid, 2) }}</td>
-
                     <td>
                         @if (Auth::user()->userProfile->Role == 'Agent')
                             @if ($shipment->ShipmentStatus === 'Pending')
-                            <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
+                                <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
                             @else
-                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
                             @endif
                         @else
                             @if ($shipment->ShipmentStatus === 'Pending')
-                            <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
-                            <br><span class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
+                                <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
+                                <br><span class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
                             @else
-                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
-                            <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
+                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                                <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
                             @endif
                         @endif
                     </td>
-                    {{-- @if(auth()->User()->userProfile->isAdmin())
+                    @if(auth()->User()->userProfile->isAdmin())
                         <td>{{ $shipment->CreatedBy ?? '' }}</td>
-                    @endif --}}
+                    @endif 
                     <td>
-
                         <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip"
                             title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
                             @if ($shipment->ShipmentStatus == 'Pending')
@@ -158,24 +140,10 @@
                         <a href="{{ asset('/invoices/'.\Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0].'.pdf') }}" target="_black"  class="btn btn-sm btn-outline-success" data-toggle="tooltip" title="Receipt">
                             <span class="mdi mdi-receipt"></span>
                         </a>
-                        {{-- /invoice/{{ $shipment->Id }} --}}
                         <a href="{{asset('labels/'.$shipment->UPSTrackingNo.'.gif')}}" target="_blank" class="btn btn-sm btn-outline-primary" data-toggle="tooltip"
                             title="Label">
                             <span class="mdi mdi-label-outline"></span>
                         </a>
-                        @endif
-
-                        @if (Auth::user()->userProfile->AccountType == 'Agent')
-                        {{-- process shipment UPS --}}
-                        {{-- @if ($shipment->ShipmentStatus == 'Pending')
-                        <a href="#" id="{{ $shipment->Id }}" class="btn btn-sm btn-outline-warning pay"
-                            data-toggle="tooltip" title="Create"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
-                        @endif --}}
-                        @else
-                        {{-- @if ($shipment->ShipmentStatus == 'Pending')
-                        <a href="#" id="{{ $shipment->Id }}" class="btn btn-sm btn-outline-warning pay"
-                            data-toggle="tooltip" title="Create"><span class="mdi mdi-arrow-up-bold-circle"></span></a>
-                        @endif --}}
                         @endif
                     </td>
                 </tr>
@@ -193,14 +161,12 @@
 @endsection
 
 @section('scripts')
-{{-- <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script> --}}
-{{-- <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.js"></script> --}}
 <script>
     $(function () {
 
            let shipmentTable = $('#shipmentTable').DataTable({
-                /* "order": [[ 5, "desc" ]]*/
-                 responsive: true,
+                /* "order": [[ 5, "desc" ]]*
+                 responsive: true,*/
                /* dom: 'Blfrtip',
                 buttons: [
                      'copy',
@@ -215,17 +181,19 @@
             /* Configure Export Buttons*/
         new $.fn.dataTable.Buttons( shipmentTable, {
             buttons: [
-                {
+               /* {
                     text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
                     extend: 'copy',
                     className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-copy ttip'
-                }, {
+                },
+                {
                     text: '<i class="fa fa-lg fa-file-text-o"  title="CSV"></i>',
                     extend: 'csv',
                     className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-csv ttip',
                     title: export_filename,
                     extension: '.csv'
-                }, {
+                }, */
+                {
                     text: '<i class="fa fa-lg fa-file-excel-o"  title="Excel"></i>',
                     extend: 'excel',
                     className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-xls ttip',
@@ -244,7 +212,7 @@
         } );
 
             /* Add the Export buttons to the toolbox*/
-            shipmentTable.buttons( 0, null ).container().appendTo( '#export-shipments' );
+            shipmentTable.buttons( 0, null ).container().appendTo('#export-shipments');
 
             /* Configure Print Button
             new $.fn.dataTable.Buttons( shipmentTable, {
@@ -256,10 +224,10 @@
                     }
                 ]
             } );*/
- 
+
             /* Add the Print button to the toolbox
             shipmentTable.buttons( 1, null ).container().appendTo( '#print-shipments' );*/
-            
+
 
             searchTable('Pending');
             $('#all').on( 'click', function () {

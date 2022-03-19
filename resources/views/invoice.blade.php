@@ -55,7 +55,7 @@
         <table id="body">
             <tr>
                 <td>
-                    <div style="height:160; margin-right: 20px; margin-left: 10px ">
+                    <div style="height:130; margin-right: 20px; margin-left: 10px ">
                         <table class="">
                             <tr style="width: 380;">
                                 <th colspan="2">
@@ -101,7 +101,7 @@
                     </div>
                 </td>
                 <td>
-                    <div style="height:150; margin-right: 5px">
+                    {{-- <div style="height:150; margin-right: 5px">
                         <table class="">
                             <tr>
                                 <th>
@@ -140,16 +140,19 @@
                             <tr class="amnt">
                                 <th>
                                     <hr>
+                                    Total <br>
+                                    Round <br>
                                     Amt. Payable
                                 </th>
-
                                 <th style="text-align: right">
                                     <hr>
+                                    {{ number_format(($payment->AmtPaid - $payment->RoundoffBase),2) }} <br>
+                                    {{number_format($payment->RoundoffBase,2)}} <br>
                                     {{ number_format($payment->AmtPaid,2) }}
                                 </th>
                             </tr>
                         </table>
-                    </div>
+                    </div> --}}
 
                 </td>
             </tr>
@@ -165,7 +168,7 @@
             $split = explode('.',$payment->AmtPaid);
             $whole = $payment->convertNumber($split[0].".0");
             $cents = $payment->convertNumber($split[1].".0");
-            echo $whole." "; echo ($payment->BillingCurrencyCode == 'USD') ? ' USD' : ' KSH'; echo " and ".$cents." cents"; ?>
+            echo $whole." "; echo ' KSH'; echo " and ".$cents." cents"; ?>
                 </b>), for shipment Details Mentioned Above. </p><p>
                 Payment Mode : <b>{{ $payment->PaymentMode }}</b> Transaction Number : <b>{{ $payment->RefNo }}</b>
             </p>

@@ -286,6 +286,7 @@
                                     <th>TOTAL AMOUNT PAYED</th>
                                     <td>{{$payment_details->BillingCurrencyCode}} {{number_format($payment_details->AmtPaid , 2)?? "-"}}</td>
                                 </tr>
+                                
                             </table>
                         </div>
                     </div>

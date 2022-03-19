@@ -14,8 +14,6 @@ class User extends Authenticatable
 
     protected $table = 'Cust_User';
 
-    // protected $primaryKey = 'uuid';
-
     public $timestamps = false;
 
     protected $primaryKey  = 'LoginID';
@@ -41,7 +39,7 @@ class User extends Authenticatable
         'ChangePassword',
         'Code',
         'password'
-];
+    ];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -62,6 +60,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+
     public function getFullNameAttribute(){
         return $this->FirstName.' '.$this->LastName;
     }
@@ -70,5 +69,5 @@ class User extends Authenticatable
     {
         return $this->hasOne(UserProfile::class, 'UserID', 'ID');
     }
-   
+
 }

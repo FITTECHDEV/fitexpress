@@ -668,7 +668,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
                                     placeholder="Length" name="packageLength" id="packageLength" min="1.00"
-                                    value="{{old('packageLength','1.00')}}">
+                                    value="{{old('packageLength', $product_details ->Length)}}">
                                 <span id="msg_package_length" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-3">
@@ -676,7 +676,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
                                     placeholder="Width" min="1.00"
-                                    value="{{old('packageWidth', $product_details ->Width)}}" name="packageWidth"
+                                    value="{{old('packageWidth', $product_details->Width)}}" name="packageWidth"
                                     id="packageWidth">
                                 <span id="msg_package_width" class="text-danger text-sm"></span>
                             </div>
@@ -685,7 +685,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
                                     placeholder="Height" name="packageHeight" id="packageHeight" min="1.00"
-                                    value="{{old('packageHeight', $product_details ->Height)}}">
+                                    value="{{old('packageHeight', $product_details->Height)}}">
                                 <span id="msg_package_height" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-3">
@@ -841,8 +841,9 @@
                             id="vat" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
                             name="totalPayable" id="totalPayable" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt" id="roundAmnt" readonly>
 
-                        <table class="table table-striped table-hover table-sm ">
+                        <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
                                 <th>Account</th>
                                 <td id="accountNoDisp"></td>
@@ -882,8 +883,8 @@
                                         class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                         <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode)
                                             == 'Account') selected @endif>Account</option>
-                                        <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) ==
-                                            'Cash') selected @endif>Cash</option>
+                                        <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
+                                        <option value="Cheque" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>Cheque</option>
                                         <option value="M-Pesa" @if(old('paymentMethod', $payment_details->PaymentMode)
                                             == 'M-Pesa') selected @endif>M-Pesa</option>
                                         <option value="Card" @if(old('paymentMethod', $payment_details->PaymentMode) ==
@@ -899,39 +900,48 @@
                                         id="transactionID" required>
                                 </td>
                             </tr>
-                            <tr>
-                                <th>Attachment(s)</th>
-                                <td>
-                                    @forelse ($shipment_documents as $document)
-                                        <p>{{explode('.',$document->Name)[0]}} <a href="{{ asset('/documents/'.$document) }}"
-                                            target="_blank">
-                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                        </a></p>
+                            <tr >
+                                <th class="mb-0">Attachment(s) <br>
+                                    <small class="muted">
+                                        <a class="addAttachment" type="" style="">
+                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                        </a>
+                                    </small>
+                                </th>
+                                <td class="mb-0">
+                                    <ul class="mb-0"  style="list-style-type: none">
+                                        @forelse ($shipment_documents as $document)
+                                        <li class="">
+                                                {{$document->DocumentType}}
+                                                <a href="{{ asset('/documents/'.$document->Name) }}"
+                                                target="_blank">
+                                                <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                            </a>
+
+                                        </li>
                                     @empty
-                                        --
                                     @endforelse
+                                    </ul>
                                 </td>
                             </tr>
                         </table>
-                        <table>
-
+                        <table class="w-100">
                             <tr>
                                 <td>
                                     <div class="input-group hdtuto control-group lst increment" >
                                         <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                         <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                        <div class="input-group-btn">
-                                          <button class="btn btn-success" type="button" style="width: 100px;">
-                                              <i class="fldemo fa fa-plus"></i>Add</button>
-                                        </div>
+                                        {{-- <div class="input-group-btn">
+
+                                        </div> --}}
                                     </div>
                                     <div class="clone d-none">
                                         <div class="hdtuto control-group lst input-group" style="margin-top:10px">
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
                                             <div class="input-group-btn">
-                                                <button class="btn btn-danger" type="button" style="width: 100px;">
-                                                <i class="fldemo fa fa-minus"></i> Remove</button>
+                                                <button class="btn btn-danger btn-sm" type="button" style="">
+                                                <i class="fldemo fa fa-minus"></i> </button>
                                             </div>
                                         </div>
                                     </div>
@@ -992,6 +1002,18 @@
                                                 <span class="float-right font-weight-bold totalPayableTblDisp"></span>
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th>ROUND</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold roundTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                            </td>
+                                        </tr>
                                     </table>
                                     {{-- <div class="bg-transparent card-header pt-4 border-0">
                                         <h1 class="h2 font-weight-normal text-primary text-center mb-0"
@@ -1044,5 +1066,15 @@
     src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script> --}}
 <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
 <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
+<script>
+    /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
+    $(".addAttachment").click(function(){
+          var lsthmtl = $(".clone").html();
+          $(".increment").after(lsthmtl);
+      });
+      $("body").on("click",".btn-danger",function(){
+          $(this).parents(".hdtuto").remove();
+      });
+</script>
 @endsection

@@ -147,7 +147,6 @@
                     <form id="editForm">
                         <!-- Modal body -->
                         <div class="modal-body">
-
                             @csrf
                             @method('put')
                             {{-- not changeable here --}}
@@ -158,8 +157,7 @@
                             <div class="form-group row">
                                 <label for="UPSLoginID" class="control-label col-md-4">Login ID</label>
                                 <div class="col-md-8">
-                                    <input type="text" name="UPSLoginID" id="UPSLoginID"
-                                        class="form-control form-control-sm">
+                                    <input type="text" name="UPSLoginID" id="UPSLoginID" class="form-control form-control-sm">
                                 </div>
                             </div>
 
@@ -174,13 +172,16 @@
                             <div class="form-group row">
                                 <label for="UPSPassCode" class="contorl-label col-md-4">UPS Login Password</label>
                                 <div class="col-md-8">
-                                    <input type="text" name="UPSPassCode" id="UPSPassCode"
-                                        class="form-control form-control-sm">
+                                    <input type="text" name="UPSPassCode" id="UPSPassCode" class="form-control form-control-sm">
                                 </div>
                             </div>
                             <ul id="errors" class="alert alert-danger d-none"> </ul>
-                            <input type="hidden" name="UserID" id="UserID">
+<<<<<<< HEAD
+                            <input type="hidden" name="UpdateUserID" id="UpdateUserID" class="">
 
+=======
+                            <input type="hidden" name="UserIDVal" id="UserIDVal" >
+>>>>>>> e258759df89c8617f36199b20809415640df56d9
                         </div>
 
                         <!-- Modal footer -->
@@ -199,48 +200,52 @@
 @endsection
 @section('scripts')
 <script>
+    $(function(){
     $('form#addUserForm').on('submit', function(e){
-        e.preventDefault();
-        $('#addUserModal').modal('hide');
-        let user_data = $('form#addUserForm').serializeArray();
-        /*Send data for creation*/
-        $.ajax({
-            url: '/settings',
-            type: 'POST',
-            datatype: 'json',
-            "data": user_data,
-            success: function(response){
+            e.preventDefault();
+            $('#addUserModal').modal('hide');
+            let user_data = $('form#addUserForm').serializeArray();
+            /*Send data for creation*/
+            $.ajax({
+                url: '/settings',
+                type: 'POST',
+                datatype: 'json',
+                "data": user_data,
+                success: function(response){
 
-                $('.overlay').hide();
+                    $('.overlay').hide();
 
-                if (response.satus) {
-                    $('form#addUserForm').reset();
-                    swal({
-                        title: "Success",
-                        text: "User Created !",
-                        icon: "success",
-                        buttons: 'Okay',
-                    });
+                    if (response.satus) {
+                    /* $('form#addUserForm').reset();*/
+                        swal({
+                            title: "Success",
+                            text: "User Created !",
+                            icon: "success",
+                            buttons: 'Okay',
+                        });
 
-                 window.location.reload();
+                    window.location.reload();
 
-                }else{
+                    }else{
 
+                    }
+
+                },
+                error: function(error){
+                    $('#addUserModal').modal('show');
+                    console.log(error);
+                    let errors = error.responseJSON;
+                    $('#addUserFormErrors').removeClass('d-none').empty();
+                    $('#addUserFormErrors').append('<li>'+errors.message ?? '' +'</li>');/**/
                 }
+            });
 
-            },
-            error: function(error){
-                $('#addUserModal').modal('show');
-                console.log(error);
-                let errors = error.responseJSON;
-                $('#addUserFormErrors').removeClass('d-none').empty();
-                $('#addUserFormErrors').append('<li>'+errors.message ?? '' +'</li>');/**/
-            }
         });
-
     });
+    
     /*Show update modal*/
     function editProfile(id) {
+        console.log(id);
         /* get the profile data ajax*/
         let data = id;
         $.ajax({
@@ -248,6 +253,7 @@
             type: 'GET',
             datatype: 'json',
             success: function(response){
+                console.log(response);
                 if (response.toString().length > 0) {
                     /*Show the modal*/
                     $('#editModal').modal('show');
@@ -256,7 +262,11 @@
 
                     $('#userAccountType').text(response.user_profile.AccountType);
 
-                    $('#UserID').val(response.user_profile.UserID);
+<<<<<<< HEAD
+                    $('#UpdateUserID').val(response.user_profile.Id);
+=======
+                    $('#UserIDVal').val(response.user_profile.UserID);
+>>>>>>> e258759df89c8617f36199b20809415640df56d9
                     $('#UPSLoginID').val(response.user_profile.UPSLoginID);
                     $('#UPSAPIID').val(response.user_profile.UPSAPIID);
                     /*$('#UPSPassCode').val(response.user_profile.UPSPassCode);*/
@@ -274,19 +284,24 @@
     function updateProfile(){
         /*Get form data -- serialize*/
         let data = $('#editForm').serializeArray();
-        let id = $('#UserID').val();
+<<<<<<< HEAD
+        let id = $('#UpdateUserID').val();
+=======
+        let id = $('#UserIDVal').val();
+>>>>>>> e258759df89c8617f36199b20809415640df56d9
         $.ajax({
             url: 'settings/'+id,
             type: 'POST',
             datatype: 'json',
             "data": data,
             success: function(response){
+                console.log(response);
                 /**/$('.overlay').hide();
-                if (response.ok) {
+                if (response.success) {
                     /* show alert*/
                     swal({
                         title: "Success",
-                        text: "Profile Updated !",
+                        text: response.message,
                         icon: "success",
                         buttons: 'Okay',
                     });
@@ -294,9 +309,7 @@
                     $('#editModal').modal('hide');
                     /*reset edit modal
                     $('#editForm').reset();*/
-
                     window.location.reload();
-
                 }
             },
             error: function(error){

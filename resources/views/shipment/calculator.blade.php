@@ -18,8 +18,9 @@
                                     <select class="custom-select" name="shipFromCountryCode" id="shipFromCountryCode">
                                         <option value="" selected disabled></option>
                                         @forelse ($countries as $country)
+                                       {{-- <!-- $country->CountCode -->--}}
                                         <option value="{{$country->CountCode}}"
-                                            @if(old('shipFromCountryCode')==$country->CountCode) selected
+                                            @if(old('shipFromCountryCode',$country->CountCode) == 'KE') selected
                                             @endif>{{$country->CountryName}}</option>
                                         @empty
                                         <option value="" disabled>No Country Data</option>
@@ -271,6 +272,18 @@
                                             <span class="float-right font-weight-bold totalPayableTblDisp"></span>
                                         </td>
                                     </tr>
+                                    <tr>
+                                        <th>ROUND</th>
+                                        <td>
+                                            <span class="float-right font-weight-bold roundTblDisp"></span>
+                                        </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                            </td>
+                                        </tr>
                                 </table>
                             </div>
                         </div>
@@ -465,6 +478,14 @@
         function calculate() {
             let status = true;
             /* Get Scm rates and charges*/
+            let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
+            let val = ''; let curr = '';
+            if (inc) {
+               val = parseFloat($('#declaredValueForCarriage').val());
+               curr = $('#declaredValueForCarriageCurr').val();
+            }
+
+            /* Get Scm rates and charges*/
             let data = {
                 'ClientCode': $('#shippersAccountNumber').val(),
                 'OriginCountry': $('#shipFromCountryCode').val(),
@@ -472,12 +493,16 @@
                 'ServiceClass': $('#documentType').val(),
                 'ServiceType': 'Export',
                 'WeightinKG': parseFloat($('#chargeableWeight').val()),
-                'DeclaredValue': parseFloat($('#declaredValueForCarriage').val()),
-                'DeclaredValueCurr': $('#declaredValueForCarriageCurr').val(),
+
+                'DeclaredValue': val,
+                'DeclaredValueCurr': curr,
+
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
-                'InsuranceRequired' :  $('#insuranceCheckBox').is(':checked') ? true : false,
+
+                'InsuranceRequired' :  inc,
             };
+
             $.ajax({
                 url: '/get-ups-contracts',
                 type: 'get',
@@ -531,6 +556,22 @@
                         let total_payable = parseFloat(response.VAT) + sub_total;
                         $('#totalPayable').val(total_payable);
                         $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+
+                         /** round */
+                         let int_part = Math.trunc(total_payable); /** int part */
+                        let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
+
+                        /** Total amount payable */                        
+                        $('#roundAmnt').val(round);
+                        $('.roundTblDisp').text(formatCurrency(round));
+                        let totalVal = total_payable;
+                        if (round < 1) {
+                            totalVal = Number(totalVal+round).toFixed(2);
+                        }
+                        $('#totalAmnt').val(totalVal);
+                        $('#totalPayable').val(totalVal);
+
+                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
 
                         $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
                         $('#accountNo').val($('#shippersAccountNumber').val());

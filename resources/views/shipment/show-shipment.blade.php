@@ -22,7 +22,7 @@
         --}}
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
                 class="icon-plus"></i>
-            New</a> 
+            New</a>
             <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
 
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
@@ -916,30 +916,42 @@
                                 <th>Invoice/Receipt</th>
                                 <td>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted')
-                                    {{ $payment_details->ReceiptNo }}
-                                    <a href="{{ asset('/invoices/'.$payment_details->ReceiptNo.'.pdf') }}"
-                                        target="_blank">
-                                        <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                    </a>
+                                        {{ $payment_details->ReceiptNo }}
+                                        <a href="{{ asset('/invoices/'.$payment_details->ReceiptNo.'.pdf') }}"
+                                           target="_blank">
+                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip"
+                                                  title="Preview"></span>
+                                        </a>
                                     @endif
                                 </td>
                             </tr>
                             <tr>
-                                <th>Attachment(s)</th>
-                                <td>
-                                    @forelse ($shipment_documents as $document)
-                                        <span class="mr-2">{{ $document->DocumentType }} <a href="{{ asset('/documents/'.$document->Name) }}"
-                                            target="_blank">
-                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
-                                        </a>,
-                                    </span>
-                                    @empty
-                                        --
-                                    @endforelse
+                                <th class="mb-0">Attachment(s) <br>
+                                    {{-- <small class="muted">
+                                        <a class="addAttachment" type="" style="">
+                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                        </a>
+                                    </small> --}}
+                                </th>
+                                <td class="mb-0">
+                                    <ul class="mb-0" style="list-style-type: none">
+                                        @forelse ($shipment_documents as $document)
+                                            <li class="">
+                                                {{$document->DocumentType}}
+                                                <a href="{{ asset('/documents/'.$document->Name) }}"
+                                                   target="_blank">
+                                                    <span class="mdi mdi-open-in-new" data-toggle="tooltip"
+                                                          title="Preview"></span>
+                                                </a>
+
+                                            </li>
+                                        @empty
+                                        @endforelse
+                                    </ul>
                                 </td>
                             </tr>
                         </table>
-                        
+
                     </div>
                     {{-- /end of left column --}}
                     {{-- right column --}}
@@ -1002,8 +1014,32 @@
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
-                                                <span class="float-right">{{ number_format($payment_details->AmtPaid,2)
-                                                    }}</span>
+                                                <span class="float-right">
+                                                    <?php 
+echo                                                    number_format((float)($payment_details->AmtPaid) - (float)($payment_details->RoundoffBase), 2);
+                                                    ?>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>ROUND</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold roundTblDisp">
+                                                    <?php
+                                                        echo number_format((float)$payment_details->RoundoffBase,2);
+                                                    ?>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold totalAmntroundTblDisp">
+                                                <?php 
+                                                //   echo  ($payment_details->RoundoffBase,2) + number_format($payment_details->AmtPaid,2);
+                                                echo         number_format((float)($payment_details->AmtPaid),2);
+?>
+                                                </span>
                                             </td>
                                         </tr>
                                     </table>
