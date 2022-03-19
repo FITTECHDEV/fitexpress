@@ -93,13 +93,13 @@
                                 <label for="shipFromCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
                                 <br>
-                                <input type="text" name="shipFromCountryOrTerritory" 
+                                <input type="text" name="shipFromCountryOrTerritory"
                                         class="form-control form-control-sm"
-                                        value="{{$shipperCountry->CountryName }}" 
+                                        value="{{$shipperCountry->CountryName }}"
                                         id="shipFromCountryOrTerritory" readonly aria-readonly="true">
-                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode" 
+                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
                                         value="{{ $shipperCountry->CountryCode }}">
-                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId" 
+                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                         value="{{ $shipperCountry->CountryID }}">
                                 <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                                 @error('shipFromCountryOrTerritory')
@@ -184,7 +184,7 @@
                                     class="form-control form-control-sm @error('shipFromAddressLineTwo') is-invalid @enderror"
                                     name="shipFromAddressLineTwo" id="shipFromAddressLineTwo" value="{{ old('shipFromAddressLineTwo') }}"
                                     placeholder="Alternative Ship from street address" onkeyup="countChar(this,30,'addresslineTwoCountVal')">
-                                    
+
                                     <div id="addresslineTwoCountVal"></div>
                                     <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineTwo')
@@ -197,10 +197,9 @@
                         <div class="col-md-6">
                             <div class="form-group row">
                                 <div class="col-md-4">
-                                    {{--  dd($shipperCountry) --}}
                                     <label for="shipFromPhoneNumberCode">Code</label>
-                                    <input type="text" class="form-control form-control-sm" 
-                                    value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
+                                    <input type="text" class="form-control form-control-sm"
+                                    value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                     id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                     <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
                                         <option value=""></option>
@@ -421,7 +420,7 @@
                                     is-invalid @enderror" name="shipToAddressLineOne" value="{{ old('shipToAddressLineOne') }}"
                                           id="shipToAddressLineOne" aria-label="Ship From Address Line"
                                           placeholder="The Ship To street address including name and number " onkeyup="countChar(this,30,'ToAddresslineOneCountVal')">
-                                          
+
                     <div id="ToAddresslineOneCountVal"></div>
                                 <span id="msg_ship_to_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineOne')
@@ -447,7 +446,7 @@
                                 <input class="form-control form-control-sm" name="shipToAddressLineTwo" value="{{ old('shipToAddressLineTwo') }}"
                                           id="shipToAddressLineTwo" aria-label="Ship To Address Line Two"
                                           placeholder="Alternative Ship To street address including name and number" onkeyup="countChar(this,30,'ToAddresslineTwoCountVal')">
-                                          
+
                                           <div id="ToAddresslineTwoCountVal"></div>
                                           <span id="msg_ship_to_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineTwo')
@@ -585,7 +584,7 @@
                                             <option value="" disabled selected></option>
                                         @forelse ($currencies as $currency)
                                             <option value="{{ $currency->CurrencyCode }}" id="{{ $currency->CurrencyID }}" @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif>{{ $currency->CurrencyCode }}</option>
-                                        @empty  
+                                        @empty
                                         <option value="" disabled>No Currencies</option>
                                             @endforelse
                                         <input type="hidden" value="{{ old("declaredValueForCarriageCurrID")}}" name="declaredValueForCarriageCurrID" id="declaredValueForCarriageCurrID">
@@ -859,7 +858,7 @@
                                         <div class="input-group hdtuto control-group lst increment" >
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                            <div class="input-group-btn"> 
+                                            <div class="input-group-btn">
                                               <button class="btn btn-success" type="button" style="width: 100px;">
                                                   <i class="fldemo fa fa-plus"></i>Add</button>
                                             </div>
@@ -868,7 +867,7 @@
                                             <div class="hdtuto control-group lst input-group" style="margin-top:10px">
                                                 <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                                 <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                                <div class="input-group-btn"> 
+                                                <div class="input-group-btn">
                                                     <button class="btn btn-danger" type="button" style="width: 100px;">
                                                     <i class="fldemo fa fa-minus"></i> Remove</button>
                                                 </div>
@@ -969,11 +968,11 @@
 <script>
     $('#chargeableWeight').val($('#packageWeight').val());
 
-    $(".btn-success").click(function(){ 
+    $(".btn-success").click(function(){
           var lsthmtl = $(".clone").html();
           $(".increment").after(lsthmtl);
       });
-      $("body").on("click",".btn-danger",function(){ 
+      $("body").on("click",".btn-danger",function(){
           $(this).parents(".hdtuto").remove();
       });
 </script>

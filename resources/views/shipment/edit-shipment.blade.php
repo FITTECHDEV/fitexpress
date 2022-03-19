@@ -21,7 +21,7 @@
         <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
             class="icon-plus"></i>
-        New</a> 
+        New</a>
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
@@ -120,13 +120,13 @@
                                 value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
                             <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                 value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
-                                <input type="text" name="shipFromCountryOrTerritory" 
+                                <input type="text" name="shipFromCountryOrTerritory"
                                 class="form-control form-control-sm"
-                                value="{{$shipperCountry->CountryName }}" 
+                                value="{{$shipperCountry->CountryName }}"
                                 id="shipFromCountryOrTerritory" readonly aria-readonly="true">
-                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode" 
+                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
                                 value="{{ $shipperCountry->CountryCode }}">
-                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId" 
+                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                 value="{{ $shipperCountry->CountryID }}">
                             <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                             @error('shipFromCountryOrTerritory')
@@ -222,8 +222,8 @@
                             <div class="col-md-4">
                                 <label for="shipFromPhoneNumberCode">Code</label>
                                 {{-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode"></select> --}}
-                                <input type="text" class="form-control form-control-sm" 
-                                value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
+                                <input type="text" class="form-control form-control-sm"
+                                value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                 id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                             </div>
                             <div class="col-md-8">
@@ -272,7 +272,6 @@
                                     <label for="shipFromProvinceState">Province / State
                                         <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
                                     </label>
-                                    {{-- {{ dd($ship_from_party_details->shipFromProvinceState) }} --}}
                                     <input type="text"
                                         class="form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
                                         value="{{ old('shipFromProvinceState', $ship_from_party_details->Province) }}"
@@ -915,13 +914,13 @@
                             </tr>
                         </table>
                         <table>
-                            
+
                             <tr>
                                 <td>
                                     <div class="input-group hdtuto control-group lst increment" >
                                         <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                         <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                        <div class="input-group-btn"> 
+                                        <div class="input-group-btn">
                                           <button class="btn btn-success" type="button" style="width: 100px;">
                                               <i class="fldemo fa fa-plus"></i>Add</button>
                                         </div>
@@ -930,7 +929,7 @@
                                         <div class="hdtuto control-group lst input-group" style="margin-top:10px">
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                            <div class="input-group-btn"> 
+                                            <div class="input-group-btn">
                                                 <button class="btn btn-danger" type="button" style="width: 100px;">
                                                 <i class="fldemo fa fa-minus"></i> Remove</button>
                                             </div>
