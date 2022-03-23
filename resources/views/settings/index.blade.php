@@ -176,12 +176,7 @@
                                 </div>
                             </div>
                             <ul id="errors" class="alert alert-danger d-none"> </ul>
-<<<<<<< HEAD
-                            <input type="hidden" name="UpdateUserID" id="UpdateUserID" class="">
-
-=======
                             <input type="hidden" name="UserIDVal" id="UserIDVal" >
->>>>>>> e258759df89c8617f36199b20809415640df56d9
                         </div>
 
                         <!-- Modal footer -->
@@ -262,11 +257,7 @@
 
                     $('#userAccountType').text(response.user_profile.AccountType);
 
-<<<<<<< HEAD
-                    $('#UpdateUserID').val(response.user_profile.Id);
-=======
                     $('#UserIDVal').val(response.user_profile.UserID);
->>>>>>> e258759df89c8617f36199b20809415640df56d9
                     $('#UPSLoginID').val(response.user_profile.UPSLoginID);
                     $('#UPSAPIID').val(response.user_profile.UPSAPIID);
                     /*$('#UPSPassCode').val(response.user_profile.UPSPassCode);*/
@@ -284,11 +275,7 @@
     function updateProfile(){
         /*Get form data -- serialize*/
         let data = $('#editForm').serializeArray();
-<<<<<<< HEAD
-        let id = $('#UpdateUserID').val();
-=======
         let id = $('#UserIDVal').val();
->>>>>>> e258759df89c8617f36199b20809415640df56d9
         $.ajax({
             url: 'settings/'+id,
             type: 'POST',
