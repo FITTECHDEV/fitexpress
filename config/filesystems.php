@@ -52,8 +52,16 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ],
-
-    ],
+        'azure' => [
+            'driver'            => 'azure',
+            'local_address'     => env('AZURE_STORAGE_LOCAL_ADDRESS', null),
+            'name'              => env('AZURE_STORAGE_NAME'),
+            'key'               => env('AZURE_STORAGE_KEY'),
+            'container'         => env('AZURE_STORAGE_CONTAINER'),
+            'prefix'            => env('AZURE_STORAGE_PREFIX', null),
+            'url'               => env('AZURE_STORAGE_URL', null),
+        ],
+      ],
 
     /*
     |--------------------------------------------------------------------------

@@ -8,7 +8,7 @@
             Charges</span>
         <div class="card-body pt-0">
             <div class="row">
-                <div class="col-md-8">
+                <div class="col col-sm-12 col-lg-6 col-md-8">
                     <form action="" id="calculator">
                         <div class="row">
                             <div class="col-md-6 col-sm-6">
@@ -217,17 +217,17 @@
                         </div>
                     </form>
                 </div>
-                <div class="col-md-4">
+                <div class="col col-sm-12 col-lg-6 col-md-4">
                     <div class="pricing card-deck flex-column  mb-3">
                         <div class="card card-pricing popular shadow px-3 mb-4">
                             <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
-                            <div class="card-body pt-0">
+                            <div class="card-body pt-0 table-responsive">
                                 <input type="hidden" name="shippersAccountNumber" id="shippersAccountNumber" value="{{ Auth::user()->userProfile->ClientCode }}">
-                                <table class="table">
+                                <table class="table display responsive table-hover">
                                     <tr>
                                         <th>ACCOUNT</th>
                                         <td>
-                                            <span class="float-right">{{ Auth::user()->userProfile->ClientCode }}</span>    
+                                            <span class="float-right">{{ Auth::user()->userProfile->ClientCode }}</span>
                                         </td>
                                     </tr>
                                     <tr>
@@ -288,8 +288,6 @@
                             </div>
                         </div>
                     </div>
-
-                   
                 </div>
             </div>
         </div>
@@ -561,7 +559,7 @@
                          let int_part = Math.trunc(total_payable); /** int part */
                         let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
 
-                        /** Total amount payable */                        
+                        /** Total amount payable */
                         $('#roundAmnt').val(round);
                         $('.roundTblDisp').text(formatCurrency(round));
                         let totalVal = total_payable;
