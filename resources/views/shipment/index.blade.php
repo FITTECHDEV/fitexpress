@@ -46,117 +46,50 @@
             </div>
         </div>
     </div>
-</div>
-<a href="{{ route('shipment.create') }}" class="btn btn-primary btn-md float-right"><i class="icon-plus"></i>
-    New</a>
-<ul class="nav nav-pills" id="pills-tab" role="tablist">
-    <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-warning" style="width:90px;" id="pending">Pending</button>
-    </li>
-    <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-success"style="width:90px;"  id="submitted">Submitted</button>
-    </li>
-    <li class="nav-item" role="presentation">
-        <button class="btn btn-sm btn-info" style="width:90px;" id="all">All</button>
-    </li>
-    <li>
-        <div id="export-shipments"></div>
-    </li>
-    <li>
-        <div id="print-shipments"></div>
-    </li>
-</ul>
-<div class="tab-content" id="pills-tabContent">
-    <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
-       <div class="table-responsive">
-           <table id="shipmentTable" class="table table-sm table-hover">
-           {{-- class="display nowrap table table-bordered table-hover table-sm " > --}}
-            <thead>
-                <th>Tracking No.</th>
-                <th>Shipper</th>
-                <th>Consignee</th>
-                <th>Ship To</th>
-                <th>Package</th>
-                <th>Chg Weight</th>
-                <th>From</th>
-                <th>Receipt No</th>
-                <th>Mode Of Pay</th>
-                <th>Transaction ID</th>
-                <th>Amount</th>
-                <th>Status</th>
-                @if(auth()->User()->userProfile->isAdmin())
-                <th>Created By</th>
-                @endif
-
-                <th>Functions</th>
-            </thead>
-            <tbody>
-                @forelse ($shipments as $key => $shipment)
-                <tr>
-                    <td>
-                        {!! $shipment->UPSTrackingNo ?? '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>'!!}
-                    </td>
-                    <td>
-                        @php
-                            $shipTo = $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first();
-                            $shipFrom = $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first();
-                        @endphp
-                        {{ $shipFrom->CompanyName ?? ''}}
-                    </td>
-                    <td>{{$shipTo->CompanyName ?? ''}}</td>
-                    <td>{{ $shipTo->Country ?? ''}}</td>
-                    <td>Package</td>
-                    <td>{{ number_format((float)$shipment->fit_express_product_details->ChgWeight, 2) }}</td>
-                    <td>{{ $shipFrom->ShipFromAttentionName }} : {{$shipFrom->ContactPhoneNo}}</td>
-                    <td>{{  $shipment->fit_express_payment_details->ReceiptNo ?? 'Pending' }}</td>
-                    <td>{{  $shipment->fit_express_payment_details->PaymentMode ?? 'Pending' }}</td>
-                    <td>{{  $shipment->fit_express_payment_details->RefNo ?? 'Pending' }}</td>
-                    <td>{{  number_format($shipment->fit_express_payment_details->AmtPaid, 2) }}</td>
-                    <td>
-                        @if (Auth::user()->userProfile->Role == 'Agent')
-                            @if ($shipment->ShipmentStatus === 'Pending')
-                                <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
-                            @else
-                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
-                            @endif
-                        @else
-                            @if ($shipment->ShipmentStatus === 'Pending')
-                                <span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>
-                                <br><span class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
-                            @else
-                                <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
-                                <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
-                            @endif
-                        @endif
-                    </td>
-                    @if(auth()->User()->userProfile->isAdmin())
-                        <td>{{ $shipment->CreatedBy ?? '' }}</td>
-                    @endif
-                    <td>
-                        <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info" data-toggle="tooltip"
-                            title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
-                            @if ($shipment->ShipmentStatus == 'Pending')
-                                <span class="mdi mdi-lead-pencil"></span>
-                            @else
-                                <span class="mdi mdi-eye"></span>
-                            @endif
-                        </a>
-                        @if ($shipment->ShipmentStatus == 'Submitted')
-                        <a href="{{ asset('/invoices/'.\Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0].'.pdf') }}" target="_black"  class="btn btn-sm btn-outline-success" data-toggle="tooltip" title="Receipt">
-                            <span class="mdi mdi-receipt"></span>
-                        </a>
-                        <a href="{{asset('labels/'.$shipment->UPSTrackingNo.'.gif')}}" target="_blank" class="btn btn-sm btn-outline-primary" data-toggle="tooltip"
-                            title="Label">
-                            <span class="mdi mdi-label-outline"></span>
-                        </a>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                @endforelse
-            </tbody>
-        </table>
-       </div>
+    <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-md float-right"><i class="icon-plus"></i>
+        New</a>
+    <ul class="nav nav-pills" id="pills-tab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm btn-warning" style="width:90px;" id="pending">Pending</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm btn-success" style="width:90px;" id="submitted">Submitted</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm btn-info" style="width:90px;" id="all">All</button>
+        </li>
+        <li>
+            <div id="export-shipments"></div>
+        </li>
+        <li>
+            <div id="print-shipments"></div>
+        </li>
+    </ul>
+    <div class="tab-content" id="pills-tabContent">
+        <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
+            <div class="table-responsive">
+                <table id="shipmentTable" class="table table-sm table-hover">
+                    {{-- class="display nowrap table table-bordered table-hover table-sm " > --}}
+                    <thead>
+                    <th>Tracking No.</th>
+                    <th>Shipper</th>
+                    <th>Consignee</th>
+                    <th>Ship To</th>
+                    <th>Package</th>
+                    <th>Chg Weight</th>
+                    <th>From</th>
+                    <th>Receipt No</th>
+                    <th>Mode Of Pay</th>
+                    <th>Transaction ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Functions</th>
+                    </thead>
+                    <tbody>
+                    @forelse ($shipments as $key => $shipment)
+                        <tr>
+                            <td>
+                            {!! $shipment->UPSTrackingNo ?  $shipment->UPSTrackingNo.'<a href="#" id="'.$shipment->UPSTrackingNo.'" class="track"> <span class="mdi mdi-airplane-takeoff" aria-hidden="true"></span></a>' :'<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>'!!}
 
                             <!-- Modal -->
                                 <div class="modal fade" id="trackingModal" tabindex="-1"
