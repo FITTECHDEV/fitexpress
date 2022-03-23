@@ -83,13 +83,16 @@
                     <th>Transaction ID</th>
                     <th>Amount</th>
                     <th>Status</th>
+                    @if(auth()->User()->userProfile->isAdmin())
+                        <th>Created By</th>
+                    @endif
                     <th>Functions</th>
                     </thead>
                     <tbody>
                     @forelse ($shipments as $key => $shipment)
                         <tr>
                             <td>
-                            {!! $shipment->UPSTrackingNo ?  $shipment->UPSTrackingNo.'<a href="#" id="'.$shipment->UPSTrackingNo.'" class="track"> <span class="mdi mdi-airplane-takeoff" aria-hidden="true"></span></a>' :'<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>'!!}
+                            {!! $shipment->UPSTrackingNo ?  $shipment->UPSTrackingNo.' <a href="#" id="'.$shipment->UPSTrackingNo.'" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' :'<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>'!!}
 
                             <!-- Modal -->
                                 <div class="modal fade" id="trackingModal" tabindex="-1"
@@ -161,6 +164,9 @@
                                     @endif
                                 @endif
                             </td>
+                            @if(auth()->User()->userProfile->isAdmin())
+                                <td>{{ $shipment->CreatedBy ?? '' }}</td>
+                            @endif
                             <td>
                                 <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info"
                                    data-toggle="tooltip"
@@ -211,20 +217,25 @@
                         type: 'GET',
                         datatype: 'json',
                         success: function (response) {
-                            console.log(response);
-                            /** Show the tracking modal*/
+                            /**Show the tracking modal*/
                             $('#trackingModal').modal('show');
                             $('#trackingData').empty();
                             $('#trackingNumber').html(response.trackingNumber);
-                            $.each(response.track, function (index, value) {
-                                let city = value.ActivityLocation.Address.City ?? '--';
-                                /*let code = value.ActivityLocation.Address.CountryCode ?? '--';*/
-                                let status_description = value.Status.StatusType.Description ?? '--'
-                                let s_date = value.GMTDate;
-                                let s_time = value.GMTTime;
-                                $('#trackingData').append('<tr><td>'+city+'</td><td>'+status_description+
-                                    '</td><td>'+s_date+'</td><td>'+s_time+'</td></tr>');
-                            });
+                            if(response.track.length == undefined){
+                                $('#trackingData').append('<tr><td>--</td><td>'+response.track.Status.StatusType.Description+
+                                    '</td><td>'+response.track.GMTDate+'</td><td>'+response.track.GMTTime+'</td></tr>');
+                            }else{
+                               $.each(response.track, function (index, value) {
+                                    let city = value.ActivityLocation.Address.City ?? '--';
+                                    /*let code = value.ActivityLocation.Address.CountryCode ?? '--';*/
+                                    let status_description = value.Status.StatusType.Description ?? '--'
+                                    let s_date = value.GMTDate;
+                                    let s_time = value.GMTTime;
+                                    $('#trackingData').append('<tr><td>'+city+'</td><td>'+status_description+
+                                        '</td><td>'+s_date+'</td><td>'+s_time+'</td></tr>');
+                                });
+                            }
+
                         },
                         error: function (error) {
                             console.log(error);

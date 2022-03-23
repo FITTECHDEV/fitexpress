@@ -14,17 +14,17 @@ class FITExpressDocumentController extends Controller
 
     try{
 
-        $files = File::allFiles(public_path().'/labels/');
+        $files = File::allFiles(public_path().'/invoices/');
 
             foreach ($files as $key => $file) {
                 $ext = $file->getExtension();
                 $name = $file->getFilename();
 
-                $new_file_name = basename($name, '.'.$ext).'-AWB.'.$ext;
+                $new_file_name = basename($name, '.'.$ext).'-Receipt.'.$ext;
                 $storage_path = 'KE-UPS/Receipt/'.$new_file_name;
                 Storage::disk('azure')->put($storage_path,  file_get_contents($file));
 
-                File::delete(public_path().'/labels/'.$name);
+                // File::delete(public_path().'/labels/'.$name);
             }
 
             dd('Migration Complete');

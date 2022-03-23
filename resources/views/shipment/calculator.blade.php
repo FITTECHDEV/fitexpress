@@ -8,7 +8,7 @@
             Charges</span>
         <div class="card-body pt-0">
             <div class="row">
-                <div class="col col-sm-12 col-lg-6 col-md-8">
+                <div class="col col-sm-12 col-lg-6 col-md-6">
                     <form action="" id="calculator">
                         <div class="row">
                             <div class="col-md-6 col-sm-6">
@@ -210,14 +210,14 @@
                             </div>
                         </div>
                         <div class="row justify-content-center">
-                            <div class="col-md-4 text-center ">
+                            <div class="col col-lg-6 col-md-6 text-center ">
                                 <button  class="btn btn-primary btn-block btn-md  mb-3 mt-2"
                                   id="submit" type="submit"><span class="h4">Calculate</span> </button>
                             </div>
                         </div>
                     </form>
                 </div>
-                <div class="col col-sm-12 col-lg-6 col-md-4">
+                <div class="col col-sm-12 col-lg-6 col-md-6">
                     <div class="pricing card-deck flex-column  mb-3">
                         <div class="card card-pricing popular shadow px-3 mb-4">
                             <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>

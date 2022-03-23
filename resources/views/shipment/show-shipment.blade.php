@@ -786,7 +786,7 @@
                 {{-- outer row --}}
                 <div class="row">
                     {{-- left column --}}
-                    <div class="col-md-6">
+                    <div class="col col-sm-12 col-md-6">
                         <table class="table table-striped table-hover table-sm ">
                             <tr>
                                 <th>Account</th>
@@ -952,15 +952,15 @@
                     </div>
                     {{-- /end of left column --}}
                     {{-- right column --}}
-                    <div class="col-md-6">
+                    <div class="col col-sm-12 col-md-6">
                         <div class="pricing card-deck flex-column flex-md-row mb-3">
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
                                 <span
                                     class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
                                     Summary In KES</span>
 
-                                <div class="card-body pt-0">
-                                    <table class="table freight">
+                                <div class="card-body pt-0 table-responsive">
+                                    <table class="table freight display responsive">
                                         <tr>
                                             <th>FREIGHT</th>
                                             <td>

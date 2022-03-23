@@ -272,7 +272,7 @@ class ShipmentController extends Controller
                 @Filter as Varchar(50)
                 Exec sp_StateList
                 @country = ?, @Filter = ?',
-                [$request['country_code'], $request['query']]
+                [$request['country_code'] ?? '', $request['query']]
             );
             $cities = [];
             if (count($response) > 0) {
@@ -528,7 +528,7 @@ class ShipmentController extends Controller
                 // upload to azure
                 Storage::disk('azure')->put('KE-UPS/Receipt/'.$receiptFileName, file_get_contents($invoice_local_path));
                 //unlink from local storage
-                File::delete($invoice_local_path);
+                // File::delete($invoice_local_path);
             }catch(Exception $e){
                 log::warning($e->getMessage());
                 return false;
@@ -749,7 +749,7 @@ class ShipmentController extends Controller
                 Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
                 fclose($ifp); //close the file
                 // unlink local file
-                File::delete($localPath);
+                // File::delete($localPath);
                 // save shipment number and tracking number
                 FIT_ExpressShipmentInfo::where('Id', $validated['shipmentID'])->update([
                     // 'UPSShipmentNo' => $accept->ShipmentIdentificationNumber,
@@ -1740,7 +1740,7 @@ class ShipmentController extends Controller
                     $expressDocument->save();
 
                     //delete local file
-                    File::delete($local_storage_path);
+                    // File::delete($local_storage_path);
                 }
             }
         } catch (Exception $e) {
@@ -1783,8 +1783,8 @@ class ShipmentController extends Controller
     public function track($tracking_number)
     {
 
-        $tracking = new \Ups\Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'));
         try {
+            $tracking = new \Ups\Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'));
 
             return response()->json(['trackingNumber'=> $tracking_number,'track' => $tracking->track($tracking_number)->Package->Activity, 'status' => true]);
 
