@@ -912,8 +912,13 @@
                                     <ul class="mb-0"  style="list-style-type: none">
                                         @forelse ($shipment_documents as $document)
                                         <li class="">
+<<<<<<< HEAD
                                                 {{$document->Name}}
                                                 <a href="/azure/Others/{{basename($document->FilePath)}}"
+=======
+                                                {{$document->DocumentType}}
+                                                <a href="{{ asset('/documents/'.$document->Name) }}"
+>>>>>>> c1fd8cff36ed23e3288076ef95165fcc9491048e
                                                 target="_blank">
                                                 <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                             </a>
@@ -929,16 +934,16 @@
                             <tr>
                                 <td>
                                     <div class="input-group hdtuto control-group lst increment" >
-                                        <input type="file" id="attachmentNames" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                        <input type="text" id="attachmentDescription" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                        <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
+                                        <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
                                         {{-- <div class="input-group-btn">
 
                                         </div> --}}
                                     </div>
                                     <div class="clone d-none">
                                         <div class="hdtuto control-group lst input-group" style="margin-top:10px">
-                                            <input type="file" id="attachmentNames" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                            <input type="text" id="attachmentDescription" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                            <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
+                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
                                             <div class="input-group-btn">
                                                 <button class="btn btn-danger btn-sm" type="button" style="">
                                                 <i class="fldemo fa fa-minus"></i> </button>

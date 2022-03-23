@@ -859,7 +859,7 @@
                                     <td>
                                         <div class="input-group hdtuto control-group lst increment" >
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description" >
+                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
                                             <div class="input-group-btn">
                                               <button class="btn btn-success" type="button" style="width: 100px;">
                                                   <i class="fldemo fa fa-plus"></i>Add</button>
