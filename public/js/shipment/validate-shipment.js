@@ -376,7 +376,7 @@ $(() => {
                         let int_part = Math.trunc(total_payable); /** int part */
                         let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
 
-                        /** Total amount payable */                        
+                        /** Total amount payable */
                         $('#roundAmnt').val(round);
                         $('.roundTblDisp').text(formatCurrency(round));
                         let totalVal = total_payable;

@@ -23,7 +23,7 @@
     <div style="border: 1 solid black; margin-top: 20px;">
         <table id="header">
             <tr >
-                <td>     
+                <td>
                     <img src="{{$logo}}" style="width:160" />
                 </td>
                 <td>
@@ -101,27 +101,27 @@
                     </div>
                 </td>
                 <td>
-                    {{-- <div style="height:150; margin-right: 5px">
+                   <div style="height:150; margin-right: 5px">
                         <table class="">
                             <tr>
                                 <th>
                                     <div style="width: 150">PAYMENT DETAILS</div>
                                 </th>
-                                <th style="text-align: right; width:170">AMOUNT IN KES</th>
+                                <th style="text-align: right; width:170"></th>
                             </tr>
                             <tr class="">
-                                <td>Freight</td>
-                                <td style="text-align: right">{{  number_format($payment->FRTBaseAmt, 2) }}</td>
+                                <td>Payment Mode </td>
+                                <td style="text-align: left">{{ $payment->PaymentMode }}</td>
                             </tr>
                             <tr class="">
-                                <td>FSC</td>
-                                <td style="text-align: right">{{ number_format($payment->FSCBaseAmt, 2) }}</td>
+                                <td>Transaction No</td>
+                                <td style="text-align: left">{{ $payment->RefNo }}</td>
                             </tr>
                             <tr class="">
-                                <td>Insurance</td>
-                                <td style="text-align: right">{{  number_format($payment->INSBaseAmt, 2) }}</td>
+                                <td>Amount Received</td>
+                                <td style="text-align: left">{{ number_format($payment->AmtPaid,2) }}</td>
                             </tr>
-                            <tr class="" style="border-top: solid red">
+                            {{--  <tr class="" style="border-top: solid red">
                                 <th>
                                     <hr>
                                     Sub Total
@@ -150,9 +150,9 @@
                                     {{number_format($payment->RoundoffBase,2)}} <br>
                                     {{ number_format($payment->AmtPaid,2) }}
                                 </th>
-                            </tr>
+                            </tr>--}}
                         </table>
-                    </div> --}}
+                    </div>
 
                 </td>
             </tr>
@@ -168,10 +168,9 @@
             $split = explode('.',$payment->AmtPaid);
             $whole = $payment->convertNumber($split[0].".0");
             $cents = $payment->convertNumber($split[1].".0");
-            echo $whole." "; echo ' KSH'; echo " and ".$cents." cents"; ?>
-                </b>), for shipment Details Mentioned Above. </p><p>
-                Payment Mode : <b>{{ $payment->PaymentMode }}</b> Transaction Number : <b>{{ $payment->RefNo }}</b>
-            </p>
+            echo ucwords($whole." "); echo ' KSH'; echo ucwords(" and ".$cents." cents"); ?>
+                </b>), for shipment Details Mentioned Above. </p>
+                {{-- <p> Payment Mode : <b>{{ $payment->PaymentMode }}</b> Transaction Number : <b>{{ $payment->RefNo }}</b></p> --}}
         </div>
         <br>
         <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">

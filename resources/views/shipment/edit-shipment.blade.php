@@ -21,7 +21,7 @@
         <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
             class="icon-plus"></i>
-        New</a> 
+        New</a>
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
@@ -120,13 +120,13 @@
                                 value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
                             <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                 value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
-                                <input type="text" name="shipFromCountryOrTerritory" 
+                                <input type="text" name="shipFromCountryOrTerritory"
                                 class="form-control form-control-sm"
-                                value="{{$shipperCountry->CountryName }}" 
+                                value="{{$shipperCountry->CountryName }}"
                                 id="shipFromCountryOrTerritory" readonly aria-readonly="true">
-                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode" 
+                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
                                 value="{{ $shipperCountry->CountryCode }}">
-                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId" 
+                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                 value="{{ $shipperCountry->CountryID }}">
                             <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                             @error('shipFromCountryOrTerritory')
@@ -222,8 +222,8 @@
                             <div class="col-md-4">
                                 <label for="shipFromPhoneNumberCode">Code</label>
                                 {{-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode"></select> --}}
-                                <input type="text" class="form-control form-control-sm" 
-                                value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"  
+                                <input type="text" class="form-control form-control-sm"
+                                value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                 id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                             </div>
                             <div class="col-md-8">
@@ -668,7 +668,7 @@
                                 <input type="text"
                                     class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
                                     placeholder="Length" name="packageLength" id="packageLength" min="1.00"
-                                    value="{{old('packageLength', $product_details ->Length)}}"> 
+                                    value="{{old('packageLength', $product_details ->Length)}}">
                                 <span id="msg_package_length" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-3">
@@ -770,10 +770,10 @@
                     {{-- reference 1 --}}
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="referenceOne">Reference #1</label>
+                            <label for="referenceOne">Reference #1 (Waybill Number)</label>
                             <input type="text" name="referenceOne"
                                 value="{{ old('referenceOne', $shipment_package->ShipmentReferenceNo1) }}"
-                                class="form-control form-control-sm" id="referenceOne" placeholder="Reference #1">
+                                class="form-control form-control-sm" id="referenceOne" placeholder="Reference #1 (Waybill Number)">
                         </div>
                     </div>
                 </div>
@@ -798,10 +798,10 @@
                     {{-- reference 2 --}}
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="referenceTwo">Reference #2</label>
+                            <label for="referenceTwo">Reference #2 (Other)</label>
                             <input type="text" name="referenceTwo"
                                 value="{{ old('referenceTwo', $shipment_package->ShipmentReferenceNo2) }}"
-                                class="form-control form-control-sm " id="referenceTwo" placeholder="Reference #2">
+                                class="form-control form-control-sm " id="referenceTwo" placeholder="Reference #2 (Other)">
                         </div>
                     </div>
                 </div>
@@ -842,7 +842,7 @@
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
                             name="totalPayable" id="totalPayable" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt" id="roundAmnt" readonly>
-                                    
+
                         <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
                                 <th>Account</th>
@@ -882,7 +882,7 @@
                                     <select name="paymentMethod" id="paymentMethod"
                                         class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                         <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode)
-                                            == 'Account') selected @endif>Account</option> 
+                                            == 'Account') selected @endif>Account</option>
                                         <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
                                         <option value="Cheque" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>Cheque</option>
                                         <option value="M-Pesa" @if(old('paymentMethod', $payment_details->PaymentMode)
@@ -911,19 +911,19 @@
                                 <td class="mb-0">
                                     <ul class="mb-0"  style="list-style-type: none">
                                         @forelse ($shipment_documents as $document)
-                                        <li class=""> 
-                                                {{$document->DocumentType}} 
-                                                <a href="{{ asset('/documents/'.$document->Name) }}"
+                                        <li class="">
+                                                {{$document->Name}}
+                                                <a href="/azure/Others/{{basename($document->FilePath)}}"
                                                 target="_blank">
-                                                <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                                <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                             </a>
-                                        
+
                                         </li>
                                     @empty
                                     @endforelse
-                                    </ul>                                    
+                                    </ul>
                                 </td>
-                            </tr>                            
+                            </tr>
                         </table>
                         <table class="w-100">
                             <tr>
@@ -931,15 +931,15 @@
                                     <div class="input-group hdtuto control-group lst increment" >
                                         <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                         <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                        {{-- <div class="input-group-btn"> 
-                                          
+                                        {{-- <div class="input-group-btn">
+
                                         </div> --}}
                                     </div>
                                     <div class="clone d-none">
                                         <div class="hdtuto control-group lst input-group" style="margin-top:10px">
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
-                                            <div class="input-group-btn"> 
+                                            <div class="input-group-btn">
                                                 <button class="btn btn-danger btn-sm" type="button" style="">
                                                 <i class="fldemo fa fa-minus"></i> </button>
                                             </div>
@@ -1069,11 +1069,11 @@
 <script>
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
-    $(".addAttachment").click(function(){ 
+    $(".addAttachment").click(function(){
           var lsthmtl = $(".clone").html();
           $(".increment").after(lsthmtl);
       });
-      $("body").on("click",".btn-danger",function(){ 
+      $("body").on("click",".btn-danger",function(){
           $(this).parents(".hdtuto").remove();
       });
 </script>

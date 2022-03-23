@@ -85,7 +85,7 @@
                                         <label class="custom-control-label col-md-4" for="isAdmin">Is Admin</label>
                                         <div class="col-md-8">
                                          <input type="checkbox" class="custom-control-input" id="isAdmin" name="isAdmin">
-                                        <div>    
+                                        <div>
                                     </div> -->
                                     <ul id="addUserFormErrors" class="alert alert-danger d-none"></ul>
                                 </div>
@@ -176,7 +176,8 @@
                                 </div>
                             </div>
                             <ul id="errors" class="alert alert-danger d-none"> </ul>
-                            <input type="hidden" name="UserIDVal" id="UserIDVal" >
+                            <input type="hidden" name="UpdateUserID" id="UpdateUserID" class="">
+
                         </div>
 
                         <!-- Modal footer -->
@@ -237,7 +238,7 @@
 
         });
     });
-    
+
     /*Show update modal*/
     function editProfile(id) {
         console.log(id);
@@ -257,7 +258,7 @@
 
                     $('#userAccountType').text(response.user_profile.AccountType);
 
-                    $('#UserIDVal').val(response.user_profile.UserID);
+                    $('#UpdateUserID').val(response.user_profile.Id);
                     $('#UPSLoginID').val(response.user_profile.UPSLoginID);
                     $('#UPSAPIID').val(response.user_profile.UPSAPIID);
                     /*$('#UPSPassCode').val(response.user_profile.UPSPassCode);*/
@@ -275,7 +276,7 @@
     function updateProfile(){
         /*Get form data -- serialize*/
         let data = $('#editForm').serializeArray();
-        let id = $('#UserIDVal').val();
+        let id = $('#UpdateUserID').val();
         $.ajax({
             url: 'settings/'+id,
             type: 'POST',

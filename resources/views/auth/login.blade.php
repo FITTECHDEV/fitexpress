@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ asset('vendors/ti-icons/css/themify-icons.css') }}">
     <link rel="stylesheet" href="{{ asset('css/vertical-layout-light/style.css') }}">
     <link rel="shortcut icon" href="{{ asset('images/favicon.png') }}" />
-    <!-- <script src="https://www.google.com/recaptcha/api.js" async defer></script> -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script> <!-- -->
     <script>
         function onSubmit(token) {
           document.getElementById("login-form").submit();
@@ -33,8 +33,8 @@
                             </div>
                             {{-- <h4 class="text-center">Hello! let's get started</h4> --}}
                             <h6 class="font-weight-light text-center">Sign in to continue.</h6>
-                            <!-- id="login-form" -->
-                            <form class="" method="POST" action="{{ route('login') }}">
+                            <!-- -->
+                            <form class="" id="login-form" method="POST" action="{{ route('login') }}">
                                 @csrf
                                 <div class="form-group">
                                     <input id="LoginID" type="text"
@@ -57,34 +57,36 @@
                                             </span>
                                         @enderror
                                     </div>
-                                    {{-- <div class="form-group">
-                                        <div class="my-2 d-flex justify-content-center">
-                                            <div class="form-check">
+                                 <div class="form-group">
+                                        <div class="my-2 d-flex  text-center">
+                                            {{----}} <p>
+                                                By login in you agree to all the <a href="https://freightintime.com/" target="_blank">Terms & Condition</a> of Freight in Time Ltd.
+                                             </p>{{--   <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="remember"
                                                     id="remember" {{ old('remember') ? 'checked' : '' }}>
                                                 <label class="form-check-label text-muted" for="remember">
                                                     {{ __('Remember Me') }}
                                                 </label>
-                                            </div>
+                                            </div> --}}
                                         </div>
-                                    </div> --}}
+                                    </div>
 
                                     <div class="mt-3">
-                                        <!-- <button data-sitekey="6LfrB6keAAAAAFONabYFG6eUQJkt1qgohd6zc4C7" data-callback='onSubmit' class="g-recaptcha btn btn-block  btn-primary btn-sm shadow font-weight-medium auth-form-btn">SIGN IN</button> -->
-                                        <button class="btn btn-block  btn-primary btn-sm shadow font-weight-medium auth-form-btn">SIGN IN</button>
+                                         <button data-sitekey="6LfrB6keAAAAAFONabYFG6eUQJkt1qgohd6zc4C7" data-callback='onSubmit' class="g-recaptcha btn btn-block  btn-primary btn-sm shadow font-weight-medium auth-form-btn">SIGN IN</button>
+                                      {{--    <button class="btn btn-block  btn-primary btn-sm shadow font-weight-medium auth-form-btn">SIGN IN</button>--}}
                                     </div>
-                                     <div class="my-2 d-flex justify-content-center">
-{{--                                    <small>{{ \Tremby\LaravelGitVersion\GitVersionHelper::getNameAndVersion()}}</small>--}}
+                                     {{--<div class="my-2 d-flex justify-content-center">
+                                 <small>{{ \Tremby\LaravelGitVersion\GitVersionHelper::getNameAndVersion()}}</small>--}}
                                        {{-- <a href="{{ route('password.request') }}" class="auth-link text-black">Forgot
-                                            password?</a>--}}
-                                    </div>
+                                            password?</a>
+                                    </div>--}}
                                 </form>
                             </div>
                         </div>
                     </div>
-                    
+
                 </div>
-                
+
             </div>
             {{-- <div id="cookieNotice" class="light display-right" style="display: none;">
                 <div id="closeIcon" style="display: none;">
@@ -102,52 +104,52 @@
                 </div>
             </div> --}}
         </div>
-        
+
     </div>
     <script src="{{ asset('js/app.js') }}"></script>
     <script>
-        let cookie_consent = getCookie("user_cookie_consent");
+        /*let cookie_consent = getCookie("user_cookie_consent");
         if(cookie_consent != ""){
             document.getElementById("cookieNotice").style.display = "none";
         }else{
             document.getElementById("cookieNotice").style.display = "block";
         }
 
-function setCookie(cname, cvalue, exdays) {
-    const d = new Date();
-    d.setTime(d.getTime() + (exdays*24*60*60*1000));
-    let expires = "expires="+ d.toUTCString();
-    document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
-}
-
-function deleteCookie(cname) {
-    const d = new Date();
-    d.setTime(d.getTime() + (24*60*60*1000));
-    let expires = "expires="+ d.toUTCString();
-    document.cookie = cname + "=;" + expires + ";path=/";
-}
-
-function getCookie(cname) {
-    let name = cname + "=";
-    let decodedCookie = decodeURIComponent(document.cookie);
-    let ca = decodedCookie.split(';');
-    for(let i = 0; i <ca.length; i++) {
-        let c = ca[i];
-        while (c.charAt(0) == ' ') {
-            c = c.substring(1);
+        function setCookie(cname, cvalue, exdays) {
+            const d = new Date();
+            d.setTime(d.getTime() + (exdays*24*60*60*1000));
+            let expires = "expires="+ d.toUTCString();
+            document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
         }
-        if (c.indexOf(name) == 0) {
-            return c.substring(name.length, c.length);
-        }
-    }
-    return "";
-}
 
-function acceptCookieConsent(){
-    deleteCookie('user_cookie_consent');
-    setCookie('user_cookie_consent', 1, 30);
-    document.getElementById("cookieNotice").style.display = "none";
-}
+        function deleteCookie(cname) {
+            const d = new Date();
+            d.setTime(d.getTime() + (24*60*60*1000));
+            let expires = "expires="+ d.toUTCString();
+            document.cookie = cname + "=;" + expires + ";path=/";
+        }
+
+        function getCookie(cname) {
+            let name = cname + "=";
+            let decodedCookie = decodeURIComponent(document.cookie);
+            let ca = decodedCookie.split(';');
+            for(let i = 0; i <ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+                }
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        }
+
+        function acceptCookieConsent(){
+            deleteCookie('user_cookie_consent');
+            setCookie('user_cookie_consent', 1, 30);
+            document.getElementById("cookieNotice").style.display = "none";
+        }*/
     </script>
 </body>
 

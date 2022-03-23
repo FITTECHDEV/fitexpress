@@ -14,7 +14,7 @@ use PhpParser\Node\Expr\PostDec;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 
@@ -71,14 +71,14 @@ Route::get('/test/{id}', function($id){
     $content = view('invoice',['logo'=>$logo,'shipment' =>$shipment, 'shipmentNo'=>$shipmentAccNo, 'product' => $product,
     'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
 
-   
+
             $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
             $html2pdf->setDefaultFont('arial');
             // $html2pdf->setModeDebug();
             $html2pdf->writeHTML($content);
             // save to invoice folder i
           return  $html2pdf->Output();
-          
+
 
 });
 // Route::get('/resources/{filename}', function($filename){
@@ -105,3 +105,18 @@ Route::group(['middleware' => 'auth'], function () {
 
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 });
+
+Route::get('test',  [App\Http\Controllers\FITExpressDocumentController::class, 'uploadLocalFilesAzure']);
+Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
+
+    $remoteFilePath = 'KE-UPS/'.$subDir.'/'.$fileName;
+    $disk = Storage::disk('azure');
+
+    if (!$disk->exists($remoteFilePath))
+    {
+            abort(404);
+    }
+
+    return $disk->download($remoteFilePath, $fileName,['Content-Type' => 'blob']);
+
+})->middleware('auth');

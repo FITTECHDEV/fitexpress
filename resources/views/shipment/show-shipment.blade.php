@@ -736,10 +736,10 @@
                     {{-- reference 1 --}}
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="referenceOne">Reference #1</label>
+                            <label for="referenceOne">Reference #1 (Waybill Number)</label>
                             <input type="text" name="referenceOne"
                                 value="{{ old('referenceOne', $shipment_package->ShipmentReferenceNo1) }}"
-                                class="form-control form-control-sm" id="referenceOne" placeholder="Reference #1">
+                                class="form-control form-control-sm" id="referenceOne" placeholder="Reference #1 (Waybill Number)">
                         </div>
                     </div>
                 </div>
@@ -774,10 +774,10 @@
                     {{-- reference 2 --}}
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="referenceTwo">Reference #2</label>
+                            <label for="referenceTwo">Reference #2 (Other)</label>
                             <input type="text" name="referenceTwo"
                                 value="{{ old('referenceTwo', $shipment_package->ShipmentReferenceNo2) }}"
-                                class="form-control form-control-sm " id="referenceTwo" placeholder="Reference #2">
+                                class="form-control form-control-sm " id="referenceTwo" placeholder="Reference #2 (Other)">
                         </div>
                     </div>
                 </div>
@@ -851,9 +851,8 @@
                                         {{$shipment_package->UPSTrackingNo}}</span>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted')
                                     &nbsp;
-                                    <a href="{{asset('labels/'.$shipment_package->UPSTrackingNo.'.gif')}}"
-                                        target="_blank">
-                                        <span class="mdi mdi-open-in-new" data-toggle="tooltip" title="Preview"></span>
+                                    <a href="/azure/AWB/{{$shipment_package->Filename}}" target="_blank">
+                                        <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                     </a>
                                     &nbsp;
                                     <div class="btn-group dropup">
@@ -917,9 +916,9 @@
                                 <td>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted')
                                         {{ $payment_details->ReceiptNo }}
-                                        <a href="{{ asset('/invoices/'.$payment_details->ReceiptNo.'.pdf') }}"
+                                        <a href="/azure/Receipt/{{$payment_details->ReceiptNo}}-Receipt.pdf"
                                            target="_blank">
-                                            <span class="mdi mdi-open-in-new" data-toggle="tooltip"
+                                            <span class="mdi mdi-download" data-toggle="tooltip"
                                                   title="Preview"></span>
                                         </a>
                                     @endif
@@ -934,16 +933,14 @@
                                     </small> --}}
                                 </th>
                                 <td class="mb-0">
-                                    <ul class="mb-0" style="list-style-type: none">
-                                        @forelse ($shipment_documents as $document)
+                                    <ul class="mb-0 text-left" style="list-style-type: none">
+                                        @forelse($shipment_documents as $document)
                                             <li class="">
-                                                {{$document->DocumentType}}
-                                                <a href="{{ asset('/documents/'.$document->Name) }}"
-                                                   target="_blank">
-                                                    <span class="mdi mdi-open-in-new" data-toggle="tooltip"
+                                                {{$document->Name}}
+                                                <a href="/azure/Others/{{basename($document->FilePath)}}" target="_blank">
+                                                    <span class="mdi mdi-download" data-toggle="tooltip"
                                                           title="Preview"></span>
                                                 </a>
-
                                             </li>
                                         @empty
                                         @endforelse
@@ -1015,7 +1012,7 @@
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
                                                 <span class="float-right">
-                                                    <?php 
+                                                    <?php
 echo                                                    number_format((float)($payment_details->AmtPaid) - (float)($payment_details->RoundoffBase), 2);
                                                     ?>
                                                 </span>
@@ -1035,7 +1032,7 @@ echo                                                    number_format((float)($p
                                             <th>TOTAL AMOUNT PAYABLE</th>
                                             <td>
                                                 <span class="float-right font-weight-bold totalAmntroundTblDisp">
-                                                <?php 
+                                                <?php
                                                 //   echo  ($payment_details->RoundoffBase,2) + number_format($payment_details->AmtPaid,2);
                                                 echo         number_format((float)($payment_details->AmtPaid),2);
 ?>
