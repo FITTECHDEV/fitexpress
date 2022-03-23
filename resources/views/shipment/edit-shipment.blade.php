@@ -912,13 +912,8 @@
                                     <ul class="mb-0"  style="list-style-type: none">
                                         @forelse ($shipment_documents as $document)
                                         <li class="">
-<<<<<<< HEAD
                                                 {{$document->Name}}
                                                 <a href="/azure/Others/{{basename($document->FilePath)}}"
-=======
-                                                {{$document->DocumentType}}
-                                                <a href="{{ asset('/documents/'.$document->Name) }}"
->>>>>>> c1fd8cff36ed23e3288076ef95165fcc9491048e
                                                 target="_blank">
                                                 <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                             </a>
