@@ -56,7 +56,7 @@
                     {{-- <i class="icofont-pay icon-md"></i> --}}
                     <br /><small>Payment Information</small></a></li>
         </ul>
-        <div class="tab-content">
+        <div class="tab-content p-1">
             <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
                 <div class="row">
                     <div class="col-md-6">

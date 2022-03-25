@@ -96,205 +96,177 @@ class SCMController extends Controller
         // generate token
         $token = $this->generateToken();
 
-        $body = '<?xml version="1.0" encoding="UTF-8"?>
-<Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
-	<Header>
-		<MessageType>Normal</MessageType>
-		<MessageVersion>1</MessageVersion>
-		<MessageIdentifier>7da71745-11f3-484e-8f0b-56127f2db8c5</MessageIdentifier>
-		<MessageDateTime>20200326053057</MessageDateTime>
-		<Partners>
-			<PartnerInformation>
-				<PartnerIdentifier>SCMProFit</PartnerIdentifier>
-				<PartnerName>SCMProFit</PartnerName>
-				<ContactInformation>
-					<ContactName>Administrator</ContactName>
-					<ContactNumber>1234569872</ContactNumber>
-					<ContactEmail>admin@aurionpro.com</ContactEmail>
-				</ContactInformation>
-			</PartnerInformation>
-		</Partners>
-	</Header>
-	<Bookings>
-		<Booking>
-			<Action>Add</Action>
-			<BasicDetails>
-				<BookingType>Normal</BookingType>
-				<BookingNo>1Z9W376F0438787090</BookingNo>
-				<ServiceClass>
-					<Code>ExpSaver</Code>
-				</ServiceClass>
-				<BookingDate>20200313</BookingDate>
-				<Client>
-					<Code>3WW866</Code>
-				</Client>
-				<Shipper>
-					<Code>3WW866</Code>
-				</Shipper>
-				<ShipperClient>false</ShipperClient>
-				<ShipperReferenceNo/>
-				<Consignee>
-					<Code>3WW866</Code>
-				</Consignee>
-				<ConsigneeClient>false</ConsigneeClient>
-				<ConsigneeReferenceNo>3WW866</ConsigneeReferenceNo>
-				<INCOTerms/>
-				<PaymentTerms/>
-				<PONo/>
-				<PODate/>
-				<AccountManagement>
-					<SalesPIC>
-						<Code/>
-					</SalesPIC>
-					<CustomerServicePIC>
-						<Code/>
-					</CustomerServicePIC>
-				</AccountManagement>
-				<Movement>
-					<MovementType>Air</MovementType>
-					<ShipmentMode>Export</ShipmentMode>
-					<PlaceOfReceipt>
-						<Code>NBO</Code>
-					</PlaceOfReceipt>
-					<PlaceOfDelivery>
-						<Code>NBO</Code>
-					</PlaceOfDelivery>
-					<RequestedShipmentDate>
-						<Date>20190320</Date>
-						<Time>0000</Time>
-						<TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
-					</RequestedShipmentDate>
-					<RequestedArrivalDate>
-						<Date>20190320</Date>
-						<Time>0000</Time>
-						<TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
-					</RequestedArrivalDate>
-					<TransportationMode/>
-					<ShipmentType/>
-				</Movement>
-				<PackageSummary>
-					<TotalPackages>
-						<Value>1</Value>
-						<Uom>PKG</Uom>
-					</TotalPackages>
-					<Volume>
-						<Value>10</Value>
-						<Uom>CM</Uom>
-					</Volume>
-					<Weight>
-						<NetWeight>1</NetWeight>
-						<GrossWeight>1</GrossWeight>
-						<Uom>KGS</Uom>
-					</Weight>
-					<Remarks/>
-					<ShippingInstruction/>
-					<HandlingInfo/>
-					<NatureOfGoods/>
-				</PackageSummary>
-                    <SystemInformation>
-                        <BookingOffice>
-                            <Code>UPS</Code>
-                        </BookingOffice>
-                        <Source>Entry</Source>
-                    </SystemInformation>
-				<ServiceTemplateName>UPS - Export - Non Document</ServiceTemplateName>
-			</BasicDetails>
-			<Products>
-				<Product>
+        $body = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+		<Message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<Header>
+				<MessageType>BOOKING</MessageType>
+				<MessageVersion>1</MessageVersion>
+				<MessageIdentifier>507B6749-7AD9-4445-BDA1-22EFA4268817</MessageIdentifier>
+				<MessageDateTime>20220311122750</MessageDateTime>
+				<Partners>
+					<PartnerInformation>
+						<PartnerIdentifier>SCMProFit</PartnerIdentifier>
+						<PartnerName>SCMProFit</PartnerName>
+						<ContactInformation>
+							<ContactName>Administrator</ContactName>
+							<ContactNumber>1234569872</ContactNumber>
+							<ContactEmail>admin@aurionpro.com</ContactEmail>
+						</ContactInformation>
+					</PartnerInformation>
+				</Partners>
+			</Header>
+			<Bookings>
+				<Booking>
 					<Action>Add</Action>
-					<ProductCode>general</ProductCode>
-					<Quantity>
-						<Value>200</Value>
-						<Uom>PCS</Uom>
-					</Quantity>
-					<UnitVolume>
-						<Value>1</Value>
-						<Uom>CBM</Uom>
-					</UnitVolume>
-					<UnitWeight>
-						<NetWeight>1</NetWeight>
-						<GrossWeight>1</GrossWeight>
-						<VolumeWeight>1</VolumeWeight>
-						<ChargeableWeight>1</ChargeableWeight>
-						<Uom>KGS</Uom>
-					</UnitWeight>
-					<UnitRate>
-						<Value/>
-						<Currency/>
-					</UnitRate>
-					<OrderDetails>
-						<ManufacturingDate/>
-						<ExpiryDate/>
-						<PONo/>
-						<InvoiceNo/>
-						<CountryOfManufacturing>
-							<Code>KE</Code>
-						</CountryOfManufacturing>
-						<SKULineNo>000010</SKULineNo>
-						<UPCNo/>
-						<BatchNo/>
-						<LotNo/>
-						<SerialNo/>
-						<MarksAndNumbers/>
-						<PackageUom/>
-						<KittingDeKittingPreference/>
-						<Grade/>
-						<InventoryMark/>
-						<InventoryCategory/>
-					</OrderDetails>
-					<IntegrationDetails>
-						<ItemTypeCode/>
-						<HSCode/>
-					</IntegrationDetails>
-					<Customs>
-						<ImportCustomsEntryNo/>
-						<ExportCustomsEntryNo/>
-					</Customs>
-				</Product>
-			</Products>
-			<Services>
-				<Service>
-					<ServiceType>Air</ServiceType>
-					<ProcessType>Export</ProcessType>
-					<PlaceOfReceipt>
-						<Code>NBO</Code>
-					</PlaceOfReceipt>
-					<PlaceOfDelivery>
-						<Code>NBO</Code>
-					</PlaceOfDelivery>
-					<PortOfLoading>
-						<Code>NBO</Code>
-					</PortOfLoading>
-					<PortOfDischarge>
-						<Code>NBO</Code>
-					</PortOfDischarge>
-					<ETD>
-						<Date>20190320</Date>
-						<Time>0000</Time>
-						<TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
-					</ETD>
-					<ETA>
-						<Date>20190320</Date>
-						<Time>0000</Time>
-						<TimeZone>(UTC+03:00) Kuwait, Riyadh</TimeZone>
-					</ETA>
-					<ServiceClass>
-						<Code/>
-					</ServiceClass>
-					<ManagedBy/>
-					<OwnerOfficeorSite>
-						<Code>UPS</Code>
-					</OwnerOfficeorSite>
-					<ExecutingOfficeorSite>
-						<Code>UPS</Code>
-					</ExecutingOfficeorSite>
-					<PrimaryService>true</PrimaryService>
-					<Action>Execute</Action>
-				</Service>
-			</Services>
-		</Booking>
-	</Bookings>
-</Message>';
+					<BasicDetails>
+						<BookingType>Normal</BookingType>
+						<BookingNo>1Z9W376F0438787101</BookingNo>
+						<BookingDate>20201030</BookingDate>
+						<ServiceClass>
+							<Code>ExpSaverL</Code>
+						</ServiceClass>
+						<Client>
+							<Code>3WW866</Code>
+						</Client>
+						<Shipper>
+							<Code>3WW866</Code>
+						</Shipper>
+						<Consignee>
+							<Code>General</Code>
+						</Consignee>
+						<ConsigneeReferenceNo>1Z9W376F0438787099</ConsigneeReferenceNo>
+						<AccountManagement>
+							<SalesPIC/>
+							<CustomerServicePIC/>
+						</AccountManagement>
+						<Movement>
+							<PlaceOfReceipt>
+								<Code>NBO</Code>
+							</PlaceOfReceipt>
+							<PlaceOfDelivery>
+								<Code>NBO</Code>
+							</PlaceOfDelivery>
+							<TransportationMode>Air</TransportationMode>
+						</Movement>
+						<PackageSummary>
+							<TotalPackages/>
+							<Weight/>
+						</PackageSummary>
+						<SystemInformation>
+							<BookingOffice>
+								<Code>UPS</Code>
+							</BookingOffice>
+							<Source>Entry</Source>
+						</SystemInformation>
+					</BasicDetails>
+					<Parties>
+						<Party>
+							<PartyName>
+								<Code>General</Code>
+								<Name>XYA</Name>
+							</PartyName>
+							<PartyType>Consignee</PartyType>
+							<AddressInformation>
+								<AddressLine1>Wilson Business Park</AddressLine1>
+								<AddressLine2>Caves Road</AddressLine2>
+								<City>Mumbai</City>
+								<StateProvince>MH</StateProvince>
+								<ZipCode>400010</ZipCode>
+								<Country>
+									<Code>IN</Code>
+									<Name>India</Name>
+								</Country>
+							</AddressInformation>
+						</Party>
+						<Party>
+							<PartyName>
+								<Code>3WW866</Code>
+								<Name>ABC</Name>
+							</PartyName>
+							<PartyType>Shipper</PartyType>
+							<AddressInformation>
+								<AddressLine1>Eldama Park</AddressLine1>
+								<AddressLine2>Eldama Ravine Road</AddressLine2>
+								<City>Nairobi</City>
+								<ZipCode>100</ZipCode>
+								<Country>
+									<Code>KE</Code>
+									<Name>Kenya</Name>
+								</Country>
+							</AddressInformation>
+						</Party>
+					</Parties>
+					<Products>
+						<Product>
+							<Action>Add</Action>
+							<ProductCode>general</ProductCode>
+							<Quantity>
+								<Value>1</Value>
+								<Uom>PKG</Uom>
+							</Quantity>
+							<UnitDimension>
+								<Length>0</Length>
+								<Width>0</Width>
+								<Height>0</Height>
+								<Uom>CMS</Uom>
+							</UnitDimension>
+							<UnitVolume/>
+							<UnitWeight>
+								<NetWeight>0</NetWeight>
+								<GrossWeight>0</GrossWeight>
+								<Uom>KGS</Uom>
+							</UnitWeight>
+							<UnitRate/>
+							<OrderDetails>
+								<SKULineNo>1</SKULineNo>
+							</OrderDetails>
+						</Product>
+					</Products>
+					<Services>
+						<Service>
+							<ServiceType>Air</ServiceType>
+							<ProcessType>Export</ProcessType>
+							<ServiceSequenceNo>1</ServiceSequenceNo>
+							<PlaceOfReceipt>
+								<Code>NBO</Code>
+							</PlaceOfReceipt>
+							<PlaceOfDelivery>
+								<Code>NBO</Code>
+							</PlaceOfDelivery>
+							<PortOfLoading>
+								<Code>NBO</Code>
+							</PortOfLoading>
+							<PortOfDischarge>
+								<Code>NBO</Code>
+							</PortOfDischarge>
+							<ManagedBy>Self</ManagedBy>
+							<OwnerOfficeorSite>
+								<Code>UPS</Code>
+							</OwnerOfficeorSite>
+							<ExecutingOfficeorSite>
+								<Code>UPS</Code>
+							</ExecutingOfficeorSite>
+							<PrimaryService>1</PrimaryService>
+							<Sea>
+								<VoyageDate/>
+							</Sea>
+							<Air>
+								<FlightDate/>
+							</Air>
+							<Road>
+								<PickupWindowFromDate/>
+								<PickupWindowToDate/>
+								<DeliveryWindowFromDate/>
+								<DeliveryWindowToDate/>
+							</Road>
+							<Warehouse/>
+							<Carrier/>
+							<Action>Execute</Action>
+						</Service>
+					</Services>
+				</Booking>
+			</Bookings>
+		</Message>';
 
         libxml_use_internal_errors(true);
         $doc = simplexml_load_string($body);
@@ -311,14 +283,14 @@ class SCMController extends Controller
         if ($token['status']) {
             $curl = curl_init();
             curl_setopt_array($curl, array(
-                CURLOPT_URL => 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking',
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => "POST",
+				CURLOPT_URL => 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_ENCODING => '',
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 0,
+				CURLOPT_FOLLOWLOCATION => true,
+				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+				CURLOPT_CUSTOMREQUEST => 'POST',
                 CURLOPT_POSTFIELDS => $body,
                 CURLOPT_HTTPHEADER => array(
                     'Content-Type: application/xml; charset=utf-8',

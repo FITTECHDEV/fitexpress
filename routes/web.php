@@ -116,7 +116,16 @@ Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
     {
             abort(404);
     }
+    
+    $remoteUrl = $disk->url($remoteFilePath);
 
+    if ($subDir != 'Others') {
+        return Response::make(file_get_contents($remoteUrl), 200, [
+            'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$fileName.'"'
+        ]);
+    }
+    
     return $disk->download($remoteFilePath, $fileName,['Content-Type' => 'blob']);
 
 })->middleware('auth');
