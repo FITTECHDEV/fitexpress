@@ -56,7 +56,7 @@
                     {{-- <i class="icofont-pay icon-md"></i> --}}
                     <br /><small>Payment Information</small></a></li>
         </ul>
-        <div class="tab-content">
+        <div class="tab-content p-1">
             <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
                 <div class="row">
                     <div class="col-md-6">
@@ -1176,9 +1176,9 @@ echo                                                    number_format((float)($p
                 enableURLhash: false,
                 /* Enable selection of the step based on url hash*/
                 transition: {
-                    animation: 'slide-swing',
+                    animation: 'slide-horizontal',
                     /* Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing*/
-                    speed: '600',
+                    speed: '300',
                     /* Transion animation speed*/
                     easing: '' /* Transition animation easing. Not supported without a jQuery easing plugin*/
                 },

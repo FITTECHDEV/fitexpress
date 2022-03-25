@@ -179,9 +179,9 @@ $(() => {
             enableURLhash: false,
             /* Enable selection of the step based on url hash*/
             transition: {
-                animation: 'slide-swing',
+                animation: 'slide-horizontal',
                 /* Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing*/
-                speed: '600',
+                speed: '300',
                 /* Transion animation speed*/
                 easing: '' /* Transition animation easing. Not supported without a jQuery easing plugin*/
             },

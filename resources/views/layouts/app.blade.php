@@ -91,7 +91,7 @@
         @include('includes._navbar')
         @include('includes._sidebar')
         <div class="main-panel">
-            <div class="content-wrapper m-0">
+            <div class="content-wrapper p-2">
                 <main class="">
                     @include('sweetalert::alert')
                     @yield('content')
