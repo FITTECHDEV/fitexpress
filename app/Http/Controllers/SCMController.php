@@ -13,96 +13,92 @@ use Illuminate\Support\Str;
 
 class SCMController extends Controller
 {
-    private $access_token;
+	private $access_token;
 
-    function generateToken(): array
-    {
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'http://fitnewuat.hht.freightintime.com/token',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=FitExpress@2021',
-            CURLOPT_HTTPHEADER => array(
-                'Content-Type: application/x-www-form-urlencoded'
-            ),
-        ));
+	function generateToken(): array
+	{
+		$curl = curl_init();
+		curl_setopt_array($curl, array(
+			CURLOPT_URL => 'http://fitnewuat.hht.freightintime.com/token',
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_ENCODING => '',
+			CURLOPT_MAXREDIRS => 10,
+			CURLOPT_TIMEOUT => 0,
+			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+			CURLOPT_CUSTOMREQUEST => 'POST',
+			CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=FitExpress@2021',
+			CURLOPT_HTTPHEADER => array(
+				'Content-Type: application/x-www-form-urlencoded'
+			),
+		));
 
-        $response = curl_exec($curl);
-        if (curl_errno($curl)) {
-            $error_msg = curl_error($curl);
-        }
-        curl_close($curl);
-        if (isset($error_msg)) {
-            return ['status' => false, 'data' => $error_msg];
-        }
-        return ['status' => true, 'data' => json_decode($response)->access_token];
+		$response = curl_exec($curl);
+		if (curl_errno($curl)) {
+			$error_msg = curl_error($curl);
+		}
+		curl_close($curl);
+		if (isset($error_msg)) {
+			return ['status' => false, 'data' => $error_msg];
+		}
+		return ['status' => true, 'data' => json_decode($response)->access_token];
+	}
+	function display_xml_error($error, $xml)
+	{
+		$return  = $xml[$error->line - 1] . "\n";
+		$return .= str_repeat('-', $error->column) . "^\n";
 
-    }
-    function display_xml_error($error, $xml)
-    {
-        $return  = $xml[$error->line - 1] . "\n";
-        $return .= str_repeat('-', $error->column) . "^\n";
+		switch ($error->level) {
+			case LIBXML_ERR_WARNING:
+				$return .= "Warning $error->code: ";
+				break;
+			case LIBXML_ERR_ERROR:
+				$return .= "Error $error->code: ";
+				break;
+			case LIBXML_ERR_FATAL:
+				$return .= "Fatal Error $error->code: ";
+				break;
+		}
 
-        switch ($error->level) {
-            case LIBXML_ERR_WARNING:
-                $return .= "Warning $error->code: ";
-                break;
-            case LIBXML_ERR_ERROR:
-                $return .= "Error $error->code: ";
-                break;
-            case LIBXML_ERR_FATAL:
-                $return .= "Fatal Error $error->code: ";
-                break;
-        }
+		$return .= trim($error->message) .
+			"\n  Line: $error->line" .
+			"\n  Column: $error->column";
 
-        $return .= trim($error->message) .
-            "\n  Line: $error->line" .
-            "\n  Column: $error->column";
+		if ($error->file) {
+			$return .= "\n  File: $error->file";
+		}
 
-        if ($error->file) {
-            $return .= "\n  File: $error->file";
-        }
+		return "$return\n\n--------------------------------------------\n\n";
+	}
+	function generateAndPushXML(array $data = null)
+	{
 
-        return "$return\n\n--------------------------------------------\n\n";
-    }
-    function generateAndPushXML(array $data = null)
-    {
-//        ini_set('max_execution_time', 300); // 5 min
-        $clientCode = Auth::user()->userProfile;
-//        $scmOfficeCode = DB::select(DB::raw('Select CO.SCMOfficeCode from Cust_Office CO with (Nolock)
-//Inner Join Cust_User CU with (Nolock) on CU.OfficeID = CO.ID
-//where CO.IsActive = 1 and CO.IsDeleted = 0 and CU.LoginID ='.Auth::user()->LoginID));
-//
-//dd($scmOfficeCode);
-        $uuid = Str::uuid();
-        $messageDate = \Carbon\Carbon::now()->format('yyyymmddhhmmss');
-        $otherDate = \Carbon\Carbon::now()->format('yyyymmdd');
-        $shipmentData = $this->requiredSCMEntities();
-        $docType = $shipmentData[0]->DocumentType == 'ExpSaverL' ? 'UPS - Export ' :
-            ($shipmentData[0]->DocumentType == 'ExpSaverD' ? 'UPS - Export - Document' :
-                ($shipmentData[0]->DocumentType == 'ExpSaver' ? 'UPS - Export - Non Document' : ''));
+		// generate token
+		$token = $this->generateToken();
 
-        if (count($shipmentData) < 1) {
-            Log::notice('No Shipments for posting.');
-            return false;
-        }
+		// Get data from the DB.
+		/** userd id
+		 * DF0EE930-DA68-4DC8-8028-12CC6FC1E52B
+		 * 4E98FB43-48BB-48B6-8C82-B8F0D9929D3C
+		 * 
+		 */
+		$booking_data = DB::select(
+			'SET NOCOUNT ON; 
+						Declare @ShipmentID as Uniqueidentifier 
+							Exec [dbo].[sp_SCMBookingIntegration] 
+						@ShipmentID = ?',
+			['E5589725-F2BC-4D37-B094-7EE2011500F5']
+		);
 
-        // generate token
-        $token = $this->generateToken();
+		$message_date = \Carbon\Carbon::now()->format('Ymdhms');
 
-        $body = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+		$booking_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 		<Message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 			<Header>
 				<MessageType>BOOKING</MessageType>
 				<MessageVersion>1</MessageVersion>
-				<MessageIdentifier>507B6749-7AD9-4445-BDA1-22EFA4268817</MessageIdentifier>
-				<MessageDateTime>20220311122750</MessageDateTime>
+				<MessageIdentifier>' . $booking_data[0]->ShipmentID . '</MessageIdentifier>
+				<MessageDateTime>' . $message_date . '</MessageDateTime>
 				<Partners>
 					<PartnerInformation>
 						<PartnerIdentifier>SCMProFit</PartnerIdentifier>
@@ -120,133 +116,191 @@ class SCMController extends Controller
 					<Action>Add</Action>
 					<BasicDetails>
 						<BookingType>Normal</BookingType>
-						<BookingNo>1Z9W376F0438787101</BookingNo>
-						<BookingDate>20201030</BookingDate>
+						<BookingNo>' . $booking_data[0]->BookingNo . '</BookingNo>
+						<BookingDate>' . $booking_data[0]->BookingDate . '</BookingDate>
 						<ServiceClass>
-							<Code>ExpSaverL</Code>
+							<Code>' . $booking_data[0]->ServiceClass . '</Code>
 						</ServiceClass>
 						<Client>
-							<Code>3WW866</Code>
+							<Code>' . $booking_data[0]->Client . '</Code>
 						</Client>
 						<Shipper>
-							<Code>3WW866</Code>
+							<Code>' . $booking_data[0]->Shipper . '</Code>
 						</Shipper>
 						<Consignee>
-							<Code>General</Code>
+							<Code>' . $booking_data[0]->Consignee . '</Code>
 						</Consignee>
-						<ConsigneeReferenceNo>1Z9W376F0438787099</ConsigneeReferenceNo>
+						<ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
 						<AccountManagement>
 							<SalesPIC/>
 							<CustomerServicePIC/>
 						</AccountManagement>
 						<Movement>
 							<PlaceOfReceipt>
-								<Code>NBO</Code>
+								<Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
 							</PlaceOfReceipt>
 							<PlaceOfDelivery>
-								<Code>NBO</Code>
+								<Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
 							</PlaceOfDelivery>
-							<TransportationMode>Air</TransportationMode>
+							<TransportationMode>' . $booking_data[0]->TransportationMode . '</TransportationMode>
 						</Movement>
 						<PackageSummary>
 							<TotalPackages/>
 							<Weight/>
+							<NatureOfGoods>' . $booking_data[0]->NatureOfGoods . '</NatureOfGoods>
 						</PackageSummary>
 						<SystemInformation>
 							<BookingOffice>
-								<Code>UPS</Code>
+								<Code>' . $booking_data[0]->BookingOffice . '</Code>
+								<Name/>
 							</BookingOffice>
-							<Source>Entry</Source>
+							<Source>' . $booking_data[0]->Source . '</Source>
 						</SystemInformation>
 					</BasicDetails>
 					<Parties>
 						<Party>
 							<PartyName>
-								<Code>General</Code>
-								<Name>XYA</Name>
+								<Code>' . $booking_data[0]->NotiFyCode . '</Code>
+							</PartyName>
+							<PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
+							<AddressInformation/>
+						</Party>
+						<Party>
+							<PartyName>
+								<Code>' . $booking_data[0]->ForwarderCode . '</Code>
+							</PartyName>
+							<PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
+							<AddressInformation/>
+						</Party>
+						<Party>
+							<PartyName>
+								<Code>' . $booking_data[0]->DebtorCode . '</Code>
+							</PartyName>
+							<PartyType>' . $booking_data[0]->DebtoPartyType . '</PartyType>
+							<AddressInformation/>
+						</Party>
+						<Party>
+							<PartyName>
+								<Code>' . $booking_data[0]->VendorCode . '</Code>
+							</PartyName>
+							<PartyType>' . $booking_data[0]->VendorPartyType . '</PartyType>
+							<AddressInformation/>
+						</Party>
+						<Party>
+							<PartyName>
+								<Code>' . $booking_data[0]->Client . '</Code>
+								<Name>' . $booking_data[0]->ShipToName . '</Name>
 							</PartyName>
 							<PartyType>Consignee</PartyType>
 							<AddressInformation>
-								<AddressLine1>Wilson Business Park</AddressLine1>
-								<AddressLine2>Caves Road</AddressLine2>
-								<City>Mumbai</City>
-								<StateProvince>MH</StateProvince>
-								<ZipCode>400010</ZipCode>
+								<AddressLine1>' . $booking_data[0]->ShipToAddressLine1 . '</AddressLine1>
+								<AddressLine2>' . $booking_data[0]->ShipToAddressLine2 . '</AddressLine2>
+								<City>' . $booking_data[0]->ShipToCity . '</City>
+								<StateProvince>' . $booking_data[0]->ShipToCountryCode . '</StateProvince>
+								<ZipCode>' . $booking_data[0]->ShipToZipCode . '</ZipCode>
 								<Country>
-									<Code>IN</Code>
-									<Name>India</Name>
+									<Code>' . $booking_data[0]->ShipToCountryCode . '</Code>
+									<Name>' . $booking_data[0]->ShipToCountry . '</Name>
 								</Country>
 							</AddressInformation>
 						</Party>
 						<Party>
 							<PartyName>
-								<Code>3WW866</Code>
-								<Name>ABC</Name>
+								<Code>' . $booking_data[0]->ShipFromCode . '</Code>
+								<Name>' . $booking_data[0]->ShipFromName . '</Name>
 							</PartyName>
 							<PartyType>Shipper</PartyType>
 							<AddressInformation>
-								<AddressLine1>Eldama Park</AddressLine1>
-								<AddressLine2>Eldama Ravine Road</AddressLine2>
-								<City>Nairobi</City>
-								<ZipCode>100</ZipCode>
+								<AddressLine1>' . $booking_data[0]->ShipFromAddressLine1 . '</AddressLine1>
+								<AddressLine2>' . $booking_data[0]->ShipFromAddressLine2 . '</AddressLine2>
+								<City>' . $booking_data[0]->ShipFromCity . '</City>
+								<ZipCode>' . $booking_data[0]->ShipFomZipCode . '</ZipCode>
 								<Country>
-									<Code>KE</Code>
-									<Name>Kenya</Name>
+									<Code>' . $booking_data[0]->ShipFromCountryCode . '</Code>
+									<Name>' . $booking_data[0]->ShipFromCountry . '</Name>
 								</Country>
 							</AddressInformation>
 						</Party>
 					</Parties>
+					<CommercialInvoices>
+						<CommercialInvoice>
+							<InvoiceNo>' . $booking_data[0]->InvoiceNo . '</InvoiceNo>
+							<InvoiceDate>' . $booking_data[0]->InvoiceDate . '</InvoiceDate>
+							<Amount>
+								<Value>' . $booking_data[0]->InvoiceValue . '</Value>
+								<Currency>' . $booking_data[0]->InvoiceCurr . '</Currency>
+							</Amount>
+						</CommercialInvoice>
+					</CommercialInvoices>
 					<Products>
 						<Product>
-							<Action>Add</Action>
-							<ProductCode>general</ProductCode>
+							<Action>' . $booking_data[0]->ProductAction . '</Action>
+							<ProductCode>' . $booking_data[0]->ProductCode . '</ProductCode>
+							<ProductDescription>' . $booking_data[0]->ProductDescription . '</ProductDescription>
 							<Quantity>
-								<Value>1</Value>
-								<Uom>PKG</Uom>
+								<Value>' . $booking_data[0]->Package . '</Value>
+								<Uom>' . $booking_data[0]->PackageUOM . '</Uom>
 							</Quantity>
 							<UnitDimension>
-								<Length>0</Length>
-								<Width>0</Width>
-								<Height>0</Height>
-								<Uom>CMS</Uom>
+								<Length>' . $booking_data[0]->Length . '</Length>
+								<Width>' . $booking_data[0]->Width . '</Width>
+								<Height>' . $booking_data[0]->Height . '</Height>
+								<Uom>' . $booking_data[0]->DimensionUOM . '</Uom>
 							</UnitDimension>
 							<UnitVolume/>
 							<UnitWeight>
-								<NetWeight>0</NetWeight>
-								<GrossWeight>0</GrossWeight>
-								<Uom>KGS</Uom>
+								<NetWeight>' . $booking_data[0]->NetWeight . '</NetWeight>
+								<GrossWeight>' . $booking_data[0]->GrossWeight . '</GrossWeight>
+								<Uom>' . $booking_data[0]->GrossWeightUOM . '</Uom>
 							</UnitWeight>
-							<UnitRate/>
+							<UnitRate>	
+								<Value>' . $booking_data[0]->ProductUnitRate . '</Value>
+								<Currency>' . $booking_data[0]->ProductUnitRateCurr . '</Currency>
+							</UnitRate>
 							<OrderDetails>
-								<SKULineNo>1</SKULineNo>
+								<ExpiryDate/>
+								<CountryOfManufacturing/>
+								<SKULineNo>' . $booking_data[0]->SKULineNo . '</SKULineNo>
+								<BatchNo/>
 							</OrderDetails>
 						</Product>
 					</Products>
 					<Services>
 						<Service>
-							<ServiceType>Air</ServiceType>
-							<ProcessType>Export</ProcessType>
-							<ServiceSequenceNo>1</ServiceSequenceNo>
+							<ServiceType>' . $booking_data[0]->ServiceType . '</ServiceType>
+							<ProcessType>' . $booking_data[0]->ProcessType . '</ProcessType>
+							<ServiceSequenceNo>' . $booking_data[0]->ServiceSequenceNo . '</ServiceSequenceNo>
 							<PlaceOfReceipt>
-								<Code>NBO</Code>
+								<Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
 							</PlaceOfReceipt>
 							<PlaceOfDelivery>
-								<Code>NBO</Code>
+								<Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
 							</PlaceOfDelivery>
 							<PortOfLoading>
-								<Code>NBO</Code>
+								<Code>' . $booking_data[0]->PortOfLoading . '</Code>
 							</PortOfLoading>
 							<PortOfDischarge>
-								<Code>NBO</Code>
+								<Code>'. $booking_data[0]->PortOfDischarge . '</Code>
 							</PortOfDischarge>
-							<ManagedBy>Self</ManagedBy>
+							<ETD>
+								<Date>'. $booking_data[0]->ETDDate . '</Date>
+								<Time>'. $booking_data[0]->ETDTime . '</Time>
+								<TimeZone>'. $booking_data[0]->ETDTimeZone . '</TimeZone>
+							</ETD>
+							<ETA>
+								<Date>'. $booking_data[0]->ETADate . '</Date>
+								<Time>'. $booking_data[0]->ETATime . '</Time>
+								<TimeZone>'. $booking_data[0]->ETATimeZone . '</TimeZone>
+							</ETA>
+							<ServiceClass/>
+							<ManagedBy>' . $booking_data[0]->ManagedBy . '</ManagedBy>
 							<OwnerOfficeorSite>
-								<Code>UPS</Code>
+								<Code>' . $booking_data[0]->OwnerOfficeorSite . '</Code>
 							</OwnerOfficeorSite>
 							<ExecutingOfficeorSite>
-								<Code>UPS</Code>
+								<Code>' . $booking_data[0]->ExecutingOfficeorSite . '</Code>
 							</ExecutingOfficeorSite>
-							<PrimaryService>1</PrimaryService>
+							<PrimaryService>' . $booking_data[0]->PrimaryService . '</PrimaryService>
 							<Sea>
 								<VoyageDate/>
 							</Sea>
@@ -268,21 +322,22 @@ class SCMController extends Controller
 			</Bookings>
 		</Message>';
 
-        libxml_use_internal_errors(true);
-        $doc = simplexml_load_string($body);
-        $xml = explode("\n", $body);
-        if (!$doc) {
-            $errors = libxml_get_errors();
-            foreach ($errors as $error) {
-                echo ($this->display_xml_error($error, $xml));
-            }
-            libxml_clear_errors();
-        }
 
-        // if token is generated then execute
-        if ($token['status']) {
-            $curl = curl_init();
-            curl_setopt_array($curl, array(
+		libxml_use_internal_errors(true);
+		$doc = simplexml_load_string($booking_xml);
+		$xml = explode("\n", $booking_xml);
+		if (!$doc) {
+			$errors = libxml_get_errors();
+			foreach ($errors as $error) {
+				echo ($this->display_xml_error($error, $xml));
+			}
+			libxml_clear_errors();
+		}
+
+		// if token is generated then execute
+		if ($token['status']) {
+			$curl = curl_init();
+			curl_setopt_array($curl, array(
 				CURLOPT_URL => 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking',
 				CURLOPT_RETURNTRANSFER => true,
 				CURLOPT_ENCODING => '',
@@ -291,102 +346,49 @@ class SCMController extends Controller
 				CURLOPT_FOLLOWLOCATION => true,
 				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
 				CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => $body,
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/xml; charset=utf-8',
-                    'Authorization: Bearer ' . $token['data'],
-                    'Host: fitnewuat.hht.freightintime.com',
-                    "Content-Length: " . strlen($body),
-                    "Connection: keep-alive",
-                    "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-                ),
-            ));
+				CURLOPT_POSTFIELDS => $booking_xml,
+				CURLOPT_HTTPHEADER => array(
+					'Content-Type: application/xml; charset=utf-8',
+					'Authorization: Bearer ' . $token['data'],
+					'Host: fitnewuat.hht.freightintime.com',
+					"Content-Length: " . strlen($booking_xml),
+					"Connection: keep-alive",
+					"Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+				),
+			));
 
-            $response = curl_exec($curl);
-//            check for curl errors
-            if (curl_errno($curl)) {
-                $error_msg = curl_error($curl);
-            }
-            curl_close($curl);
-            if (isset($error_msg)) {
-                Log::error($error_msg);
-                return false;
-            }
-//            return $response;
-            $xml = simplexml_load_string($response); // load xml response into a variable
-            $status = (string)$xml->Transaction->Status;
-            $errors = (array)$xml->Transaction->Errors;
-            if ($status == 'Fail') {
-//                Log::error($errors);
-                dd($xml);
-                return false;
-            } else {
-                Log::notice('Shipment batch ' . date('Y-m-d H:i:s') . ' pushed Successful');
-                return $xml;
-            }
-        } else {
-            // inform of the failed token generation error
-            Log::error($token['data']);
-            return false;
-        }
+			$response = curl_exec($curl);
+			//            check for curl errors
+			if (curl_errno($curl)) {
+				$error_msg = curl_error($curl);
+			}
+			curl_close($curl);
+			if (isset($error_msg)) {
+				Log::error($error_msg);
+				return false;
+			}
 
-        Log::notice('Shipment batch ' . date('Y-m-d H:i:s') . ' pushed Successful');
+			$xml = simplexml_load_string($response); // load xml response into a variable
+			$status = (string)$xml->Transaction->Status;
+			$errors = (array)$xml->Transaction->Errors;
+			if ($status == 'Fail') {
+				Log::error($errors);
+				return false;
+			} else {
+				// save response from scm push into the db 
 
-        return true;
-    }
+				Log::notice('Shipment batch ' . date('Y-m-d H:i:s') . ' pushed Successful');
 
-    public function requiredSCMEntities()
-    {
-        /**
-         * FIT_ExpressShipmentInfo
-         */
-
-
-//        $shipmentData = FIT_ExpressShipmentInfo::whereNull('DeletedOn')->where('ShipmentStatus', 'Submitted')
-//            ->select('UPSTrackingNo', 'DocumentType', 'ShipmentReferenceNo1', 'TotalPackages', 'LastModifiedOn', 'TotalDeclaredValue', 'TotalDeclaredValueCurr', 'GoodDescription as GoodsDescription')
-//            ->get();
-
-//        $productDetails = FIT_ExpressProductDetail::whereNull('DeletedOn')
-//            ->select('GrossWeight', 'Description as ProductDescription', 'Volume', 'VolumeWeight', 'ChgWeight',
-//                'DeclaredValue', 'DeclaredValueCurr')
-//            ->get();
-
-//        $partyFromDetails = FIT_ExpressPartyDetail::whereNull('DeletedOn')
-//            ->where('PartyType', 'shipFrom')
-//            ->select('UPSCode', 'CompanyName', 'AddressLine1', 'AddressLine2', 'City', 'Province', 'PinCode', 'CountryCode', 'Country')
-//            ->get();
-
-//        $partyToDetails = FIT_ExpressPartyDetail::whereNull('DeletedOn')
-//            ->where('PartyType', 'shipTo')
-//            ->select('UPSCode', 'CompanyName', 'AddressLine1', 'AddressLine2', 'City', 'Province', 'PinCode', 'CountryCode', 'Country')
-//            ->get();
-
-        $shipmentDataFrom = FIT_ExpressShipmentInfo::join('FIT_ExpressProductDetails', 'FIT_ExpressProductDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
-            ->join('FIT_ExpressPartyDetails', 'FIT_ExpressPartyDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
-            ->where('FIT_ExpressShipmentInfo.ShipmentStatus', 'Submitted')
-            ->where('FIT_ExpressPartyDetails.PartyType', 'shipFrom')
-            ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-            ->select('FIT_ExpressShipmentInfo.Id', 'UPSTrackingNo', 'DocumentType', 'ShipmentReferenceNo1', 'TotalPackages', 'FIT_ExpressShipmentInfo.LastModifiedOn as LastModified',
-                'TotalDeclaredValue', 'TotalDeclaredValueCurr', 'GoodDescription as GoodsDescription',
-                'GrossWeight', 'Description as ProductDescription', 'Volume', 'VolumeWeight', 'ChgWeight',
-                'DeclaredValue', 'DeclaredValueCurr', 'UPSCode', 'CompanyName', 'AddressLine1', 'AddressLine2',
-                'City', 'Province', 'PinCode', 'CountryCode', 'Country')
-            ->orderBy('FIT_ExpressShipmentInfo.CreatedOn')
-            ->first();
-
-        $shipmentDataTo = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-            ->join('FIT_ExpressPartyDetails', 'FIT_ExpressPartyDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
-            ->where('FIT_ExpressShipmentInfo.ShipmentStatus', 'Submitted')
-            ->where('FIT_ExpressPartyDetails.PartyType', 'shipTo')
-            ->select('FIT_ExpressShipmentInfo.Id', 'UPSCode as ToUPSCode', 'CompanyName as ToCompanyName', 'AddressLine1 as ToAddressLine1',
-                'AddressLine2 as ToAddressLine2', 'City as ToCity', 'Province as ToProvince', 'PinCode as ToPinCode', 'CountryCode as ToCountryCode',
-                'Country as ToCountry')
-            ->orderBy('FIT_ExpressShipmentInfo.CreatedOn')
-            ->first();
-
-
-        return [$shipmentDataFrom, $shipmentDataTo];
-    }
-
-
+				// TODO: update the database 
+				// TODO: push  charges 
+				// TODO: push the document 
+				dd($xml);
+			}
+		} else {
+			// inform of the failed token generation error
+			Log::error($token['data']);
+			return false;
+		}
+		return true;
+	}
 }
