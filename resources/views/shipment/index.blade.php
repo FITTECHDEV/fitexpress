@@ -178,12 +178,13 @@
                                     @endif
                                 </a>
                                 @if ($shipment->ShipmentStatus == 'Submitted')
-                                    <a href="{{ asset('/invoices/'.\Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0].'.pdf') }}"
+                                    <a href="/azure/Receipt/{{\Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0]}}-Receipt.pdf"
+                                   
                                        target="_black" class="btn btn-sm btn-outline-success" data-toggle="tooltip"
                                        title="Receipt">
                                         <span class="mdi mdi-receipt"></span>
                                     </a>
-                                    <a href="{{asset('labels/'.$shipment->UPSTrackingNo.'.gif')}}" target="_blank"
+                                    <a href="/azure/AWB/{{$shipment->Filename}}" target="_blank"
                                        class="btn btn-sm btn-outline-primary" data-toggle="tooltip"
                                        title="Label">
                                         <span class="mdi mdi-label-outline"></span>
