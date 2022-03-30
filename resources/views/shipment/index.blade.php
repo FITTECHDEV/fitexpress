@@ -15,7 +15,7 @@
                 <div class="card card-tale p-1">
                     <div class="card-body p-2">
                         <p class="mb-3">Total Shipment</p>
-                        <p class="fs-30">{{ $shipments->total() }}</p>
+                        <p class="fs-30">{{ $shipments->count() }}</p>
                         <p></p>
                     </div>
                 </div>
@@ -308,8 +308,6 @@
 
             /* Add the Print button to the toolbox
             shipmentTable.buttons( 1, null ).container().appendTo( '#print-shipments' );*/
-
-
             searchTable('Pending');
             $('#all').on('click', function () {
                 searchTable('');

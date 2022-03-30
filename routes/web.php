@@ -8,6 +8,7 @@ use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
+use App\Models\FIT_ExpressSubmissionDetail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -16,8 +17,11 @@ use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
+use RealRashid\SweetAlert\Facades\Alert;
 
 Auth::routes(['register' => false]);
 
@@ -33,73 +37,170 @@ Route::get('/tracking/{tracking_number}', [ShipmentController::class, 'track'])-
 
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
-// Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML']);
+
+Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
+Route::get('/admin-dashboard', [SCMController::class, 'index'])->name('admin_dashboard')->middleware(['auth', 'signed']);
+Route::get('/push-charges/{chargeID}', function ($chargeID) {
+	if ($chargeID == null) {
+		return false;
+	}
+	// push  charges 
+	$charge_results = DB::select(
+		'SET NOCOUNT ON;
+	Declare 
+	@ShipmentInfoID as Uniqueidentifier,
+	@Status as Varchar(30),
+	@Remark as Varchar(1000) 
+		Exec [dbo].[Sp_AddUPSCharges]
+	@ShipmentInfoID = ?,
+	@status=@status OUTPUT,
+	@Remark =@Remark OUTPUT
+	Select @Status as Status, @Remark as Remark',
+		[$chargeID]
+	);
+
+	if ($charge_results[0]->Status != 'Failed') {
+		Log::notice($chargeID . " Charges Pushed " . $charge_results[0]->Remark);
+		Alert::success('Add Charges', $charge_results[0]->Remark)->persistent(true, false);
+	} else {
+		Log::error($chargeID . " Charges Not Pushed " . $charge_results[0]->Remark);
+		Alert::warning('Add Charges', $charge_results[0]->Remark)->persistent(true, false);
+	}
+	FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $chargeID)
+		->update([
+			"AddChargeRespond" =>  $charge_results[0]->Remark,
+			"CreatedBy" => Auth::user()->full_name,
+			"LastModifiedBy" => Auth::user()->full_name,
+			"LastModifiedOn" => Carbon::now(),
+		]);
+	return redirect()->back();
+})->name('push-charges')->middleware(['auth', 'signed']);
+
+Route::get('/submission_errors/{criteria}/{submissionId}', function ($criteria, $submissionId) {
+	
+	$response = DB::table('FIT_ExpressSubmissionDetails')->where('Id',$submissionId)->pluck($criteria);
+	return $response;
+
+})->middleware(['auth']);
+
+Route::get('/push-documents/{documentID}', function ($documentID) {
+	if ($documentID == null) {
+		return false;
+	}
+	// push  charges 
+	$doc_results = DB::select(
+		'SET NOCOUNT ON;
+	Declare 
+	@ShipmentInfoID as Uniqueidentifier,
+	@Status as Varchar(30),
+	@Remark as Varchar(1000) 
+		Exec [dbo].[Sp_AddDocumentRecord]
+	@ShipmentInfoID = ?,
+	@status=@status OUTPUT,
+	@Remark =@Remark OUTPUT
+	Select @Status as Status, @Remark as Remark',
+		[$documentID]
+	);
+	if ($doc_results[0]->Status != 'Failed') {
+		Log::notice($documentID . " Charges Pushed " . $doc_results[0]->Remark);
+		Alert::success('Add Document', $doc_results[0]->Remark)->persistent(true, false);
+	} else {
+		Log::error($documentID . " Charges Not Pushed " . $doc_results[0]->Remark);
+		Alert::warning('Add Document',  $doc_results[0]->Remark)->persistent(true, false);
+	}
+	// update DB Table
+	FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $documentID)
+		->update([
+			"DocumentRespond" => $doc_results[0]->Remark,
+			"CreatedBy" => Auth::user()->full_name,
+			"LastModifiedBy" => Auth::user()->full_name,
+			"LastModifiedOn" => Carbon::now(),
+		]);
+	return redirect()->back();
+})->name('push-documents')->middleware(['auth', 'signed']);
+
+Route::get('/download-xml/{xmlID}', function ($xmlID) {
+	$xml_db_string = DB::table('FIT_ExpressSubmissionDetails')->select('FileRespondSend', 'ReferenceNo')->first();
+	$xml_string = $xml_db_string->FileRespondSend;
+	libxml_use_internal_errors(true);
+	$doc = simplexml_load_string($xml_string);
+	// $xml = explode("\n", $xml_string);
+	if (!$doc) {
+		// $errors = libxml_get_errors();
+		Alert::warning('The XML File is not properly formarted.')->persistent(true, false);
+		libxml_clear_errors();
+	}
+	return response()->streamDownload(function () use ($xml_string) {
+		echo $xml_string;
+	}, $xml_db_string->ReferenceNo . '-uploaded.xml');
+})->name('download-xml')->middleware(['auth', 'signed']);
 
 Route::get('/test/{id}', function ($id) {
-    abort(404);
-    $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
-    $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
+	abort(404);
+	$shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
+	$product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
 
-    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+	$payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-    $rcpt = '';
-    // update the receipt no columnt
-    if ($payment->ReceiptNo == '') {
-        $pay = new FIT_ExpressPaymentDetail();
-        $rcpt = $pay->generateReceiptNo();
-        // generate invoice / receipt no
-        FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
-            'ReceiptNo' => $rcpt
-        ]);
-    } else {
-        $rcpt = $payment->ReceiptNo;
-    }
-    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+	$rcpt = '';
+	// update the receipt no columnt
+	if ($payment->ReceiptNo == '') {
+		$pay = new FIT_ExpressPaymentDetail();
+		$rcpt = $pay->generateReceiptNo();
+		// generate invoice / receipt no
+		FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->update([
+			'ReceiptNo' => $rcpt
+		]);
+	} else {
+		$rcpt = $payment->ReceiptNo;
+	}
+	$payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-    $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-        ->where('PartyType', 'shipTo')->pluck('Country');
+	$shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+		->where('PartyType', 'shipTo')->pluck('Country');
 
-    $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-        ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName', 'CompanyName')->first();
+	$shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+		->where('PartyType', 'shipFrom')->select('ShipFromAttentionName', 'CompanyName')->first();
 
-    $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
+	$shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
 
-    // append the logo
-    $path = public_path() . '/images/freight-in-time-logo-Edit.png';
-    $type = pathinfo($path, PATHINFO_EXTENSION);
-    $data = file_get_contents($path);
-    $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
+	// append the logo
+	$path = public_path() . '/images/freight-in-time-logo-Edit.png';
+	$type = pathinfo($path, PATHINFO_EXTENSION);
+	$data = file_get_contents($path);
+	$logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
 
-    // pdf
-    $content = view('invoice', [
-        'logo' => $logo, 'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
-        'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom
-    ])->render();
+	// pdf
+	$content = view('invoice', [
+		'logo' => $logo, 'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
+		'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom
+	])->render();
 
 
-    $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
-    $html2pdf->setDefaultFont('arial');
-    // $html2pdf->setModeDebug();
-    $html2pdf->writeHTML($content);
-    // save to invoice folder i
-    return  $html2pdf->Output();
+	$html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
+	$html2pdf->setDefaultFont('arial');
+	// $html2pdf->setModeDebug();
+	$html2pdf->writeHTML($content);
+	// save to invoice folder i
+	return  $html2pdf->Output();
 });
 
 Route::get('/scm', function () {
-    abort(404);
-    // Get data from the DB.
-    $booking_data = DB::select(
-        'SET NOCOUNT ON; 
+
+	// abort(404);
+	// Get data from the DB.
+	$booking_data = DB::select(
+		'SET NOCOUNT ON; 
                     Declare @ShipmentID as Uniqueidentifier 
                         Exec [dbo].[sp_SCMBookingIntegration] 
                     @ShipmentID = ?',
-        ['E5589725-F2BC-4D37-B094-7EE2011500F5']
-    );
+		['670473EA-EDAD-4D9D-BA58-CB130E2589A9']
+	);
+	//    dd($booking_data);
+	$message_date = \Carbon\Carbon::now()->format('Ymdhms');
 
-    $message_date = \Carbon\Carbon::now()->format('Ymdhms');
-
-    $booking_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-		<Message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	$booking_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+		<Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
 			<Header>
 				<MessageType>BOOKING</MessageType>
 				<MessageVersion>1</MessageVersion>
@@ -149,6 +250,7 @@ Route::get('/scm', function () {
 								<Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
 							</PlaceOfDelivery>
 							<TransportationMode>' . $booking_data[0]->TransportationMode . '</TransportationMode>
+							<ShipmentType>' . $booking_data[0]->ShipmentType . '</ShipmentType>
 						</Movement>
 						<PackageSummary>
 							<TotalPackages/>
@@ -162,6 +264,7 @@ Route::get('/scm', function () {
 							</BookingOffice>
 							<Source>' . $booking_data[0]->Source . '</Source>
 						</SystemInformation>
+                        <ServiceTemplateName>' . $booking_data[0]->ServiceTemplateName . '</ServiceTemplateName>
 					</BasicDetails>
 					<Parties>
 						<Party>
@@ -194,10 +297,10 @@ Route::get('/scm', function () {
 						</Party>
 						<Party>
 							<PartyName>
-								<Code>' . $booking_data[0]->Client . '</Code>
+								<Code>' . $booking_data[0]->ShipToCode . '</Code>
 								<Name>' . $booking_data[0]->ShipToName . '</Name>
 							</PartyName>
-							<PartyType>Consignee</PartyType>
+							<PartyType>' . $booking_data[0]->ShipToPartyType . '</PartyType>
 							<AddressInformation>
 								<AddressLine1>' . $booking_data[0]->ShipToAddressLine1 . '</AddressLine1>
 								<AddressLine2>' . $booking_data[0]->ShipToAddressLine2 . '</AddressLine2>
@@ -255,9 +358,9 @@ Route::get('/scm', function () {
 							</UnitDimension>
 							<UnitVolume/>
 							<UnitWeight>
-								<NetWeight>' . $booking_data[0]->NetWeight . '</NetWeight>
-								<GrossWeight>' . $booking_data[0]->GrossWeight . '</GrossWeight>
-								<Uom>' . $booking_data[0]->GrossWeightUOM . '</Uom>
+								<NetWeight>' . $booking_data[0]->ProductNetWeight . '</NetWeight>
+								<GrossWeight>' . $booking_data[0]->ProductGrossWeight . '</GrossWeight>
+								<Uom>' . $booking_data[0]->WeightUOM . '</Uom>
 							</UnitWeight>
 							<UnitRate>	
 								<Value>' . $booking_data[0]->ProductUnitRate . '</Value>
@@ -286,17 +389,17 @@ Route::get('/scm', function () {
 								<Code>' . $booking_data[0]->PortOfLoading . '</Code>
 							</PortOfLoading>
 							<PortOfDischarge>
-								<Code>'. $booking_data[0]->PortOfDischarge . '</Code>
+								<Code>' . $booking_data[0]->PortOfDischarge . '</Code>
 							</PortOfDischarge>
 							<ETD>
-								<Date>'. $booking_data[0]->ETDDate . '</Date>
-								<Time>'. $booking_data[0]->ETDTime . '</Time>
-								<TimeZone>'. $booking_data[0]->ETDTimeZone . '</TimeZone>
+								<Date>' . $booking_data[0]->ETDDate . '</Date>
+								<Time>' . $booking_data[0]->ETDTime . '</Time>
+								<TimeZone>' . $booking_data[0]->ETDTimeZone . '</TimeZone>
 							</ETD>
 							<ETA>
-								<Date>'. $booking_data[0]->ETADate . '</Date>
-								<Time>'. $booking_data[0]->ETATime . '</Time>
-								<TimeZone>'. $booking_data[0]->ETATimeZone . '</TimeZone>
+								<Date>' . $booking_data[0]->ETADate . '</Date>
+								<Time>' . $booking_data[0]->ETATime . '</Time>
+								<TimeZone>' . $booking_data[0]->ETATimeZone . '</TimeZone>
 							</ETA>
 							<ServiceClass/>
 							<ManagedBy>' . $booking_data[0]->ManagedBy . '</ManagedBy>
@@ -307,11 +410,15 @@ Route::get('/scm', function () {
 								<Code>' . $booking_data[0]->ExecutingOfficeorSite . '</Code>
 							</ExecutingOfficeorSite>
 							<PrimaryService>' . $booking_data[0]->PrimaryService . '</PrimaryService>
+                            <HouseWayBillNo>' . $booking_data[0]->HouseWayBillNo . '</HouseWayBillNo>
+                            <HouseWayBillDate>' . $booking_data[0]->HouseWayBillDate . '</HouseWayBillDate>
 							<Sea>
 								<VoyageDate/>
 							</Sea>
 							<Air>
 								<FlightDate/>
+                                <Freight>' . $booking_data[0]->Freight . '</Freight>
+                                <OtherCharges>' . $booking_data[0]->OtherCharges . '</OtherCharges>
 							</Air>
 							<Road>
 								<PickupWindowFromDate/>
@@ -322,56 +429,77 @@ Route::get('/scm', function () {
 							<Warehouse/>
 							<Carrier/>
 							<Action>Execute</Action>
+							<CountryOfOrigin>
+								<Code>' . $booking_data[0]->CountryOfOrigin . '</Code>
+							</CountryOfOrigin>
+							<CountryOfDestination>
+								<Code>' . $booking_data[0]->CountryOfDestination . '</Code>
+							</CountryOfDestination>
+							<AccountingInformation>' . $booking_data[0]->AccountingInformation . '</AccountingInformation>														
 						</Service>
 					</Services>
 				</Booking>
 			</Bookings>
 		</Message>';
 
-    file_put_contents('push_03.xml', $booking_xml);
 
-    return dd($booking_data,$booking_xml);
+	libxml_use_internal_errors(true);
+	$doc = simplexml_load_string($booking_xml);
+	$xml = explode("\n", $booking_xml);
+	if (!$doc) {
+		$errors = libxml_get_errors();
+		dd($errors);
+		// foreach ($errors as $error) {
+		// 	echo ($this->display_xml_error($error, $xml));
+		// }
+		// exit();
+		libxml_clear_errors();
+	}
 
-    // loop through the data
-    // create the XMl
-    // push to scm
-    // store response
+	file_put_contents('push_14.xml', $booking_xml);
+
+	return dd($booking_data, $booking_xml);
+
+	// loop through the data
+	// create the XMl
+	// push to scm
+	// store response
 });
 
 Route::group(['middleware' => 'auth'], function () {
-    Route::get('/calculator', function () {
-        $countries = DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
+	Route::get('/calculator', function () {
+		$countries = DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
             Exec sp_CountryList @Filter = ?', ['']);
-        return view('shipment.calculator', compact('countries'));
-    })->name('calculator');
+		return view('shipment.calculator', compact('countries'));
+	})->name('calculator');
 
-    Route::get('/country/list', function () {
-        return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
-    });
+	Route::get('/country/list', function () {
+		return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
+	});
 
-    Route::resource('settings', SettingsController::class);
+	Route::resource('settings', SettingsController::class);
 
-    // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
+	// Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 });
 
 // Route::get('test',  [App\Http\Controllers\FITExpressDocumentController::class, 'uploadLocalFilesAzure']);
 Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
 
-    $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
-    $disk = Storage::disk('azure');
+	$remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
+	$disk = Storage::disk('azure');
 
-    if (!$disk->exists($remoteFilePath)) {
-        abort(404);
-    }
+	if (!$disk->exists($remoteFilePath)) {
+		abort(404);
+	}
 
-    $remoteUrl = $disk->url($remoteFilePath);
+	$remoteUrl = $disk->url($remoteFilePath);
 
-    if ($subDir != 'Others') {
-        return Response::make(file_get_contents($remoteUrl), 200, [
-            'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-        ]);
-    }
+	if ($subDir != 'Others') {
+		return Response::make(file_get_contents($remoteUrl), 200, [
+			'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
+			'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+		]);
+	}
 
-    return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
+	return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
 })->middleware('auth');

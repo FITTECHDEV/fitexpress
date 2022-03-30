@@ -117,19 +117,16 @@ class ShipmentController extends Controller
                     }
                 }
 
-            // send emails to respective recipients
-            try{
-                Mail::to($valid_emails)->queue(new LabelGenerated($data));
-            }catch(\Swift_TransportException $e){
-                Log::warning($e->getMessage());
-                Alert::warning('Email(s) Not Sent !!', $e->getMessage())->persistent(false,true);
-                return false;
-            }
-
-
-
+                // send emails to respective recipients
+                try{
+                    Mail::to($valid_emails)->later(now()->addMinutes(1),new LabelGenerated($data));
+                }catch(\Swift_TransportException $e){
+                    Log::warning($e->getMessage());
+                    Alert::warning('Email(s) Not Sent !!', $e->getMessage())->persistent(false,true);
+                    return false;
+                }
             }else{
-                Mail::to($data['mailTo'])->queue(new LabelGenerated($data));
+                Mail::to($data['mailTo'])->later(now()->addMinutes(5),new LabelGenerated($data));
             }
 
 
@@ -186,7 +183,12 @@ class ShipmentController extends Controller
             ->whereNull('DeletedOn');
 
         if (!auth()->User()->userProfile->isAdmin()) {
-            $shipments = $shipments->where('CreatedBy', Auth::user()->full_name);
+            $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
+                ->whereNull('DeletedOn')
+                ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
+                ->where('FIT_ExpressShipmentInfo.CreatedBy', Auth::user()->full_name)
+                ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
+                ->paginate(100);
             $counts = $counts->where('CreatedBy', Auth::user()->full_name);
         }
         $data = $counts->groupBy('ShipmentStatus')->get()->toArray();
@@ -528,7 +530,7 @@ class ShipmentController extends Controller
                 // upload to azure
                 Storage::disk('azure')->put('KE-UPS/Receipt/'.$receiptFileName, file_get_contents($invoice_local_path));
                 //unlink from local storage
-                // File::delete($invoice_local_path);
+                File::delete($invoice_local_path);
             }catch(Exception $e){
                 log::warning($e->getMessage());
                 return false;
@@ -749,7 +751,7 @@ class ShipmentController extends Controller
                 Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
                 fclose($ifp); //close the file
                 // unlink local file
-                // File::delete($localPath);
+                File::delete($localPath);
                 // save shipment number and tracking number
                 FIT_ExpressShipmentInfo::where('Id', $validated['shipmentID'])->update([
                     // 'UPSShipmentNo' => $accept->ShipmentIdentificationNumber,
@@ -1740,7 +1742,7 @@ class ShipmentController extends Controller
                     $expressDocument->save();
 
                     //delete local file
-                    // File::delete($local_storage_path);
+                    File::delete($local_storage_path);
                 }
             }
         } catch (Exception $e) {

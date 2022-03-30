@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-		<Message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+		<Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
 			<Header>
 				<MessageType>BOOKING</MessageType>
 				<MessageVersion>1</MessageVersion>
-				<MessageIdentifier>E5589725-F2BC-4D37-B094-7EE2011500F5</MessageIdentifier>
-				<MessageDateTime>20220325050357</MessageDateTime>
+				<MessageIdentifier>13DE1A88-3ADF-4021-A251-2CE064CF72F9</MessageIdentifier>
+				<MessageDateTime>20220329100352</MessageDateTime>
 				<Partners>
 					<PartnerInformation>
 						<PartnerIdentifier>SCMProFit</PartnerIdentifier>
@@ -22,21 +22,21 @@
 					<Action>Add</Action>
 					<BasicDetails>
 						<BookingType>Normal</BookingType>
-						<BookingNo>1Z3WW8700406449467</BookingNo>
-						<BookingDate>20220305</BookingDate>
+						<BookingNo>1Z3WW8700434267315</BookingNo>
+						<BookingDate>20220329</BookingDate>
 						<ServiceClass>
 							<Code>ExpSaver</Code>
 						</ServiceClass>
 						<Client>
-							<Code>9W376F</Code>
+							<Code>3WW870</Code>
 						</Client>
 						<Shipper>
-							<Code>9W376F</Code>
+							<Code>3WW870</Code>
 						</Shipper>
 						<Consignee>
 							<Code>General</Code>
 						</Consignee>
-						<ConsigneeReferenceNo>1Z3WW8700406449467</ConsigneeReferenceNo>
+						<ConsigneeReferenceNo>1Z3WW8700434267315</ConsigneeReferenceNo>
 						<AccountManagement>
 							<SalesPIC/>
 							<CustomerServicePIC/>
@@ -46,14 +46,15 @@
 								<Code>NBO</Code>
 							</PlaceOfReceipt>
 							<PlaceOfDelivery>
-								<Code>AKV</Code>
+								<Code>KOJ</Code>
 							</PlaceOfDelivery>
 							<TransportationMode>Air</TransportationMode>
+							<ShipmentType>House</ShipmentType>
 						</Movement>
 						<PackageSummary>
 							<TotalPackages/>
 							<Weight/>
-							<NatureOfGoods>Small Bags</NatureOfGoods>
+							<NatureOfGoods>Laptop Parts</NatureOfGoods>
 						</PackageSummary>
 						<SystemInformation>
 							<BookingOffice>
@@ -62,11 +63,12 @@
 							</BookingOffice>
 							<Source>Entry</Source>
 						</SystemInformation>
+                        <ServiceTemplateName>Export-Non Document</ServiceTemplateName>
 					</BasicDetails>
 					<Parties>
 						<Party>
 							<PartyName>
-								<Code>9W376F</Code>
+								<Code>3WW870</Code>
 							</PartyName>
 							<PartyType>Notify Party</PartyType>
 							<AddressInformation/>
@@ -80,7 +82,7 @@
 						</Party>
 						<Party>
 							<PartyName>
-								<Code>2280039</Code>
+								<Code>2289109</Code>
 							</PartyName>
 							<PartyType>Debtor</PartyType>
 							<AddressInformation/>
@@ -94,33 +96,33 @@
 						</Party>
 						<Party>
 							<PartyName>
-								<Code>9W376F</Code>
-								<Name>Freight Automators</Name>
+								<Code>General</Code>
+								<Name>STRATEGIC PARTNERS</Name>
 							</PartyName>
 							<PartyType>Consignee</PartyType>
 							<AddressInformation>
-								<AddressLine1>1844 Scenic Way</AddressLine1>
-								<AddressLine2></AddressLine2>
-								<City>Dysart</City>
-								<StateProvince>CA</StateProvince>
-								<ZipCode>S4P 3Y2</ZipCode>
+								<AddressLine1>1713, 77TH STREET NW 2ND FLOOR</AddressLine1>
+								<AddressLine2>BORROWDALE ROAD</AddressLine2>
+								<City>Tokyo</City>
+								<StateProvince>JP</StateProvince>
+								<ZipCode>0267475</ZipCode>
 								<Country>
-									<Code>CA</Code>
-									<Name>Canada</Name>
+									<Code>JP</Code>
+									<Name>Japan</Name>
 								</Country>
 							</AddressInformation>
 						</Party>
 						<Party>
 							<PartyName>
-								<Code>9W376F</Code>
-								<Name>Freight In Time - Nairobi.</Name>
+								<Code>3WW870</Code>
+								<Name>PIUS MUTHANGYA MWENDWA</Name>
 							</PartyName>
 							<PartyType>Shipper</PartyType>
 							<AddressInformation>
-								<AddressLine1>Cargo Village.</AddressLine1>
-								<AddressLine2>P.O BOX 41852 - 00100</AddressLine2>
-								<City>Nairobi</City>
-								<ZipCode>30200</ZipCode>
+								<AddressLine1>PLOT NO.11 ATHI RIVER EPZ.</AddressLine1>
+								<AddressLine2>LONGONOT ROAD, UPPER HILL</AddressLine2>
+								<City>NAIROBI</City>
+								<ZipCode>00100</ZipCode>
 								<Country>
 									<Code>KE</Code>
 									<Name>Kenya</Name>
@@ -130,11 +132,11 @@
 					</Parties>
 					<CommercialInvoices>
 						<CommercialInvoice>
-							<InvoiceNo>1Z3WW8700406449467</InvoiceNo>
-							<InvoiceDate>20220305</InvoiceDate>
+							<InvoiceNo>1Z3WW8700434267315</InvoiceNo>
+							<InvoiceDate>20220329</InvoiceDate>
 							<Amount>
-								<Value>234.00</Value>
-								<Currency>KES</Currency>
+								<Value>400.00</Value>
+								<Currency>USD</Currency>
 							</Amount>
 						</CommercialInvoice>
 					</CommercialInvoices>
@@ -142,31 +144,31 @@
 						<Product>
 							<Action>Add</Action>
 							<ProductCode>General</ProductCode>
-							<ProductDescription>Small Bags</ProductDescription>
+							<ProductDescription>Laptop Parts</ProductDescription>
 							<Quantity>
-								<Value>31</Value>
+								<Value>5</Value>
 								<Uom>PKG</Uom>
 							</Quantity>
 							<UnitDimension>
-								<Length>2.00</Length>
-								<Width>130.00</Width>
-								<Height>10.00</Height>
+								<Length>30.00</Length>
+								<Width>40.00</Width>
+								<Height>40.00</Height>
 								<Uom>CMS</Uom>
 							</UnitDimension>
 							<UnitVolume/>
 							<UnitWeight>
-								<NetWeight>40.00</NetWeight>
-								<GrossWeight>40.00</GrossWeight>
+								<NetWeight>6.00000</NetWeight>
+								<GrossWeight>6.00000</GrossWeight>
 								<Uom>KGS</Uom>
 							</UnitWeight>
 							<UnitRate>	
-								<Value>234000.00</Value>
-								<Currency>KES</Currency>
+								<Value>80.00000</Value>
+								<Currency>USD</Currency>
 							</UnitRate>
 							<OrderDetails>
 								<ExpiryDate/>
 								<CountryOfManufacturing/>
-								<SKULineNo>1Z3WW870040644946720220325051657</SKULineNo>
+								<SKULineNo>1Z3WW870043426731520220329103552</SKULineNo>
 								<BatchNo/>
 							</OrderDetails>
 						</Product>
@@ -180,23 +182,23 @@
 								<Code>NBO</Code>
 							</PlaceOfReceipt>
 							<PlaceOfDelivery>
-								<Code>AKV</Code>
+								<Code>KOJ</Code>
 							</PlaceOfDelivery>
 							<PortOfLoading>
 								<Code>NBO</Code>
 							</PortOfLoading>
 							<PortOfDischarge>
-								<Code>AKV</Code>
+								<Code>KOJ</Code>
 							</PortOfDischarge>
 							<ETD>
-								<Date>20220305</Date>
-								<Time>00:00</Time>
+								<Date>20220329</Date>
+								<Time>0000</Time>
 								<TimeZone>(UTC+03:00) Nairobi</TimeZone>
 							</ETD>
 							<ETA>
-								<Date>20220305</Date>
-								<Time>00:00</Time>
-								<TimeZone>(UTC+03:00) Nairobi</TimeZone>
+								<Date>20220329</Date>
+								<Time>0000</Time>
+								<TimeZone>(UTC+09:00) Osaka, Sapporo, Tokyo</TimeZone>
 							</ETA>
 							<ServiceClass/>
 							<ManagedBy>Self</ManagedBy>
@@ -207,11 +209,15 @@
 								<Code>UPS</Code>
 							</ExecutingOfficeorSite>
 							<PrimaryService>1</PrimaryService>
+                            <HouseWayBillNo>1Z3WW8700434267315</HouseWayBillNo>
+                            <HouseWayBillDate>20220329</HouseWayBillDate>
 							<Sea>
 								<VoyageDate/>
 							</Sea>
 							<Air>
 								<FlightDate/>
+                                <Freight>Prepaid</Freight>
+                                <OtherCharges>Prepaid</OtherCharges>
 							</Air>
 							<Road>
 								<PickupWindowFromDate/>
@@ -222,6 +228,13 @@
 							<Warehouse/>
 							<Carrier/>
 							<Action>Execute</Action>
+							<CountryOfOrigin>
+								<Code>KE</Code>
+							</CountryOfOrigin>
+							<CountryOfDestination>
+								<Code>JP</Code>
+							</CountryOfDestination>
+							<AccountingInformation>P/P</AccountingInformation>														
 						</Service>
 					</Services>
 				</Booking>
