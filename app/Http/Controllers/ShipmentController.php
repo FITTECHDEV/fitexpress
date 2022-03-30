@@ -119,7 +119,7 @@ class ShipmentController extends Controller
 
                 // send emails to respective recipients
                 try{
-                    Mail::to($valid_emails)->later(now()->addMinutes(1),new LabelGenerated($data));
+                    Mail::to($valid_emails)->later(now()->addMinutes(5),new LabelGenerated($data));
                 }catch(\Swift_TransportException $e){
                     Log::warning($e->getMessage());
                     Alert::warning('Email(s) Not Sent !!', $e->getMessage())->persistent(false,true);
@@ -995,7 +995,9 @@ class ShipmentController extends Controller
 
 
         try {
-            $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
+
+            $full_name = Auth::user()->full_name;
+
             DB::beginTransaction();
 
             //* create shipment
@@ -1131,9 +1133,9 @@ class ShipmentController extends Controller
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = isset($request->insuranceCheckBox) ? true : false;
 
-
-            $payment_details = $this->getUpsContracts($data);
             // Revenue
+            $payment_details = $this->getUpsContracts($data);
+           
             $new_payment_details = new FIT_ExpressPaymentDetail();
             $new_payment_details->Id = Str::uuid();
             $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
@@ -1193,7 +1195,6 @@ class ShipmentController extends Controller
                 "INSAPBaseAmt" => (float)$payment_details[0]->INS_Base_Amt,
                 "LastModifiedBy" => $full_name,
             ]);
-
             DB::commit();
         } catch (\Exception $e) {
             Log::warning($e->getMessage());
@@ -1201,6 +1202,7 @@ class ShipmentController extends Controller
             Alert::warning('Error', explode('.', $e->getMessage())[0])->persistent(false, true);
             return redirect()->back()->withInput();
         }
+
         try {
             if($request->hasfile('attachmentNames'))
             {
@@ -1265,6 +1267,7 @@ class ShipmentController extends Controller
         if ($request->complete) {
             // process shipment ups
             $creation = $this->processShipment($fitExpressShipmentInfor->Id);
+
             if (!$creation[0]) {
                Alert::warning($creation[1])->persistent(true, false);
                return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
@@ -1279,15 +1282,16 @@ class ShipmentController extends Controller
                     return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
                 }
                 // send mail
-               $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
-               if ($status) {
-                     Alert::success('Success', 'Shipment Created')->persistent(true,false);
-                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                // Todo: fix mail schedule 
+            //    $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
+            //    if ($status) {
+            //          Alert::success('Success', 'Shipment Created')->persistent(true,false);
+            //         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
 
-                } else {
-                    Alert::info('Email was not Sent to shipper.');
-                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-                }
+            //     } else {
+            //         Alert::info('Email was not Sent to shipper.');
+            //         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+            //     }
             }
         } else {
             toast()->success('Shipement Saved');
