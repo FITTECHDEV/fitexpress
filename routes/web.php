@@ -187,7 +187,7 @@ Route::get('/test/{id}', function ($id) {
 
 Route::get('/scm', function () {
 
-	// abort(404);
+	abort(404);
 	// Get data from the DB.
 	$booking_data = DB::select(
 		'SET NOCOUNT ON; 

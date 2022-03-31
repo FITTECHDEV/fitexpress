@@ -14,7 +14,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-       Commands\SCMPushXML::class,
+    //    Commands\SCMPushXML::class,
     ];
 
     /**
@@ -27,7 +27,7 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
-         $schedule->command('SCM:PushXML')->everyTwoMinutes();
+        //  $schedule->command('SCM:PushXML')->everyTwoMinutes();
     }
 
     /**
