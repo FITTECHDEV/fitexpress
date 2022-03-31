@@ -336,7 +336,7 @@ class SCMController extends Controller
 						->update([
 							"ReferenceNo" => $booking_data[0]->BookingNo,
 							"FileRespondSend" => $booking_xml,
-							"FileRespondReceived" => 'XML Error',
+							"FileRespondReceived" => json_encode($errors),
 							"AddChargeRespond" =>  'XML Error', 
 							"DocumentRespond" => 'XML Error',                   
 							"CreatedBy" =>'System',
@@ -350,7 +350,7 @@ class SCMController extends Controller
 						"ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
 						"ReferenceNo" => $booking_data[0]->BookingNo,
 						"FileRespondSend" => $booking_xml,
-						"FileRespondReceived" => 'XML Error',
+						"FileRespondReceived" => json_encode($errors),
 						"AddChargeRespond" =>  'XML Error', 
 						"DocumentRespond" => 'XML Error',                   
 						"CreatedBy" =>'System',

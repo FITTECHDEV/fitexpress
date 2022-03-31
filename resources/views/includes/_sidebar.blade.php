@@ -1,33 +1,31 @@
 <nav class="sidebar sidebar-offcanvas" id="sidebar">
     <ul class="nav">
-        <li class="nav-item {{ \request()->is('/*') ? 'active' :'' }}">
+        <li class="nav-item {{ \request()->is('/*') ? 'active' : '' }}">
             <a class="nav-link active" href="{{ route('home') }}">
                 <i class="icon-grid menu-icon"></i>
                 <span class="menu-title">Dashboard</span>
             </a>
         </li>
-        <li class="nav-item {{ \request()->is('/calculator') ? 'active' :'' }}">
+        <li class="nav-item {{ \request()->is('/calculator') ? 'active' : '' }}">
             <a class="nav-link active" href="{{ route('calculator') }}">
                 <i class="mdi mdi-calculator menu-icon"></i>
                 <span class="menu-title">Calculator</span>
             </a>
         </li>
-        <li class="nav-item {{ \request()->is('/admin-dashboard') ? 'active' :'' }}">
-            <a class="nav-link active" href="{{ URL::signedRoute('admin_dashboard') }}">
-                <i class="mdi mdi-view-dashboard menu-icon"></i>
-                <span class="menu-title">SCM Intergration</span>
-            </a>
-        </li>
-
         @if (Auth::User()->userProfile->isAdmin())
-            
-            <li class="nav-item {{ \request()->is('/settings') ? 'active' :'' }}">
+            <li class="nav-item {{ \request()->is('/admin-dashboard') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ URL::signedRoute('admin_dashboard') }}">
+                    <i class="mdi mdi-view-dashboard menu-icon"></i>
+                    <span class="menu-title">SCM Intergration</span>
+                </a>
+            </li>
+            <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ route('settings.index') }}">
                     <i class="mdi mdi-account-settings menu-icon"></i>
                     <span class="menu-title">Settings</span>
                 </a>
             </li>
-            <li class="nav-item {{ \request()->is('/logs') ? 'active' :'' }}">
+            <li class="nav-item {{ \request()->is('/logs') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ url('/log-viewer') }}">
                     <i class="mdi mdi-block-helper menu-icon"></i>
                     <span class="menu-title">Logs</span>
@@ -36,12 +34,12 @@
         @endif
 
 
-        {{--      <li class="nav-item">--}}
-        {{--        <a class="nav-link" href="{{route('shipment.index')}}">--}}
-        {{--          <i class="icon-layout menu-icon"></i>--}}
-        {{--          <span class="menu-title">Shipment</span>--}}
-        {{--        </a>--}}
-        {{--      </li>--}}
+        {{-- <li class="nav-item"> --}}
+        {{-- <a class="nav-link" href="{{route('shipment.index')}}"> --}}
+        {{-- <i class="icon-layout menu-icon"></i> --}}
+        {{-- <span class="menu-title">Shipment</span> --}}
+        {{-- </a> --}}
+        {{-- </li> --}}
         {{-- <li class="nav-item {{ \request()->is('shipment/*') ? 'active' :'' }}">
             <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
                 <i class="icon-layout menu-icon"></i>

@@ -1,42 +1,41 @@
 @extends('layouts.app')
 
 @section('styles')
-<style>
-    .modal-lg {
-        max-width: 80% !important;
-    }
-</style>
+    <style>
+        .modal-lg {
+            max-width: 80% !important;
+        }
+    </style>
 @endsection
 
 @section('content')
     <div class=" transparent">
         <div class="row">
             <div class="col-md-3 mb-3 stretch-card transparent">
-                <div class="card card-tale p-1">
-                    <div class="card-body p-2">
-                        <p class="mb-3">Total Shipment</p>
-                        <p class="fs-30">{{ $shipments->count() }}</p>
-                        <p></p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3 stretch-card transparent">
-                <div class="card card-light-blue p-1">
-                    <div class="card-body p-2">
+                <div class="card  p-1" id="pending" style="cursor:pointer; background-color: #FFD254">
+                    <div class="card-body p-2 text-light">
                         <p class="mb-3">Pending</p>
-                        <p class="fs-30">{{ $data['Pending']['aggregate'] ?? 0}}</p>
+                        <p class="fs-30">{{ $data['Pending']['aggregate'] ?? 0 }}</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 mb-3 stretch-card transparent">
-                <div class="card card-dark-blue p-1">
-                    <div class="card-body p-2">
+            <div class="col-md-2 mb-3 stretch-card transparent">
+                <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                    <div class="card-body p-2 text-light">
                         <p class="mb-3">Submitted</p>
-                        <p class="fs-30">{{ $data['Submitted']['aggregate'] ?? 0}}</p>
+                        <p class="fs-30">{{ $data['Submitted']['aggregate'] ?? 0 }}</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 mb-3 stretch-card transparent">
+            <div class="col-md-2 mb-3 stretch-card transparent">
+                <div class="card bg-success p-1" id="submitted" style="cursor:pointer">
+                    <div class="card-body p-2 text-light">
+                        <p class="mb-3">Delivered</p>
+                        <p class="fs-30">{{ 0 }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3 stretch-card transparent">
                 <div class="card card-light-danger p-1">
                     <div class="card-body p-2">
                         <p class="mb-3">Cancelled</p>
@@ -44,11 +43,20 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-3 mb-3 stretch-card transparent">
+                <div class="card card-tale p-1" id="all" style="cursor:pointer">
+                    <div class="card-body p-2">
+                        <p class="mb-3">All Shipment</p>
+                        <p class="fs-30">{{ $shipments->total() }}</p>
+                        <p></p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-md float-right"><i class="icon-plus"></i>
-        New</a>
-    <ul class="nav nav-pills" id="pills-tab" role="tablist">
+    {{-- <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-md float-right"><i class="icon-plus"></i>
+        New</a> --}}
+    {{-- <ul class="nav nav-pills" id="pills-tab" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="btn btn-sm btn-warning" style="width:90px;" id="pending">Pending</button>
         </li>
@@ -61,139 +69,143 @@
         <li>
             <div id="export-shipments"></div>
         </li>
-        <li>
-            <div id="print-shipments"></div>
+       <li>
+            <div id="print-shipments"></div> 
         </li>
-    </ul>
-    <div class="tab-content" id="pills-tabContent">
+    </ul> --}}
+    <div class="tab-content pt-0" id="pills-tabContent">
         <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
             <div class="table-responsive">
                 <table id="shipmentTable" class="table table-sm table-hover">
                     {{-- class="display nowrap table table-bordered table-hover table-sm " > --}}
                     <thead>
-                    <th>Tracking No.</th>
-                    <th>Shipper</th>
-                    <th>Consignee</th>
-                    <th>Ship To</th>
-                    <th>Package</th>
-                    <th>Chg Weight</th>
-                    <th>From</th>
-                    <th>Receipt No</th>
-                    <th>Mode Of Pay</th>
-                    <th>Transaction ID</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    @if(auth()->User()->userProfile->isAdmin())
-                        <th>Created By</th>
-                    @endif
-                    <th>Functions</th>
+                        <th>Tracking No.</th>
+                        <th>Shipper</th>
+                        <th>Consignee</th>
+                        <th>Ship To</th>
+                        <th>Package</th>
+                        <th>Chg Weight</th>
+                        <th>From</th>
+                        <th>Receipt No</th>
+                        <th>Mode Of Pay</th>
+                        <th>Transaction ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        @if (auth()->User()->userProfile->isAdmin())
+                            <th>Created By</th>
+                        @endif
+                        <th>Functions</th>
                     </thead>
                     <tbody>
-                    @forelse ($shipments as $key => $shipment)
-                        <tr>
-                            <td>
-                            {!! $shipment->UPSTrackingNo ?  $shipment->UPSTrackingNo.' <a href="#" id="'.$shipment->UPSTrackingNo.'" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' :'<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>'!!}
+                        @forelse ($shipments as $key => $shipment)
+                            <tr>
+                                <td>
+                                    {!! $shipment->UPSTrackingNo ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
 
-                            <!-- Modal -->
-                                <div class="modal fade" id="trackingModal" tabindex="-1"
-                                     aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                    <div class="modal-dialog modal-lg" role="document">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment : <span id="trackingNumber"></span></h5>
-                                                <button type="button" class="close" data-dismiss="modal"
+                                    <!-- Modal -->
+                                    <div class="modal fade" id="trackingModal" tabindex="-1"
+                                        aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment :
+                                                        <span id="trackingNumber"></span>
+                                                    </h5>
+                                                    <button type="button" class="close" data-dismiss="modal"
                                                         aria-label="Close">
-                                                    <span aria-hidden="true">&times;</span>
-                                                </button>
-                                            </div>
-                                            <div class="modal-body text-wrap">
-                                                <table class="table display responsive">
-                                                    <thead>
-                                                    <tr>
-                                                        <th>City</th>
-                                                        <th>Status Description</th>
-                                                        <th>Date</th>
-                                                        <th>Time</th>
-                                                    </tr>
-                                                    </thead>
-                                                    <tbody id="trackingData"></tbody>
-                                                </table>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                                                    Close
-                                                </button>
-{{--                                                <button type="button" class="btn btn-primary">Save changes</button>--}}
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body text-wrap">
+                                                    <table class="table display responsive">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>City</th>
+                                                                <th>Status Description</th>
+                                                                <th>Date</th>
+                                                                <th>Time</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="trackingData"></tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                                                        Close
+                                                    </button>
+                                                    {{-- <button type="button" class="btn btn-primary">Save changes</button> --}}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
 
-                            </td>
-                            <td>
-                                @php
-                                    $shipTo = $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first();
-                                    $shipFrom = $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first();
-                                @endphp
-                                {{ $shipFrom->CompanyName ?? ''}}
-                            </td>
-                            <td>{{$shipTo->CompanyName ?? ''}}</td>
-                            <td>{{ $shipTo->Country ?? ''}}</td>
-                            <td>Package</td>
-                            <td>{{ number_format((float)$shipment->fit_express_product_details->ChgWeight, 2) }}</td>
-                            <td>{{ $shipFrom->ShipFromAttentionName }} : {{$shipFrom->ContactPhoneNo}}</td>
-                            <td>{{  $shipment->fit_express_payment_details->ReceiptNo ?? 'Pending' }}</td>
-                            <td>{{  $shipment->fit_express_payment_details->PaymentMode ?? 'Pending' }}</td>
-                            <td>{{  $shipment->fit_express_payment_details->RefNo ?? 'Pending' }}</td>
-                            <td>{{  number_format($shipment->fit_express_payment_details->AmtPaid, 2) }}</td>
-                            <td>
-                                @if (Auth::user()->userProfile->Role == 'Agent')
-                                    @if ($shipment->ShipmentStatus === 'Pending')
-                                        <span class="text-warning "><i class="mdi mdi-information-outline"></i> Pending</span>
+                                </td>
+                                <td>
+                                    @php
+                                        $shipTo = $shipment->fit_express_party_detail->where('PartyType', 'shipTo')->first();
+                                        $shipFrom = $shipment->fit_express_party_detail->where('PartyType', 'shipFrom')->first();
+                                    @endphp
+                                    {{ $shipFrom->CompanyName ?? '' }}
+                                </td>
+                                <td>{{ $shipTo->CompanyName ?? '' }}</td>
+                                <td>{{ $shipTo->Country ?? '' }}</td>
+                                <td>Package</td>
+                                <td>{{ number_format((float) $shipment->fit_express_product_details->ChgWeight, 2) }}</td>
+                                <td>{{ $shipFrom->ShipFromAttentionName }} : {{ $shipFrom->ContactPhoneNo }}</td>
+                                <td>{{ $shipment->fit_express_payment_details->ReceiptNo ?? 'Pending' }}</td>
+                                <td>{{ $shipment->fit_express_payment_details->PaymentMode ?? 'Pending' }}</td>
+                                <td>{{ $shipment->fit_express_payment_details->RefNo ?? 'Pending' }}</td>
+                                <td>{{ number_format($shipment->fit_express_payment_details->AmtPaid, 2) }}</td>
+                                <td>
+                                    @if (Auth::user()->userProfile->Role == 'Agent')
+                                        @if ($shipment->ShipmentStatus === 'Pending')
+                                            <span class="text-warning "><i class="mdi mdi-information-outline"></i>
+                                                Pending</span>
+                                        @else
+                                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i>
+                                                Submitted</span>
+                                        @endif
                                     @else
-                                        <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
+                                        @if ($shipment->ShipmentStatus === 'Pending')
+                                            <span class="text-warning"><i class="mdi mdi-information-outline"></i>
+                                                Pending</span>
+                                            <br><span class="small text-sm text-muted">{{ $shipment->CreatedOn }}</span>
+                                        @else
+                                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i>
+                                                Submitted</span>
+                                            <br> <span
+                                                class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
+                                        @endif
                                     @endif
-                                @else
-                                    @if ($shipment->ShipmentStatus === 'Pending')
-                                        <span class="text-warning"><i
-                                                class="mdi mdi-information-outline"></i> Pending</span>
-                                        <br><span class="small text-sm text-muted">{{$shipment->CreatedOn}}</span>
-                                    @else
-                                        <span class="text-success"><i class="mdi mdi-check-circle-outline"></i> Submitted</span>
-                                        <br> <span class="small text-sm text-muted">{{$shipment->LastModifiedOn}}</span>
-                                    @endif
+                                </td>
+                                @if (auth()->User()->userProfile->isAdmin())
+                                    <td>{{ $shipment->CreatedBy ?? '' }}</td>
                                 @endif
-                            </td>
-                            @if(auth()->User()->userProfile->isAdmin())
-                                <td>{{ $shipment->CreatedBy ?? '' }}</td>
-                            @endif
-                            <td>
-                                <a href="/shipment/{{$shipment->Id}}" class="btn btn-sm btn-outline-info"
-                                   data-toggle="tooltip"
-                                   title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
-                                    @if ($shipment->ShipmentStatus == 'Pending')
-                                        <span class="mdi mdi-lead-pencil"></span>
-                                    @else
-                                        <span class="mdi mdi-eye"></span>
+                                <td>
+                                    <a href="/shipment/{{ $shipment->Id }}" class="btn btn-sm btn-outline-info"
+                                        data-toggle="tooltip"
+                                        title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
+                                        @if ($shipment->ShipmentStatus == 'Pending')
+                                            <span class="mdi mdi-lead-pencil"></span>
+                                        @else
+                                            <span class="mdi mdi-eye"></span>
+                                        @endif
+                                    </a>
+                                    @if ($shipment->ShipmentStatus == 'Submitted')
+                                        <a href="/azure/Receipt/{{ \Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0] }}-Receipt.pdf"
+                                            target="_black" class="btn btn-sm btn-outline-success" data-toggle="tooltip"
+                                            title="Receipt">
+                                            <span class="mdi mdi-receipt"></span>
+                                        </a>
+                                        <a href="/azure/AWB/{{ $shipment->Filename }}" target="_blank"
+                                            class="btn btn-sm btn-outline-primary" data-toggle="tooltip" title="Label">
+                                            <span class="mdi mdi-label-outline"></span>
+                                        </a>
                                     @endif
-                                </a>
-                                @if ($shipment->ShipmentStatus == 'Submitted')
-                                    <a href="/azure/Receipt/{{\Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0]}}-Receipt.pdf"
-                                   
-                                       target="_black" class="btn btn-sm btn-outline-success" data-toggle="tooltip"
-                                       title="Receipt">
-                                        <span class="mdi mdi-receipt"></span>
-                                    </a>
-                                    <a href="/azure/AWB/{{$shipment->Filename}}" target="_blank"
-                                       class="btn btn-sm btn-outline-primary" data-toggle="tooltip"
-                                       title="Label">
-                                        <span class="mdi mdi-label-outline"></span>
-                                    </a>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                    @endforelse
+                                </td>
+                            </tr>
+                        @empty
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -206,39 +218,44 @@
 
 @section('scripts')
     <script>
-        $(function () {
+        $(function() {
 
             /** track modal*/
-            $('.track').each(function (index, value) {
-                $(this).on('click', function () {
+            $('.track').each(function(index, value) {
+                $(this).on('click', function() {
                     let tracking_number = $(this).attr('id');
                     /** Load the tracking data url: '/tracking/' + tracking_number*/
                     $.ajax({
-                        url: '/tracking/'+tracking_number,
+                        url: '/tracking/' + tracking_number,
                         type: 'GET',
                         datatype: 'json',
-                        success: function (response) {
+                        success: function(response) {
                             /**Show the tracking modal*/
                             $('#trackingModal').modal('show');
                             $('#trackingData').empty();
                             $('#trackingNumber').html(response.trackingNumber);
-                            if(response.track.length == undefined){
-                                $('#trackingData').append('<tr><td>--</td><td>'+response.track.Status.StatusType.Description+
-                                    '</td><td>'+response.track.GMTDate+'</td><td>'+response.track.GMTTime+'</td></tr>');
-                            }else{
-                               $.each(response.track, function (index, value) {
+                            if (response.track.length == undefined) {
+                                $('#trackingData').append('<tr><td>--</td><td>'+response.track.Status.StatusType.Description +
+                                    '</td><td>' + response.track.GMTDate +
+                                    '</td><td>' + response.track.GMTTime +
+                                    '</td></tr>');
+                            } else {
+                                $.each(response.track, function(index, value) {
                                     let city = value.ActivityLocation.Address.City ?? '--';
                                     /*let code = value.ActivityLocation.Address.CountryCode ?? '--';*/
-                                    let status_description = value.Status.StatusType.Description ?? '--'
+                                    let status_description = value.Status.StatusType.Description ?? '--';
                                     let s_date = value.GMTDate;
                                     let s_time = value.GMTTime;
-                                    $('#trackingData').append('<tr><td>'+city+'</td><td>'+status_description+
-                                        '</td><td>'+s_date+'</td><td>'+s_time+'</td></tr>');
+                                    $('#trackingData').append('<tr><td>' +
+                                        city + '</td><td>' +
+                                        status_description +
+                                        '</td><td>' + s_date + '</td><td>' +
+                                        s_time + '</td></tr>');
                                 });
                             }
 
                         },
-                        error: function (error) {
+                        error: function(error) {
                             console.log(error);
                         }
                     });
@@ -252,7 +269,17 @@
                  buttons: [
                       'copy',
                      'excel', 'pdf','print'
-                 ]*/
+                 ]
+                //  searching: true,
+                // responsive: true,*/
+                autoWidth: true,
+                bPaginate: true,
+                /* dom: 'Bfltip',*/
+                initComplete: function(){
+                    $("#shipmentTable_length").css('width', 'auto');
+                    $("#shipmentTable_filter").append('<a href="{{ route('shipment.create') }}" class="btn btn-md btn-primary btn-md float-right ml-2"><i class="icon-plus"></i>New</a>');
+
+                }
             });
 
             /**Export file name */
@@ -280,7 +307,8 @@
                         className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-xls ttip',
                         title: export_filename,
                         extension: '.xls'
-                    }, {
+                    },
+                    /* {
                         text: '<i class="fa fa-lg fa-file-pdf-o" title="Pdf"></i>',
                         extend: 'pdf',
                         className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-pdf ttip',
@@ -288,7 +316,7 @@
                         extension: '.pdf',
                         orientation: 'landscape',
                         pageSize: 'A4'
-                    }
+                    }*/
                 ]
             });
 
@@ -309,15 +337,15 @@
             /* Add the Print button to the toolbox
             shipmentTable.buttons( 1, null ).container().appendTo( '#print-shipments' );*/
             searchTable('Pending');
-            $('#all').on('click', function () {
+            $('#all').on('click', function() {
                 searchTable('');
                 /*location.reload();*/
             });
 
-            $('#pending').on('click', function () {
+            $('#pending').on('click', function() {
                 searchTable('Pending');
             });
-            $('#submitted').on('click', function () {
+            $('#submitted').on('click', function() {
                 searchTable('Submitted');
             });
 

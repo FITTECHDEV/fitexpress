@@ -180,7 +180,7 @@ class ShipmentController extends Controller
 
 
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
-            ->whereNull('DeletedOn');
+                    ->whereNull('DeletedOn');
 
         if (!auth()->User()->userProfile->isAdmin()) {
             $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
@@ -193,7 +193,6 @@ class ShipmentController extends Controller
         }
         $data = $counts->groupBy('ShipmentStatus')->get()->toArray();
         $values = array_values($data);
-
         // get labels
         $labels = [];
         foreach ($values as $key => $value) {

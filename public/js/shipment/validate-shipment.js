@@ -170,7 +170,7 @@ $(() => {
             /* Nav menu justification. true/false*/
             darkMode: false,
             /* Enable/disable Dark Mode if the theme supports. true/false*/
-            autoAdjustHeight: false,
+            autoAdjustHeight: true,
             /* Automatically adjust content height*/
             cycleSteps: false,
             /* Allows to cycle the navigation of steps*/

@@ -58,7 +58,7 @@
         <div class="tab-content p-1">
             <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col col-md-6">
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group row">
@@ -98,8 +98,7 @@
                         </div>
 
                     </div>
-                    <div class="col-md-6">
-
+                    <div class="col col-md-6">
                         <div class="form-group">
                             <label for="shipFromCountryOrTerritory">Country or Territory<span
                                     style="color: red">*</span></label>
