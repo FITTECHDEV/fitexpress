@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\FIT_ExpressShipmentInfo;
+use Exception;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class UpdateShipmentDeliveryStatus extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'Shipment:StatusUpdate';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Updates shipment Delivery status';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
+    {
+        $submitted_shipments = FIT_ExpressShipmentInfo::where('ShipmentStatus', '=', 'Submitted')
+            ->whereNotNull('UPSTrackingNo')
+            ->whereNull('DeletedOn')
+            ->select('Id', 'ShipmentStatus', 'UPSTrackingNo')->get();
+
+        try {
+            $tracking = new \Ups\Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'));
+        } catch (Exception $e) {
+            Log::warning($e);
+        }
+        foreach ($submitted_shipments as $key => $shipment) {
+            try {
+                $track_response = $tracking->track($shipment->UPSTrackingNo)->Package;
+                $last_item = reset($track_response->Activity);
+                if (($last_item->Status->StatusType->Description == 'Delivered') && ($track_response->DeliveryIndicator == 'Y')) {                // update db 
+                    DB::table('FIT_ExpressShipmentInfo')
+                        ->where('Id', $shipment->Id)
+                        ->update(['ShipmentStatus' => 'Delivered']);
+                }
+            } catch (Exception $e) {
+                continue;
+            }
+        }
+    }
+}

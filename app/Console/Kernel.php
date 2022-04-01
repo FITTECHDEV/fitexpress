@@ -15,6 +15,7 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
     //    Commands\SCMPushXML::class,
+        Commands\UpdateShipmentDeliveryStatus::class
     ];
 
     /**
@@ -28,6 +29,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
         //  $schedule->command('SCM:PushXML')->everyTwoMinutes();
+         $schedule->command('Shipment:StatusUpdate')->everyMinute();
     }
 
     /**
