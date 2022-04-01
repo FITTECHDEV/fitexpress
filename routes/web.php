@@ -77,10 +77,9 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
 })->name('push-charges')->middleware(['auth', 'signed']);
 
 Route::get('/submission_errors/{criteria}/{submissionId}', function ($criteria, $submissionId) {
-	
-	$response = DB::table('FIT_ExpressSubmissionDetails')->where('Id',$submissionId)->pluck($criteria);
-	return $response;
 
+	$response = DB::table('FIT_ExpressSubmissionDetails')->where('Id', $submissionId)->pluck($criteria);
+	return $response;
 })->middleware(['auth']);
 
 Route::get('/push-documents/{documentID}', function ($documentID) {
@@ -186,7 +185,7 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
-
+	
 	abort(404);
 	// Get data from the DB.
 	$booking_data = DB::select(

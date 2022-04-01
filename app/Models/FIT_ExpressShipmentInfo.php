@@ -16,13 +16,14 @@ class FIT_ExpressShipmentInfo extends Model
 
 //    protected $primaryKey = 'Id';
 
-    protected $guarded = [];
-
-    protected $fillable = [
+   protected $fillable = [
         'UPSShipmentNo',
         'UPSTrackingNo',
-        'Filename'
+        'Filename',
+        'ShipmentStatus'
     ];
+
+    protected $guarded = [];
 
     const CREATED_AT = 'CreatedOn';
     const UPDATED_AT = 'LastModifiedOn';

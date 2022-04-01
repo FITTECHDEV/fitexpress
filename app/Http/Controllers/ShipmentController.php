@@ -173,10 +173,10 @@ class ShipmentController extends Controller
         }
 
         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
-                  ->whereNull('DeletedOn')
-                ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
-                ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-                ->paginate(100);
+                    ->whereNull('DeletedOn')
+                    ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
+                    ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
+                    ->paginate(150);
 
 
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
@@ -192,6 +192,7 @@ class ShipmentController extends Controller
             $counts = $counts->where('CreatedBy', Auth::user()->full_name);
         }
         $data = $counts->groupBy('ShipmentStatus')->get()->toArray();
+        // dd($data);
         $values = array_values($data);
         // get labels
         $labels = [];
@@ -200,7 +201,6 @@ class ShipmentController extends Controller
         }
         $stringKeys = array_map('strval', $labels);
         $data = array_combine($stringKeys, $values);
-        // dd($shipments);
         return view('shipment.index', ['shipments' => $shipments, 'data' => $data]);
     }
 

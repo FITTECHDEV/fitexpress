@@ -5,6 +5,7 @@
         .modal-lg {
             max-width: 80% !important;
         }
+
     </style>
 @endsection
 
@@ -28,15 +29,15 @@
                 </div>
             </div>
             <div class="col-md-2 mb-3 stretch-card transparent">
-                <div class="card bg-success p-1" id="submitted" style="cursor:pointer">
+                <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
                     <div class="card-body p-2 text-light">
                         <p class="mb-3">Delivered</p>
-                        <p class="fs-30">{{ 0 }}</p>
+                        <p class="fs-30">{{ $data['Delivered']['aggregate'] ?? 0 }}</p>
                     </div>
                 </div>
             </div>
             <div class="col-md-2 mb-3 stretch-card transparent">
-                <div class="card card-light-danger p-1">
+                <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
                     <div class="card-body p-2">
                         <p class="mb-3">Cancelled</p>
                         <p class="fs-30">{{ $data['Cancelled']['aggregate'] ?? 0 }}</p>
@@ -54,25 +55,6 @@
             </div>
         </div>
     </div>
-    {{-- <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-md float-right"><i class="icon-plus"></i>
-        New</a> --}}
-    {{-- <ul class="nav nav-pills" id="pills-tab" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="btn btn-sm btn-warning" style="width:90px;" id="pending">Pending</button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="btn btn-sm btn-success" style="width:90px;" id="submitted">Submitted</button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="btn btn-sm btn-info" style="width:90px;" id="all">All</button>
-        </li>
-        <li>
-            <div id="export-shipments"></div>
-        </li>
-       <li>
-            <div id="print-shipments"></div> 
-        </li>
-    </ul> --}}
     <div class="tab-content pt-0" id="pills-tabContent">
         <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
             <div class="table-responsive">
@@ -83,7 +65,7 @@
                         <th>Shipper</th>
                         <th>Consignee</th>
                         <th>Ship To</th>
-                        <th>Package</th>
+                        {{-- <th>Package</th> --}}
                         <th>Chg Weight</th>
                         <th>From</th>
                         <th>Receipt No</th>
@@ -149,7 +131,7 @@
                                 </td>
                                 <td>{{ $shipTo->CompanyName ?? '' }}</td>
                                 <td>{{ $shipTo->Country ?? '' }}</td>
-                                <td>Package</td>
+                                {{-- <td>Package</td> --}}
                                 <td>{{ number_format((float) $shipment->fit_express_product_details->ChgWeight, 2) }}</td>
                                 <td>{{ $shipFrom->ShipFromAttentionName }} : {{ $shipFrom->ContactPhoneNo }}</td>
                                 <td>{{ $shipment->fit_express_payment_details->ReceiptNo ?? 'Pending' }}</td>
@@ -157,25 +139,13 @@
                                 <td>{{ $shipment->fit_express_payment_details->RefNo ?? 'Pending' }}</td>
                                 <td>{{ number_format($shipment->fit_express_payment_details->AmtPaid, 2) }}</td>
                                 <td>
-                                    @if (Auth::user()->userProfile->Role == 'Agent')
-                                        @if ($shipment->ShipmentStatus === 'Pending')
-                                            <span class="text-warning "><i class="mdi mdi-information-outline"></i>
-                                                Pending</span>
-                                        @else
-                                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i>
-                                                Submitted</span>
-                                        @endif
-                                    @else
-                                        @if ($shipment->ShipmentStatus === 'Pending')
-                                            <span class="text-warning"><i class="mdi mdi-information-outline"></i>
-                                                Pending</span>
-                                            <br><span class="small text-sm text-muted">{{ $shipment->CreatedOn }}</span>
-                                        @else
-                                            <span class="text-success"><i class="mdi mdi-check-circle-outline"></i>
-                                                Submitted</span>
-                                            <br> <span
-                                                class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
-                                        @endif
+                                    @if (Auth::user()->userProfile->AccountType == 'Agent')
+                                        <span class="{{ ($shipment->ShipmentStatus === 'Pending') ? 'text-warning' : (($shipment->ShipmentStatus === 'Delivered') ? 'text-success' : '') }}"
+                                            style="{{ $shipment->ShipmentStatus === 'Submitted' ? 'color: #06CF9C' : '' }}">
+                                            <i class="{{ $shipment->ShipmentStatus === 'Pending' ? 'mdi mdi-information-outline' : 'mdi mdi-check-circle-outline' }}"></i>
+                                            {{ $shipment->ShipmentStatus}}
+                                        </span>
+                                        <br><span class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
                                     @endif
                                 </td>
                                 @if (auth()->User()->userProfile->isAdmin())
@@ -191,7 +161,7 @@
                                             <span class="mdi mdi-eye"></span>
                                         @endif
                                     </a>
-                                    @if ($shipment->ShipmentStatus == 'Submitted')
+                                    @if ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered')
                                         <a href="/azure/Receipt/{{ \Illuminate\Support\Facades\DB::table('FIT_ExpressPaymentDetails')->where('ExpressShipmentInfoID', $shipment->Id)->pluck('ReceiptNo')[0] }}-Receipt.pdf"
                                             target="_black" class="btn btn-sm btn-outline-success" data-toggle="tooltip"
                                             title="Receipt">
@@ -235,15 +205,18 @@
                             $('#trackingData').empty();
                             $('#trackingNumber').html(response.trackingNumber);
                             if (response.track.length == undefined) {
-                                $('#trackingData').append('<tr><td>--</td><td>'+response.track.Status.StatusType.Description +
+                                $('#trackingData').append('<tr><td>--</td><td>' +
+                                    response.track.Status.StatusType.Description +
                                     '</td><td>' + response.track.GMTDate +
                                     '</td><td>' + response.track.GMTTime +
                                     '</td></tr>');
                             } else {
                                 $.each(response.track, function(index, value) {
-                                    let city = value.ActivityLocation.Address.City ?? '--';
+                                    let city = value.ActivityLocation.Address
+                                        .City ?? '--';
                                     /*let code = value.ActivityLocation.Address.CountryCode ?? '--';*/
-                                    let status_description = value.Status.StatusType.Description ?? '--';
+                                    let status_description = value.Status
+                                        .StatusType.Description ?? '--';
                                     let s_date = value.GMTDate;
                                     let s_time = value.GMTTime;
                                     $('#trackingData').append('<tr><td>' +
@@ -263,7 +236,8 @@
             });
 
             let shipmentTable = $('#shipmentTable').DataTable({
-                /* "order": [[ 5, "desc" ]]*
+               /* //  "paging": false ,
+                 "order": [[ 5, "desc" ]]*
                  responsive: true,*/
                 /* dom: 'Blfrtip',
                  buttons: [
@@ -275,9 +249,11 @@
                 autoWidth: true,
                 bPaginate: true,
                 /* dom: 'Bfltip',*/
-                initComplete: function(){
+                initComplete: function() {
                     $("#shipmentTable_length").css('width', 'auto');
-                    $("#shipmentTable_filter").append('<a href="{{ route('shipment.create') }}" class="btn btn-md btn-primary btn-md float-right ml-2"><i class="icon-plus"></i>New</a>');
+                    $("#shipmentTable_filter").append(
+                        '<a href="{{ route('shipment.create') }}" class="btn btn-md btn-primary btn-md float-right ml-2"><i class="icon-plus"></i>New</a>'
+                        );
 
                 }
             });
@@ -337,6 +313,7 @@
             /* Add the Print button to the toolbox
             shipmentTable.buttons( 1, null ).container().appendTo( '#print-shipments' );*/
             searchTable('Pending');
+
             $('#all').on('click', function() {
                 searchTable('');
                 /*location.reload();*/
@@ -348,10 +325,15 @@
             $('#submitted').on('click', function() {
                 searchTable('Submitted');
             });
+            $('#delivered').on('click', function() {
+                searchTable('Delivered');
+            });
+            $('#cancelled').on('click', function() {
+                searchTable('Cancelled');
+            });
 
             function searchTable(param) {
-                shipmentTable.columns(11)
-                    .search(param)
+                shipmentTable.search(param)
                     .order([11, 'desc'])
                     .draw();
             }
