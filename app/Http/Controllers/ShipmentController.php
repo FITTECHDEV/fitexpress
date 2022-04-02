@@ -760,6 +760,15 @@ class ShipmentController extends Controller
                     'UPSSubmitDate' => \Carbon\Carbon::now()
                 ]);
 
+
+                // update payment details 
+                FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
+                    'UPSTransportChg' => $accept->ShipmentCharges->TransportationCharges->MonetaryValue,
+                    'UPSServiceChg' =>  $accept->ShipmentCharges->ServiceOptionsCharges->MonetaryValue,
+                    'UPSTotalChg' =>  $accept->ShipmentCharges->TotalCharges->MonetaryValue,
+                    'UPSBillingWeight' => $accept->BillingWeight->Weight
+                ]);
+
                 $data = [
                     'shipmentID' => $validated['shipmentID'],
                     'description' => 'AWB',
@@ -1284,7 +1293,7 @@ class ShipmentController extends Controller
                 // Todo: fix mail schedule 
             //    $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
             //    if ($status) {
-            //          Alert::success('Success', 'Shipment Created')->persistent(true,false);
+                     Alert::success('Success', 'Shipment Created')->persistent(true,false);
             //         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
 
             //     } else {

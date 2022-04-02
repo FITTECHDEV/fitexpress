@@ -146,14 +146,14 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="shipFromAddressLineOne">Address Line 1<span
-                                        style="color: red">*</span></label>
+                                <label for="shipFromAddressLineOne">Address Line One 
+                                    <span style="color: red">*</span> <span id="addresslineOneCountVal"></span></label>
                                 <input
                                     class="form-control form-control-sm @error('shipFromAddressLineOne') is-invalid @enderror"
                                     name="shipFromAddressLineOne" id="shipFromAddressLineOne"
                                     aria-label="Ship From Address Line 1" value="{{ old('shipFromAddressLineOne') }}"
                                     placeholder="The Ship from street address including name and number" onkeyup="countChar(this,30,'addresslineOneCountVal')" >
-                                    <div id="addresslineOneCountVal"></div>
+                                    
                                 <span id="msg_ship_from_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineOne')
                                 <span class="invalid-feedback">
@@ -179,13 +179,11 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="shipFromAddressLineTwo">Address Line Two</label>
+                                <label for="shipFromAddressLineTwo">Address Line Two <span id="addresslineTwoCountVal"></span></label>
                                 <input
                                     class="form-control form-control-sm @error('shipFromAddressLineTwo') is-invalid @enderror"
                                     name="shipFromAddressLineTwo" id="shipFromAddressLineTwo" value="{{ old('shipFromAddressLineTwo') }}"
                                     placeholder="Alternative Ship from street address" onkeyup="countChar(this,30,'addresslineTwoCountVal')">
-
-                                    <div id="addresslineTwoCountVal"></div>
                                     <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineTwo')
                                 <span class="invalid-feedback">

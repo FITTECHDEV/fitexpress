@@ -15,7 +15,13 @@ class FIT_ExpressPaymentDetail extends Model
 
     protected $guarded = [];
 
-    protected $fillable = ['ReceiptNo'];
+    protected $fillable = [
+        'ReceiptNo',
+        'UPSTransportChg' , 
+        'UPSServiceChg' , 
+        'UPSTotalChg' , 
+        'UPSBillingWeight' , 
+    ];
 
 
     /**
