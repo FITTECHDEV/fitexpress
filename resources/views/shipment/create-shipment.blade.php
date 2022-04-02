@@ -850,13 +850,11 @@
                                         <input type="text" class="form-control form-control-sm" name="transactionID" value="{{ old('transactionID') }}" id="transactionID" required>
                                     </td>
                                 </tr>
-                            </table>
-                            <table>
                                 <tr>
-                                    <th for="">Attachment(s)</th>
+                                    <th for="" colspan="2">Attachment(s)</th>
                                 </tr>
                                 <tr>
-                                    <td>
+                                    <td id="attachmentDiv" colspan="2">
                                         <div class="input-group hdtuto control-group lst increment" >
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
@@ -982,12 +980,23 @@
 <script>
     $('#chargeableWeight').val($('#packageWeight').val());
 
+    let init = 1;
+    let max_fields = 3;
     $(".btn-success").click(function(){
           var lsthmtl = $(".clone").html();
-          $(".increment").after(lsthmtl);
+          if (init < max_fields) {
+            $(".increment").after(lsthmtl);
+            init ++;
+          }else{
+              alert('Maximum File Attachment Reached.');
+          }
       });
+
       $("body").on("click",".btn-danger",function(){
           $(this).parents(".hdtuto").remove();
+          init --;
       });
+
+      $(".tab-content").css("overflow","visible"); 
 </script>
 @endsection

@@ -1068,12 +1068,23 @@
 <script>
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
+    let init = 1;
+    let max_fields = 3;
     $(".addAttachment").click(function(){
           var lsthmtl = $(".clone").html();
-          $(".increment").after(lsthmtl);
+          if (init < max_fields) {
+            $(".increment").after(lsthmtl);
+            init ++;
+          }else{
+              alert('Maximum File Attachment Reached.');
+          }
       });
+
       $("body").on("click",".btn-danger",function(){
           $(this).parents(".hdtuto").remove();
+          init --;
       });
+
+      $(".tab-content").css("overflow","visible");
 </script>
 @endsection
