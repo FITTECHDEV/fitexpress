@@ -787,6 +787,12 @@
                 <div class="row">
                     {{-- left column --}}
                     <div class="col col-sm-12 col-md-6">
+                         {{-- transactionamount, netpayable TODO: add default values --}}
+                         <input type="hidden" class="form-control form-control-sm number_input num_input"
+                         name="transactionAmount" value="" id="transactionAmount" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input"
+                         name="netAmountPayable" value="" id="netAmountPayable" readonly>
+
                         <table class="table table-striped table-hover table-sm ">
                             <tr>
                                 <th>Account</th>
@@ -833,7 +839,7 @@
                             </tr>
                             <tr>
                                 <th>Payment Method</th>
-                                <td>
+                                <td id="paymentMethod">
                                     @if($payment_details->PaymentMode == "Account") Account @endif
                                     @if($payment_details->PaymentMode == "Cash") Cash @endif
                                     @if($payment_details->PaymentMode == "M-Pesa") M-Pesa @endif
@@ -1011,11 +1017,17 @@
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
-                                                <span class="float-right">
+                                                <span class="float-right totalPayableTblDisp">
                                                     <?php
-echo                                                    number_format((float)($payment_details->AmtPaid) - (float)($payment_details->RoundoffBase), 2);
+                                                      echo  number_format((float)($payment_details->AmtPaid) - (float)($payment_details->RoundoffBase), 2);
                                                     ?>
                                                 </span>
+                                            </td>
+                                        </tr>
+                                        <tr id="bankTr" class="d-none">
+                                            <th>CARD CHARGES</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold cardChargeTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
@@ -1103,7 +1115,20 @@ echo                                                    number_format((float)($p
         }
 </script>
 <script language="javascript">
+/**? get user's bank charges*/
+        let bank_charges = `{{ $user->bankCharges() }}`;
     $(document).ready(function () {
+
+        
+        
+        let choice = $.trim($('#paymentMethod').text()) == 'Card' ? true : false; 
+        if (choice) {
+                processTransactionCharges();
+            } else {
+                reverseTransactionCharges();
+            }
+
+
         /*Send Mail click function*/
         $('#sendMail').on('click', function(e){
             e.preventDefault();
@@ -1124,11 +1149,12 @@ echo                                                    number_format((float)($p
                         $('.overlay').hide();
                         window.location.reload();
                     }else{
-                        console.log(response);
+                        /*console.log(response);*/
                     }
                 },
                 error: function(error){
-                    console.log(error);
+                    /*console.log(error);*/
+                    
                 }
             });
 
@@ -1176,7 +1202,7 @@ echo                                                    number_format((float)($p
                 enableURLhash: false,
                 /* Enable selection of the step based on url hash*/
                 transition: {
-                    animation: 'slide-horizontal',
+                    animation: 'slide-swing',
                     /* Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing*/
                     speed: '300',
                     /* Transion animation speed*/
@@ -1253,6 +1279,65 @@ echo                                                    number_format((float)($p
             });
 
         });
+
+        function processTransactionCharges() {
+    /*show back charges row*/
+    $('#bankTr').removeClass('d-none');
+    /* apply bank charges*/
+    /*get the total charge*/
+    let total_payable = parseFloat($('.totalPayableTblDisp').text().replace(',', ''));
+    
+    /*apply the bank charge*/
+    let card_charge = (total_payable * parseFloat(bank_charges));
+
+    /*update the bank charge column cardChargeTblDisp*/
+    $('.cardChargeTblDisp').text(formatCurrency(card_charge));
+    /**calculate total payable amount*/
+    let total_amount_payable_float = total_payable + card_charge;
+    /*recalculate round*/
+    let round = calculateRound(total_amount_payable_float);
+    /*update round input and cell */
+    $('#roundAmnt').val(round);
+    $('.roundTblDisp').text(formatCurrency(round));
+    /*update the total amount payable charge cell totalAmntroundTblDisp*/
+    let total_amount_payable_int = Number(total_amount_payable_float + round).toFixed();
+    $('.totalAmntroundTblDisp').text(formatCurrency(total_amount_payable_int));
+    /*Update NetAmountPayable*/
+    $('#netAmountPayable').val(total_amount_payable_int);
+
+}
+
+function reverseTransactionCharges() {
+    $('#bankTr').addClass('d-none');
+    /*? reverse the transaction charges*/
+    /*get the total*/
+    let total_payable = parseFloat($('.totalPayableTblDisp').text().replace(',', ''));
+    /*? calculate the round*/
+    let round = calculateRound(total_payable);
+    /*update round input and cell */
+    $('#roundAmnt').val(round);
+    $('.roundTblDisp').text(formatCurrency(round));
+    /* calculate the total amount payable */
+    let total_amount_payable = total_payable + round;
+    /*Update the total amount payable */
+    $('.totalAmntroundTblDisp').text(formatCurrency(total_amount_payable));
+    /*Update NetAmountPayable*/
+    $('#netAmountPayable').val(total_amount_payable);
+    /*update transactionAmount input*/
+    $('#transactionAmount').val('0.00');
+
+}
+function calculateRound(float_num) {
+    let int_part = Math.trunc(float_num); /** int part */
+    return (1 - Number((float_num - int_part).toFixed(2)));
+}
+/*Format Currency*/
+function formatCurrency(total) {
+    if (total < 0) {
+        total = Math.abs(total);
+    }
+    return parseFloat(total, 10).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString();
+}
 
 </script>
 @endsection

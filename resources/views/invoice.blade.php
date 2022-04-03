@@ -119,7 +119,7 @@
                             </tr>
                             <tr class="">
                                 <td>Amount Received</td>
-                                <td style="text-align: left">{{ number_format($payment->AmtPaid,2) }}</td>
+                                <td style="text-align: left">{{ number_format($payment->NetPayable,2) }}</td>
                             </tr>
                             {{--  <tr class="" style="border-top: solid red">
                                 <th>
@@ -129,7 +129,7 @@
 
                                 <th style="text-align: right">
                                     <hr>
-                                    {{ number_format(($payment->AmtPaid - $payment->VAT),2) }}
+                                    {{ number_format(($payment->NetPayable - $payment->VAT),2) }}
                                 </th>
                             </tr>
                             <tr class="">
@@ -146,9 +146,9 @@
                                 </th>
                                 <th style="text-align: right">
                                     <hr>
-                                    {{ number_format(($payment->AmtPaid - $payment->RoundoffBase),2) }} <br>
+                                    {{ number_format(($payment->NetPayable - $payment->RoundoffBase),2) }} <br>
                                     {{number_format($payment->RoundoffBase,2)}} <br>
-                                    {{ number_format($payment->AmtPaid,2) }}
+                                    {{ number_format($payment->NetPayable,2) }}
                                 </th>
                             </tr>--}}
                         </table>
@@ -162,10 +162,10 @@
             <p>
                 Amount Received from <b>{{ $shipFrom['ShipFromAttentionName'] }} </b> For {{ $shipFrom['CompanyName'] }}
                 of
-                <b>KES {{ number_format($payment->AmtPaid,2) }}/= </b>
+                <b>KES {{ number_format($payment->NetPayable,2) }}/= </b>
                 (<b> In Words
                     <?php
-            $split = explode('.',$payment->AmtPaid);
+            $split = explode('.',$payment->NetPayable);
             $whole = $payment->convertNumber($split[0].".0");
             $cents = $payment->convertNumber($split[1].".0");
             echo ucwords($whole." "); echo ' KSH'; echo ucwords(" and ".$cents." cents"); ?>

@@ -61,8 +61,9 @@ class User extends Authenticatable
     ];
 
 
-    public function getFullNameAttribute(){
-        return $this->FirstName.' '.$this->LastName;
+    public function getFullNameAttribute()
+    {
+        return $this->FirstName . ' ' . $this->LastName;
     }
 
     public function userProfile()
@@ -70,4 +71,10 @@ class User extends Authenticatable
         return $this->hasOne(UserProfile::class, 'UserID', 'ID');
     }
 
+    public function bankCharges()
+    {
+        $bankCharges = CompanySetting::where('CompanyCode', $this->OfficeCode)
+            ->pluck('BankCharges');
+        return $bankCharges[0];
+    }
 }

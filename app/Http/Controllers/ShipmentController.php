@@ -70,7 +70,7 @@ class ShipmentController extends Controller
             ->where('PartyType', 'shipTo')->select('ContractEmailID', 'ContactPerson', 'Country')->first();
 
         $paymentInformation = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->whereNull('DeletedOn')
-            ->select('AmtPaid', 'PaymentMode', 'RefNo', 'ReceiptNo')->first();
+            ->select('AmtPaid', 'NetPayable', 'PaymentMode', 'RefNo', 'ReceiptNo')->first();
 
         if (empty($shipment_package) || empty($shipFromPartyDetails) || empty($shipToPartyDetails)) {
             if ($criteria) {
@@ -95,7 +95,7 @@ class ShipmentController extends Controller
         ];
 
         $data['paymentDetails'] = [
-            'amountPaid' => $paymentInformation->AmtPaid,
+            'amountPaid' => $paymentInformation->NetPayable,
             'paymentMode' => $paymentInformation->PaymentMode,
             'transactionNo' => $paymentInformation->RefNo,
             'receiptNo' => $paymentInformation->ReceiptNo,
@@ -1168,13 +1168,13 @@ class ShipmentController extends Controller
             $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
             $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
             $new_payment_details->RoundoffBase = $request->roundAmnt;
-
             // $new_payment_details->ReceiptNo = $new_payment_details->generateReceeiptNo();
-
             $new_payment_details->PaymentMode = $request->paymentMethod;
             $new_payment_details->VAT = (float)str_replace(',', '', $request->vat) ?? null;
             $new_payment_details->AmtPaid = (float)str_replace(',', '', $request->totalPayable) ?? null;
             // $new_payment_details->PaymentTerms = $request->paymentTerms;
+            $new_payment_details->TransactionCharge = $request-> transactionAmount;
+            $new_payment_details->NetPayable = $request-> netAmountPayable; 
             $new_payment_details->RefNo = $request->transactionID;
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
             $new_payment_details->CreatedBy = $full_name;
@@ -1294,7 +1294,7 @@ class ShipmentController extends Controller
             //    $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
             //    if ($status) {
                      Alert::success('Success', 'Shipment Created')->persistent(true,false);
-            //         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
 
             //     } else {
             //         Alert::info('Email was not Sent to shipper.');
@@ -1346,7 +1346,7 @@ class ShipmentController extends Controller
         $view = '';
         if ($shipment_package->ShipmentStatus == "Pending") {
             $view = 'shipment.edit-shipment';
-        } elseif ($shipment_package->ShipmentStatus == "Submitted") {
+        } elseif (($shipment_package->ShipmentStatus == "Submitted") || ($shipment_package->ShipmentStatus == "Delivered")) {
             $view = 'shipment.show-shipment';
         } else {
             Log::info('Shipment details has error');
@@ -1365,7 +1365,7 @@ class ShipmentController extends Controller
         $shipperCountry = $shipperCountry[0];
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        return view($view, compact('shipment_documents', 'shipperCountry', 'currencies', 'countries', 'shipment_package', 'payment_details', 'product_details', 'ship_to_party_details', 'ship_from_party_details'));
+        return view($view, compact('user','shipment_documents', 'shipperCountry', 'currencies', 'countries', 'shipment_package', 'payment_details', 'product_details', 'ship_to_party_details', 'ship_from_party_details'));
     }
 
     /**
@@ -1658,7 +1658,10 @@ class ShipmentController extends Controller
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'RoundoffBase' => $request->roundAmnt,
-
+                    // update transactions and netpayable
+                'TransactionCharge' => $request-> transactionAmount,                
+                'NetPayable' => $request-> netAmountPayable, 
+    
                 // 'ReceiptNo' => $request->transactionID,
                 'PaymentMode' => $request->paymentMethod,
                 'VAT' => str_replace(',', '', $request->vat) ? str_replace(',', '', $request->vat) : null,

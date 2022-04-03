@@ -842,6 +842,12 @@
                             name="totalPayable" id="totalPayable" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt" id="roundAmnt" readonly>
 
+                        {{-- transactionamount, netpayable --}}
+                        <input type="hidden" class="form-control form-control-sm number_input num_input"
+                            name="transactionAmount" id="transactionAmount" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input"
+                         name="netAmountPayable" id="netAmountPayable" readonly>
+
                         <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
                                 <th>Account</th>
@@ -1001,6 +1007,12 @@
                                                 <span class="float-right font-weight-bold totalPayableTblDisp"></span>
                                             </td>
                                         </tr>
+                                        <tr id="bankTr" class="d-none">
+                                            <th>CARD CHARGES</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold cardChargeTblDisp"></span>
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <th>ROUND</th>
                                             <td>
@@ -1068,6 +1080,22 @@
 <script>
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
+    /**? get user's bank charges*/
+    let bank_charges = `{{ $user->bankCharges() }}`;
+        
+        $('#paymentMethod').on('change', function() {
+            /*Clear the transaction id val*/
+            $('#transactionID').val('');
+            /*Get the transaction more choice*/
+            choice = $(this).val();
+            if (choice == "Card") {
+                processTransactionCharges();
+            } else {
+                reverseTransactionCharges();
+            }
+        });  
+
+
     let init = 1;
     let max_fields = 3;
     $(".addAttachment").click(function(){
@@ -1085,6 +1113,6 @@
           init --;
       });
 
-      $(".tab-content").css("overflow","visible");
+      /*$(".tab-content").css("overflow","visible");*/
 </script>
 @endsection
