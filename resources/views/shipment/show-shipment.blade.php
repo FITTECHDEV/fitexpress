@@ -1330,7 +1330,7 @@
     
     /*apply the bank charge*/
     let card_charge = (total_payable * parseFloat(bank_charges));
-    $('#cardRate').html('@ ' + Float(bank_charges) * 100 + '%');
+    $('#cardRate').html('@ ' + parseFloat(bank_charges) * 100 + '%');
 
     /*update the bank charge column cardChargeTblDisp*/
     $('.cardChargeTblDisp').text(formatCurrency(card_charge));
