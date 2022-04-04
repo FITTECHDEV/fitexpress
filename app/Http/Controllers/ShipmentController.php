@@ -1284,8 +1284,8 @@ class ShipmentController extends Controller
                 // Todo: fix mail schedule 
             //    $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
             //    if ($status) {
-            //          Alert::success('Success', 'Shipment Created')->persistent(true,false);
-            //         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                     Alert::success('Success', 'Shipment Created')->persistent(true,false);
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
 
             //     } else {
             //         Alert::info('Email was not Sent to shipper.');
