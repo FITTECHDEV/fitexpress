@@ -140,7 +140,7 @@
                                 <td>{{ number_format($shipment->fit_express_payment_details->AmtPaid, 2) }}</td>
                                 <td>
                                     @if (Auth::user()->userProfile->AccountType == 'Agent')
-                                        <span class="{{ ($shipment->ShipmentStatus === 'Pending') ? 'text-warning' : (($shipment->ShipmentStatus === 'Delivered') ? 'text-success' : '') }}"
+                                        <span class="{{ ($shipment->ShipmentStatus === 'Pending') ? 'text-warning' : (($shipment->ShipmentStatus === 'Delivered') ? 'text-success' : (($shipment->ShipmentStatus === 'Cancelled') ? 'text-danger' : '')) }}"
                                             style="{{ $shipment->ShipmentStatus === 'Submitted' ? 'color: #06CF9C' : '' }}">
                                             <i class="{{ $shipment->ShipmentStatus === 'Pending' ? 'mdi mdi-information-outline' : 'mdi mdi-check-circle-outline' }}"></i>
                                             {{ $shipment->ShipmentStatus}}

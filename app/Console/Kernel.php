@@ -29,7 +29,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
         //  $schedule->command('SCM:PushXML')->everyTwoMinutes();
-         $schedule->command('Shipment:StatusUpdate')->everyMinute();
+         $schedule->command('Shipment:StatusUpdate')->dailyAt('11:00');
     }
 
     /**

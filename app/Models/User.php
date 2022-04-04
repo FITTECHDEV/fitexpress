@@ -71,6 +71,18 @@ class User extends Authenticatable
         return $this->hasOne(UserProfile::class, 'UserID', 'ID');
     }
 
+    //function to check manager 
+    public function isManager()
+    {
+        return $this->IsManager;
+    }
+
+    public function canCancelShipment()
+    {
+        
+        return $this->userProfile->CancelShipment;
+    }
+
     public function bankCharges()
     {
         $bankCharges = CompanySetting::where('CompanyCode', $this->OfficeCode)

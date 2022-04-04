@@ -562,8 +562,10 @@
                         <div class="form-group">
                             <label for="descriptionOfGoods">Description of goods <span
                                     class="text-danger">*</span></label>
-                            <textarea name="descriptonOfGoods" id="descriptonOfGoods"
-                                class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods', $product_details->Description) }}</textarea>
+                                    <input type="text" name="descriptonOfGoods" id="descriptonOfGoods"
+                                    value="{{ old('descriptonOfGoods', $product_details->Description) }}" class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">
+                            {{-- <textarea name="descriptonOfGoods" id="descriptonOfGoods"
+                                class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods', $product_details->Description) }}</textarea> --}}
                             @error('descriptionOfGoods')
                             <span class="invalid-feedback">
                                 <strong>{{ $message }}</strong>
@@ -964,23 +966,23 @@
                                     Summary In KES</span>
 
                                 <div class="card-body pt-0">
-                                    <table class="table freight">
+                                    <table class="table freight table-md">
                                         <tr>
-                                            <th>FREIGHT</th>
+                                            <td class="text-left">FREIGHT</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
                                                 <span class="float-right freightTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>FSC</th>
+                                            <td class="text-left">FSC</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
                                                 <span class="float-right fscTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>INSURANCE</th>
+                                            <td class="text-left">INSURANCE</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
                                                 <span class="float-right insuranceVal"></span>
@@ -990,11 +992,11 @@
                                             <th>SUB TOTAL</th>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                <span class="float-right subTotalTblDisp"></span>
+                                                <span class="float-right font-weight-bold subTotalTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>VAT</th>
+                                            <td class="text-left">VAT</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
                                                 <span class="float-right vatTblDisp"></span>
@@ -1008,21 +1010,21 @@
                                             </td>
                                         </tr>
                                         <tr id="bankTr" class="d-none">
-                                            <th>CARD CHARGES</th>
+                                            <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span></td>
                                             <td>
-                                                <span class="float-right font-weight-bold cardChargeTblDisp"></span>
+                                                <span class="float-right  cardChargeTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>ROUND</th>
+                                            <td class="text-left">ROUND</td>
                                             <td>
-                                                <span class="float-right font-weight-bold roundTblDisp"></span>
+                                                <span class="float-right  roundTblDisp"></span>
                                             </td>
                                         </tr>
-                                        <tr>
-                                            <th>TOTAL AMOUNT PAYABLE</th>
-                                            <td>
-                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                        <tr >
+                                            <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                                <td style="font-size:18px">
+                                               <b>KES</b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
                                             </td>
                                         </tr>
                                     </table>
@@ -1113,6 +1115,6 @@
           init --;
       });
 
-      /*$(".tab-content").css("overflow","visible");*/
+      $(".tab-content").css("overflow","visible");/**/
 </script>
 @endsection

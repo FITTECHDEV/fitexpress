@@ -18,7 +18,8 @@ function formatCurrency(total) {
 
 function calculateRound(float_num) {
     let int_part = Math.trunc(float_num); /** int part */
-    return (1 - Number((float_num - int_part).toFixed(2)));
+    let round = (1 - Number((float_num - int_part).toFixed(2)));
+    return (round >= 1) ? 0 : round;
 }
 
 function processTransactionCharges() {
@@ -29,6 +30,8 @@ function processTransactionCharges() {
     let total_payable = parseFloat($('.totalPayableTblDisp').text().replace(',', ''));
     /*apply the bank charge*/
     let card_charge = (total_payable * parseFloat(bank_charges));
+    $('#cardRate').html('@ ' +
+        parseFloat(bank_charges) * 100 + '%');
     /*update transactionAmount input*/
     $('#transactionAmount').val(card_charge);
     /*update the bank charge column cardChargeTblDisp*/

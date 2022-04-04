@@ -220,9 +220,7 @@
                             buttons: 'Okay',
                         });
 
-                    window.location.reload();
-
-                    }else{
+                        window.location.reload();
 
                     }
 

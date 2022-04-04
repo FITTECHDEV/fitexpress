@@ -169,7 +169,6 @@ class ShipmentController extends Controller
             Auth::logout();
             return redirect('/login');
             // abort(403);
-
         }
 
         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
@@ -182,7 +181,7 @@ class ShipmentController extends Controller
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
                     ->whereNull('DeletedOn');
 
-        if (!auth()->User()->userProfile->isAdmin()) {
+        if (!auth()->User()->userProfile->isAdmin() ) {
             $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
                 ->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
@@ -1346,7 +1345,9 @@ class ShipmentController extends Controller
         $view = '';
         if ($shipment_package->ShipmentStatus == "Pending") {
             $view = 'shipment.edit-shipment';
-        } elseif (($shipment_package->ShipmentStatus == "Submitted") || ($shipment_package->ShipmentStatus == "Delivered")) {
+        } elseif (($shipment_package->ShipmentStatus == "Submitted") || 
+                ($shipment_package->ShipmentStatus == "Delivered") || 
+                ($shipment_package->ShipmentStatus == "Cancelled") ) {
             $view = 'shipment.show-shipment';
         } else {
             Log::info('Shipment details has error');

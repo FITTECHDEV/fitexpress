@@ -55,10 +55,15 @@ class UpdateShipmentDeliveryStatus extends Command
             try {
                 $track_response = $tracking->track($shipment->UPSTrackingNo)->Package;
                 $last_item = reset($track_response->Activity);
+                $gmdate_gmtime = $last_item->GMTDate.' '.$last_item->GMTTime;
+		        $new_time = date("Y-m-d H:i:s", strtotime('+3 hours', strtotime($gmdate_gmtime)));
                 if (($last_item->Status->StatusType->Description == 'Delivered') && ($track_response->DeliveryIndicator == 'Y')) {                // update db 
                     DB::table('FIT_ExpressShipmentInfo')
                         ->where('Id', $shipment->Id)
-                        ->update(['ShipmentStatus' => 'Delivered']);
+                        ->update([
+                            'ShipmentStatus' => 'Delivered',
+                            'DeliveredOn' => $new_time,
+                        ]);
                 }
             } catch (Exception $e) {
                 continue;

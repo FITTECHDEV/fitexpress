@@ -17,14 +17,15 @@
 @endif
 <div class="row mb-1">
     <div class="col">
-        {{-- <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span> --}}
+        <span class="text-center">STATUS: <span class="badge badge-{{ ($shipment_package->ShipmentStatus == 'Cancelled') ? 'danger' : 'success' }}">{{ strtoupper($shipment_package->ShipmentStatus) }}</span></span>
         {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         --}}
-        <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
-                class="icon-plus"></i>
-            New</a>
+        @if($user->canCancelShipment() && ($shipment_package->ShipmentStatus != 'Cancelled') && ($shipment_package->ShipmentStatus != 'Delivered'))
+        <a href="#" id="cancelShipment" class="btn btn-sm btn-outline-warning  ml-1 float-right cancelShipment">
+            <i class="icofont-close"></i> Cancel</a>
+            @endif
+        <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i class="icon-plus"></i> New</a>
             <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
-
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
     </div>
@@ -541,8 +542,10 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="descriptionOfGoods">Description of goods </label>
-                            <textarea name="descriptonOfGoods" id="descriptonOfGoods"
-                                class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods', $product_details->Description) }}</textarea>
+                            <input type="text"  name="descriptonOfGoods" id="descriptonOfGoods"
+                             value="{{ old('descriptonOfGoods', $product_details->Description) }}" class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">
+                            {{-- <textarea name="descriptonOfGoods" id="descriptonOfGoods"
+                                class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods', $product_details->Description) }}</textarea> --}}
                             @error('descriptionOfGoods')
                             <span class="invalid-feedback">
                                 <strong>{{ $message }}</strong>
@@ -961,14 +964,11 @@
                     <div class="col col-sm-12 col-md-6">
                         <div class="pricing card-deck flex-column flex-md-row mb-3">
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                <span
-                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In KES</span>
-
+                                <span  class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
                                 <div class="card-body pt-0 table-responsive">
-                                    <table class="table freight display responsive">
+                                    <table class="table freight display responsive table-md">
                                         <tr>
-                                            <th>FREIGHT</th>
+                                            <td class="text-left">FREIGHT</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
@@ -977,7 +977,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>FSC</th>
+                                            <td class="text-left">FSC</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
@@ -986,7 +986,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>INSURANCE</th>
+                                            <td class="text-left">INSURANCE</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
@@ -999,12 +999,12 @@
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
-                                                <span class="float-right">{{ number_format($payment_details->AmtPaid -
+                                                <span class="float-right font-weight-bold">{{ number_format($payment_details->AmtPaid -
                                                     $payment_details->VAT,2) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>VAT</th>
+                                            <td class="text-left">VAT</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
@@ -1017,7 +1017,7 @@
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
-                                                <span class="float-right totalPayableTblDisp">
+                                                <span class="float-right font-weight-bold totalPayableTblDisp">
                                                     <?php
                                                       echo  number_format((float)($payment_details->AmtPaid) - (float)($payment_details->RoundoffBase), 2);
                                                     ?>
@@ -1025,30 +1025,29 @@
                                             </td>
                                         </tr>
                                         <tr id="bankTr" class="d-none">
-                                            <th>CARD CHARGES</th>
+                                            <td class="text-left">TRANSACTION  <span id="cardRate"></span></td>
                                             <td>
-                                                <span class="float-right font-weight-bold cardChargeTblDisp"></span>
+                                                <span class="float-right  cardChargeTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th>ROUND</th>
+                                            <td class="text-left">ROUND</td>
                                             <td>
-                                                <span class="float-right font-weight-bold roundTblDisp">
-                                                    <?php
-                                                        echo number_format((float)$payment_details->RoundoffBase,2);
-                                                    ?>
+                                                <span class="float-right  roundTblDisp">
+                                                    {{-- <?php
+                                                       // echo number_format((float)$payment_details->RoundoffBase,2);
+                                                    ?> --}}
                                                 </span>
                                             </td>
                                         </tr>
-                                        <tr>
-                                            <th>TOTAL AMOUNT PAYABLE</th>
-                                            <td>
-                                                <span class="float-right font-weight-bold totalAmntroundTblDisp">
-                                                <?php
+                                        <tr >
+                                            <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                            <td style="font-size:18px" class="float-right font-weight-bold">
+                                                {{-- <span class="float-right font-weight-bold totalAmntroundTblDisp" style="font-size:18px"> --}}
+                                                KES <?php
                                                 //   echo  ($payment_details->RoundoffBase,2) + number_format($payment_details->AmtPaid,2);
-                                                echo         number_format((float)($payment_details->AmtPaid),2);
-?>
-                                                </span>
+                                                    echo number_format((float)($payment_details->NetPayable),2);
+// ?>                                                </span>
                                             </td>
                                         </tr>
                                     </table>
@@ -1119,7 +1118,49 @@
         let bank_charges = `{{ $user->bankCharges() }}`;
     $(document).ready(function () {
 
-        
+        /*Cancel Shipment*/
+        $('#cancelShipment').on('click', function(){
+            swal({
+                title: "Confirm !!",
+                text: "Are You Sure ??",
+                icon: "warning",
+                buttons: [true, 'Confirm'],
+                dangerMode: false,
+            }).then((willDelete) => {
+                if (willDelete) {
+                    /*Ajax to update shipment status*/
+                    let si = `{{ $shipment_package->Id }}`;
+                    $.ajax({
+                        url: '/cancel/shipment',
+                        type: 'POST',
+                        data: {
+                            "shipmentID" : si
+                        },
+                        success: function(response){
+                            if (response.Status) {
+                                swal({
+                                title: "SUCCESS",
+                                text: "SHIPMENT CANCELLED",
+                                icon: "success"
+                                });
+                            }else{
+                                swal({
+                                title: "FAILED",
+                                text: "Something Went Wrong Please try again later.",
+                                icon: "info"
+                                }); 
+                            }                            
+                        },
+                        error: function(err){
+                            console.log(err);
+                        }
+                    });
+                } else {
+                    /*Do nothing*/
+                    console.log('Game Is Of.');
+                }
+            });
+        });
         
         let choice = $.trim($('#paymentMethod').text()) == 'Card' ? true : false; 
         if (choice) {
@@ -1289,6 +1330,7 @@
     
     /*apply the bank charge*/
     let card_charge = (total_payable * parseFloat(bank_charges));
+    $('#cardRate').html('@ ' + Float(bank_charges) * 100 + '%');
 
     /*update the bank charge column cardChargeTblDisp*/
     $('.cardChargeTblDisp').text(formatCurrency(card_charge));
@@ -1329,7 +1371,8 @@ function reverseTransactionCharges() {
 }
 function calculateRound(float_num) {
     let int_part = Math.trunc(float_num); /** int part */
-    return (1 - Number((float_num - int_part).toFixed(2)));
+    let round = (1 - Number((float_num - int_part).toFixed(2)));
+    return (round >= 1) ? 0 : round;
 }
 /*Format Currency*/
 function formatCurrency(total) {

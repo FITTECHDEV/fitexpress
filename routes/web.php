@@ -185,7 +185,7 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
-	
+
 	abort(404);
 	// Get data from the DB.
 	$booking_data = DB::select(
@@ -502,3 +502,25 @@ Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
 
 	return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
 })->middleware('auth');
+
+Route::post('/cancel/shipment', function (Request $request) {
+	// todo: check authorization 
+	if (!Auth::user()->canCancelShipment() && !empty($request->shipmentID)) {
+		abort(302, 'Hey');
+	}
+
+	try {
+		// update shipment status to cancelled
+		DB::table('FIT_ExpressShipmentInfo')->where('Id', $request->shipmentID)
+			->update([
+				'ShipmentStatus' => 'Cancelled',
+				'IsDeleted' => 1,
+				'IsActive' => 0
+			]);
+		return response()->json(['Status' => true]);
+	} catch (Exception $th) {
+		// Alert::info('Something Went wrong please try again.');
+		Log::warning($th);
+		return response()->json(['Status' => false]);
+	}
+});
