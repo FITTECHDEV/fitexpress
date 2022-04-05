@@ -253,7 +253,7 @@
                     $("#shipmentTable_length").css('width', 'auto');
                     let create_shipment = `{{ $user->canCreateShipment() }}`;
                     console.log(create_shipment);
-                    if (!create_shipment) {
+                    if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
                         '<a href="{{ route('shipment.create') }}" class="btn btn-md btn-primary btn-md float-right ml-2"><i class="icon-plus"></i>New</a>'
                         );  
