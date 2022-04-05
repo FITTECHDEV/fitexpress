@@ -20,7 +20,10 @@ class FIT_ExpressShipmentInfo extends Model
         'UPSShipmentNo',
         'UPSTrackingNo',
         'Filename',
-        'ShipmentStatus'
+        'ShipmentStatus',
+        'ShipmentStatus',
+        'IsDeleted',
+        'IsActive',
     ];
 
     protected $guarded = [];

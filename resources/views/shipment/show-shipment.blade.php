@@ -16,15 +16,17 @@
 </div>
 @endif
 <div class="row mb-1">
-    <div class="col">
-        <span class="text-center">STATUS: <span class="badge badge-{{ ($shipment_package->ShipmentStatus == 'Cancelled') ? 'danger' : 'success' }}">{{ strtoupper($shipment_package->ShipmentStatus) }}</span></span>
+    <div class="col"> 
+        <span class="text-center">STATUS: <span class="badge badge-{{ ($shipment_package->ShipmentStatus == 'Cancelled') ? 'danger' : (($shipment_package->ShipmentStatus == 'Pending') ? 'warning' : 'success') }}">{{ strtoupper($shipment_package->ShipmentStatus) }}</span></span>
         {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         --}}
         @if($user->canCancelShipment() && ($shipment_package->ShipmentStatus != 'Cancelled') && ($shipment_package->ShipmentStatus != 'Delivered'))
         <a href="#" id="cancelShipment" class="btn btn-sm btn-outline-warning  ml-1 float-right cancelShipment">
             <i class="icofont-close"></i> Cancel</a>
             @endif
-        <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i class="icon-plus"></i> New</a>
+            @if ($user->canCreateShipment())
+                <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i class="icon-plus"></i> New</a>
+            @endif
             <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
@@ -1130,6 +1132,7 @@
                 if (willDelete) {
                     /*Ajax to update shipment status*/
                     let si = `{{ $shipment_package->Id }}`;
+                    $('.overlay').show();
                     $.ajax({
                         url: '/cancel/shipment',
                         type: 'POST',
@@ -1145,16 +1148,19 @@
                                 });
                             }else{
                                 swal({
-                                title: "FAILED",
-                                text: "Something Went Wrong Please try again later.",
-                                icon: "info"
+                                    title: "FAILED",
+                                    text: "Something Went Wrong Please try again later.",
+                                    icon: "info"
                                 }); 
-                            }                            
+                            }  
+                            window.location.reload();                          
                         },
                         error: function(err){
                             console.log(err);
                         }
                     });
+                    $('.overlay').hide();
+
                 } else {
                     /*Do nothing*/
                     console.log('Game Is Of.');

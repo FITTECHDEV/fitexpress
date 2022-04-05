@@ -71,22 +71,20 @@ class User extends Authenticatable
         return $this->hasOne(UserProfile::class, 'UserID', 'ID');
     }
 
-    //function to check manager 
-    public function isManager()
-    {
-        return $this->IsManager;
+    public function canCancelShipment()
+    { 
+        return $this->userProfile->CancelShipment ?? 0;
     }
 
-    public function canCancelShipment()
+    public function canCreateShipment()
     {
-        
-        return $this->userProfile->CancelShipment;
+        return $this->userProfile->CreateShipment ?? 0;
     }
 
     public function bankCharges()
     {
-        $bankCharges = CompanySetting::where('CompanyCode', $this->OfficeCode)
+       $bankCharges = CompanySetting::where('CompanyCode', $this->OfficeCode)
             ->pluck('BankCharges');
-        return $bankCharges[0];
+        return $bankCharges[0] ?? 0.025;
     }
 }

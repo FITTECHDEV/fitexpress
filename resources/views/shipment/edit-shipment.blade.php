@@ -19,9 +19,11 @@
     <div class="col">
         <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
         <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
+       @if($user->canCreateShipment())
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
             class="icon-plus"></i>
         New</a>
+        @endif
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}

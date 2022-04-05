@@ -181,7 +181,7 @@ class ShipmentController extends Controller
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
                     ->whereNull('DeletedOn');
 
-        if (!auth()->User()->userProfile->isAdmin() ) {
+        if (!auth()->User()->userProfile->isAdmin() && !auth()->User()->userProfile->isManager()) {
             $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
                 ->whereNull('DeletedOn')
                 ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
@@ -200,7 +200,7 @@ class ShipmentController extends Controller
         }
         $stringKeys = array_map('strval', $labels);
         $data = array_combine($stringKeys, $values);
-        return view('shipment.index', ['shipments' => $shipments, 'data' => $data]);
+        return view('shipment.index', ['shipments' => $shipments, 'data' => $data, 'user' => $user]);
     }
 
     /**
@@ -211,6 +211,10 @@ class ShipmentController extends Controller
     public function create()
     {
         $user = Auth::user();
+
+        if (!$user->canCreateShipment()) {
+            abort(401);
+        }
 
         $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
 
@@ -1354,8 +1358,10 @@ class ShipmentController extends Controller
             Alert::success('Kindly contact Admin.');
             return redirect()->back();
         }
-        // $user = Auth::user();
-
+        $user = Auth::user();
+        if(!$user->canCreateShipment()){
+            $view = 'shipment.show-shipment';
+        }
         // $currencies =$this->getCurrencyList($user->OfficeID);
 
         $user = Auth::user();

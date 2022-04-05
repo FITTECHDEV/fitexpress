@@ -506,18 +506,43 @@ Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
 Route::post('/cancel/shipment', function (Request $request) {
 	// todo: check authorization 
 	if (!Auth::user()->canCancelShipment() && !empty($request->shipmentID)) {
-		abort(302, 'Hey');
+		abort(302);
 	}
 
+	$cancel_status = DB::select(
+		'SET NOCOUNT ON;
+		Declare 
+		@ShipmentInfoID as Uniqueidentifier,
+		@Status as Varchar(20),
+		@Remark as Varchar(100) 
+			Exec [dbo].[sp_SCMBookingCancellation]
+		@ShipmentInfoID = ?,
+		@status=@status OUTPUT,
+		@Remark =@Remark OUTPUT
+		Select @Status as Status, @Remark as Remark',
+		[$request->shipmentID]
+	);
+	 
+
 	try {
-		// update shipment status to cancelled
-		DB::table('FIT_ExpressShipmentInfo')->where('Id', $request->shipmentID)
-			->update([
-				'ShipmentStatus' => 'Cancelled',
-				'IsDeleted' => 1,
-				'IsActive' => 0
-			]);
-		return response()->json(['Status' => true]);
+		if ($cancel_status[0]->Status != 'Failed'){
+			// update shipment status to cancelled
+			DB::table('FIT_ExpressShipmentInfo')->where('Id', $request->shipmentID)
+				->update([
+					'ShipmentStatus' => 'Cancelled',
+					'IsDeleted' => 1,
+					'IsActive' => 0,
+				]);
+
+			return response()->json(['Status' => true]);
+
+		}else{
+			Log::info($cancel_status[0]->Remark);
+
+			Alert::info($cancel_status[0]->Remark);
+			return response()->json(['Status' => false]);
+		}
+		
 	} catch (Exception $th) {
 		// Alert::info('Something Went wrong please try again.');
 		Log::warning($th);
