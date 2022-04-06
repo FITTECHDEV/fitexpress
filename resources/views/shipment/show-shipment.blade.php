@@ -16,7 +16,7 @@
 </div>
 @endif
 <div class="row mb-1">
-    <div class="col"> 
+    <div class="col">
         <span class="text-center">STATUS: <span class="badge badge-{{ ($shipment_package->ShipmentStatus == 'Cancelled') ? 'danger' : (($shipment_package->ShipmentStatus == 'Pending') ? 'warning' : 'success') }}">{{ strtoupper($shipment_package->ShipmentStatus) }}</span></span>
         {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         --}}
@@ -1124,7 +1124,7 @@
         $('#cancelShipment').on('click', function(){
             swal({
                 title: "Confirm !!",
-                text: "Are You Sure ??",
+                text: "Cancelling this shipment will Cancel its charges on SCM.",
                 icon: "warning",
                 buttons: [true, 'Confirm'],
                 dangerMode: false,
@@ -1151,9 +1151,9 @@
                                     title: "FAILED",
                                     text: "Something Went Wrong Please try again later.",
                                     icon: "info"
-                                }); 
-                            }  
-                            window.location.reload();                          
+                                });
+                            }
+                            window.location.reload();
                         },
                         error: function(err){
                             console.log(err);
@@ -1167,8 +1167,8 @@
                 }
             });
         });
-        
-        let choice = $.trim($('#paymentMethod').text()) == 'Card' ? true : false; 
+
+        let choice = $.trim($('#paymentMethod').text()) == 'Card' ? true : false;
         if (choice) {
                 processTransactionCharges();
             } else {
@@ -1201,7 +1201,7 @@
                 },
                 error: function(error){
                     /*console.log(error);*/
-                    
+
                 }
             });
 
@@ -1333,7 +1333,7 @@
     /* apply bank charges*/
     /*get the total charge*/
     let total_payable = parseFloat($('.totalPayableTblDisp').text().replace(',', ''));
-    
+
     /*apply the bank charge*/
     let card_charge = (total_payable * parseFloat(bank_charges));
     $('#cardRate').html('@ ' + parseFloat(bank_charges) * 100 + '%');

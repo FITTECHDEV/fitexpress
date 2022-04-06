@@ -32,24 +32,24 @@
                     <a href="#step-1" class="nav-link">
                         {{-- <i class="icofont-location-pin icon-md"></i> --}}
                         <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="50"
-                            alt="Aeroplane Takeoff">
-                        <br /><small>Ship From</small></a>
+                             alt="Aeroplane Takeoff">
+                        <br/><small>Ship From</small></a>
                 </li>
                 <li class="nav-item"><a href="#step-2" class="nav-link">
                         <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="50"
-                            alt="Aeroplane Takeoff">
+                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-location-arrow icon-md"></i> --}}
-                        <br /><small>Ship To</small></a></li>
+                        <br/><small>Ship To</small></a></li>
                 <li class="nav-item"><a href="#step-3" class="nav-link">
                         <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="50"
-                            alt="Aeroplane Takeoff">
+                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-package icon-md"></i> --}}
-                        <br /><small>Package Information</small></a></li>
+                        <br/><small>Package Information</small></a></li>
                 <li class="nav-item"><a href="#step-4" class="nav-link">
                         <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="50"
-                            alt="Aeroplane Takeoff">
+                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-pay icon-md"></i> --}}
-                        <br /><small>Payment Information</small></a></li>
+                        <br/><small>Payment Information</small></a></li>
             </ul>
             <div class="tab-content p-1">
                 <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
@@ -58,16 +58,17 @@
                             <div class="row">
                                 <div class="col-md-5">
                                     <div class="form-group">
-                                        <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}}
+                                        <label
+                                            for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}}
                                             Shiper's UPS Account No. </label>
                                         <input type="text"
-                                            class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
-                                            name="shippersAccountNumber" id="shippersAccountNumber"
-                                            aria-label="Ship From Name"
-                                            value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}"
-                                            placeholder="Shiper's UPS Account No.">
+                                               class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
+                                               name="shippersAccountNumber" id="shippersAccountNumber"
+                                               aria-label="Ship From Name"
+                                               value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}"
+                                               placeholder="Shiper's UPS Account No.">
                                         @error('shippersAccountNumber')
-                                            <span class="invalid-feedback">
+                                        <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -78,11 +79,12 @@
                                     <div class="form-group">
                                         <label for="shippersVATNo">Shipper's V.A.T No.</label>
                                         <input type="text" class="form-control form-control-sm "
-                                            value="{{ old('shippersVATNo') }}" name="shippersVATNo" id="shippersVATNo"
-                                            aria-label="V.A.T Number" placeholder="Shipper's VAT No">
+                                               value="{{ old('shippersVATNo') }}" name="shippersVATNo"
+                                               id="shippersVATNo"
+                                               aria-label="V.A.T Number" placeholder="Shipper's VAT No">
                                         <span id="msg_shippers_vat_no" class="text-danger text-sm"></span>
                                         @error('shippersVATNo')
-                                            <span class="invalid-feedback">
+                                        <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -95,16 +97,18 @@
                                 <label for="shipFromCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
                                 <br>
-                                <input type="text" name="shipFromCountryOrTerritory" class="form-control form-control-sm"
-                                    value="{{ $shipperCountry->CountryName }}" id="shipFromCountryOrTerritory" readonly
-                                    aria-readonly="true">
+                                <input type="text" name="shipFromCountryOrTerritory"
+                                       class="form-control form-control-sm"
+                                       value="{{ $shipperCountry->CountryName }}" id="shipFromCountryOrTerritory"
+                                       readonly
+                                       aria-readonly="true">
                                 <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                    value="{{ $shipperCountry->CountryCode }}">
+                                       value="{{ $shipperCountry->CountryCode }}">
                                 <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                    value="{{ $shipperCountry->CountryID }}">
+                                       value="{{ $shipperCountry->CountryID }}">
                                 <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                                 @error('shipFromCountryOrTerritory')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -116,11 +120,11 @@
                             <div class="form-group">
                                 <label for="shipFromName">Company Name<span style="color: red">*</span></label>
                                 <input type="text" value="{{ old('shipFromName') }}"
-                                    class="form-control form-control-sm @error('shipFromName') is-invalid @enderror"
-                                    name="shipFromName" id="shipFromName" aria-label="Ship From Name"
-                                    placeholder="Full name or Company name" autofocus>
+                                       class="form-control form-control-sm @error('shipFromName') is-invalid @enderror"
+                                       name="shipFromName" id="shipFromName" aria-label="Ship From Name"
+                                       placeholder="Full name or Company name" autofocus>
                                 @error('shipFromName')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -131,12 +135,12 @@
                             <div class="form-group">
                                 <label for="shipFromAttentionName">Attention Name</label>
                                 <input type="text"
-                                    class="form-control form-control-sm @error('shipFromAttentionName') is-invalid @enderror"
-                                    value="{{ old('shipFromAttentionName') }}" name="shipFromAttentionName"
-                                    id="shipFromAttentionName" aria-label="Ship From Attention Name"
-                                    placeholder="Ship From Attention Name">
+                                       class="form-control form-control-sm @error('shipFromAttentionName') is-invalid @enderror"
+                                       value="{{ old('shipFromAttentionName') }}" name="shipFromAttentionName"
+                                       id="shipFromAttentionName" aria-label="Ship From Attention Name"
+                                       placeholder="Ship From Attention Name">
                                 @error('shipFromAttentionName')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -157,7 +161,7 @@
 
                                 <span id="msg_ship_from_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineOne')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -166,12 +170,12 @@
                         <div class="col-md-6">
                             <label for="shipFromEmail">Email </label>
                             <input type="email"
-                                class="form-control form-control-sm @error('shipFromEmail') is-invalid @enderror"
-                                value="{{ old('shipFromEmail') }}" name="shipFromEmail" id="shipFromEmail"
-                                placeholder="Ship From Email">
+                                   class="form-control form-control-sm @error('shipFromEmail') is-invalid @enderror"
+                                   value="{{ old('shipFromEmail') }}" name="shipFromEmail" id="shipFromEmail"
+                                   placeholder="Ship From Email">
                             <span id="msg_ship_from_email" class="text-danger text-sm"></span>
                             @error('shipFromEmail')
-                                <span class="invalid-feedback">
+                            <span class="invalid-feedback">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
@@ -190,7 +194,7 @@
                                     onkeyup="countChar(this,30,'addresslineTwoCountVal')">
                                 <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineTwo')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -201,22 +205,23 @@
                                 <div class="col-md-4">
                                     <label for="shipFromPhoneNumberCode">Code</label>
                                     <input type="text" class="form-control form-control-sm"
-                                        value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
-                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true">
+                                           value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
+                                           id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                     <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
                                             <option value=""></option>
                                         </select> -->
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="shipFromPhoneNumber">Phone Number <span style="color: red">*</span></label>
+                                    <label for="shipFromPhoneNumber">Phone Number <span
+                                            style="color: red">*</span></label>
                                     <input type="text"
-                                        class="form-control form-control-sm number_input @error('shipFromPhoneNumber') is-invalid @enderror"
-                                        value="{{ old('shipFromPhoneNumber') }}" name="shipFromPhoneNumber"
-                                        id="shipFromPhoneNumber" aria-label="Ship From Phone Number"
-                                        placeholder="Ship From Phone Number">
+                                           class="form-control form-control-sm number_input @error('shipFromPhoneNumber') is-invalid @enderror"
+                                           value="{{ old('shipFromPhoneNumber') }}" name="shipFromPhoneNumber"
+                                           id="shipFromPhoneNumber" aria-label="Ship From Phone Number"
+                                           placeholder="Ship From Phone Number">
                                     <span id="msg_ship_from_phone" class="text-danger text-sm"></span>
                                     @error('shipFromPhoneNumber')
-                                        <span class="invalid-feedback">
+                                    <span class="invalid-feedback">
                                             <strong>{{ $message }}</strong>
                                         </span>
                                     @enderror
@@ -231,14 +236,14 @@
                                     {{-- shipFromCity --}}
                                     <div class="form-group">
                                         <label for="shipFromCity">City <span style="color: red"
-                                                id="shipFromCityRequired">*</span></label>
+                                                                             id="shipFromCityRequired">*</span></label>
                                         <input type="text"
-                                            class="form-control form-control-sm @error('shipFromCity') is-invalid @enderror"
-                                            value="{{ old('shipFromCity') }}" name="shipFromCity" id="shipFromCity"
-                                            aria-label="Ship From City" placeholder="Ship From City">
+                                               class="form-control form-control-sm @error('shipFromCity') is-invalid @enderror"
+                                               value="{{ old('shipFromCity') }}" name="shipFromCity" id="shipFromCity"
+                                               aria-label="Ship From City" placeholder="Ship From City">
                                         <span id="msg_ship_from_city" class="text-danger text-sm"></span>
                                         @error('shipFromCity')
-                                            <span class="invalid-feedback">
+                                        <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -248,23 +253,24 @@
                                     <div class="form-group">
                                         <label for="shipFromProvinceState">Province / State
                                             <i style="color: red" class="d-none"
-                                                id="shipFromProvinceStateRequired">*</i>
+                                               id="shipFromProvinceStateRequired">*</i>
                                         </label>
 
                                         <input type="text" name="shipFromProvinceState"
-                                            class="form-control form-control-sm
+                                               class="form-control form-control-sm
                                                 @error('shipFromProvinceState') is-invalid @enderror"
-                                            value="{{ old('shipFromProvinceState') }}" id="shipFromProvinceState"
-                                            placeholder="Ship From Province">
+                                               value="{{ old('shipFromProvinceState') }}" id="shipFromProvinceState"
+                                               placeholder="Ship From Province">
 
                                         <input type="hidden" name="shipFromProvinceStateID"
-                                            value="{{ old('shipFromProvinceStateID') }}" id="shipFromProvinceStateID">
+                                               value="{{ old('shipFromProvinceStateID') }}"
+                                               id="shipFromProvinceStateID">
                                         <input type="hidden" name="shipFromProvinceStateCode"
-                                            value="{{ old('shipFromProvinceStateCode') }}"
-                                            id="shipFromProvinceStateCode">
+                                               value="{{ old('shipFromProvinceStateCode') }}"
+                                               id="shipFromProvinceStateCode">
                                         <span id="msg_ship_from_state_province" class="text-danger text-sm"></span>
                                         @error('shipFromProvinceState')
-                                            <span class="invalid-feedback">
+                                        <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -277,15 +283,16 @@
                                 <div class="">
                                     <div class="form-group">
                                         <label for="shipFromPostalZipCode">Postal/Zip Code <span style="color: red"
-                                                class="d-none" id="shipFromPostalZipCodeRequired">*</span></label>
+                                                                                                 class="d-none"
+                                                                                                 id="shipFromPostalZipCodeRequired">*</span></label>
                                         <input type="text"
-                                            class="form-control form-control form-control-sm @error('shipFromPostalZipCode') is-invalid @enderror"
-                                            value="{{ old('shipFromPostalZipCode') }}" name="shipFromPostalZipCode"
-                                            id="shipFromPostalZipCode" aria-label="Ship From Postal Code"
-                                            placeholder="Ship From Postal/Zip Code">
+                                               class="form-control form-control form-control-sm @error('shipFromPostalZipCode') is-invalid @enderror"
+                                               value="{{ old('shipFromPostalZipCode') }}" name="shipFromPostalZipCode"
+                                               id="shipFromPostalZipCode" aria-label="Ship From Postal Code"
+                                               placeholder="Ship From Postal/Zip Code">
                                         <span id="msg_ship_from_postal_code" class="text-danger text-sm"></span>
                                         @error('shipFromPostalZipCode')
-                                            <span class="invalid-feedback">
+                                        <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -319,11 +326,11 @@
                                     <div class="form-group">
                                         <label for="receiversAccountNumber">Receivers's Account No.</label>
                                         <input type="text" value="{{ old('receiversAccountNumber') }}"
-                                            class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
-                                            name="receiversAccountNumber" id="receiversAccountNumber"
-                                            aria-label="Ship From Name" placeholder="UPS Account No" autofocus>
+                                               class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
+                                               name="receiversAccountNumber" id="receiversAccountNumber"
+                                               aria-label="Ship From Name" placeholder="UPS Account No" autofocus>
                                         @error('receiversAccountNumber')
-                                            <span class="invalid-feedback">
+                                        <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -334,8 +341,8 @@
                                     <div class="form-group">
                                         <label for="receiversVATNo">Receiver's V.A.T No.</label>
                                         <input type="text" class="form-control form-control-sm" name="receiversVATNo"
-                                            value="{{ old('receiversVATNo') }}" id="receiversVATNo"
-                                            aria-label="Ship From Phone Number" placeholder="Receiver's VAT No">
+                                               value="{{ old('receiversVATNo') }}" id="receiversVATNo"
+                                               aria-label="Ship From Phone Number" placeholder="Receiver's VAT No">
                                         <span id="msg_receivers_vat_no" class="text-danger text-sm"></span>
                                     </div>
                                 </div>
@@ -354,20 +361,20 @@
                                         <option value="" selected disabled>Select Country or Territory</option>
                                         @forelse ($countries as $country)
                                             <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
-                                                code="{{ $country->CountCode }}" isd="{{ $country->ISDCode }}"
-                                                @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
+                                                    code="{{ $country->CountCode }}" isd="{{ $country->ISDCode }}"
+                                                    @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
                                                 {{ $country->CountryName }}</option>
                                         @empty
                                             <option value="" disabled>No Country Data</option>
                                         @endforelse
                                     </select>
                                     <input type="hidden" name="shipToCountryID" id="shipToCountryID"
-                                        value="{{ old('shipToCountryID') }}">
+                                           value="{{ old('shipToCountryID') }}">
                                     <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
-                                        value="{{ old('shipToCountryCode') }}">
+                                           value="{{ old('shipToCountryCode') }}">
                                     <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
                                     @error('shipToCountryOrTerritory')
-                                        <span class="invalid-feedback">
+                                    <span class="invalid-feedback">
                                             <strong>{{ $message }}</strong>
                                         </span>
                                     @enderror
@@ -378,14 +385,15 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="shipToName">Full Name / Company Name<span style="color: red">*</span></label>
+                                <label for="shipToName">Full Name / Company Name<span
+                                        style="color: red">*</span></label>
                                 <input type="text"
-                                    class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
-                                    name="shipToName" id="shipToName" value="{{ old('shipToName') }}"
-                                    aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
+                                       class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
+                                       name="shipToName" id="shipToName" value="{{ old('shipToName') }}"
+                                       aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
                                 <span id="msg_ship_to_name" class="text-danger text-sm"></span>
                                 @error('shipToName')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -395,11 +403,11 @@
                             <div class="form-group">
                                 <label for="shipToAttentionName">Attention Name</label>
                                 <input type="text" class="form-control form-control-sm" name="shipToAttentionName"
-                                    value="{{ old('shipToAttentionName') }}" id="shipToAttentionName"
-                                    aria-label="Ship To Attention Name" placeholder="Ship To Attention Name">
+                                       value="{{ old('shipToAttentionName') }}" id="shipToAttentionName"
+                                       aria-label="Ship To Attention Name" placeholder="Ship To Attention Name">
                                 <span id="msg_ship_to_attention_name" class="text-danger text-sm"></span>
                                 @error('shipToAttentionName')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -409,7 +417,8 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="shipToAddressLineOne">Address Line One<span style="color: red">*</span> <span id="ToAddresslineOneCountVal"></span></label>
+                                <label for="shipToAddressLineOne">Address Line One<span style="color: red">*</span>
+                                    <span id="ToAddresslineOneCountVal"></span></label>
                                 <input
                                     class="form-control form-control-sm @error('shipToAddressLineOne') is-invalid @enderror"
                                     name="shipToAddressLineOne" value="{{ old('shipToAddressLineOne') }}"
@@ -417,10 +426,10 @@
                                     placeholder="The Ship To street address including name and number "
                                     onkeyup="countChar(this,30,'ToAddresslineOneCountVal')">
 
-                                
+
                                 <span id="msg_ship_to_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineOne')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -430,24 +439,25 @@
                             <div class="form-group">
                                 <label for="shipToEmail">Email </label>
                                 <input type="email" class="form-control form-control-sm" name="shipToEmail"
-                                    value="{{ old('shipToEmail') }}" id="shipToEmail">
+                                       value="{{ old('shipToEmail') }}" id="shipToEmail">
                             </div>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="shipToAddressLineTwo">Address Line Two <span id="ToAddresslineTwoCountVal"></span></label>
+                                <label for="shipToAddressLineTwo">Address Line Two <span
+                                        id="ToAddresslineTwoCountVal"></span></label>
                                 <input class="form-control form-control-sm" name="shipToAddressLineTwo"
-                                    value="{{ old('shipToAddressLineTwo') }}" id="shipToAddressLineTwo"
-                                    aria-label="Ship To Address Line Two"
-                                    placeholder="Alternative Ship To street address including name and number"
-                                    onkeyup="countChar(this,30,'ToAddresslineTwoCountVal')">
+                                       value="{{ old('shipToAddressLineTwo') }}" id="shipToAddressLineTwo"
+                                       aria-label="Ship To Address Line Two"
+                                       placeholder="Alternative Ship To street address including name and number"
+                                       onkeyup="countChar(this,30,'ToAddresslineTwoCountVal')">
 
-                                
+
                                 <span id="msg_ship_to_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineTwo')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -458,18 +468,19 @@
                                 <div class="col-md-4">
                                     <label for="shipToPhoneNumberCode">Code</label>
                                     <select class="form-control form-control-sm" name="shipToPhoneNumberCode"
-                                        id="shipToPhoneNumberCode">
+                                            id="shipToPhoneNumberCode">
                                     </select>
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="shipToPhoneNumber">Phone Number <span style="color: red">*</span></label>
+                                    <label for="shipToPhoneNumber">Phone Number <span
+                                            style="color: red">*</span></label>
                                     <input type="text" class="form-control form-control-sm number_input"
-                                        value="{{ old('shipToPhoneNumber') }}" name="shipToPhoneNumber"
-                                        id="shipToPhoneNumber" aria-label="Ship From Phone Number"
-                                        placeholder="Ship To Phone Number">
+                                           value="{{ old('shipToPhoneNumber') }}" name="shipToPhoneNumber"
+                                           id="shipToPhoneNumber" aria-label="Ship From Phone Number"
+                                           placeholder="Ship To Phone Number">
                                     <span id="msg_ship_to_phone" class="text-danger text-sm"></span>
                                     @error('shipToPhoneNumber')
-                                        <span class="invalid-feedback">
+                                    <span class="invalid-feedback">
                                             <strong>{{ $message }}</strong>
                                         </span>
                                     @enderror
@@ -486,13 +497,14 @@
                                     <div id="shipToCityCol">
                                         <div class="form-group">
                                             <label for="shipToCity">City <span style="color: red"
-                                                    id="shipToCityRequired">*</span></label>
+                                                                               id="shipToCityRequired">*</span></label>
                                             <input type="text" class="form-control form-control-sm" name="shipToCity"
-                                                id="shipToCity" value="{{ old('shipToCity') }}" aria-label="Ship To City"
-                                                placeholder="Ship To City">
+                                                   id="shipToCity" value="{{ old('shipToCity') }}"
+                                                   aria-label="Ship To City"
+                                                   placeholder="Ship To City">
                                             <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                             @error('shipToCity')
-                                                <span class="invalid-feedback">
+                                            <span class="invalid-feedback">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
                                             @enderror
@@ -502,14 +514,16 @@
                                 <div class="col-md-6" id="shipToProvinceStateCol">
                                     <div class="form-group">
                                         <label for="shipToProvinceState">Province / State <span style="color: red"
-                                                class="d-none" id="shipToProvinceStateRequired">*</span></label>
+                                                                                                class="d-none"
+                                                                                                id="shipToProvinceStateRequired">*</span></label>
                                         <input type="text" class="form-control form-control-sm"
-                                            value="{{ old('shipToProvinceState') }}" name="shipToProvinceState"
-                                            id="shipToProvinceState" placeholder="Province/State">
+                                               value="{{ old('shipToProvinceState') }}" name="shipToProvinceState"
+                                               id="shipToProvinceState" placeholder="Province/State">
                                         <input type="hidden" name="shipToProvinceStateID"
-                                            value="{{ old('shipToProvinceStateID') }}" id="shipToProvinceStateID">
+                                               value="{{ old('shipToProvinceStateID') }}" id="shipToProvinceStateID">
                                         <input type="hidden" name="shipToProvinceStateCode"
-                                            value="{{ old('shipToProvinceStateCode') }}" id="shipToProvinceStateCode">
+                                               value="{{ old('shipToProvinceStateCode') }}"
+                                               id="shipToProvinceStateCode">
 
                                         <span id="msg_ship_to_state_province" class="text-danger text-sm"></span>
                                     </div>
@@ -522,13 +536,16 @@
                                 <div class="col-md-12" id="shipToPostalZipCodeCol">
                                     <div class="form-group">
                                         <label for="shipToPostalZipCode">Postal/Zip Code <span style="color: red"
-                                                class="d-none" id="shipToPostalZipCodeRequired">*</span></label>
-                                        <input type="text" class="form-control form-control-sm" name="shipToPostalZipCode"
-                                            value="{{ old('shipToPostalZipCode') }}" id="shipToPostalZipCode"
-                                            aria-label="Ship To Postal/Zip Code" placeholder="Ship To Postal/Zip Code">
+                                                                                               class="d-none"
+                                                                                               id="shipToPostalZipCodeRequired">*</span></label>
+                                        <input type="text" class="form-control form-control-sm"
+                                               name="shipToPostalZipCode"
+                                               value="{{ old('shipToPostalZipCode') }}" id="shipToPostalZipCode"
+                                               aria-label="Ship To Postal/Zip Code"
+                                               placeholder="Ship To Postal/Zip Code">
                                         <span id="msg_ship_to_postal_code" class="text-danger text-sm"></span>
                                         @error('shipToPostalZipCode')
-                                            <span class="invalid-feedback">
+                                        <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
@@ -544,12 +561,13 @@
                             <div class="form-group">
                                 <label for="descriptionOfGoods">Description of goods <span
                                         class="text-danger">*</span></label>
-                                        <input type="text" name="descriptonOfGoods" id="descriptonOfGoods"
-                                    value="{{ old('descriptonOfGoods') }}" class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">
+                                <input type="text" name="descriptonOfGoods" id="descriptonOfGoods"
+                                       value="{{ old('descriptonOfGoods') }}"
+                                       class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">
                                 {{-- <textarea name="descriptonOfGoods" id="descriptonOfGoods"
                                     class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods') }}</textarea> --}}
                                 @error('descriptionOfGoods')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -560,15 +578,15 @@
                             <div class="form-group row">
                                 <div class="col-md-6"><label for="">Declared Value <span
                                             style="color: red">*</span><i data-toggle="tooltip" title=""
-                                            class="icofont-info-circle"
-                                            data-original-title="Declared Value of Carriage"></i></label>
+                                                                          class="icofont-info-circle"
+                                                                          data-original-title="Declared Value of Carriage"></i></label>
                                     <input type="text" name="declaredValueForCarriage"
-                                        class="form-control form-control-sm @error('declaredValueForCarriage') is-invalid @enderror number_input num_input"
-                                        value="{{ old('declaredValueForCarriage') }}" id="declaredValueForCarriage"
-                                        placeholder="Declared Value for carriage">
+                                           class="form-control form-control-sm @error('declaredValueForCarriage') is-invalid @enderror number_input num_input"
+                                           value="{{ old('declaredValueForCarriage') }}" id="declaredValueForCarriage"
+                                           placeholder="Declared Value for carriage">
                                     <span id="msg_declared_value_for_carriage" class="text-danger text-sm"></span>
                                     @error('declaredValueForCarriage')
-                                        <span class="invalid-feedback">
+                                    <span class="invalid-feedback">
                                             <strong>{{ $message }}</strong>
                                         </span>
                                     @enderror
@@ -576,18 +594,19 @@
                                 <div class="col-md-6">
                                     <label for="declaredValueForCarriageCurr">Currency</label>
                                     <select name="declaredValueForCarriageCurr" id="declaredValueForCarriageCurr"
-                                        class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror">
+                                            class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror">
                                         <option value="" disabled selected></option>
                                         @forelse ($currencies as $currency)
                                             <option value="{{ $currency->CurrencyCode }}"
-                                                id="{{ $currency->CurrencyID }}"
-                                                @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif>
+                                                    id="{{ $currency->CurrencyID }}"
+                                                    @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif>
                                                 {{ $currency->CurrencyCode }}</option>
                                         @empty
                                             <option value="" disabled>No Currencies</option>
                                         @endforelse
                                         <input type="hidden" value="{{ old('declaredValueForCarriageCurrID') }}"
-                                            name="declaredValueForCarriageCurrID" id="declaredValueForCarriageCurrID">
+                                               name="declaredValueForCarriageCurrID"
+                                               id="declaredValueForCarriageCurrID">
                                         {{-- <option value="KES" selected>KSH</option>
                                         <option value="USD" >USD</option> --}}
                                     </select>
@@ -607,14 +626,16 @@
                                         <option value="02" @if (old('packageType') == '02') selected @endif>My Packaging
                                         </option>
                                         <option value="01" @if (old('packageType') == '01') selected @endif>UPS Express
-                                            Envelope </option>
+                                            Envelope
+                                        </option>
                                         <option value="21" @if (old('packageType') == '21') selected @endif>UPS Express
-                                            Box</option>
+                                            Box
+                                        </option>
                                     </select>
                                     <input type="hidden" name="packageTypeName" id="packageTypeName">
                                     <span id="msg_package_type" class="text-danger text-sm"></span>
                                     @error('packageType')
-                                        <span class="invalid-feedback">
+                                    <span class="invalid-feedback">
                                             <strong>{{ $message }}</strong>
                                         </span>
                                     @enderror
@@ -622,9 +643,9 @@
                                 <div class="col-md-4">
                                     <label for="packageQuantity">Quantity</label>
                                     <input type="number" name="packageQuantity" id="packageQuantity" min="1"
-                                        onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
-                                        value="{{ old('packageQuantity', 1) }}"
-                                        class="form-control form-control-sm text-right number_input">
+                                           onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
+                                           value="{{ old('packageQuantity', 1) }}"
+                                           class="form-control form-control-sm text-right number_input">
                                     <span id="msg_package_quantity" class="text-danger text-sm"></span>
                                 </div>
                             </div>
@@ -636,7 +657,7 @@
                                     Required</label>
                                 <div class="col-md-6 col">
                                     <input type="checkbox" name="insuranceCheckBox" id="insuranceCheckBox"
-                                        class="form-check-input control-md">
+                                           class="form-check-input control-md">
                                 </div>
                             </div>
                         </div>
@@ -649,32 +670,32 @@
                                 <div class="col-md-3">
                                     <label for="length">Length</label>
                                     <input type="text"
-                                        class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
-                                        placeholder="Length" name="packageLength" id="packageLength" min="1.00"
-                                        value="{{ old('packageLength', 0.0) }}">
+                                           class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
+                                           placeholder="Length" name="packageLength" id="packageLength" min="1.00"
+                                           value="{{ old('packageLength', 0.0) }}">
                                     <span id="msg_package_length" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="width">Width</label>
                                     <input type="text"
-                                        class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
-                                        placeholder="Width" min="1.00" value="{{ old('packageWidth', 0.0) }}"
-                                        name="packageWidth" id="packageWidth">
+                                           class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
+                                           placeholder="Width" min="1.00" value="{{ old('packageWidth', 0.0) }}"
+                                           name="packageWidth" id="packageWidth">
                                     <span id="msg_package_width" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="height">Height</label>
                                     <input type="text"
-                                        class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
-                                        placeholder="Height" name="packageHeight" id="packageHeight" min="1.00"
-                                        value="{{ old('packageHeight', 0.0) }}">
+                                           class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
+                                           placeholder="Height" name="packageHeight" id="packageHeight" min="1.00"
+                                           value="{{ old('packageHeight', 0.0) }}">
                                     <span id="msg_package_height" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="height">UOM <i class="icofont-info-circle" data-toggle="tooltip"
-                                            title="Length Unit Of Measure"></i></label>
+                                                               title="Length Unit Of Measure"></i></label>
                                     <select name="uomDimension" id="uomDimension"
-                                        class="form-control form-control-sm @error('uomDimension') is-invalid @enderror">
+                                            class="form-control form-control-sm @error('uomDimension') is-invalid @enderror">
                                         <option value="CM" selected>CM</option>
                                         <option value="M" disabled>M</option>
                                     </select>
@@ -690,14 +711,22 @@
                                         <select
                                             class="form-control form-control-sm @error('documentType') is-invalid @enderror"
                                             name="documentType" id="documentType">
-                                            <option value="ExpSaverL" @if (old('documentType') == 'ExpSaverL') selected @endif>
-                                                Letter</option>
-                                            <option value="ExpSaverD" @if (old('documentType') == 'ExpSaverD') selected @endif>
-                                                Document</option>
-                                            <option value="ExpSaver" @if (old('documentType') == 'ExpSaver') selected @endif>Non
-                                                - Document</option>
-                                            <option value="ExpSaverLC" @if (old('documentType') == 'ExpSaverLC') selected @endif>
-                                                Local</option>
+                                            <option value="ExpSaverL"
+                                                    @if (old('documentType') == 'ExpSaverL') selected @endif>
+                                                Letter
+                                            </option>
+                                            <option value="ExpSaverD"
+                                                    @if (old('documentType') == 'ExpSaverD') selected @endif>
+                                                Document
+                                            </option>
+                                            <option value="ExpSaver"
+                                                    @if (old('documentType') == 'ExpSaver') selected @endif>Non
+                                                - Document
+                                            </option>
+                                            <option value="ExpSaverLC"
+                                                    @if (old('documentType') == 'ExpSaverLC') selected @endif>
+                                                Local
+                                            </option>
                                         </select>
                                     </div>
                                 </div>
@@ -711,9 +740,9 @@
                                         <select
                                             class="form-control form-control-sm @error('paymentTerms') is-invalid @enderror"
                                             name="paymentTerms" id="paymentTerms">
-                                            <option value="P/P">Freight Prepaid</option>
-                                            <option value="F/C">Freight Collect</option>
-                                            <option value="F/D">Free Domicile</option>
+                                            <option value="P/P" selected>Freight Prepaid</option>
+                                            {{--                                            <option value="F/C">Freight Collect</option>--}}
+                                            {{--                                            <option value="F/D">Free Domicile</option>--}}
                                         </select>
                                         <input type="hidden" name="paymentTermsName" id="paymentTermsName">
                                     </div>
@@ -728,14 +757,15 @@
                                 <div class="col-md-9">
                                     <label for="packageWeight">Package Weight </label>
                                     <input type="text" min="0.5" class="form-control form-control-sm  text-right"
-                                        value="{{ old('packageWeight', '0.00') }}"
-                                        onchange="if((this.value < 0.50)){this.value = '0.50'}" placeholder="Package Weight"
-                                        name="packageWeight" id="packageWeight">
+                                           value="{{ old('packageWeight', '0.00') }}"
+                                           onchange="if((this.value < 0.50)){this.value = '0.50'}"
+                                           placeholder="Package Weight"
+                                           name="packageWeight" id="packageWeight">
                                     <span id="msg_package_weight" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-3">
                                     <label for="uonWeight">UOM <i class="icofont-info-circle" data-toggle="tooltip"
-                                            title="Weight Unit Of Measure"></i></label>
+                                                                  title="Weight Unit Of Measure"></i></label>
                                     <select name="uomWeight" id="uomWeight" class="form-control form-control-sm">
                                         <option value="KG" selected>KG</option>
                                         <option value="T" disabled>Tonnes</option>
@@ -748,7 +778,8 @@
                             <div class="form-group">
                                 <label for="referenceOne">Reference #1 (Waybill Number)</label>
                                 <input type="text" name="referenceOne" value="{{ old('referenceOne') }}"
-                                    class="form-control form-control-sm" id="referenceOne" placeholder="Reference #1">
+                                       class="form-control form-control-sm" id="referenceOne"
+                                       placeholder="Reference #1">
                             </div>
                         </div>
                     </div>
@@ -758,16 +789,16 @@
                             <div class="form-group">
                                 <label for="volumetricWeight">Volumetric Weight</label>
                                 <input type="text" readonly="readonly" name="volumetricWeight" id="volumetricWeight"
-                                    value="{{ old('volumetricWeight') }}"
-                                    class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
+                                       value="{{ old('volumetricWeight') }}"
+                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="chargeableWeight">Chargeable Weight</label>
                                 <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"
-                                    value="0.5"
-                                    class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
+                                       value="0.5"
+                                       class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
                             </div>
                         </div>
                         {{-- reference 2 --}}
@@ -775,7 +806,8 @@
                             <div class="form-group">
                                 <label for="referenceTwo">Reference #2 (Other)</label>
                                 <input type="text" name="referenceTwo" value="{{ old('referenceTwo') }}"
-                                    class="form-control form-control-sm " id="referenceTwo" placeholder="Reference #2">
+                                       class="form-control form-control-sm " id="referenceTwo"
+                                       placeholder="Reference #2">
                             </div>
                         </div>
                     </div>
@@ -786,44 +818,46 @@
                         {{-- left column --}}
                         <div class="col-md-6">
                             <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
-                                readonly>
+                                   readonly>
                             <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
-                                class="form-control form-control-sm" readonly>
+                                   class="form-control form-control-sm" readonly>
                             <input type="hidden" name="countryOfDestination" id="countryOfDestination"
-                                class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="shipmentType" id="shipmentType" class="form-control form-control-sm"
-                                readonly>
+                                   class="form-control form-control-sm" readonly>
+                            <input type="hidden" name="shipmentType" id="shipmentType"
+                                   class="form-control form-control-sm"
+                                   readonly>
                             <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
-                                class="form-control form-control-sm num_input" readonly='true'>
+                                   class="form-control form-control-sm num_input" readonly='true'>
                             <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
                             <input type="hidden" name="insurance" id="insurance"
-                                class="form-control form-control-sm num_input" readonly>
+                                   class="form-control form-control-sm num_input" readonly>
 
                             <input type="hidden" class="form-control form-control-sm text-right" name="currency"
-                                id="currency" readonly>
+                                   id="currency" readonly>
                             <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone"
-                                id="paymentZone" readonly>
-                            <input type="hidden" class="form-control form-control-sm num_input" name="freight" id="freight"
-                                readonly>
+                                   id="paymentZone" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input" name="freight"
+                                   id="freight"
+                                   readonly>
                             <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc"
-                                readonly>
+                                   readonly>
                             <input type="hidden" class="form-control form-control-sm num_input text-right"
-                                name="insuranceDisp" id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>
+                                   name="insuranceDisp" id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="subTotal" id="subTotal" readonly>
+                                   name="subTotal" id="subTotal" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat"
-                                id="vat" readonly>
+                                   id="vat" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="totalPayable" id="totalPayable" readonly>
+                                   name="totalPayable" id="totalPayable" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="roundAmnt" id="roundAmnt" readonly>
+                                   name="roundAmnt" id="roundAmnt" readonly>
 
                             {{-- transactionamount, netpayable --}}
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="transactionAmount" id="transactionAmount" readonly>
+                                   name="transactionAmount" id="transactionAmount" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="netAmountPayable" id="netAmountPayable" readonly>
-                                
+                                   name="netAmountPayable" id="netAmountPayable" readonly>
+
                             <table class="table table-striped table-hover table-sm ">
                                 <tr>
                                     <th>Account</th>
@@ -839,7 +873,7 @@
                                 </tr>
                                 <tr>
                                     <th>Shipment Type</th>
-                                    <td id="shipmentTblDisp"> </td>
+                                    <td id="shipmentTblDisp"></td>
                                 </tr>
                                 <tr>
                                     <th>Chargeable Weight</th>
@@ -861,16 +895,26 @@
                                     <th>Payment Method</th>
                                     <td>
                                         <select name="paymentMethod" id="paymentMethod"
-                                            class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                            <option value="Account" @if (old('paymentMethod') == 'Account') selected @endif>
-                                                Account</option>
-                                            <option value="Cash" @if (old('paymentMethod') == 'Cash') selected @endif>Cash
+                                                class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
+                                            @if($user->userProfile->AccountType != 'Agent')
+                                                <option value="Account"
+                                                        @if (old('paymentMethod') == 'Account') selected @endif>
+                                                    Account
+                                                </option>
+                                            @endif
+                                            <option value="Cash" @if (old('paymentMethod') == 'Cash') selected @endif>
+                                                Cash
                                             </option>
-                                            <option value="Cheque" @if (old('paymentMethod') == 'Cheque') selected @endif>
-                                                Cheque</option>
-                                            <option value="M-Pesa" @if (old('paymentMethod') == 'M-Pesa') selected @endif>
-                                                M-Pesa</option>
-                                            <option value="Card" @if (old('paymentMethod') == 'Card') selected @endif>Card
+                                            <option value="Cheque"
+                                                    @if (old('paymentMethod') == 'Cheque') selected @endif>
+                                                Cheque
+                                            </option>
+                                            <option value="M-Pesa"
+                                                    @if (old('paymentMethod') == 'M-Pesa') selected @endif>
+                                                M-Pesa
+                                            </option>
+                                            <option value="Card" @if (old('paymentMethod') == 'Card') selected @endif>
+                                                Card
                                             </option>
                                         </select>
                                     </td>
@@ -879,7 +923,7 @@
                                     <th>Transaction ID</th>
                                     <td>
                                         <input type="text" class="form-control form-control-sm" name="transactionID"
-                                            value="{{ old('transactionID') }}" id="transactionID" required>
+                                               value="{{ old('transactionID') }}" id="transactionID" required>
                                     </td>
                                 </tr>
                                 <tr>
@@ -890,21 +934,23 @@
                                         <div class="input-group hdtuto control-group lst increment">
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control"
-                                                placeholder="Description">
+                                                   placeholder="Description">
                                             <div class="input-group-btn">
                                                 <button class="btn btn-success" type="button" style="width: 100px;">
-                                                    <i class="fldemo fa fa-plus"></i>Add</button>
+                                                    <i class="fldemo fa fa-plus"></i>Add
+                                                </button>
                                             </div>
                                         </div>
                                         <div class="clone d-none">
                                             <div class="hdtuto control-group lst input-group" style="margin-top:10px">
                                                 <input type="file" name="attachmentNames[]"
-                                                    class="myfrm form-control mr-1">
+                                                       class="myfrm form-control mr-1">
                                                 <input type="text" name="attachmentDescription[]"
-                                                    class="myfrm form-control" placeholder="Description">
+                                                       class="myfrm form-control" placeholder="Description">
                                                 <div class="input-group-btn">
                                                     <button class="btn btn-danger" type="button" style="width: 100px;">
-                                                        <i class="fldemo fa fa-minus"></i> Remove</button>
+                                                        <i class="fldemo fa fa-minus"></i> Remove
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -917,7 +963,8 @@
                         <div class="col-md-6">
                             <div class="pricing card-deck flex-column flex-md-row mb-3">
                                 <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
+                                    <span
+                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
                                     <div class="card-body pt-0">
                                         <table class="table freight table-md">
                                             <tr>
@@ -959,11 +1006,13 @@
                                                 <th>TOTAL</th>
                                                 <td>
                                                     {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
-                                                    <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                                    <span
+                                                        class="float-right font-weight-bold totalPayableTblDisp"></span>
                                                 </td>
                                             </tr>
                                             <tr id="bankTr" class="d-none">
-                                                <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span></td>
+                                                <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span>
+                                                </td>
                                                 <td>
                                                     <span class="float-right  cardChargeTblDisp"></span>
                                                 </td>
@@ -978,7 +1027,7 @@
                                             <tr style="font-size:18px">
                                                 <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
                                                 <td style="font-size:18px">
-                                                   <b>KES</b> <span
+                                                    <b>KES</b> <span
                                                         class="float-right font-weight-bold totalAmntroundTblDisp"></span>
                                                 </td>
                                             </tr>
@@ -1009,7 +1058,7 @@
 
     </style>
     <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
-        type="text/css" />
+          type="text/css"/>
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 @endsection
 @section('scripts')
@@ -1025,12 +1074,12 @@
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
     <script>
-        $('#chargeableWeight').val($('#packageWeight').val());        
+        $('#chargeableWeight').val($('#packageWeight').val());
 
         /**? get user's bank charges*/
         let bank_charges = `{{ $user->bankCharges() }}`;
-        
-        $('#paymentMethod').on('change', function() {
+
+        $('#paymentMethod').on('change', function () {
             /*Clear the transaction id val*/
             $('#transactionID').val('');
             /*Get the transaction more choice*/
@@ -1040,12 +1089,12 @@
             } else {
                 reverseTransactionCharges();
             }
-        });  
+        });
 
 
         let init = 1;
         let max_fields = 3;
-        $(".btn-success").click(function() {
+        $(".btn-success").click(function () {
             var lsthmtl = $(".clone").html();
             if (init < max_fields) {
                 $(".increment").after(lsthmtl);
@@ -1055,7 +1104,7 @@
             }
         });
 
-        $("body").on("click", ".btn-danger", function() {
+        $("body").on("click", ".btn-danger", function () {
             $(this).parents(".hdtuto").remove();
             init--;
         });

@@ -39,14 +39,14 @@
                 <td>
                     <barcode dimension="1D" type="C128" value="{{$payment->ReceiptNo}}" label="label"
                         style="width:50mm; height:6mm; color: black; font-size: 4mm"></barcode>
-                    <p><b>Receipt No. #:</b> {{ $payment->ReceiptNo }}<br>
+                    <p><b>Cash Sale No. #:</b> {{ $payment->ReceiptNo }}<br>
                         <b>Date: </b>{{ date('M d, Y') }}
                     </p>
                 </td>
             </tr>
             <tr>
                 <th colspan="3" style="text-align: center">
-                    <h4>RECEIPT</h4>
+                    <h4>Cash Sale</h4>
                 </th>
             </tr>
 
@@ -174,7 +174,7 @@
         </div>
         <br>
         <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">
-            This is computer generated receipt and does not require any authorized Signature.
+            This is computer generated cash sale and does not require any authorized Signature.
         </div>
     </div>
 

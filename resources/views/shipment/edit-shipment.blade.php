@@ -732,12 +732,11 @@
                                     <select
                                         class="form-control form-control-sm @error('paymentTerms') is-invalid @enderror"
                                         name="paymentTerms" id="paymentTerms">
-                                        <option value="P/P" @if(old('paymentTerms', $shipment_package->PaymentTerms) ==
-                                            "P/P" ) selected @endif>Freight Prepaid</option>
-                                        <option value="F/C" @if(old('paymentTerms', $shipment_package->PaymentTerms) ==
-                                            "F/C" ) selected @endif>Freight Collect</option>
-                                        <option value="F/D" @if(old('paymentTerms', $shipment_package->PaymentTerms) ==
-                                            "F/D" ) selected @endif>Free Domicile</option>
+                                        <option value="P/P"  selected>Freight Prepaid</option>
+{{--                                        <option value="F/C" @if(old('paymentTerms', $shipment_package->PaymentTerms) ==--}}
+{{--                                            "F/C" ) selected @endif>Freight Collect</option>--}}
+{{--                                        <option value="F/D" @if(old('paymentTerms', $shipment_package->PaymentTerms) ==--}}
+{{--                                            "F/D" ) selected @endif>Free Domicile</option>--}}
                                     </select>
                                     <input type="hidden" name="paymentTermsName" id="paymentTermsName"
                                         value="{{ old('paymentTermsName', $shipment_package->PaymentTermsName) }}">
@@ -1086,7 +1085,7 @@
 
     /**? get user's bank charges*/
     let bank_charges = `{{ $user->bankCharges() }}`;
-        
+
         $('#paymentMethod').on('change', function() {
             /*Clear the transaction id val*/
             $('#transactionID').val('');
@@ -1097,7 +1096,7 @@
             } else {
                 reverseTransactionCharges();
             }
-        });  
+        });
 
 
     let init = 1;

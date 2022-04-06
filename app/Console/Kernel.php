@@ -14,22 +14,22 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-    //    Commands\SCMPushXML::class,
-        Commands\UpdateShipmentDeliveryStatus::class
+        //  Commands\SCMPushXML::class,
+        Commands\UpdateShipmentDeliveryStatus::class,
     ];
 
     /**
      * Define the application's command schedule.
      *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
+     * @param \Illuminate\Console\Scheduling\Schedule $schedule
      * @return void
      */
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
-        //  $schedule->command('SCM:PushXML')->everyMinute();
-         $schedule->command('Shipment:StatusUpdate')->dailyAt('17:00');
+        // $schedule->command('SCM:PushXML')->everyMinute();
+        $schedule->command('Shipment:StatusUpdate')->dailyAt('17:00');
     }
 
     /**
@@ -39,7 +39,7 @@ class Kernel extends ConsoleKernel
      */
     protected function commands()
     {
-        $this->load(__DIR__.'/Commands');
+        $this->load(__DIR__ . '/Commands');
 
         require base_path('routes/console.php');
     }

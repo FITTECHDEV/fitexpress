@@ -83,8 +83,8 @@ class ShipmentController extends Controller
         $data['mailToName'] = $shipFromPartyDetails->ContactPerson;
         $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
 
-        $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/'.$paymentInformation->ReceiptNo.'-Receipt.pdf');
-        $label_path = Storage::disk('azure')->url('KE-UPS/AWB/'.$shipment_package->UPSTrackingNo.'-AWB.gif');
+        $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $paymentInformation->ReceiptNo . '-Receipt.pdf');
+        $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB.gif');
 
         $data['mailToAttachment'] = [$invoice_path, $label_path];
         $data['shipmentInfo'] = [
@@ -118,19 +118,19 @@ class ShipmentController extends Controller
                 }
 
                 // send emails to respective recipients
-                try{
-                    Mail::to($valid_emails)->later(now()->addMinutes(5),new LabelGenerated($data));
-                }catch(\Swift_TransportException $e){
+                try {
+                    Mail::to($valid_emails)->later(now()->addMinutes(5), new LabelGenerated($data));
+                } catch (\Swift_TransportException $e) {
                     Log::warning($e->getMessage());
-                    Alert::warning('Email(s) Not Sent !!', $e->getMessage())->persistent(false,true);
+                    Alert::warning('Email(s) Not Sent !!', $e->getMessage())->persistent(false, true);
                     return false;
                 }
-            }else{
-                Mail::to($data['mailTo'])->later(now()->addMinutes(5),new LabelGenerated($data));
+            } else {
+                Mail::to($data['mailTo'])->later(now()->addMinutes(5), new LabelGenerated($data));
             }
 
 
-        }catch(\Swift_TransportException $e){
+        } catch (\Swift_TransportException $e) {
             Log::warning($e->getMessage());
 
             // dd($e); exit();
@@ -172,19 +172,19 @@ class ShipmentController extends Controller
         }
 
         $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
-                    ->whereNull('DeletedOn')
-                    ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
-                    ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-                    ->paginate(150);
+            ->whereNull('DeletedOn')
+            ->select('Id', 'UPSTrackingNo', 'Filename', 'ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
+            ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
+            ->paginate(150);
 
 
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
-                    ->whereNull('DeletedOn');
+            ->whereNull('DeletedOn');
 
         if (!auth()->User()->userProfile->isAdmin() && !auth()->User()->userProfile->isManager()) {
             $shipments = FIT_ExpressShipmentInfo::with(['fit_express_product_details', 'fit_express_party_detail', 'fit_express_payment_details'])
                 ->whereNull('DeletedOn')
-                ->select('Id', 'UPSTrackingNo', 'Filename','ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
+                ->select('Id', 'UPSTrackingNo', 'Filename', 'ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
                 ->where('FIT_ExpressShipmentInfo.CreatedBy', Auth::user()->full_name)
                 ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
                 ->paginate(100);
@@ -443,16 +443,16 @@ class ShipmentController extends Controller
         // if kes return base else return usd
 
         if (\request()->method() == 'GET') {
-        //     if ($DeclaredValueCurr == 'KES') {
-                $ajax_response = [
-                    'Status' => $response[0]->Status,
-                    'Remark' => $response[0]->Status_Remark,
-                    'Zone' => $response[0]->Zone,
-                    'Freight' => $response[0]->Freight_In_Base,
-                    'FSC' =>$response[0]->FSC_In_Base,
-                    'INS' => $response[0]->INS_Base_Amt,
-                    'VAT' =>$response[0]->VAT_Base_Amt
-                ];
+            //     if ($DeclaredValueCurr == 'KES') {
+            $ajax_response = [
+                'Status' => $response[0]->Status,
+                'Remark' => $response[0]->Status_Remark,
+                'Zone' => $response[0]->Zone,
+                'Freight' => $response[0]->Freight_In_Base,
+                'FSC' => $response[0]->FSC_In_Base,
+                'INS' => $response[0]->INS_Base_Amt,
+                'VAT' => $response[0]->VAT_Base_Amt
+            ];
             // }else{
             //     $ajax_response = [
             //         'Status' => $response[0]->Status,
@@ -511,18 +511,18 @@ class ShipmentController extends Controller
         $content = view('invoice', ['logo' => $logo, 'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
             'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom])->render();
 
-        $receiptFileName = $rcpt.'-Receipt.pdf';
+        $receiptFileName = $rcpt . '-Receipt.pdf';
 
-        $invoice_local_path = public_path('invoices/'.$receiptFileName);
+        $invoice_local_path = public_path('invoices/' . $receiptFileName);
 
         /**
          * if the file does not exist in local or azure create it
          */
-        $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/'.$receiptFileName);
+        $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/' . $receiptFileName);
 
-        if(!file_exists($invoice_local_path) || !$file_in_azure){
+        if (!file_exists($invoice_local_path) || !$file_in_azure) {
             // dd(!file_exists($invoice_local_path), !$file_in_azure);
-            try{
+            try {
                 $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
                 $html2pdf->setDefaultFont('arial');
                 // $html2pdf->setModeDebug();
@@ -530,10 +530,10 @@ class ShipmentController extends Controller
                 // save to invoice folder i
                 $html2pdf->Output($invoice_local_path, 'F');
                 // upload to azure
-                Storage::disk('azure')->put('KE-UPS/Receipt/'.$receiptFileName, file_get_contents($invoice_local_path));
+                Storage::disk('azure')->put('KE-UPS/Receipt/' . $receiptFileName, file_get_contents($invoice_local_path));
                 //unlink from local storage
                 File::delete($invoice_local_path);
-            }catch(Exception $e){
+            } catch (Exception $e) {
                 log::warning($e->getMessage());
                 return false;
             }
@@ -542,7 +542,7 @@ class ShipmentController extends Controller
                 'shipmentID' => $shipment->Id,
                 'description' => 'Receipt',
                 'documentName' => $receiptFileName,
-                'documentPath' => 'KE-UPS/Receipt/'.$receiptFileName,
+                'documentPath' => 'KE-UPS/Receipt/' . $receiptFileName,
             ];
 
             $this->processDocument($data);
@@ -720,7 +720,7 @@ class ShipmentController extends Controller
 
 
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
-            $api = new \Ups\Shipping($upsApiId, $upsLoginId, $upsLoginPassword , env('UPS_SANDBOX', false));
+            $api = new \Ups\Shipping($upsApiId, $upsLoginId, $upsLoginPassword, env('UPS_SANDBOX', false));
 
             // $label_specs = new ShipmentRequestLabelSpecification('');
 
@@ -745,10 +745,10 @@ class ShipmentController extends Controller
                 // $html2pdf->output(public_path('labels/pdf/'.$accept->PackageResults->TrackingNumber.'.pdf'),'F');
 
                 // AWB Azure Blob Path
-                $awbPath = 'KE-UPS/AWB/'.$label_file;
+                $awbPath = 'KE-UPS/AWB/' . $label_file;
                 // store the file in the labels folder
                 File::move($label_file, 'labels/' . $label_file);
-                $localPath = asset('labels/'.$label_file);
+                $localPath = asset('labels/' . $label_file);
                 // upload the files to azure blob
                 Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
                 fclose($ifp); //close the file
@@ -764,11 +764,11 @@ class ShipmentController extends Controller
                 ]);
 
 
-                // update payment details 
+                // update payment details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
                     'UPSTransportChg' => $accept->ShipmentCharges->TransportationCharges->MonetaryValue,
-                    'UPSServiceChg' =>  $accept->ShipmentCharges->ServiceOptionsCharges->MonetaryValue,
-                    'UPSTotalChg' =>  $accept->ShipmentCharges->TotalCharges->MonetaryValue,
+                    'UPSServiceChg' => $accept->ShipmentCharges->ServiceOptionsCharges->MonetaryValue,
+                    'UPSTotalChg' => $accept->ShipmentCharges->TotalCharges->MonetaryValue,
                     'UPSBillingWeight' => $accept->BillingWeight->Weight
                 ]);
 
@@ -883,9 +883,9 @@ class ShipmentController extends Controller
 
         if ($request->hasFile('attachmentNames')) {
             //file size
-            $maxsize    = 2000000; // bytes for 2mb
+            $maxsize = 2000000; // bytes for 2mb
             // Allowed Extensions
-            $allowedfileExtension = ['pdf','jpg','jpeg','jfif','pjpeg','pjp','png','gif','bmp','tif','tiff'];
+            $allowedfileExtension = ['pdf', 'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'tif', 'tiff'];
 
             foreach ($files = $request->file('attachmentNames') as $key => $file) {
                 //check if file is empty
@@ -903,7 +903,7 @@ class ShipmentController extends Controller
                 }
 
             }
-            foreach (array_slice($request->attachmentDescription,0, count($request->attachmentDescription) - 1) as $key => $desc) {
+            foreach (array_slice($request->attachmentDescription, 0, count($request->attachmentDescription) - 1) as $key => $desc) {
                 if ($desc == null) {
                     // dd($request->attachmentDescription);
                     Alert::error('Description Error ', 'Attachment Must have a Descritption.')->persistent(true, false);
@@ -1146,7 +1146,7 @@ class ShipmentController extends Controller
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
-           
+
             $new_payment_details = new FIT_ExpressPaymentDetail();
             $new_payment_details->Id = Str::uuid();
             $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
@@ -1176,8 +1176,8 @@ class ShipmentController extends Controller
             $new_payment_details->VAT = (float)str_replace(',', '', $request->vat) ?? null;
             $new_payment_details->AmtPaid = (float)str_replace(',', '', $request->totalPayable) ?? null;
             // $new_payment_details->PaymentTerms = $request->paymentTerms;
-            $new_payment_details->TransactionCharge = $request-> transactionAmount;
-            $new_payment_details->NetPayable = $request-> netAmountPayable; 
+            $new_payment_details->TransactionCharge = $request->transactionAmount;
+            $new_payment_details->NetPayable = $request->netAmountPayable;
             $new_payment_details->RefNo = $request->transactionID;
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
             $new_payment_details->CreatedBy = $full_name;
@@ -1215,9 +1215,8 @@ class ShipmentController extends Controller
         }
 
         try {
-            if($request->hasfile('attachmentNames'))
-            {
-                $input_data = $request->only(['attachmentNames','attachmentDescription']);
+            if ($request->hasfile('attachmentNames')) {
+                $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
 
                 // // dd($input_data);
 
@@ -1238,25 +1237,24 @@ class ShipmentController extends Controller
                 //     Alert::warning(array_values($validator->getMessageBag()->toArray()))->persistent(true, false);
                 //     return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
                 // }
-                foreach($input_data['attachmentNames'] as $i => $file)
-                {
+                foreach ($input_data['attachmentNames'] as $i => $file) {
                     // move file to the public storage folder (documents)
                     $ext = $file->extension();
                     $name = $file->getClientOriginalName();
 
                     $file->move(public_path('documents'), $name);
-                    $local_storage_path = public_path('documents')."\\".$name;
+                    $local_storage_path = public_path('documents') . "\\" . $name;
 
-                    $new_file_name = basename($local_storage_path, '.'.$ext).'_'.time().'.'.$ext;
-                     // Azure storage path
-                     $storage_path = 'KE-UPS/Others/'.$new_file_name;
-                     // move files to azure storage
-                     Storage::disk('azure')->put($storage_path,  file_get_contents($local_storage_path));
+                    $new_file_name = basename($local_storage_path, '.' . $ext) . '_' . time() . '.' . $ext;
+                    // Azure storage path
+                    $storage_path = 'KE-UPS/Others/' . $new_file_name;
+                    // move files to azure storage
+                    Storage::disk('azure')->put($storage_path, file_get_contents($local_storage_path));
                     // $storage_path = public_path('documents')."\\".$name;
                     // create a new file record
                     $expressDocument = new FIT_ExpressDocument();
-                    $expressDocument->Id =  Str::uuid();
-                    $expressDocument->ExpressShipmentInfoID =  $fitExpressShipmentInfor->Id;
+                    $expressDocument->Id = Str::uuid();
+                    $expressDocument->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
                     $expressDocument->DocumentType = 'Other';
                     $expressDocument->Name = $input_data['attachmentDescription'][$i] ?? $new_file_name;
                     // $expressDocument->Description = $request->file('attachmentDescription')[$i];
@@ -1280,29 +1278,29 @@ class ShipmentController extends Controller
             $creation = $this->processShipment($fitExpressShipmentInfor->Id);
 
             if (!$creation[0]) {
-               Alert::warning($creation[1])->persistent(true, false);
-               return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-            }else{
+                Alert::warning($creation[1])->persistent(true, false);
+                return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+            } else {
                 // generate invoice
                 try {
                     $this->generateInvoice($fitExpressShipmentInfor->Id);
 
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
-                    Alert::info('Info', 'Generating the receipt'.$e->getMessage())->persistent(true, false);
+                    Alert::info('Info', 'Generating the receipt' . $e->getMessage())->persistent(true, false);
                     return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
                 }
                 // send mail
-                // Todo: fix mail schedule 
-            //    $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
-            //    if ($status) {
-                     Alert::success('Success', 'Shipment Created')->persistent(true,false);
-                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                // Todo: fix mail schedule
+                //    $status =  $this->sendShipperMail($fitExpressShipmentInfor->Id, true);
+                //    if ($status) {
+                Alert::success('Success', 'Shipment Created')->persistent(true, false);
+                return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
 
-            //     } else {
-            //         Alert::info('Email was not Sent to shipper.');
-            //         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-            //     }
+                //     } else {
+                //         Alert::info('Email was not Sent to shipper.');
+                //         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                //     }
             }
         } else {
             toast()->success('Shipement Saved');
@@ -1349,9 +1347,9 @@ class ShipmentController extends Controller
         $view = '';
         if ($shipment_package->ShipmentStatus == "Pending") {
             $view = 'shipment.edit-shipment';
-        } elseif (($shipment_package->ShipmentStatus == "Submitted") || 
-                ($shipment_package->ShipmentStatus == "Delivered") || 
-                ($shipment_package->ShipmentStatus == "Cancelled") ) {
+        } elseif (($shipment_package->ShipmentStatus == "Submitted") ||
+            ($shipment_package->ShipmentStatus == "Delivered") ||
+            ($shipment_package->ShipmentStatus == "Cancelled")) {
             $view = 'shipment.show-shipment';
         } else {
             Log::info('Shipment details has error');
@@ -1359,7 +1357,7 @@ class ShipmentController extends Controller
             return redirect()->back();
         }
         $user = Auth::user();
-        if(!$user->canCreateShipment()){
+        if (!$user->canCreateShipment()) {
             $view = 'shipment.show-shipment';
         }
         // $currencies =$this->getCurrencyList($user->OfficeID);
@@ -1372,7 +1370,7 @@ class ShipmentController extends Controller
         $shipperCountry = $shipperCountry[0];
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        return view($view, compact('user','shipment_documents', 'shipperCountry', 'currencies', 'countries', 'shipment_package', 'payment_details', 'product_details', 'ship_to_party_details', 'ship_from_party_details'));
+        return view($view, compact('user', 'shipment_documents', 'shipperCountry', 'currencies', 'countries', 'shipment_package', 'payment_details', 'product_details', 'ship_to_party_details', 'ship_from_party_details'));
     }
 
     /**
@@ -1397,9 +1395,9 @@ class ShipmentController extends Controller
     {
         if ($request->hasFile('attachmentNames')) {
             //file size
-            $maxsize    = 2000000; // bytes for 2mb
+            $maxsize = 2000000; // bytes for 2mb
             // Allowed Extensions
-            $allowedfileExtension = ['pdf','jpg','jpeg','jfif','pjpeg','pjp','png','gif','bmp','tif','tiff'];
+            $allowedfileExtension = ['pdf', 'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'tif', 'tiff'];
 
             foreach ($files = $request->file('attachmentNames') as $key => $file) {
                 //check if file is empty
@@ -1417,7 +1415,7 @@ class ShipmentController extends Controller
                 }
 
             }
-            foreach (array_slice($request->attachmentDescription,0, count($request->attachmentDescription) - 1) as $key => $desc) {
+            foreach (array_slice($request->attachmentDescription, 0, count($request->attachmentDescription) - 1) as $key => $desc) {
                 if ($desc == null) {
                     // dd($request->attachmentDescription);
                     Alert::error('Description Error ', 'Attachment Must have a Descritption.')->persistent(true, false);
@@ -1665,10 +1663,10 @@ class ShipmentController extends Controller
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'RoundoffBase' => $request->roundAmnt,
-                    // update transactions and netpayable
-                'TransactionCharge' => $request-> transactionAmount,                
-                'NetPayable' => $request-> netAmountPayable, 
-    
+                // update transactions and netpayable
+                'TransactionCharge' => $request->transactionAmount,
+                'NetPayable' => $request->netAmountPayable,
+
                 // 'ReceiptNo' => $request->transactionID,
                 'PaymentMode' => $request->paymentMethod,
                 'VAT' => str_replace(',', '', $request->vat) ? str_replace(',', '', $request->vat) : null,
@@ -1707,7 +1705,7 @@ class ShipmentController extends Controller
         } catch (QueryException  $e) {
             Log::warning($e->getMessage());
 
-            Alert::warning('Error', explode('.',$e->getMessage())[0])->persistent(false,true);;
+            Alert::warning('Error', explode('.', $e->getMessage())[0])->persistent(false, true);;
             DB::rollBack();
             return redirect()->back()->withInput();
         }
@@ -1715,8 +1713,8 @@ class ShipmentController extends Controller
             // dd($request, $request->hasfile('attachmentNames'));
             // if the request has files
             // $files = [];
-            if($request->hasfile('attachmentNames')) {
-                $input_data = $request->only(['attachmentNames','attachmentDescription']);
+            if ($request->hasfile('attachmentNames')) {
+                $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
                 // // 'mimes:txt,xls,xlsx,doc,docx,ppt,pptx,pdf, jpg,jpeg,png,bmp|max:20000'
                 // $validator = Validator::make(
                 //     $input_data, [
@@ -1742,18 +1740,18 @@ class ShipmentController extends Controller
                     $name = $file->getClientOriginalName();
 
                     $file->move(public_path('documents'), $name);
-                    $local_storage_path = public_path('documents')."\\".$name;
+                    $local_storage_path = public_path('documents') . "\\" . $name;
 
-                    $new_file_name = basename($local_storage_path, '.'.$ext).'_'.time().'.'.$ext;
+                    $new_file_name = basename($local_storage_path, '.' . $ext) . '_' . time() . '.' . $ext;
 
-                     // Azure storage path
-                     $storage_path = 'KE-UPS/Others/'.$new_file_name;
-                     // move files to azure storage
-                     Storage::disk('azure')->put($storage_path,  file_get_contents($local_storage_path));
+                    // Azure storage path
+                    $storage_path = 'KE-UPS/Others/' . $new_file_name;
+                    // move files to azure storage
+                    Storage::disk('azure')->put($storage_path, file_get_contents($local_storage_path));
                     // create a new file record
                     $expressDocument = new FIT_ExpressDocument();
-                    $expressDocument->Id =  Str::uuid();
-                    $expressDocument->ExpressShipmentInfoID =  $shipment;
+                    $expressDocument->Id = Str::uuid();
+                    $expressDocument->ExpressShipmentInfoID = $shipment;
                     $expressDocument->DocumentType = 'Other';
                     $expressDocument->Name = $input_data['attachmentDescription'][$i] ?? $new_file_name;
                     $expressDocument->FilePath = $storage_path;
@@ -1777,8 +1775,8 @@ class ShipmentController extends Controller
             $creation = $this->processShipment($shipment);
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
-               return redirect()->back();
-            }else{
+                return redirect()->back();
+            } else {
                 // generate invoice
                 try {
                     $this->generateInvoice($shipment);
@@ -1810,11 +1808,11 @@ class ShipmentController extends Controller
         try {
             $tracking = new \Ups\Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'));
 
-            return response()->json(['trackingNumber'=> $tracking_number,'track' => $tracking->track($tracking_number)->Package->Activity, 'status' => true]);
+            return response()->json(['trackingNumber' => $tracking_number, 'track' => $tracking->track($tracking_number)->Package->Activity, 'status' => true]);
 
         } catch (Exception $e) {
             Log::warning($e);
-            return response()->json(['trackingNumber'=> $tracking_number,'track' => [], 'status' => false]);
+            return response()->json(['trackingNumber' => $tracking_number, 'track' => [], 'status' => false]);
         }
 
     }

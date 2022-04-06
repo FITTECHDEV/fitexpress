@@ -53,13 +53,13 @@ class SCMPushXML extends Command
 		 * E5589725-F2BC-4D37-B094-7EE2011500F5
 		 */
 		$booking_datas = DB::select(
-			'SET NOCOUNT ON; 
-						Declare @ShipmentID as Uniqueidentifier 
-							Exec [dbo].[sp_SCMBookingIntegration] 
+			'SET NOCOUNT ON;
+						Declare @ShipmentID as Uniqueidentifier
+							Exec [dbo].[sp_SCMBookingIntegration]
 						@ShipmentID = ?',
 			[$booking_info_id]
 		);
-		
+
 		if (count($booking_datas) == null || !isset($booking_datas[0]->ShipmentID)) {
 			Log::notice('No Data');
 			return false;
@@ -273,7 +273,7 @@ class SCMPushXML extends Command
 									<GrossWeight>' . $booking_data->ProductGrossWeight . '</GrossWeight>
 									<Uom>' . $booking_data->WeightUOM . '</Uom>
 								</UnitWeight>
-								<UnitRate>	
+								<UnitRate>
 									<Value>' . $booking_data->ProductUnitRate . '</Value>
 									<Currency>' . $booking_data->ProductUnitRateCurr . '</Currency>
 								</UnitRate>
@@ -346,7 +346,7 @@ class SCMPushXML extends Command
 								<CountryOfDestination>
 									<Code>' . $booking_data->CountryOfDestination . '</Code>
 								</CountryOfDestination>
-								<AccountingInformation>' . $booking_data->AccountingInformation . '</AccountingInformation>														
+								<AccountingInformation>' . $booking_data->AccountingInformation . '</AccountingInformation>
 							</Service>
 						</Services>
 					</Booking>
@@ -365,8 +365,8 @@ class SCMPushXML extends Command
 							"ReferenceNo" => $booking_data->BookingNo,
 							"FileRespondSend" => $booking_xml,
 							"FileRespondReceived" => 'XML Error',
-							"AddChargeRespond" =>  'XML Error', 
-							"DocumentRespond" => 'XML Error',                    
+							"AddChargeRespond" =>  'XML Error',
+							"DocumentRespond" => 'XML Error',
 							"CreatedBy" =>'System',
 							"LastModifiedBy" =>'System',
 							"CreatedOn" => Carbon::now(),
@@ -379,8 +379,8 @@ class SCMPushXML extends Command
 						"ReferenceNo" => $booking_data->BookingNo,
 						"FileRespondSend" => $booking_xml,
 						"FileRespondReceived" => 'XML Error',
-						"AddChargeRespond" =>  'XML Error', 
-						"DocumentRespond" => 'XML Error',                    
+						"AddChargeRespond" =>  'XML Error',
+						"DocumentRespond" => 'XML Error',
 						"CreatedBy" =>'System',
 						"LastModifiedBy" =>'System',
 						"CreatedOn" => Carbon::now(),
@@ -469,11 +469,11 @@ class SCMPushXML extends Command
 					}
 					return false;
 				} else {
-					// save response from scm push into the db 
+					// save response from scm push into the db
 					// UNDONE : Save the xml string to db
 					Log::notice('Shipment batch ' . date('Y-m-d H:i:s') . ' pushed Successful');
 
-					// update the shipmentinfo table  
+					// update the shipmentinfo table
 					DB::table('FIT_ExpressShipmentInfo')->where('Id', $booking_data->ShipmentID)->update([
 						'SCMBookingNO' => $xml_array_response['Transaction']['ID'],
 						'SCMBookingID' => $xml_array_response['Transaction']['TransactionId'],
@@ -481,13 +481,13 @@ class SCMPushXML extends Command
 						// 'SCMJobID' => $xml_array_response['Transaction']['TransactionId'],
 					]);
 
-					// push  charges 
+					// push  charges
 					$charge_results = DB::select(
 						'SET NOCOUNT ON;
-					Declare 
+					Declare
 					@ShipmentInfoID as Uniqueidentifier,
 					@Status as Varchar(30),
-					@Remark as Varchar(1000) 
+					@Remark as Varchar(1000)
 						Exec [dbo].[Sp_AddUPSCharges]
 					@ShipmentInfoID = ?,
 					@status=@status OUTPUT,
@@ -502,13 +502,13 @@ class SCMPushXML extends Command
 						Log::error($booking_data->ShipmentID . " Charges Not Pushed " . $charge_results[0]->Remark);
 					}
 
-					// TODO: push the document 
+					//  push the document
 					$doc_results = DB::select(
 						'SET NOCOUNT ON;
-					Declare 
+					Declare
 					@ShipmentInfoID as Uniqueidentifier,
 					@Status as Varchar(30),
-					@Remark as Varchar(1000) 
+					@Remark as Varchar(1000)
 						Exec [dbo].[Sp_AddDocumentRecord]
 					@ShipmentInfoID = ?,
 					@status=@status OUTPUT,
@@ -559,5 +559,5 @@ class SCMPushXML extends Command
 
 		}
 
-		
+
 }
