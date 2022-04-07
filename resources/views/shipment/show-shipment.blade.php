@@ -860,7 +860,7 @@
                                 <td>
                                     <span onclick='copyText(this)' data-toggle="tooltip" title="Click to copy">
                                         {{$shipment_package->UPSTrackingNo}}</span>
-                                    @if ($shipment_package->ShipmentStatus === 'Submitted')
+                                    @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                     &nbsp;
                                     <a href="/azure/AWB/{{$shipment_package->Filename}}" target="_blank">
                                         <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
@@ -925,7 +925,7 @@
                             <tr>
                                 <th>Invoice/Receipt</th>
                                 <td>
-                                    @if ($shipment_package->ShipmentStatus === 'Submitted')
+                                    @if ($shipment_package->ShipmentStatus === 'Submitted' ||  $shipment_package->ShipmentStatus === 'Delivered')
                                         {{ $payment_details->ReceiptNo }}
                                         <a href="/azure/Receipt/{{$payment_details->ReceiptNo}}-Receipt.pdf"
                                            target="_blank">

@@ -45,11 +45,11 @@
                                             class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
                                             title="Re-Trigger"></i></a></small>
                             @else
-                                {{ __($subDetail->FileRespondReceived) }}
+                                Success
                             @endif
                         </td>
                         <td>
-                            @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully Uploaded'))
+                            @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully'))
                                 {{-- {{ substr($subDetail->AddChargeRespond, 0, 30) }} --}}
                                 <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond" data-toggle="tooltip" title="View">
                                     <span class="text-danger">Fail</span> 
@@ -60,7 +60,7 @@
                                             class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
                                             title="Re-Trigger"></i></a></small>
                             @else
-                                {{ substr($subDetail->AddChargeRespond, 13, 30) }}
+                                Success
                             @endif
                         </td>
                         <td>
@@ -75,7 +75,7 @@
                                             class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
                                             title="Re-Trigger"></i></a></small>
                             @else
-                                {{ substr($subDetail->DocumentRespond, 13, 30) }}
+                                Success
                             @endif
                         </td>
                         <td>{{ $subDetail->CreatedBy }}</td>
@@ -119,6 +119,7 @@
             });
 
             searchTable('Fail');
+
             $('#success').on('click', function () {
                 searchTable('Success');
             });
@@ -127,7 +128,7 @@
             });
 
             function searchTable(param) {
-                dashboardTable.columns(2)
+                dashboardTable.columns([4])
                     .search(param)
                     .order([6, 'desc'])
                     .draw();
@@ -137,6 +138,7 @@
                 e.preventDefault();
                 let submissionId = $(this).attr('code');
                 let sucmissionCriteria = $(this).attr('criteria');
+                $('.overlay').show();
                 $.ajax({
                     url: '/submission_errors/'+sucmissionCriteria+'/'+submissionId,
                     type: 'GET',
@@ -149,7 +151,8 @@
                     error: function(error){
                         console.log(error);
                     }
-                })
+                });
+                $('.overlay').hide();
             });
         });
     </script>

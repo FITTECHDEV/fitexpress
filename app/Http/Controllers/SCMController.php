@@ -23,15 +23,15 @@ class SCMController extends Controller
 			abort(401);
 		}
 
-		$subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')->paginate(100);
+		$subDetails = FIT_ExpressSubmissionDetail::latest('LastModifiedOn')->paginate(100);
 		return view('shipment.dashboard', compact('subDetails'));
 	}
 
-	function generateToken(): array
+	public function generateToken(): array
 	{
 		$curl = curl_init();
 		curl_setopt_array($curl, array(
-			CURLOPT_URL => 'http://fitnewuat.hht.freightintime.com/token',
+			CURLOPT_URL => 'http://fit.hht.freightintime.com/token',
 			CURLOPT_RETURNTRANSFER => true,
 			CURLOPT_ENCODING => '',
 			CURLOPT_MAXREDIRS => 10,
@@ -57,7 +57,7 @@ class SCMController extends Controller
 	}
 
 	
-	function generateAndPushXML($data = null)
+	public function generateAndPushXML($data = null)
 	{
 
 			// generate token
@@ -82,7 +82,7 @@ class SCMController extends Controller
 			$message_date = \Carbon\Carbon::now()->format('Ymdhms');
 		 	$submission_exists = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_data[0]->ShipmentID)->exists();
 
-			$booking_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+			$row_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 			<Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
 				<Header>
 					<MessageType>BOOKING</MessageType>
@@ -325,12 +325,16 @@ class SCMController extends Controller
 				</Bookings>
 			</Message>';
 
+			$booking_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
+
+			// dd($booking_xml);
 			libxml_use_internal_errors(true);
 			$doc = simplexml_load_string($booking_xml);
 			$xml = explode("\n", $booking_xml);
 			if (!$doc) {
 				// FIXME: error in the file be logged in the submission detail ?
 				$errors = libxml_get_errors();
+				Log::error($errors);
 				if ($submission_exists) {
 					FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_data[0]->ShipmentID)
 						->update([
@@ -368,7 +372,7 @@ class SCMController extends Controller
 			if ($token['status']) {
 				$curl = curl_init();
 				curl_setopt_array($curl, array(
-					CURLOPT_URL => 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking',
+					CURLOPT_URL => 'http://fit.hht.freightintime.com/api/v1/Booking/ProcessBooking',
 					CURLOPT_RETURNTRANSFER => true,
 					CURLOPT_ENCODING => '',
 					CURLOPT_MAXREDIRS => 10,
@@ -380,7 +384,7 @@ class SCMController extends Controller
 					CURLOPT_HTTPHEADER => array(
 						'Content-Type: application/xml; charset=utf-8',
 						'Authorization: Bearer ' . $token['data'],
-						'Host: fitnewuat.hht.freightintime.com',
+						'Host: fit.hht.freightintime.com',
 						"Content-Length: " . strlen($booking_xml),
 						"Connection: keep-alive",
 						"Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
@@ -395,6 +399,7 @@ class SCMController extends Controller
 				curl_close($curl);
 				if (isset($error_msg)) {
 					// dd($error_msg);
+					Log::error($error_msg);
 					Alert::error('Curl Error')->persistent(true, false);
 					return redirect()->back();
 				}
@@ -402,8 +407,9 @@ class SCMController extends Controller
 				$xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
 				$json = json_encode($xml);
 				$xml_array_response = json_decode($json, TRUE);
-				// dd($xml_array_response);
 
+				// dd($xml_array_response);
+				// todo: get the type of response variable 
 				if ($xml_array_response['Transaction']['Status'] == 'Fail') {
 					// UNDONE: update db log on the fail response
 					$erro = array();
@@ -417,25 +423,36 @@ class SCMController extends Controller
 					}
 					$error_response = ['TransactionID' => $xml_array_response['Transaction']['ID'], 'Errors' => $erro];
 					$error_string = json_encode($error_response);
-					Log::error("XML Push Errors For " . $xml_array_response['Transaction']['ID'] . " " . $error_string);
-					
+					// Log::error("XML Push Errors For " . $xml_array_response['Transaction']['ID'] . " " . $error_string);
+					// $error = '';
+
+					foreach($erro as $item){
+						if(strpos($item,"already exists")!== false){
+							$error = "Successfully Pushed";
+						}else{
+							$error = $erro;
+						}
+					}
 					if ($submission_exists) {
+						// if error contains exists then success
+
 						FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_data[0]->ShipmentID)
 							->update([
 								"FileRespondSend" => $booking_xml,
-								"FileRespondReceived" => $erro,
+								"FileRespondReceived" => $error,
 								"CreatedBy" =>'System',
 								"LastModifiedBy" =>'System',
 								"CreatedOn" => Carbon::now(),
 								"LastModifiedOn" => Carbon::now(),
 							]);
 					} else {
+
 						FIT_ExpressSubmissionDetail::create([
 							"Id" => Str::uuid(),
 							"ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
 							"ReferenceNo" => $booking_data[0]->BookingNo,
 							"FileRespondSend" => $booking_xml,
-							"FileRespondReceived" => $erro,
+							"FileRespondReceived" => $error,
 							"CreatedBy" =>'System',
 							"LastModifiedBy" =>'System',
 							"CreatedOn" => Carbon::now(),
@@ -496,7 +513,7 @@ class SCMController extends Controller
 					// } else {
 					// 	Log::error($booking_data[0]->ShipmentID . " Charges Not Pushed " . $doc_results[0]->Remark);
 					// }
-
+						// dd($xml_array_response);
 					if ($submission_exists) {
 						FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_data[0]->ShipmentID)
 							->update([

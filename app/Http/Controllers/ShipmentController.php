@@ -175,7 +175,7 @@ class ShipmentController extends Controller
             ->whereNull('DeletedOn')
             ->select('Id', 'UPSTrackingNo', 'Filename', 'ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn', 'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy', 'LastModifiedOn')
             ->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')
-            ->paginate(150);
+            ->paginate(200);
 
 
         $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))

@@ -14,7 +14,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        //  Commands\SCMPushXML::class,
+        Commands\SCMPushXML::class,
         Commands\UpdateShipmentDeliveryStatus::class,
     ];
 
@@ -28,8 +28,8 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
-        // $schedule->command('SCM:PushXML')->everyMinute();
-        $schedule->command('Shipment:StatusUpdate')->dailyAt('17:00');
+        $schedule->command('SCM:PushXML')->dailyAt('16:00')->withoutOverlapping();
+        $schedule->command('Shipment:StatusUpdate')->dailyAt('17:00')->withoutOverlapping();
     }
 
     /**

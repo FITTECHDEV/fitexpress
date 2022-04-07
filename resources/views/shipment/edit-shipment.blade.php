@@ -889,8 +889,10 @@
                                 <td>
                                     <select name="paymentMethod" id="paymentMethod"
                                         class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                        <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode)
-                                            == 'Account') selected @endif>Account</option>
+                                        @if($user->userProfile->AccountType != 'Agent')
+                                            <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode)
+                                                == 'Account') selected @endif>Account</option>
+                                        @endif
                                         <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
                                         <option value="Cheque" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>Cheque</option>
                                         <option value="M-Pesa" @if(old('paymentMethod', $payment_details->PaymentMode)

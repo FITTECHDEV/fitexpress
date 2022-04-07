@@ -11,6 +11,20 @@ class FIT_ExpressSubmissionDetail extends Model
 
     protected $table = "FIT_ExpressSubmissionDetails";
 
+    protected $fillable = [
+        "Id",
+        "ExpressShipmentInfoID",
+        "ReferenceNo",
+        "FileRespondSend",
+        "FileRespondReceived",
+        "AddChargeRespond",
+        "DocumentRespond",
+        "CreatedBy",
+        "LastModifiedBy",
+        "CreatedOn",
+        "LastModifiedOn",
+    ];
+
     protected $guarded = [];
 
     const CREATED_AT = 'CreatedOn';
