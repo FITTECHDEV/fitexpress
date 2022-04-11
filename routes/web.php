@@ -491,7 +491,6 @@ Route::group(['middleware' => 'auth'], function () {
 	// Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 });
 
-// Route::get('test',  [App\Http\Controllers\FITExpressDocumentController::class, 'uploadLocalFilesAzure']);
 Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
 
 	$remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
@@ -583,3 +582,40 @@ Route::get('/token/gen', function () {
 
 	dd(json_decode($response));
 });
+
+Route::post('/whatsapp', function(Request $request){
+    // TODO: validate request signature
+    if (!$request->hasValidSignature()){
+        abort(401);
+    }
+    if(empty($request)){
+        Alert::info('Be Adviced. !!', 'Request Is empty.');
+        return response()->json(['status'=> true, 'title'=> 'Empty !!', 'icon'=> 'info', 'message' => 'Request Is Empty']);
+    }
+    try{
+        \request()->user()->notify(new \App\Notifications\ShipmentProcessed($request, '+254791747812'));
+        Alert::success('Success');
+        return response()->json(['status'=> true, 'title'=> 'Message Sent !!', 'icon'=> 'success', 'message' => 'Message sent']);
+    }catch(Exception $e){
+        Log::error($e);
+        return response()->json(['status'=> false, 'title'=> 'Error !!', 'icon'=> 'error', 'message' => 'Something went wrong.']);
+    }
+    return redirect()->route('home')->with('status', 'Order Placed!');
+})->name('whatsapp')->middleware(['auth', 'signed']);
+
+Route::get('/shipment/awb/get-resource-markup/{trackingNo}', function($trackingNo){
+    if (! \request()->hasValidSignature()) {
+        abort(401);
+    }
+    $fileName = $trackingNo.'-AWB.gif';
+    $remoteFilePath = 'KE-UPS/AWB/' . $fileName;
+    $disk = Storage::disk('azure');
+    if (!$disk->exists($remoteFilePath)) {
+        abort(404);
+    }
+    $remoteUrl = $disk->url($remoteFilePath);
+    return Response::make(file_get_contents($remoteUrl), 200, [
+        'Content-Type' => (true) ? 'blob' : 'application/pdf',
+        'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+    ]);
+})->name('awbAccess')->middleware(['signed']);

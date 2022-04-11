@@ -47,5 +47,9 @@ class Handler extends ExceptionHandler
                 return redirect()->route('login');
             }
         });
+
+        $this->renderable(function (InvalidSignatureException $e) {
+            abort(403);
+        });
     }
 }
