@@ -28,8 +28,8 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
-        $schedule->command('SCM:PushXML')->dailyAt('16:00')->withoutOverlapping();
-        $schedule->command('Shipment:StatusUpdate')->dailyAt('17:00')->withoutOverlapping();
+        $schedule->command('SCM:PushXML')->everyTwoMinutes()->withoutOverlapping();
+//        $schedule->command('Shipment:StatusUpdate')->dailyAt('17:00')->withoutOverlapping();
     }
 
     /**

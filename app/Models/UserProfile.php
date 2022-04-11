@@ -11,7 +11,7 @@ class UserProfile extends Model
 
     protected $table = 'Cust_UserProfile';
 
-    protected $guarded;
+    protected $guarded = [];
 
     const   CREATED_AT = 'CreatedOn';
     const   UPDATED_AT = 'LastModifiedOn';
@@ -27,11 +27,11 @@ class UserProfile extends Model
        return $this->IsAdmin == 1;
     }
 
-    //function to check manager 
+    //function to check manager
     public function isManager()
     {
         return $this->IsManager ?? 0;
     }
-    
+
 
 }

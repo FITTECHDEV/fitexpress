@@ -17,10 +17,10 @@ class FIT_ExpressPaymentDetail extends Model
 
     protected $fillable = [
         'ReceiptNo',
-        'UPSTransportChg' , 
-        'UPSServiceChg' , 
-        'UPSTotalChg' , 
-        'UPSBillingWeight' , 
+        'UPSTransportChg' ,
+        'UPSServiceChg' ,
+        'UPSTotalChg' ,
+        'UPSBillingWeight' ,
     ];
 
 
@@ -59,18 +59,15 @@ public function generateReceiptNo()
 
         $output = "";
 
-        if ($integer{
-        0} == "-") {
+        if ($integer[0] == "-") {
             $output = "negative ";
             $integer    = ltrim($integer, "-");
-        } else if ($integer{
-        0} == "+") {
+        } else if ($integer[0] == "+") {
             $output = "positive ";
             $integer    = ltrim($integer, "+");
         }
 
-        if ($integer{
-        0} == "0") {
+        if ($integer[0] == "0") {
             $output .= "zero";
         } else {
             $integer = str_pad($integer, 36, "0", STR_PAD_LEFT);
@@ -79,10 +76,7 @@ public function generateReceiptNo()
 
             $groups2 = array();
             foreach ($groups as $g) {
-                $groups2[] = $this->convertThreeDigit($g{
-                0}, $g{
-                1}, $g{
-                2});
+                $groups2[] = $this->convertThreeDigit($g[0], $g[1], $g[2]);
             }
 
             for ($z = 0; $z < count($groups2); $z++) {
@@ -90,8 +84,7 @@ public function generateReceiptNo()
                     $output .= $groups2[$z] . $this->convertGroup(11 - $z) . ($z < 11
                         && !array_search('', array_slice($groups2, $z + 1, -1))
                         && $groups2[11] != ''
-                        && $groups[11]{
-                        0} == '0'
+                        && $groups[11][0] == '0'
                         ? " and "
                         : ", "
                     );
@@ -104,8 +97,7 @@ public function generateReceiptNo()
         if ($fraction > 0) {
             $output .= " point";
             for ($i = 0; $i < strlen($fraction); $i++) {
-                $output .= " " . $this->convertDigit($fraction{
-                $i});
+                $output .= " " . $this->convertDigit($fraction[$i]);
             }
         }
 

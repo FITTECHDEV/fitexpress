@@ -117,19 +117,29 @@ Route::get('/push-documents/{documentID}', function ($documentID) {
 })->name('push-documents')->middleware(['auth', 'signed']);
 
 Route::get('/download-xml/{xmlID}', function ($xmlID) {
-	$xml_db_string = DB::table('FIT_ExpressSubmissionDetails')->select('FileRespondSend', 'ReferenceNo')->first();
-	$xml_string = $xml_db_string->FileRespondSend;
-	libxml_use_internal_errors(true);
-	$doc = simplexml_load_string($xml_string);
-	// $xml = explode("\n", $xml_string);
-	if (!$doc) {
-		// $errors = libxml_get_errors();
-		Alert::warning('The XML File is not properly formarted.')->persistent(true, false);
-		libxml_clear_errors();
-	}
-	return response()->streamDownload(function () use ($xml_string) {
-		echo $xml_string;
-	}, $xml_db_string->ReferenceNo . '-uploaded.xml');
+	$xml_db_string = DB::table('FIT_ExpressSubmissionDetails')
+        ->where('Id', $xmlID)
+        ->select('FileRespondSend', 'ReferenceNo');
+	if ($xml_db_string->exists()){
+        $xml_db_string = $xml_db_string->first();
+        $xml_string = $xml_db_string->FileRespondSend;
+        libxml_use_internal_errors(true);
+        $doc = simplexml_load_string($xml_string);
+        // $xml = explode("\n", $xml_string);
+        if (!$doc) {
+            // $errors = libxml_get_errors();
+            Alert::warning('The XML File is not properly formarted.')->persistent(true, false);
+            libxml_clear_errors();
+        }
+        return response()->streamDownload(function () use ($xml_string) {
+            echo $xml_string;
+        }, $xml_db_string->ReferenceNo . '-uploaded.xml');
+    }else{
+	    Alert::info('Resource Not Found');
+	    return redirect()->back();
+    }
+
+
 })->name('download-xml')->middleware(['auth', 'signed']);
 
 Route::get('/test/{id}', function ($id) {
@@ -172,8 +182,6 @@ Route::get('/test/{id}', function ($id) {
 		'logo' => $logo, 'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
 		'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom
 	])->render();
-
-
 	$html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
 	$html2pdf->setDefaultFont('arial');
 	// $html2pdf->setModeDebug();

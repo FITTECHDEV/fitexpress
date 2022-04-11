@@ -753,7 +753,7 @@
                                 <label for="packageWeight">Package Weight </label>
                                 <input type="text" min="0.5" class="form-control form-control-sm  text-right"
                                     value="{{ old('packageWeight', $product_details ->GrossWeight) }}"
-                                    onchange="if((this.value < 0.5)){this.value = ''}" placeholder="Package Weight"
+                                    onchange="if((this.value < 0.5)){this.value = 0.50}" placeholder="Package Weight"
                                     name="packageWeight" id="packageWeight">
                                 <span id="msg_package_weight" class="text-danger text-sm"></span>
                             </div>

@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <title>Invoice</title>
@@ -13,171 +12,135 @@
             margin: 1px;
             /* border: 1px dashed black; */
         }
+
         /* table{
             width: 500px;
         } */
     </style>
 </head>
-
 <body>
-    <div style="border: 1 solid black; margin-top: 20px;">
-        <table id="header">
-            <tr >
-                <td>
-                    <img src="{{$logo}}" style="width:160" />
-                </td>
-                <td>
-                    <div style="width:390">
-                        Freight In Time<br />
-                        FIT Building<br />
-                        JKIA, Second Freight Lane<br />
-                        Nairobi, Kenya<br />
-                        fitsales@freight-in-time.com
-                    </div>
+<div style="border: 1 solid black; margin-top: 20px;">
+    <table id="header">
+        <tr>
+            <td>
+                <img src="{{$logo}}" style="width:160"/>
+            </td>
+            <td>
+                <div style="width:390">
+                    Freight In Time<br/>
+                    FIT Building<br/>
+                    JKIA, Second Freight Lane<br/>
+                    Nairobi, Kenya<br/>
+                    fitsales@freight-in-time.com
+                </div>
 
-                </td>
-                <td>
-                    <barcode dimension="1D" type="C128" value="{{$payment->ReceiptNo}}" label="label"
-                        style="width:50mm; height:6mm; color: black; font-size: 4mm"></barcode>
-                    <p><b>Cash Sale No. #:</b> {{ $payment->ReceiptNo }}<br>
-                        <b>Date: </b>{{ date('M d, Y') }}
-                    </p>
-                </td>
-            </tr>
-            <tr>
-                <th colspan="3" style="text-align: center">
-                    <h4>Cash Sale</h4>
-                </th>
-            </tr>
+            </td>
+            <td>
+                <barcode dimension="1D" type="C128" value="{{$data['ReceiptNo']}}" label="label"
+                         style="width:50mm; height:6mm; color: black; font-size: 4mm"></barcode>
+                <p><b>Cash Sale No. #:</b> {{ $data['ReceiptNo'] }}<br>
+                    <b>Date: </b>{{ date('M d, Y') }}
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th colspan="3" style="text-align: center">
+                <h4>Cash Sale</h4>
+            </th>
+        </tr>
 
-        </table>
+    </table>
 
-        <table id="body">
-            <tr>
-                <td>
-                    <div style="height:130; margin-right: 20px; margin-left: 10px ">
-                        <table class="">
-                            <tr style="width: 380;">
-                                <th colspan="2">
-                                    <div style="text-align: center;">SHIPMENT DETAILS</div>
-                                </th>
-                            </tr>
-                            <tr class="details">
-                                <td>
-                                    <div style="width: 150">TrackingNo</div>
-                                </td>
-                                <td>
-                                   {{ $shipment->UPSTrackingNo }}
-                                </td>
-                            </tr>
-                            <tr class="details">
-                                <td>No of Packages</td>
-                                <td>{{ $shipment->TotalPackages }}</td>
-                            </tr>
-                            <tr class="details">
-                                <td>Weight</td>
-                                <td>{{ number_format($shipment->TotalChgWeight, 2) }} {{ $product->UOMWeight }}</td>
-                            </tr>
-                            <tr class="details">
-                                <td>Dimension</td>
-                                <td>{{ $product->Length }}L <i>&#215;</i> {{ $product->Width }}W <i>&#215;</i>
-                                    {{
-                                    $product->Height }}H ({{ $product->UOMDimensions }})</td>
-                            </tr>
-                            <tr class="details">
-                                <td>Destination Country</td>
-                                <td>{{ $shipTo[0] }}</td>
-                            </tr>
-                            <tr class="details">
-                                <td>Shipment / Billing Type</td>
-                                <td>
-                                    @if($shipment->DocumentType == "ExpSaverL") Letter @endif
-                                    @if($shipment->DocumentType == "ExpSaverD") Document @endif
-                                    @if($shipment->DocumentType == "ExpSaver") Non - Document @endif
-                                    @if($shipment->DocumentType == "ExpSaverLo") Local @endif
-                                </td>
-                            </tr>
-                        </table>
-                    </div>
-                </td>
-                <td>
-                   <div style="height:150; margin-right: 5px">
-                        <table class="">
-                            <tr>
-                                <th>
-                                    <div style="width: 150">PAYMENT DETAILS</div>
-                                </th>
-                                <th style="text-align: right; width:170"></th>
-                            </tr>
-                            <tr class="">
-                                <td>Payment Mode </td>
-                                <td style="text-align: left">{{ $payment->PaymentMode }}</td>
-                            </tr>
-                            <tr class="">
-                                <td>Transaction No</td>
-                                <td style="text-align: left">{{ $payment->RefNo }}</td>
-                            </tr>
-                            <tr class="">
-                                <td>Amount Received</td>
-                                <td style="text-align: left">{{ number_format($payment->NetPayable,2) }}</td>
-                            </tr>
-                            {{--  <tr class="" style="border-top: solid red">
-                                <th>
-                                    <hr>
-                                    Sub Total
-                                </th>
+    <table id="body">
+        <tr>
+            <td>
+                <div style="height:130; margin-right: 20px; margin-left: 10px ">
+                    <table class="">
+                        <tr style="width: 380;">
+                            <th colspan="2">
+                                <div style="text-align: center;">SHIPMENT DETAILS</div>
+                            </th>
+                        </tr>
+                        <tr class="details">
+                            <td>
+                                <div style="width: 150">TrackingNo</div>
+                            </td>
+                            <td>
+                                {{ $data['UPSTrackingNo'] }}
+                            </td>
+                        </tr>
+                        <tr class="details">
+                            <td>No of Packages</td>
+                            <td>{{ $data['TotalPackages'] }}</td>
+                        </tr>
+                        <tr class="details">
+                            <td>Weight</td>
+                            <td>{{ number_format($data['TotalChgWeight'], 2) }} {{ $data['UOMWeight'] }}</td>
+                        </tr>
+                        <tr class="details">
+                            <td>Dimension</td>
+                            <td>{{ $data['Length'] }}L <i>&#215;</i> {{ $data['Width'] }}W <i>&#215;</i>
+                                {{ $data['Height'] }}H ({{ $data['UOMDimensions'] }})
+                            </td>
+                        </tr>
+                        <tr class="details">
+                            <td>Destination Country</td>
+                            <td>{{ $data['ShipToCountry'] }}</td>
+                        </tr>
+                        <tr class="details">
+                            <td>Shipment / Billing Type</td>
+                            <td>
+                                {{ $data['DocumentType'] }}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+            <td>
+                <div style="height:150; margin-right: 5px">
+                    <table class="">
+                        <tr>
+                            <th>
+                                <div style="width: 150">PAYMENT DETAILS</div>
+                            </th>
+                            <th style="text-align: right; width:170"></th>
+                        </tr>
+                        <tr class="">
+                            <td>Payment Mode</td>
+                            <td style="text-align: left">{{ $data['PaymentMode'] }}</td>
+                        </tr>
+                        <tr class="">
+                            <td>Transaction No</td>
+                            <td style="text-align: left">{{ $data['RefNo'] }}</td>
+                        </tr>
+                        <tr class="">
+                            <td>Amount Received</td>
+                            <td style="text-align: left">{{ number_format($data['NetPayable'],2) }}</td>
+                        </tr>
+                    </table>
+                </div>
 
-                                <th style="text-align: right">
-                                    <hr>
-                                    {{ number_format(($payment->NetPayable - $payment->VAT),2) }}
-                                </th>
-                            </tr>
-                            <tr class="">
-                                <td>VAT</td>
+            </td>
+        </tr>
+    </table>
 
-                                <td style="text-align: right">{{ number_format($payment->VAT, 2) }}</td>
-                            </tr>
-                            <tr class="amnt">
-                                <th>
-                                    <hr>
-                                    Total <br>
-                                    Round <br>
-                                    Amt. Payable
-                                </th>
-                                <th style="text-align: right">
-                                    <hr>
-                                    {{ number_format(($payment->NetPayable - $payment->RoundoffBase),2) }} <br>
-                                    {{number_format($payment->RoundoffBase,2)}} <br>
-                                    {{ number_format($payment->NetPayable,2) }}
-                                </th>
-                            </tr>--}}
-                        </table>
-                    </div>
-
-                </td>
-            </tr>
-        </table>
-
-        <div style="text-align: center; width: 700; margin:auto;">
-            <p>
-                Amount Received from <b>{{ $shipFrom['ShipFromAttentionName'] }} </b> For {{ $shipFrom['CompanyName'] }}
-                of
-                <b>KES {{ number_format($payment->NetPayable,2) }}/= </b>
-                (<b> In Words
-                    <?php
-            $split = explode('.',$payment->NetPayable);
-            $whole = $payment->convertNumber($split[0].".0");
-            $cents = $payment->convertNumber($split[1].".0");
-            echo ucwords($whole." "); echo ' KSH'; echo ucwords(" and ".$cents." cents"); ?>
-                </b>), for shipment Details Mentioned Above. </p>
-                {{-- <p> Payment Mode : <b>{{ $payment->PaymentMode }}</b> Transaction Number : <b>{{ $payment->RefNo }}</b></p> --}}
-        </div>
-        <br>
-        <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">
-            This is computer generated cash sale and does not require any authorized Signature.
-        </div>
+    <div style="text-align: center; width: 700; margin:auto;">
+        <p>
+            Amount Received from <b>{{ $data['ShipFromAttentionName'] }} </b> For {{ $data['CompanyName'] }}
+            of
+            <b>KES {{ number_format($data['NetPayable'],2) }}/= </b>
+            (<b> In Words
+                <?php
+                $split = explode('.', $data['NetPayable']);
+                $whole = $payment->convertNumber($split[0] . ".0");
+                $cents = $payment->convertNumber($split[1] ?? 00 . ".0");
+                echo ucwords($whole . " "); echo ' KSH'; echo ucwords(" and " . $cents . " cents"); ?>
+            </b>), for shipment Details Mentioned Above. </p>
     </div>
-
+    <br>
+    <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">
+        This is computer generated cash sale and does not require any authorized Signature.
+    </div>
+</div>
 </body>
-
 </html>

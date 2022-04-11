@@ -1,20 +1,12 @@
 @extends('layouts.app')
 
-@section('styles')
-    <style>
-        /* table {
-            table-layout: fixed;
-        } */
-    </style>
-@endsection
-
 @section('content')
     <div class="">
         <div class="p-1">
             <button class="btn btn-sm btn-warning" style="width:90px;" id="fail">Failed</button>
             <button class="btn btn-sm btn-success" style="width:90px;" id="success">Success</button>
         </div>
-        
+
         <table class="table table-sm" id="dashboardTable">
             <thead>
                 <th>Reference Number</th>
@@ -29,7 +21,7 @@
                 @forelse ($subDetails as $subDetail)
                     <tr>
                         <td>{{ $subDetail->ReferenceNo }}</td>
-                        <td> 
+                        <td>
                             <a target="_blank" href="{{ URL::signedRoute('download-xml', [$subDetail->Id]) }}"
                                 class="text-sm">XML File <i class="mdi mdi-download"></i>
                             </a>
@@ -38,8 +30,8 @@
                             @if (!str_contains($subDetail->FileRespondReceived, 'Success'))
                                 {{-- TODO:  show the errors --}}
                                <span><a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="FileRespondReceived" data-toggle="tooltip" title="View">
-                                    <span class="text-danger">Fail</span> 
-                                    <i class="mdi mdi-eye"></i> 
+                                    <span class="text-danger">Fail</span>
+                                    <i class="mdi mdi-eye"></i>
                                 </a></span> &nbsp;
                                 <small><a href="/scmIntergration/{{ $subDetail->ExpressShipmentInfoID }}"><i
                                             class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
@@ -50,10 +42,9 @@
                         </td>
                         <td>
                             @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully'))
-                                {{-- {{ substr($subDetail->AddChargeRespond, 0, 30) }} --}}
                                 <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond" data-toggle="tooltip" title="View">
-                                    <span class="text-danger">Fail</span> 
-                                    <i class="mdi mdi-eye"></i> 
+                                    <span class="text-danger">Fail</span>
+                                    <i class="mdi mdi-eye"></i>
                                 </a>
                                 <small><a
                                         href='{{ URL::signedRoute('push-charges', [$subDetail->ExpressShipmentInfoID]) }}'><i
@@ -67,8 +58,8 @@
                             @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded'))
                                 {{-- {{ substr($subDetail->DocumentRespond, 0, 30) }} --}}
                                 <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip" title="View">
-                                    <span class="text-danger">Fail</span> 
-                                    <i class="mdi mdi-eye"></i> 
+                                    <span class="text-danger">Fail</span>
+                                    <i class="mdi mdi-eye"></i>
                                 </a>
                                 <small><a
                                         href='{{ URL::signedRoute('push-documents', [$subDetail->ExpressShipmentInfoID]) }}'><i
@@ -143,7 +134,6 @@
                     url: '/submission_errors/'+sucmissionCriteria+'/'+submissionId,
                     type: 'GET',
                     success: function(response){
-                        console.log(response);
                         $('#errorModal').modal('show');
                         $('#errorValue').empty();
                         $('#errorValue').append(response);

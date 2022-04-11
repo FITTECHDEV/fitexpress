@@ -26,8 +26,8 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        Gate::define('express-user', function(User $user){
-            return $user->userProfile() != '';
-        });
+//        Gate::define('express-user', function(User $user){
+//            return $user->userProfile() != '';
+//        });
     }
 }
