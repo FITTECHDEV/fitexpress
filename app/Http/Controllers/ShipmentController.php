@@ -975,7 +975,8 @@ class ShipmentController extends Controller
 
         // Add shipment Package
         $package = new Package();
-        $package->getPackagingType()->setCode(PackagingType::PT_PACKAGE); //02
+        // TODO: get pakage type from request
+        $package->getPackagingType()->setCode($shipment->packageType); // 02 my package // 01 package letter/envelope
         $package->getPackageWeight()->setWeight($shipments->ChgWeight);
         $weightUnit = new UnitOfMeasurement;
         $weightUnit->setCode(UnitOfMeasurement::UOM_KGS);//KGS
