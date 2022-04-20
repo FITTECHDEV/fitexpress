@@ -593,7 +593,7 @@ Route::post('/whatsapp', function(Request $request){
         return response()->json(['status'=> true, 'title'=> 'Empty !!', 'icon'=> 'info', 'message' => 'Request Is Empty']);
     }
     try{
-        \request()->user()->notify(new \App\Notifications\ShipmentProcessed($request, '+254791747812'));
+        \request()->user()->notify(new \App\Notifications\ShipmentProcessed($request, $request->tel));
         Alert::success('Success');
         return response()->json(['status'=> true, 'title'=> 'Message Sent !!', 'icon'=> 'success', 'message' => 'Message sent']);
     }catch(Exception $e){

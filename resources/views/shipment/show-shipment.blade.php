@@ -1270,7 +1270,8 @@
                    paymentMode:`{{$payment_details->PaymentMode}}`,
                    refNo: `{{$payment_details->RefNo}}`,
                    totalWeight: $('#chargeableWeight').val(),
-                   netAmount: `{{$payment_details->NetPayable}}`
+                   netAmount: `{{$payment_details->NetPayable}}`,
+                   tel: `{{$shipperCountry->ISDCode}}{{$ship_from_party_details->ContactPhoneNo}}`,
                };
 
                $.ajax({
