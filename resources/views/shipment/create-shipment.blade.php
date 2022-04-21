@@ -575,11 +575,10 @@
                         </div>
                         {{-- declared value for carriage --}}
                         <div class="col-md-6">
-                            <div class="form-group row">
-                                <div class="col-md-6"><label for="">Declared Value <span
-                                            style="color: red">*</span><i data-toggle="tooltip" title=""
-                                                                          class="icofont-info-circle"
-                                                                          data-original-title="Declared Value of Carriage"></i></label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="">Declared Value <span style="color: red">*</span>
+                                        <i data-toggle="tooltip" title="" class="icofont-info-circle" data-original-title="Declared Value of Carriage"></i></label>
                                     <input type="text" name="declaredValueForCarriage"
                                            class="form-control form-control-sm @error('declaredValueForCarriage') is-invalid @enderror number_input num_input"
                                            value="{{ old('declaredValueForCarriage') }}" id="declaredValueForCarriage"
@@ -591,7 +590,7 @@
                                         </span>
                                     @enderror
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label for="declaredValueForCarriageCurr">Currency</label>
                                     <select name="declaredValueForCarriageCurr" id="declaredValueForCarriageCurr"
                                             class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror">
@@ -611,6 +610,10 @@
                                         <option value="USD" >USD</option> --}}
                                     </select>
                                 </div>
+                                <div class="col-md-4 text-center">
+                                    <label for="insuranceCheckBox" class="control-label">Insurance Required </label><br>
+                                    <input type="checkbox" name="insuranceCheckBox" id="insuranceCheckBox" class="">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -623,14 +626,10 @@
                                     <select
                                         class="custom-select form-control-sm @error('packageType') is-invalid @enderror"
                                         name="packageType" id="packageType">
-                                        <option value="02" @if (old('packageType') == '02') selected @endif>My Packaging
-                                        </option>
-                                        <option value="01" @if (old('packageType') == '01') selected @endif>UPS Express
-                                            Envelope
-                                        </option>
-                                        <option value="21" @if (old('packageType') == '21') selected @endif>UPS Express
-                                            Box
-                                        </option>
+                                        <option value="02" @if (old('packageType') == '02') selected @endif>My Packaging</option>
+                                        <option value="01" @if (old('packageType') == '01') selected @endif>UPS Express Envelope</option>
+{{--                                        <option value="21" @if (old('packageType') == '21') selected @endif>UPS Express Box
+                                        </option>--}}
                                     </select>
                                     <input type="hidden" name="packageTypeName" id="packageTypeName">
                                     <span id="msg_package_type" class="text-danger text-sm"></span>
@@ -649,15 +648,26 @@
                                     <span id="msg_package_quantity" class="text-danger text-sm"></span>
                                 </div>
                             </div>
-
                         </div>
-                        <div class="col-md-6 col">
-                            <div class="form-group row">
-                                <label for="insuranceCheckBox" class="form-label control-label col-md-6 col">Insurance
-                                    Required</label>
-                                <div class="col-md-6 col">
-                                    <input type="checkbox" name="insuranceCheckBox" id="insuranceCheckBox"
-                                           class="form-check-input control-md">
+                        <div class="col-md-6">
+                            <div class="row">
+                                {{-- reference 1 --}}
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="referenceOne">Reference #1 (Waybill Number)</label>
+                                        <input type="text" name="referenceOne" value="{{ old('referenceOne') }}"
+                                               class="form-control form-control-sm" id="referenceOne"
+                                               placeholder="Reference #1">
+                                    </div>
+                                </div>
+                                {{-- reference 2 --}}
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="referenceTwo">Reference #2 (Other)</label>
+                                        <input type="text" name="referenceTwo" value="{{ old('referenceTwo') }}"
+                                               class="form-control form-control-sm " id="referenceTwo"
+                                               placeholder="Reference #2">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -665,7 +675,7 @@
                     <div class="row">
                         {{-- package dimension --}}
                         <div class="col-md-6" id="package_dimension">
-                            <label for="packageDimension" id="packageDimension">Package Dimention </label>
+                            <label for="packageDimension" id="packageDimension">Package Dimension </label>
                             <div class="row">
                                 <div class="col-md-3">
                                     <label for="length">Length</label>
@@ -693,7 +703,7 @@
                                 </div>
                                 <div class="col-md-3">
                                     <label for="height">UOM <i class="icofont-info-circle" data-toggle="tooltip"
-                                                               title="Length Unit Of Measure"></i></label>
+                                                               title="Dimension Unit Of Measure"></i></label>
                                     <select name="uomDimension" id="uomDimension"
                                             class="form-control form-control-sm @error('uomDimension') is-invalid @enderror">
                                         <option value="CM" selected>CM</option>
@@ -704,47 +714,16 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="">
-                                <div class="form-group row">
-                                    <div class="col-md-3">Document Type</div>
-                                    <div class="col-md-9">
-                                        <select
-                                            class="form-control form-control-sm @error('documentType') is-invalid @enderror"
-                                            name="documentType" id="documentType">
-                                            <option value="ExpSaverL"
-                                                    @if (old('documentType') == 'ExpSaverL') selected @endif>
-                                                Letter
-                                            </option>
-                                            <option value="ExpSaverD"
-                                                    @if (old('documentType') == 'ExpSaverD') selected @endif>
-                                                Document
-                                            </option>
-                                            <option value="ExpSaver"
-                                                    @if (old('documentType') == 'ExpSaver') selected @endif>Non
-                                                - Document
-                                            </option>
-                                            <option value="ExpSaverLC"
-                                                    @if (old('documentType') == 'ExpSaverLC') selected @endif>
-                                                Local
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="">
-                                <div class="form-group row">
-                                    <div class="col-md-3">
-                                        <label for="paymentTerms">Payment Terms</label>
-                                    </div>
-                                    <div class="col-md-9">
-                                        <select
-                                            class="form-control form-control-sm @error('paymentTerms') is-invalid @enderror"
-                                            name="paymentTerms" id="paymentTerms">
-                                            <option value="P/P" selected>Freight Prepaid</option>
-                                            {{--                                            <option value="F/C">Freight Collect</option>--}}
-                                            {{--                                            <option value="F/D">Free Domicile</option>--}}
-                                        </select>
-                                        <input type="hidden" name="paymentTermsName" id="paymentTermsName">
+                            <p></p>
+                            <p></p>
+                            <div class="row justify-content-center">
+                                {{-- volumetric weight--}}
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="volumetricWeight">Volumetric Weight</label>
+                                        <input type="text" readonly="readonly" name="volumetricWeight" id="volumetricWeight"
+                                               value="{{ old('volumetricWeight') }}"
+                                               class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                                     </div>
                                 </div>
                             </div>
@@ -758,7 +737,7 @@
                                     <label for="packageWeight">Package Weight </label>
                                     <input type="text" min="0.5" class="form-control form-control-sm  text-right"
                                            value="{{ old('packageWeight', '0.00') }}"
-                                           onchange="if((this.value < 0.50)){this.value = '0.50'}"
+{{--                                           onchange="if((this.value < 0.50)){this.value = '0.50'}"--}}
                                            placeholder="Package Weight"
                                            name="packageWeight" id="packageWeight">
                                     <span id="msg_package_weight" class="text-danger text-sm"></span>
@@ -773,41 +752,16 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- reference 1 --}}
                         <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="referenceOne">Reference #1 (Waybill Number)</label>
-                                <input type="text" name="referenceOne" value="{{ old('referenceOne') }}"
-                                       class="form-control form-control-sm" id="referenceOne"
-                                       placeholder="Reference #1">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        {{-- volumetric weight --}}
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="volumetricWeight">Volumetric Weight</label>
-                                <input type="text" readonly="readonly" name="volumetricWeight" id="volumetricWeight"
-                                       value="{{ old('volumetricWeight') }}"
-                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="chargeableWeight">Chargeable Weight</label>
-                                <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"
-                                       value="0.5"
-                                       class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
-                            </div>
-                        </div>
-                        {{-- reference 2 --}}
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="referenceTwo">Reference #2 (Other)</label>
-                                <input type="text" name="referenceTwo" value="{{ old('referenceTwo') }}"
-                                       class="form-control form-control-sm " id="referenceTwo"
-                                       placeholder="Reference #2">
+                            <div class="row justify-content-center">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="chargeableWeight">Chargeable Weight</label>
+                                        <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"
+                                               value="0.5"
+                                               class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -823,7 +777,7 @@
                                    class="form-control form-control-sm" readonly>
                             <input type="hidden" name="countryOfDestination" id="countryOfDestination"
                                    class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="shipmentType" id="shipmentType"
+                            <input type="hidden" name="shipmentType" id="documentType"
                                    class="form-control form-control-sm"
                                    readonly>
                             <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
@@ -1073,6 +1027,7 @@
 
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
+
     <script>
         $('#chargeableWeight').val($('#packageWeight').val());
 

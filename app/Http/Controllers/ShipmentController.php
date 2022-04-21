@@ -260,6 +260,16 @@ class ShipmentController extends Controller
         return $response;
     }
 
+    public function getDocumentType($packageWeight){
+        if($packageWeight <= 0.5){
+            return 'ExpSaverL'; //letter
+        }elseif(($packageWeight > 0.5) && ($packageWeight <= 5)){
+            return 'ExpSaverD'; //document
+        }elseif($packageWeight > 5){
+            return 'ExpSaver';
+        }
+    }
+
     /**
      * Store a newly created resource in storage.
      *
@@ -268,6 +278,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+//        dd($request);
 
         if ($request->hasFile('attachmentNames')) {
             //file size
@@ -384,7 +395,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->TotalPackages = 1;
             $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
             $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
-            $fitExpressShipmentInfor->DocumentType = $request->documentType;
+            $fitExpressShipmentInfor->DocumentType = $this->getDocumentType($request->chargeableWeight);
             $fitExpressShipmentInfor->TotalGrossWeight = (float)$request->packageWeight;
             $fitExpressShipmentInfor->TotalVolumeWeight = (float)$request->volumetricWeight;
             $fitExpressShipmentInfor->TotalVolume = (float)$request->packageVolume;
@@ -490,7 +501,7 @@ class ShipmentController extends Controller
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = $request->shipFromCountryCode;
             $data['DestCountryCode'] = $request->shipToCountryCode;
-            $data['ServiceClass'] = $request->documentType;
+            $data['ServiceClass'] = $this->getDocumentType($request->chargeableWeight) ;;
             $data['ServiceType'] = 'Export';
             $data['WeightinKG'] = (float)$request->chargeableWeight;
             $data['DeclaredValue'] = (float)str_replace(',', '', $request->declaredValueForCarriage);
@@ -622,7 +633,7 @@ class ShipmentController extends Controller
                         'ShipToCountry' => $request->shipToCountryOrTerritory,
                         'ShipFromAttentionName' => $request->shipToAttentionName,
                         'CompanyName' => $request->shipToName,
-                        'DocumentType' => $request->documentType,
+                        'DocumentType' => $this->getDocumentType($request->chargeableWeight),
                         'PaymentMode' => $request->paymentMethod,
                         'RefNo' => $request->transactionID,
                         'NetPayable' => (float)$request->netAmountPayable,
@@ -876,6 +887,7 @@ class ShipmentController extends Controller
                 'PRD.Height AS Height',
                 'PRD.ChgWeight AS ChgWeight',
                 'PRD.Packages AS Packages',
+                'PRD.PackageType AS PackageType',
                 'PRD.Description AS PackageDescription',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.CompanyName           AS ShipFromCompanyName',
@@ -975,7 +987,7 @@ class ShipmentController extends Controller
 
         // Add shipment Package
         $package = new Package();
-        $package->getPackagingType()->setCode(PackagingType::PT_PACKAGE); //02
+        $package->getPackagingType()->setCode($shipments->PackageType ?? '02'); // 02 my package 01 letter/envelope
         $package->getPackageWeight()->setWeight($shipments->ChgWeight);
         $weightUnit = new UnitOfMeasurement;
         $weightUnit->setCode(UnitOfMeasurement::UOM_KGS);//KGS
@@ -1345,6 +1357,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
+//        dd($request);s
         if ($request->hasFile('attachmentNames')) {
             //file size
             $maxsize = 2000000; // bytes for 2mb
@@ -1373,9 +1386,7 @@ class ShipmentController extends Controller
                     Alert::error('Description Error ', 'Attachment Must have a Descritption.')->persistent(true, false);
                     return redirect()->back()->withInput();
                 }
-
             }
-
         }
 
         if ($request->complete) {
@@ -1468,7 +1479,6 @@ class ShipmentController extends Controller
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
             DB::beginTransaction();
-
             //* update shipment
             $fitExpressShipmentInfor = FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                 'OfficeCode' => Auth::user()->OfficeCode,
@@ -1482,7 +1492,7 @@ class ShipmentController extends Controller
                 'TotalPackages' => $request->packageQuantity ?? null,
                 'PaymentTerms' => $request->paymentTerms,
                 'PaymentTermsName' => $request->paymentTermsName,
-                'DocumentType' => $request->documentType,
+                'DocumentType' => $this->getDocumentType($request->chargeableWeight),
                 'TotalGrossWeight' => (float)str_replace(',', '', $request->packageWeight) ?? null,
                 'TotalVolumeWeight' => (float)str_replace(',', '', $request->volumetricWeight) ?? null,
                 'TotalVolume' => (float)str_replace(',', '', $request->packageVolume) ?? null,
@@ -1577,7 +1587,7 @@ class ShipmentController extends Controller
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = $request->shipFromCountryCode;
             $data['DestCountryCode'] = $request->shipToCountryCode;
-            $data['ServiceClass'] = $request->documentType;
+            $data['ServiceClass'] = $this->getDocumentType($request->chargeableWeight);
             $data['ServiceType'] = 'Export';
             $data['WeightinKG'] = (float)str_replace(',', '', $request->chargeableWeight);
             $data['DeclaredValue'] = (float)str_replace(',', '', $request->declaredValueForCarriage);
@@ -1712,7 +1722,7 @@ class ShipmentController extends Controller
                         'ShipToCountry' => $request->shipToCountryOrTerritory,
                         'ShipFromAttentionName' => $request->shipToAttentionName,
                         'CompanyName' => $request->shipToName,
-                        'DocumentType' => $request->documentType,
+                        'DocumentType' => $this->getDocumentType($request->chargeableWeight),
                         'PaymentMode' => $request->paymentMethod,
                         'RefNo' => $request->transactionID,
                         'NetPayable' => (float)$request->netAmountPayable,
