@@ -72,7 +72,7 @@ class User extends Authenticatable
     }
 
     public function canCancelShipment()
-    { 
+    {
         return $this->userProfile->CancelShipment ?? 0;
     }
 
@@ -87,4 +87,5 @@ class User extends Authenticatable
             ->pluck('BankCharges');
         return $bankCharges[0] ?? 0.025;
     }
+
 }

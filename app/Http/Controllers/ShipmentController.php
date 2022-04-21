@@ -1030,7 +1030,8 @@ class ShipmentController extends Controller
         //shipment number of packages
         $shipment->setNumOfPiecesInShipment($shipments->Packages);
 
-        // dd($shipment);
+//         dd($shipment);
+//         exit();
         // Get shipment info
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '9W376F' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
