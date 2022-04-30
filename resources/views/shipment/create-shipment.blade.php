@@ -153,7 +153,7 @@
                                     name="shipFromAddressLineOne" id="shipFromAddressLineOne"
                                     aria-label="Ship From Address Line 1" value="{{ old('shipFromAddressLineOne') }}"
                                     placeholder="The Ship from street address including name and number"
-                                    onkeyup="countChar(this,30,'addresslineOneCountVal')">
+                                    onkeyup="countChar(this,35,'addresslineOneCountVal')">
 
                                 <span id="msg_ship_from_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineOne')
@@ -187,7 +187,7 @@
                                     name="shipFromAddressLineTwo" id="shipFromAddressLineTwo"
                                     value="{{ old('shipFromAddressLineTwo') }}"
                                     placeholder="Alternative Ship from street address"
-                                    onkeyup="countChar(this,30,'addresslineTwoCountVal')">
+                                    onkeyup="countChar(this,35,'addresslineTwoCountVal')">
                                 <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineTwo')
                                     <span class="invalid-feedback">
@@ -416,7 +416,7 @@
                                     name="shipToAddressLineOne" value="{{ old('shipToAddressLineOne') }}"
                                     id="shipToAddressLineOne" aria-label="Ship From Address Line"
                                     placeholder="The Ship To street address including name and number "
-                                    onkeyup="countChar(this,30,'ToAddresslineOneCountVal')">
+                                    onkeyup="countChar(this,35,'ToAddresslineOneCountVal')">
 
 
                                 <span id="msg_ship_to_address_line_one" class="text-danger text-sm"></span>
@@ -444,7 +444,7 @@
                                     value="{{ old('shipToAddressLineTwo') }}" id="shipToAddressLineTwo"
                                     aria-label="Ship To Address Line Two"
                                     placeholder="Alternative Ship To street address including name and number"
-                                    onkeyup="countChar(this,30,'ToAddresslineTwoCountVal')">
+                                    onkeyup="countChar(this,35,'ToAddresslineTwoCountVal')">
 
 
                                 <span id="msg_ship_to_address_line_two" class="text-danger text-sm"></span>
@@ -628,9 +628,9 @@
                                                     <div class="col-md-4">
                                                         <label for="length">Length (CM)</label>
                                                         <input type="text"
-                                                            class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
+                                                            class="form-control form-control-sm   @error('packageLength') is-invalid @enderror num_input"
                                                             placeholder="Length" name="packageLength" id="packageLength"
-                                                            min="1.00" value="{{ old('packageLength', 1.0) }}">
+                                                             value="{{ old('packageLength') }}">
                                                         <span id="msg_package_length" class="text-danger text-sm"></span>
                                                     </div>
                                                     <div class="col-md-4">
@@ -638,7 +638,7 @@
                                                         <input type="text"
                                                             class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
                                                             placeholder="Width" min="1.00"
-                                                            value="{{ old('packageWidth', 1.0) }}" name="packageWidth"
+                                                            value="{{ old('packageWidth') }}" name="packageWidth"
                                                             id="packageWidth">
                                                         <span id="msg_package_width" class="text-danger text-sm"></span>
                                                     </div>
@@ -647,7 +647,7 @@
                                                         <input type="text"
                                                             class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
                                                             placeholder="Height" name="packageHeight" id="packageHeight"
-                                                            min="1.00" value="{{ old('packageHeight', 1.0) }}">
+                                                            min="1.00" value="{{ old('packageHeight') }}">
                                                         <span id="msg_package_height" class="text-danger text-sm"></span>
                                                     </div>
                                                     {{-- <div class="col-md-3"> --}}
@@ -721,7 +721,7 @@
                                                     <input type="hidden" name="declaredValueForCarriageCurr" value="USD">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
-                                                            <label for="referenceOne" style="font-size: 14px" class="pb-0 mb-0">Reference #1(AWB NO.)</label>
+                                                            <label for="referenceOne" style="font-size: 14px" class="pb-0 mb-0">Reference #1(AWB NO.)</label> <br>
                                                             <label for="" style="font-size: 10px;" class="font-italic font-weight-bolder">Barcoded <input type="checkbox" name="barcodeIndicator" id="barcodeIndicator" class=""></label>
                                                             <input type="text" name="referenceOne"
                                                                 value="{{ old('referenceOne') }}"
@@ -851,6 +851,8 @@
                         <div class="col-md-6">
                             <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
                                 readonly>
+                            <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm"
+                                   readonly>
                             <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
                                 class="form-control form-control-sm" readonly>
                             <input type="hidden" name="countryOfDestination" id="countryOfDestination"
@@ -1108,126 +1110,6 @@
             e.preventDefault();
             addPackage();
         });
-        /**
-         *
-
-        /*calculate adn show package summary*/
-        function packageSummary() {
-            /*Get the total number of packages and sum of chargeable weight*/
-            let totalPackages = packages.length;
-            $.map(packages, function( val, i ) {
-                totalChargeableWeight += parseFloat(val.chargeableWeight);
-                totalVolumeWeight += parseFloat(val.volumetricWeight);
-                totalDeclaredValue += parseFloat(val.declaredValueForCarriage);
-                isInsured += parseFloat(val.insuranceCheckBox);
-                totalVolume += parseFloat(val.packageVolume);
-                totalPackageWeight += parseFloat(val.packageWeight);
-            });
-
-            $('#totalPackages').text(totalPackages);
-            $('#totalChargeableWeight').text(Number(totalChargeableWeight).toFixed(2));
-            $('#totalVolumeWeight').text(Number(totalVolumeWeight).toFixed(4));
-            $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(2));
-            $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue));
-
-            $('#chgWeightTblDisp').text(Number(totalChargeableWeight).toFixed(2)+' KG');
-
-            /*Add package summary to the packages array for revenue calculation*/
-            package_summary = [];
-            package_summary.push({
-                'totalPackages': totalPackages,
-                'totalPackageWeight': totalPackageWeight,
-                'totalChargeableWeight': totalChargeableWeight,
-                'totalVolumeWeight': totalVolumeWeight,
-                'totalVolume': totalVolume,
-                'totalDeclaredValue': totalDeclaredValue,
-                'isInsured': isInsured > 0 ? 1 :0,
-                'docType': getDocumentType(totalChargeableWeight),
-            });
-        }
-
-        /* create pakage list */
-        function createPackageUI(packageArray) {
-            /*Remove everything from the package then add new array*/
-            $('.packages').empty();
-            packageArray.forEach(function(package, index, arr) {
-                let packageDisp = `<fieldset class="package border m-1 p-0 rounded bg-gradient-light text-small fs-7">
-                                            <div class="row">
-                                                <div class="col col-md-5">
-                                                    Size: <span id="packageSize">${package.packageLength}(L)${package.packageWidth}(W)${package.packageLength}(H)</span>
-                                                </div>
-                                                <div class="col col-md-3">
-                                                    Weight: <span id="packageChgWeight">${package.chargeableWeight}(KG)</span>
-                                                </div>
-                                                <div class="col col-md-3">
-                                                    <a href="#" id='${index}' onclick="editPackage('${index}')" class="editPackage btn btn-sm btn-outline-warning">
-                                                        <i class="icofont-edit-alt"></i>
-                                                    </a>
-                                                    <a href="#"  id='${index}' onclick="deletePackage('${index}')" class="deletePackage btn btn-sm btn-outline-danger">
-                                                        <i class="icofont-trash"></i>
-                                                    </a>
-                                                </div>
-                                                </div></fieldset>`;
-                $('#displayPackages').append(packageDisp);
-            });
-        }
-
-        /*EDIT: package - pop from the array then push it back then reload the package*/
-        function editPackage(pkg_id) {
-            console.log('Editing');
-            /*Get current package index*/
-            let editPackage = packages[pkg_id];
-            /*Repopulate the form*/
-                $('#packageType').val(editPackage.packageType);
-                $('#packageWeight').val(editPackage.packageWeight);
-                $('#packageLength').val(editPackage.packageLength);
-                $('#packpackageTypeageWidth').val(editPackage.packageWidth);
-                $('#packageHeight').val(editPackage.packageHeight);
-                $('#insuranceCheckBox').prop('checked', editPackage.insuranceCheckBox);
-                $('#barcodeIndicator').prop('checked', editPackage.barcodeIndicator);
-                $('#declaredValueForCarriage').val(editPackage.declaredValueForCarriage);
-                $('#referenceOne').val(editPackage.referenceOne);
-                $('#referenceTwo').val(editPackage.referenceTwo);
-                $('#volumetricWeight').val(editPackage.volumetricWeight);
-                $('#chargeableWeight').val(editPackage.chargeableWeight);
-
-            /*Remove package from the array because it will be pushed again*/
-            packages.splice(pkg_id, 1);
-            /*Reload the packages*/
-            createPackageUI(packages);
-
-            packageSummary();
-        }
-
-        /*DELETE: PACKAGE - pop from the array*/
-        function deletePackage(pkg_id) {
-
-            let choice = confirm('Are you Sure ?');
-            if (choice) {
-                /*pop it from the array*/
-                packages.splice(pkg_id, 1);
-                /*Reload the packages*/
-                createPackageUI(packages);
-                clearPackageSummary();
-                packageSummary();
-            }
-        }
-        function clearPackageSummary(){
-                totalChargeableWeight = 0;
-                totalVolumeWeight=0;
-                totalVolume =0;
-                totalPackageWeight=0;
-                totalDeclaredValue=0;
-                isInsured = 0;
-
-            /**Update package summary*/
-            $('#totalPackages').text(0);
-            $('#totalChargeableWeight').text('0.00');
-            $('#totalVolumeWeight').text('0.0000');
-            $('#totalPackageWeight').text('0.00');
-            $('#totalDeclaredValue').text('0.00');
-        }
-
 
         /*Package Type on change function*/
         $('#packageType').on('change', function() {
@@ -1269,9 +1151,6 @@
             $('#displayPackages').empty();
 
             clearPackageSummary();
-
-            console.log(packages);
-            console.log(package_summary);
 
         });
 

@@ -69,20 +69,22 @@
                                 {{ $data['UPSTrackingNo'] }}
                             </td>
                         </tr>
-                        <tr class="details">
-                            <td>No of Packages</td>
-                            <td>{{ $data['TotalPackages'] }}</td>
-                        </tr>
-                        <tr class="details">
-                            <td>Weight</td>
-                            <td>{{ number_format($data['TotalChgWeight'], 2) }} {{ $data['UOMWeight'] }}</td>
-                        </tr>
-                        <tr class="details">
-                            <td>Dimension</td>
-                            <td>{{ $data['Length'] }}L <i>&#215;</i> {{ $data['Width'] }}W <i>&#215;</i>
-                                {{ $data['Height'] }}H ({{ $data['UOMDimensions'] }})
-                            </td>
-                        </tr>
+                        @if ($data['DocumentType'] != 'ExpSaverL')
+                            <tr class="details">
+                                <td>No of Packages</td>
+                                <td>{{ $data['TotalPackages'] }}</td>
+                            </tr>
+                            <tr class="details">
+                                <td>Weight</td>
+                                <td>{{ number_format($data['TotalChgWeight'], 2) }} {{ $data['UOMWeight'] }}</td>
+                            </tr>
+                            <tr class="details">
+                                <td>Dimension</td>
+                                <td>{{ $data['Length'] }}L <i>&#215;</i> {{ $data['Width'] }}W <i>&#215;</i>
+                                    {{ $data['Height'] }}H ({{ $data['UOMDimensions'] }})
+                                </td>
+                            </tr>
+                        @endif              
                         <tr class="details">
                             <td>Destination Country</td>
                             <td>{{ $data['ShipToCountry'] }}</td>
@@ -115,7 +117,7 @@
                         </tr>
                         <tr class="">
                             <td>Amount Received</td>
-                            <td style="text-align: left">{{ number_format($data['NetPayable'],2) }}</td>
+                            <td style="text-align: left">KSH. {{ number_format($data['NetPayable'],2) }}/-</td>
                         </tr>
                     </table>
                 </div>

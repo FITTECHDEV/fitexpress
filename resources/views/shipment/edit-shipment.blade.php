@@ -559,248 +559,269 @@
                 </div>
             </div>
             <div id="step-3" class="tab-pane" role="tabpanel" aria-labelledby="step-3">
-                <div class="row ">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="descriptionOfGoods">Description of goods <span
-                                    class="text-danger">*</span></label>
-                                    <input type="text" name="descriptonOfGoods" id="descriptonOfGoods"
-                                    value="{{ old('descriptonOfGoods', $product_details->Description) }}" class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">
-                            {{-- <textarea name="descriptonOfGoods" id="descriptonOfGoods"
-                                class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror ">{{ old('descriptonOfGoods', $product_details->Description) }}</textarea> --}}
-                            @error('descriptionOfGoods')
-                            <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- declared value for carriage --}}
-                    <div class="col-md-6">
-                        <div class="form-group row">
-                            <div class="col-md-4">
-                                <label for="">Declared Value <span style="color: red">*</span><i
-                                        data-toggle="tooltip" title="" class="icofont-info-circle"
-                                        data-original-title="Declared Value of Carriage"></i></label>
-                                <input type="text" name="declaredValueForCarriage"
-                                    class="form-control form-control-sm @error('declaredValueForCarriage')  is-invalid @enderror number_input num_input"
-                                    value="{{ old('declaredValueForCarriage', $product_details->DeclaredValue) }}"
-                                    id="declaredValueForCarriage" placeholder="Declared Value for carriage">
-                                <span id="msg_declared_value_for_carriage" class="text-danger text-sm"></span>
-                                @error('declaredValueForCarriage')
-                                <span class="invalid-feedback">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
-                            </div>
-                            <div class="col-md-4">
-                                <label for="declaredValueForCarriageCurr">Currency</label>
-                                {{-- <select name="declaredValueForCarriageCurr" id="declaredValueForCarriageCurr"
-                                    class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror">
-                                    <option value="KES" @if(old('declaredValueForCarriageCurr', $product_details->DeclaredValueCurr) == 'KES') selected @endif>KSH</option>
-                                    <option value="USD" @if(old('declaredValueForCarriageCurr', $product_details->DeclaredValueCurr) == 'USD') selected @endif>USD</option>
-                                </select> --}}
-                                <select name="declaredValueForCarriageCurr" id="declaredValueForCarriageCurr"
-                                    class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror">
-                                    <option value="" disabled selected></option>
-                                    @foreach ($currencies as $currency)
-                                    <option value="{{ $currency->CurrencyCode }}" id="{{ $currency->CurrencyID }}" @if(old('declaredValueForCarriageCurr', $product_details->DeclaredValueCurr)== $currency->CurrencyCode) selected
-                                        @endif>{{ $currency->CurrencyCode }}</option>
-                                    @endforeach
-                                    <input type="hidden" value="{{ old("declaredValueForCarriageCurrID", $product_details->BillingCurrencyID) }}" name="declaredValueForCarriageCurrID" id="declaredValueForCarriageCurrID">
-                                    {{-- <option value="KES" selected>KSH</option>
-                                    <option value="USD">USD</option> --}}
-                                </select>
-                            </div>
-                            <div class="col-md-4 text-center">
-                                <label for="insuranceCheckBox" class="form-label control-label">Insurance
-                                    Required</label> <br>
-                                    <input type="checkbox" name="insuranceCheckBox" id="insuranceCheckBox"
-                                           @if(old('insuranceCheckBox', $shipment_package->IsInsured)) checked @endif
-                                           class="form-check-input control-md">
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 <div class="row">
-                    {{-- package type --}}
                     <div class="col-md-6">
+                        <!-- Shipment Description -->
                         <div class="row">
+                            <label for="descriptionOfGoods" class="control-label col-md-4">Shipment
+                                Description
+                                <span class="text-danger">*</span>
+                            </label>
                             <div class="col-md-8">
-                                <label for="packageType">Package Type<span style="color: red">*</span></label>
-                                <select class="custom-select @error('packageType') is-invalid @enderror"
-                                    name="packageType" id="packageType">
-                                    <option value="02" @if(old('packageType', trim($product_details->PackageType)) == "02") selected @endif>My Packaging</option>
-                                    <option value="01" @if(old('packageType', trim($product_details->PackageType)) == "01") selected @endif>UPS Express Envelope </option>
-                                </select>
-                                <input type="hidden" name="packageTypeName" id="packageTypeName"
-                                    value="{{ old('packageTypeName',$product_details->PackageName) }}">
-                                <span id="msg_package_type" class="text-danger text-sm"></span>
-                                @error('packageType')
+                                <input type="text" value="{{ old('descriptonOfGoods', $shipment_package->GoodDescription) }}" name="descriptonOfGoods"
+                                       id="descriptonOfGoods"
+                                       class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror">
+                                @error('descriptionOfGoods')
                                 <span class="invalid-feedback">
-                                    <strong>{{ $message }}</strong>
-                                </span>
+                                            <strong>{{ $message }}</strong>
+                                        </span>
                                 @enderror
                             </div>
-                            <div class="col-md-4">
-                                <label for="packageQuantity">Quantity</label>
-                                <input type="number" name="packageQuantity" id="packageQuantity" min="1"
-                                    onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
-                                    value="{{ old('packageQuantity', $product_details->Packages) }}"
-                                    class="form-control form-control-sm text-right number_input p-1">
-                                <span id="msg_package_quantity" class="text-danger text-sm"></span>
-                            </div>
                         </div>
-
-                    </div>
-                    <div class="col-md-6">
+                        <!-- package info-->
                         <div class="row">
-                            {{-- reference 1 --}}
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="referenceOne">Reference #1 (Waybill Number)</label>
-                                    <input type="text" name="referenceOne"
-                                           value="{{ old('referenceOne', $shipment_package->ShipmentReferenceNo1) }}"
-                                           class="form-control form-control-sm" id="referenceOne" placeholder="Reference #1 (Waybill Number)">
+                            <div class="col-md-12">
+                                <div class="card card-inverse-info">
+                                    <div class="card-header fs-6 p-1">Package Details
+
+                                            <div class="float-right">
+                                                {{--                                                <a href="#" class="btn btn-sm btn-outline-info" id="addPackage">--}}
+                                                {{--                                                    <i class="icofont-plus-circle"></i> Add Package--}}
+                                                {{--                                                </a>--}}
+                                                <a href="#" class="btn btn-sm btn-outline-success updatePackage" onclick="updatePackage(this.id);">
+                                                    {{-- <i class="icofont-refresh"></i> --}} Add / Update Package
+                                                </a>
+                                            </div>
+                                    </div>
+                                    <div class="card-body pt-1 pb-0">
+                                        <fieldset class="package rounded">
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <label for="packageType">Package Type<span
+                                                            style="color: red">*</span></label>
+                                                    <select
+                                                        class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
+                                                        name="packageType" id="packageType" readonly>
+                                                        Document Type
+                                                        <option value="02"
+                                                                @if ($shipment_package->PackageType == '02') selected @else disabled @endif>My
+                                                            Packaging
+                                                        </option>
+                                                        <option value="01"
+                                                                @if ($shipment_package->PackageType == '01') selected @else disabled @endif>UPS
+                                                            Express
+                                                            Envelope
+                                                        </option>
+                                                    </select>
+                                                    <input type="hidden" name="packageTypeName" id="packageTypeName">
+                                                    <span id="msg_package_type" class="text-danger text-sm"></span>
+                                                    @error('packageType')
+                                                    <span class="invalid-feedback">
+                                                                <strong>{{ $message }}</strong>
+                                                            </span>
+                                                    @enderror
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label for="packageQuantity">Identical Quantity</label>
+                                                    <input type="number" name="packageQuantity" id="packageQuantity"
+                                                           min="1"
+                                                           onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
+                                                           UOM value="{{ old('packageQuantity', 1) }}"
+                                                           class="form-control form-control-sm text-right number_input" readonly>
+                                                    <span id="msg_package_quantity" class="text-danger text-sm"></span>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label for="packageWeight" class="control-label">Package
+                                                            Weight (KGS)</label>
+                                                        <div class="">
+                                                            <input type="text" min="0.50"
+                                                                   class="form-control form-control-sm  text-right"
+                                                                   value="{{ old('packageWeight') }}"
+                                                                   onchange="if((this.value < 0.50)){this.value = 0.50}"
+                                                                   placeholder="" name="packageWeight"
+                                                                   id="packageWeight">
+                                                            <span id="msg_package_weight"
+                                                                  class="text-danger text-sm"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row mt-0 pt-0">
+                                                <div class="col-md-4">
+                                                    <label for="length">Length (CM)</label>
+                                                    <input type="text"
+                                                           class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
+                                                           placeholder="" name="packageLength" id="packageLength"
+                                                           min="1.00" value="{{ old('packageLength') }}">
+                                                    <span id="msg_package_length" class="text-danger text-sm"></span>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label for="width">Width (CM)</label>
+                                                    <input type="text"
+                                                           class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
+                                                           placeholder="" min="1.00"
+                                                           value="{{ old('packageWidth') }}" name="packageWidth"
+                                                           id="packageWidth">
+                                                    <span id="msg_package_width" class="text-danger text-sm"></span>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label for="height">Height (CM)</label>
+                                                    <input type="text"
+                                                           class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
+                                                           placeholder="" name="packageHeight" id="packageHeight"
+                                                           min="1.00" value="{{ old('packageHeight') }}">
+                                                    <span id="msg_package_height" class="text-danger text-sm"></span>
+                                                </div>
+                                                {{-- <div class="col-md-3"> --}}
+                                                {{-- <label for="height">UOM <i class="icofont-info-circle" --}}
+                                                {{-- data-toggle="tooltip" --}}
+                                                {{-- title="Length Unit Of Measure"></i></label> --}}
+                                                {{-- <select name="uomDimension" id="uomDimension" --}}
+                                                {{-- class="form-control form-control-sm @error('uomDimension') is-invalid @enderror"> --}}
+                                                {{-- <option value="CM" selected>CM</option> --}}
+                                                {{-- <option value="M" disabled>M</option> --}}
+                                                {{-- </select> --}}
+                                                {{-- <span id="msg_package_height" --}}
+                                                {{-- class="text-danger text-sm"></span> --}}
+                                                {{-- </div> --}}
+                                            </div>
+                                            <div class="row">
+                                                {{-- <div class="col-md-4"> --}}
+                                                {{-- <div class="form-group"> --}}
+                                                {{-- <label for="uonWeight" class="control-label"> --}}
+                                                {{-- UOM <i class="icofont-info-circle" data-toggle="tooltip" --}}
+                                                {{-- title="Weight Unit Of Measure"></i> --}}
+                                                {{-- </label> --}}
+                                                {{-- <div class=""> --}}
+                                                {{-- <select name="uomWeight" id="uomWeight" --}}
+                                                {{-- class="form-control form-control-sm"> --}}
+                                                {{-- <option value="KG" selected>KG</option> --}}
+                                                {{-- <option value="T" disabled>Tonnes</option> --}}
+                                                {{-- </select> --}}
+                                                {{-- </div> --}}
+                                                {{-- </div> --}}
+                                                {{-- </div> --}}
+                                            </div>
+                                            <div class="row">
+                                                <div class="col col-md-4 ">
+                                                    <label for="" style="font-size: 14px" class="pb-0 mb-0">Declared Value(USD)<span style="color: red" data-toggle="tooltip"  title="Value of Goods">*</span></label>
+                                                    <label for="" style="font-size: 10px;" class="font-italic font-weight-bolder">Insurance Required
+                                                        <input type="checkbox" name="insuranceCheckBox"
+                                                               id="insuranceCheckBox" class=""></label>
+                                                    <input type="text" name="declaredValueForCarriage"
+                                                           class="form-control form-control-sm @error('declaredValueForCarriage') is-invalid @enderror number_input num_input"
+                                                           value="{{ old('declaredValueForCarriage') }}"
+                                                           id="declaredValueForCarriage" placeholder="Declared Value">
+                                                    <span id="msg_declared_value_for_carriage"
+                                                          class="text-danger text-sm"></span>
+                                                    @error('declaredValueForCarriage')
+                                                    <span class="invalid-feedback">
+                                                                <strong>{{ $message }}</strong>
+                                                            </span>
+                                                    @enderror
+                                                </div>
+                                                {{-- <div class="col-md-4"> --}}
+                                                {{-- <label for="declaredValueForCarriageCurr">Currency</label> --}}
+                                                {{-- <select name="declaredValueForCarriageCurr" --}}
+                                                {{-- id="declaredValueForCarriageCurr" --}}
+                                                {{-- class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror"> --}}
+                                                {{-- <option value="" disabled selected></option> --}}
+                                                {{-- @forelse ($currencies as $currency) --}}
+                                                {{-- <option value="{{ $currency->CurrencyCode }}" --}}
+                                                {{-- id="{{ $currency->CurrencyID }}" --}}
+                                                {{-- @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif> --}}
+                                                {{-- {{ $currency->CurrencyCode }}</option> --}}
+                                                {{-- @empty --}}
+                                                {{-- <option value="" disabled>No Currencies</option> --}}
+                                                {{-- @endforelse --}}
+                                                {{-- </select> --}}
+                                                {{-- <input type="hidden" --}}
+                                                {{-- value="{{ old('declaredValueForCarriageCurrID') }}" --}}
+                                                {{-- name="declaredValueForCarriageCurrID" --}}
+                                                {{-- id="declaredValueForCarriageCurrID"> --}}
+                                                {{-- </div> --}}
+                                                <input type="hidden" name="declaredValueForCarriageCurr" value="USD">
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label for="referenceOne" style="font-size: 14px" class="pb-0 mb-0">Reference #1(AWB NO.)</label>
+                                                        <label for="" style="font-size: 10px;" class="font-italic font-weight-bolder">Barcoded <input type="checkbox" name="barcodeIndicator" id="barcodeIndicator" class=""></label>
+                                                        <input type="text" name="referenceOne"
+                                                               value="{{ old('referenceOne') }}"
+                                                               class="form-control form-control-sm" id="referenceOne"
+                                                               placeholder="Reference #1">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label for="referenceTwo" style="font-size: 14px" class="pb-0 mb-0">Reference #2(Other)</label> <br>
+                                                        <label for="referenceTwo"> &nbsp;</label>
+                                                        <input type="text" name="referenceTwo"
+                                                               value="{{ old('referenceTwo') }}"
+                                                               class="form-control form-control-sm " id="referenceTwo"
+                                                               placeholder="Reference #2">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="volumetricWeight">Package Volumetric Weight</label>
+                                                        <input type="text" readonly="readonly" name="volumetricWeight"
+                                                               id="volumetricWeight"
+                                                               value="0.0000"
+                                                               class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="chargeableWeight">Package Chargeable Weight</label>
+                                                        <input type="text" readonly="readonly" name="chargeableWeight"
+                                                               id="chargeableWeight" value="0.00"
+                                                               class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>
                                 </div>
                             </div>
-                            {{-- reference 2 --}}
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="referenceTwo">Reference #2 (Other)</label>
-                                    <input type="text" name="referenceTwo"
-                                           value="{{ old('referenceTwo', $shipment_package->ShipmentReferenceNo2) }}"
-                                           class="form-control form-control-sm " id="referenceTwo" placeholder="Reference #2 (Other)">
+                        </div>
+                    </div>
+                    <div class="col-md-6 pl-1">
+                        <div class="row mt-1">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header">Package(s)</div>
+                                    <div class="card-body p-1" style="overflow-y: auto; height: 150px;">
+                                        <div class="packages" id="displayPackages"></div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-                <div class="row">
-                    {{-- package dimension --}}
-                    <div class="col-md-6" id="package_dimension">
-                        <label for="packageDimension">Package Dimention </label>
-                        <div class="row">
-                            <div class="col-md-3">
-                                <label for="length">Length</label>
-                                <input type="text"
-                                    class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
-                                    placeholder="Length" name="packageLength" id="packageLength" min="1.00"
-                                    value="{{old('packageLength', $product_details ->Length)}}">
-                                <span id="msg_package_length" class="text-danger text-sm"></span>
-                            </div>
-                            <div class="col-md-3">
-                                <label for="width">Width</label>
-                                <input type="text"
-                                    class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
-                                    placeholder="Width" min="1.00"
-                                    value="{{old('packageWidth', $product_details->Width)}}" name="packageWidth"
-                                    id="packageWidth">
-                                <span id="msg_package_width" class="text-danger text-sm"></span>
-                            </div>
-                            <div class="col-md-3">
-                                <label for="height">Height</label>
-                                <input type="text"
-                                    class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
-                                    placeholder="Height" name="packageHeight" id="packageHeight" min="1.00"
-                                    value="{{old('packageHeight', $product_details->Height)}}">
-                                <span id="msg_package_height" class="text-danger text-sm"></span>
-                            </div>
-                            <div class="col-md-3">
-                                <label for="height">UOM <i class="icofont-info-circle" data-toggle="tooltip"
-                                        title="Length Unit Of Measure"></i></label>
-                                <select name="uomDimension" id="uomDimension"
-                                    class="form-control form-control-sm @error('uomDimension') is-invalid @enderror">
-                                    <option value="CM" @if(old('uomDimension', $product_details ->UOMDimensions)=="CM")
-                                        selected @endif>CM</option>
-                                    <option value="M" @if(old('uomDimension', $product_details ->UOMDimensions)=="M")
-                                        selected @endif>M</option>
-                                </select>
-                                <span id="msg_package_height" class="text-danger text-sm"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-{{--                        <div class="">--}}
-{{--                            <div class="form-group row">--}}
-{{--                                <div class="col-md-3">Document Type</div>--}}
-{{--                                <div class="col-md-9">--}}
-{{--                                    <select--}}
-{{--                                        class="form-control form-control-sm @error('documentType') is-invalid @enderror"--}}
-{{--                                        name="documentType" id="documentType">--}}
-{{--                                        <option value="ExpSaverL" @if(old('documentType', $shipment_package ->--}}
-{{--                                            DocumentType) == "ExpSaverL") selected @endif>Letter</option>--}}
-{{--                                        <option value="ExpSaverD" @if(old('documentType', $shipment_package ->--}}
-{{--                                            DocumentType) == "ExpSaverD") selected @endif>Document</option>--}}
-{{--                                        <option value="ExpSaver" @if(old('documentType', $shipment_package ->--}}
-{{--                                            DocumentType) == "ExpSaver") selected @endif>Non - Document</option>--}}
-{{--                                    </select>--}}
-{{--                                </div>--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                        <div class="">--}}
-{{--                            <div class="form-group row">--}}
-{{--                                <div class="col-md-3">--}}
-{{--                                    <label for="paymentTerms">Payment Terms</label>--}}
-{{--                                </div>--}}
-{{--                                <div class="col-md-9">--}}
-{{--                                    <select--}}
-{{--                                        class="form-control form-control-sm @error('paymentTerms') is-invalid @enderror"--}}
-{{--                                        name="paymentTerms" id="paymentTerms">--}}
-{{--                                        <option value="P/P"  selected>Freight Prepaid</option>--}}
-{{--                                        <option value="F/C" @if(old('paymentTerms', $shipment_package->PaymentTerms) ==--}}
-{{--                                            "F/C" ) selected @endif>Freight Collect</option>--}}
-{{--                                        <option value="F/D" @if(old('paymentTerms', $shipment_package->PaymentTerms) ==--}}
-{{--                                            "F/D" ) selected @endif>Free Domicile</option>--}}
-{{--                                    </select>--}}
-                                    <input type="hidden" name="paymentTermsName" id="paymentTermsName"
-                                        value="{{ old('paymentTermsName', $shipment_package->PaymentTermsName) }}">
-{{--                                </div>--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-                        {{-- volumetric weight --}}
-                        <div class="row justify-content-center">
-                            <div class="col-md-6">
-                                <label for="volumetricWeight">Volumetric Weight</label>
-                                <input type="text" readonly="readonly" name="volumetricWeight" id="volumetricWeight"
-                                       value="{{ old('volumetricWeight', $product_details ->VolumeWeight) }}"
-                                       class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    {{-- package weight --}}
-                    <div class="col-md-6">
-                        <div class="row">
-                            <div class="col-md-9">
-                                <label for="packageWeight">Package Weight </label>
-                                <input type="text" min="0.5" class="form-control form-control-sm  text-right"
-                                    value="{{ old('packageWeight', $product_details ->GrossWeight) }}"
-                                    onchange="if((this.value < 0.5)){this.value = 0.50}" placeholder="Package Weight"
-                                    name="packageWeight" id="packageWeight">
-                                <span id="msg_package_weight" class="text-danger text-sm"></span>
-                            </div>
-                            <div class="col-md-3">
-                                <label for="uonWeight">UOM <i class="icofont-info-circle" data-toggle="tooltip"
-                                        title="Weight Unit Of Measure"></i></label>
-                                <select name="uomWeight" id="uomWeight" class="form-control form-control-sm">
-                                    <option value="KG" @if(old('uomWeight', $product_details ->UOMWeight) == "KG")
-                                        selected @endif>KG</option>
-                                    <option value="T" @if(old('uomWeight', $product_details ->UOMWeight) == "T")
-                                        selected @endif>Tonnes</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 ">
-                        <div class="row justify-content-center">
-                            <div class="form-group col-md-6">
-                                <label for="chargeableWeight">Chargeable Weight</label>
-                                <input type="text" readonly="readonly" name="chargeableWeight" id="chargeableWeight"
-                                       value="{{ old('chargeableWeight', number_format($product_details ->ChgWeight, 2)) }}}"
-                                       class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
+                                <div class="card card-info mt-2">
+                                    <div class="card-header">
+                                        <h3>Summary</h3>
+                                    </div>
+                                    <div class="card-body table-responsive">
+                                        <table class="table table-info table-sm table-bordered display responsive">
+                                            <thead>
+                                                <th>Packages</th>
+                                                <th>Package weight</th>
+                                                <th>Volume weight</th>
+                                                <th>Chargeable Weight</th>
+                                                <th>Declared Value</th>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><span id="totalPackages"></span></td>
+                                                    <td><span id="totalPackageWeight"></span></td>
+                                                    <td><span id="totalVolumeWeight"></span></td>
+                                                    <td><span id="totalChargeableWeight"></span></td>
+                                                    <td><span id="totalDeclaredValue"></span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -813,6 +834,8 @@
                     <div class="col-md-6">
                         <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
                             readonly>
+                        <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm"
+                               readonly>
                         <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
                             class="form-control form-control-sm" readonly>
                         <input type="hidden" name="countryOfDestination" id="countryOfDestination"
@@ -1083,10 +1106,16 @@
 <script>
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
+    packages =  ({!! json_encode($product_details) !!});
+    /** console.log(packages);
+    Create UI*/
+    createPackageUI(packages);
+    packageSummary();
+
     /**? get user's bank charges*/
     let bank_charges = `{{ $user->bankCharges() }}`;
 
-        $('#paymentMethod').on('change', function() {
+    $('#paymentMethod').on('change', function() {
             /*Clear the transaction id val*/
             $('#transactionID').val('');
             /*Get the transaction more choice*/
@@ -1097,6 +1126,24 @@
                 reverseTransactionCharges();
             }
         });
+
+         /*Append packages*/
+         $('form').on('submit', function(){
+            let stringPackages = JSON.stringify(packages);
+            let string_package_summary = JSON.stringify(package_summary);
+            $("<input>").attr({
+            'type':'hidden',
+            'name':'packages'
+            }).val(stringPackages).appendTo(this);
+
+            $("<input>").attr({
+                'type':'hidden',
+                'name':'packageSummary'
+            }).val(string_package_summary).appendTo(this);
+
+
+        });
+
 
 
     let init = 1;
@@ -1109,13 +1156,13 @@
           }else{
               alert('Maximum File Attachment Reached.');
           }
-      });
+    });
 
-      $("body").on("click",".btn-danger",function(){
-          $(this).parents(".hdtuto").remove();
-          init --;
-      });
+    $("body").on("click",".btn-danger",function(){
+        $(this).parents(".hdtuto").remove();
+        init --;
+    });
 
-      $(".tab-content").css("overflow","visible");/**/
+    $(".tab-content").css("overflow","visible");/**/
 </script>
 @endsection

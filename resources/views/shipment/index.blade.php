@@ -143,12 +143,12 @@
                             <td>{{ $shipment->RefNo ?? 'Pending' }}</td>
                             <td>{{ number_format($shipment->AmtPaid, 2) }}</td>
                             <td>
-                                    <span
-                                        class="{{ ($shipment->ShipmentStatus === 'Pending') ? 'text-warning' : (($shipment->ShipmentStatus === 'Delivered') ? 'text-success' : (($shipment->ShipmentStatus === 'Cancelled') ? 'text-danger' : '')) }}"
-                                        style="{{ $shipment->ShipmentStatus === 'Submitted' ? 'color: #06CF9C' : '' }}">
-                                        <i class="{{ $shipment->ShipmentStatus === 'Pending' ? 'mdi mdi-information-outline' : 'mdi mdi-check-circle-outline' }}"></i>
-                                        {{ $shipment->ShipmentStatus}}
-                                    </span>
+                                <span
+                                    class="{{ ($shipment->ShipmentStatus === 'Pending') ? 'text-warning' : (($shipment->ShipmentStatus === 'Delivered') ? 'text-success' : (($shipment->ShipmentStatus === 'Cancelled') ? 'text-danger' : '')) }}"
+                                    style="{{ $shipment->ShipmentStatus === 'Submitted' ? 'color: #06CF9C' : '' }}">
+                                    <i class="{{ $shipment->ShipmentStatus === 'Pending' ? 'mdi mdi-information-outline' : 'mdi mdi-check-circle-outline' }}"></i>
+                                    {{ $shipment->ShipmentStatus}}
+                                </span>
                                 <br><span class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
                             </td>
                             @if ($user->userProfile->isAdmin())
@@ -165,7 +165,7 @@
                                     @endif
                                 </a>
                                 @if ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered')
-                                    <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf"
+                                    {{-- <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf"
                                        target="_black" class="btn btn-sm btn-outline-success" data-toggle="tooltip"
                                        title="Receipt">
                                         <span class="mdi mdi-receipt"></span>
@@ -173,7 +173,8 @@
                                     <a href="/azure/AWB/{{ $shipment->Filename }}" target="_blank"
                                        class="btn btn-sm btn-outline-primary" data-toggle="tooltip" title="Label">
                                         <span class="mdi mdi-label-outline"></span>
-                                    </a>
+                                    </a> --}}
+                                    {{-- <a href="#" data-toggle="tooltip" title="Package(s)"> <span class="mdi mdi-package-variant-closed"></span> </a> --}}
                                 @endif
                             </td>
                         </tr>
@@ -250,8 +251,16 @@
                   responsive: true,*/
                 /* dom: 'Blfrtip',*/
                 buttons: [
-                    'colvis',
                     {
+                        extend: 'colvis',
+                        text: 'Column Visibility',
+                        columnText: function ( dt, idx, title ) {
+                            return (idx+1)+': '+title;
+                        },
+
+                    },
+                    {
+                        text: '<i class="fa fa-lg fa-file-excel-o" data-toggle="tooltip" title="Excel"></i>',
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_'+today,
                     },
@@ -314,7 +323,7 @@
             });
 
             /* Add the Export buttons to the toolbox*/
-            shipmentTable.buttons(0, null).container().appendTo('#shipmentTable_length');
+            shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
             /* Configure Print Button
             new $.fn.dataTable.Buttons( shipmentTable, {

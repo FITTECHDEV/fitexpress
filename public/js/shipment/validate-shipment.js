@@ -5,7 +5,9 @@ let packages = [], package_summary = [];
 let totalChargeableWeight = 0,
     totalVolumeWeight=0,
     totalVolume =0,
-    totalPackageWeight=0, totalDeclaredValue=0, isInsured = 0;
+    totalPackageWeight=0,
+    totalDeclaredValue=0,
+    isInsured = 0;
 
 
 /**Count the number of words and prevent further input */
@@ -19,35 +21,352 @@ function countChar(val, count, show = nul) {
 }
 
 function addPackage(){
-    let identiclePackages = $('#packageQuantity').val();
-    let package = {
-        'packageType': $('#packageType').val(),
-        'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
-        'packageWeight': Number(parseFloat($('#packageWeight').val())).toFixed(2),
-        'packageLength': Number(parseFloat($('#packageLength').val())).toFixed(2),
-        'packageWidth': Number(parseFloat($('#packageWidth').val())).toFixed(2),
-        'packageHeight': Number(parseFloat($('#packageHeight').val())).toFixed(2),
-        'packageVolume': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2),
-        'packageVolumeWeight': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2)/5000,
-        'insuranceCheckBox': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
-        'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
-        'declaredValueForCarriage': Number(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
-        'declaredValueForCarriageCurr': 'USD',
-        'referenceOne': $('#referenceOne').val(),
-        'referenceTwo': $('#referenceTwo').val(),
-        'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
-        'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
-    };
-    /**/console.log(package);
-    for (let index = 0; index < identiclePackages; index++) {
-        packages.push(package);
-    }
-    createPackageUI(packages);
-    /*Calculate the package summary*/
-    packageSummary();
 
-    console.log(packages);
-    console.log(package_summary);
+    let packageStatus = validatePackge();
+
+    if (packageStatus) {
+        let identiclePackages = $('#packageQuantity').val();
+        let package = {
+            'packageType': $('#packageType').val(),
+            'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
+            'packageWeight': Number(parseFloat($('#packageWeight').val())).toFixed(2),
+            'packageLength': Number(parseFloat($('#packageLength').val())).toFixed(2),
+            'packageWidth': Number(parseFloat($('#packageWidth').val())).toFixed(2),
+            'packageHeight': Number(parseFloat($('#packageHeight').val())).toFixed(2),
+            'packageVolume': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2),
+            'packageVolumeWeight': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2)/5000,
+            'insuranceCheckBox': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
+            'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
+            'declaredValueForCarriage': Number(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
+            'declaredValueForCarriageCurr': 'USD',
+            'referenceOne': $('#referenceOne').val(),
+            'referenceTwo': $('#referenceTwo').val(),
+            'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
+            'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
+        };
+        for (let index = 0; index < identiclePackages; index++) {
+            packages.push(package);
+        }
+        createPackageUI(packages);
+        clearPackageSummary();
+        /*Calculate the package summary*/
+        packageSummary();
+        swal({
+            title: 'Success',
+            text: 'Package Added To Shipment.',
+            icon: 'success'
+        });
+    }
+    return packageStatus;
+}
+
+/**
+ *
+ * @param pkg_array_id
+ */
+function updatePackage(pkg_array_id){
+    console.log('Updating package');
+    let validPackage = validatePackge();
+    console.log(validPackage);
+    console.log($('form').serializeArray());
+    if (validPackage) {
+        let package_id = $('#packageId').val() ?? '';
+        /**ANCHOR: package available ? */
+        let packageIndex = packages.findIndex(object => object.Id === package_id);
+
+        let package = {
+            'packageType': $('#packageType').val(),
+            'Id': package_id,
+            'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
+            'packageWeight': Number(parseFloat($('#packageWeight').val())).toFixed(2),
+            'packageLength': Number(parseFloat($('#packageLength').val())).toFixed(2),
+            'packageWidth': Number(parseFloat($('#packageWidth').val())).toFixed(2),
+            'packageHeight': Number(parseFloat($('#packageHeight').val())).toFixed(2),
+            'packageVolume': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2),
+            'packageVolumeWeight': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2) / 5000,
+            'insuranceCheckBox': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
+            'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
+            'declaredValueForCarriage': Number(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
+            'declaredValueForCarriageCurr': 'USD',
+            'referenceOne': $('#referenceOne').val(),
+            'referenceTwo': $('#referenceTwo').val(),
+            'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
+            'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
+        };
+
+        packages.push(package);
+        swal({
+            title: 'Success !!',
+            text: 'Your Package has been updated.',
+            icon: 'success'
+        });
+
+        createPackageUI(packages);
+        /*Clear package  summary*/
+        clearPackageSummary();
+        /*Calculate the package summary*/
+        packageSummary();
+        /*TODO: clear the UI*/
+    }
+}
+
+/**
+ *
+ * @param packageArray
+ */
+function createPackageUI(packageArray) {
+    /*Remove everything from the package then add new array*/
+    $('.packages').empty();
+    packageArray.forEach(function(package, index, arr) {
+        let packageDisp = `<fieldset class="">
+                                <div class="row package border m-1 p-0 rounded bg-gradient-light text-small fs-7">
+                                    <div class="col col-md-4 p-1">
+                                        Size: <span id="packageSize">${package.packageLength}(L)${package.packageWidth}(W)${package.packageHeight}(H)</span>
+                                    </div>
+                                    <div class="col col-md-3 p-1">
+                                        Volume Weight: <span id="volumetricWeight">${package.volumetricWeight}(KG)</span>
+                                    </div>
+                                    <div class="col col-md-3">
+                                        Weight: <span id="packageChgWeight">${package.chargeableWeight}(KG)</span>
+                                    </div>
+                                    <div class="col-md-2" style="">
+                                        <a href="#" id='${index}' onclick="editPackage('${index}')" class="editPackage text-warning">
+                                            <i class="icofont-edit-alt"></i>
+                                        </a>
+                                        <a href="#"  id='${index}' packageID="${package.Id}" onclick="deletePackage('${index}')" class="deletePackage text-danger">
+                                            <i class="icofont-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </fieldset>`;
+        $('#displayPackages').append(packageDisp);
+    });
+}
+
+/**
+ *
+ */
+function packageSummary() {
+    /*Get the total number of packages and sum of chargeable weight*/
+    let totalPackages = packages.length;
+    $.map(packages, function( val, i ) {
+        totalChargeableWeight += parseFloat(val.chargeableWeight);
+        totalVolumeWeight += parseFloat(val.volumetricWeight);
+        totalDeclaredValue += parseFloat(val.declaredValueForCarriage);
+        isInsured += parseFloat(val.insuranceCheckBox);
+        totalVolume += parseFloat(val.packageVolume);
+        totalPackageWeight += parseFloat(val.packageWeight);
+    });
+
+    let volWeight = totalVolumeWeight;
+    let pkgWeight = totalPackageWeight;
+
+    $('#totalPackages').text(totalPackages);
+    $('#totalChargeableWeight').text((volWeight > pkgWeight) ? volWeight : pkgWeight);
+    $('#totalVolumeWeight').text(Number(totalVolumeWeight).toFixed(4));
+    $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(2));
+    $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue));
+
+    $('#chgWeightTblDisp').text(Number(totalChargeableWeight).toFixed(2)+' KG');
+
+    /*Add package summary to the packages array for revenue calculation*/
+    package_summary = [];
+    package_summary.push({
+        'totalPackages': totalPackages,
+        'totalPackageWeight': totalPackageWeight,
+        'totalChargeableWeight': totalChargeableWeight,
+        'totalVolumeWeight': totalVolumeWeight,
+        'totalVolume': totalVolume,
+        'totalDeclaredValue': totalDeclaredValue,
+        'isInsured': isInsured > 0 ? 1 :0,
+        'docType': getDocumentType(totalChargeableWeight),
+    });
+}
+
+/**
+ *
+ * @param pkg_id
+ */
+function deletePackage(pkg_id) {
+    swal({
+        title: 'Confirm Delete Package ??',
+        text: 'Package Will Be Removed From Shipment',
+        buttons: ['No', 'Yes'],
+        icon: 'warning',
+        dangerMode: true
+    }).then(willDelete => {
+        if (willDelete) {
+            /*pop it from the array*/
+            let deletedArray = packages.splice(pkg_id, 1);
+            /*if package id is set delete it in the db*/
+            if (deletedArray[0].Id != undefined || deletedArray[0].Id != null){
+                $.ajax({
+                    url: "/package/delete",
+                    type: 'post',
+                    dataType: 'json',
+                    data: {
+                        packageID: deletedArray[0].Id
+                    },
+                    success: function (response) {
+                        if (response.status) {
+                           swal({
+                            title: response.title.toUpperCase(),
+                            text: response.message,
+                            icon: response.title
+                           });
+                           /*TODO: remove the package id from input*/
+                           $('#packageId').val('');
+                        }
+                    },
+                    error: function(error){
+                        console.log(error);
+                    }
+
+                });
+            }
+            /*Reload the packages*/
+            createPackageUI(packages);
+            clearPackageSummary();
+            packageSummary();
+            /*swal("Deleted!!", "Your Package has been deleted!", "success");*/
+        }
+    });
+
+}
+
+/**
+ *
+ * @param pkg_id
+ */
+function editPackage(pkg_id) {
+    /*Check if there is input before overwriting*/
+    swal({
+        title: 'Confirm Package Added',
+        icon: 'warning',
+        text: 'This action will overite any input in the Package Details Section.',
+        dangerMode: true,
+        buttons: ['Cancel', 'Okay']
+    }).then((overwrite) => {
+        if (overwrite) {
+            /*update identicalpackages to 1*/
+            $('#packageQuantity').val(1);
+             /*Get current package index*/
+            let editPackage = packages[pkg_id];
+            /*Repopulate the form*/
+            $('#packageType').val(editPackage.packageType);
+            $('#packageId').val(editPackage.Id ?? '');
+            $('#packageWeight').val(editPackage.packageWeight);
+            $('#packageLength').val(editPackage.packageLength);
+            $('#packageWidth').val(editPackage.packageWidth);
+            $('#packageHeight').val(editPackage.packageHeight);
+            $('#insuranceCheckBox').prop('checked', editPackage.insuranceCheckBox);
+            $('#barcodeIndicator').prop('checked', editPackage.barcodeIndicator);
+            $('#declaredValueForCarriage').val(editPackage.declaredValueForCarriage);
+            $('#referenceOne').val(editPackage.referenceOne);
+            $('#referenceTwo').val(editPackage.referenceTwo);
+            $('#volumetricWeight').val(editPackage.volumetricWeight);
+            $('#chargeableWeight').val(editPackage.chargeableWeight);
+
+            /*Remove package from the array because it will be pushed again*/
+            packages.splice(pkg_id, 1);
+            /*Reload the packages*/
+            createPackageUI(packages);
+            clearPackageSummary();
+            packageSummary();
+            /*Update the packageId on the update button*/
+            $('.updatePackage').attr('id', pkg_id);
+        }
+    });
+
+}
+
+
+function validatePackge(){
+    /*get the package type*/
+    let package_type = $('#packageType option:selected').val();
+    let isValid = true;
+    /*Package weight is required for all*/
+    let package_weight =  parseFloat($('#packageWeight').val());
+    let package_length = parseFloat($('#packageLength').val());
+    let package_width = parseFloat($('#packageWidth').val());
+    let package_height = parseFloat($('#packageHeight').val());
+
+    if ( package_weight == null || package_weight == undefined || package_weight < 0.5 || isNaN(package_weight)){
+        $('#packageWeight').addClass('is-invalid');
+        isValid = false;
+    }else{
+        $('#packageWeight').removeClass('is-invalid');
+    }
+    /*Check the length width height*/
+    if (package_type == '02'){
+        if (package_length == null || package_length == undefined || package_length < 1 || isNaN(package_length)){
+            $('#packageLength').addClass('is-invalid');
+            isValid = false;
+        }else{
+            $('#packageLength').removeClass('is-invalid');
+        }
+
+        if (package_width == null || package_width == undefined || package_width < 1 || isNaN(package_width)){
+            $('#packageWidth').addClass('is-invalid');
+            isValid = false;
+        }else{
+            $('#packageWidth').removeClass('is-invalid');
+        }
+
+        if (package_height == null || package_height == undefined || package_height < 1 || isNaN(package_height)){
+            $('#packageHeight').addClass('is-invalid');
+            isValid = false;
+        }else{
+            $('#packageHeight').removeClass('is-invalid');
+        }
+        /**TODO: if packageid is empty invalid
+        if($('#packageId').val() == null || $('#packageId').val() == undefined || $('#packageId').val() == ''){
+            swal("Missing Information !", "Kindly click on edit button to update.", "warning");
+            isValid = false;
+        }*/
+
+    }
+    if (!isValid){
+        swal({
+            title: 'Form Error !',
+            text: 'Kindly Check Package Details form For Errors.',
+            icon: 'error',
+            dangerMode: true
+        })
+    }
+
+    return  isValid;
+}
+function clearPackageSummary(){
+    /**re init variable values */
+    totalChargeableWeight = 0;
+    totalVolumeWeight=0;
+    totalVolume =0;
+    totalPackageWeight=0;
+    totalDeclaredValue=0;
+    isInsured = 0;
+
+    /**Clear package summary*/
+    $('#totalPackages').text(0);
+    $('#totalChargeableWeight').text('0.00');
+    $('#totalVolumeWeight').text('0.0000');
+    $('#totalPackageWeight').text('0.00');
+    $('#totalDeclaredValue').text('0.00');
+    /**Clear the Package UI */
+
+    /** Clear form input */
+    $('#packageType').val('');
+    $('#packageWeight').val(0.50);
+    $('#packageLength').val('');
+    $('#packageWidth').val('');
+    $('#packageHeight').val('');
+    $('#insuranceCheckBox').prop('checked', false);
+    $('#barcodeIndicator').prop('checked', false);
+    $('#declaredValueForCarriage').val('');
+    $('#referenceOne').val('');
+    $('#referenceTwo').val('');
+    $('#volumetricWeight').val('');
+    $('#chargeableWeight').val('');
 }
 
 /*Format Currency*/
@@ -77,8 +396,7 @@ function processTransactionCharges() {
     let total_payable = parseFloat($('.totalPayableTblDisp').text().replace(',', ''));
     /*apply the bank charge*/
     let card_charge = (total_payable * parseFloat(bank_charges));
-    $('#cardRate').html('@ ' +
-        parseFloat(bank_charges) * 100 + '%');
+    $('#cardRate').html('@ ' +parseFloat(bank_charges) * 100 + '%');
     /*update transactionAmount input*/
     $('#transactionAmount').val(card_charge);
     /*update the bank charge column cardChargeTblDisp*/
@@ -127,7 +445,6 @@ function reverseTransactionCharges() {
 function getDocumentType(pkgWeight) {
 
     let packageType = $('#packageType option:selected').val();
-    console.log(packageType, pkgWeight);
     if ((pkgWeight <= 0.5) && (packageType != '02')) {
         return ['ExpSaverL', 'Letter']; /*letter*/
     } else if (((pkgWeight > 0.5) && (pkgWeight <= 5)) && (packageType != '02')) {
@@ -160,6 +477,7 @@ $(() => {
             }, 1);
         }
     }, true);
+
     $('.num_input').number(true, 2);
 
 
@@ -381,16 +699,25 @@ $(() => {
         }
         $('.complete').addClass('d-none');
         if (currentStepIndex == 2 && stepDirection === 'forward') {
-            /**todo: add package case its empty*/
+            /**TODO: add package case its empty*/
 
             let validStepThree = validateStepThree();
             let process_contract = processContract();
+
             if (!validStepThree) {
                 return false;
             } else {
-                if (process_contract) {
+                if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
+                    if($('#packageType').val() == '02'){
+                      swal({
+                            title: 'Info ',
+                            text: 'Kindly add the package to go next',
+                            icon: 'info'
+                        });
+                    }
+
                     return false;
                 }
             }
@@ -419,12 +746,14 @@ $(() => {
             curr = 'USD';
         }
 
-        console.log('package length '+packages.length);
-
-        /*If the package is empty add*/
+        /*If the package is empty add
         if(packages.length == 0){
-            addPackage();
-        }
+          status =  addPackage();
+
+          if (!status) {
+            return false;
+          }
+        }*/
 
         /* Get Scm rates and charges
         *
@@ -443,7 +772,6 @@ $(() => {
             'FreightType': 'Prepaid',
             'InsuranceRequired': isInsured > 0 ? 1 :0,
         };
-        console.log(data);
         $.ajax({
             url: '/get-ups-contracts',
             type: 'get',
@@ -542,6 +870,7 @@ $(() => {
                 }
             }
         });
+
         return status;
     }
 
@@ -842,15 +1171,6 @@ $(() => {
             packageTypeVal.removeClass('is-invalid');
             /*$('#msg_package_type').text('');*/
         }
-        /*Ship declared value of return validation*/
-        if (declaredValueForCarriageVal.val() == '') {
-            validation = false;
-            declaredValueForCarriageVal.addClass('is-invalid');
-            /*$('#msg_declared_value_for_carriage').text('This Field is Required.');*/
-        } else {
-            declaredValueForCarriageVal.removeClass('is-invalid');
-            /*$('#msg_declared_value_for_carriage').text('');*/
-        }
         return validation;
     }
     /**/
@@ -889,8 +1209,8 @@ $(() => {
 
         $('#chargeableWeight').val(chargeable_weight);
         $('#chgWeightDisp').val(chargeable_weight);
-        /*$('#chgWeightTblDisp').text(chargeable_weight + ' ' + uomWeight);
-        $('#volumetricWeight').val(formatCurrency(vw));*/
+        /*$('#chgWeightTblDisp').text(chargeable_weight + ' ' + uomWeight);*/
+        $('#volumetricWeight').val(vw);
         return true;
     }
 
@@ -918,7 +1238,7 @@ $(() => {
                 icon: 'warning',
                 dangerMode: true,
             });
-            $(this).val(1.00);
+            $(this).val(274);
         }
         volumetricWeight(height, width, length);
     });
