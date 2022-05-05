@@ -340,7 +340,6 @@
                                     </div>
                                 </div>
                             </div>
-
                         </div>
                         <div class="col-md-6">
                             <div id="shipToCountryOrTerritoryCol">
@@ -377,19 +376,42 @@
                     </div>
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="shipToName">Full Name / Company Name<span style="color: red">*</span></label>
+                            <label for="shipToName">Full Name / Company Name<span style="color: red">*</span></label>
+                            <div class="input-group mb-3">
                                 <input type="text"
-                                    class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
-                                    name="shipToName" id="shipToName" value="{{ old('shipToName') }}"
-                                    aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
+                                       class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
+                                       name="shipToName" id="shipToName" value="{{ old('shipToName') }}"
+                                       aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
                                 <span id="msg_ship_to_name" class="text-danger text-sm"></span>
                                 @error('shipToName')
-                                    <span class="invalid-feedback">
+                                <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
+                                <div class="input-group-append">
+                                    <a href="#" class="btn btn-sm btn-secondary" data-toggle="modal" data-target="#searchModal" title="Search Company">
+                                        <i class="fa fa-search"></i>
+                                    </a>
+                                </div>
                             </div>
+                            <div class="modal fade" id="searchModal" tabindex="-1"  role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-md" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                                <div class="input-group mb-3">
+                                                    <input type="text" name="searchCompanyName" class="form-control form-control-sm" id="searchCompanyName" placeholder="Enter Company Name">
+                                                    <div class="input-group-prepend">
+                                                        <button type="button" id="searchCompanyNameButton" class="btn btn-info btn-sm"><i class="fa fa-search"></i></button>
+                                                    </div>
+                                                </div>
+                                            <button type="button" class="btn btn-sm btn-secondary ml-1" data-dismiss="modal" data-toggle=""><i class="fa fa-times"></i></button>
+                                        </div>
+                                        <div class="modal-body p-2" id="searchModalResults" style="overflow:scroll; max-height:400px;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
@@ -580,14 +602,11 @@
                                                             class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
                                                             name="packageType" id="packageType">
                                                             Document Type
-                                                            <option value="02"
-                                                                @if (old('packageType') == '02') selected @endif>My
-                                                                Packaging
+                                                            <option value="02" @if (old('packageType') == '02') selected @endif>
+                                                                My Packaging
                                                             </option>
-                                                            <option value="01"
-                                                                @if (old('packageType') == '01') selected @endif>UPS
-                                                                Express
-                                                                Envelope
+                                                            <option value="01" @if (old('packageType') == '01') selected @endif>
+                                                                UPS Express Envelope
                                                             </option>
                                                         </select>
                                                         <input type="hidden" name="packageTypeName" id="packageTypeName">
@@ -650,35 +669,6 @@
                                                             min="1.00" value="{{ old('packageHeight') }}">
                                                         <span id="msg_package_height" class="text-danger text-sm"></span>
                                                     </div>
-                                                    {{-- <div class="col-md-3"> --}}
-                                                    {{-- <label for="height">UOM <i class="icofont-info-circle" --}}
-                                                    {{-- data-toggle="tooltip" --}}
-                                                    {{-- title="Length Unit Of Measure"></i></label> --}}
-                                                    {{-- <select name="uomDimension" id="uomDimension" --}}
-                                                    {{-- class="form-control form-control-sm @error('uomDimension') is-invalid @enderror"> --}}
-                                                    {{-- <option value="CM" selected>CM</option> --}}
-                                                    {{-- <option value="M" disabled>M</option> --}}
-                                                    {{-- </select> --}}
-                                                    {{-- <span id="msg_package_height" --}}
-                                                    {{-- class="text-danger text-sm"></span> --}}
-                                                    {{-- </div> --}}
-                                                </div>
-                                                <div class="row">
-                                                    {{-- <div class="col-md-4"> --}}
-                                                    {{-- <div class="form-group"> --}}
-                                                    {{-- <label for="uonWeight" class="control-label"> --}}
-                                                    {{-- UOM <i class="icofont-info-circle" data-toggle="tooltip" --}}
-                                                    {{-- title="Weight Unit Of Measure"></i> --}}
-                                                    {{-- </label> --}}
-                                                    {{-- <div class=""> --}}
-                                                    {{-- <select name="uomWeight" id="uomWeight" --}}
-                                                    {{-- class="form-control form-control-sm"> --}}
-                                                    {{-- <option value="KG" selected>KG</option> --}}
-                                                    {{-- <option value="T" disabled>Tonnes</option> --}}
-                                                    {{-- </select> --}}
-                                                    {{-- </div> --}}
-                                                    {{-- </div> --}}
-                                                    {{-- </div> --}}
                                                 </div>
                                                 <div class="row">
                                                     <div class="col col-md-4 ">
@@ -698,26 +688,6 @@
                                                             </span>
                                                         @enderror
                                                     </div>
-                                                    {{-- <div class="col-md-4"> --}}
-                                                    {{-- <label for="declaredValueForCarriageCurr">Currency</label> --}}
-                                                    {{-- <select name="declaredValueForCarriageCurr" --}}
-                                                    {{-- id="declaredValueForCarriageCurr" --}}
-                                                    {{-- class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror"> --}}
-                                                    {{-- <option value="" disabled selected></option> --}}
-                                                    {{-- @forelse ($currencies as $currency) --}}
-                                                    {{-- <option value="{{ $currency->CurrencyCode }}" --}}
-                                                    {{-- id="{{ $currency->CurrencyID }}" --}}
-                                                    {{-- @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif> --}}
-                                                    {{-- {{ $currency->CurrencyCode }}</option> --}}
-                                                    {{-- @empty --}}
-                                                    {{-- <option value="" disabled>No Currencies</option> --}}
-                                                    {{-- @endforelse --}}
-                                                    {{-- </select> --}}
-                                                    {{-- <input type="hidden" --}}
-                                                    {{-- value="{{ old('declaredValueForCarriageCurrID') }}" --}}
-                                                    {{-- name="declaredValueForCarriageCurrID" --}}
-                                                    {{-- id="declaredValueForCarriageCurrID"> --}}
-                                                    {{-- </div> --}}
                                                     <input type="hidden" name="declaredValueForCarriageCurr" value="USD">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
@@ -766,46 +736,6 @@
                             </div>
                         </div>
                         <div class="col-md-6 pl-1">
-                            {{-- <div class="row pb-1"> --}}
-                            {{-- <div class="col-md-4"> --}}
-                            {{-- <label class="">Document Type</label> --}}
-                            {{-- <div class=""> --}}
-                            {{-- <select --}}
-                            {{-- class="form-control form-control-sm p-1 @error('documentType') is-invalid @enderror" --}}
-                            {{-- name="documentType" id="documentType"> --}}
-                            {{-- <option value="ExpSaverL" --}}
-                            {{-- @if (old('documentType') == 'ExpSaverL') selected @endif> --}}
-                            {{-- Letter --}}
-                            {{-- </option> --}}
-                            {{-- <option value="ExpSaverD" --}}
-                            {{-- @if (old('documentType') == 'ExpSaverD') selected @endif> --}}
-                            {{-- Document --}}
-                            {{-- </option> --}}
-                            {{-- <option value="ExpSaver" --}}
-                            {{-- @if (old('documentType') == 'ExpSaver') selected @endif>Non --}}
-                            {{-- - Document --}}
-                            {{-- </option> --}}
-                            {{-- <option value="ExpSaverLC" --}}
-                            {{-- @if (old('documentType') == 'ExpSaverLC') selected @endif> --}}
-                            {{-- Local --}}
-                            {{-- </option> --}}
-                            {{-- </select> --}}
-                            {{-- </div> --}}
-                            {{-- </div> --}}
-                            {{-- <div class="col-md-3"> --}}
-                            {{-- <label for="paymentTerms">Payment Terms</label> --}}
-                            {{-- <div class=""> --}}
-                            {{-- <select --}}
-                            {{-- class="form-control form-control-sm  p-1 @error('paymentTerms') is-invalid @enderror" --}}
-                            {{-- name="paymentTerms" id="paymentTerms"> --}}
-                            {{-- <option value="P/P" selected>Freight Prepaid</option> --}}
-                            {{--  --}}{{-- <option value="F/C">Freight Collect</option> --}}
-                            {{--  --}}{{-- <option value="F/D">Free Domicile</option> --}}
-                            {{-- </select> --}}
-                            {{-- <input type="hidden" name="paymentTermsName" id="paymentTermsName"> --}}
-                            {{-- </div> --}}
-                            {{-- </div> --}}
-                            {{-- </div> --}}
                             <div class="row mt-1">
                                 <div class="col-md-12">
                                     <div class="card">
@@ -1097,13 +1027,78 @@
 @section('scripts')
     <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"> </script>
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 
     <script>
         /*$('#chargeableWeight').val($('#packageWeight').val());*/
+        /**
+         * search company name autopopulate feature
+         *
+         * */
+        let searchResults = [];
+
+        $("#searchCompanyNameButton").on('click', function(){
+            let search = $('#searchCompanyName').val();
+            $('#searchModalResults').empty();
+            $('#searchModalResults').append(`<img src="{{asset('images/loader_min.gif')}}" >`);
+            $.ajax({
+                    url: '/getCompanyData',
+                    type: 'POST',dataType: 'json',
+                    data: {
+                        'query': search,
+                        'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
+                        "_token": "{{ csrf_token() }}",
+                    },
+                    success: function(response){
+                        $('#searchModalResults').empty();
+                        searchResults = [];
+                        if((response[0].CompanyName != null) || (response[0].CompanyName != undefined))
+                        {
+                            response.forEach(function (currentValue, index, arr) {
+                                $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
+                                                            <span class="card card-sm card-body p-1 mb-1">
+                                                                ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
+                                                            </span>
+                                                        </a>`);
+                                currentValue.index = index;
+                                searchResults.push(currentValue);
+                            });
+                        }else{
+                            $('#searchModalResults').empty();
+                            $('#searchModalResults').append('<div class="alert alert-info">Company Name Not Found.</div>');
+                        }
+                    },
+                    error: function(error){
+                        console.log(error);
+                    }
+                });
+        });
+
+        function searchIndex(id){
+            let searchIndexVal = searchResults[id];
+            /**FIXME: clear the input fields*/
+            /*fill the input values*/
+            $('#receiversAccountNumber').val(searchIndexVal.Code);/*VATNumber*/
+            $('#shipToName').val(searchIndexVal.CompanyName);
+            $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
+            $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
+            $('#shipToAttentionName').val(searchIndexVal.ShipFromAttentionName);
+            $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
+
+            $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
+            $('#shipToProvinceState').val(searchIndexVal.Province);/*ProvinceID*/
+
+            $('#shipToCity').val(searchIndexVal.City);
+            $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
+            $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change');/*triger chagne*/
+            $('#shipToCountryCode').val(searchIndexVal.CountryCode);
+            $('#shipToCountryId').val(searchIndexVal.CountryID);
+            $('#shipToEmail').val(searchIndexVal.ContractEmailID);
+
+            $('#searchModal').modal('hide');
+        }
 
         /** MULTI PACKAGE MODULE*/
         $('#addPackage').click(function(e) {
@@ -1113,7 +1108,6 @@
 
         /*Package Type on change function*/
         $('#packageType').on('change', function() {
-
             /**set package type name on change*/
             let val = $(this).text();
             $('#packageTypeName').val(val);
@@ -1121,36 +1115,36 @@
             /*Empty the package and the summary */
             packages = [];
             package_summary = [];
+
+            /**/ clearPackageSummary();
+
+
             /*Letter*/
             if (packageType == '01') {
-                /*Hide add package*/
-                $('#addPackage').hide(2000);
-
+                $('#addPackage').hide(2000); /*Hide add package*/
                 /*disable quantity, length, width, height, default to zero*/
                 $('#packageQuantity').val('1').attr('readonly', 'true');
-                $('#packageLength').val('0.0').attr('readonly', 'true');
-                $('#packageWidth').val('0.0').attr('readonly', 'true');
-                $('#packageHeight').val('0.0').attr('readonly', 'true');
-                $('#packageWeight').val('0.5');
-                $('#volumetricWeight').val('0.0');
-                $('#chargeableWeight').val('0.5');
+                $('#packageLength').val('0.00').attr('readonly', 'true');
+                $('#packageWidth').val('0.00').attr('readonly', 'true');
+                $('#packageHeight').val('0.00').attr('readonly', 'true');
+                $('#packageWeight').val('0.50');
+                $('#volumetricWeight').val('0.000');
+                $('#chargeableWeight').val('0.50');
                 $('#chgWeightTblDisp').text('0.5 KGS');
             } else {
-                $('#addPackage').show();
-
+                $('#addPackage').show();/*Show add package button*/
                 $('#packageQuantity').val('1').removeAttr('readonly');
-                $('#packageLength').val('1.0').removeAttr('readonly');
-                $('#packageWidth').val('1.0').removeAttr('readonly');
-                $('#packageHeight').val('1.0').removeAttr('readonly');
-                $('#packageWeight').val('0.5');
-                $('#volumetricWeight').val('0.0');
-                $('#chargeableWeight').val('0.5');
+                $('#packageLength').val('1.00').removeAttr('readonly');
+                $('#packageWidth').val('1.00').removeAttr('readonly');
+                $('#packageHeight').val('1.00').removeAttr('readonly');
+                $('#packageWeight').val('0.50');
+                $('#volumetricWeight').val('0.000');
+                $('#chargeableWeight').val('0.50');
                 $('#chgWeightTblDisp').text('0.5 KGS');
             }
             /**empty the shown packages */
             $('#displayPackages').empty();
 
-            clearPackageSummary();
 
         });
 

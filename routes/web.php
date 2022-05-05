@@ -271,6 +271,14 @@ Route::group(['middleware' => 'auth'], function () {
 
 });
 
+/* Get Company data*/
+Route::post('getCompanyData', function(){
+    $UPSShipFromCode = \request()['UPSShipFromCode'];
+    $query = \request()['query'];
+    $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_ShiptoList] @UPSShipFromCode = ?, @Filter = ?", [$UPSShipFromCode, $query]);
+    return $results;
+});
+
 /**
  * TEST ROUTES
  */
@@ -606,3 +614,4 @@ Route::get('/scm', function () {
 	// push to scm
 	// store response
 });
+

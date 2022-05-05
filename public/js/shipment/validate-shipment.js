@@ -65,10 +65,7 @@ function addPackage(){
  * @param pkg_array_id
  */
 function updatePackage(pkg_array_id){
-    console.log('Updating package');
     let validPackage = validatePackge();
-    console.log(validPackage);
-    console.log($('form').serializeArray());
     if (validPackage) {
         let package_id = $('#packageId').val() ?? '';
         /**ANCHOR: package available ? */
@@ -120,16 +117,16 @@ function createPackageUI(packageArray) {
     packageArray.forEach(function(package, index, arr) {
         let packageDisp = `<fieldset class="">
                                 <div class="row package border m-1 p-0 rounded bg-gradient-light text-small fs-7">
-                                    <div class="col col-md-4 p-1">
+                                    <div class=" col-md-4 p-1">
                                         Size: <span id="packageSize">${package.packageLength}(L)${package.packageWidth}(W)${package.packageHeight}(H)</span>
                                     </div>
-                                    <div class="col col-md-3 p-1">
+                                    <div class=" col-md-4 p-1 fs-3 text-left">
                                         Volume Weight: <span id="volumetricWeight">${package.volumetricWeight}(KG)</span>
                                     </div>
-                                    <div class="col col-md-3">
+                                    <div class=" col-md-3 p-0" style="">
                                         Weight: <span id="packageChgWeight">${package.chargeableWeight}(KG)</span>
                                     </div>
-                                    <div class="col-md-2" style="">
+                                    <div class="col-md-1 p-0 text-right" style="">
                                         <a href="#" id='${index}' onclick="editPackage('${index}')" class="editPackage text-warning">
                                             <i class="icofont-edit-alt"></i>
                                         </a>
@@ -241,17 +238,20 @@ function deletePackage(pkg_id) {
 function editPackage(pkg_id) {
     /*Check if there is input before overwriting*/
     swal({
-        title: 'Confirm Package Added',
+        title: 'Confirm Edit Package',
         icon: 'warning',
         text: 'This action will overite any input in the Package Details Section.',
         dangerMode: true,
         buttons: ['Cancel', 'Okay']
     }).then((overwrite) => {
         if (overwrite) {
+            clearPackageSummary();
+
             /*update identicalpackages to 1*/
             $('#packageQuantity').val(1);
              /*Get current package index*/
             let editPackage = packages[pkg_id];
+            console.log(editPackage);
             /*Repopulate the form*/
             $('#packageType').val(editPackage.packageType);
             $('#packageId').val(editPackage.Id ?? '');
@@ -271,7 +271,6 @@ function editPackage(pkg_id) {
             packages.splice(pkg_id, 1);
             /*Reload the packages*/
             createPackageUI(packages);
-            clearPackageSummary();
             packageSummary();
             /*Update the packageId on the update button*/
             $('.updatePackage').attr('id', pkg_id);
@@ -352,10 +351,10 @@ function clearPackageSummary(){
     $('#totalVolumeWeight').text('0.0000');
     $('#totalPackageWeight').text('0.00');
     $('#totalDeclaredValue').text('0.00');
-    /**Clear the Package UI */
+    /**Clear the Package UIv */
 
-    /** Clear form input */
-    $('#packageType').val('');
+    /** Clear form input
+    $('#packageType').val(''); */
     $('#packageWeight').val(0.50);
     $('#packageLength').val('');
     $('#packageWidth').val('');
@@ -716,6 +715,7 @@ $(() => {
                             text: 'Kindly add the package to go next',
                             icon: 'info'
                         });
+
                     }
 
                     return false;
@@ -746,14 +746,14 @@ $(() => {
             curr = 'USD';
         }
 
-        /*If the package is empty add
-        if(packages.length == 0){
+        /*If the package is empty add*/
+        if(packages.length == 0 && $('#packageType').val() == '01'){
           status =  addPackage();
 
           if (!status) {
             return false;
           }
-        }*/
+        }
 
         /* Get Scm rates and charges
         *
