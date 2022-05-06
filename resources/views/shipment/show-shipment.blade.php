@@ -1026,44 +1026,53 @@
 
             /*Cancel Shipment*/
             $('#cancelShipment').on('click', function () {
+
                 swal({
                     title: "Confirm !!",
-                    text: "Cancelling this shipment will Cancel its charges on SCM.",
+                    text: "Confirm Cancel Shipment !!",
                     icon: "warning",
-                    buttons: [true, 'Confirm'],
+                    buttons: true,
                     dangerMode: false,
-                }).then((willDelete) => {
-                    if (willDelete) {
+                }).then((willCancel) => {
+                    if (willCancel) {
                         /*Ajax to update shipment status*/
                         let si = `{{ $shipment_package->Id }}`;
-                        $('.overlay').show();
+                        let shipIDNo = `{{$shipment_package->UPSTrackingNo}}`;
+                        $('.overlay').toggle('show');
                         $.ajax({
                             url: '/cancel/shipment',
                             type: 'POST',
                             data: {
-                                "shipmentID": si
+                                "shipmentID": si,
+                                "cancelReason" : '',
+                                "shipmentIdentificationNumber": shipIDNo
                             },
                             success: function (response) {
-                                if (response.Status) {
+                                $('.overlay').toggle('hide');
+
+                                if (response.ResponseStatusCode == 1) {
                                     swal({
-                                        title: "SUCCESS",
+                                        title: response.ResponseStatusDescription,
                                         text: "SHIPMENT CANCELLED",
                                         icon: "success"
+                                    }).then(function () {
+                                        window.location.reload();
                                     });
                                 } else {
                                     swal({
-                                        title: "FAILED",
-                                        text: "Something Went Wrong Please try again later.",
-                                        icon: "info"
+                                        title: response.ResponseStatusDescription,
+                                        text: 'Something Went Wrong.',
+                                        icon: "warning"
+                                    }).then(function () {
+                                        window.location.reload();
                                     });
                                 }
-                                window.location.reload();
                             },
                             error: function (err) {
                                 console.log(err);
                             }
+
                         });
-                        $('.overlay').hide();
 
                     } else {
                         /*Do nothing*/
@@ -1255,9 +1264,7 @@
                     this._showStep(stepNum);
                 }
             });
-
-
-            /* Initialize the leaveStep event*/
+                        /* Initialize the leaveStep event*/
             $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
                 /*Show the loader*/
                 $('#smartwizard').smartWizard("loader", "show");

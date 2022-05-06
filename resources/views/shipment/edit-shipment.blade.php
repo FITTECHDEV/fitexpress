@@ -25,8 +25,6 @@
         New</a>
         @endif
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
-        {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
-        --}}
     </div>
 </div>
 <form id="shipment" role="form" method="POST" action="{{ route('shipment.update',[$shipment_package->Id]) }}" enctype="multipart/form-data">
@@ -36,7 +34,6 @@
         <ul class="nav">
             <li class="nav-item">
                 <a href="#step-1" class="nav-link">
-                    {{-- <i class="icofont-location-pin icon-md"></i> --}}
                     <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="50px"
                         alt="Aeroplane Takeoff">
                     <br /><small>Ship From</small></a>
@@ -44,17 +41,14 @@
             <li class="nav-item"><a href="#step-2" class="nav-link">
                     <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="50px"
                         alt="Aeroplane Takeoff">
-                    {{-- <i class="icofont-location-arrow icon-md"></i> --}}
                     <br /><small>Ship To</small></a></li>
             <li class="nav-item"><a href="#step-3" class="nav-link">
                     <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="50px"
                         alt="Aeroplane Takeoff">
-                    {{-- <i class="icofont-package icon-md"></i> --}}
                     <br /><small>Package Information</small></a></li>
             <li class="nav-item"><a href="#step-4" class="nav-link">
                     <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="50px"
                         alt="Aeroplane Takeoff">
-                    {{-- <i class="icofont-pay icon-md"></i> --}}
                     <br /><small>Payment Information</small></a></li>
         </ul>
         <div class="tab-content p-1">
@@ -105,22 +99,6 @@
                             <label for="shipFromCountryOrTerritory">Country or Territory<span
                                     style="color: red">*</span></label>
                             <br>
-                            {{-- <select class="custom-select" name="shipFromCountryOrTerritory"
-                                id="shipFromCountryOrTerritory">
-                                <option value="" selected disabled></option>
-                                @forelse ($countries as $country)
-                                <option value="{{$country->CountryName}}" id="{{  $country->CountryID }}" isd="{{  $country->ISDCode }}"
-                                    code="{{ $country->CountCode }}" @if(old('shipFromCountryOrTerritory',
-                                    $ship_from_party_details->Country) == $country->CountryName) selected
-                                    @endif>{{$country->CountryName}}</option>
-                                @empty
-                                <option value="" disabled>No Country Data</option>
-                                @endforelse
-                            </select> --}}
-                            {{-- <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
-                            <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
                                 <input type="text" name="shipFromCountryOrTerritory"
                                 class="form-control form-control-sm"
                                 value="{{$shipperCountry->CountryName }}"
@@ -585,11 +563,8 @@
                                     <div class="card-header fs-6 p-1">Package Details
 
                                             <div class="float-right">
-                                                {{--                                                <a href="#" class="btn btn-sm btn-outline-info" id="addPackage">--}}
-                                                {{--                                                    <i class="icofont-plus-circle"></i> Add Package--}}
-                                                {{--                                                </a>--}}
                                                 <a href="#" class="btn btn-sm btn-outline-success updatePackage" onclick="updatePackage(this.id);">
-                                                    {{-- <i class="icofont-refresh"></i> --}} Add / Update Package
+                                                    Add / Update Package
                                                 </a>
                                             </div>
                                     </div>
@@ -673,35 +648,6 @@
                                                            min="1.00" value="{{ old('packageHeight') }}">
                                                     <span id="msg_package_height" class="text-danger text-sm"></span>
                                                 </div>
-                                                {{-- <div class="col-md-3"> --}}
-                                                {{-- <label for="height">UOM <i class="icofont-info-circle" --}}
-                                                {{-- data-toggle="tooltip" --}}
-                                                {{-- title="Length Unit Of Measure"></i></label> --}}
-                                                {{-- <select name="uomDimension" id="uomDimension" --}}
-                                                {{-- class="form-control form-control-sm @error('uomDimension') is-invalid @enderror"> --}}
-                                                {{-- <option value="CM" selected>CM</option> --}}
-                                                {{-- <option value="M" disabled>M</option> --}}
-                                                {{-- </select> --}}
-                                                {{-- <span id="msg_package_height" --}}
-                                                {{-- class="text-danger text-sm"></span> --}}
-                                                {{-- </div> --}}
-                                            </div>
-                                            <div class="row">
-                                                {{-- <div class="col-md-4"> --}}
-                                                {{-- <div class="form-group"> --}}
-                                                {{-- <label for="uonWeight" class="control-label"> --}}
-                                                {{-- UOM <i class="icofont-info-circle" data-toggle="tooltip" --}}
-                                                {{-- title="Weight Unit Of Measure"></i> --}}
-                                                {{-- </label> --}}
-                                                {{-- <div class=""> --}}
-                                                {{-- <select name="uomWeight" id="uomWeight" --}}
-                                                {{-- class="form-control form-control-sm"> --}}
-                                                {{-- <option value="KG" selected>KG</option> --}}
-                                                {{-- <option value="T" disabled>Tonnes</option> --}}
-                                                {{-- </select> --}}
-                                                {{-- </div> --}}
-                                                {{-- </div> --}}
-                                                {{-- </div> --}}
                                             </div>
                                             <div class="row">
                                                 <div class="col col-md-4 ">
@@ -1092,15 +1038,8 @@
 @endsection
 @section('scripts')
 <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
-{{-- <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>--}}
 <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-{{-- <script type="text/javascript"
-    src="https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/jquery.smartWizard.min.js"></script> --}}
-<script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
-</script>
-{{-- <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script> --}}
-{{-- <script type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script> --}}
+<script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"></script>
 <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
 <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 <script>
@@ -1140,8 +1079,6 @@
                 'type':'hidden',
                 'name':'packageSummary'
             }).val(string_package_summary).appendTo(this);
-
-
         });
 
 

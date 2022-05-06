@@ -164,18 +164,6 @@
                                         <span class="mdi mdi-eye"></span>
                                     @endif
                                 </a>
-                                @if ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered')
-                                    {{-- <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf"
-                                       target="_black" class="btn btn-sm btn-outline-success" data-toggle="tooltip"
-                                       title="Receipt">
-                                        <span class="mdi mdi-receipt"></span>
-                                    </a>
-                                    <a href="/azure/AWB/{{ $shipment->Filename }}" target="_blank"
-                                       class="btn btn-sm btn-outline-primary" data-toggle="tooltip" title="Label">
-                                        <span class="mdi mdi-label-outline"></span>
-                                    </a> --}}
-                                    {{-- <a href="#" data-toggle="tooltip" title="Package(s)"> <span class="mdi mdi-package-variant-closed"></span> </a> --}}
-                                @endif
                             </td>
                         </tr>
                     @empty

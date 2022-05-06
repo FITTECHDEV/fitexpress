@@ -1101,6 +1101,7 @@ class ShipmentController extends Controller
             $track = '';
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
+//                dd($accept);
                 if(is_array($accept->PackageResults)){
                     $track = $accept->ShipmentIdentificationNumber;
                     foreach($accept->PackageResults as $key => $packageResult){

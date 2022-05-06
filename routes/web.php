@@ -9,6 +9,7 @@ use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
+
 
 Auth::routes(['register' => false]);
 
@@ -192,8 +194,82 @@ Route::group(['middleware' => 'auth'], function () {
 			abort(302);
 		}
 
-		$cancel_status = DB::select(
-			'SET NOCOUNT ON;
+		try {
+		    $remarks = [];
+
+		    //cancel shipment on ups
+
+            $ship = new \App\Models\Shipment();
+            $availability = ($ship->isSiteAvailible('https://wwwcie.ups.com/ups.app/xml/Void'));
+            if (!$availability){
+                return response()->json(["TransactionReference" => [],
+                    "ResponseStatusCode"=>"0",
+                    "ResponseStatusDescription"=>"Failure",
+                    "Error"=>[
+                        "ErrorSeverity"=>"Hard",
+                        "ErrorCode"=>"404",
+                        "ErrorDescription"=>"Server Not Found."
+                    ]]);
+            }
+            // decrypt logins
+            $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
+            $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
+            $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
+            $shipmentIdentificationNumber = $request->shipmentIdentificationNumber;
+            $xml_row ='<?xml version="1.0" encoding="UTF-8"?>
+                 <AccessRequest xml:lang="en-US">
+                    <AccessLicenseNumber>'.$upsApiId.'</AccessLicenseNumber>
+                    <UserId>'.$upsLoginId.'</UserId>
+                    <Password>'.$upsLoginPassword.'</Password>
+                 </AccessRequest>
+              <?xml version="1.0" encoding="UTF-8"?>
+              <VoidShipmentRequest>
+                <Request>
+                   <RequestAction>1</RequestAction>
+                </Request>
+                   <ShipmentIdentificationNumber>'.$shipmentIdentificationNumber.'</ShipmentIdentificationNumber>
+              </VoidShipmentRequest>';
+
+            $clean_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $xml_row);
+
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => 'https://wwwcie.ups.com/ups.app/xml/Void',
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS => $clean_xml,
+                CURLOPT_HTTPHEADER => array(
+                    'Content-Type: application/xml; charset=utf-8',
+                    "Content-Length: " . strlen($clean_xml),
+                    "Connection: keep-alive",
+                    "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+                ),
+            ));
+
+            $response = curl_exec($curl);
+            // check for curl errors
+            if (curl_errno($curl)) {
+                $error_msg = curl_error($curl);
+            }
+            curl_close($curl);
+            if (isset($error_msg)) {
+                Log::warning($error_msg);
+            }
+
+            $xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
+            $json = json_encode($xml);
+            $xml_array_response = json_decode($json, TRUE);
+
+		    //update shipment table
+			if ($xml_array_response['Response']['ResponseStatusCode'] == 1) {
+                //cancell the shipment on scm
+                $cancel_status = DB::select(
+                    'SET NOCOUNT ON;
 			Declare
 			@ShipmentInfoID as Uniqueidentifier,
 			@Status as Varchar(20),
@@ -203,36 +279,44 @@ Route::group(['middleware' => 'auth'], function () {
 			@status=@status OUTPUT,
 			@Remark =@Remark OUTPUT
 			Select @Status as Status, @Remark as Remark',
-			[$request->shipmentID]
-		);
+                    [$request->shipmentID]
+                );
+                Log::info($cancel_status[0]->Remark);
 
-
-		try {
-			if ($cancel_status[0]->Status != 'Failed') {
-				// update shipment status to cancelled
-				DB::table('FIT_ExpressShipmentInfo')->where('Id', $request->shipmentID)
-					->update([
-						'ShipmentStatus' => 'Cancelled',
-						'IsDeleted' => 1,
-						'IsActive' => 0,
-					]);
-
-				return response()->json(['Status' => true]);
-			} else {
-				Log::info($cancel_status[0]->Remark);
-
-				Alert::info($cancel_status[0]->Remark);
-				return response()->json(['Status' => false]);
-			}
+                // update shipment status to cancelled
+                DB::table('FIT_ExpressShipmentInfo')->where('Id', $request->shipmentID)
+                    ->update([
+                        'ShipmentStatus' => 'Cancelled',
+                        'IsDeleted' => 1,
+                        'IsActive' => 0,
+                        'CancelledOn' =>\Carbon\Carbon::now(),
+                        'CancelledBy' => Auth::user()->full_name,
+                        'CancelReason' => $request->cancelReason,
+                    ]);
+            }
 		} catch (Exception $th) {
-			// Alert::info('Something Went wrong please try again.');
 			Log::warning($th);
-			return response()->json(['Status' => false]);
+            return response()->json(["TransactionReference" => [],
+                "ResponseStatusCode"=>"0",
+                "ResponseStatusDescription"=>"Failure",
+                "Error" => [
+                    "ErrorSeverity"=>"Hard",
+                    "ErrorCode"=>"500",
+                    "ErrorDescription"=>$th->getMessage()
+                ]]);
 		}
+		Log::info(json_encode($xml_array_response));
+
+		return response()->json($xml_array_response);
+
+
 	});
 
 	Route::post('/whatsapp', function (Request $request) {
-		// TODO: validate request signature
+
+        return response()->json(['status' => true, 'title' => 'Empty !!', 'icon' => 'info', 'message' => 'We are working on this feature.']);
+
+        // TODO: validate request signature
 		if (!$request->hasValidSignature()) {
 			abort(401);
 		}
@@ -286,9 +370,7 @@ Route::get('/test/{id}', function ($id) {
 	abort(404);
 	$shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
 	$product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
-
 	$payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
-
 	$rcpt = '';
 	// update the receipt no columnt
 	if ($payment->ReceiptNo == '') {
