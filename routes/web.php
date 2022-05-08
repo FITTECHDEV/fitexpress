@@ -177,6 +177,12 @@ Route::group(['middleware' => 'auth'], function () {
 		}
 
 		$remoteUrl = $disk->url($remoteFilePath);
+        //TODO: convert AWB to PDF
+        // if($subDir == 'AWB'){
+
+        //     return 'pdf file';
+
+        // }
 
 		if ($subDir != 'Others') {
 			return Response::make(file_get_contents($remoteUrl), 200, [
@@ -200,7 +206,8 @@ Route::group(['middleware' => 'auth'], function () {
 		    //cancel shipment on ups
 
             $ship = new \App\Models\Shipment();
-            $availability = ($ship->isSiteAvailible('https://wwwcie.ups.com/ups.app/xml/Void'));
+            $cancel_url = env('CANCEL_SHIPMENT_SANDBOX', 'FALSE') ? 'https://wwwcie.ups.com/ups.app/xml/Void' : 'https://onlinetools.ups.com/ups.app/xml/Void';
+            $availability = ($ship->isSiteAvailible($cancel_url));
             if (!$availability){
                 return response()->json(["TransactionReference" => [],
                     "ResponseStatusCode"=>"0",
@@ -347,6 +354,8 @@ Route::group(['middleware' => 'auth'], function () {
 			abort(404);
 		}
 		$remoteUrl = $disk->url($remoteFilePath);
+        //Anchor: convert file to pdf for awb
+
 		return Response::make(file_get_contents($remoteUrl), 200, [
 			'Content-Type' => (true) ? 'blob' : 'application/pdf',
 			'Content-Disposition' => 'inline; filename="' . $fileName . '"'
