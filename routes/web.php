@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
+use Codedge\Fpdf\Fpdf\Fpdf;
 
 
 Auth::routes(['register' => false]);
@@ -178,11 +179,17 @@ Route::group(['middleware' => 'auth'], function () {
 
 		$remoteUrl = $disk->url($remoteFilePath);
         //TODO: convert AWB to PDF
-        // if($subDir == 'AWB'){
+        if($subDir == 'AWB'){
+            $pdf = new FPDF();
+            $pdf->AddPage('P');
+            $img = file_get_contents($remoteUrl);
+            //793.92 px by  1122.24px
+            $pdf->Image($remoteUrl, 3, 3,200, 120);
+            $pdf->Output();
+            exit;
+            return false;
 
-        //     return 'pdf file';
-
-        // }
+        }
 
 		if ($subDir != 'Others') {
 			return Response::make(file_get_contents($remoteUrl), 200, [
