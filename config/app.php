@@ -52,7 +52,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', null),
+    'url' => env('APP_URL', 'https://fitexpressuat.freightintime.com'),
 
     'asset_url' => env('ASSET_URL', null),
 

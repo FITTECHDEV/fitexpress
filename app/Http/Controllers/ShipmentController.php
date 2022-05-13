@@ -378,10 +378,9 @@ class ShipmentController extends Controller
                 "paymentMethod" => "required",
                 "transactionID" => ""
             ]);
-
-            $packageSummary = json_decode($request->packageSummary)[0];
-            $packages = json_decode($request->packages);
         }
+        $packageSummary = json_decode($request->packageSummary)[0];
+        $packages = json_decode($request->packages);
 
         try {
 
@@ -431,14 +430,14 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->Packages = 1;
                 $fitExpressProductDetails->UOMDimensions = 'CM';//FIXME: always CM
                 $fitExpressProductDetails->UOMWeight = 'KG';//FIXME: always KG
-                $fitExpressProductDetails->GrossWeight = ($package->packageWeight);//FIXME: remove
-                $fitExpressProductDetails->Length = ($package->packageLength);
-                $fitExpressProductDetails->Width = ($package->packageWidth);
-                $fitExpressProductDetails->Height = ($package->packageHeight);
-                $fitExpressProductDetails->Volume =($package->packageVolume);//FIXME: get package volume
-                $fitExpressProductDetails->VolumeWeight =  ($package->packageVolumeWeight);//FIXME: change to package volume
-                $fitExpressProductDetails->ChgWeight = ($package->chargeableWeight);
-                $fitExpressProductDetails->DeclaredValue = ($package->declaredValueForCarriage);
+                $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight);//FIXME: remove
+                $fitExpressProductDetails->Length = (float)($package->packageLength);
+                $fitExpressProductDetails->Width = (float)($package->packageWidth);
+                $fitExpressProductDetails->Height = (float)($package->packageHeight);
+                $fitExpressProductDetails->Volume =(float)($package->packageVolume);//FIXME: get package volume
+                $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight);//FIXME: change to package volume
+                $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
+                $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
                 $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                 $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                 $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
@@ -1639,10 +1638,10 @@ class ShipmentController extends Controller
                     ->withErrors($validator)
                     ->withInput();
             }
-
-            $packageSummary = json_decode($request->packageSummary)[0];
-            $packages = json_decode($request->packages);
         }
+
+        $packageSummary = json_decode($request->packageSummary)[0];
+        $packages = json_decode($request->packages);
 
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
@@ -1716,14 +1715,14 @@ class ShipmentController extends Controller
                     'Packages' => 1,
                     'UOMDimensions' => 'CM',//FIXME: always CM
                     'UOMWeight' => 'KG',//FIXME: always KG
-                    'GrossWeight' => ($package->packageWeight),
-                    'Length' => ($package->packageLength),
-                    'Width' => ($package->packageWidth),
-                    'Height' => ($package->packageHeight),
-                    'Volume' => ($package->packageVolume),
-                    'VolumeWeight' => ($package->volumetricWeight),
-                    'ChgWeight' => ($package->chargeableWeight),
-                    'DeclaredValue' => ($package->declaredValueForCarriage),
+                    'GrossWeight' => (float)($package->packageWeight),
+                    'Length' => (float)($package->packageLength),
+                    'Width' => (float)($package->packageWidth),
+                    'Height' => (float)($package->packageHeight),
+                    'Volume' => (float)($package->packageVolume),
+                    'VolumeWeight' => (float)($package->volumetricWeight),
+                    'ChgWeight' => (float)($package->chargeableWeight),
+                    'DeclaredValue' => (float)($package->declaredValueForCarriage),
                     'DeclaredValueCurr' =>'USD',//FIXME: Get from request
                     'ProductBarcodeIndicator' => $package->barcodeIndicator,
                     'ProductReferenceNo1' => $package->referenceOne,

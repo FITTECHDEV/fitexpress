@@ -489,15 +489,36 @@ $(() => {
     });*/
 
     /*Finish Button*/
-    let btnSave = $('<button data-toggle="tooltip" title="Save For Later"></button>').css('background-color', 'blue').text('Save').addClass('btn btn-info save d-none').on('click', function(e) {
+    let btnSave = $('<button type="button" data-toggle="tooltip" title="Save For Later"></button>').css('background-color', 'blue').text('Save').addClass('btn btn-info save d-none').on('click', function(e) {
         e.preventDefault();
         /*validate atleast step one*/
         let validStepOne = validateStepOne();
         let validStepTwo = validateStepTwo();
-        if (validStepOne && validStepTwo) {
+        let validStepThree = validateStepThree();
+
+        /*If package is empty add*/
+        if(packages.length == 0){
+            status =  addPackage();
+            if (!status) {
+                swal({
+                    title: 'Info ',
+                    text: 'Kindly add the package to save',
+                    icon: 'info'
+                });
+              return false;
+            }
+            return false;
+          }
+
+        if ((validStepOne && validStepTwo ) && validStepThree) {
             $('form').append('<input type="hidden" name="save" value="true"/>');
             $('form').submit();
         } else {
+            swal({
+                title: 'Form Data not saved !!',
+                text: 'Ensure Step one, two and three are filled.',
+                icon: 'info'
+            });
             return false;
         }
 
@@ -685,15 +706,14 @@ $(() => {
             let validStepOne = validateStepOne();
             if (!validStepOne) {
                 return false;
-            } else {
-                $('.save').removeClass('d-none');
-
             }
         }
         if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
             let validStepTwo = validateStepTwo();
             if (!validStepTwo) {
                 return false;
+            } else {
+                $('.save').removeClass('d-none');
             }
         }
         $('.complete').addClass('d-none');
@@ -749,7 +769,6 @@ $(() => {
         /*If the package is empty add*/
         if(packages.length == 0 && $('#packageType').val() == '01'){
           status =  addPackage();
-
           if (!status) {
             return false;
           }

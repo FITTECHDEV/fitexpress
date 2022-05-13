@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Show Shipment')
+
 @section('content')
 
     <div class="row">
@@ -575,8 +577,8 @@
                                                 </a>
                                             </div>
                                             <div id="collapse-{{ $key }}" class="collapse" role="tabpanel" aria-labelledby="heading-1" data-parent="#accordion">
-                                                <div class="card-body">
-                                                    <table class="table table-bordered table-sm">
+                                                <div class="card-body table-responsive">
+                                                    <table class="table table-bordered table-sm responsive">
                                                         <tr>
                                                         <td>
                                                             <table>

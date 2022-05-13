@@ -1,4 +1,6 @@
 @extends('layouts.app')
+@section('title', 'Settings')
+
 
 @section('content')
 <ul class="nav nav-tabs" id="myTab" role="tablist">
@@ -7,13 +9,13 @@
             aria-selected="true">Profile</a>
     </li>
 </ul>
-<div class="tab-content" id="myTabContent">
+<div class="tab-content pt-1 mt-0" id="myTabContent">
     <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
         <div class="row">
             <div class="col-md-12">
-                <button class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#addUserModal">
+                {{-- <button class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#addUserModal">
                     <i class="fa fa-plus"></i> User
-                </button>
+                </button> --}}
 
                 <!-- The Create Modal -->
                 <div class="modal fade" id="addUserModal" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog">
@@ -95,15 +97,13 @@
                                     <button type="submit" class="btn btn-success btn-sm" >Submit</button>
                                 </div>
                             </form>
-
                         </div>
                     </div>
                 </div>
             </div>
         </div>
         <div class="table-responsive">
-            <table class="display nowrap table table-bordered table-hover table-sm " >
-                <tr>
+            <table class="display nowrap table table-bordered table-hover table-sm " id="profilesTable">
                     <thead>
                         <th>Ful Name</th>
                         <th>Email</th>
@@ -113,7 +113,6 @@
                         <th>Status</th>
                         <th>Options</th>
                     </thead>
-                </tr>
                 @foreach ($userProfiles as $userProfile)
                 <tr
                     style="background-color: rgb({{ $userProfile->userProfile->Status == 'Active' ? '' : '240, 236, 223' }});">
@@ -197,6 +196,18 @@
 @section('scripts')
 <script>
     $(function(){
+        $('#profilesTable').DataTable({
+            initComplete: function () {
+                    $("#profilesTable_length").css('width', 'auto');
+                    if (true) {
+                        $("#profilesTable_filter").append(
+                            ' <button class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#addUserModal"><i class="fa fa-plus"></i> User</button>'
+                        );
+                    }
+
+
+                }
+        });
     $('form#addUserForm').on('submit', function(e){
             e.preventDefault();
             $('#addUserModal').modal('hide');

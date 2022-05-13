@@ -7,7 +7,7 @@
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Fit Express - Login</title>
+    <title>{{ config('app.name', 'FIT Exp') }} - Login</title>
     <link rel="stylesheet" href="{{ asset('vendors/feather/feather.css') }}">
     <link rel="stylesheet" href="{{ asset('vendors/ti-icons/css/themify-icons.css') }}">
     <link rel="stylesheet" href="{{ asset('css/vertical-layout-light/style.css') }}">
@@ -36,8 +36,7 @@
                                 {{-- <h4 class="text-center">Hello! let's get started</h4> --}}
                                 <h6 class="font-weight-light text-center">Sign in to continue.</h6>
                                 <!-- -->
-                                <form class="" id="login-form" method="POST"
-                                    action="{{ route('login') }}">
+                                <form class="" id="login-form" method="POST" action="{{ route('login') }}">
                                     @csrf
                                     <div class="form-group">
                                         <input id="LoginID" type="text"

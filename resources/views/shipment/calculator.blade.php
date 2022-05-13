@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Calculator')
+
 @section('content')
 
 <div class="pricing card-deck flex-column  mb-3">

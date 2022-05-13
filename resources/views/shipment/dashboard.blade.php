@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'SCM Dashboard')
+
 @section('content')
     <div class="">
         <div class="p-1">

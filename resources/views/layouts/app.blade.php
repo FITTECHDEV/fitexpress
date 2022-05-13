@@ -8,7 +8,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'FIT Exp') }}</title>
+    <title>{{ config('app.name', 'FIT Exp') }} - @yield('title')</title>
 
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
@@ -119,12 +119,12 @@
     /**/
     $(document).on({
         ajaxStart: function () {
-            /*$("body").addClass("loading");*/
-            $('.overlay').show();
+            /*$("body").addClass("loading");
+            $('.overlay').show();*/
         },
         ajaxStop: function () {
-            /*$("body").removeClass("loading");*/
-            $('.overlay').hide();
+            /*$("body").removeClass("loading");
+            $('.overlay').hide();*/
         }
     });
     $(function () {

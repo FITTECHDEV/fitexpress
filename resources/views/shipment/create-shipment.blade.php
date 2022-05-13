@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Create Shipment')
+
 @section('content')
     <div class="row">
         <div class="col-md-12 text-center">
@@ -404,7 +406,7 @@
                                                         <button type="button" id="searchCompanyNameButton" class="btn btn-info btn-sm"><i class="fa fa-search"></i></button>
                                                     </div>
                                                 </div>
-                                            <button type="button" class="btn btn-sm btn-secondary ml-1" data-dismiss="modal" data-toggle=""><i class="fa fa-times"></i></button>
+                                            <button type="button" id="modalBtnClose" class="btn btn-sm btn-secondary ml-1" data-dismiss="modal" data-toggle=""><i class="fa fa-times"></i></button>
                                         </div>
                                         <div class="modal-body p-2" id="searchModalResults" style="overflow:scroll; max-height:400px;">
                                         </div>
@@ -1025,7 +1027,7 @@
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 @endsection
 @section('scripts')
-    <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"> </script>
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
@@ -1078,6 +1080,7 @@
 
         function searchIndex(id){
             let searchIndexVal = searchResults[id];
+            console.log(searchIndexVal);
             /**FIXME: clear the input fields*/
             /*fill the input values*/
             $('#receiversAccountNumber').val(searchIndexVal.Code);/*VATNumber*/
@@ -1088,7 +1091,8 @@
             $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
 
             $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
-            $('#shipToProvinceState').val(searchIndexVal.Province);/*ProvinceID*/
+            $('#shipToProvinceState').val(searchIndexVal.Province);
+            $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
 
             $('#shipToCity').val(searchIndexVal.City);
             $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
@@ -1097,7 +1101,7 @@
             $('#shipToCountryId').val(searchIndexVal.CountryID);
             $('#shipToEmail').val(searchIndexVal.ContractEmailID);
 
-            $('#searchModal').modal('hide');
+            $('#modalBtnClose').trigger('click');
         }
 
         /** MULTI PACKAGE MODULE*/
