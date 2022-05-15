@@ -16,6 +16,11 @@ use RealRashid\SweetAlert\Facades\Alert;
 
 class SCMController extends Controller
 {
+    function __construct()
+    {
+        // $this->middleware(['auth']);
+
+    }
 
 	public function index()
 	{
@@ -56,7 +61,7 @@ class SCMController extends Controller
 		return ['status' => true, 'data' => json_decode($response)->access_token];
 	}
 
-	
+
 	public function generateAndPushXML($data = null)
 	{
 
@@ -66,9 +71,9 @@ class SCMController extends Controller
 			// Get data from the DB.
 
 			$booking_data = DB::select(
-				'SET NOCOUNT ON; 
-							Declare @ShipmentID as Uniqueidentifier 
-								Exec [dbo].[sp_SCMBookingIntegration] 
+				'SET NOCOUNT ON;
+							Declare @ShipmentID as Uniqueidentifier
+								Exec [dbo].[sp_SCMBookingIntegration]
 							@ShipmentID = ?',
 				[$data]
 			);
@@ -245,7 +250,7 @@ class SCMController extends Controller
 									<GrossWeight>' . $booking_data[0]->ProductGrossWeight . '</GrossWeight>
 									<Uom>' . $booking_data[0]->WeightUOM . '</Uom>
 								</UnitWeight>
-								<UnitRate>	
+								<UnitRate>
 									<Value>' . $booking_data[0]->ProductUnitRate . '</Value>
 									<Currency>' . $booking_data[0]->ProductUnitRateCurr . '</Currency>
 								</UnitRate>
@@ -318,7 +323,7 @@ class SCMController extends Controller
 								<CountryOfDestination>
 									<Code>' . $booking_data[0]->CountryOfDestination . '</Code>
 								</CountryOfDestination>
-								<AccountingInformation>' . $booking_data[0]->AccountingInformation . '</AccountingInformation>														
+								<AccountingInformation>' . $booking_data[0]->AccountingInformation . '</AccountingInformation>
 							</Service>
 						</Services>
 					</Booking>
@@ -341,8 +346,8 @@ class SCMController extends Controller
 							"ReferenceNo" => $booking_data[0]->BookingNo,
 							"FileRespondSend" => $booking_xml,
 							"FileRespondReceived" => json_encode($errors),
-							"AddChargeRespond" =>  'XML Error', 
-							"DocumentRespond" => 'XML Error',                   
+							"AddChargeRespond" =>  'XML Error',
+							"DocumentRespond" => 'XML Error',
 							"CreatedBy" =>'System',
 							"LastModifiedBy" =>'System',
 							"CreatedOn" => Carbon::now(),
@@ -355,8 +360,8 @@ class SCMController extends Controller
 						"ReferenceNo" => $booking_data[0]->BookingNo,
 						"FileRespondSend" => $booking_xml,
 						"FileRespondReceived" => json_encode($errors),
-						"AddChargeRespond" =>  'XML Error', 
-						"DocumentRespond" => 'XML Error',                   
+						"AddChargeRespond" =>  'XML Error',
+						"DocumentRespond" => 'XML Error',
 						"CreatedBy" =>'System',
 						"LastModifiedBy" =>'System',
 						"CreatedOn" => Carbon::now(),
@@ -409,7 +414,7 @@ class SCMController extends Controller
 				$xml_array_response = json_decode($json, TRUE);
 
 				// dd($xml_array_response);
-				// todo: get the type of response variable 
+				// todo: get the type of response variable
 				if ($xml_array_response['Transaction']['Status'] == 'Fail') {
 					// UNDONE: update db log on the fail response
 					$erro = array();
@@ -460,11 +465,11 @@ class SCMController extends Controller
 						]);
 					}
 				} else {
-					// save response from scm push into the db 
+					// save response from scm push into the db
 					// UNDONE : Save the xml string to db
 					Log::notice('Shipment batch ' . date('Y-m-d H:i:s') . ' pushed Successful');
 
-					// TODO: update the shipmentinfo table  
+					// TODO: update the shipmentinfo table
 					DB::table('FIT_ExpressShipmentInfo')->where('Id', $booking_data[0]->ShipmentID)->update([
 						'SCMBookingNO' => $xml_array_response['Transaction']['ID'],
 						'SCMBookingID' => $xml_array_response['Transaction']['TransactionId'],
@@ -472,13 +477,13 @@ class SCMController extends Controller
 						// 'SCMJobID' => $xml_array_response['Transaction']['TransactionId'],
 					]);
 
-					// TODO: push  charges 
+					// TODO: push  charges
 					// $charge_results = DB::select(
 					// 	'SET NOCOUNT ON;
-					// Declare 
+					// Declare
 					// @ShipmentInfoID as Uniqueidentifier,
 					// @Status as Varchar(30),
-					// @Remark as Varchar(1000) 
+					// @Remark as Varchar(1000)
 					// 	Exec [dbo].[Sp_AddUPSCharges]
 					// @ShipmentInfoID = ?,
 					// @status=@status OUTPUT,
@@ -493,13 +498,13 @@ class SCMController extends Controller
 					// 	Log::error($booking_data[0]->ShipmentID . " Charges Not Pushed " . $charge_results[0]->Remark);
 					// }
 
-					// TODO: push the document 
+					// TODO: push the document
 					// $doc_results = DB::select(
 					// 	'SET NOCOUNT ON;
-					// Declare 
+					// Declare
 					// @ShipmentInfoID as Uniqueidentifier,
 					// @Status as Varchar(30),
-					// @Remark as Varchar(1000) 
+					// @Remark as Varchar(1000)
 					// 	Exec [dbo].[Sp_AddDocumentRecord]
 					// @ShipmentInfoID = ?,
 					// @status=@status OUTPUT,

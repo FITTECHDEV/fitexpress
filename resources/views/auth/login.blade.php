@@ -28,6 +28,12 @@
                 <div class="content-wrapper d-flex align-items-center auth px-0">
                     <div class="row w-100 mx-0">
                         <div class="col-lg-4 col-md-6 col-sm-6 col-xs-6 mx-auto">
+                            {{-- {{dd($IsActiveError)}} --}}
+                            @if (isset($IsActiveError))
+                                <span class="alert alert-warning">
+                                    <strong>{{dd($message)}}</strong>
+                                </span>
+                            @endif
                             <div class="auth-form-light text-left py-5 px-4 px-sm-5">
                                 <div class="brand-logo text-center">
                                     {{-- <img src="{{asset('images/ups/LOGO_S.gif')}}" alt="logo"> --}}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserProfile;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -18,6 +19,11 @@ use PhpParser\Node\Stmt\TryCatch;
 
 class SettingsController extends Controller
 {
+    function __construct()
+    {
+        $this->middleware(['IsActive', 'auth']);
+
+    }
     /**
      * Display a listing of the resource.
      *
@@ -30,20 +36,20 @@ class SettingsController extends Controller
         }
 
         $userProfiles =  User::join('Cust_UserProfile', 'Cust_User.ID', '=', 'Cust_UserProfile.UserID')
-                            ->whereNotNull('Cust_UserProfile.UserID')
-                            ->orderBy('Cust_User.FirstName')
-                            ->paginate(10);
+            ->whereNotNull('Cust_UserProfile.UserID')
+            ->orderBy('Cust_User.FirstName')
+            ->paginate(10);
 
         $users =
-        //  Cache::remember('users', 720, function(){
-                            
-                            User::orderBy('FirstName', 'asc')->get();
+            //  Cache::remember('users', 720, function(){
+
+            User::orderBy('FirstName', 'asc')->get();
         // });
         // Log::info($users);
         // $users = [];
 
 
-        return view('settings.index',compact('userProfiles', 'users'));
+        return view('settings.index', compact('userProfiles', 'users'));
     }
 
     /**
@@ -64,27 +70,41 @@ class SettingsController extends Controller
      */
     public function store(Request $request)
     {
-
         $validated = $request->validate([
-            "UserID" => 'required',
+            "UserID" => 'required|unique:Cust_UserProfile',
             "Upsaccountno" => 'required',
             "Upsloginid"   => 'required',
             "Upsapiid"   => 'required',
             "Upsshippingaccountno"   => 'required',
             "Upsloginpassword" => 'same:Confirm_Upsloginpassword',
-            "Confirm_Upsloginpassword" => ''
+            "Confirm_Upsloginpassword" => '',
+            "accountType" => '',
+            "isAdmin" => '',
+            "createShiment" => '',
+            "isManager" => '',
+            "cancelShipment" => '',
         ]);
+
+        $username = User::where('Id', $validated['UserID'])->first();
+
+        if (!$username) {
+            return response()->json(['status' => true, 'icon' => 'warning', 'title' => 'warning', 'message' => 'User Not Found !']);
+        }
 
         UserProfile::create([
             "Id" => Str::uuid(),
             "UserID" => $validated['UserID'],
+            "Username" => $username->full_name,
             "ClientCode" => $validated['Upsaccountno'],
-            "AccountType" => 'Agent',
+            "AccountType" => $validated['accountType'],
             "UPSLoginID" => Crypt::encryptString($validated['Upsloginid']),
             "UPSPassCode" => Crypt::encryptString($validated['Upsloginpassword']),
             "UPSAPIID" => Crypt::encryptString($validated['Upsapiid']),
             "ShippingAccount" => $validated['Upsshippingaccountno'],
-            "IsAdmin" => 0,
+            "IsAdmin" => isset($validated['isAdmin']) ? 1 : 0,
+            "CreateShipment" => isset($validated['createShipment']) ? 1 : 0,
+            "IsManager" => isset($validated['isManager']) ? 1 : 0,
+            "CancelShipment" => isset($validated['cancelShipment']) ? 1 : 0,
             "Status" => "Active",
             "CreatedBy" =>  Auth::user()->full_name,
             "CreatedOn" => Carbon::now(),
@@ -92,8 +112,7 @@ class SettingsController extends Controller
             "DeletedOn" => null,
         ]);
 
-        return response()->json(['status' => true, 'message' => 'User Created']);
-
+        return response()->json(['status' => true, 'icon' => 'warning', 'title' => 'success', 'message' => 'User Created']);
     }
 
     /**
@@ -115,15 +134,31 @@ class SettingsController extends Controller
      */
     public function edit($id)
     {
-        $userProfile = User::where('Id', $id)->with('userProfile')->first()->toArray();
-        try {
-            $userProfile['user_profile']['UPSLoginID'] = Crypt::decryptString($userProfile['user_profile']['UPSLoginID']);
-            $userProfile['user_profile']['UPSPassCode'] = Crypt::decryptString($userProfile['user_profile']['UPSPassCode']);
-            $userProfile['user_profile']['UPSAPIID'] = Crypt::decryptString($userProfile['user_profile']['UPSAPIID']);
-        } catch (\Throwable $th) {
-            throw $th;
-        }
-        return $userProfile;
+        /**
+         * get userprofile
+         *
+         */
+        $fitexpressUser = UserProfile::where('UserID', $id)
+            ->select(
+                "Id",
+                "UserID",
+                "Username",
+                "ClientCode",
+                "AccountType",
+                "UPSLoginID",
+                "UPSAPIID",
+                "ShippingAccount",
+                "IsAdmin",
+                "CreateShipment",
+                "IsManager",
+                "CancelShipment",
+                "Status",
+            )->first()->toArray();
+
+        $fitexpressUser['UPSLoginID'] = Crypt::decryptString($fitexpressUser['UPSLoginID']);
+        $fitexpressUser['UPSAPIID'] = Crypt::decryptString($fitexpressUser['UPSAPIID']);
+
+        return ($fitexpressUser);
     }
 
     /**
@@ -136,32 +171,49 @@ class SettingsController extends Controller
     public function update(Request $request, $id)
     {
 
-
         $validated = $request->validate([
-            'UPSAPIID' =>  'required',
-            'UPSLoginID' => 'required',
-            'UPSPassCode' => '',
-            'UserIDVal' => 'required',
+            "editUpsaccountno" => "required",
+            "editUpsshippingaccountno" => "required",
+            "editaccountType" => "required",
+            "editUpsloginid" => "required",
+            "editUpsapiid" => "required",
+            "editUpsloginpassword" => "",
+            "editConfirm_Upsloginpassword" => "same:editUpsloginpassword",
+            "editisAdmin" => "",
+            "editisManager" => "",
+            "editcancelShipment" => "",
+            "editcreateShiment" => "",
+            "UpdateUserID" => "",
         ]);
 
-        $validated['UserID'] = $validated['UserIDVal'];
 
-        $validated = Arr::except($validated, array('UserIDVal'));
+        $updateData = [
+            "ClientCode" => $validated['editUpsaccountno'],
+            "AccountType" => $validated['editaccountType'],
+            "ShippingAccount" => $validated['editUpsshippingaccountno'],
+            "IsAdmin" => isset($validated['editisAdmin']) ? 1 : 0,
+            "CreateShipment" => isset($validated['editcreateShiment']) ? 1 : 0,
+            "IsManager" => isset($validated['editisManager']) ? 1 : 0,
+            "CancelShipment" => isset($validated['editcancelShipment']) ? 1 : 0,
+        ];
+        // encrypt add ups login id and password
+        $updateData['UPSLoginID'] = Crypt::encryptString($validated['editUpsloginid']);
+        $updateData['UPSAPIID'] = Crypt::encryptString($validated['editUpsapiid']);
 
-    
-
-        if (!empty($validated['UPSPassCode'])) {
-            $validated['UPSPassCode'] = Crypt::encryptString($validated['UPSPassCode']);
-        } else {
-            $validated = Arr::except($validated, array('UPSPassCode'));
+        // update password
+        if (!empty($validated['editUpsloginpassword'])) {
+            $updateData["UPSPassCode"] = Crypt::encryptString($validated['editUpsloginpassword']);
         }
 
-        $validated['UPSLoginID'] = Crypt::encryptString($validated['UPSLoginID']);
-        $validated['UPSAPIID'] = Crypt::encryptString($validated['UPSAPIID']);
+        try {
+            UserProfile::where('UserID', $id)->update($updateData);
+        } catch (Exception $th) {
 
-        UserProfile::where('UserID', $id)->update($validated);
+            return response()->json(['status' => false,'icon'=>'warning', 'title'=> 'Something Went Wrong. !!', 'message' => $th->getMessage()]);
 
-        return response()->json(['success'=>true, 'message' => 'Profile Updated!!']);
+        }
+
+        return response()->json(['status' => true, 'icon'=>'success', 'title' => 'Success !!', 'message' => 'Profile Updated!!']);
     }
 
     /**

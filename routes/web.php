@@ -24,7 +24,7 @@ use Codedge\Fpdf\Fpdf\Fpdf;
 Auth::routes(['register' => false]);
 
 Route::get('/', [App\Http\Controllers\ShipmentController::class, 'index'])->name('home');
-Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index']);
+Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->middleware('IsActive');
 Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('profile');
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');

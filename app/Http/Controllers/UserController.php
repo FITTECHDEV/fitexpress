@@ -18,7 +18,7 @@ class UserController extends Controller
     public function __construct(ShipmentController $shipmentController)
     {
         $this->shipmentController = $shipmentController;
-        $this->middleware('auth');
+        $this->middleware(['auth', 'IsActive']);
     }
 
     public function profile()

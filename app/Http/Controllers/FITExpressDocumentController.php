@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\Storage;
 
 class FITExpressDocumentController extends Controller
 {
+    function __construct()
+    {
+        $this->middleware(['IsActive', 'auth']);
+
+    }
+
     public function uploadLocalFilesAzure()
     {
 
