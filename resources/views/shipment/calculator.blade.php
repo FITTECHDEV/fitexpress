@@ -49,7 +49,7 @@
                         <div class="row">
                             <div class="col-md-6 col-sm-6">
                                 <label class="documentType">Document Type</label>
-                                <select class="form-control form-control-sm @error('documentType') is-invalid @enderror"
+                                <select class="custom-select @error('documentType') is-invalid @enderror"
                                     name="documentType" id="documentType">
                                     <option value="ExpSaverL" @if(old("documentType")=="ExpSaverL" ) selected @endif>
                                         Letter</option>
@@ -65,11 +65,11 @@
                                 <div class="form-group ">
                                     <label for="paymentTerms">Payment Terms</label>
                                     <select
-                                        class="form-control form-control-sm @error('paymentTerms') is-invalid @enderror"
+                                        class="custom-select @error('paymentTerms') is-invalid @enderror"
                                         name="paymentTerms" id="paymentTerms">
                                         <option value="P/P">Freight Prepaid</option>
-                                        <option value="F/C">Freight Collect</option>
-                                        <option value="F/D">Free Domicile</option>
+                                        {{-- <option value="F/C">Freight Collect</option> --}}
+                                        {{-- <option value="F/D">Free Domicile</option> --}}
                                     </select>
                                     <input type="hidden" name="paymentTermsName" id="paymentTermsName">
                                 </div>
@@ -83,24 +83,23 @@
                                     name="packageType" id="packageType">
                                     <option value="02" @if(old('packageType')=="02" ) selected @endif>My Packaging
                                     </option>
-                                    <option value="01" @if(old('packageType')=="01" ) selected @endif>UPS Express
-                                        Envelope </option>
-                                    <option value="21" @if(old('packageType')=="21" ) selected @endif>UPS Express Box
+                                    <option value="01" @if(old('packageType')=="01" ) selected @endif>UPS Express Envelope </option>
+                                    {{-- <option value="21" @if(old('packageType')=="21" ) selected @endif>UPS Express Box --}}
                                     </option>
                                 </select>
                                 <input type="hidden" name="packageTypeName" id="packageTypeName">
                                 <span id="msg_package_type" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-6 col-sm-6">
-                                <label for="packageQuantity">Quantity</label>
+                                <label for="packageQuantity">Identical Packages</label> <span class="float-right btn btn-success btn-sm" data-toggle="tool-tip" title="Add Package" id="addPackage"><i class="fa fa-plus"></i></span>
                                 <input type="number" name="packageQuantity" id="packageQuantity" min="1"
                                     onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
                                     value="{{ old('packageQuantity', 1) }}"
-                                    class="form-control form-control-sm text-right number_input">
+                                    class="form-control form-control-md text-right number_input">
                                 <span id="msg_package_quantity" class="text-danger text-sm"></span>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row" style="">
                             {{-- package dimension --}}
                             <div class="col-md-3 col-sm-6 ">
                                 <label for="length">Length</label>
@@ -124,34 +123,45 @@
                                 <span id="msg_package_height" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-3 col-sm-6">
-                                <label for="height">UOM <i class="icofont-info-circle" data-toggle="tooltip"
+                                <label for="packageWeight">Package Weight </label>
+                                        <input type="text" min="0.5" class="form-control form-control-sm  text-right number_input"
+                                            value="{{ old('packageWeight', 0.50) }}"
+                                            onchange="if((this.value < 0.50)){this.value = '0.50'}" name="packageWeight"
+                                            id="packageWeight">
+                                        <span id="msg_package_weight" class="text-danger text-sm"></span>
+                                {{-- <label for="height">UOM <i class="icofont-info-circle" data-toggle="tooltip"
                                         title="Length Unit Of Measure"></i></label>
                                 <select name="uomDimension" id="uomDimension"
                                     class="form-control form-control-sm @error('uomDimension') is-invalid @enderror">
                                     <option value="CM" selected>CM</option>
                                     <option value="M" disabled>M</option>
                                 </select>
-                                <span id="msg_package_height" class="text-danger text-sm"></span>
+                                <span id="msg_package_height" class="text-danger text-sm"></span> --}}
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-6 col-sm-12">
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6">
-                                        <label for="packageWeight">Package Weight </label>
-                                        <input type="text" min="0.5" class="form-control form-control-sm  text-right number_input"
-                                            value="{{ old('packageWeight', 0.50) }}"
-                                            onchange="if((this.value < 0.50)){this.value = '0.50'}" name="packageWeight"
-                                            id="packageWeight">
-                                        <span id="msg_package_weight" class="text-danger text-sm"></span>
+                                        <label for="">Declared Value </label>
+                                        <input type="text" name="declaredValueForCarriage"
+                                            class="form-control form-control-sm @error('declaredValueForCarriage')  is-invalid @enderror number_input num_input"
+                                            value="{{ old('declaredValueForCarriage', 0) }}" id="declaredValueForCarriage">
+                                        <span id="msg_declared_value_for_carriage" class="text-danger text-sm"></span>
                                     </div>
                                     <div class="col-md-6 col-sm-6">
-                                        <label for="uonWeight">UOM <i class="icofont-info-circle" data-toggle="tooltip"
+                                        <div class="form-group">
+                                            <div class="text-center">
+                                                <label>Insurance Required </label>
+                                                <input type="checkbox" name="insuranceCheckBox" id="insuranceCheckBox" class="checkbox style-2 ">
+                                            </div>
+                                        </div>
+                                        {{-- <label for="uonWeight">UOM <i class="icofont-info-circle" data-toggle="tooltip"
                                                 title="Weight Unit Of Measure"></i></label>
                                         <select name="uomWeight" id="uomWeight" class="form-control form-control-sm">
                                             <option value="KG" selected>KG</option>
                                             <option value="T" disabled>Tonnes</option>
-                                        </select>
+                                        </select> --}}
                                     </div>
                                 </div>
                             </div>
@@ -181,34 +191,20 @@
                             <div class="col-md-6 col-sm-6">
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6">
-                                        <label for="">Declared Value <i data-toggle="tooltip" title=""
-                                                class="icofont-info-circle"
-                                                data-original-title="Declared Value of Carriage"></i></label>
-                                        <input type="text" name="declaredValueForCarriage"
-                                            class="form-control form-control-sm @error('declaredValueForCarriage')  is-invalid @enderror number_input num_input"
-                                            value="{{ old('declaredValueForCarriage', 0) }}" id="declaredValueForCarriage">
-                                        <span id="msg_declared_value_for_carriage" class="text-danger text-sm"></span>
 
                                     </div>
                                     <div class="col-md-6 col-sm-6">
-                                        <label for="declaredValueForCarriageCurr">Currency</label>
+                                        {{-- <label for="declaredValueForCarriageCurr">Currency</label>
                                         <select name="declaredValueForCarriageCurr" id="declaredValueForCarriageCurr"
                                             class="form-control form-control-sm ">
                                             <option value="KES" selected="selected">KSH</option>
                                             <option value="USD">USD</option>
-                                        </select>
+                                        </select> --}}
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-6">
-                                <div class="form-group pt-4">
-                                    <div class="">
-                                        <span>Insurance Required
-                                            <input type="checkbox" name="insuranceCheckBox" id="insuranceCheckBox"
-                                                class="checkbox style-2 ">
-                                        </span>
-                                    </div>
-                                </div>
+
                             </div>
                         </div>
                         <div class="row justify-content-center">
@@ -221,72 +217,77 @@
                 </div>
                 <div class="col col-sm-12 col-lg-6 col-md-6">
                     <div class="pricing card-deck flex-column  mb-3">
-                        <div class="card card-pricing popular shadow px-3 mb-4">
+                        <div class="card card-pricing px-3 mb-4" style="">
                             <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
-                            <div class="card-body pt-0 table-responsive">
+                            <div class="card-body pt-0 ">
                                 <input type="hidden" name="shippersAccountNumber" id="shippersAccountNumber" value="{{ Auth::user()->userProfile->ClientCode }}">
-                                <table class="table display responsive table-hover">
-                                    <tr>
-                                        <th>ACCOUNT</th>
-                                        <td>
-                                            <span class="float-right">{{ Auth::user()->userProfile->ClientCode }}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>FREIGHT</th>
-                                        <td>
-                                            <span class="text-muted float-left bilcurr"></span>
-                                            <span class="float-right freightTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>FSC</th>
-                                        <td>
-                                            <span class="text-muted float-left bilcurr"></span>
-                                            <span class="float-right fscTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>INSURANCE</th>
-                                        <td>
-                                            <span class="text-muted float-left bilcurr"></span>
-                                            <span class="float-right insuranceVal"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>SUB TOTAL</th>
-                                        <td>
-                                            <span class="text-muted float-left bilcurr"></span>
-                                            <span class="float-right subTotalTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>VAT</th>
-                                        <td>
-                                            <span class="text-muted float-left bilcurr"></span>
-                                            <span class="float-right vatTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>TOTAL</th>
-                                        <td>
-                                            <span class="font-weight-bold float-left bilcurr"></span>
-                                            <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>ROUND</th>
-                                        <td>
-                                            <span class="float-right font-weight-bold roundTblDisp"></span>
-                                        </td>
-                                        </tr>
+                                <div id="pricingTable">
+                                    <table class="table display table-hover table-sm" >
                                         <tr>
-                                            <th>TOTAL AMOUNT PAYABLE</th>
+                                            <th>ACCOUNT</th>
                                             <td>
-                                                <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                                <span class="float-right">{{ Auth::user()->userProfile->ClientCode }}</span>
                                             </td>
                                         </tr>
-                                </table>
+                                        <tr>
+                                            <th>FREIGHT</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right freightTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>FSC</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right fscTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>INSURANCE</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right insuranceVal"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>SUB TOTAL</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right subTotalTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>VAT</th>
+                                            <td>
+                                                <span class="text-muted float-left bilcurr"></span>
+                                                <span class="float-right vatTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL</th>
+                                            <td>
+                                                <span class="font-weight-bold float-left bilcurr"></span>
+                                                <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>ROUND</th>
+                                            <td>
+                                                <span class="float-right font-weight-bold roundTblDisp"></span>
+                                            </td>
+                                            </tr>
+                                            <tr>
+                                                <th>TOTAL AMOUNT PAYABLE</th>
+                                                <td>
+                                                    <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                    </table>
+                                </div>
+                                <div id="tableLoader" class="d-none">
+                                    <img src="{{asset('images/loader_min.gif')}}" id="loader">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -323,48 +324,55 @@
             }
         });
 </script>
-<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js"></script>
 <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
 <script>
     $(function(){
+        let packages = [];
+        /*get the packages*/
         /*form submission action*/
+        /*Add package click function*/
+        $('#addPackage').on('click', function(){
+            alert('Am Working on this feature');
+        });
+
         $('#submit').on('click',function(e){
             e.preventDefault();
-
+             /*calculate*/
+            $('#submit').attr('disabled', 'true').html('Calculating <i class="fa fa-spinner fa-spin"></i>');
+            /*Hide the table*/
+            $('#pricingTable').addClass('d-none');
+            /*Show loader*/
+            $('#tableLoader').removeClass('d-none');
             /*Validate*/
             let val = validation();
-
             if (val) {
-                /*calculate*/
-                $('#submit').attr('disabled', 'true').html('Calculating <i class="fa fa-spinner fa-spin"></i>');
-               calculate();
+                setTimeout(() => {
+                    calculate();
+                }, 3000);
             }
             setTimeout(() => {
-                $('#submit').removeAttr('disabled').text('Calculate');
+                $('#submit').removeAttr('disabled').html('<span class="h4">Calculate</span>');
+                 /*Show the table*/
+                $('#pricingTable').removeClass('d-none');
+                /*hide loader*/
+                $('#tableLoader').addClass('d-none');
             }, 2000);
-
-
-
         });
 
         /*validation*/
         function validation() {
             let validation = true;
-
             let shipFromCountryCode = $('#shipFromCountryCode option:selected');
             let shipToCountryCode = $('#shipToCountryCode option:selected');
-
             let documentType = $('#documentType');
             let paymentTerms = $('#paymentTerms');
-
             let packageTypeVal = $('#packageType option:selected');
             let packageQuantitytVal = $('#packageQuantity');
-
             let packageWeightVal = $('#packageWeight');
             let declaredValueForCarriageVal = $('#declaredValueForCarriage');
-
             let packageLength = $('#packageLength');
             let packageWidth = $('#packageWidth');
             let packageHeight = $('#packageHeight');
@@ -461,18 +469,10 @@
                 packageWeightVal.removeClass('is-invalid');
                 /*$('#msg_package_type').text('');*/
             }
-
-              /*Ship declared value of return validation
-            if (declaredValueForCarriageVal.val() == '') {
-                validation = false;
-                declaredValueForCarriageVal.addClass('is-invalid');*/
-                /*$('#msg_declared_value_for_carriage').text('This Field is Required.');
-            } else {
-                declaredValueForCarriageVal.removeClass('is-invalid');*/
-                /*$('#msg_declared_value_for_carriage').text('');
-            }*/
             return validation;
         }
+
+
 
         /*Process contract details*/
         function calculate() {
@@ -503,92 +503,99 @@
                 'InsuranceRequired' :  inc,
             };
 
-            $.ajax({
-                url: '/get-ups-contracts',
-                type: 'get',
-                async: false,
-                data: data,
-                dataType: 'json',
-                success: function (response) {
-                    if (response.Status === 'Failed') {
-                        status = false;
-                    swal({
-                        title: response.Status,
-                        text: response.Status_Remark,
-                        icon: "warning",
-                        button: "Okay",
-                        dangerMode: true,
-                    });
-                    } else {
 
-                         $('#paymentZone').val(response.Zone);
-                        $('.paymentZoneVal').text(response.Zone);
-                        $('#zoneTblDisp').text(response.Zone);
+                $.ajax({
+                    url: '/get-ups-contracts',
+                    type: 'get',
+                    async: false,
+                    data: data,
+                    dataType: 'json',
+                    success: function (response) {
+                        /*Hide the loader*/
+                        $('#pricingTable').show();
+                        /*show the table
+                        $('#loader').remove();*/
+                        if (response.Status === 'Failed') {
+                            status = false;
+                        swal({
+                            title: response.Status,
+                            text: response.Remark,
+                            icon: "warning",
+                            button: "Okay",
+                            dangerMode: true,
+                        });
+                        } else {
 
-                        $('#freight').val(response.Freight);
-                        $('.freightTblDisp').text(formatCurrency(response.Freight));
+                            $('#paymentZone').val(response.Zone);
+                            $('.paymentZoneVal').text(response.Zone);
+                            $('#zoneTblDisp').text(response.Zone);
 
-                        $('#fsc').val(response.FSC);
-                        $('.fscTblDisp').text(formatCurrency(response.FSC));
+                            $('#freight').val(response.Freight);
+                            $('.freightTblDisp').text(formatCurrency(response.Freight));
+
+                            $('#fsc').val(response.FSC);
+                            $('.fscTblDisp').text(formatCurrency(response.FSC));
 
 
-                        let inc = $('#insuranceCheckBox').is(':checked') ? true : false ;
+                            let inc = $('#insuranceCheckBox').is(':checked') ? true : false ;
 
-                        if (inc){
-                            $('#insuranceDisp').val(response.INS);
-                            $('#insurance').val(response.INS);
-                            $('.insuranceVal').text(formatCurrency(response.INS));
-                        }else {
-                            $('#insuranceDisp').val(0.00);
-                            $('#insurance').val(0.00);
-                            $('.insuranceVal').text(formatCurrency(0.00));
+                            if (inc){
+                                $('#insuranceDisp').val(response.INS);
+                                $('#insurance').val(response.INS);
+                                $('.insuranceVal').text(formatCurrency(response.INS));
+                            }else {
+                                $('#insuranceDisp').val(0.00);
+                                $('#insurance').val(0.00);
+                                $('.insuranceVal').text(formatCurrency(0.00));
+                            }
+
+                            $('#vat').val(response.VAT);
+                            $('.vatTblDisp').text(formatCurrency(response.VAT));
+
+                            let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC);
+                            /* + parseFloat($('#insuranceDisp').val());*/
+
+                            $('#subTotal').val(sub_total);
+                            $('.subTotalTblDisp').text(formatCurrency(sub_total));
+
+                            let total_payable = parseFloat(response.VAT) + sub_total;
+                            $('#totalPayable').val(total_payable);
+                            $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+
+                            /** round */
+                            let int_part = Math.trunc(total_payable); /** int part */
+                            let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
+
+                            /** Total amount payable */
+                            $('#roundAmnt').val(round);
+                            $('.roundTblDisp').text(formatCurrency(round));
+                            let totalVal = total_payable;
+                            if (round < 1) {
+                                totalVal = Number(totalVal+round).toFixed(2);
+                            }
+                            $('#totalAmnt').val(totalVal);
+                            $('#totalPayable').val(totalVal);
+
+                            $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
+
+                            $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
+                            $('#accountNo').val($('#shippersAccountNumber').val());
+                            $('#accountNoDisp').text($('#shippersAccountNumber').val());
+                            $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
+
+                            $('#shipmentType').val($('#documentType option:selected').text());
+                            $('#shipmentTblDisp').text($('#documentType option:selected').text());
+
                         }
-
-                        $('#vat').val(response.VAT);
-                        $('.vatTblDisp').text(formatCurrency(response.VAT));
-
-                        let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC);
-                        /* + parseFloat($('#insuranceDisp').val());*/
-
-                        $('#subTotal').val(sub_total);
-                        $('.subTotalTblDisp').text(formatCurrency(sub_total));
-
-                        let total_payable = parseFloat(response.VAT) + sub_total;
-                        $('#totalPayable').val(total_payable);
-                        $('.totalPayableTblDisp').text(formatCurrency(total_payable));
-
-                         /** round */
-                         let int_part = Math.trunc(total_payable); /** int part */
-                        let round = 1 - Number((total_payable-int_part).toFixed(2)); /**to add*/
-
-                        /** Total amount payable */
-                        $('#roundAmnt').val(round);
-                        $('.roundTblDisp').text(formatCurrency(round));
-                        let totalVal = total_payable;
-                        if (round < 1) {
-                            totalVal = Number(totalVal+round).toFixed(2);
-                        }
-                        $('#totalAmnt').val(totalVal);
-                        $('#totalPayable').val(totalVal);
-
-                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
-
-                        $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
-                        $('#accountNo').val($('#shippersAccountNumber').val());
-                        $('#accountNoDisp').text($('#shippersAccountNumber').val());
-                        $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
-
-                        $('#shipmentType').val($('#documentType option:selected').text());
-                        $('#shipmentTblDisp').text($('#documentType option:selected').text());
 
                     }
-                }
-            });
+                });
+
             return status;
         }
 
-         /*Calculate Volumetric Weight*/
-         let pkg_weight = 0;
+        /*Calculate Volumetric Weight*/
+        let pkg_weight = 0;
         let pkg_qty = 0;
         let uomWeight = $('#uomWeight option:selected').val();
         $('#uomWeight').on('change', function(){

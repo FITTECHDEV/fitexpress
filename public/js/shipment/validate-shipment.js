@@ -442,11 +442,14 @@ function reverseTransactionCharges() {
  * @returns {string[]}
  */
 function getDocumentType(pkgWeight) {
-
     let packageType = $('#packageType option:selected').val();
+
+    console.log(pkgWeight);
+    console.log(packageType);
+
     if ((pkgWeight <= 0.5) && (packageType != '02')) {
         return ['ExpSaverL', 'Letter']; /*letter*/
-    } else if (((pkgWeight > 0.5) && (pkgWeight <= 5)) && (packageType != '02')) {
+    } else if (((pkgWeight > 0.5) && (pkgWeight <= 5)) && (packageType == '01')) {
         return ['ExpSaverD', 'Document']; /*document*/
     } else if (((pkgWeight >= 0.5) && (pkgWeight <= 5)) && (packageType == '02')) {
         return ['ExpSaverD', 'Document']; /*document*/
@@ -778,19 +781,23 @@ $(() => {
         *
         * //TODO: calculate revenue and cost based on one package then sum it up
         */
+       console.log('tot_w '+$('#totalChargeableWeight').text());
+       console.log(packageWeight);
         let data = {
             'ClientCode': $('#shippersAccountNumber').val(),
             'OriginCountry': $('#shipFromCountryCode').val(),
             'DestCountryCode': $('#shipToCountryCode').val(),
-            'ServiceClass': getDocumentType($('#totalPackageWeight').text())[0],
+            'ServiceClass': getDocumentType($('#totalChargeableWeight').text())[0],
             'ServiceType': 'Export',
-            'WeightinKG': parseFloat($('#totalPackageWeight').text()), //TODO: change the chargeable weight
+            'WeightinKG': parseFloat($('#totalChargeableWeight').text()), //TODO: change the chargeable weight
             'DeclaredValue': val, //TODO: change to total declared value
             'DeclaredValueCurr': 'USD',//TODO: always usd
             'ChargeType': 'Revenue',
             'FreightType': 'Prepaid',
             'InsuranceRequired': isInsured > 0 ? 1 :0,
         };
+
+        console.log(data);
         $.ajax({
             url: '/get-ups-contracts',
             type: 'get',
@@ -871,10 +878,10 @@ $(() => {
                         $('#accountNo').val($('#shippersAccountNumber').val());
                         $('#accountNoDisp').text($('#shippersAccountNumber').val());
                         $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
+                            console.log('REs '+$('#totalChargeableWeight').text());
+                        $('#shipmentType').val(getDocumentType($('#totalChargeableWeight').text())[1]);
 
-                        $('#shipmentType').val(getDocumentType($('#chargeableWeight').val())[1]);
-
-                        $('#shipmentTblDisp').text(getDocumentType($('#chargeableWeight').val())[1]);
+                        $('#shipmentTblDisp').text(getDocumentType($('#totalChargeableWeight').text())[1]);
 
                         $('#declaredValueTblDisp').text($('#declaredValueForCarriageCurr').val() ?? 'USD' + ' ' + formatCurrency($('#declaredValueForCarriage').val()));
                         $('#insuranceRequiredTblDisp').text($('#insuranceCheckBox').is(':checked') ? 'YES' : 'NO');
@@ -1301,16 +1308,23 @@ $(() => {
                 if (changePackageType) {
                     /**Change the package type*/
                     $('#packageType').val("02").trigger('change');
-                    $('#packageWeight').val('0.50');
-                    $('#chgWeightTblDisp').text('0.5 KG');
+                    $('#packageWeight').val(pkg_weight);
+                    $('#chgWeightTblDisp').text(pkg_weight+' KG');
 
                 } else {
-                    /**Revert the changes*/
+                    /**Revert the changes
                     $('#packageWeight').val('0.50');
-                    $('#chgWeightTblDisp').text('0.5 KG');
-
+                    $('#chgWeightTblDisp').text('0.5 KG');*/
                 }
             });
+        }
+        if((pkgType == '01') && packages.length != 0){
+            swal({
+                title: 'Alert',
+                icon:'warning',
+                text:'Consider Editing the Current Package',
+            });
+            return false;
         }
         volumetricWeight(height, width, length);
     });

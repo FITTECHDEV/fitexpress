@@ -206,8 +206,8 @@
                                         value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                         id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                     <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                <option value=""></option>
-                                            </select> -->
+                                                    <option value=""></option>
+                                                </select> -->
                                 </div>
                                 <div class="col-md-8">
                                     <label for="shipFromPhoneNumber">Phone Number <span style="color: red">*</span></label>
@@ -381,34 +381,42 @@
                             <label for="shipToName">Full Name / Company Name<span style="color: red">*</span></label>
                             <div class="input-group mb-3">
                                 <input type="text"
-                                       class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
-                                       name="shipToName" id="shipToName" value="{{ old('shipToName') }}"
-                                       aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
+                                    class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
+                                    name="shipToName" id="shipToName" value="{{ old('shipToName') }}"
+                                    aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
                                 <span id="msg_ship_to_name" class="text-danger text-sm"></span>
                                 @error('shipToName')
-                                <span class="invalid-feedback">
+                                    <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
                                 <div class="input-group-append">
-                                    <a href="#" class="btn btn-sm btn-secondary" data-toggle="modal" data-target="#searchModal" title="Search Company">
+                                    <a href="#" class="btn btn-sm btn-secondary" data-toggle="modal"
+                                        data-target="#searchModal" title="Search Company">
                                         <i class="fa fa-search"></i>
                                     </a>
                                 </div>
                             </div>
-                            <div class="modal fade" id="searchModal" tabindex="-1"  role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+                            <div class="modal fade" id="searchModal" tabindex="-1" role="dialog"
+                                aria-labelledby="searchModalLabel" aria-hidden="true">
                                 <div class="modal-dialog modal-md" role="document">
                                     <div class="modal-content">
                                         <div class="modal-header">
-                                                <div class="input-group mb-3">
-                                                    <input type="text" name="searchCompanyName" class="form-control form-control-sm" id="searchCompanyName" placeholder="Enter Company Name">
-                                                    <div class="input-group-prepend">
-                                                        <button type="button" id="searchCompanyNameButton" class="btn btn-info btn-sm"><i class="fa fa-search"></i></button>
-                                                    </div>
+                                            <div class="input-group mb-3">
+                                                <input type="text" name="searchCompanyName"
+                                                    class="form-control form-control-sm" id="searchCompanyName"
+                                                    placeholder="Enter Company Name">
+                                                <div class="input-group-prepend">
+                                                    <button type="button" id="searchCompanyNameButton"
+                                                        class="btn btn-info btn-sm"><i
+                                                            class="fa fa-search"></i></button>
                                                 </div>
-                                            <button type="button" id="modalBtnClose" class="btn btn-sm btn-secondary ml-1" data-dismiss="modal" data-toggle=""><i class="fa fa-times"></i></button>
+                                            </div>
+                                            <button type="button" id="modalBtnClose" class="btn btn-sm btn-secondary ml-1"
+                                                data-dismiss="modal" data-toggle=""><i class="fa fa-times"></i></button>
                                         </div>
-                                        <div class="modal-body p-2" id="searchModalResults" style="overflow:scroll; max-height:400px;">
+                                        <div class="modal-body p-2" id="searchModalResults"
+                                            style="overflow:scroll; max-height:400px;">
                                         </div>
                                     </div>
                                 </div>
@@ -604,10 +612,12 @@
                                                             class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
                                                             name="packageType" id="packageType">
                                                             Document Type
-                                                            <option value="02" @if (old('packageType') == '02') selected @endif>
+                                                            <option value="02"
+                                                                @if (old('packageType') == '02') selected @endif>
                                                                 My Packaging
                                                             </option>
-                                                            <option value="01" @if (old('packageType') == '01') selected @endif>
+                                                            <option value="01"
+                                                                @if (old('packageType') == '01') selected @endif>
                                                                 UPS Express Envelope
                                                             </option>
                                                         </select>
@@ -651,7 +661,7 @@
                                                         <input type="text"
                                                             class="form-control form-control-sm   @error('packageLength') is-invalid @enderror num_input"
                                                             placeholder="Length" name="packageLength" id="packageLength"
-                                                             value="{{ old('packageLength') }}">
+                                                            value="{{ old('packageLength') }}">
                                                         <span id="msg_package_length" class="text-danger text-sm"></span>
                                                     </div>
                                                     <div class="col-md-4">
@@ -674,8 +684,12 @@
                                                 </div>
                                                 <div class="row">
                                                     <div class="col col-md-4 ">
-                                                        <label for="" style="font-size: 14px" class="pb-0 mb-0">Declared Value(USD)<span style="color: red" data-toggle="tooltip"  title="Value of Goods">*</span></label>
-                                                        <label for="" style="font-size: 10px;" class="font-italic font-weight-bolder">Insurance Required
+                                                        <label for="" style="font-size: 14px"
+                                                            class="pb-0 mb-0">Declared Value(USD)<span
+                                                                style="color: red" data-toggle="tooltip"
+                                                                title="Value of Goods">*</span></label>
+                                                        <label for="" style="font-size: 10px;"
+                                                            class="font-italic font-weight-bolder">Insurance Required
                                                             <input type="checkbox" name="insuranceCheckBox"
                                                                 id="insuranceCheckBox" class=""></label>
                                                         <input type="text" name="declaredValueForCarriage"
@@ -693,8 +707,12 @@
                                                     <input type="hidden" name="declaredValueForCarriageCurr" value="USD">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
-                                                            <label for="referenceOne" style="font-size: 14px" class="pb-0 mb-0">Reference #1(AWB NO.)</label> <br>
-                                                            <label for="" style="font-size: 10px;" class="font-italic font-weight-bolder">Barcoded <input type="checkbox" name="barcodeIndicator" id="barcodeIndicator" class=""></label>
+                                                            <label for="referenceOne" style="font-size: 14px"
+                                                                class="pb-0 mb-0">Reference #1(AWB NO.)</label> <br>
+                                                            <label for="" style="font-size: 10px;"
+                                                                class="font-italic font-weight-bolder">Barcoded <input
+                                                                    type="checkbox" name="barcodeIndicator"
+                                                                    id="barcodeIndicator" class=""></label>
                                                             <input type="text" name="referenceOne"
                                                                 value="{{ old('referenceOne') }}"
                                                                 class="form-control form-control-sm" id="referenceOne"
@@ -703,7 +721,8 @@
                                                     </div>
                                                     <div class="col-md-4">
                                                         <div class="form-group">
-                                                            <label for="referenceTwo" style="font-size: 14px" class="pb-0 mb-0">Reference #2(Other)</label> <br>
+                                                            <label for="referenceTwo" style="font-size: 14px"
+                                                                class="pb-0 mb-0">Reference #2(Other)</label> <br>
                                                             <label for="referenceTwo"> &nbsp;</label>
                                                             <input type="text" name="referenceTwo"
                                                                 value="{{ old('referenceTwo') }}"
@@ -750,8 +769,8 @@
                                         <div class="card-header">
                                             <h3>Summary</h3>
                                         </div>
-                                        <div class="card-body">
-                                            <table class="table table-info table-sm table-bordered ">
+                                        <div class="card-body table-responsive">
+                                            <table class="table table-info table-sm table-bordered display responsive">
                                                 <thead>
                                                     <th>Packages</th>
                                                     <th>Package weight</th>
@@ -762,10 +781,14 @@
                                                 <tbody>
                                                     <tr>
                                                         <td><span id="totalPackages"></span></td>
-                                                        <td><span id="totalPackageWeight"></span></td>
-                                                        <td><span id="totalVolumeWeight"></span></td>
-                                                        <td><span id="totalChargeableWeight"></span></td>
-                                                        <td><span id="totalDeclaredValue"></span></td>
+                                                        <td class="text-right"><span id="totalPackageWeight"></span>
+                                                        </td>
+                                                        <td class="text-right"><span id="totalVolumeWeight"></span>
+                                                        </td>
+                                                        <td class="text-right"><span id="totalChargeableWeight"></span>
+                                                        </td>
+                                                        <td class="text-right"><span id="totalDeclaredValue"></span>
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -784,7 +807,7 @@
                             <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
                                 readonly>
                             <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm"
-                                   readonly>
+                                readonly>
                             <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
                                 class="form-control form-control-sm" readonly>
                             <input type="hidden" name="countryOfDestination" id="countryOfDestination"
@@ -927,8 +950,8 @@
                                     <span
                                         class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
                                         Summary In KES</span>
-                                    <div class="card-body pt-0">
-                                        <table class="table freight table-md">
+                                    <div class="card-body pt-0 table-responsive">
+                                        <table class="table freight table-md display responsive">
                                             <tr>
                                                 <td class="text-left">FREIGHT</td>
                                                 <td>
@@ -1029,61 +1052,58 @@
 @section('scripts')
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"> </script>
+    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
+    </script>
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 
     <script>
         /*$('#chargeableWeight').val($('#packageWeight').val());*/
-        /**
-         * search company name autopopulate feature
-         *
-         * */
         let searchResults = [];
 
-        $("#searchCompanyNameButton").on('click', function(){
+        $("#searchCompanyNameButton").on('click', function() {
             let search = $('#searchCompanyName').val();
             $('#searchModalResults').empty();
-            $('#searchModalResults').append(`<img src="{{asset('images/loader_min.gif')}}" >`);
+            $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
             $.ajax({
-                    url: '/getCompanyData',
-                    type: 'POST',dataType: 'json',
-                    data: {
-                        'query': search,
-                        'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
-                        "_token": "{{ csrf_token() }}",
-                    },
-                    success: function(response){
-                        $('#searchModalResults').empty();
-                        searchResults = [];
-                        if((response[0].CompanyName != null) || (response[0].CompanyName != undefined))
-                        {
-                            response.forEach(function (currentValue, index, arr) {
-                                $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
+                url: '/getCompanyData',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    'query': search,
+                    'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
+                    "_token": "{{ csrf_token() }}",
+                },
+                success: function(response) {
+                    $('#searchModalResults').empty();
+                    searchResults = [];
+                    if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
+                        response.forEach(function(currentValue, index, arr) {
+                            $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
                                                             <span class="card card-sm card-body p-1 mb-1">
                                                                 ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
                                                             </span>
                                                         </a>`);
-                                currentValue.index = index;
-                                searchResults.push(currentValue);
-                            });
-                        }else{
-                            $('#searchModalResults').empty();
-                            $('#searchModalResults').append('<div class="alert alert-info">Company Name Not Found.</div>');
-                        }
-                    },
-                    error: function(error){
-                        console.log(error);
+                            currentValue.index = index;
+                            searchResults.push(currentValue);
+                        });
+                    } else {
+                        $('#searchModalResults').empty();
+                        $('#searchModalResults').append(
+                            '<div class="alert alert-info">Company Name Not Found.</div>');
                     }
-                });
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            });
         });
 
-        function searchIndex(id){
+        function searchIndex(id) {
             let searchIndexVal = searchResults[id];
-            console.log(searchIndexVal);
             /**FIXME: clear the input fields*/
             /*fill the input values*/
-            $('#receiversAccountNumber').val(searchIndexVal.Code);/*VATNumber*/
+            $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
             $('#shipToName').val(searchIndexVal.CompanyName);
             $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
             $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
@@ -1096,7 +1116,7 @@
 
             $('#shipToCity').val(searchIndexVal.City);
             $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
-            $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change');/*triger chagne*/
+            $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
             $('#shipToCountryCode').val(searchIndexVal.CountryCode);
             $('#shipToCountryId').val(searchIndexVal.CountryID);
             $('#shipToEmail').val(searchIndexVal.ContractEmailID);
@@ -1111,59 +1131,75 @@
         });
 
         /*Package Type on change function*/
-        $('#packageType').on('change', function() {
-            /**set package type name on change*/
-            let val = $(this).text();
-            $('#packageTypeName').val(val);
-            let packageType = $(this).val();
-            /*Empty the package and the summary */
-            packages = [];
-            package_summary = [];
+        $('#packageType').on('change', function(e) {
+            if (packages.length != 0) {
+                swal({
+                    title: "Alert !!",
+                    text: "All Current Package(s) will be lost. !",
+                    icon: "warning",
+                    dangerMode: true,
+                    buttons: true
+                }).then((loosePakcages) => {
+                    if (!loosePakcages) {
+                        return false;
+                    } else {
+                        /**set package type name on change*/
+                        let val = $(this).text();
+                        $('#packageTypeName').val(val);
+                        let packageType = $(this).val();
+                        /*Empty the package and the summary */
+                        packages = [];
+                        package_summary = [];
 
-            /**/ clearPackageSummary();
+                        /**/
+                        clearPackageSummary();
 
 
-            /*Letter*/
-            if (packageType == '01') {
-                $('#addPackage').hide(2000); /*Hide add package*/
-                /*disable quantity, length, width, height, default to zero*/
-                $('#packageQuantity').val('1').attr('readonly', 'true');
-                $('#packageLength').val('0.00').attr('readonly', 'true');
-                $('#packageWidth').val('0.00').attr('readonly', 'true');
-                $('#packageHeight').val('0.00').attr('readonly', 'true');
-                $('#packageWeight').val('0.50');
-                $('#volumetricWeight').val('0.000');
-                $('#chargeableWeight').val('0.50');
-                $('#chgWeightTblDisp').text('0.5 KGS');
-            } else {
-                $('#addPackage').show();/*Show add package button*/
-                $('#packageQuantity').val('1').removeAttr('readonly');
-                $('#packageLength').val('1.00').removeAttr('readonly');
-                $('#packageWidth').val('1.00').removeAttr('readonly');
-                $('#packageHeight').val('1.00').removeAttr('readonly');
-                $('#packageWeight').val('0.50');
-                $('#volumetricWeight').val('0.000');
-                $('#chargeableWeight').val('0.50');
-                $('#chgWeightTblDisp').text('0.5 KGS');
+                        /*Letter*/
+                        if (packageType == '01') {
+                            $('#addPackage').hide(2000); /*Hide add package*/
+                            /*disable quantity, length, width, height, default to zero*/
+                            $('#packageQuantity').val('1').attr('readonly', 'true');
+                            $('#packageLength').val('0.00').attr('readonly', 'true');
+                            $('#packageWidth').val('0.00').attr('readonly', 'true');
+                            $('#packageHeight').val('0.00').attr('readonly', 'true');
+                            $('#packageWeight').val('0.50');
+                            $('#volumetricWeight').val('0.000');
+                            $('#chargeableWeight').val('0.50');
+                            $('#chgWeightTblDisp').text('0.5 KGS');
+                        } else {
+                            $('#addPackage').show(); /*Show add package button*/
+                            $('#packageQuantity').val('1').removeAttr('readonly');
+                            $('#packageLength').val('1.00').removeAttr('readonly');
+                            $('#packageWidth').val('1.00').removeAttr('readonly');
+                            $('#packageHeight').val('1.00').removeAttr('readonly');
+                            $('#packageWeight').val('0.50');
+                            $('#volumetricWeight').val('0.000');
+                            $('#chargeableWeight').val('0.50');
+                            $('#chgWeightTblDisp').text('0.5 KGS');
+                        }
+                        /**empty the shown packages */
+                        $('#displayPackages').empty();
+                    }
+                });
             }
-            /**empty the shown packages */
-            $('#displayPackages').empty();
+
 
 
         });
 
         /*Append packages*/
-        $('form').on('submit', function(){
+        $('form').on('submit', function() {
             let stringPackages = JSON.stringify(packages);
             let string_package_summary = JSON.stringify(package_summary);
             $("<input>").attr({
-            'type':'hidden',
-            'name':'packages'
+                'type': 'hidden',
+                'name': 'packages'
             }).val(stringPackages).appendTo(this);
 
             $("<input>").attr({
-                'type':'hidden',
-                'name':'packageSummary'
+                'type': 'hidden',
+                'name': 'packageSummary'
             }).val(string_package_summary).appendTo(this);
 
 
