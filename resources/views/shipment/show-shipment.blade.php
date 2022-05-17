@@ -555,129 +555,60 @@
                     </div>
                 </div>
                 <div id="step-3" class="tab-pane" role="tabpanel" aria-labelledby="step-3">
-                    <div class="row justify-content-center">
-                        <div class="col-md-8">
-                            <div class="row mb-1">
-                                <label for="descriptionOfGoods" class="col col-md-3">Description of goods: </label>
-                               <div class="col-md-9">
-                                <input type="text" value="{{ $shipment_package->GoodDescription }}" class="form-control form-control-sm">
-
-                               </div>
-                            </div>
-                            <div class="">
-                                    <div class="accordion" id="accordion" role="tablist">
-                                    @php
-                                        $index = 0;
-                                    @endphp
-                                    @forelse ($product_details as $key => $product_detail)
-                                        <div class="card">
-                                            <div class="card-header">
-                                                <a class="card-link" data-toggle="collapse" data-parent="#accordion" href="#collapse-{{ $key }}">
-                                                Product @if(count($product_details) > 1) #{{ ++$index }} @endif Details
-                                                </a>
-                                            </div>
-                                            <div id="collapse-{{ $key }}" class="collapse" role="tabpanel" aria-labelledby="heading-1" data-parent="#accordion">
-                                                <div class="card-body table-responsive">
-                                                    <table class="table table-bordered table-sm responsive">
-                                                        <tr>
-                                                        <td>
-                                                            <table>
-                                                                <tr>
-                                                                    <th>Product Tracking Number</th>
-                                                                    <td>{{ $product_detail->PackageTrackingNo}}</td>
-                                                                </tr>
-                                                            <tr>
-                                                                <th>Product Description</th>
-                                                                <td>{{ $product_detail->Description}}</td>
-                                                            </tr>
-                                                            {{-- <tr>
-                                                                <td>{{ $product_detail->packageType}}</td>
-                                                                <td>{{ $product_detail->packageType}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ $product_detail->packageName}}</td>
-                                                                <td>{{ $product_detail->packageName}}</td>
-                                                            </tr> --}}
-                                                            <tr>
-                                                                <th>Weight (KG)</th>
-                                                                <td class="num_input">{{ number_format($product_detail->packageWeight, 2)}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Lenth (CM)</th>
-                                                                <td class="num_input">{{ number_format($product_detail->packageLength, 2)}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Width (CM)</th>
-                                                                <td class="num_input">{{ number_format($product_detail->packageWidth, 2)}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Height (CM)</th>
-                                                                <td class="num_input">{{ number_format($product_detail->packageHeight, 2)}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Volume (CM<sup>3</sup>)</th>
-                                                                <td class="num_input">{{ number_format($product_detail->packageVolume, 2)}}</td>
-                                                            </tr>
-                                                        </table>
-                                                        </td>
-                                                        <td>
-                                                            <table>
-                                                            <tr>
-                                                                <th>Volumetric Weight (KG)</th>
-                                                                <td class="num_input">{{ number_format($product_detail->volumetricWeight, 4)}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Chargeable Weight (KG)</div>
-                                                                <td class="num_input">{{ number_format($product_detail->chargeableWeight,2)}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Declared Value (USD)</th>
-                                                                <td class="num_input">{{ $product_detail->declaredValueForCarriage}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Barcoded</th>
-                                                                <td>{{ $product_detail->barcodeIndicator ? 'True' : 'False'}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Product Reference One</th>
-                                                                <td>{{ $product_detail->referenceOne}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>Product Reference Two</th>
-                                                                <td>{{ $product_detail->referenceTwo}}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <th>AWB Label</th>
-                                                                <td>
-                                                                    <a href="/azure/AWB/{{$product_detail->AWBFileName}}" target="_blank">
-                                                                    Download <span class="mdi mdi-download" data-toggle="tooltip"
-                                                                            title="Preview"></span>
-                                                                    </a>
-                                                                </td>
-                                                            </tr>
-                                                                {{-- <div class="col-md-6">{{ $product_detail->AWBFilePath}}</div> --}}
-                                                        </table>
-                                                        </td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @empty
-                                        <div class="card ">
-                                            <div class="card-header">
-                                                <a class="card-link" data-toggle="collapse" data-parent="#accordion" href="#collapseOne">
-                                                No Packages
-                                                </a>
-                                            </div>
-                                        </div>
-                                    @endforelse
-
-                                </div>
-                            </div>
-
+                <div class="row">
+                    <div class="col-md-12">
+                        <h4 for="descriptionOfGoods" class="text-center">{{ $shipment_package->GoodDescription }} </h4>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered responsive">
+                            <thead>
+                                <th>Tracking No</th>
+                                <th>Weight (KG)</th>
+                                <th>Lenth (CM)</th>
+                                <th>Width (CM)</th>
+                                <th>Height (CM)</th>
+                                <th>Volume (CM<sup>3</sup>)</th>
+                                <th>Volumetric Weight (KG)</th>
+                                <th>Chargeable Weight (KG)</div>
+                                <th>Declared Value (USD)</th>
+                                <th>Barcoded</th>
+                                <th>Reference One</th>
+                                <th>Reference Two</th>
+                                <th>AWB Label</th>
+                            </thead>
+                            <tbody>
+                                @forelse ($product_details as $key => $product_detail)
+                                <tr>
+                                    <td>{{ $product_detail->PackageTrackingNo}}</td>
+                                    {{-- <td>{{ $product_detail->Description}}</td> --}}
+                                    <td class="num_input">{{ number_format($product_detail->packageWeight, 2)}}</td>
+                                    <td class="num_input">{{ number_format($product_detail->packageLength, 2)}}</td>
+                                    <td class="num_input">{{ number_format($product_detail->packageWidth, 2)}}</td>
+                                    <td class="num_input">{{ number_format($product_detail->packageHeight, 2)}}</td>
+                                    <td class="num_input">{{ number_format($product_detail->packageVolume, 2)}}</td>
+                                    <td class="num_input">{{ number_format($product_detail->volumetricWeight, 4)}}</td>
+                                    <td class="num_input">{{ number_format($product_detail->chargeableWeight,2)}}</td>
+                                    <td class="num_input">{{ $product_detail->declaredValueForCarriage}}</td>
+                                    <td>{{ $product_detail->barcodeIndicator ? 'True' : 'False'}}</td>
+                                    <td>{{ $product_detail->referenceOne}}</td>
+                                    <td>{{ $product_detail->referenceTwo}}</td>
+                                    <td>
+                                        <a href="/azure/AWB/{{$product_detail->AWBFileName}}" target="_blank">
+                                        Download <span class="mdi mdi-download" data-toggle="tooltip"
+                                                title="Preview"></span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr><td>No Packages</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                         </div>
+
                     </div>
+
+                </div>
+
                 </div>
                 <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
                     {{-- outer row --}}

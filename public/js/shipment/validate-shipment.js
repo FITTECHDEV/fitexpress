@@ -162,14 +162,15 @@ function packageSummary() {
         totalPackageWeight += parseFloat(val.packageWeight);
     });
 
-    let volWeight = totalVolumeWeight;
-    let pkgWeight = totalPackageWeight;
+
+    let volWeight = Number(totalVolumeWeight).toFixed(2);
+    let pkgWeight = Number(totalPackageWeight).toFixed(2);
 
     $('#totalPackages').text(totalPackages);
     $('#totalChargeableWeight').text((volWeight > pkgWeight) ? volWeight : pkgWeight);
     $('#totalVolumeWeight').text(Number(totalVolumeWeight).toFixed(4));
     $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(2));
-    $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue));
+    $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue ?? 0.00));
 
     $('#chgWeightTblDisp').text(Number(totalChargeableWeight).toFixed(2)+' KG');
 
@@ -270,7 +271,7 @@ function editPackage(pkg_id) {
             $('#referenceOne').val(editPackage.referenceOne);
             $('#referenceTwo').val(editPackage.referenceTwo);
             $('#volumetricWeight').val(editPackage.volumetricWeight);
-            $('#chargeableWeight').val(editPackage.chargeableWeight);
+            $('#chargeableWeight').val(Number(editPackage.chargeableWeight).toFixed(2));
 
             /*Remove package from the array because it will be pushed again*/
             packages.splice(pkg_id, 1);
@@ -375,7 +376,7 @@ function clearPackageSummary(){
 
 /*Format Currency*/
 function formatCurrency(total) {
-    if (total < 0) {
+    if (total < 0 && isNaN(total)) {
         total = Math.abs(total);
     }
     return parseFloat(total, 10).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString();
@@ -732,7 +733,7 @@ $(() => {
             } else {
                 /*If package weight, legnth, width and height is not 0*/
                 if ($('#packageLength').val() > 0 || $('#packageWidth').val() > 0 || $('#packageHeight').val() > 0 || $('#packageWeight').val() > 0) {
-                    let confirmed = confirm('Confirm All Packages are updated !!');
+                    let confirmed = confirm('Confirm All Packages are updated. !! Only added/updated packages will be processed. Do you wish to proceed ?');
                         if (!confirmed) {
                             return false;
                         }
@@ -887,7 +888,7 @@ $(() => {
 
                         $('#shipmentTblDisp').text(getDocumentType($('#totalChargeableWeight').text())[1]);
 
-                        $('#declaredValueTblDisp').text($('#declaredValueForCarriageCurr').val() ?? 'USD' + ' ' + formatCurrency($('#declaredValueForCarriage').val()));
+                        $('#declaredValueTblDisp').text($('#declaredValueForCarriageCurr').val() ?? 'USD' + ' ' + formatCurrency(Number($('#declaredValueForCarriage').val()).toFixed(2)));
                         $('#insuranceRequiredTblDisp').text($('#insuranceCheckBox').is(':checked') ? 'YES' : 'NO');
                         /*! on load check choice */
                         let choice = $('#paymentMethod').val() == 'Card' ? true : false;
