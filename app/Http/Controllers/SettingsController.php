@@ -38,7 +38,7 @@ class SettingsController extends Controller
         $userProfiles =  User::join('Cust_UserProfile', 'Cust_User.ID', '=', 'Cust_UserProfile.UserID')
             ->whereNotNull('Cust_UserProfile.UserID')
             ->orderBy('Cust_User.FirstName')
-            ->paginate(10);
+            ->paginate(200);
 
         $users =
             //  Cache::remember('users', 720, function(){
@@ -83,6 +83,7 @@ class SettingsController extends Controller
             "createShiment" => '',
             "isManager" => '',
             "cancelShipment" => '',
+            ['UserID.unique' => 'User Already Exists']
         ]);
 
         $username = User::where('Id', $validated['UserID'])->first();
@@ -112,7 +113,7 @@ class SettingsController extends Controller
             "DeletedOn" => null,
         ]);
 
-        return response()->json(['status' => true, 'icon' => 'warning', 'title' => 'success', 'message' => 'User Created']);
+        return response()->json(['status' => true, 'icon' => 'success', 'title' => 'success', 'message' => 'User Created']);
     }
 
     /**

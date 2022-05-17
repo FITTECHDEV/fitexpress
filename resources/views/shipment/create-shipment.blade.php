@@ -643,10 +643,10 @@
                                                             <label for="packageWeight" class="control-label">Package
                                                                 Weight (KGS)</label>
                                                             <div class="">
-                                                                <input type="text" min="0.50"
+                                                                <input type="text" min="0.00"
                                                                     class="form-control form-control-sm  text-right"
-                                                                    value="{{ old('packageWeight', '0.5') }}"
-                                                                    onchange="if((this.value < 0.50)){this.value = 0.50}"
+                                                                    value="{{ old('packageWeight') }}"
+                                                                    {{-- onchange="if((this.value < 0.50)){this.value = 0.50}" --}}
                                                                     placeholder="Package Weight" name="packageWeight"
                                                                     id="packageWeight">
                                                                 <span id="msg_package_weight"
@@ -745,7 +745,7 @@
                                                         <div class="form-group">
                                                             <label for="chargeableWeight">Package Chargeable Weight</label>
                                                             <input type="text" readonly="readonly" name="chargeableWeight"
-                                                                id="chargeableWeight" value="0.5"
+                                                                id="chargeableWeight" value="0.00"
                                                                 class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
                                                         </div>
                                                     </div>
@@ -1132,13 +1132,13 @@
 
         /*Package Type on change function*/
         $('#packageType').on('change', function(e) {
-            if (packages.length != 0) {
+            if (packages.length >= 1) {
                 swal({
                     title: "Alert !!",
                     text: "All Current Package(s) will be lost. !",
                     icon: "warning",
                     dangerMode: true,
-                    buttons: true
+                    buttons: ['Cancel', 'Clear']
                 }).then((loosePakcages) => {
                     if (!loosePakcages) {
                         return false;
@@ -1163,20 +1163,20 @@
                             $('#packageLength').val('0.00').attr('readonly', 'true');
                             $('#packageWidth').val('0.00').attr('readonly', 'true');
                             $('#packageHeight').val('0.00').attr('readonly', 'true');
-                            $('#packageWeight').val('0.50');
+                            $('#packageWeight').val('0.00');
                             $('#volumetricWeight').val('0.000');
-                            $('#chargeableWeight').val('0.50');
-                            $('#chgWeightTblDisp').text('0.5 KGS');
+                            $('#chargeableWeight').val('0.00');
+                            $('#chgWeightTblDisp').text('0.0 KGS');
                         } else {
                             $('#addPackage').show(); /*Show add package button*/
                             $('#packageQuantity').val('1').removeAttr('readonly');
-                            $('#packageLength').val('1.00').removeAttr('readonly');
-                            $('#packageWidth').val('1.00').removeAttr('readonly');
-                            $('#packageHeight').val('1.00').removeAttr('readonly');
-                            $('#packageWeight').val('0.50');
+                            $('#packageLength').val('0.00').removeAttr('readonly');
+                            $('#packageWidth').val('0.00').removeAttr('readonly');
+                            $('#packageHeight').val('0.00').removeAttr('readonly');
+                            $('#packageWeight').val('0.00');
                             $('#volumetricWeight').val('0.000');
-                            $('#chargeableWeight').val('0.50');
-                            $('#chgWeightTblDisp').text('0.5 KGS');
+                            $('#chargeableWeight').val('0.00');
+                            $('#chgWeightTblDisp').text('0.0 KGS');
                         }
                         /**empty the shown packages */
                         $('#displayPackages').empty();

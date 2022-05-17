@@ -429,8 +429,59 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
-
 	abort(404);
+
+    $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+    })
+        ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        })
+        ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        })
+        ->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        })
+        ->where('FIT_ExpressShipmentInfo.Id', 'B24C4F8F-FE6F-4309-B2D1-C17E8F925A38')
+        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+        ->select([
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.ShipFromAttentionName AS ShipFromAttentionName',
+            'SF.AddressLine1          AS ShipFromAddressLine1',
+            'SF.AddressLine2          AS ShipFromAddressLine2',
+            'SF.PinCode               AS ShipFromPinCode',
+            'SF.City                  AS ShipFromCity',
+            'SF.ProvinceCode          AS ShipFromProvinceCode',
+            'SF.CountryCode           AS ShipFromCountryCode',
+            'SF.ContractEmailID       AS ShipFromContractEmailID',
+            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
+            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo ',
+
+            'ST.CompanyName           AS ShipToCompanyName',
+            'ST.CompanyName           AS ShipToCompanyName',
+            'ST.ShipFromAttentionName AS ShipToAttentionName',
+            'ST.AddressLine1          AS ShipToAddressLine1',
+            'ST.AddressLine2          AS ShipToAddressLine2',
+            'ST.PinCode               AS ShipToPinCode',
+            'ST.City                  AS ShipToCity',
+            'ST.ProvinceCode          AS ShipToProvinceCode',
+            'ST.CountryCode           AS ShipToCountryCode',
+            'ST.ContractEmailID       AS ShipToContractEmailID',
+            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
+            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+        ])->first();
+        dd($shipments->ShipToContactPhoneNoCode . '' . $shipments->ShipToContactPhoneNo);
 
 	// Get data from the DB.
 	$booking_data = DB::select(

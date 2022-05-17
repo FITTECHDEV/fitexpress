@@ -90,20 +90,27 @@ function updatePackage(pkg_array_id){
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
             'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
         };
+        if (packages.length >= 1 && $('#packageType').val() == '01') {
+            swal({
+                title: 'Waring !!',
+                text: 'Only one package allowed for UPS EXpress Envelope.',
+                icon: 'warning'
+            });
+        }else{
+            packages.push(package);
+            swal({
+                title: 'Success !!',
+                text: 'Your Package has been updated.',
+                icon: 'success'
+            });
 
-        packages.push(package);
-        swal({
-            title: 'Success !!',
-            text: 'Your Package has been updated.',
-            icon: 'success'
-        });
-
-        createPackageUI(packages);
-        /*Clear package  summary*/
-        clearPackageSummary();
-        /*Calculate the package summary*/
-        packageSummary();
-        /*TODO: clear the UI*/
+            createPackageUI(packages);
+            /*Clear package  summary*/
+            clearPackageSummary();
+            /*Calculate the package summary*/
+            packageSummary();
+            /*TODO: clear the UI*/
+        }
     }
 }
 
@@ -246,12 +253,10 @@ function editPackage(pkg_id) {
     }).then((overwrite) => {
         if (overwrite) {
             clearPackageSummary();
-
             /*update identicalpackages to 1*/
             $('#packageQuantity').val(1);
              /*Get current package index*/
             let editPackage = packages[pkg_id];
-            console.log(editPackage);
             /*Repopulate the form*/
             $('#packageType').val(editPackage.packageType);
             $('#packageId').val(editPackage.Id ?? '');
@@ -290,7 +295,7 @@ function validatePackge(){
     let package_width = parseFloat($('#packageWidth').val());
     let package_height = parseFloat($('#packageHeight').val());
 
-    if ( package_weight == null || package_weight == undefined || package_weight < 0.5 || isNaN(package_weight)){
+    if ( package_weight == null || package_weight == undefined || isNaN(package_weight) || package_weight  == 0){
         $('#packageWeight').addClass('is-invalid');
         isValid = false;
     }else{
@@ -298,21 +303,21 @@ function validatePackge(){
     }
     /*Check the length width height*/
     if (package_type == '02'){
-        if (package_length == null || package_length == undefined || package_length < 1 || isNaN(package_length)){
+        if (package_length == null || package_length == undefined || package_length < 1 || isNaN(package_length) || package_length == 0){
             $('#packageLength').addClass('is-invalid');
             isValid = false;
         }else{
             $('#packageLength').removeClass('is-invalid');
         }
 
-        if (package_width == null || package_width == undefined || package_width < 1 || isNaN(package_width)){
+        if (package_width == null || package_width == undefined || package_width < 1 || isNaN(package_width) || package_width == 0){
             $('#packageWidth').addClass('is-invalid');
             isValid = false;
         }else{
             $('#packageWidth').removeClass('is-invalid');
         }
 
-        if (package_height == null || package_height == undefined || package_height < 1 || isNaN(package_height)){
+        if (package_height == null || package_height == undefined || package_height < 1 || isNaN(package_height) || package_height <= 0){
             $('#packageHeight').addClass('is-invalid');
             isValid = false;
         }else{
@@ -355,17 +360,17 @@ function clearPackageSummary(){
 
     /** Clear form input
     $('#packageType').val(''); */
-    $('#packageWeight').val(0.50);
-    $('#packageLength').val('');
-    $('#packageWidth').val('');
-    $('#packageHeight').val('');
+    $('#packageWeight').val(0.00);
+    $('#packageLength').val(0.00);
+    $('#packageWidth').val(0.00);
+    $('#packageHeight').val(0.00);
     $('#insuranceCheckBox').prop('checked', false);
     $('#barcodeIndicator').prop('checked', false);
     $('#declaredValueForCarriage').val('');
     $('#referenceOne').val('');
     $('#referenceTwo').val('');
-    $('#volumetricWeight').val('');
-    $('#chargeableWeight').val('');
+    $('#volumetricWeight').val(0.00);
+    $('#chargeableWeight').val(0.00);
 }
 
 /*Format Currency*/
@@ -443,9 +448,6 @@ function reverseTransactionCharges() {
  */
 function getDocumentType(pkgWeight) {
     let packageType = $('#packageType option:selected').val();
-
-    console.log(pkgWeight);
-    console.log(packageType);
 
     if ((pkgWeight <= 0.5) && (packageType != '02')) {
         return ['ExpSaverL', 'Letter']; /*letter*/
@@ -724,11 +726,18 @@ $(() => {
             /**TODO: add package case its empty*/
 
             let validStepThree = validateStepThree();
-            let process_contract = processContract();
 
             if (!validStepThree) {
                 return false;
             } else {
+                /*If package weight, legnth, width and height is not 0*/
+                if ($('#packageLength').val() > 0 || $('#packageWidth').val() > 0 || $('#packageHeight').val() > 0 || $('#packageWeight').val() > 0) {
+                    let confirmed = confirm('Confirm All Packages are updated !!');
+                        if (!confirmed) {
+                            return false;
+                        }
+                }
+                let process_contract = processContract();
                 if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
@@ -738,7 +747,6 @@ $(() => {
                             text: 'Kindly add the package to go next',
                             icon: 'info'
                         });
-
                     }
 
                     return false;
@@ -781,8 +789,6 @@ $(() => {
         *
         * //TODO: calculate revenue and cost based on one package then sum it up
         */
-       console.log('tot_w '+$('#totalChargeableWeight').text());
-       console.log(packageWeight);
         let data = {
             'ClientCode': $('#shippersAccountNumber').val(),
             'OriginCountry': $('#shipFromCountryCode').val(),
@@ -797,7 +803,6 @@ $(() => {
             'InsuranceRequired': isInsured > 0 ? 1 :0,
         };
 
-        console.log(data);
         $.ajax({
             url: '/get-ups-contracts',
             type: 'get',
@@ -878,7 +883,6 @@ $(() => {
                         $('#accountNo').val($('#shippersAccountNumber').val());
                         $('#accountNoDisp').text($('#shippersAccountNumber').val());
                         $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
-                            console.log('REs '+$('#totalChargeableWeight').text());
                         $('#shipmentType').val(getDocumentType($('#totalChargeableWeight').text())[1]);
 
                         $('#shipmentTblDisp').text(getDocumentType($('#totalChargeableWeight').text())[1]);
@@ -1293,7 +1297,7 @@ $(() => {
                 icon: "warning",
                 dangerMode: true
             });
-            $(this).val(0.5);
+            $(this).val(0.0);
         }
         /* if selected express envelope and weight is greater than 5 alert*/
         let pkgType = $('#packageType option:selected').val();

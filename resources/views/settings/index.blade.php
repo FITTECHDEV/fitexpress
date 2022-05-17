@@ -160,7 +160,7 @@
                             <td>{{ Crypt::decryptString($userProfile->UPSLoginID) ?? 'is-invalid' }}</td>
                             <td>{{ Crypt::decryptString($userProfile->UPSAPIID) ?? 'is-invalid' }}</td>
                             {{-- <td>{{ Crypt::decryptString($userProfile->UPSPassCode) ?? 'is-invalid'}}</td> --}}
-                            <td>{{ $userProfile->userProfile->Status ?? '' }}</td>
+                            <td>{{ $userProfile->userProfile->Status ? 'Active' : 'InActive' }}</td>
                             <td>
                                 <a href="#" id="{{ $userProfile->userProfile->UserID }}"
                                     onclick="editProfile(this.id);"><i class="mdi mdi-grease-pencil"></i></a> &nbsp;
@@ -310,6 +310,7 @@
     <script>
         $(function() {
             $('#profilesTable').DataTable({
+                stateSave: true,
                 initComplete: function() {
                     $("#profilesTable_length").css('width', 'auto');
                     if (true) {

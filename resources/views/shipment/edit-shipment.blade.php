@@ -578,7 +578,7 @@
                                                             style="color: red">*</span></label>
                                                     <select
                                                         class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
-                                                        name="packageType" id="packageType" readonly>
+                                                        name="packageType" id="packageType">
                                                         Document Type
                                                         <option value="02"
                                                                 @if ($shipment_package->PackageType == '02') selected @else disabled @endif>My
@@ -602,9 +602,9 @@
                                                     <label for="packageQuantity">Identical Quantity</label>
                                                     <input type="number" name="packageQuantity" id="packageQuantity"
                                                            min="1"
-                                                           onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
+                                                           onkeyup="if((this.value < 0) || (this.value == 0)){this.value = 1}"
                                                            UOM value="{{ old('packageQuantity', 1) }}"
-                                                           class="form-control form-control-sm text-right number_input" readonly>
+                                                           class="form-control form-control-sm text-right number_input">
                                                     <span id="msg_package_quantity" class="text-danger text-sm"></span>
                                                 </div>
                                                 <div class="col-md-4">
@@ -612,10 +612,10 @@
                                                         <label for="packageWeight" class="control-label">Package
                                                             Weight (KGS)</label>
                                                         <div class="">
-                                                            <input type="text" min="0.50"
+                                                            <input type="text" min=""
                                                                    class="form-control form-control-sm  text-right"
                                                                    value="{{ old('packageWeight') }}"
-                                                                   onchange="if((this.value < 0.50)){this.value = 0.50}"
+                                                                   {{-- onchange="if((this.value < 0.50)){this.value = 0.50}" --}}
                                                                    placeholder="" name="packageWeight"
                                                                    id="packageWeight">
                                                             <span id="msg_package_weight"
@@ -669,26 +669,6 @@
                                                             </span>
                                                     @enderror
                                                 </div>
-                                                {{-- <div class="col-md-4"> --}}
-                                                {{-- <label for="declaredValueForCarriageCurr">Currency</label> --}}
-                                                {{-- <select name="declaredValueForCarriageCurr" --}}
-                                                {{-- id="declaredValueForCarriageCurr" --}}
-                                                {{-- class="form-control form-control-sm @error('declaredValueForCarriageCurr') is-invalid @enderror"> --}}
-                                                {{-- <option value="" disabled selected></option> --}}
-                                                {{-- @forelse ($currencies as $currency) --}}
-                                                {{-- <option value="{{ $currency->CurrencyCode }}" --}}
-                                                {{-- id="{{ $currency->CurrencyID }}" --}}
-                                                {{-- @if (old('declaredValueForCarriageCurr') == $currency->CurrencyCode) selected @endif> --}}
-                                                {{-- {{ $currency->CurrencyCode }}</option> --}}
-                                                {{-- @empty --}}
-                                                {{-- <option value="" disabled>No Currencies</option> --}}
-                                                {{-- @endforelse --}}
-                                                {{-- </select> --}}
-                                                {{-- <input type="hidden" --}}
-                                                {{-- value="{{ old('declaredValueForCarriageCurrID') }}" --}}
-                                                {{-- name="declaredValueForCarriageCurrID" --}}
-                                                {{-- id="declaredValueForCarriageCurrID"> --}}
-                                                {{-- </div> --}}
                                                 <input type="hidden" name="declaredValueForCarriageCurr" value="USD">
                                                 <div class="col-md-4">
                                                     <div class="form-group">
@@ -760,15 +740,16 @@
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td><span id="totalPackages"></span></td>
-                                                    <td><span id="totalPackageWeight"></span></td>
-                                                    <td><span id="totalVolumeWeight"></span></td>
-                                                    <td><span id="totalChargeableWeight"></span></td>
-                                                    <td><span id="totalDeclaredValue"></span></td>
+                                                    <td class="text-right"><span id="totalPackages"></span></td>
+                                                    <td class="text-right"><span id="totalPackageWeight"></span></td>
+                                                    <td class="text-right"><span id="totalVolumeWeight"></span></td>
+                                                    <td class="text-right"><span id="totalChargeableWeight"></span></td>
+                                                    <td class="text-right"><span id="totalDeclaredValue"></span></td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
+
                                 </div>
                             </div>
                         </div>
@@ -1000,15 +981,6 @@
                                             </td>
                                         </tr>
                                     </table>
-                                    {{-- <div class="bg-transparent card-header pt-4 border-0">
-                                        <h1 class="h2 font-weight-normal text-primary text-center mb-0"
-                                            data-pricing-value="">
-                                            <span class="text-muted">Total</span> <span class="bilcurr totalVal">{{
-                                                $payment_details->BillingCurrencyCode }} </span> <span class="price">{{
-                                                number_format($payment_details->AmtPaid,2) }}</span>
-                                        </h1>
-                                    </div> --}}
-                                    {{-- <a href="#" class="btn btn-primary btn-sm mb-3">Print</a> --}}
                                 </div>
                             </div>
                         </div>
@@ -1039,7 +1011,7 @@
 <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 @endsection
 @section('scripts')
-<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript"></script>
 <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
@@ -1052,7 +1024,6 @@
     Create UI*/
     createPackageUI(packages);
     packageSummary();
-
     /**? get user's bank charges*/
     let bank_charges = `{{ $user->bankCharges() }}`;
 

@@ -39,6 +39,7 @@ use Ups\Entity\PaymentInformation;
 use Ups\Entity\ReferenceNumber;
 use Ups\Entity\Service;
 use Ups\Entity\ShipFrom;
+use Ups\Entity\ShipmentRequestLabelSpecification;
 use Ups\Entity\ShipmentTotalWeight;
 use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
@@ -69,6 +70,7 @@ class ShipmentController extends Controller
     {
 
         $user = Auth::user();
+        // dd($user);
         if ($user->userProfile() == '') {
             Log::info('Unauthorised Access ', [$user->full_name, $user->EmployeeCode]);
             Alert::warning('Alert', 'UNAUTHORISED !!')->persistent(true, false);
@@ -123,9 +125,11 @@ class ShipmentController extends Controller
         //        $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
         //            ->whereNull('DeletedOn');
         //    dd($user->userProfile);
-        if (!$user->userProfile->IsAdmin && !$user->userProfile->IsManager) {
-            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->full_name);
+        if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
+            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->userProfile->Username);
         }
+
+        // dd( $shipments->get());
 
         return view('shipment.index', ['shipments' => $shipments->get(), 'data' => [], 'user' => $user]);
     }
@@ -915,7 +919,7 @@ class ShipmentController extends Controller
                 'SF.CountryCode           AS ShipFromCountryCode',
                 'SF.ContractEmailID       AS ShipFromContractEmailID',
                 'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
-                'SF.ContactPhoneNo        AS ShipFromContactPhoneNo ',
+                'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
 
                 'ST.CompanyName           AS ShipToCompanyName',
                 'ST.CompanyName           AS ShipToCompanyName',
@@ -928,7 +932,7 @@ class ShipmentController extends Controller
                 'ST.CountryCode           AS ShipToCountryCode',
                 'ST.ContractEmailID       AS ShipToContractEmailID',
                 'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
-                'ST.ContactPhoneNo        AS ShipToContactPhoneNo ',
+                'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
             ])->first();
 
         $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
@@ -969,7 +973,7 @@ class ShipmentController extends Controller
         $shipperAddress->setCountryCode($shipments->ShipFromCountryCode);
         $shipper->setAddress($shipperAddress);
         $shipper->setEmailAddress($shipments->ShipFromContractEmailID);
-        $shipper->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ContactPhoneNo);
+        $shipper->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ShipFromContactPhoneNo);
         $shipment->setShipper($shipper);
 
         // ship To
@@ -1089,18 +1093,19 @@ class ShipmentController extends Controller
             $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
             $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
-
+            // dd($upsLoginPassword,$upsLoginId,$upsApiId,$account->userProfile->ShippingAccount);
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
             $api = new Shipping($upsApiId, $upsLoginId, $upsLoginPassword, env('UPS_SANDBOX', true));
 
-            // $label_specs = new ShipmentRequestLabelSpecification('');
+            // $label_specs = new ShipmentRequestLabelSpecification('ZPL');
+            // $label_specs->setStockSizeHeight(4);
+            // $label_specs->setStockSizeWidth(6);
 
             $confirm = $api->confirm(Shipping::REQ_VALIDATE, $shipment);
             // Confirm holds the digest you need to accept the result
             $track = '';
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
-//                dd($accept);
                 if(is_array($accept->PackageResults)){
                     $track = $accept->ShipmentIdentificationNumber;
                     foreach($accept->PackageResults as $key => $packageResult){
@@ -1495,7 +1500,7 @@ class ShipmentController extends Controller
                         Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID]);
         $shipperCountry = $shipperCountry[0];
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
-        // dd($shipment_package);
+        // dd($view);
         return view($view, compact('user', 'shipment_documents', 'shipperCountry', 'currencies', 'countries', 'shipment_package', 'payment_details', 'product_details', 'ship_to_party_details', 'ship_from_party_details'));
     }
 
@@ -1521,7 +1526,7 @@ class ShipmentController extends Controller
     {
         $packageSummary = [] ;
         $packages = [] ;
-    //    dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
+// dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
 
         if ($request->hasFile('attachmentNames')) {
             //file size
@@ -1643,6 +1648,8 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
+// dd($packageSummary, empty($packages[1]->Id));
+
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
             DB::beginTransaction();
@@ -1687,15 +1694,15 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->Packages = 1;
                     $fitExpressProductDetails->UOMDimensions = 'CM';//FIXME: always CM
                     $fitExpressProductDetails->UOMWeight = 'KG';//FIXME: always KG
-                    $fitExpressProductDetails->GrossWeight = ($package->packageWeight);//FIXME: remove
-                    $fitExpressProductDetails->Length = ($package->packageLength);
-                    $fitExpressProductDetails->Width = ($package->packageWidth);
-                    $fitExpressProductDetails->Height = ($package->packageHeight);
+                    $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight);//FIXME: remove
+                    $fitExpressProductDetails->Length = (float)($package->packageLength);
+                    $fitExpressProductDetails->Width = (float)($package->packageWidth);
+                    $fitExpressProductDetails->Height = (float)($package->packageHeight);
 
-                    $fitExpressProductDetails->Volume =($package->packageVolume);//FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight =  ($package->packageVolumeWeight);//FIXME: change to package volume
-                    $fitExpressProductDetails->ChgWeight = ($package->chargeableWeight);
-                    $fitExpressProductDetails->DeclaredValue = ($package->declaredValueForCarriage);
+                    $fitExpressProductDetails->Volume =(float)($package->packageVolume);//FIXME: get package volume
+                    $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight);//FIXME: change to package volume
+                    $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
+                    $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
 
                     $fitExpressProductDetails->DeclaredValueCurr = 'USD';//FIXME: Get from request
 
