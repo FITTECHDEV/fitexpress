@@ -131,7 +131,7 @@ class ShipmentController extends Controller
 
         // dd( $shipments->get());
 
-        return view('shipment.index', ['shipments' => $shipments->get(), 'data' => [], 'user' => $user]);
+        return view('shipment.index', ['shipments' => $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn','desc')->get(), 'data' => [], 'user' => $user]);
     }
 
     /**
@@ -443,6 +443,7 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
                 $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
                 $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
+                $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
                 $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                 $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                 $fitExpressProductDetails->DeclaredValueCurr = 'USD';//FIXME: Get from request
@@ -946,7 +947,9 @@ class ShipmentController extends Controller
                 'Description AS PackageDescription',
                 'ProductReferenceNo1',
                 'ProductReferenceNo2',
-                'ProductBarcodeIndicator')
+                'ProductBarcodeIndicator',
+                'ProductInsuranceRequired')
+
             ->get();
 
         // dd($shipments, $shipmentPackages);
@@ -1450,6 +1453,7 @@ class ShipmentController extends Controller
                 "VolumeWeight AS volumetricWeight",
                 "ChgWeight AS chargeableWeight",
                 "ProductBarcodeIndicator AS barcodeIndicator",
+                "ProductInsuranceRequired AS isInsured",
                 "DeclaredValue AS declaredValueForCarriage",
                 "ProductReferenceNo1 As referenceOne",
                 "ProductReferenceNo2 As referenceTwo",
@@ -1703,8 +1707,10 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight);//FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
-
                     $fitExpressProductDetails->DeclaredValueCurr = 'USD';//FIXME: Get from request
+
+                    $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
+                    $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
 
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0;//TODO: support implementation
                         $fitExpressProductDetails->IsAllPackageofSameSize = 0;//TODO: support implementation
@@ -1715,7 +1721,7 @@ class ShipmentController extends Controller
                 }else{
                   $fitExpressProductDetails = FIT_ExpressProductDetail::where('Id', $package->Id)->update([
                     // $fitExpressProductDetails->CountryCode = $request->shipFromCountryCode;//! Required on the db
-                    'ProductCode' => 'generl', // TODO: get the right id
+                    'ProductCode' => 'general', // TODO: get the right id
                     'Description' => $package->Description ?? $request->descriptonOfGoods,
                     'PackageType' => $package->packageType,
                     'PackageName' => preg_replace('/\s+/', ' ',$package->packageName),
@@ -1732,6 +1738,7 @@ class ShipmentController extends Controller
                     'DeclaredValue' => (float)($package->declaredValueForCarriage),
                     'DeclaredValueCurr' =>'USD',//FIXME: Get from request
                     'ProductBarcodeIndicator' => $package->barcodeIndicator,
+                    'ProductInsuranceRequired' => $package->isInsured,
                     'ProductReferenceNo1' => $package->referenceOne,
                     'ProductReferenceNo2' => $package->referenceTwo,
                     'IsUpsExpressEnvelope' => 0,

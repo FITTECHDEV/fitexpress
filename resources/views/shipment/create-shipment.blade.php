@@ -1132,6 +1132,8 @@
 
         /*Package Type on change function*/
         $('#packageType').on('change', function(e) {
+            let packageType = $(this).val();
+
             if (packages.length >= 1) {
                 swal({
                     title: "Alert !!",
@@ -1146,15 +1148,11 @@
                         /**set package type name on change*/
                         let val = $(this).text();
                         $('#packageTypeName').val(val);
-                        let packageType = $(this).val();
                         /*Empty the package and the summary */
                         packages = [];
                         package_summary = [];
-
                         /**/
                         clearPackageSummary();
-
-
                         /*Letter*/
                         if (packageType == '01') {
                             $('#addPackage').hide(2000); /*Hide add package*/
@@ -1166,6 +1164,7 @@
                             $('#packageWeight').val('0.00');
                             $('#volumetricWeight').val('0.000');
                             $('#chargeableWeight').val('0.00');
+                            $('#declaredValueForCarriage').val('0.00');
                             $('#chgWeightTblDisp').text('0.0 KGS');
                         } else {
                             $('#addPackage').show(); /*Show add package button*/
@@ -1176,15 +1175,38 @@
                             $('#packageWeight').val('0.00');
                             $('#volumetricWeight').val('0.000');
                             $('#chargeableWeight').val('0.00');
+                            $('#declaredValueForCarriage').val('0.00');
                             $('#chgWeightTblDisp').text('0.0 KGS');
                         }
                         /**empty the shown packages */
                         $('#displayPackages').empty();
                     }
                 });
+            }else{
+                if (packageType == '01') {
+                    $('#addPackage').hide(2000);
+                    $('#packageQuantity').val('1').attr('readonly', 'true');
+                    $('#packageLength').val('0.00').attr('readonly', 'true');
+                    $('#packageWidth').val('0.00').attr('readonly', 'true');
+                    $('#packageHeight').val('0.00').attr('readonly', 'true');
+                    $('#packageWeight').val('0.00');
+                    $('#volumetricWeight').val('0.000');
+                    $('#chargeableWeight').val('0.00');
+                    $('#declaredValueForCarriage').val('0.00');
+                    $('#chgWeightTblDisp').text('0.0 KGS');
+                }else{
+                    $('#addPackage').show();
+                    $('#packageQuantity').val('1').removeAttr('readonly');
+                    $('#packageLength').val('0.00').removeAttr('readonly');
+                    $('#packageWidth').val('0.00').removeAttr('readonly');
+                    $('#packageHeight').val('0.00').removeAttr('readonly');
+                    $('#packageWeight').val('0.00');
+                    $('#volumetricWeight').val('0.000');
+                    $('#chargeableWeight').val('0.00');
+                    $('#declaredValueForCarriage').val('0.00');
+                    $('#chgWeightTblDisp').text('0.0 KGS');
+                }
             }
-
-
 
         });
 

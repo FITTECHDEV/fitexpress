@@ -5,7 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\URL;
+use URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
         URL::forceRootUrl(Config::get('app.url'));
         // And this if you wanna handle https URL scheme
         // It's not usefull for http://www.example.com, it's just to make it more independant from the constant value
-        if (Str::contains(Config::get('app.url'), 'https://')) {
+        if (Str::contains(\Config::get('app.url'), 'https://')) {
             URL::forceScheme('https');
             //use \URL:forceSchema('https') if you use laravel < 5.4
             // \Illuminate\Support\Facades\URL::forceScheme('https');

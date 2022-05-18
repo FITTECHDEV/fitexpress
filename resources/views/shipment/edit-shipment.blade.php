@@ -1020,7 +1020,8 @@
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
     packages =  ({!! json_encode($product_details) !!});
-    /** console.log(packages);
+
+    /**
     Create UI*/
     createPackageUI(packages);
     packageSummary();

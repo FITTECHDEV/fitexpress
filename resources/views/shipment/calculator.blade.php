@@ -91,7 +91,10 @@
                                 <span id="msg_package_type" class="text-danger text-sm"></span>
                             </div>
                             <div class="col-md-6 col-sm-6">
-                                <label for="packageQuantity">Identical Packages</label> <span class="float-right btn btn-success btn-sm" data-toggle="tool-tip" title="Add Package" id="addPackage"><i class="fa fa-plus"></i></span>
+                                <label for="packageQuantity">Identical Packages</label>
+                                    {{-- <span class="float-right btn btn-success btn-sm" data-toggle="tool-tip" title="Add Package" id="addPackage">
+                                        <i class="fa fa-plus"></i>
+                                    </span> --}}
                                 <input type="number" name="packageQuantity" id="packageQuantity" min="1"
                                     onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
                                     value="{{ old('packageQuantity', 1) }}"

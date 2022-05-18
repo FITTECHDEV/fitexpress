@@ -165,7 +165,22 @@ Route::group(['middleware' => 'auth'], function () {
 		$disk = Storage::disk('azure');
 
 		if ( \request()->has('multiple') &&   \request()->multiple) {
-			Alert::info('We are working on this Feature	☺ !');
+            // get file names form packagedetails
+            // $filenames = (DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $fileName)->pluck('AWBFileName')->toArray());
+            // $zip      = new ZipArchive;
+            // $fileName = 'attachment.zip';
+            // foreach ($filenames as $key => $filename) {
+            //     // create download url
+            //     $url = 'KE-UPS/AWB/'.$filename;
+            //     if ($disk->exists($url)) {
+            //         // download
+            //         Response::make(file_get_contents($disk->url($url)), 200, [
+            //             'Content-Type' => 'blob',
+            //             'Content-Disposition' => 'inline; filename="' . $filename . '"'
+            //         ]);
+            //     }
+            // }
+            Alert::info('We are working on this Feature	☺ !');
 			return redirect()->back();
 		}
 
