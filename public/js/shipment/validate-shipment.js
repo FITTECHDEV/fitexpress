@@ -90,6 +90,7 @@ function updatePackage(pkg_array_id){
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
             'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
         };
+
         if (packages.length >= 1 && $('#packageType').val() == '01') {
             swal({
                 title: 'Waring !!',
@@ -160,38 +161,38 @@ function packageSummary() {
     /*Get the total number of packages and sum of chargeable weight*/
     let totalPackages = packages.length;
     $.map(packages, function( val, i ) {
-        /*totalChargeableWeight += parseFloat(val.chargeableWeight);*/
+        /**/
+        totalChargeableWeight += parseFloat(val.chargeableWeight);
         totalVolumeWeight += parseFloat(parseFloat(val.volumetricWeight).toFixed(3));
         totalDeclaredValue +=parseFloat(parseFloat(val.declaredValueForCarriage).toFixed(2));
         isInsured += parseFloat(val.isInsured);
         totalVolume += parseFloat(parseFloat(val.packageVolume).toFixed(3));
         totalPackageWeight += parseFloat(parseFloat(val.packageWeight).toFixed(3));
     });
-
-
-
-    let totalchgweight = ((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight);
+    /*let totalchgweight = ((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight);*/
 
     $('#totalPackages').text(totalPackages);
-    $('#totalChargeableWeight').text((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight);
+    /*(totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight*/
+    $('#totalChargeableWeight').text(totalChargeableWeight);
     $('#totalVolumeWeight').text(totalVolumeWeight);
     $('#totalPackageWeight').text(totalPackageWeight);
     $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue ?? 0.00));
-
-    $('#chgWeightTblDisp').text(((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG');
+/*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'*/
+    $('#chgWeightTblDisp').text(totalChargeableWeight+' KG');
 
     /*Add package summary to the packages array for revenue calculation*/
     package_summary = [];
     package_summary.push({
         'totalPackages': totalPackages,
         'totalPackageWeight': totalPackageWeight,
-        'totalChargeableWeight': totalchgweight,
+        'totalChargeableWeight': totalChargeableWeight,
         'totalVolumeWeight': totalVolumeWeight,
         'totalVolume': totalVolume,
         'totalDeclaredValue': totalDeclaredValue,
         'isInsured': isInsured > 0 ? 1 :0,
-        'docType': getDocumentType(totalchgweight),
+        'docType': getDocumentType(totalChargeableWeight),
     });
+
 }
 
 /**

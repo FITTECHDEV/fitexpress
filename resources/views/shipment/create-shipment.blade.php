@@ -29,29 +29,29 @@
     <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}" enctype="multipart/form-data">
         @csrf
         <div id="smartwizard">
-            <ul class="nav">
-                <li class="nav-item">
+            <ul class="nav" style="height:540%;">
+                <li class="nav-item " style="height:55px;">
                     <a href="#step-1" class="nav-link">
                         {{-- <i class="icofont-location-pin icon-md"></i> --}}
-                        <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="40"
+                        <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="35"
                             alt="Aeroplane Takeoff">
-                        <br /><small>Ship From</small></a>
+                        &nbsp;<small>Ship From</small></a>
                 </li>
-                <li class="nav-item"><a href="#step-2" class="nav-link">
-                        <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="50"
+                <li class="nav-item " style="height: 55px;"><a href="#step-2" class="nav-link">
+                        <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="35"
                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-location-arrow icon-md"></i> --}}
-                        <br /><small>Ship To</small></a></li>
-                <li class="nav-item"><a href="#step-3" class="nav-link">
-                        <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="50"
+                        &nbsp;<small>Ship To</small></a></li>
+                <li class="nav-item " style="height: 55px;"><a href="#step-3" class="nav-link">
+                        <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="35"
                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-pmyackage icon-md"></i> --}}
-                        <br /><small>Package Information</small></a></li>
-                <li class="nav-item"><a href="#step-4" class="nav-link">
-                        <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="50"
+                         &nbsp;<small>Package Information</small></a></li>
+                <li class="nav-item " style="height: 55px;"><a href="#step-4" class="nav-link">
+                        <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35"
                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-pay icon-md"></i> --}}
-                        <br /><small>Payment Information</small></a></li>
+                         &nbsp;<small>Payment Information</small></a></li>
             </ul>
             <div class="tab-content p-1">
                 <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
@@ -911,7 +911,13 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th for="" colspan="2">Attachment(s)</th>
+                                    <th class="mb-0">Attachment(s)
+                                    <small class="muted">
+                                        <a class="addAttachment" type="" style="">
+                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                        </a>
+                                    </small>
+                                </th>
                                 </tr>
                                 <tr>
                                     <td id="attachmentDiv" colspan="2">
@@ -919,11 +925,11 @@
                                             <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1 form-control-sm">
                                             <input type="text" name="attachmentDescription[]" class="myfrm form-control form-control-sm"
                                                 placeholder="Description">
-                                            <div class="input-group-btn">
+                                            {{-- <div class="input-group-btn">
                                                 <button class="btn btn-success btn-sm" type="button" style="width: 100px;">
                                                     <i class="fldemo fa fa-plus"></i>Add
                                                 </button>
-                                            </div>
+                                            </div> --}}
                                         </div>
                                         <div id="attachClone"></div>
                                         <div class="clone d-none ">
@@ -932,11 +938,10 @@
                                                     class="myfrm form-control mr-1 form-control-sm">
                                                 <input type="text" name="attachmentDescription[]"
                                                     class="myfrm form-control form-control-sm" placeholder="Description">
-                                                <div class="input-group-btn">
-                                                    <button class="btn btn-danger btn-sm" type="button" style="width: 100px;">
-                                                        <i class="fldemo fa fa-minus"></i> Remove
-                                                    </button>
-                                                </div>
+                                                    <div class="input-group-btn">
+                                                        <button class="btn btn-danger btn-sm" type="button" style="">
+                                                        <i class="fldemo fa fa-minus"></i> </button>
+                                                    </div>
                                             </div>
                                         </div>
                                     </td>
@@ -1246,7 +1251,7 @@
 
         let init = 1;
         let max_fields = 3;
-        $(".btn-success").click(function() {
+        $(".addAttachment").click(function() {
             var lsthmtl = $(".clone").html();
             if (init < max_fields) {
                 $("#attachClone").before(lsthmtl);

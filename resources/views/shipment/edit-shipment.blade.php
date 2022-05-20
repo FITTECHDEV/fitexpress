@@ -33,25 +33,25 @@
     @csrf
     @method('PUT')
     <div id="smartwizard">
-        <ul class="nav">
-            <li class="nav-item">
+        <ul class="nav" style="height:550%;">
+            <li class="nav-item" style="height:55px;">
                 <a href="#step-1" class="nav-link">
-                    <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="50px"
+                    <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="35px"
                         alt="Aeroplane Takeoff">
-                    <br /><small>Ship From</small></a>
+                    &nbsp;<small>Ship From</small></a>
             </li>
-            <li class="nav-item"><a href="#step-2" class="nav-link">
-                    <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="50px"
+            <li class="nav-item" style="height:55px;"><a href="#step-2" class="nav-link">
+                    <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="35px"
                         alt="Aeroplane Takeoff">
-                    <br /><small>Ship To</small></a></li>
-            <li class="nav-item"><a href="#step-3" class="nav-link">
-                    <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="50px"
+                    &nbsp;<small>Ship To</small></a></li>
+            <li class="nav-item" style="height:55px;"><a href="#step-3" class="nav-link">
+                    <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="35px"
                         alt="Aeroplane Takeoff">
-                    <br /><small>Package Information</small></a></li>
-            <li class="nav-item"><a href="#step-4" class="nav-link">
-                    <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="50px"
+                    &nbsp;<small>Package Information</small></a></li>
+            <li class="nav-item" style="height:55px;"><a href="#step-4" class="nav-link">
+                    <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35px"
                         alt="Aeroplane Takeoff">
-                    <br /><small>Payment Information</small></a></li>
+                    &nbsp;<small>Payment Information</small></a></li>
         </ul>
         <div class="tab-content p-1">
             <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
@@ -1022,7 +1022,7 @@
 
     packages =  ({!! json_encode($product_details) !!});
     /**console.log(packages);
-    
+
     Create UI*/
     createPackageUI(packages);
     packageSummary();

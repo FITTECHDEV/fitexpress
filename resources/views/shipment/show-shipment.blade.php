@@ -21,10 +21,9 @@
     <div class="row mb-1">
         <div class="col">
             <span class="text-center">STATUS: <span
-                    class="badge badge-{{ ($shipment_package->ShipmentStatus == 'Cancelled') ? 'danger' : (($shipment_package->ShipmentStatus == 'Pending') ? 'warning' : 'success') }}">{{ strtoupper($shipment_package->ShipmentStatus) }}</span></span>
-            {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
-            --}}
-            @if($user->canCancelShipment() && ($shipment_package->ShipmentStatus != 'Cancelled') && ($shipment_package->ShipmentStatus != 'Delivered'))
+                    class="badge badge-{{ $shipment_package->ShipmentStatus == 'Cancelled' ? 'danger' : ($shipment_package->ShipmentStatus == 'Pending' ? 'warning' : 'success') }}">{{ strtoupper($shipment_package->ShipmentStatus) }}</span></span>
+            {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button> --}}
+            @if ($user->canCancelShipment() && $shipment_package->ShipmentStatus != 'Cancelled' && $shipment_package->ShipmentStatus != 'Delivered')
                 <a href="#" id="cancelShipment" class="btn btn-sm btn-outline-warning  ml-1 float-right cancelShipment">
                     <i class="icofont-close"></i> Cancel</a>
             @endif
@@ -33,36 +32,41 @@
                         class="icon-plus"></i> New</a>
             @endif
             <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
-            {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
-            --}}
+            {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
     </div>
     <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}">
         @csrf
         <div id="smartwizard">
-            <ul class="nav">
-                <li class="nav-item">
+            <ul class="nav" style="height:550%;">
+                <li class="nav-item" style="height:55px;">
                     <a href="#step-1" class="nav-link">
                         {{-- <i class="icofont-location-pin icon-md"></i> --}}
-                        <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="50px"
-                             alt="Aeroplane Takeoff">
-                        <br/><small>Ship From</small></a>
+                        <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="35px"
+                            alt="Aeroplane Takeoff">
+                        &nbsp;<span class="fs-25 font-weight-800">Ship From</span></a>
                 </li>
-                <li class="nav-item"><a href="#step-2" class="nav-link">
-                        <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="50px"
-                             alt="Aeroplane Takeoff">
+                <li class="nav-item" style="height:55px;">
+                    <a href="#step-2" class="nav-link">
+                        <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="35px"
+                            alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-location-arrow icon-md"></i> --}}
-                        <br/><small>Ship To</small></a></li>
-                <li class="nav-item"><a href="#step-3" class="nav-link">
-                        <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="50px"
-                             alt="Aeroplane Takeoff">
+                        &nbsp;<span class="fs-25">Ship To</span></a>
+                </li>
+                <li class="nav-item" style="height:55px;">
+                    <a href="#step-3" class="nav-link">
+                        <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="35px"
+                            alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-package icon-md"></i> --}}
-                        <br/><small>Package Information</small></a></li>
-                <li class="nav-item"><a href="#step-4" class="nav-link">
-                        <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="50px"
-                             alt="Aeroplane Takeoff">
+                        &nbsp;<span class="fs-25">Package Information</span></a>
+                </li>
+                <li class="nav-item" style="height:55px;">
+                    <a href="#step-4" class="nav-link">
+                        <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35px"
+                            alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-pay icon-md"></i> --}}
-                        <br/><small>Payment Information</small></a></li>
+                        &nbsp;<span class="fs-25">Payment Information</span></a>
+                </li>
             </ul>
             <div class="tab-content p-1">
                 <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
@@ -71,19 +75,18 @@
                             <div class="row">
                                 <div class="col-md-5">
                                     <div class="form-group">
-                                        <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i>
-                                        --}}
+                                        <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}}
                                             Shiper's UPS Account No. </label>
                                         <input type="text"
-                                               class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
-                                               name="shippersAccountNumber" id="shippersAccountNumber"
-                                               aria-label="Ship From Name"
-                                               value="{{ old('shippersAccountNumber', $ship_from_party_details->UPSAccountNumber) }}"
-                                               placeholder="Shiper's UPS Account No.">
+                                            class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
+                                            name="shippersAccountNumber" id="shippersAccountNumber"
+                                            aria-label="Ship From Name"
+                                            value="{{ old('shippersAccountNumber', $ship_from_party_details->UPSAccountNumber) }}"
+                                            placeholder="Shiper's UPS Account No.">
                                         @error('shippersAccountNumber')
-                                        <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
                                         @enderror
                                         <span id="msg_shiper_account_number" class="text-danger text-sm"></span>
                                     </div>
@@ -92,14 +95,14 @@
                                     <div class="form-group">
                                         <label for="shippersVATNo">Shipper's V.A.T No.</label>
                                         <input type="text" class="form-control form-control-sm "
-                                               value="{{ old('shippersVATNo', $ship_from_party_details->VATNumber) }}"
-                                               name="shippersVATNo" id="shippersVATNo" aria-label="V.A.T Number"
-                                               placeholder="Shipper's VAT No">
+                                            value="{{ old('shippersVATNo', $ship_from_party_details->VATNumber) }}"
+                                            name="shippersVATNo" id="shippersVATNo" aria-label="V.A.T Number"
+                                            placeholder="Shipper's VAT No">
                                         <span id="msg_shippers_vat_no" class="text-danger text-sm"></span>
                                         @error('shippersVATNo')
-                                        <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
                                         @enderror
                                     </div>
                                 </div>
@@ -117,8 +120,7 @@
                                     <option value="" selected disabled></option>
                                     @forelse ($countries as $country)
                                     <option value="{{$country->CountryName}}" id="{{  $country->CountryID }}"
-                                        code="{{ $country->CountCode }}" @if(old('shipFromCountryOrTerritory',
-                                        $ship_from_party_details->Country) == $country->CountryName) selected
+                                        code="{{ $country->CountCode }}" @if (old('shipFromCountryOrTerritory', $ship_from_party_details->Country) == $country->CountryName) selected
                                         @endif>{{$country->CountryName}}</option>
                                     @empty
                                     <option value="" disabled>No Country Data</option>
@@ -128,20 +130,18 @@
                                     value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
                                 <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                     value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
-                                <input type="text" name="shipFromCountryOrTerritory"
-                                       class="form-control form-control-sm"
-                                       value="{{$shipperCountry->CountryName }}" id="shipFromCountryOrTerritory"
-                                       readonly
-                                       aria-readonly="true">
+                                <input type="text" name="shipFromCountryOrTerritory" class="form-control form-control-sm"
+                                    value="{{ $shipperCountry->CountryName }}" id="shipFromCountryOrTerritory" readonly
+                                    aria-readonly="true">
                                 <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                       value="{{ $shipperCountry->CountryCode }}">
+                                    value="{{ $shipperCountry->CountryCode }}">
                                 <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                       value="{{ $shipperCountry->CountryID }}">
+                                    value="{{ $shipperCountry->CountryID }}">
                                 <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
                                 @error('shipFromCountryOrTerritory')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
@@ -151,14 +151,14 @@
                             <div class="form-group">
                                 <label for="shipFromName">Full Name or Company Name </label>
                                 <input type="text"
-                                       value="{{ old('shipFromName', $ship_from_party_details->CompanyName) }}"
-                                       class="form-control form-control-sm @error('shipFromName') is-invalid @enderror"
-                                       name="shipFromName" id="shipFromName" aria-label="Ship From Name"
-                                       placeholder="Full name or Company name" autofocus>
+                                    value="{{ old('shipFromName', $ship_from_party_details->CompanyName) }}"
+                                    class="form-control form-control-sm @error('shipFromName') is-invalid @enderror"
+                                    name="shipFromName" id="shipFromName" aria-label="Ship From Name"
+                                    placeholder="Full name or Company name" autofocus>
                                 @error('shipFromName')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                                 <span id="msg_ship_from_name" class="text-danger text-sm"></span>
                             </div>
@@ -167,14 +167,14 @@
                             <div class="form-group">
                                 <label for="shipFromAttentionName">Attention Name</label>
                                 <input type="text"
-                                       class="form-control form-control-sm @error('shipFromAttentionName') is-invalid @enderror"
-                                       value="{{ old('shipFromAttentionName', $ship_from_party_details->ShipFromAttentionName) }}"
-                                       name="shipFromAttentionName" id="shipFromAttentionName"
-                                       aria-label="Ship From Attention Name" placeholder="Ship From Attention Name">
+                                    class="form-control form-control-sm @error('shipFromAttentionName') is-invalid @enderror"
+                                    value="{{ old('shipFromAttentionName', $ship_from_party_details->ShipFromAttentionName) }}"
+                                    name="shipFromAttentionName" id="shipFromAttentionName"
+                                    aria-label="Ship From Attention Name" placeholder="Ship From Attention Name">
                                 @error('shipFromAttentionName')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
@@ -191,23 +191,23 @@
                                     placeholder="The Ship from street address including name and number">
                                 <span id="msg_ship_from_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineOne')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label for="shipFromEmail">Email </label>
                             <input type="email"
-                                   class="form-control form-control-sm @error('shipFromEmail') is-invalid @enderror"
-                                   value="{{ old('shipFromEmail', $ship_from_party_details->ContractEmailID) }}"
-                                   name="shipFromEmail" id="shipFromEmail" placeholder="Ship From Email">
+                                class="form-control form-control-sm @error('shipFromEmail') is-invalid @enderror"
+                                value="{{ old('shipFromEmail', $ship_from_party_details->ContractEmailID) }}"
+                                name="shipFromEmail" id="shipFromEmail" placeholder="Ship From Email">
                             <span id="msg_ship_from_email" class="text-danger text-sm"></span>
                             @error('shipFromEmail')
-                            <span class="invalid-feedback">
-                            <strong>{{ $message }}</strong>
-                        </span>
+                                <span class="invalid-feedback">
+                                    <strong>{{ $message }}</strong>
+                                </span>
                             @enderror
                         </div>
                     </div>
@@ -223,9 +223,9 @@
                                     placeholder="Alternative Ship from street address including name and number ">
                                 <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineTwo')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
@@ -234,24 +234,23 @@
                                 <div class="col-md-4">
                                     <label for="shipFromNumberCode">Code</label>
                                     {{-- <input type="text" class="form-control form-control-sm"
-                                        value="{{ old('shipFromPhoneNumberCode', $ship_from_party_details->ContactPhoneNoCode) }}">
-                                    --}}
+                                        value="{{ old('shipFromPhoneNumberCode', $ship_from_party_details->ContactPhoneNoCode) }}"> --}}
                                     <input type="text" class="form-control form-control-sm"
-                                           value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
-                                           id="shipFromPhoneNumberCode" readonly aria-readonly="true">
+                                        value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
+                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                 </div>
                                 <div class="col-md-8">
                                     <label for="shipFromPhoneNumber">Phone Number </label>
                                     <input type="text"
-                                           class="form-control form-control-sm number_input @error('shipFromPhoneNumber') is-invalid @enderror"
-                                           value="{{ old('shipFromPhoneNumber', $ship_from_party_details->ContactPhoneNo) }}"
-                                           name="shipFromPhoneNumber" id="shipFromPhoneNumber"
-                                           aria-label="Ship From Phone Number" placeholder="Ship From Phone Number">
+                                        class="form-control form-control-sm number_input @error('shipFromPhoneNumber') is-invalid @enderror"
+                                        value="{{ old('shipFromPhoneNumber', $ship_from_party_details->ContactPhoneNo) }}"
+                                        name="shipFromPhoneNumber" id="shipFromPhoneNumber"
+                                        aria-label="Ship From Phone Number" placeholder="Ship From Phone Number">
                                     <span id="msg_ship_from_phone" class="text-danger text-sm"></span>
                                     @error('shipFromPhoneNumber')
-                                    <span class="invalid-feedback">
-                                    <strong>{{ $message }}</strong>
-                                </span>
+                                        <span class="invalid-feedback">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
                                     @enderror
                                 </div>
 
@@ -266,15 +265,15 @@
                                     <div class="form-group">
                                         <label for="shipFromCity">City </label>
                                         <input type="text"
-                                               class="form-control form-control-sm @error('shipFromCity') is-invalid @enderror"
-                                               value="{{ old('shipFromCity', $ship_from_party_details->City) }}"
-                                               name="shipFromCity" id="shipFromCity" aria-label="Ship From City"
-                                               placeholder="Ship From City">
+                                            class="form-control form-control-sm @error('shipFromCity') is-invalid @enderror"
+                                            value="{{ old('shipFromCity', $ship_from_party_details->City) }}"
+                                            name="shipFromCity" id="shipFromCity" aria-label="Ship From City"
+                                            placeholder="Ship From City">
                                         <span id="msg_ship_from_city" class="text-danger text-sm"></span>
                                         @error('shipFromCity')
-                                        <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
                                         @enderror
                                     </div>
                                 </div>
@@ -282,21 +281,21 @@
                                     <div class="form-group">
                                         <label for="shipFromProvinceState">Province / State </label>
                                         <input type="text"
-                                               class="form-control form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
-                                               value="{{ old('shipFromProvinceState', $ship_from_party_details->Province) }}"
-                                               name="shipFromProvinceState" id="shipFromProvinceState"
-                                               aria-label="Ship From Province" placeholder="Ship From Province">
+                                            class="form-control form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
+                                            value="{{ old('shipFromProvinceState', $ship_from_party_details->Province) }}"
+                                            name="shipFromProvinceState" id="shipFromProvinceState"
+                                            aria-label="Ship From Province" placeholder="Ship From Province">
                                         <input type="hidden" name="shipFromProvinceStateID"
-                                               value="{{ old('shipFromProvinceStateID', $ship_from_party_details->ProvinceID) }}"
-                                               id="shipFromProvinceStateID">
+                                            value="{{ old('shipFromProvinceStateID', $ship_from_party_details->ProvinceID) }}"
+                                            id="shipFromProvinceStateID">
                                         <input type="hidden" name="shipFromProvinceStateCode"
-                                               value="{{ old('shipFromProvinceStateCode', $ship_from_party_details->ProvinceCode) }}"
-                                               id="shipFromProvinceStateCode">
+                                            value="{{ old('shipFromProvinceStateCode', $ship_from_party_details->ProvinceCode) }}"
+                                            id="shipFromProvinceStateCode">
                                         <span id="msg_ship_from_state_province" class="text-danger text-sm"></span>
                                         @error('shipFromProvinceState')
-                                        <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
                                         @enderror
                                     </div>
                                 </div>
@@ -308,16 +307,15 @@
                                     <div class="form-group">
                                         <label for="shipFromPostalZipCode">Postal/Zip Code </label>
                                         <input type="text"
-                                               class="form-control form-control form-control-sm @error('shipFromPostalZipCode') is-invalid @enderror"
-                                               value="{{ old('shipFromPostalZipCode', $ship_from_party_details->PinCode) }}"
-                                               name="shipFromPostalZipCode" id="shipFromPostalZipCode"
-                                               aria-label="Ship From Postal Code"
-                                               placeholder="Ship From Postal/Zip Code">
+                                            class="form-control form-control form-control-sm @error('shipFromPostalZipCode') is-invalid @enderror"
+                                            value="{{ old('shipFromPostalZipCode', $ship_from_party_details->PinCode) }}"
+                                            name="shipFromPostalZipCode" id="shipFromPostalZipCode"
+                                            aria-label="Ship From Postal Code" placeholder="Ship From Postal/Zip Code">
                                         <span id="msg_ship_from_postal_code" class="text-danger text-sm"></span>
                                         @error('shipFromPostalZipCode')
-                                        <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
                                         @enderror
                                     </div>
                                 </div>
@@ -333,14 +331,14 @@
                                 <div class="col-md-5">
                                     <label for="receiversAccountNumber">Receivers's Account No.</label>
                                     <input type="text"
-                                           value="{{ old('receiversAccountNumber', $ship_to_party_details->UPSAccountNumber) }}"
-                                           class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
-                                           name="receiversAccountNumber" id="receiversAccountNumber"
-                                           aria-label="Ship From Name" placeholder="UPS Account No.">
+                                        value="{{ old('receiversAccountNumber', $ship_to_party_details->UPSAccountNumber) }}"
+                                        class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
+                                        name="receiversAccountNumber" id="receiversAccountNumber"
+                                        aria-label="Ship From Name" placeholder="UPS Account No.">
                                     @error('receiversAccountNumber')
-                                    <span class="invalid-feedback">
-                                    <strong>{{ $message }}</strong>
-                                </span>
+                                        <span class="invalid-feedback">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
                                     @enderror
                                     <span id="msg_receivers_account_number" class="text-danger text-sm"></span>
                                 </div>
@@ -348,9 +346,8 @@
                                     <div class="form-group">
                                         <label for="receiversVATNo">Receiver's V.A.T No.</label>
                                         <input type="text" class="form-control form-control-sm" name="receiversVATNo"
-                                               value="{{ old('receiversVATNo', $ship_to_party_details->VATNumber) }}"
-                                               id="receiversVATNo" aria-label="Ship To VAT No"
-                                               placeholder="Receiver's VAT No">
+                                            value="{{ old('receiversVATNo', $ship_to_party_details->VATNumber) }}"
+                                            id="receiversVATNo" aria-label="Ship To VAT No" placeholder="Receiver's VAT No">
                                         <span id="msg_receivers_vat_no" class="text-danger text-sm"></span>
                                     </div>
                                 </div>
@@ -361,26 +358,26 @@
                                 <div class="form-group">
                                     <label for="shipToCountryOrTerritory">Country or Territory </label>
                                     <select class="custom-select form-control-sm" name="shipToCountryOrTerritory"
-                                            id="shipToCountryOrTerritory" aria-label="Ship From Country or Territory">
+                                        id="shipToCountryOrTerritory" aria-label="Ship From Country or Territory">
                                         <option value="" selected disabled>Select Country or Territory</option>
                                         @forelse ($countries as $country)
-                                            <option value="{{$country->CountryName}}" id="{{$country->CountryID }}"
-                                                    code="{{$country->CountCode }}" @if(old('shipToCountryOrTerritory',
-                                        $ship_to_party_details->Country) == $country->CountryName) selected
-                                                @endif>{{$country->CountryName}}</option>
+                                            <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
+                                                code="{{ $country->CountCode }}"
+                                                @if (old('shipToCountryOrTerritory', $ship_to_party_details->Country) == $country->CountryName) selected @endif>
+                                                {{ $country->CountryName }}</option>
                                         @empty
                                             <option value="" disabled>No Country Data</option>
                                         @endforelse
                                     </select>
                                     <input type="hidden" name="shipToCountryID" id="shipToCountryID"
-                                           value="{{ old('shipToCountryID',$ship_to_party_details->CountryID) }}">
+                                        value="{{ old('shipToCountryID', $ship_to_party_details->CountryID) }}">
                                     <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
-                                           value="{{ old('shipToCountryCode', $ship_to_party_details->CountryCode) }}">
+                                        value="{{ old('shipToCountryCode', $ship_to_party_details->CountryCode) }}">
                                     <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
                                     @error('shipToCountryOrTerritory')
-                                    <span class="invalid-feedback">
-                                    <strong>{{ $message }}</strong>
-                                </span>
+                                        <span class="invalid-feedback">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
                                     @enderror
                                 </div>
                             </div>
@@ -390,15 +387,16 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="shipToName">Full Name / Company Name </label>
-                                <input type="text" class="form-control form-control-sm @error('shipToName')
-                                    is-invalid @enderror" name="shipToName" id="shipToName"
-                                       value="{{ old('shipToName', $ship_to_party_details->CompanyName) }}"
-                                       aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
+                                <input type="text"
+                                    class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
+                                    name="shipToName" id="shipToName"
+                                    value="{{ old('shipToName', $ship_to_party_details->CompanyName) }}"
+                                    aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
                                 <span id="msg_ship_to_name" class="text-danger text-sm"></span>
                                 @error('shipToName')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
@@ -406,14 +404,14 @@
                             <div class="form-group">
                                 <label for="shipToAttentionName">Attention Name</label>
                                 <input type="text" class="form-control form-control-sm" name="shipToAttentionName"
-                                       value="{{ old('shipToAttentionName', $ship_to_party_details->ShipFromAttentionName) }}"
-                                       id="shipToAttentionName" aria-label="Ship To Attention Name"
-                                       placeholder="Ship To Attention Name">
+                                    value="{{ old('shipToAttentionName', $ship_to_party_details->ShipFromAttentionName) }}"
+                                    id="shipToAttentionName" aria-label="Ship To Attention Name"
+                                    placeholder="Ship To Attention Name">
                                 <span id="msg_ship_to_attention_name" class="text-danger text-sm"></span>
                                 @error('shipToAttentionName')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
@@ -422,16 +420,17 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="shipToAddressLineOne">Address Line One </label>
-                                <input class="form-control form-control-sm @error('shipToAddressLineOne')
-                                    is-invalid @enderror" name="shipToAddressLineOne"
-                                       value="{{ old('shipToAddressLineOne', $ship_to_party_details->AddressLine1) }}"
-                                       id="shipToAddressLineOne" aria-label="Ship From Address Line"
-                                       placeholder="The Ship To street address including name and number ">
+                                <input
+                                    class="form-control form-control-sm @error('shipToAddressLineOne') is-invalid @enderror"
+                                    name="shipToAddressLineOne"
+                                    value="{{ old('shipToAddressLineOne', $ship_to_party_details->AddressLine1) }}"
+                                    id="shipToAddressLineOne" aria-label="Ship From Address Line"
+                                    placeholder="The Ship To street address including name and number ">
                                 <span id="msg_ship_to_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineOne')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
@@ -439,8 +438,8 @@
                             <div class="form-group">
                                 <label for="shipToEmail">Email </label>
                                 <input type="email" class="form-control form-control-sm" name="shipToEmail"
-                                       value="{{ old('shipToEmail', $ship_to_party_details->ContractEmailID) }}"
-                                       id="shipToEmail">
+                                    value="{{ old('shipToEmail', $ship_to_party_details->ContractEmailID) }}"
+                                    id="shipToEmail">
                             </div>
                         </div>
                     </div>
@@ -449,14 +448,14 @@
                             <div class="form-group">
                                 <label for="shipToAddressLineTwo">Address Line Two</label>
                                 <input class="form-control form-control-sm" name="shipToAddressLineTwo"
-                                       id="shipToAddressLineTwo" aria-label="Ship From Address Line"
-                                       value="{{ old('shipToAddressLineTwo', $ship_to_party_details->AddressLine2) }}"
-                                       placeholder="Alternative Ship To street address including name and number ">
+                                    id="shipToAddressLineTwo" aria-label="Ship From Address Line"
+                                    value="{{ old('shipToAddressLineTwo', $ship_to_party_details->AddressLine2) }}"
+                                    placeholder="Alternative Ship To street address including name and number ">
                                 <span id="msg_ship_to_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipToAddressLineTwo')
-                                <span class="invalid-feedback">
-                                <strong>{{ $message }}</strong>
-                            </span>
+                                    <span class="invalid-feedback">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
                         </div>
@@ -465,20 +464,19 @@
                                 <div class="col-md-4">
                                     <label for="shipToPhoneNumberCode">Code</label>
                                     <input type="text" class="form-control form-control-sm"
-                                           value="{{ old('shipToPhoneNumberCode', $ship_to_party_details->ContactPhoneNoCode) }}">
+                                        value="{{ old('shipToPhoneNumberCode', $ship_to_party_details->ContactPhoneNoCode) }}">
                                 </div>
                                 <div class="col-md-8">
                                     <label for="shipToPhoneNumber">Phone Number </label>
                                     <input type="text" class="form-control form-control-sm number_input"
-                                           value="{{ old('shipToPhoneNumber', $ship_to_party_details->ContactPhoneNo) }}"
-                                           name="shipToPhoneNumber" id="shipToPhoneNumber"
-                                           aria-label="Ship To Phone Number"
-                                           placeholder="Ship To Phone Number">
+                                        value="{{ old('shipToPhoneNumber', $ship_to_party_details->ContactPhoneNo) }}"
+                                        name="shipToPhoneNumber" id="shipToPhoneNumber" aria-label="Ship To Phone Number"
+                                        placeholder="Ship To Phone Number">
                                     <span id="msg_ship_to_phone" class="text-danger text-sm"></span>
                                     @error('shipToPhoneNumber')
-                                    <span class="invalid-feedback">
-                                    <strong>{{ $message }}</strong>
-                                </span>
+                                        <span class="invalid-feedback">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
                                     @enderror
                                 </div>
 
@@ -496,16 +494,15 @@
                                         <div id="shipToCityCol">
                                             <div class="form-group">
                                                 <label for="shipToCity">City </label>
-                                                <input type="text" class="form-control form-control-sm"
-                                                       name="shipToCity"
-                                                       id="shipToCity"
-                                                       value="{{ old('shipToCity', $ship_to_party_details->City) }}"
-                                                       aria-label="Ship To City" placeholder="Ship To City">
+                                                <input type="text" class="form-control form-control-sm" name="shipToCity"
+                                                    id="shipToCity"
+                                                    value="{{ old('shipToCity', $ship_to_party_details->City) }}"
+                                                    aria-label="Ship To City" placeholder="Ship To City">
                                                 <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                                 @error('shipToCity')
-                                                <span class="invalid-feedback">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
+                                                    <span class="invalid-feedback">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
                                                 @enderror
                                             </div>
                                         </div>
@@ -515,15 +512,15 @@
                                     <div class="form-group">
                                         <label for="shipToProvinceState">Province / State</label>
                                         <input type="text" class="form-control form-control-sm"
-                                               value="{{ old('shipToProvinceState', $ship_to_party_details->Province) }}"
-                                               name="shipToProvinceState" id="shipToProvinceState"
-                                               placeholder="Province/State">
+                                            value="{{ old('shipToProvinceState', $ship_to_party_details->Province) }}"
+                                            name="shipToProvinceState" id="shipToProvinceState"
+                                            placeholder="Province/State">
                                         <input type="hidden" name="shipToProvinceStateID"
-                                               value="{{ old('shipToProvinceStateID', $ship_to_party_details->ProvinceID) }}"
-                                               id="shipToProvinceStateID">
+                                            value="{{ old('shipToProvinceStateID', $ship_to_party_details->ProvinceID) }}"
+                                            id="shipToProvinceStateID">
                                         <input type="hidden" name="shipToProvinceStateCode"
-                                               value="{{ old('shipToProvinceStateCode', $ship_to_party_details->ProvinceCode) }}"
-                                               id="shipToProvinceStateCode">
+                                            value="{{ old('shipToProvinceStateCode', $ship_to_party_details->ProvinceCode) }}"
+                                            id="shipToProvinceStateCode">
 
                                         <span id="msg_ship_to_state_province" class="text-danger text-sm"></span>
                                     </div>
@@ -536,16 +533,15 @@
                                 <div class="col-md-12" id="shipToPostalZipCodeCol">
                                     <div class="form-group">
                                         <label for="shipToPostalZipCode">Postal/Zip Code </label>
-                                        <input type="text" class="form-control form-control-sm"
-                                               name="shipToPostalZipCode"
-                                               value="{{ old('shipToPostalZipCode', $ship_to_party_details->PinCode) }}"
-                                               id="shipToPostalZipCode" aria-label="Ship To Postal/Zip Code"
-                                               placeholder="Ship To Postal/Zip Code">
+                                        <input type="text" class="form-control form-control-sm" name="shipToPostalZipCode"
+                                            value="{{ old('shipToPostalZipCode', $ship_to_party_details->PinCode) }}"
+                                            id="shipToPostalZipCode" aria-label="Ship To Postal/Zip Code"
+                                            placeholder="Ship To Postal/Zip Code">
                                         <span id="msg_ship_to_postal_code" class="text-danger text-sm"></span>
                                         @error('shipToPostalZipCode')
-                                        <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
                                         @enderror
                                     </div>
                                 </div>
@@ -555,144 +551,179 @@
                     </div>
                 </div>
                 <div id="step-3" class="tab-pane" role="tabpanel" aria-labelledby="step-3">
-                <div class="row">
-                    <div class="col-md-12">
-                        <h4 for="descriptionOfGoods" class="text-center">{{ $shipment_package->GoodDescription }} </h4>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-bordered responsive">
-                            <thead>
-                                <th>Tracking No</th>
-                                <th>Weight (KG)</th>
-                                <th>Lenth (CM)</th>
-                                <th>Width (CM)</th>
-                                <th>Height (CM)</th>
-                                <th>Volume (CM<sup>3</sup>)</th>
-                                <th>Volumetric Weight (KG)</th>
-                                <th>Chargeable Weight (KG)</div>
-                                <th>Declared Value (USD)</th>
-                                <th>Barcoded</th>
-                                <th>Reference One</th>
-                                <th>Reference Two</th>
-                                <th>AWB Label</th>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h4 for="descriptionOfGoods" class="text-center">{{ $shipment_package->GoodDescription }}
+                            </h4>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered responsive">
+                                    <thead>
+                                        <th>Tracking No</th>
+                                        <th>Weight (KG)</th>
+                                        <th>Lenth (CM)</th>
+                                        <th>Width (CM)</th>
+                                        <th>Height (CM)</th>
+                                        <th>Volume (CM<sup>3</sup>)</th>
+                                        <th>Volumetric Weight (KG)</th>
+                                        <th>Chargeable Weight (KG)
+                            </div>
+                            <th>Declared Value (USD)</th>
+                            <th>Barcoded</th>
+                            <th>Reference One</th>
+                            <th>Reference Two</th>
+                            <th>AWB Label</th>
                             </thead>
                             <tbody>
                                 @forelse ($product_details as $key => $product_detail)
-                                <tr>
-                                    <td>{{ $product_detail->PackageTrackingNo}}</td>
-                                    {{-- <td>{{ $product_detail->Description}}</td> --}}
-                                    <td class="num_input">{{ number_format($product_detail->packageWeight, 2)}}</td>
-                                    <td class="num_input">{{ number_format($product_detail->packageLength, 2)}}</td>
-                                    <td class="num_input">{{ number_format($product_detail->packageWidth, 2)}}</td>
-                                    <td class="num_input">{{ number_format($product_detail->packageHeight, 2)}}</td>
-                                    <td class="num_input">{{ number_format($product_detail->packageVolume, 2)}}</td>
-                                    <td class="num_input">{{ number_format($product_detail->volumetricWeight, 4)}}</td>
-                                    <td class="num_input">{{ number_format($product_detail->chargeableWeight,2)}}</td>
-                                    <td class="num_input">{{ $product_detail->declaredValueForCarriage}}</td>
-                                    <td>{{ $product_detail->barcodeIndicator ? 'True' : 'False'}}</td>
-                                    <td>{{ $product_detail->referenceOne}}</td>
-                                    <td>{{ $product_detail->referenceTwo}}</td>
-                                    <td>
-                                        <a href="/azure/AWB/{{$product_detail->AWBFileName}}" target="_blank">
-                                        Download <span class="mdi mdi-download" data-toggle="tooltip"
-                                                title="Preview"></span>
-                                        </a>
-                                    </td>
-                                </tr>
+                                    <tr>
+                                        <td>{{ $product_detail->PackageTrackingNo }}</td>
+                                        {{-- <td>{{ $product_detail->Description}}</td> --}}
+                                        <td class="num_input">{{ number_format($product_detail->packageWeight, 2) }}
+                                        </td>
+                                        <td class="num_input">{{ number_format($product_detail->packageLength, 2) }}
+                                        </td>
+                                        <td class="num_input">{{ number_format($product_detail->packageWidth, 2) }}
+                                        </td>
+                                        <td class="num_input">{{ number_format($product_detail->packageHeight, 2) }}
+                                        </td>
+                                        <td class="num_input">{{ number_format($product_detail->packageVolume, 2) }}
+                                        </td>
+                                        <td class="num_input">
+                                            {{ number_format($product_detail->volumetricWeight, 4) }}</td>
+                                        <td class="num_input">
+                                            {{ number_format($product_detail->chargeableWeight, 2) }}</td>
+                                        <td class="num_input">{{ $product_detail->declaredValueForCarriage }}</td>
+                                        <td>{{ $product_detail->barcodeIndicator ? 'True' : 'False' }}</td>
+                                        <td>{{ $product_detail->referenceOne }}</td>
+                                        <td>{{ $product_detail->referenceTwo }}</td>
+                                        <td>
+                                            <a href="/azure/AWB/{{ $product_detail->AWBFileName }}" target="_blank">
+                                                Download <span class="mdi mdi-download" data-toggle="tooltip"
+                                                    title="Preview"></span>
+                                            </a>
+                                        </td>
+                                    </tr>
                                 @empty
-                                <tr><td>No Packages</td></tr>
+                                    <tr>
+                                        <td>No Packages</td>
+                                    </tr>
                                 @endforelse
                             </tbody>
-                        </table>
+                            </table>
                         </div>
 
                     </div>
 
                 </div>
+            </div>
+            <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
+                {{-- outer row --}}
+                <div class="row">
+                    {{-- left column --}}
+                    <div class="col col-sm-12 col-md-6">
+                        {{-- transactionamount, netpayable TODO: add default values --}}
+                        <input type="hidden" class="form-control form-control-sm number_input num_input"
+                            name="transactionAmount" value="" id="transactionAmount" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input"
+                            name="netAmountPayable" value="" id="netAmountPayable" readonly>
 
-                </div>
-                <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
-                    {{-- outer row --}}
-                    <div class="row">
-                        {{-- left column --}}
-                        <div class="col col-sm-12 col-md-6">
-                            {{-- transactionamount, netpayable TODO: add default values --}}
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                   name="transactionAmount" value="" id="transactionAmount" readonly>
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                   name="netAmountPayable" value="" id="netAmountPayable" readonly>
+                        <table class="table table-striped table-hover table-sm ">
+                            <tr>
+                                <th>Account</th>
+                                <td>{{ $shipment_package->UPSShipmentNo }}</td>
+                            </tr>
+                            <tr>
+                                <th>Payment Terms</th>
+                                <td>
+                                    @if ($shipment_package->PaymentTerms == 'P/P')
+                                        Freight Prepaid
+                                    @endif
+                                    @if ($shipment_package->PaymentTerms == 'F/C')
+                                        Freight Collect
+                                    @endif
+                                    @if ($shipment_package->PaymentTerms == 'F/D')
+                                        Free Domicile
+                                    @endif
 
-                            <table class="table table-striped table-hover table-sm ">
-                                <tr>
-                                    <th>Account</th>
-                                    <td>{{ $shipment_package->UPSShipmentNo }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Payment Terms</th>
-                                    <td>
-                                        @if($shipment_package->PaymentTerms == "P/P" ) Freight Prepaid @endif
-                                        @if($shipment_package->PaymentTerms == "F/C" ) Freight Collect @endif
-                                        @if($shipment_package->PaymentTerms == "F/D" ) Free Domicile @endif
-
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Zone</th>
-                                    <td>{{ $payment_details->Zone }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Shipment Type</th>
-                                    <td>
-                                        @if($shipment_package ->DocumentType == "ExpSaverL") Letter @endif
-                                        @if($shipment_package ->DocumentType == "ExpSaverD") Document @endif
-                                        @if($shipment_package ->DocumentType == "ExpSaver") Non - Document @endif
-                                        @if($shipment_package ->DocumentType == "ExpSaverLo") Local @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Chargeable Weight</th>
-                                    <td>{{ number_format($shipment_package->TotalChgWeight, 2) }} KG
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Declared Value</th>
-                                    <td class="">USD {{ number_format($shipment_package->TotalDeclaredValue, 2) }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Insurance Required</th>
-                                    <td id="insuranceRequiredTblDisp">{{ $shipment_package->IsInsured ? 'YES' : 'No' }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Destination Country</th>
-                                    <td>{{ $ship_to_party_details->Country }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Payment Method</th>
-                                    <td id="paymentMethod">
-                                        @if($payment_details->PaymentMode == "Account") Account @endif
-                                        @if($payment_details->PaymentMode == "Cash") Cash @endif
-                                        @if($payment_details->PaymentMode == "M-Pesa") M-Pesa @endif
-                                        @if($payment_details->PaymentMode == "Card") Card @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Transaction ID</th>
-                                    <td>{{ $payment_details->RefNo }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Label(s)</th>
-                                    <td>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Zone</th>
+                                <td>{{ $payment_details->Zone }}</td>
+                            </tr>
+                            <tr>
+                                <th>Shipment Type</th>
+                                <td>
+                                    @if ($shipment_package->DocumentType == 'ExpSaverL')
+                                        Letter
+                                    @endif
+                                    @if ($shipment_package->DocumentType == 'ExpSaverD')
+                                        Document
+                                    @endif
+                                    @if ($shipment_package->DocumentType == 'ExpSaver')
+                                        Non - Document
+                                    @endif
+                                    @if ($shipment_package->DocumentType == 'ExpSaverLo')
+                                        Local
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Chargeable Weight</th>
+                                <td>{{ number_format($shipment_package->TotalChgWeight, 2) }} KG
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Declared Value</th>
+                                <td class="">USD
+                                    {{ number_format($shipment_package->TotalDeclaredValue, 2) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Insurance Required</th>
+                                <td id="insuranceRequiredTblDisp">{{ $shipment_package->IsInsured ? 'YES' : 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Destination Country</th>
+                                <td>{{ $ship_to_party_details->Country }}</td>
+                            </tr>
+                            <tr>
+                                <th>Payment Method</th>
+                                <td id="paymentMethod">
+                                    @if ($payment_details->PaymentMode == 'Account')
+                                        Account
+                                    @endif
+                                    @if ($payment_details->PaymentMode == 'Cash')
+                                        Cash
+                                    @endif
+                                    @if ($payment_details->PaymentMode == 'M-Pesa')
+                                        M-Pesa
+                                    @endif
+                                    @if ($payment_details->PaymentMode == 'Card')
+                                        Card
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <td>{{ $payment_details->RefNo }}</td>
+                            </tr>
+                            <tr>
+                                <th>Label(s)</th>
+                                <td>
                                     <span onclick='copyText(this)' data-toggle="tooltip" title="Click to copy">
                                         @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                             &nbsp;
                                             {{-- {{dd($shipment_package)}} --}}
                                             {{-- if multiple lables else single lable --}}
                                             @if ($product_details->count() > 1)
-                                                <a href="/azure/AWB/{{$product_details[0]->PackageTrackingNo}}?&multiple=true" target="_blank">
+                                                <a href="/azure/AWB/{{ $product_details[0]->PackageTrackingNo }}?&multiple=true"
+                                                    target="_blank">
                                                     Download <span class="mdi mdi-download" data-toggle="tooltip"
                                                         title="Download"></span>
                                                 </a>
-                                                @else
-                                                <a href="/azure/AWB/{{$product_details[0]->AWBFileName}}" target="_blank">
+                                            @else
+                                                <a href="/azure/AWB/{{ $product_details[0]->AWBFileName }}"
+                                                    target="_blank">
                                                     Preview <span class="mdi mdi-download" data-toggle="tooltip"
                                                         title="Preview"></span>
                                                 </a>
@@ -720,8 +751,8 @@
                                                 </div>
                                             </div>
                                             <div class="modal fade" data-backdrop="static" data-keyboard="false"
-                                                 id="emil" tabindex="1" role="dialog" aria-labelledby="emilLabel"
-                                                 aria-hidden="true">
+                                                id="emil" tabindex="1" role="dialog" aria-labelledby="emilLabel"
+                                                aria-hidden="true">
                                                 <div class="modal-dialog" role="document">
                                                     <div class="modal-content">
                                                         {{-- <div class="modal-header">
@@ -735,162 +766,164 @@
                                                         <div class="modal-body">
                                                             <form id="resendEmail">
                                                                 @csrf
-                                                                <label for="emailAddresses">Email Addresses ( <small>Separate
+                                                                <label for="emailAddresses">Email Addresses (
+                                                                    <small>Separate
                                                                         By comma</small> )</label>
                                                                 <textarea name="emailAddresses" id="emailAddresses"
-                                                                          class="form-control form-control-sm">{{ old('emailAddresses', $ship_from_party_details->ContractEmailID.", ") }}</textarea>
+                                                                    class="form-control form-control-sm">{{ old('emailAddresses', $ship_from_party_details->ContractEmailID . ', ') }}</textarea>
                                                                 <input type="hidden" name="shipmentID" id="shipmentID"
-                                                                       value="{{ $shipment_package->Id }}">
+                                                                    value="{{ $shipment_package->Id }}">
                                                             </form>
                                                         </div>
                                                         <div class="modal-footer">
                                                             <input type="button" name="closeModal"
-                                                                   class="btn btn-secondary"
-                                                                   data-dismiss="modal" value="Close"/>
+                                                                class="btn btn-secondary" data-dismiss="modal"
+                                                                value="Close" />
                                                             <input type="submit" class="btn btn-primary" name="sendMail"
-                                                                   id="sendMail" value="Send Email"/>
+                                                                id="sendMail" value="Send Email" />
                                                         </div>
 
                                                     </div>
                                                 </div>
                                             </div>
                                         @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Invoice/Receipt</th>
-                                    <td>
-                                        @if ($shipment_package->ShipmentStatus === 'Submitted' ||  $shipment_package->ShipmentStatus === 'Delivered')
-                                            {{ $payment_details->ReceiptNo }}
-                                            <a href="/azure/Receipt/{{$payment_details->ReceiptNo}}-Receipt.pdf"
-                                               target="_blank">
-                                            <span class="mdi mdi-download" data-toggle="tooltip"
-                                                  title="Preview"></span>
-                                            </a>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="mb-0">Attachment(s) <br>
-                                        {{-- <small class="muted">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Invoice/Receipt</th>
+                                <td>
+                                    @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
+                                        {{ $payment_details->ReceiptNo }}
+                                        <a href="/azure/Receipt/{{ $payment_details->ReceiptNo }}-Receipt.pdf"
+                                            target="_blank">
+                                            <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="mb-0">Attachment(s) <br>
+                                    {{-- <small class="muted">
                                             <a class="addAttachment" type="" style="">
                                                 <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
                                             </a>
                                         </small> --}}
-                                    </th>
-                                    <td class="mb-0">
-                                        <ul class="mb-0 text-left" style="list-style-type: none">
-                                            @forelse($shipment_documents as $document)
-                                                <li class="">
-                                                    {{$document->Name}}
-                                                    <a href="/azure/Others/{{basename($document->FilePath)}}"
-                                                       target="_blank">
+                                </th>
+                                <td class="mb-0">
+                                    <ul class="mb-0 text-left" style="list-style-type: none">
+                                        @forelse($shipment_documents as $document)
+                                            <li class="">
+                                                {{ $document->Name }}
+                                                <a href="/azure/Others/{{ basename($document->FilePath) }}"
+                                                    target="_blank">
                                                     <span class="mdi mdi-download" data-toggle="tooltip"
-                                                          title="Preview"></span>
-                                                    </a>
-                                                </li>
-                                            @empty
-                                            @endforelse
-                                        </ul>
-                                    </td>
-                                </tr>
-                            </table>
+                                                        title="Preview"></span>
+                                                </a>
+                                            </li>
+                                        @empty
+                                        @endforelse
+                                    </ul>
+                                </td>
+                            </tr>
+                        </table>
 
-                        </div>
-                        {{-- /end of left column --}}
-                        {{-- right column --}}
-                        <div class="col col-sm-12 col-md-6">
-                            <div class="pricing card-deck flex-column flex-md-row mb-3">
-                                <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                    <span
-                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
-                                    <div class="card-body pt-0 table-responsive">
-                                        <table class="table freight display responsive table-md">
-                                            <tr>
-                                                <td class="text-left">FREIGHT</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr">{{
+                    </div>
+                    {{-- /end of left column --}}
+                    {{-- right column --}}
+                    <div class="col col-sm-12 col-md-6">
+                        <div class="pricing card-deck flex-column flex-md-row ">
+                            <div class="card card-pricing popular shadow text-center px-3 mb-4">
+                                <span
+                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
+                                    Summary In KES</span>
+                                <div class="card-body pt-0 table-responsive">
+                                    <table class="table freight display responsive table-md">
+                                        <tr>
+                                            <td class="text-left">FREIGHT</td>
+                                            <td>
+                                                {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
-                                                    <span class="float-right">{{
-                                                    number_format($payment_details->FRTBaseAmt,2) }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-left">FSC</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr">{{
+                                                <span
+                                                    class="float-right">{{ number_format($payment_details->FRTBaseAmt, 2) }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-left">FSC</td>
+                                            <td>
+                                                {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
-                                                    <span class="float-right">{{
-                                                    number_format($payment_details->FSCBaseAmt,2) }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-left">INSURANCE</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr">{{
+                                                <span
+                                                    class="float-right">{{ number_format($payment_details->FSCBaseAmt, 2) }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-left">INSURANCE</td>
+                                            <td>
+                                                {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
-                                                    <span class="float-right">{{
-                                                    number_format($payment_details->INSBaseAmt,2) }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>SUB TOTAL</th>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr">{{
+                                                <span
+                                                    class="float-right">{{ number_format($payment_details->INSBaseAmt, 2) }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>SUB TOTAL</th>
+                                            <td>
+                                                {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
-                                                    <span class="float-right font-weight-bold">{{ number_format($payment_details->AmtPaid -
-                                                    $payment_details->VAT,2) }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-left">VAT</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr">{{
+                                                <span
+                                                    class="float-right font-weight-bold">{{ number_format($payment_details->AmtPaid - $payment_details->VAT, 2) }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-left">VAT</td>
+                                            <td>
+                                                {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
-                                                    <span class="float-right">{{ number_format($payment_details->VAT,2)
-                                                    }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>TOTAL</th>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr">{{
+                                                <span
+                                                    class="float-right">{{ number_format($payment_details->VAT, 2) }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>TOTAL</th>
+                                            <td>
+                                                {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
-                                                    <span class="float-right font-weight-bold totalPayableTblDisp">
+                                                <span class="float-right font-weight-bold totalPayableTblDisp">
                                                     <?php
-                                                        echo number_format((float)($payment_details->AmtPaid) - (float)($payment_details->RoundoffBase), 2);
-                                                        ?>
+                                                    echo number_format((float) $payment_details->AmtPaid - (float) $payment_details->RoundoffBase, 2);
+                                                    ?>
                                                 </span>
-                                                </td>
-                                            </tr>
-                                            <tr id="bankTr" class="d-none">
-                                                <td class="text-left">TRANSACTION <span id="cardRate"></span></td>
-                                                <td>
-                                                    <span class="float-right  cardChargeTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-left">ROUND</td>
-                                                <td>
+                                            </td>
+                                        </tr>
+                                        <tr id="bankTr" class="d-none">
+                                            <td class="text-left">TRANSACTION <span id="cardRate"></span></td>
+                                            <td>
+                                                <span class="float-right  cardChargeTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-left">ROUND</td>
+                                            <td>
                                                 <span class="float-right  roundTblDisp">
                                                     {{-- <?php
-                                                       // echo number_format((float)$payment_details->RoundoffBase,2);
+                                                    // echo number_format((float)$payment_details->RoundoffBase,2);
                                                     ?> --}}
                                                 </span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
-                                                <td style="font-size:18px" class="float-right font-weight-bold">
-                                                    {{-- <span class="float-right font-weight-bold totalAmntroundTblDisp" style="font-size:18px"> --}}
-                                                    KES <?php
-                                                    //   echo  ($payment_details->RoundoffBase,2) + number_format($payment_details->AmtPaid,2);
-                                                    echo number_format((float)($payment_details->NetPayable), 2);
-                                                    // ?>                                                </span>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                        {{-- <div class="bg-transparent card-header pt-4 border-0">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                            <td style="font-size:18px" class="float-right font-weight-bold">
+                                                {{-- <span class="float-right font-weight-bold totalAmntroundTblDisp" style="font-size:18px"> --}}
+                                                KES <?php
+                                                //   echo  ($payment_details->RoundoffBase,2) + number_format($payment_details->AmtPaid,2);
+                                                echo number_format((float) $payment_details->NetPayable, 2);
+                                                //
+                                                ?> </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    {{-- <div class="bg-transparent card-header pt-4 border-0">
                                             <h1 class="h2 font-weight-normal text-primary text-center mb-0"
                                                 data-pricing-value="">
                                                 <span class="text-muted">Total</span> <span class="billcurr"> {{
@@ -898,17 +931,17 @@
                                                     number_format($payment_details->AmtPaid,2) }}</span>
                                             </h1>
                                         </div> --}}
-                                        {{-- <a href="#" class="btn btn-primary btn-sm mb-3">Print</a> --}}
-                                    </div>
+                                    {{-- <a href="#" class="btn btn-primary btn-sm mb-3">Print</a> --}}
                                 </div>
                             </div>
                         </div>
-                        {{-- end of right column --}}
                     </div>
-                    {{-- /end of outer row --}}
-
+                    {{-- end of right column --}}
                 </div>
+                {{-- /end of outer row --}}
+
             </div>
+        </div>
         </div>
     </form>
 
@@ -919,15 +952,17 @@
         .num_input {
             text-align: right;
         }
+
     </style>
     <style>
         .freight th {
             text-align: left;
         }
+
     </style>
 
     <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
-          type="text/css"/>
+        type="text/css" />
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 
 @endsection
@@ -955,10 +990,10 @@
     <script language="javascript">
         /**? get user's bank charges*/
         let bank_charges = `{{ $user->bankCharges() }}`;
-        $(document).ready(function () {
+        $(document).ready(function() {
 
             /*Cancel Shipment*/
-            $('#cancelShipment').on('click', function () {
+            $('#cancelShipment').on('click', function() {
 
                 swal({
                     title: "Confirm !!",
@@ -970,38 +1005,40 @@
                     if (willCancel) {
                         /*Ajax to update shipment status*/
                         let si = `{{ $shipment_package->Id }}`;
-                        let shipIDNo = `{{$shipment_package->UPSTrackingNo}}`;
+                        let shipIDNo = `{{ $shipment_package->UPSTrackingNo }}`;
                         $('.overlay').toggle('show');
                         $.ajax({
                             url: '/cancel/shipment',
                             type: 'POST',
                             data: {
                                 "shipmentID": si,
-                                "cancelReason" : '',
+                                "cancelReason": '',
                                 "shipmentIdentificationNumber": shipIDNo
                             },
-                            success: function (response) {
+                            success: function(response) {
                                 $('.overlay').toggle('hide');
 
                                 if (response.ResponseStatusCode == 1) {
                                     swal({
-                                        title: response.ResponseStatusDescription,
+                                        title: response
+                                            .ResponseStatusDescription,
                                         text: "SHIPMENT CANCELLED",
                                         icon: "success"
-                                    }).then(function () {
+                                    }).then(function() {
                                         window.location.reload();
                                     });
                                 } else {
                                     swal({
-                                        title: response.ResponseStatusDescription,
+                                        title: response
+                                            .ResponseStatusDescription,
                                         text: 'Something Went Wrong.',
                                         icon: "warning"
-                                    }).then(function () {
+                                    }).then(function() {
                                         window.location.reload();
                                     });
                                 }
                             },
-                            error: function (err) {
+                            error: function(err) {
                                 console.log(err);
                             }
 
@@ -1022,7 +1059,7 @@
             }
 
             /**Send Mail click function*/
-            $('#sendMail').on('click', function (e) {
+            $('#sendMail').on('click', function(e) {
                 e.preventDefault();
                 jQuery.noConflict();
                 /*Hide modal*/
@@ -1035,7 +1072,7 @@
                     type: 'get',
                     datatype: 'json',
                     data: data,
-                    success: function (response) {
+                    success: function(response) {
                         if (response[0]) {
                             /* $("form").reset();*/
                             $('.overlay').hide();
@@ -1044,7 +1081,7 @@
                             /*console.log(response);*/
                         }
                     },
-                    error: function (error) {
+                    error: function(error) {
                         /*console.log(error);*/
 
                     }
@@ -1065,21 +1102,21 @@
                 * net amnt
                 *
                let data = {
-                   shipmentID: `{{$shipment_package->Id}}`,
+                   shipmentID: `{{ $shipment_package->Id }}`,
                    shipmentDescription: 'Description',//todo: get description from package
                    shipFrom: $('#shipFromCountryOrTerritory').val(),
                    shipTo: $('#shipToCountryOrTerritory').val(),
-                   trackingNo: `{{$shipment_package->UPSTrackingNo}}`,
-                   receiptNo: `{{ $payment_details->ReceiptNo}}`,
-                   paymentMode:`{{$payment_details->PaymentMode}}`,
-                   refNo: `{{$payment_details->RefNo}}`,
+                   trackingNo: `{{ $shipment_package->UPSTrackingNo }}`,
+                   receiptNo: `{{ $payment_details->ReceiptNo }}`,
+                   paymentMode:`{{ $payment_details->PaymentMode }}`,
+                   refNo: `{{ $payment_details->RefNo }}`,
                    totalWeight: $('#chargeableWeight').val(),
-                   netAmount: `{{$payment_details->NetPayable}}`,
-                   tel: `{{$shipperCountry->ISDCode}}{{$ship_from_party_details->ContactPhoneNo}}`,
+                   netAmount: `{{ $payment_details->NetPayable }}`,
+                   tel: `{{ $shipperCountry->ISDCode }}{{ $ship_from_party_details->ContactPhoneNo }}`,
                };
 
                $.ajax({
-                   url: `{{URL::signedRoute('whatsapp')}}`,
+                   url: `{{ URL::signedRoute('whatsapp') }}`,
                    type: 'POST',
                    data: data,
                    success: function(response){
@@ -1103,13 +1140,15 @@
                 console.log(data);
             });*/
             /*Disable all inputs*/
-            $("form :input").not("[name=next], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]").prop("disabled", true);
+            $("form :input").not(
+                "[name=next], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]").prop(
+                "disabled", true);
             $("#emilAddressess_tag").prop('disabled', false);
             /*Number input formatter*/
-            document.querySelector('.number_input').addEventListener('focus', function (evt) {
+            document.querySelector('.number_input').addEventListener('focus', function(evt) {
                 evt.target.select();
                 if ('ontouchstart' in window) {
-                    setTimeout(function () {
+                    setTimeout(function() {
                         evt.target.setSelectionRange(0, 9999);
                     }, 1);
                 }
@@ -1119,7 +1158,7 @@
 
 
             /*Prevent enter key press on the form */
-            $(window).keydown(function (event) {
+            $(window).keydown(function(event) {
                 if (event.keyCode == 13) {
                     event.preventDefault();
                     return false;
@@ -1193,28 +1232,30 @@
                 /* Highlight step with errors*/
                 hiddenSteps: [],
                 /* Hidden steps*/
-                goToStep: function (stepNum) {
+                goToStep: function(stepNum) {
                     this._showStep(stepNum);
                 }
             });
-                        /* Initialize the leaveStep event*/
-            $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
+            /* Initialize the leaveStep event*/
+            $("#smartwizard").on("leaveStep", function(e, anchorObject, currentStepIndex, nextStepIndex,
+                stepDirection) {
                 /*Show the loader*/
                 $('#smartwizard').smartWizard("loader", "show");
                 return true;
             });
-            $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
+            $("#smartwizard").on("leaveStep", function(e, anchorObject, currentStepIndex, nextStepIndex,
+                stepDirection) {
                 /*Show the loader*/
                 $('#smartwizard').smartWizard("loader", "show");
                 return true;
             });
             /* Initialize the showStep event*/
-            $("#smartwizard").on("showStep", function (e, anchorObject, stepIndex, stepDirection) {
+            $("#smartwizard").on("showStep", function(e, anchorObject, stepIndex, stepDirection) {
                 $('#smartwizard').smartWizard("loader", "hide");
                 return true;
             });
 
-            $('#sendMail').on('click', function () {
+            $('#sendMail').on('click', function() {
                 $('.overlay').show();
             });
 
@@ -1283,6 +1324,5 @@
             }
             return parseFloat(total, 10).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString();
         }
-
     </script>
 @endsection

@@ -289,7 +289,7 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-        //    dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
+        //    dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
         if ($request->hasFile('attachmentNames')) {
             //file size
@@ -454,8 +454,6 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->LastModifiedBy = $authUser->full_name;
                 $fitExpressProductDetails->save();
             }
-
-
 
             //<editor-fold>* create party FROM
             $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
@@ -1083,8 +1081,8 @@ class ShipmentController extends Controller
         //shipment number of packages
         $shipment->setNumOfPiecesInShipment($shipments->TotalPackages);
 
-        //                 dd($shipment);
-        //                 exit();
+        // dd($shipment);
+        // exit();
         // Get shipment info
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
@@ -1104,6 +1102,7 @@ class ShipmentController extends Controller
 
             $confirm = $api->confirm(Shipping::REQ_VALIDATE, $shipment);
             // Confirm holds the digest you need to accept the result
+            // dd($confirm);
             $track = '';
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
@@ -1576,7 +1575,7 @@ class ShipmentController extends Controller
                 //check if file is empty
                 $extension = $file->getClientOriginalExtension();
                 $check = in_array(strtolower($extension), $allowedfileExtension);
-
+                // dd($extension,$check);
                 if (!$check) {
                     Alert::error('File Format', 'Only pdf, jpg, jpeg, jfif, pjpeg, pjp, png, gif, bmp, tif, and tiff images are allowed')->persistent(true, false);
                     return redirect()->back()->withInput();
