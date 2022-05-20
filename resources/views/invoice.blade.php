@@ -78,13 +78,13 @@
                                 <td>Weight</td>
                                 <td>{{ number_format($data['TotalChgWeight'], 2) }} {{ $data['UOMWeight'] }}</td>
                             </tr>
-                            <tr class="details">
+                            {{-- <tr class="details">
                                 <td>Dimension</td>
                                 <td>{{ $data['Length'] }}L <i>&#215;</i> {{ $data['Width'] }}W <i>&#215;</i>
                                     {{ $data['Height'] }}H ({{ $data['UOMDimensions'] }})
                                 </td>
-                            </tr>
-                        @endif              
+                            </tr> --}}
+                        @endif
                         <tr class="details">
                             <td>Destination Country</td>
                             <td>{{ $data['ShipToCountry'] }}</td>

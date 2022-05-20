@@ -173,6 +173,7 @@ return [
         Barryvdh\Snappy\ServiceProvider::class,
         // Rap2hpoutre\LaravelLogViewer\LaravelLogViewerServiceProvider::class,
         Arcanedev\LogViewer\LogViewerServiceProvider::class,
+        ZanySoft\Zip\ZipServiceProvider::class,
         /*
          * Application Service Providers...
          */
@@ -241,6 +242,7 @@ return [
         // 'PDF' => 'Barryvdh\DomPDF\Facade\Pdf',
         'PDF' => Barryvdh\Snappy\Facades\SnappyPdf::class,
         'SnappyImage' => Barryvdh\Snappy\Facades\SnappyImage::class,
+        'Zip' => ZanySoft\Zip\ZipFacade::class,
     ],
 
 ];

@@ -26,7 +26,7 @@
                 </a>
             </li>
             <li class="nav-item {{ \request()->is('/logs') ? 'active' : '' }}">
-                <a class="nav-link active" href="{{ url('/log-viewer') }}">
+                <a class="nav-link active" href="{{ url('/log-viewer') }}" target="_blank">
                     <i class="mdi mdi-block-helper menu-icon"></i>
                     <span class="menu-title">Logs</span>
                 </a>

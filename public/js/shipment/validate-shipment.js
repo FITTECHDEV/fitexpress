@@ -73,7 +73,7 @@ function updatePackage(pkg_array_id){
 
         let package = {
             'packageType': $('#packageType').val(),
-            'Id': '',
+            'Id': package_id,
             'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
             'packageWeight': Number(parseFloat($('#packageWeight').val())).toFixed(2),
             'packageLength': Number(parseFloat($('#packageLength').val())).toFixed(2),
@@ -99,9 +99,10 @@ function updatePackage(pkg_array_id){
         }else{
             let endVal = $('#packageQuantity').val() ?? 1;
             for (let index = 0; index < endVal; index++) {
-                packages.id = package_id;
-                packages.push(package);
-                packages.id = '';
+                console.log('updating package');
+                /*packages.id = package_id;*/
+                    packages.push(package);
+                /*packages.id = '';*/
             }
             swal({
                 title: 'Success !!',
@@ -284,8 +285,10 @@ function editPackage(pkg_id) {
 
             /*Remove package from the array because it will be pushed again*/
             packages.splice(pkg_id, 1);
+
             /*Reload the packages*/
             createPackageUI(packages);
+
             packageSummary();
             /*Update the packageId on the update button*/
             $('.updatePackage').attr('id', pkg_id);
@@ -799,7 +802,7 @@ $(() => {
         *
         * //TODO: calculate revenue and cost based on one package then sum it up
         */
-       let wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0].totalChargeableWeight;
+       let wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
         let data = {
             'ClientCode': $('#shippersAccountNumber').val(),
             'OriginCountry': $('#shipFromCountryCode').val(),

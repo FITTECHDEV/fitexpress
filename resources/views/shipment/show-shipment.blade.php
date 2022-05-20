@@ -687,7 +687,7 @@
                                             {{-- {{dd($shipment_package)}} --}}
                                             {{-- if multiple lables else single lable --}}
                                             @if ($product_details->count() > 1)
-                                                <a href="/azure/AWB/{{$shipment_package->Id}}?&multiple=true" target="_blank">
+                                                <a href="/azure/AWB/{{$product_details[0]->PackageTrackingNo}}?&multiple=true" target="_blank">
                                                     Download <span class="mdi mdi-download" data-toggle="tooltip"
                                                         title="Download"></span>
                                                 </a>

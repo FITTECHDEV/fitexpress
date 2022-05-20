@@ -33,7 +33,7 @@
                 <li class="nav-item">
                     <a href="#step-1" class="nav-link">
                         {{-- <i class="icofont-location-pin icon-md"></i> --}}
-                        <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="50"
+                        <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="40"
                             alt="Aeroplane Takeoff">
                         <br /><small>Ship From</small></a>
                 </li>
@@ -916,23 +916,24 @@
                                 <tr>
                                     <td id="attachmentDiv" colspan="2">
                                         <div class="input-group hdtuto control-group lst increment">
-                                            <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control"
+                                            <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1 form-control-sm">
+                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control form-control-sm"
                                                 placeholder="Description">
                                             <div class="input-group-btn">
-                                                <button class="btn btn-success" type="button" style="width: 100px;">
+                                                <button class="btn btn-success btn-sm" type="button" style="width: 100px;">
                                                     <i class="fldemo fa fa-plus"></i>Add
                                                 </button>
                                             </div>
                                         </div>
-                                        <div class="clone d-none">
-                                            <div class="hdtuto control-group lst input-group" style="margin-top:10px">
+                                        <div id="attachClone"></div>
+                                        <div class="clone d-none ">
+                                            <div class="hdtuto control-group lst input-group mt-1" style="">
                                                 <input type="file" name="attachmentNames[]"
-                                                    class="myfrm form-control mr-1">
+                                                    class="myfrm form-control mr-1 form-control-sm">
                                                 <input type="text" name="attachmentDescription[]"
-                                                    class="myfrm form-control" placeholder="Description">
+                                                    class="myfrm form-control form-control-sm" placeholder="Description">
                                                 <div class="input-group-btn">
-                                                    <button class="btn btn-danger" type="button" style="width: 100px;">
+                                                    <button class="btn btn-danger btn-sm" type="button" style="width: 100px;">
                                                         <i class="fldemo fa fa-minus"></i> Remove
                                                     </button>
                                                 </div>
@@ -1248,7 +1249,7 @@
         $(".btn-success").click(function() {
             var lsthmtl = $(".clone").html();
             if (init < max_fields) {
-                $(".increment").after(lsthmtl);
+                $("#attachClone").before(lsthmtl);
                 init++;
             } else {
                 alert('Maximum File Attachment Reached.');

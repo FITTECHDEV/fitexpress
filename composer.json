@@ -28,7 +28,8 @@
         "spipu/html2pdf": "^5.2",
         "steffjenl/laravel-azure-blob-storage": "^1.0",
         "tremby/laravel-git-version": "^1.2",
-        "twilio/sdk": "^6.36"
+        "twilio/sdk": "^6.36",
+        "zanysoft/laravel-zip": "^1.0"
     },
     "require-dev": {
         "facade/ignition": "^2.5",

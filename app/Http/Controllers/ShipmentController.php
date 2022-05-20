@@ -45,7 +45,7 @@ use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Ups\Tracking;
-
+use Codedge\Fpdf\Fpdf\Fpdf;
 
 class ShipmentController extends Controller
 {
@@ -58,7 +58,7 @@ class ShipmentController extends Controller
 
     public function __construct()
     {
-        $this->middleware(['auth','IsActive']);
+        $this->middleware(['auth', 'IsActive']);
     }
 
     /**
@@ -79,9 +79,9 @@ class ShipmentController extends Controller
         }
 
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-                $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-                $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-            })
+            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+        })
             ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
                 $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
                 $shipToJoin->where('ST.PartyType', '=', 'shipTo');
@@ -120,7 +120,7 @@ class ShipmentController extends Controller
          * FIT_ExpressDocument
          * */
 
-            //    dd($shipments->get()[0]);
+        //    dd($shipments->get()[0]);
 
         //        $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
         //            ->whereNull('DeletedOn');
@@ -131,7 +131,7 @@ class ShipmentController extends Controller
 
         // dd( $shipments->get());
 
-        return view('shipment.index', ['shipments' => $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn','desc')->get(), 'data' => [], 'user' => $user]);
+        return view('shipment.index', ['shipments' => $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get(), 'data' => [], 'user' => $user]);
     }
 
     /**
@@ -287,8 +287,8 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-        $packageSummary = [] ;
-        $packages = [] ;
+        $packageSummary = [];
+        $packages = [];
         //    dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
 
         if ($request->hasFile('attachmentNames')) {
@@ -298,7 +298,7 @@ class ShipmentController extends Controller
             $allowedfileExtension = ['pdf', 'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'tif', 'tiff'];
             foreach ($files = $request->file('attachmentNames') as $key => $file) {
                 $extension = $file->getClientOriginalExtension();
-                $check = in_array($extension, $allowedfileExtension);
+                $check = in_array(strtolower($extension), $allowedfileExtension);
                 if (!$check) {
                     Alert::error('File Format', 'Only pdf, jpg, jpeg, jfif, pjpeg, pjp, png, gif, bmp, tif, and tiff images are allowed')->persistent(true, false);
                     return redirect()->back()->withInput();
@@ -403,18 +403,18 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
             $fitExpressShipmentInfor->PackageType = $request->packageType;
             $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
-            $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages;//FIXME: from packageSummary
-            $fitExpressShipmentInfor->PaymentTerms = 'P/P';//FIXME: $request->paymentTerms p/p for now
-            $fitExpressShipmentInfor->PaymentTermsName = 'Freight Prepaid';//FIXME: $request->paymentTermsName Freight Prepaid for now
-            $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];//FIXME: from packageSummary
-                $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight;// TOTAL from packageSummary
-                $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight;// TOTAL from packageSummary
-                $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume;// TOTAL from packageSummary
-                $fitExpressShipmentInfor->TotalChgWeight = (float)$packageSummary->totalChargeableWeight;
-                $fitExpressShipmentInfor->TotalDeclaredValue = (float)$packageSummary->totalDeclaredValue;// Total for all the packages
-                $fitExpressShipmentInfor->TotalDeclaredValueCurr = 'USD';//FIXME: always USD
-            $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;//FIXME: shipment request in the UI
-            $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;//FIXME: shipment request in the UI
+            $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages; //FIXME: from packageSummary
+            $fitExpressShipmentInfor->PaymentTerms = 'P/P'; //FIXME: $request->paymentTerms p/p for now
+            $fitExpressShipmentInfor->PaymentTermsName = 'Freight Prepaid'; //FIXME: $request->paymentTermsName Freight Prepaid for now
+            $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]; //FIXME: from packageSummary
+            $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight; // TOTAL from packageSummary
+            $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight; // TOTAL from packageSummary
+            $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume; // TOTAL from packageSummary
+            $fitExpressShipmentInfor->TotalChgWeight = (float)$packageSummary->totalChargeableWeight;
+            $fitExpressShipmentInfor->TotalDeclaredValue = (float)$packageSummary->totalDeclaredValue; // Total for all the packages
+            $fitExpressShipmentInfor->TotalDeclaredValueCurr = 'USD'; //FIXME: always USD
+            $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne; //FIXME: shipment request in the UI
+            $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo; //FIXME: shipment request in the UI
             $fitExpressShipmentInfor->IsInsured = $packageSummary->isInsured;
             $fitExpressShipmentInfor->ShipmentStatus = 'Pending';
             $fitExpressShipmentInfor->CreatedBy = $authUser->full_name;
@@ -423,37 +423,36 @@ class ShipmentController extends Controller
 
             //* express product details
             //TODO: multiple products
-            foreach($packages as $package){
+            foreach ($packages as $package) {
                 $fitExpressProductDetails = new FIT_ExpressProductDetail();
                 $fitExpressProductDetails->Id = Str::uuid();
                 $fitExpressProductDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
                 $fitExpressProductDetails->ProductCode = 'general';
-                $fitExpressProductDetails->Description = $package->Description ?? $request->descriptonOfGoods;// From Request
+                $fitExpressProductDetails->Description = $package->Description ?? $request->descriptonOfGoods; // From Request
                 $fitExpressProductDetails->PackageType = $package->packageType;
-                $fitExpressProductDetails->PackageName = preg_replace('/\s+/', ' ',$package->packageName);
+                $fitExpressProductDetails->PackageName = preg_replace('/\s+/', ' ', $package->packageName);
                 $fitExpressProductDetails->Packages = 1;
-                $fitExpressProductDetails->UOMDimensions = 'CM';//FIXME: always CM
-                $fitExpressProductDetails->UOMWeight = 'KG';//FIXME: always KG
-                $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight);//FIXME: remove
+                $fitExpressProductDetails->UOMDimensions = 'CM'; //FIXME: always CM
+                $fitExpressProductDetails->UOMWeight = 'KG'; //FIXME: always KG
+                $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight); //FIXME: remove
                 $fitExpressProductDetails->Length = (float)($package->packageLength);
                 $fitExpressProductDetails->Width = (float)($package->packageWidth);
                 $fitExpressProductDetails->Height = (float)($package->packageHeight);
-                $fitExpressProductDetails->Volume =(float)($package->packageVolume);//FIXME: get package volume
-                $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight);//FIXME: change to package volume
+                $fitExpressProductDetails->Volume = (float)($package->packageVolume); //FIXME: get package volume
+                $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight); //FIXME: change to package volume
                 $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
                 $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
                 $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                 $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
                 $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                 $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
-                $fitExpressProductDetails->DeclaredValueCurr = 'USD';//FIXME: Get from request
-                $fitExpressProductDetails->IsUpsExpressEnvelope = 0;//TODO: support implementation
-                $fitExpressProductDetails->IsAllPackageofSameSize = 0;//TODO: support implementation
-                $fitExpressProductDetails->IsOnlyDocuments = 0;//TODO: support implementation
+                $fitExpressProductDetails->DeclaredValueCurr = 'USD'; //FIXME: Get from request
+                $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
+                $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
+                $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
                 $fitExpressProductDetails->CreatedBy = $authUser->full_name;
                 $fitExpressProductDetails->LastModifiedBy = $authUser->full_name;
                 $fitExpressProductDetails->save();
-
             }
 
 
@@ -524,14 +523,14 @@ class ShipmentController extends Controller
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = $request->shipFromCountryCode;
             $data['DestCountryCode'] = $request->shipToCountryCode;
-                $data['ServiceClass'] = $packageSummary->docType[0];//FIXME: use the totalPackageWeight
+            $data['ServiceClass'] = $packageSummary->docType[0]; //FIXME: use the totalPackageWeight
             $data['ServiceType'] = 'Export';
-                $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;//FIXME: use the totalPackageWeight
-                $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue;//FIXME: total package declare val
-            $data['DeclaredValueCurr'] = 'USD';//FIXME: default USD
+            $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
+            $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue; //FIXME: total package declare val
+            $data['DeclaredValueCurr'] = 'USD'; //FIXME: default USD
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
-                $data['InsuranceRequired'] = $packageSummary->isInsured;
+            $data['InsuranceRequired'] = $packageSummary->isInsured;
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
@@ -666,6 +665,7 @@ class ShipmentController extends Controller
                         'Height' => (float)$package->packageHeight,
                     ];
                     $response = $this->generateInvoice($invoiceShipmentData);
+
                     Log::info(json_encode($response));
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
@@ -679,7 +679,7 @@ class ShipmentController extends Controller
                         'shipmentInfo' => [
                             'shipmentNo' => $creation[2],
                             'destCountry' => $request->shipToCountryOrTerritory,
-                            'totalPackages' => 1,
+                            'totalPackages' => $packageSummary->totalPackages,
                             'chgWeight' => (float)$packageSummary->totalChargeableWeight,
                         ],
                         'paymentDetails' => [
@@ -840,8 +840,8 @@ class ShipmentController extends Controller
                 $DestCountryCode,
                 $ServiceClass,
                 $ServiceType,
-                $WeightinKG,
-                $DeclaredValue,
+                (float)$WeightinKG,
+                (float)$DeclaredValue,
                 $DeclaredValueCurr,
                 $ChargeType,
                 $FreightType,
@@ -888,17 +888,14 @@ class ShipmentController extends Controller
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
         })
-            ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-            })
-            ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-            })
-            ->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-            })
             ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -937,7 +934,8 @@ class ShipmentController extends Controller
             ])->first();
 
         $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
-            ->select('Id',
+            ->select(
+                'Id',
                 'Length AS Length',
                 'Width AS Width',
                 'Height AS Height',
@@ -948,8 +946,8 @@ class ShipmentController extends Controller
                 'ProductReferenceNo1',
                 'ProductReferenceNo2',
                 'ProductBarcodeIndicator',
-                'ProductInsuranceRequired')
-
+                'ProductInsuranceRequired'
+            )
             ->get();
 
         // dd($shipments, $shipmentPackages);
@@ -1022,7 +1020,7 @@ class ShipmentController extends Controller
         // Set shipment description
         $shipment->setDescription($shipments->GoodsDescription);
 
-        foreach($shipmentPackages as $shipmentPakcage){
+        foreach ($shipmentPackages as $shipmentPakcage) {
             // Add shipment Package
             $package = new Package();
             $package->getPackagingType()->setCode($shipments->PackageType ?? '02'); // 02 my package 01 letter/envelope
@@ -1109,9 +1107,12 @@ class ShipmentController extends Controller
             $track = '';
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
-                if(is_array($accept->PackageResults)){
+                // dd(base64_decode($accept->PackageResults->LabelImage->HTMLImage));
+                if (is_array($accept->PackageResults)) {
                     $track = $accept->ShipmentIdentificationNumber;
-                    foreach($accept->PackageResults as $key => $packageResult){
+                    //init pdf for labels
+                    $label = new FPDF('L', 'mm', array(148, 210));
+                    foreach ($accept->PackageResults as $key => $packageResult) {
                         // generate label
                         $label_file = $packageResult->TrackingNumber . "-AWB.gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
                         $base64_string = $packageResult->LabelImage->GraphicImage; //label string
@@ -1119,25 +1120,34 @@ class ShipmentController extends Controller
                         fwrite($ifp, base64_decode($base64_string)); //create file
                         // AWB Azure Blob Path
                         $awbPath = 'KE-UPS/AWB/' . $label_file;
+                        $localPath = public_path('labels/' . $label_file);
+
                         // store the file in the labels folder
-                        File::move($label_file, 'labels/' . $label_file);
-                        $localPath = asset('labels/' . $label_file);
+                        File::move($label_file, $localPath);
                         // upload the files to azure blob
-                        //TODO: QUEUE UPLOAD DOCS
-                       Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
+                        Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
                         fclose($ifp); //close the file
+
+                        // get the local files generate pdf
+                        try {
+                            $label->AddPage();
+                            $label->Image(($localPath), 2, 2, 206, 144);
+                        } catch (Exception $e) {
+                            Log::warning($e->getMessage());
+                        }
                         // unlink local file
-                       File::delete($localPath);
+                        File::delete($localPath);
                         $pkgId = $shipmentPackages[$key]->Id;
                         //update the AWBFileName
                         DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
-                            'AWBFilePath'=> $awbPath,
+                            'AWBFilePath' => $awbPath,
                             'PackageTrackingNo' => $packageResult->TrackingNumber,
                             'AWBFileName' => $label_file,
                         ]);
+
                         $data = [
                             'shipmentID' => $validated['shipmentID'],
-                            'pkgId' =>$pkgId,
+                            'pkgId' => $pkgId,
                             'description' => 'AWB',
                             'documentName' => $label_file,
                             'documentPath' => $awbPath,
@@ -1146,7 +1156,32 @@ class ShipmentController extends Controller
 
                         $this->processDocument($data);
                     }
-                }else{
+                    // get the shipment name
+                    $shipment_name = $accept->ShipmentIdentificationNumber . '-AWB-label(s).pdf';
+                    $awb_pdf_local_link = public_path('labels/' . $shipment_name);
+                    // AWB Azure Blob Path
+                    $awb_pdf_remote_link = 'KE-UPS/AWB/' . $shipment_name;
+                    try {
+                        $label->Output('F', $awb_pdf_local_link);
+                    } catch (Exception $e) {
+                        Log::warning($e->getMessage());
+                    }
+                    // push the file to azure
+                    Storage::disk('azure')->put($awb_pdf_remote_link, file_get_contents($awb_pdf_local_link));
+                    //delete local path
+                    File::delete($awb_pdf_local_link);
+                    $data = [
+                        'shipmentID' => $validated['shipmentID'],
+                        'pkgId' => Str::uuid(),
+                        'description' => 'AWB',
+                        'documentName' => $shipment_name,
+                        'documentPath' => $awb_pdf_remote_link,
+                        'user' => $account->full_name,
+                    ];
+                    $this->processDocument($data);
+                    // delete the local file
+                    // File::delete($awb_pdf_local_link);
+                } else {
                     $track = $accept->PackageResults->TrackingNumber;
                     // generate label
                     $label_file = $accept->PackageResults->TrackingNumber . "-AWB.gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
@@ -1160,12 +1195,12 @@ class ShipmentController extends Controller
                     $localPath = asset('labels/' . $label_file);
                     // upload the files to azure blob
                     //TODO: QUEUE UPLOAD DOCS
-                   Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
+                    Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
                     fclose($ifp); //close the file
                     // unlink local file
-                        //    File::delete($localPath);
-                    DB::table('FIT_ExpressProductDetails')->where('Id',$shipmentPackages[0]->Id)->update([
-                        'AWBFilePath'=> $awbPath,
+                    //    File::delete($localPath);
+                    DB::table('FIT_ExpressProductDetails')->where('Id', $shipmentPackages[0]->Id)->update([
+                        'AWBFilePath' => $awbPath,
                         'PackageTrackingNo' => $accept->PackageResults->TrackingNumber,
                         'AWBFileName' => $label_file,
                     ]);
@@ -1220,8 +1255,8 @@ class ShipmentController extends Controller
             // create a new file record
             $expressDocument = new FIT_ExpressDocument();
             $expressDocument->Id = Str::uuid();
-            $expressDocument->ExpressShipmentInfoID = $data['shipmentID'];//TODO: add package id
-            $expressDocument->ExpressProductDetailsId = $data['pkgId'];//TODO: add package id
+            $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
+            $expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
             $expressDocument->DocumentType = $data['description'];
             $expressDocument->Name = $data['documentName'];
             $expressDocument->FilePath = $data['documentPath'];
@@ -1299,7 +1334,6 @@ class ShipmentController extends Controller
 
     public function sendShipperMail($shipmentMailData, $criteria = false)
     {
-
         // TODO: minify this function
         $data = [];
         if (!\request()->ajax()) {
@@ -1325,12 +1359,12 @@ class ShipmentController extends Controller
 
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $shipmentMailData['paymentDetails']['receiptNo'] . '-Receipt.pdf');
             //one or many waybills
-            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB.gif');
+            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf');
 
             $data['mailToAttachment'] = [$invoice_path, $label_path];
-        }else{
+        } else {
             $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipmentMailData)
-            ->whereNull('DeletedOn')->select('FileName', 'UPSTrackingNo', 'TotalPackages', 'TotalChgWeight')->first();
+                ->whereNull('DeletedOn')->select('FileName', 'UPSTrackingNo', 'TotalPackages', 'TotalChgWeight')->first();
 
             $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipmentMailData)->whereNull('DeletedOn')
                 ->where('PartyType', 'shipFrom')->select('ContractEmailID', 'ContactPerson')->first();
@@ -1353,7 +1387,7 @@ class ShipmentController extends Controller
             $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
 
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $paymentInformation->ReceiptNo . '-Receipt.pdf');
-            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB.gif');
+            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
 
             $data['mailToAttachment'] = [$invoice_path, $label_path];
             $data['shipmentInfo'] = [
@@ -1481,7 +1515,8 @@ class ShipmentController extends Controller
             $view = 'shipment.edit-shipment';
         } elseif (($shipment_package->ShipmentStatus == "Submitted") ||
             ($shipment_package->ShipmentStatus == "Delivered") ||
-            ($shipment_package->ShipmentStatus == "Cancelled") ) {
+            ($shipment_package->ShipmentStatus == "Cancelled")
+        ) {
 
             $view = 'shipment.show-shipment';
         } else {
@@ -1528,10 +1563,9 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        $packageSummary = [] ;
-        $packages = [] ;
-// dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
-
+        $packageSummary = [];
+        $packages = [];
+        // dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
             //file size
             $maxsize = 2000000; // bytes for 2mb
@@ -1541,7 +1575,7 @@ class ShipmentController extends Controller
             foreach ($files = $request->file('attachmentNames') as $key => $file) {
                 //check if file is empty
                 $extension = $file->getClientOriginalExtension();
-                $check = in_array($extension, $allowedfileExtension);
+                $check = in_array(strtolower($extension), $allowedfileExtension);
 
                 if (!$check) {
                     Alert::error('File Format', 'Only pdf, jpg, jpeg, jfif, pjpeg, pjp, png, gif, bmp, tif, and tiff images are allowed')->persistent(true, false);
@@ -1652,7 +1686,7 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
-// dd($packageSummary, empty($packages[1]->Id));
+        // dd($packageSummary, empty($packages[1]->Id));
 
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
@@ -1669,14 +1703,14 @@ class ShipmentController extends Controller
                 'GoodDescription' => $request->descriptonOfGoods,
                 'TotalPackages' => $packageSummary->totalPackages,
                 'PaymentTerms' => 'P/P', //FIXME: $request->paymentTerms p/p for now,
-                'PaymentTermsName' =>'Freight Prepaid',//FIXME: from $request->paymentTermsName,
+                'PaymentTermsName' => 'Freight Prepaid', //FIXME: from $request->paymentTermsName,
                 'DocumentType' => $packageSummary->docType[0],
-                    'TotalGrossWeight' => (float)$packageSummary->totalPackageWeight,
-                    'TotalVolumeWeight' => (float)$packageSummary->totalVolumeWeight,
-                    'TotalVolume' => (float)$packageSummary->totalVolume,
-                    'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
-                    'TotalDeclaredValue' => (float)$packageSummary->totalDeclaredValue,
-                    'TotalDeclaredValueCurr' => 'USD',//FIXME: USD for now
+                'TotalGrossWeight' => (float)$packageSummary->totalPackageWeight,
+                'TotalVolumeWeight' => (float)$packageSummary->totalVolumeWeight,
+                'TotalVolume' => (float)$packageSummary->totalVolume,
+                'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
+                'TotalDeclaredValue' => (float)$packageSummary->totalDeclaredValue,
+                'TotalDeclaredValueCurr' => 'USD', //FIXME: USD for now
                 'ShipmentReferenceNo1' => $request->referenceOne,
                 'ShipmentReferenceNo2' => $request->referenceTwo,
                 'IsInsured' => $packageSummary->isInsured,
@@ -1686,65 +1720,65 @@ class ShipmentController extends Controller
 
             //*update product details
             //TODO: multiple products
-            foreach($packages as $package){
-                if(empty($package->Id)){
+            foreach ($packages as $package) {
+                if (empty($package->Id)) {
                     $fitExpressProductDetails = new FIT_ExpressProductDetail();
                     $fitExpressProductDetails->Id = Str::uuid();
                     $fitExpressProductDetails->ExpressShipmentInfoID = $shipment;
                     $fitExpressProductDetails->ProductCode = 'general';
-                    $fitExpressProductDetails->Description = $package->Description ?? $request->descriptonOfGoods;// From Request
+                    $fitExpressProductDetails->Description = $package->Description ?? $request->descriptonOfGoods; // From Request
                     $fitExpressProductDetails->PackageType = $package->packageType;
-                    $fitExpressProductDetails->PackageName = preg_replace('/\s+/', ' ',$package->packageName);
+                    $fitExpressProductDetails->PackageName = preg_replace('/\s+/', ' ', $package->packageName);
                     $fitExpressProductDetails->Packages = 1;
-                    $fitExpressProductDetails->UOMDimensions = 'CM';//FIXME: always CM
-                    $fitExpressProductDetails->UOMWeight = 'KG';//FIXME: always KG
-                    $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight);//FIXME: remove
+                    $fitExpressProductDetails->UOMDimensions = 'CM'; //FIXME: always CM
+                    $fitExpressProductDetails->UOMWeight = 'KG'; //FIXME: always KG
+                    $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight); //FIXME: remove
                     $fitExpressProductDetails->Length = (float)($package->packageLength);
                     $fitExpressProductDetails->Width = (float)($package->packageWidth);
                     $fitExpressProductDetails->Height = (float)($package->packageHeight);
 
-                    $fitExpressProductDetails->Volume =(float)($package->packageVolume);//FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight);//FIXME: change to package volume
+                    $fitExpressProductDetails->Volume = (float)($package->packageVolume); //FIXME: get package volume
+                    $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight); //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
-                    $fitExpressProductDetails->DeclaredValueCurr = 'USD';//FIXME: Get from request
+                    $fitExpressProductDetails->DeclaredValueCurr = 'USD'; //FIXME: Get from request
 
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
 
-                    $fitExpressProductDetails->IsUpsExpressEnvelope = 0;//TODO: support implementation
-                        $fitExpressProductDetails->IsAllPackageofSameSize = 0;//TODO: support implementation
-                        $fitExpressProductDetails->IsOnlyDocuments = 0;//TODO: support implementation
+                    $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
+                    $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
+                    $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
                     $fitExpressProductDetails->CreatedBy = $full_name;
                     $fitExpressProductDetails->LastModifiedBy = $full_name;
                     $fitExpressProductDetails->save();
-                }else{
-                  $fitExpressProductDetails = FIT_ExpressProductDetail::where('Id', $package->Id)->update([
-                    // $fitExpressProductDetails->CountryCode = $request->shipFromCountryCode;//! Required on the db
-                    'ProductCode' => 'general', // TODO: get the right id
-                    'Description' => $package->Description ?? $request->descriptonOfGoods,
-                    'PackageType' => $package->packageType,
-                    'PackageName' => preg_replace('/\s+/', ' ',$package->packageName),
-                    'Packages' => 1,
-                    'UOMDimensions' => 'CM',//FIXME: always CM
-                    'UOMWeight' => 'KG',//FIXME: always KG
-                    'GrossWeight' => (float)($package->packageWeight),
-                    'Length' => (float)($package->packageLength),
-                    'Width' => (float)($package->packageWidth),
-                    'Height' => (float)($package->packageHeight),
-                    'Volume' => (float)($package->packageVolume),
-                    'VolumeWeight' => (float)($package->volumetricWeight),
-                    'ChgWeight' => (float)($package->chargeableWeight),
-                    'DeclaredValue' => (float)($package->declaredValueForCarriage),
-                    'DeclaredValueCurr' =>'USD',//FIXME: Get from request
-                    'ProductBarcodeIndicator' => $package->barcodeIndicator,
-                    'ProductInsuranceRequired' => $package->isInsured,
-                    'ProductReferenceNo1' => $package->referenceOne,
-                    'ProductReferenceNo2' => $package->referenceTwo,
-                    'IsUpsExpressEnvelope' => 0,
-                    'IsAllPackageofSameSize' => 0,
-                    'IsOnlyDocuments' => 0,
-                    'LastModifiedBy' => $full_name,
+                } else {
+                    $fitExpressProductDetails = FIT_ExpressProductDetail::where('Id', $package->Id)->update([
+                        // $fitExpressProductDetails->CountryCode = $request->shipFromCountryCode;//! Required on the db
+                        'ProductCode' => 'general', // TODO: get the right id
+                        'Description' => $package->Description ?? $request->descriptonOfGoods,
+                        'PackageType' => $package->packageType,
+                        'PackageName' => preg_replace('/\s+/', ' ', $package->packageName),
+                        'Packages' => 1,
+                        'UOMDimensions' => 'CM', //FIXME: always CM
+                        'UOMWeight' => 'KG', //FIXME: always KG
+                        'GrossWeight' => (float)($package->packageWeight),
+                        'Length' => (float)($package->packageLength),
+                        'Width' => (float)($package->packageWidth),
+                        'Height' => (float)($package->packageHeight),
+                        'Volume' => (float)($package->packageVolume),
+                        'VolumeWeight' => (float)($package->volumetricWeight),
+                        'ChgWeight' => (float)($package->chargeableWeight),
+                        'DeclaredValue' => (float)($package->declaredValueForCarriage),
+                        'DeclaredValueCurr' => 'USD', //FIXME: Get from request
+                        'ProductBarcodeIndicator' => $package->barcodeIndicator,
+                        'ProductInsuranceRequired' => $package->isInsured,
+                        'ProductReferenceNo1' => $package->referenceOne,
+                        'ProductReferenceNo2' => $package->referenceTwo,
+                        'IsUpsExpressEnvelope' => 0,
+                        'IsAllPackageofSameSize' => 0,
+                        'IsOnlyDocuments' => 0,
+                        'LastModifiedBy' => $full_name,
                     ]);
                 }
             }
@@ -1808,7 +1842,7 @@ class ShipmentController extends Controller
             $data['ServiceType'] = 'Export';
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue;
-            $data['DeclaredValueCurr'] = 'USD';//FIXME: get from request
+            $data['DeclaredValueCurr'] = 'USD'; //FIXME: get from request
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
@@ -1933,7 +1967,7 @@ class ShipmentController extends Controller
                     $invoiceShipmentData = [
                         'shipmentID' => $shipment,
                         'UPSTrackingNo' => $creation[2],
-                        'TotalPackages' => 1,
+                        'TotalPackages' => $packageSummary->totalPackages,
                         'TotalChgWeight' => (float)$request->chargeableWeight,
                         'UOMWeight' => $request->uomWeight,
                         'UOMDimensions' => $request->uomDimension,
@@ -1948,7 +1982,9 @@ class ShipmentController extends Controller
                         'Width' => (float)$request->packageWidth,
                         'Height' => (float)$request->packageHeight,
                     ];
+
                     $response = $this->generateInvoice($invoiceShipmentData);
+
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt  ' . $e->getMessage())->persistent(true, false);
@@ -1962,7 +1998,7 @@ class ShipmentController extends Controller
                     'shipmentInfo' => [
                         'shipmentNo' => $creation[2],
                         'destCountry' => $request->shipToCountryOrTerritory,
-                        'totalPackages' => 1,
+                        'totalPackages' => $packageSummary->totalPackages,
                         'chgWeight' => (float)$request->chargeableWeight,
                     ],
                     'paymentDetails' => [
@@ -2019,6 +2055,6 @@ class ShipmentController extends Controller
             ]);
         }
 
-        return response()->json(['status' => true, 'title'=>'success', 'message' => 'Your Package has been Deleted !!']);
+        return response()->json(['status' => true, 'title' => 'success', 'message' => 'Your Package has been Deleted !!']);
     }
 }

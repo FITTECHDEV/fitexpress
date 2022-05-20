@@ -194,11 +194,13 @@
                 $(this).on('click', function () {
                     let tracking_number = $(this).attr('id');
                     /** Load the tracking data url: '/tracking/' + tracking_number*/
+                    $('.overlay').show();
                     $.ajax({
                         url: '/tracking/' + tracking_number,
                         type: 'GET',
                         datatype: 'json',
                         success: function (response) {
+                            $('.overlay').hide();
                             /**Show the tracking modal*/
                             $('#trackingModal').modal('show');
                             $('#trackingData').empty();

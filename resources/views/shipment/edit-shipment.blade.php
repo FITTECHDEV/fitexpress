@@ -861,7 +861,7 @@
                                 </td>
                             </tr>
                             <tr >
-                                <th class="mb-0">Attachment(s) <br>
+                                <th class="mb-0">Attachment(s)
                                     <small class="muted">
                                         <a class="addAttachment" type="" style="">
                                             <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
@@ -889,16 +889,17 @@
                             <tr>
                                 <td>
                                     <div class="input-group hdtuto control-group lst increment" >
-                                        <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                        <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                        <input type="file" name="attachmentNames[]" class="myfrm form-control form-control-sm mr-1">
+                                        <input type="text" name="attachmentDescription[]" class="myfrm form-control form-control-sm" placeholder="Description">
                                         {{-- <div class="input-group-btn">
 
                                         </div> --}}
                                     </div>
+                                    <div id="attachClone"></div>
                                     <div class="clone d-none">
-                                        <div class="hdtuto control-group lst input-group" style="margin-top:10px">
-                                            <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1">
-                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control" placeholder="Description">
+                                        <div class="hdtuto control-group lst input-group mt-1" style="">
+                                            <input type="file" name="attachmentNames[]" class="myfrm form-control form-control-sm mr-1">
+                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control form-control-sm" placeholder="Description">
                                             <div class="input-group-btn">
                                                 <button class="btn btn-danger btn-sm" type="button" style="">
                                                 <i class="fldemo fa fa-minus"></i> </button>
@@ -1020,8 +1021,8 @@
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
     packages =  ({!! json_encode($product_details) !!});
-
-    /**
+    /**console.log(packages);
+    
     Create UI*/
     createPackageUI(packages);
     packageSummary();
@@ -1062,7 +1063,7 @@
     $(".addAttachment").click(function(){
           var lsthmtl = $(".clone").html();
           if (init < max_fields) {
-            $(".increment").after(lsthmtl);
+            $("#attachClone").before(lsthmtl);
             init ++;
           }else{
               alert('Maximum File Attachment Reached.');
