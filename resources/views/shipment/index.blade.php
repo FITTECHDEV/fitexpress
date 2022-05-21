@@ -8,6 +8,21 @@
             max-width: 80% !important;
         }
 
+        .btn-secondary {
+            color: #212529;
+            background-color: #f5f6f724;
+            border: 0;
+        }
+        .btn-secondary:hover{
+            background-color: #f5f6f724;
+        }
+        .btn-secondary a{
+            text-decoration: none;
+        }
+        select[name='shipmentTable_length']{
+            /* padding:0; */
+        }
+
     </style>
 @endsection
 
@@ -238,34 +253,27 @@
 
             let shipmentTable = $('#shipmentTable').DataTable({
                 stateSave: true,
-                /* //  "paging": false ,
-                  "order": [[ 5, "desc" ]]*
-                  responsive: true,*/
-                /* dom: 'Blfrtip',*/
+                scrollX: true,
+                autoWidth: true,
+                bPaginate: true,
                 buttons: [
                     {
                         extend: 'colvis',
-                        text: 'Column Visibility',
+                        text: '<a href="#">Column Visibility</a>',
                         columnText: function ( dt, idx, title ) {
                             return (idx+1)+': '+title;
                         },
 
                     },
                     {
-                        text: '<i class="fa fa-lg fa-file-excel-o" data-toggle="tooltip" title="Excel"></i>',
+                        text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png"/>',
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_'+today,
                     },
-                ],/*
-                //  searching: true,
-                // responsive: true,*/
-                autoWidth: true,
-                bPaginate: true,
-                /* dom: 'Bfltip',*/
+                ],
                 initComplete: function () {
                     $("#shipmentTable_length").css('width', 'auto');
                     let create_shipment = `{{ $user->canCreateShipment() }}`;
-                    console.log(create_shipment);
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
                             '<a href="{{ route('shipment.create') }}" class="btn btn-md btn-primary btn-md float-right ml-2"><i class="icon-plus"></i>New</a>'
@@ -279,7 +287,6 @@
             /**Export file name */
             // let today = new Date().toISOString().slice(0, 10);
             let export_filename = 'Search-' + today;
-
             /* Configure Export Buttons*/
             new $.fn.dataTable.Buttons(shipmentTable, {
                 buttons: [

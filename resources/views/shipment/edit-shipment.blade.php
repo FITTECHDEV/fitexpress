@@ -57,11 +57,11 @@
             <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
                 <div class="row">
                     <div class="col col-md-6">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group row">
-                                    <div class="col-md-5">
-                                        <label for="shippersAccountNumber">  Shiper's UPS Account No. </label>
+                        <div>
+                            <div>
+                                <div class="row">
+                                    <div class="form-group col-md-6">
+                                        <label for="shippersAccountNumber">Shiper's UPS Account No.</label>
                                         <input type="text"
                                             class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                             name="shippersAccountNumber" id="shippersAccountNumber"
@@ -75,7 +75,7 @@
                                         @enderror
                                         <span id="msg_shiper_account_number" class="text-danger text-sm"></span>
                                     </div>
-                                    <div class="col-md-7">
+                                    <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="shippersVATNo">Shipper's V.A.T No.</label>
                                             <input type="text" class="form-control form-control-sm "
@@ -301,8 +301,8 @@
             <div id="step-2" class="tab-pane" role="tabpanel" aria-labelledby="step-2">
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="form-group row">
-                            <div class="col-md-5">
+                        <div class="row">
+                            <div class="col-md-6">
                                     <label for="receiversAccountNumber">Receivers's Account No.</label>
                                 <input type="text"
                                     value="{{ old('receiversAccountNumber', $ship_to_party_details->UPSAccountNumber) }}"
@@ -316,8 +316,8 @@
                                 @enderror
                                 <span id="msg_receivers_account_number" class="text-danger text-sm"></span>
                             </div>
-                            <div class="col-md-7">
-                                <div class="form-group">
+                            <div class="col-md-6">
+                                <div class="">
                                     <label for="receiversVATNo">Receiver's V.A.T No.</label>
                                     <input type="text" class="form-control form-control-sm" name="receiversVATNo"
                                         value="{{ old('receiversVATNo', $ship_to_party_details->VATNumber) }}"
@@ -330,7 +330,7 @@
                     </div>
                     <div class="col-md-6">
                         <div id="shipToCountryOrTerritoryCol">
-                            <div class="form-group">
+                            <div class="">
                                 <label for="shipToCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
                                 <select class="custom-select form-control-sm" name="shipToCountryOrTerritory"

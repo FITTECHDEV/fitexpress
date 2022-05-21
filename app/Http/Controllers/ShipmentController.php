@@ -289,11 +289,11 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-        //    dd($request, json_decode($request->packageSummary),json_decode($request->packages));
+        // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
         if ($request->hasFile('attachmentNames')) {
             //file size
-            $maxsize = 2000000; // bytes for 2mb
+            $maxsize = 5000000; // bytes for 5 mb
             // Allowed Extensions
             $allowedfileExtension = ['pdf', 'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'tif', 'tiff'];
             foreach ($files = $request->file('attachmentNames') as $key => $file) {
@@ -604,6 +604,9 @@ class ShipmentController extends Controller
                 foreach ($input_data['attachmentNames'] as $i => $file) {
                     $ext = $file->extension();
                     $name = $file->getClientOriginalName();
+
+                    $file->move(public_path('documents'), $name);
+
                     $local_storage_path = public_path('documents') . "\\" . $name;
                     $new_file_name = basename($local_storage_path, '.' . $ext) . '_' . time() . '.' . $ext;
                     // Azure storage path
@@ -1284,7 +1287,11 @@ class ShipmentController extends Controller
 
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
         // pdf view
-        $content = view('invoice', ['logo' => $logo, 'data' => $invoiceShipmentData, 'payment' => $payment])->render();
+        $content = view('invoice', [
+                        'logo' => $logo,
+                        'data' => $invoiceShipmentData,
+                        'payment' => $payment
+                    ])->render();
 
         $receiptFileName = $receipt_no . '-Receipt.pdf';
 
@@ -1309,7 +1316,6 @@ class ShipmentController extends Controller
                 Storage::disk('azure')->put($remote_path, file_get_contents($invoice_local_path));
                 //unlink from local storage
                 File::delete($invoice_local_path);
-
                 // update receipt details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])
                     ->update(['ReceiptNo' => $receipt_no]);
@@ -1567,7 +1573,7 @@ class ShipmentController extends Controller
         // dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
             //file size
-            $maxsize = 2000000; // bytes for 2mb
+            $maxsize = 5000000; // bytes for 5 mb
             // Allowed Extensions
             $allowedfileExtension = ['pdf', 'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'tif', 'tiff'];
 
@@ -1741,7 +1747,8 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
                     $fitExpressProductDetails->DeclaredValueCurr = 'USD'; //FIXME: Get from request
-
+                    $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
+                    $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
 
@@ -1967,13 +1974,13 @@ class ShipmentController extends Controller
                         'shipmentID' => $shipment,
                         'UPSTrackingNo' => $creation[2],
                         'TotalPackages' => $packageSummary->totalPackages,
-                        'TotalChgWeight' => (float)$request->chargeableWeight,
+                        'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
                         'UOMWeight' => $request->uomWeight,
                         'UOMDimensions' => $request->uomDimension,
                         'ShipToCountry' => $request->shipToCountryOrTerritory,
                         'ShipFromAttentionName' => $request->shipToAttentionName,
                         'CompanyName' => $request->shipToName,
-                        'DocumentType' => $this->getDocumentType($request->chargeableWeight),
+                        'DocumentType' => $this->getDocumentType((float)$packageSummary->totalChargeableWeight),
                         'PaymentMode' => $request->paymentMethod,
                         'RefNo' => $request->transactionID,
                         'NetPayable' => (float)$request->netAmountPayable,
@@ -1983,7 +1990,6 @@ class ShipmentController extends Controller
                     ];
 
                     $response = $this->generateInvoice($invoiceShipmentData);
-
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt  ' . $e->getMessage())->persistent(true, false);
@@ -1998,7 +2004,7 @@ class ShipmentController extends Controller
                         'shipmentNo' => $creation[2],
                         'destCountry' => $request->shipToCountryOrTerritory,
                         'totalPackages' => $packageSummary->totalPackages,
-                        'chgWeight' => (float)$request->chargeableWeight,
+                        'chgWeight' => (float)$packageSummary->totalChargeableWeight,
                     ],
                     'paymentDetails' => [
                         'amountPaid' => $request->netAmountPayable,

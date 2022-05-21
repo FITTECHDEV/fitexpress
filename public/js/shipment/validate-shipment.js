@@ -65,6 +65,7 @@ function addPackage(){
  * @param pkg_array_id
  */
 function updatePackage(pkg_array_id){
+    console.log('updating');
     let validPackage = validatePackge();
     if (validPackage) {
         let package_id = $('#packageId').val() ?? '';
@@ -90,7 +91,7 @@ function updatePackage(pkg_array_id){
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
             'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
         };
-
+console.log(packages);
         if (packages.length >= 1 && $('#packageType').val() == '01') {
             swal({
                 title: 'Waring !!',
@@ -173,9 +174,9 @@ function packageSummary() {
 
     $('#totalPackages').text(totalPackages);
     /*(totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight*/
-    $('#totalChargeableWeight').text(totalChargeableWeight);
-    $('#totalVolumeWeight').text(totalVolumeWeight);
-    $('#totalPackageWeight').text(totalPackageWeight);
+    $('#totalChargeableWeight').text(Number(totalChargeableWeight).toFixed(3));
+    $('#totalVolumeWeight').text(Number(totalVolumeWeight).toFixed(3));
+    $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(3));
     $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue ?? 0.00));
 /*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'*/
     $('#chgWeightTblDisp').text(totalChargeableWeight+' KG');

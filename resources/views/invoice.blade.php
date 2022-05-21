@@ -89,12 +89,12 @@
                             <td>Destination Country</td>
                             <td>{{ $data['ShipToCountry'] }}</td>
                         </tr>
-                        <tr class="details">
+                        {{-- <tr class="details">
                             <td>Shipment / Billing Type</td>
                             <td>
                                 {{ $data['DocumentType'] }}
                             </td>
-                        </tr>
+                        </tr> --}}
                     </table>
                 </div>
             </td>

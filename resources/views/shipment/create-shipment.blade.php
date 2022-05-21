@@ -58,8 +58,8 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="row">
-                                <div class="col-md-5">
-                                    <div class="form-group">
+                                <div class="col-md-6">
+                                    <div class="">
                                         <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}}
                                             Shiper's UPS Account No. </label>
                                         <input type="text"
@@ -76,8 +76,8 @@
                                         <span id="msg_shiper_account_number" class="text-danger text-sm"></span>
                                     </div>
                                 </div>
-                                <div class="col-md-7">
-                                    <div class="form-group">
+                                <div class="col-md-6">
+                                    <div class="">
                                         <label for="shippersVATNo">Shipper's V.A.T No.</label>
                                         <input type="text" class="form-control form-control-sm "
                                             value="{{ old('shippersVATNo') }}" name="shippersVATNo" id="shippersVATNo"
@@ -293,21 +293,6 @@
                                         @enderror
                                     </div>
                                 </div>
-                                {{-- ship from zipcode
-                                <div class="col-md-6 d-none" id="shipFromZipCodeCol">
-                                    <div class="form-group">
-                                        <label for="shipFromZipCode">Zip Code <span style="color: red">*</span></label>
-                                        <input type="text" class="form-control form-control-sm" name="shipFromZipCode"
-                                            id="shipFromZipCode" aria-label="Ship From Zip Code"
-                                            placeholder="Ship From Zip Code">
-                                        <span id="msg_ship_to_zip_code" class="text-danger text-sm"></span>
-                                        @error('shipFromZipCode')
-                                            <span class="invalid-feedback">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
-                                        @enderror
-                                    </div>
-                                </div> --}}
                             </div>
 
                         </div>
@@ -317,8 +302,8 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="row">
-                                <div class="col-md-5">
-                                    <div class="form-group">
+                                <div class="col-md-6">
+                                    <div class="">
                                         <label for="receiversAccountNumber">Receivers's Account No.</label>
                                         <input type="text" value="{{ old('receiversAccountNumber') }}"
                                             class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
@@ -332,8 +317,8 @@
                                         <span id="msg_receivers_account_number" class="text-danger text-sm"></span>
                                     </div>
                                 </div>
-                                <div class="col-md-7">
-                                    <div class="form-group">
+                                <div class="col-md-6">
+                                    <div class="">
                                         <label for="receiversVATNo">Receiver's V.A.T No.</label>
                                         <input type="text" class="form-control form-control-sm" name="receiversVATNo"
                                             value="{{ old('receiversVATNo') }}" id="receiversVATNo"
@@ -345,7 +330,7 @@
                         </div>
                         <div class="col-md-6">
                             <div id="shipToCountryOrTerritoryCol">
-                                <div class="form-group">
+                                <div class="">
                                     <label for="shipToCountryOrTerritory">Country or Territory<span
                                             style="color: red">*</span></label>
                                     <select
@@ -780,7 +765,7 @@
                                                 </thead>
                                                 <tbody>
                                                     <tr>
-                                                        <td><span id="totalPackages"></span></td>
+                                                        <td class="text-right"><span id="totalPackages"></span></td>
                                                         <td class="text-right"><span id="totalPackageWeight"></span>
                                                         </td>
                                                         <td class="text-right"><span id="totalVolumeWeight"></span>
