@@ -590,6 +590,7 @@ $(() => {
     $('#shipToCountryOrTerritory').on('change', function() {
 
         setCountryPhoneCode($('#shipToCountryOrTerritory option:selected'));
+
         setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
@@ -616,6 +617,8 @@ $(() => {
 
     setZipcodeValidation(shipToCountryOrTerritoryoption);
 
+    surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
+
     function setZipcodeValidation(countrycode){
         let countryCode = (countrycode.attr('code'));
         $.ajax({
@@ -635,6 +638,40 @@ $(() => {
                 console.log(error);
             }
         })
+    }
+
+    function surchargeCheck(countrycode, zipcode){
+        let data = {
+            "countryCode" : countrycode,
+            "zipCode" : zipcode
+        };
+        if (countrycode && zipcode) {
+            $.ajax({
+                    url: '/surcharge/check',
+                    type: 'get',
+                    dataType: 'json',
+                    data: data,
+                    success: function(response) {
+                        console.log(response);
+                        if (response.surcharge) {
+                            $('#surchargeTblRow').removeClass('hide');
+                            $('#areaTblSurcharge').html('<small>'+(response.type ?? "") +' '+response.remark+'</small>');
+                            $('#surchargeRequired').val(response.surcharge);
+                            /*TODO: disable the submit button before the surcharge executes*/
+
+                        }else{
+                            $('#surchargeTblRow').addClass('hide');
+                            $('#areaTblSurcharge').text();
+                            $('#surchargeRequired').val(response.surcharge);
+
+                        }
+                    },
+                    error: function(error){
+                        console.log(error);
+                    }
+                });
+        }
+
     }
 
     /*Get all isd and select  one that has been selected on the country*/
@@ -754,9 +791,11 @@ $(() => {
         }
         if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
             let validStepTwo = validateStepTwo();
+            surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
             if (!validStepTwo) {
                 return false;
             } else {
+
                 $('.save').removeClass('d-none');
             }
         }

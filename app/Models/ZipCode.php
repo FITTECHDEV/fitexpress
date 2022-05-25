@@ -12,7 +12,7 @@ class ZipCode extends Model
 
     public function validation($countryCode)
     {
-        $booking_data = DB::select(
+        $zipcode_data = DB::select(
             'SET NOCOUNT ON;
             Declare @CountryCode as Varchar(2),
             @Status as Varchar(10),
@@ -29,6 +29,6 @@ class ZipCode extends Model
             [$countryCode]
         );
 
-        return $booking_data[0];
+        return $zipcode_data[0];
     }
 }

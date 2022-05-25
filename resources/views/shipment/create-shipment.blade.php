@@ -830,6 +830,9 @@
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
                                 name="netAmountPayable" id="netAmountPayable" readonly>
 
+                            <input type="hidden" class="form-control form-control-sm"
+                                name="surchargeRequired" id="surchargeRequired" readonly>
+
                             <table class="table table-striped table-hover table-sm ">
                                 <tr>
                                     <th>Account</th>
@@ -842,6 +845,10 @@
                                 <tr>
                                     <th>Zone</th>
                                     <td id="zoneTblDisp"></td>
+                                </tr>
+                                <tr class="hide" id="surchargeTblRow">
+                                    <th>Area Surcharge</th>
+                                    <td id="areaTblSurcharge"></td>
                                 </tr>
                                 <tr>
                                     <th>Shipment Type</th>

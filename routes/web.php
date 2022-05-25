@@ -8,6 +8,7 @@ use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
+use App\Models\Surcharge;
 use App\Models\ZipCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -433,7 +434,7 @@ Route::post('getCompanyData', function () {
     return $results;
 });
 
-/*download zip files*/
+
 Route::get('/zipcode/validation',function(){
     $countryCode = \request()->countryCode;
     if (empty($countryCode)) {
@@ -445,7 +446,22 @@ Route::get('/zipcode/validation',function(){
     return $results;
 
 });
+/** Surcharge check */
+Route::get('/surcharge/check',function(){
+    $countrycode = \request()->countryCode;
+    $zipcode = \request()->zipCode;
+    if (empty($countrycode) || empty($zipcode)) {
+        return ['surcharge' => '',
+                'type' => '',
+                'remark' => '',];
+    }
 
+    $surcharge = new Surcharge();
+    $results = $surcharge->surchargeCheck($countrycode, $zipcode);
+
+    return $results;
+
+});
 /**
  * TEST ROUTES
  */
@@ -518,8 +534,8 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
-    // $zc = new ZipCode();
-    // dd($zc->validation('IN'));
+    // $zc = new Surcharge();
+    // dd($zc->surchargeCheck('FI','41149'));
     abort(404);
 
     $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
