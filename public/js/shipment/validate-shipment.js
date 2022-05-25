@@ -590,6 +590,7 @@ $(() => {
     $('#shipToCountryOrTerritory').on('change', function() {
 
         setCountryPhoneCode($('#shipToCountryOrTerritory option:selected'));
+        setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
         let id = $('#shipToCountryOrTerritory option:selected').attr('id');
@@ -612,6 +613,30 @@ $(() => {
     });
 
     setCountryPhoneCode(shipToCountryOrTerritoryoption);
+
+    setZipcodeValidation(shipToCountryOrTerritoryoption);
+
+    function setZipcodeValidation(countrycode){
+        let countryCode = (countrycode.attr('code'));
+        $.ajax({
+            url: '/zipcode/validation',
+            type: 'get',
+            dataType: 'JSON',
+            data:{
+                'countryCode' : countryCode,
+                "_token": "{{ csrf_token() }}",
+            },
+            success: function(response){
+                console.log(response);
+                $('#shipToPostalZipCode').prop('min',response.minLength);
+                $('#shipToPostalZipCode').prop('max',response.maxLength);
+            },
+            error: function(error){
+                console.log(error);
+            }
+        })
+    }
+
     /*Get all isd and select  one that has been selected on the country*/
     function setCountryPhoneCode(shipToCountryOrTerritoryoption) {
         /*Append empty option*/
@@ -625,10 +650,9 @@ $(() => {
                 response.forEach(element => {
                     /*Selected option*/
                     let selected = (element.CountCode == shipToCountryOrTerritoryoption.attr('code')) ? 'selected' : '';
+                    /*Append the list to the shipto selecte*/
                     $('#shipToPhoneNumberCode').append('<option value=' + element.ISDCode + ' ' + selected + '>' + element.ISDCode + ' ' + element.CountCode + '</option>');
                 });
-                /*Append the list to the shipto selecte*/
-
             }
         });
     }
@@ -1121,9 +1145,21 @@ $(() => {
             shipToPostalZipCodeVal.addClass('is-invalid');
             /*$('#msg_ship_to_postal_code').text('This Field is Required.');*/
         } else {
-
             shipToPostalZipCodeVal.removeClass('is-invalid');
             /*validation = true;$('#msg_ship_to_postal_code').text('');*/
+        }
+        /*max min validation*/
+        let minVal = shipToPostalZipCodeVal.prop('min');
+        let maxVal = shipToPostalZipCodeVal.prop('max');
+        let inputCodeVal = shipToPostalZipCodeVal.val().length;
+
+        if((inputCodeVal < minVal) || (inputCodeVal > maxVal)){
+            validation = false;
+            shipToPostalZipCodeVal.addClass('is-invalid');
+            $('#msg_ship_to_postal_code').html('<small>Min length: '+minVal+' Max length: '+maxVal+'</small>');
+        }else{
+            shipToPostalZipCodeVal.removeClass('is-invalid');
+            $('#msg_ship_to_postal_code').text('');
         }
         /*Ship to phoneno validation*/
         if (shipToPhoneNumberVal.val() == '') {

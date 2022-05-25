@@ -8,6 +8,7 @@ use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
+use App\Models\ZipCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -193,7 +194,7 @@ Route::group(['middleware' => 'auth'], function () {
                             $pdf->AddPage();
                             $pdf->Image($remoteUrl, 2, 2, 206, 144);
                         }
-//                        dd($db_filenames);
+    //                        dd($db_filenames);
                         $file_name = explode('.', $db_filenames[0])[0];
                         $pdf->Output('I', $file_name . '-label(s).pdf');
                         exit;
@@ -281,7 +282,7 @@ Route::group(['middleware' => 'auth'], function () {
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
             $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
 
-//            dd($shipmentIdentificationNumber);
+        //            dd($shipmentIdentificationNumber);
 
             $xml_row = '<?xml version="1.0" encoding="UTF-8"?>
                          <AccessRequest xml:lang="en-US">
@@ -433,14 +434,23 @@ Route::post('getCompanyData', function () {
 });
 
 /*download zip files*/
-// Route::get('/awb/zip-files/{shipmentId}', function($shipmentId){
+Route::get('/zipcode/validation',function(){
+    $countryCode = \request()->countryCode;
+    if (empty($countryCode)) {
+        return ['maxLength'=> '','minLength' => ''];
+    }
+    $zipCode = new ZipCode();
+    $results = $zipCode->validation($countryCode);
 
-// });
+    return $results;
+
+});
 
 /**
  * TEST ROUTES
  */
 Route::get('/test/{id}', function ($id) {
+
     abort(404);
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
@@ -493,7 +503,7 @@ Route::get('/test/{id}', function ($id) {
 
     $invoiceShipmentData['ReceiptNo'] = $rcpt ;
 
-//    dd($invoiceShipmentData);
+    //    dd($invoiceShipmentData);
     // pdf
     $content = view('invoice', [
         'logo' => $logo, 'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
@@ -508,6 +518,8 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
+    // $zc = new ZipCode();
+    // dd($zc->validation('IN'));
     abort(404);
 
     $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
