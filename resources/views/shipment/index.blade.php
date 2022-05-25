@@ -173,7 +173,7 @@
                             @endif
                             <td>
                                 <a href="/shipment/{{ $shipment->Id }}" class="btn btn-sm btn-outline-info"
-                                   data-toggle="tooltip"
+{{--                                   data-toggle="tooltip"--}}
                                    title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
                                     @if ($shipment->ShipmentStatus == 'Pending')
                                         <span class="mdi mdi-lead-pencil"></span>
@@ -253,7 +253,7 @@
 
             let shipmentTable = $('#shipmentTable').DataTable({
                 stateSave: true,
-                scrollX: true,
+                /**/scrollX: true,
                 autoWidth: true,
                 bPaginate: true,
                 buttons: [

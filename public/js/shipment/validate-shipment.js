@@ -178,7 +178,8 @@ function packageSummary() {
     $('#totalVolumeWeight').text(Number(totalVolumeWeight).toFixed(3));
     $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(3));
     $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue ?? 0.00));
-/*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'*/
+/*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'
+    // console.log(totalChargeableWeight);*/
     $('#chgWeightTblDisp').text(totalChargeableWeight+' KG');
 
     /*Add package summary to the packages array for revenue calculation*/
@@ -464,16 +465,15 @@ function reverseTransactionCharges() {
 function getDocumentType(pkgWeight) {
     let packageType = $('#packageType option:selected').val();
 
-    if ((pkgWeight <= 0.5) && (packageType != '02')) {
-        return ['ExpSaverL', 'Letter']; /*letter*/
-    } else if (((pkgWeight > 0.5) && (pkgWeight <= 5)) && (packageType == '01')) {
-        return ['ExpSaverD', 'Document']; /*document*/
-    } else if (((pkgWeight >= 0.5) && (pkgWeight <= 5)) && (packageType == '02')) {
-        return ['ExpSaverD', 'Document']; /*document*/
-    } else if (pkgWeight > 5) {
+
+    if ((packageType == '02')) {
         return ['ExpSaver', 'Non-Document'];
-    }else{
-        return ['ExpSaver', 'Document'];
+    }
+
+    if ((pkgWeight <= 0.5) && (packageType == '01')) {
+        return ['ExpSaverL', 'Letter']; /*letter*/
+    } else if ((packageType == '01') && ((pkgWeight > 0.5) && (pkgWeight <= 5)) ) {
+        return ['ExpSaverD', 'Document']; /*document*/
     }
 }
 
@@ -1269,7 +1269,7 @@ $(() => {
     }
 
     $('#chgWeightDisp').val($('#totalPackageWeight').text());
-    $('#chgWeightTblDisp').text($('#totalPackageWeight').text() + ' ' + uomWeight);
+    $('#chgWeightTblDisp').text($('#totalChargeableWeight').text() + ' ' + uomWeight);
 
     /*Get UOM */
     let uom = $('#uomDimension option:selected').val();
@@ -1321,6 +1321,7 @@ $(() => {
         }
         /* if selected express envelope and weight is greater than 5 alert*/
         let pkgType = $('#packageType option:selected').val();
+
         if ((pkgType == '01') && (pkg_weight > 5)) {
             swal({
                 title: "Alert !!",

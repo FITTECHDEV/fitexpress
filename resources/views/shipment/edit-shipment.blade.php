@@ -21,7 +21,7 @@
     <div class="col">
         <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
         <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
-       @if($user->canCreateShipment())
+       @if($user->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
             class="icon-plus"></i>
         New</a>
@@ -1021,8 +1021,8 @@
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
     packages =  ({!! json_encode($product_details) !!});
-    /**console.log(packages);
-
+    console.log(packages);
+     /**
     Create UI*/
     createPackageUI(packages);
     packageSummary();

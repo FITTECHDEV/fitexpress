@@ -498,7 +498,7 @@
                 'WeightinKG': parseFloat($('#chargeableWeight').val()),
 
                 'DeclaredValue': val,
-                'DeclaredValueCurr': curr,
+                'DeclaredValueCurr': 'USD',
 
                 'ChargeType': 'Revenue',
                 'FreightType': 'Prepaid',
@@ -506,6 +506,7 @@
                 'InsuranceRequired' :  inc,
             };
 
+            console.log(data)
 
                 $.ajax({
                     url: '/get-ups-contracts',
@@ -514,6 +515,7 @@
                     data: data,
                     dataType: 'json',
                     success: function (response) {
+                        console.log(response)
                         /*Hide the loader*/
                         $('#pricingTable').show();
                         /*show the table
@@ -555,15 +557,17 @@
                             $('#vat').val(response.VAT);
                             $('.vatTblDisp').text(formatCurrency(response.VAT));
 
-                            let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC);
+                            let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat(response.INS) ?? 0.0;
                             /* + parseFloat($('#insuranceDisp').val());*/
 
                             $('#subTotal').val(sub_total);
                             $('.subTotalTblDisp').text(formatCurrency(sub_total));
+                            console.log(sub_total)
 
                             let total_payable = parseFloat(response.VAT) + sub_total;
                             $('#totalPayable').val(total_payable);
                             $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+                            console.log(total_payable)
 
                             /** round */
                             let int_part = Math.trunc(total_payable); /** int part */

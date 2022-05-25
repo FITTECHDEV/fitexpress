@@ -387,9 +387,7 @@ class ShipmentController extends Controller
         $packages = json_decode($request->packages);
 
         try {
-
             $authUser = Auth::user();
-
             DB::beginTransaction();
 
             //* create shipment
@@ -654,7 +652,7 @@ class ShipmentController extends Controller
                         'UOMWeight' => 'KG',
                         'UOMDimensions' => 'CM',
                         'ShipToCountry' => $request->shipToCountryOrTerritory,
-                        'ShipFromAttentionName' => $request->shipToAttentionName,
+                        'ShipFromAttentionName' => $request->shipFromAttentionName,
                         'CompanyName' => $request->shipToName,
                         'DocumentType' =>  $packageSummary->docType[1],
                         'PaymentMode' => $request->paymentMethod,
@@ -901,6 +899,9 @@ class ShipmentController extends Controller
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+            ->whereNull('PRD.DeletedOn')
+            ->where('PRD.IsDeleted', 0)
+            ->where('PRD.IsActive', 1)
             ->select([
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
@@ -1320,6 +1321,7 @@ class ShipmentController extends Controller
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])
                     ->update(['ReceiptNo' => $receipt_no]);
             } catch (Exception $e) {
+                Log::warning('Invoice generation Error.');
                 log::warning($e->getMessage());
                 return [false, ''];
             }
@@ -1364,12 +1366,17 @@ class ShipmentController extends Controller
 
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $shipmentMailData['paymentDetails']['receiptNo'] . '-Receipt.pdf');
             //one or many waybills
-            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf');
-
+            $label_path ='';
+            if(Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf')){
+                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf');
+            }else{
+                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/'.$shipmentMailData['shipmentInfo']['shipmentNo'] .'-AWB.gif');
+            }
             $data['mailToAttachment'] = [$invoice_path, $label_path];
         } else {
             $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipmentMailData)
-                ->whereNull('DeletedOn')->select('FileName', 'UPSTrackingNo', 'TotalPackages', 'TotalChgWeight')->first();
+                ->whereNull('DeletedOn')
+                ->select('FileName', 'UPSTrackingNo', 'TotalPackages', 'TotalChgWeight')->first();
 
             $shipFromPartyDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipmentMailData)->whereNull('DeletedOn')
                 ->where('PartyType', 'shipFrom')->select('ContractEmailID', 'ContactPerson')->first();
@@ -1392,7 +1399,14 @@ class ShipmentController extends Controller
             $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
 
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $paymentInformation->ReceiptNo . '-Receipt.pdf');
-            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
+//            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
+
+            $label_path ='';
+            if(Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf')){
+                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
+            }else{
+                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/'.$shipment_package->UPSTrackingNo .'-AWB.gif');
+            }
 
             $data['mailToAttachment'] = [$invoice_path, $label_path];
             $data['shipmentInfo'] = [
@@ -1518,10 +1532,7 @@ class ShipmentController extends Controller
         $view = '';
         if ($shipment_package->ShipmentStatus == "Pending") {
             $view = 'shipment.edit-shipment';
-        } elseif (($shipment_package->ShipmentStatus == "Submitted") ||
-            ($shipment_package->ShipmentStatus == "Delivered") ||
-            ($shipment_package->ShipmentStatus == "Cancelled")
-        ) {
+        } elseif (($shipment_package->ShipmentStatus == "Submitted") || ($shipment_package->ShipmentStatus == "Delivered") || ($shipment_package->ShipmentStatus == "Cancelled")) {
 
             $view = 'shipment.show-shipment';
         } else {
@@ -1570,7 +1581,7 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-        // dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
+//         dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
             //file size
             $maxsize = 5000000; // bytes for 5 mb
@@ -1691,7 +1702,7 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
-        // dd($packageSummary, empty($packages[1]->Id));
+//         dd($packageSummary->docType, $packages);
 
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
@@ -1978,9 +1989,9 @@ class ShipmentController extends Controller
                         'UOMWeight' => $request->uomWeight,
                         'UOMDimensions' => $request->uomDimension,
                         'ShipToCountry' => $request->shipToCountryOrTerritory,
-                        'ShipFromAttentionName' => $request->shipToAttentionName,
+                        'ShipFromAttentionName' => $request->shipFromAttentionName,
                         'CompanyName' => $request->shipToName,
-                        'DocumentType' => $this->getDocumentType((float)$packageSummary->totalChargeableWeight),
+                        'DocumentType' => $packageSummary->docType[1],
                         'PaymentMode' => $request->paymentMethod,
                         'RefNo' => $request->transactionID,
                         'NetPayable' => (float)$request->netAmountPayable,

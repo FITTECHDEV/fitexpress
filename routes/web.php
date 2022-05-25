@@ -173,8 +173,11 @@ Route::group(['middleware' => 'auth'], function () {
                 // get file names form packagedetails
                 // get the shipment info id get its packages with awbfile name
                 $db_filenames = DB::table('FIT_ExpressShipmentInfo')
-                    ->where('UPSTrackingNo', $fileName)
                     ->join('FIT_ExpressProductDetails', 'FIT_ExpressProductDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
+                    ->where('UPSTrackingNo', $fileName)
+                    ->where('FIT_ExpressProductDetails.IsActive', 1)
+                    ->where('FIT_ExpressProductDetails.IsDeleted', 0)
+                    ->whereNull('FIT_ExpressProductDetails.DeletedOn')
                     ->pluck('AWBFileName');
                 // $db_filenames = (DB::table('FIT_ExpressProductDetails')
                 //     ->where('ExpressShipmentInfoID', $fileName)
@@ -190,6 +193,7 @@ Route::group(['middleware' => 'auth'], function () {
                             $pdf->AddPage();
                             $pdf->Image($remoteUrl, 2, 2, 206, 144);
                         }
+//                        dd($db_filenames);
                         $file_name = explode('.', $db_filenames[0])[0];
                         $pdf->Output('I', $file_name . '-label(s).pdf');
                         exit;
@@ -249,7 +253,6 @@ Route::group(['middleware' => 'auth'], function () {
         if (!Auth::user()->canCancelShipment() && !empty($request->shipmentID)) {
             abort(302);
         }
-
         try {
             $remarks = [];
 
@@ -257,6 +260,7 @@ Route::group(['middleware' => 'auth'], function () {
 
             $ship = new \App\Models\Shipment();
             $cancel_url = env('CANCEL_SHIPMENT_SANDBOX', 'FALSE') ? 'https://wwwcie.ups.com/ups.app/xml/Void' : 'https://onlinetools.ups.com/ups.app/xml/Void';
+            // dd($cancel_url);
             $availability = ($ship->isSiteAvailible($cancel_url));
             if (!$availability) {
                 return response()->json([
@@ -270,30 +274,33 @@ Route::group(['middleware' => 'auth'], function () {
                     ]
                 ]);
             }
+            // dd($request->shipmentIdentificationNumber);
             // decrypt logins
             $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
             $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
-            $shipmentIdentificationNumber = $request->shipmentIdentificationNumber;
+            $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
+
+//            dd($shipmentIdentificationNumber);
+
             $xml_row = '<?xml version="1.0" encoding="UTF-8"?>
-                 <AccessRequest xml:lang="en-US">
-                    <AccessLicenseNumber>' . $upsApiId . '</AccessLicenseNumber>
-                    <UserId>' . $upsLoginId . '</UserId>
-                    <Password>' . $upsLoginPassword . '</Password>
-                 </AccessRequest>
-              <?xml version="1.0" encoding="UTF-8"?>
-              <VoidShipmentRequest>
-                <Request>
-                   <RequestAction>1</RequestAction>
-                </Request>
-                   <ShipmentIdentificationNumber>' . $shipmentIdentificationNumber . '</ShipmentIdentificationNumber>
-              </VoidShipmentRequest>';
-
+                         <AccessRequest xml:lang="en-US">
+                            <AccessLicenseNumber>'.$upsApiId.'</AccessLicenseNumber>
+                            <UserId>'.$upsLoginId.'</UserId>
+                            <Password>'.$upsLoginPassword.'</Password>
+                         </AccessRequest>
+                      <?xml version="1.0" encoding="UTF-8"?>
+                      <VoidShipmentRequest>
+                        <Request>
+                           <RequestAction>1</RequestAction>
+                        </Request>
+                           <ShipmentIdentificationNumber>'.$shipmentIdentificationNumber.'</ShipmentIdentificationNumber>
+                      </VoidShipmentRequest>';
+            // dd($xml_row);
             $clean_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $xml_row);
-
             $curl = curl_init();
             curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://wwwcie.ups.com/ups.app/xml/Void',
+                CURLOPT_URL => $cancel_url,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => '',
                 CURLOPT_MAXREDIRS => 10,
@@ -301,16 +308,18 @@ Route::group(['middleware' => 'auth'], function () {
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => $clean_xml,
+                CURLOPT_POSTFIELDS => $xml_row,
                 CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/xml; charset=utf-8',
-                    "Content-Length: " . strlen($clean_xml),
+                    'Content-Type: application/xml, application/x-www-form-urlencoded, charset=utf-8',
+                    "Content-Length: " . strlen($xml_row),
                     "Connection: keep-alive",
                     "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
                 ),
             ));
 
             $response = curl_exec($curl);
+
+           dd($response);
             // check for curl errors
             if (curl_errno($curl)) {
                 $error_msg = curl_error($curl);
@@ -322,33 +331,33 @@ Route::group(['middleware' => 'auth'], function () {
 
             $xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
             $json = json_encode($xml);
+            Log::info($json);
             $xml_array_response = json_decode($json, TRUE);
-
-            //update shipment table
+            Log::info(json_encode($xml_array_response));
             if ($xml_array_response['Response']['ResponseStatusCode'] == 1) {
+                Log::notice('Shipment was voided on scm.');
                 //cancell the shipment on scm
                 $cancel_status = DB::select(
                     'SET NOCOUNT ON;
-			Declare
-			@ShipmentInfoID as Uniqueidentifier,
-			@Status as Varchar(20),
-			@Remark as Varchar(100)
-				Exec [dbo].[sp_SCMBookingCancellation]
-			@ShipmentInfoID = ?,
-			@status=@status OUTPUT,
-			@Remark =@Remark OUTPUT
-			Select @Status as Status, @Remark as Remark',
-                    [$request->shipmentID]
+                    Declare
+                    @ShipmentInfoID as Uniqueidentifier,
+                    @Status as Varchar(20),
+                    @Remark as Varchar(100)
+                        Exec [dbo].[sp_SCMBookingCancellation]
+                    @ShipmentInfoID = ?,
+                    @status=@status OUTPUT,
+                    @Remark =@Remark OUTPUT
+                    Select @Status as Status, @Remark as Remark',
+                        [$request->shipmentID]
                 );
                 Log::info($cancel_status[0]->Remark);
-
                 // update shipment status to cancelled
                 DB::table('FIT_ExpressShipmentInfo')->where('Id', $request->shipmentID)
                     ->update([
                         'ShipmentStatus' => 'Cancelled',
-                        'IsDeleted' => 1,
-                        'IsActive' => 0,
-                        'CancelledOn' => \Carbon\Carbon::now(),
+                        'IsDeleted' => 0,
+                        'IsActive' => 1,
+                        'CancelledOn' => Carbon::now()->toDateTimeString(),
                         'CancelledBy' => Auth::user()->full_name,
                         'CancelReason' => $request->cancelReason,
                     ]);
@@ -435,7 +444,31 @@ Route::get('/test/{id}', function ($id) {
     abort(404);
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
+    $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+        ->where('PartyType', 'shipTo')->first();
     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
+    $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+        ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName', 'CompanyName')->first();
+    //dd($product);
+    $invoiceShipmentData = [
+        'shipmentID' => $id,
+        'UPSTrackingNo' => $shipment->UPSTrackingNo,
+        'TotalPackages' => $shipment->TotalPackages,
+        'TotalChgWeight' => (float)$shipment->TotalChgWeight,
+        'UOMWeight' => $product->UOMWeight,
+        'UOMDimensions' => $product->UOMDimensions,
+        'ShipToCountry' => $shipTo->Country,
+        'ShipFromAttentionName' => $shipFrom->ShipFromAttentionName,
+        'CompanyName' => $shipTo->CompanyName,
+        'DocumentType' => $shipment->DocumentType,
+        'PaymentMode' => $payment->PaymentMode,
+        'RefNo' => $payment->RefNo,
+        'NetPayable' => (float)$payment->NetPayable,
+        'Length' => (float)$product->PackageLength,
+        'Width' => (float)$product->PackageWidth,
+        'Height' => (float)$product->PackageHeight,
+    ];
+
     $rcpt = '';
     // update the receipt no columnt
     if ($payment->ReceiptNo == '') {
@@ -448,13 +481,7 @@ Route::get('/test/{id}', function ($id) {
     } else {
         $rcpt = $payment->ReceiptNo;
     }
-    $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
 
-    $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-        ->where('PartyType', 'shipTo')->pluck('Country');
-
-    $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
-        ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName', 'CompanyName')->first();
 
     $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
 
@@ -464,10 +491,13 @@ Route::get('/test/{id}', function ($id) {
     $data = file_get_contents($path);
     $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
 
+    $invoiceShipmentData['ReceiptNo'] = $rcpt ;
+
+//    dd($invoiceShipmentData);
     // pdf
     $content = view('invoice', [
         'logo' => $logo, 'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
-        'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom
+        'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom, 'data' => $invoiceShipmentData
     ])->render();
     $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
     $html2pdf->setDefaultFont('arial');
