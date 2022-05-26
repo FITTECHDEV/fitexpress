@@ -803,6 +803,10 @@
 
                          <input type="hidden" class="form-control form-control-sm"
                          name="surchargeRequired" id="surchargeRequired" readonly>
+                         <input type="hidden" class="form-control form-control-sm"
+                         name="surchargeType" id="surchargeType" readonly>
+                         <input type="hidden" class="form-control form-control-sm"
+                         name="surchargeValue" id="surchargeValue" readonly>
 
                         <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
@@ -940,6 +944,12 @@
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
                                                 <span class="float-right fscTblDisp"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-left">SURCHARGE</td>
+                                            <td>
+                                                <span class="float-right surchargeTblDisp"></span>
                                             </td>
                                         </tr>
                                         <tr>

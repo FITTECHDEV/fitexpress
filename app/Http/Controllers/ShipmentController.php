@@ -720,6 +720,8 @@ class ShipmentController extends Controller
             $DeclaredValueCurr = \request()->DeclaredValueCurr;
             $ChargeType = \request()->ChargeType;
             $FreightType = \request()->FreightType;
+            $SurchargeCheck = \request()->surchargeCheck;
+            $SurchargeType = \request()->surchargeType;
         } else {
             $ClientCode = $data['ClientCode'];
             $OriginCountry = $data['OriginCountry'];
@@ -731,6 +733,8 @@ class ShipmentController extends Controller
             $DeclaredValueCurr = $data['DeclaredValueCurr'];
             $ChargeType = $data['ChargeType'];
             $FreightType = $data['FreightType'];
+            $SurchargeCheck = $data['surchargeCheck'] ?? 0;
+            $SurchargeType = $data['surchargeType'] ?? '';
         }
         $response = DB::select(
             "SET NOCOUNT ON;
@@ -762,8 +766,14 @@ class ShipmentController extends Controller
             @DeliveryBase as decimal(18,2),
             @ExRate as Decimal(18,8),
             @ChargCurr as char(3),
-            @Zone1 as varchar(20)
-                EXEC [Get_UPSContractRate]
+            @Zone1 as varchar(20),
+                @SUR as decimal(18,2) ,
+                @SURRate as Decimal(18,2),
+                @SURQty as decimal(18,2),
+                @SURBase as decimal(18,2),
+                @SurChargeApp as Bit,
+                @SurChargeType as varchar(5)
+            EXEC [Get_UPSContractRate]
             @ClientCode = ?,
             @OriginCountry = ?,
             @DestCountryCode = ?,
@@ -774,7 +784,8 @@ class ShipmentController extends Controller
             @DeclaredValueCurr = ?,
             @ChargeType = ?,
             @FreightType = ?,
-
+            @SurChargeApp = ?,
+            @SurChargeType = ?,
             @Status = @Status Output ,
             @Remark = @Remark Output,
             @FRT = @FRT Output,
@@ -803,7 +814,11 @@ class ShipmentController extends Controller
             @DeliveryBase = @DeliveryBase Output,
             @ExRate = @ExRate Output,
             @ChargCurr = @ChargCurr Output,
-            @Zone1 = @Zone1 Output
+            @Zone1 = @Zone1 Output,
+                @SUR = @SUR Output,
+                @SURRate =@SURRate Output,
+                @SURQty =@SURQty Output,
+                @SURBase =@SURBase Output
             Select @Status as 'Status',
             @Remark as 'Status_Remark' ,
             @FRT  as 'Freight',
@@ -832,7 +847,11 @@ class ShipmentController extends Controller
             @DeliveryBase  as 'Del_Base_Amt',
             @ExRate  as 'Ex_Rate',
             @ChargCurr  as 'Chg_Curr',
-            @Zone1  as 'Zone'",
+            @Zone1  as 'Zone',
+                @SUR as Surcharge,
+                @SURRate as SurchargeRate,
+                @SURQty as SurchargeQty,
+                @SURBase as SurchargeBase",
             [
                 $ClientCode,
                 $OriginCountry,
@@ -844,6 +863,8 @@ class ShipmentController extends Controller
                 $DeclaredValueCurr,
                 $ChargeType,
                 $FreightType,
+                $SurchargeCheck,
+                $SurchargeType
             ]
         );
 
@@ -855,7 +876,11 @@ class ShipmentController extends Controller
                 'Freight' => $response[0]->Freight_In_Base,
                 'FSC' => $response[0]->FSC_In_Base,
                 'INS' => $response[0]->INS_Base_Amt,
-                'VAT' => $response[0]->VAT_Base_Amt
+                'VAT' => $response[0]->VAT_Base_Amt,
+                // 'Surcharge' => $response[0]->Surcharge,
+                'SurchargeBase' => $response[0]->SurchargeBase,
+                // 'SurchargeQty' => $response[0]->SurchargeQty,
+
             ];
             return response()->json($ajax_response);
         }

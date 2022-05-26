@@ -657,6 +657,7 @@ $(() => {
                             $('#surchargeTblRow').removeClass('hide');
                             $('#areaTblSurcharge').html('<small>'+(response.type ?? "") +' '+response.remark+'</small>');
                             $('#surchargeRequired').val(response.surcharge);
+                            $('#surchargeType').val(response.type);
                             /*TODO: disable the submit button before the surcharge executes*/
 
                         }else{
@@ -880,6 +881,8 @@ $(() => {
             'ChargeType': 'Revenue',
             'FreightType': 'Prepaid',
             'InsuranceRequired': isInsured,
+            'surchargeCheck': $('#surchargeRequired').val(),
+            'surchargeType': $('#surchargeType').val(),
         };
 
         $.ajax({
@@ -889,6 +892,7 @@ $(() => {
             "data": data,
             dataType: 'json',
             success: function(response) {
+                console.log(response);
                 if (response.Status === 'Failed') {
                     status = false;
                     swal({
@@ -909,6 +913,10 @@ $(() => {
                             /*dangerMode: true,*/
                         });
                     } else {
+
+                        $('.surchargeTblDisp').text(response.SurchargeBase)
+                        $('#surchargeValue').val(response.SurchargeBase);
+
                         $('#paymentZone').val(response.Zone);
                         $('.paymentZoneVal').text(response.Zone);
                         $('#zoneTblDisp').text(response.Zone);
