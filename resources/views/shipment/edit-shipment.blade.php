@@ -802,11 +802,13 @@
                          name="netAmountPayable" id="netAmountPayable" readonly>
 
                          <input type="hidden" class="form-control form-control-sm"
-                         name="surchargeRequired" id="surchargeRequired" readonly>
+                            name="surchargeRequired" id="surchargeRequired" readonly>
+
                          <input type="hidden" class="form-control form-control-sm"
-                         name="surchargeType" id="surchargeType" readonly>
+                            name="surchargeType" id="surchargeType" readonly>
+
                          <input type="hidden" class="form-control form-control-sm"
-                         name="surchargeValue" id="surchargeValue" readonly>
+                            name="surchargeValue" id="surchargeValue" readonly>
 
                         <table class="table table-striped table-hover table-sm mb-1">
                             <tr>
@@ -821,7 +823,7 @@
                                 <th>Zone</th>
                                 <td id="zoneTblDisp"></td>
                             </tr>
-                            <tr class="hide" id="surchargeTblRow">
+                            <tr class="" id="surchargeTblRow">
                                 <th>Area Surcharge</th>
                                 <td id="areaTblSurcharge"></td>
                             </tr>
@@ -947,7 +949,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td class="text-left">SURCHARGE</td>
+                                            <td class="text-left">AREA SURCHARGE</td>
                                             <td>
                                                 <span class="float-right surchargeTblDisp"></span>
                                             </td>

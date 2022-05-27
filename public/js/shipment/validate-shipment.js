@@ -593,6 +593,9 @@ $(() => {
 
         setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
 
+        surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
+
+
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
         let id = $('#shipToCountryOrTerritory option:selected').attr('id');
 
@@ -630,7 +633,6 @@ $(() => {
                 "_token": "{{ csrf_token() }}",
             },
             success: function(response){
-                console.log(response);
                 $('#shipToPostalZipCode').prop('min',response.minLength);
                 $('#shipToPostalZipCode').prop('max',response.maxLength);
             },
@@ -654,17 +656,17 @@ $(() => {
                     success: function(response) {
                         console.log(response);
                         if (response.surcharge) {
-                            $('#surchargeTblRow').removeClass('hide');
-                            $('#areaTblSurcharge').html('<small>'+(response.type ?? "") +' '+response.remark+'</small>');
+                            /*$('#surchargeTblRow').removeClass('d-none');*/
+                            $('#areaTblSurcharge').html('<span>'+(response.type ?? "") +' '+response.remark+'</span>');
                             $('#surchargeRequired').val(response.surcharge);
                             $('#surchargeType').val(response.type);
                             /*TODO: disable the submit button before the surcharge executes*/
 
                         }else{
-                            $('#surchargeTblRow').addClass('hide');
-                            $('#areaTblSurcharge').text();
+                            /*$('#surchargeTblRow').addClass('d-none');*/
+                            $('#areaTblSurcharge').html('<span>'+response.remark+'</span>');
                             $('#surchargeRequired').val(response.surcharge);
-
+                            $('#surchargeType').val(response.type);
                         }
                     },
                     error: function(error){
@@ -792,11 +794,10 @@ $(() => {
         }
         if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
             let validStepTwo = validateStepTwo();
-            surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
             if (!validStepTwo) {
                 return false;
             } else {
-
+                surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
                 $('.save').removeClass('d-none');
             }
         }
@@ -884,6 +885,12 @@ $(() => {
             'surchargeCheck': $('#surchargeRequired').val(),
             'surchargeType': $('#surchargeType').val(),
         };
+        $( document ).ajaxStart(function() {
+            $('.overlay').show();
+          });
+          $( document ).ajaxStart(function() {
+            $('.overlay').hide();
+          });
 
         $.ajax({
             url: '/get-ups-contracts',
@@ -914,8 +921,8 @@ $(() => {
                         });
                     } else {
 
-                        $('.surchargeTblDisp').text(response.SurchargeBase)
-                        $('#surchargeValue').val(response.SurchargeBase);
+                        $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
+                        $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
 
                         $('#paymentZone').val(response.Zone);
                         $('.paymentZoneVal').text(response.Zone);
@@ -943,7 +950,7 @@ $(() => {
                         $('#vat').val(response.VAT);
                         $('.vatTblDisp').text(formatCurrency(response.VAT));
 
-                        let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat($('#insuranceDisp').val());
+                        let sub_total = parseFloat(response.SurchargeBase) + parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat($('#insuranceDisp').val());
                         $('#subTotal').val(sub_total);
                         $('.subTotalTblDisp').text(formatCurrency(sub_total));
 

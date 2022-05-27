@@ -5,13 +5,89 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Laravel\Scout\Searchable;
 
 class Surcharge extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
 
     public function surchargeCheck($countryCode, $zipCode)
     {
+
+        $countryCodes = [
+            'AR',
+            'AT',
+            'AU',
+            'BR',
+            'BY',
+            'CH',
+            'CN',
+            'CR',
+            'CZ',
+            'DE',
+            'DK',
+            'ES',
+            'FI',
+            'FR',
+            'GE',
+            'GR',
+            'GT',
+            'HR',
+            'HU',
+            'ID',
+            'IN',
+            'IT',
+            'JP',
+            'KZ',
+            'LK',
+            'MX',
+            'MY',
+            'NL',
+            'NO',
+            'NP',
+            'NZ',
+            'OM',
+            'PH',
+            'PL',
+            'PR',
+            'PT',
+            'QA',
+            'RU',
+            'SE',
+            'SM',
+            'TH',
+            'TJ',
+            'TR',
+            'TW',
+            'UA',
+            'US',
+            'VN',
+            'ZA'
+        ];
+
+        $found = in_array($countryCode, $countryCodes);
+
+        $results = [
+            "surcharge" => false,
+            "type" => null,
+            "remark" => "Surcharge Not Applicable."
+        ];
+
+        if ($found) {
+            $feedback = ZipCode::where('ZIpCode', $zipCode)
+                ->select('DestinationType as type')
+                ->first();
+                $results = [
+                    "surcharge" => true,
+                    "type" => $feedback->type,
+                    "remark" => "Surcharge Applicable."
+                ];
+        }
+
+        return ($results);
+
+
+
         $surcharge_data = DB::select(
             'SET NOCOUNT ON;
             Declare @CountryCode as Varchar(2),

@@ -161,11 +161,8 @@ class ShipmentController extends Controller
 
         $shipperCountry = $shipperCountry[0];
 
-        // dd($shipperCountry);
-
-
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
-        // dd($currencies);
+        
         return view('shipment.create-shipment', compact('countries', 'user', 'currencies', 'shipperCountry'));
     }
 

@@ -5,10 +5,24 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Laravel\Scout\Searchable;
 
 class ZipCode extends Model
 {
     use HasFactory;
+    use Searchable;
+
+    protected $table = 'Cust_CountryZipCode';
+
+     /**
+     * Get the value used to index the model.
+     *
+     * @return mixed
+     */
+    public function getScoutKey()
+    {
+        return $this->ZIpCode;
+    }
 
     public function validation($countryCode)
     {

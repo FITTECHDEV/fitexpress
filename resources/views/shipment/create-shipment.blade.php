@@ -833,6 +833,13 @@
                             <input type="hidden" class="form-control form-control-sm"
                                 name="surchargeRequired" id="surchargeRequired" readonly>
 
+                            <input type="hidden" class="form-control form-control-sm"
+                                name="surchargeType" id="surchargeType" readonly>
+
+                            <input type="hidden" class="form-control form-control-sm"
+                                name="surchargeValue" id="surchargeValue" readonly>
+
+
                             <table class="table table-striped table-hover table-sm ">
                                 <tr>
                                     <th>Account</th>
@@ -846,7 +853,7 @@
                                     <th>Zone</th>
                                     <td id="zoneTblDisp"></td>
                                 </tr>
-                                <tr class="hide" id="surchargeTblRow">
+                                <tr class="" id="surchargeTblRow">
                                     <th>Area Surcharge</th>
                                     <td id="areaTblSurcharge"></td>
                                 </tr>
@@ -962,6 +969,12 @@
                                                 <td>
                                                     {{-- <span class="text-muted float-left bilcurr"></span> --}}
                                                     <span class="float-right fscTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-left">AREA SURCHARGE</td>
+                                                <td>
+                                                    <span class="float-right surchargeTblDisp"></span>
                                                 </td>
                                             </tr>
                                             <tr>
