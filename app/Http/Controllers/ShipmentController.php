@@ -155,6 +155,8 @@ class ShipmentController extends Controller
                 Exec sp_CountryList @Filter = ?', ['']);
         });
 
+        // dd($countries);
+
         $shipperCountry = DB::select('SET NOCOUNT ON;
                 Declare  @OfficeID as Varchar(50)
                 Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID]);
@@ -162,7 +164,7 @@ class ShipmentController extends Controller
         $shipperCountry = $shipperCountry[0];
 
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
-        
+
         return view('shipment.create-shipment', compact('countries', 'user', 'currencies', 'shipperCountry'));
     }
 
@@ -523,6 +525,8 @@ class ShipmentController extends Controller
             $data['DeclaredValueCurr'] = 'USD'; //FIXME: default USD
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
+                $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0 ;
+                $data['surchargeType'] = ($request->surchargeType) ?? '' ;
             $data['InsuranceRequired'] = $packageSummary->isInsured;
 
             // Revenue
@@ -557,6 +561,11 @@ class ShipmentController extends Controller
             $new_payment_details->TransactionCharge = $request->transactionAmount;
             $new_payment_details->NetPayable = $request->netAmountPayable;
             $new_payment_details->RefNo = $request->transactionID;
+            // FIXME : add searcharge test
+                $new_payment_details->SURAmt =  $payment_details[0]->Surcharge;
+                $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
+                $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
+                $new_payment_details->SURBaseAmt =  $payment_details[0]->SurchargeBase;
             //$new_payment_details->ReceiptNo = $receiptNo;
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
             $new_payment_details->CreatedBy = $authUser->full_name;
@@ -717,6 +726,7 @@ class ShipmentController extends Controller
             $DeclaredValueCurr = \request()->DeclaredValueCurr;
             $ChargeType = \request()->ChargeType;
             $FreightType = \request()->FreightType;
+
             $SurchargeCheck = \request()->surchargeCheck;
             $SurchargeType = \request()->surchargeType;
         } else {
@@ -730,6 +740,7 @@ class ShipmentController extends Controller
             $DeclaredValueCurr = $data['DeclaredValueCurr'];
             $ChargeType = $data['ChargeType'];
             $FreightType = $data['FreightType'];
+
             $SurchargeCheck = $data['surchargeCheck'] ?? 0;
             $SurchargeType = $data['surchargeType'] ?? '';
         }
@@ -1421,7 +1432,7 @@ class ShipmentController extends Controller
             $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
 
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $paymentInformation->ReceiptNo . '-Receipt.pdf');
-//            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
+                //            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
 
             $label_path ='';
             if(Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf')){
@@ -1603,7 +1614,7 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-//         dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
+            //         dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
             //file size
             $maxsize = 5000000; // bytes for 5 mb
@@ -1724,7 +1735,7 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
-//         dd($packageSummary->docType, $packages);
+            //         dd($packageSummary->docType, $packages);
 
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
@@ -1885,9 +1896,13 @@ class ShipmentController extends Controller
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
+                $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0 ;
+                $data['surchargeType'] = ($request->surchargeType) ?? '' ;
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
+            // dd($payment_details);
+
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 'Zone' => $payment_details[0]->Zone,
                 'FRTQty' => $payment_details[0]->Freight_Qty ?? null,
@@ -1907,6 +1922,11 @@ class ShipmentController extends Controller
                 'INSAmt' => $payment_details[0]->InS_Amt ?? null,
                 'INSBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
+                 // FIXME : add searcharge test
+                    'SURAmt'=>  $payment_details[0]->Surcharge,
+                    'SURRate' => $payment_details[0]->SurchargeRate,
+                    'SURQty'=> $payment_details[0]->SurchargeQty,
+                    'SURBaseAmt'=>  $payment_details[0]->SurchargeBase,
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'RoundoffBase' => $request->roundAmnt,

@@ -333,6 +333,7 @@
                                 <div class="">
                                     <label for="shipToCountryOrTerritory">Country or Territory<span
                                             style="color: red">*</span></label>
+                                            {{-- {{dd($countries)}} --}}
                                     <select
                                         class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror"
                                         name="shipToCountryOrTerritory" id="shipToCountryOrTerritory"
@@ -340,7 +341,9 @@
                                         <option value="" selected disabled>Select Country or Territory</option>
                                         @forelse ($countries as $country)
                                             <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
-                                                code="{{ $country->CountCode }}" isd="{{ $country->ISDCode }}"
+                                                code="{{ $country->CountCode }}"
+                                                isd="{{ $country->ISDCode }}"
+                                                surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
                                                 @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
                                                 {{ $country->CountryName }}</option>
                                         @empty

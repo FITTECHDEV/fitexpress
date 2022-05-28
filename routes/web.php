@@ -450,6 +450,7 @@ Route::get('/zipcode/validation',function(){
 Route::get('/surcharge/check',function(){
     $countrycode = \request()->countryCode;
     $zipcode = \request()->zipCode;
+    $criteria = \request()->criteria;
     if (empty($countrycode) || empty($zipcode)) {
         return ['surcharge' => '',
                 'type' => '',
@@ -457,7 +458,7 @@ Route::get('/surcharge/check',function(){
     }
 
     $surcharge = new Surcharge();
-    $results = $surcharge->surchargeCheck($countrycode, $zipcode);
+    $results = $surcharge->surchargeCheck($countrycode, $zipcode, $criteria);
 
     return $results;
 

@@ -67,7 +67,7 @@
                                 <td>
                                     <span class="label label-primary">{{ $entries->total() }}</span>
                                 </td>
-                                <td>@lang('Size') :</td>
+                            <td>@lang('Size') :</td>
                                 <td>
                                     <span class="label label-primary">{{ $log->size() }}</span>
                                 </td>

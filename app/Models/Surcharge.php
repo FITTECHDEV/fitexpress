@@ -11,7 +11,7 @@ class Surcharge extends Model
 {
     use HasFactory, Searchable;
 
-    public function surchargeCheck($countryCode, $zipCode)
+    public function surchargeCheck($countryCode, $zipCode, $criteria)
     {
 
         $countryCodes = [
@@ -74,7 +74,7 @@ class Surcharge extends Model
         ];
 
         if ($found) {
-            $feedback = ZipCode::where('ZIpCode', $zipCode)
+            $feedback = ZipCode::where($criteria, $zipCode)
                 ->select('DestinationType as type')
                 ->first();
                 $results = [

@@ -338,7 +338,9 @@
                                     <option value="" selected disabled>Select Country or Territory</option>
                                     @forelse ($countries as $country)
                                     <option value="{{$country->CountryName}}" id="{{$country->CountryID }}"
-                                        code="{{$country->CountCode }}" @if(old('shipToCountryOrTerritory',
+                                        code="{{$country->CountCode }}"
+                                        surcharge_criteria="{{ $country->SurchargeBasedOn }}"
+                                        @if(old('shipToCountryOrTerritory',
                                         $ship_to_party_details->Country) == $country->CountryName) selected
                                         @endif>{{$country->CountryName}}</option>
                                     @empty

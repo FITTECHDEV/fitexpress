@@ -643,36 +643,45 @@ $(() => {
     }
 
     function surchargeCheck(countrycode, zipcode){
+        let surchargeCriteria = $('#shipToCountryOrTerritory option:selected').attr('surcharge_criteria');
+            console.log(surchargeCriteria);
+        if (surchargeCriteria == null || surchargeCriteria == undefined || surchargeCriteria == 'null') {
+            $('#areaTblSurcharge').html('<span>Surcharge Not Applicable</span>');
+            $('#surchargeRequired').val(false);
+            $('#surchargeType').val('');
+        }else{
+
         let data = {
             "countryCode" : countrycode,
-            "zipCode" : zipcode
+            "zipCode" : zipcode,
+            "criteria" : (surchargeCriteria == 'Zipcode') ? 'ZIpCode' : 'City',
         };
-        if (countrycode && zipcode) {
-            $.ajax({
-                    url: '/surcharge/check',
-                    type: 'get',
-                    dataType: 'json',
-                    data: data,
-                    success: function(response) {
-                        console.log(response);
-                        if (response.surcharge) {
-                            /*$('#surchargeTblRow').removeClass('d-none');*/
-                            $('#areaTblSurcharge').html('<span>'+(response.type ?? "") +' '+response.remark+'</span>');
-                            $('#surchargeRequired').val(response.surcharge);
-                            $('#surchargeType').val(response.type);
-                            /*TODO: disable the submit button before the surcharge executes*/
+            if (countrycode && zipcode) {
+                $.ajax({
+                        url: '/surcharge/check',
+                        type: 'get',
+                        dataType: 'json',
+                        data: data,
+                        success: function(response) {
+                            if (response.surcharge) {
+                                /*$('#surchargeTblRow').removeClass('d-none');*/
+                                $('#areaTblSurcharge').html('<span>'+(response.type ?? "") +' '+response.remark+'</span>');
+                                $('#surchargeRequired').val(response.surcharge);
+                                $('#surchargeType').val(response.type);
+                                /*TODO: disable the submit button before the surcharge executes*/
 
-                        }else{
-                            /*$('#surchargeTblRow').addClass('d-none');*/
-                            $('#areaTblSurcharge').html('<span>'+response.remark+'</span>');
-                            $('#surchargeRequired').val(response.surcharge);
-                            $('#surchargeType').val(response.type);
+                            }else{
+                                /*$('#surchargeTblRow').addClass('d-none');*/
+                                $('#areaTblSurcharge').html('<span>'+response.remark+'</span>');
+                                $('#surchargeRequired').val(response.surcharge);
+                                $('#surchargeType').val(response.type);
+                            }
+                        },
+                        error: function(error){
+                            console.log(error);
                         }
-                    },
-                    error: function(error){
-                        console.log(error);
-                    }
-                });
+                    });
+            }
         }
 
     }

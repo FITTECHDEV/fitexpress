@@ -659,6 +659,10 @@
                                 <th>Zone</th>
                                 <td>{{ $payment_details->Zone }}</td>
                             </tr>
+                            <tr class="" id="">
+                                <th>Area Surcharge</th>
+                                <td id="">{{ ($payment_details->SURAmt > 0) ? 'Surcharge Applicable' : 'Surcharge Not Applicable' }}</td>
+                            </tr>
                             <tr>
                                 <th>Shipment Type</th>
                                 <td>
@@ -864,6 +868,12 @@
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
                                                 <span
                                                     class="float-right">{{ number_format($payment_details->FSCBaseAmt, 2) }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-left">AREA SURCHARGE</td>
+                                            <td>
+                                                <span class="float-right surchargeTblDisp">{{ $payment_details->SURBaseAmt ?? '0.00' }}</span>
                                             </td>
                                         </tr>
                                         <tr>
