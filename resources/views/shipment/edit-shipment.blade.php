@@ -813,18 +813,25 @@
                             name="surchargeValue" id="surchargeValue" readonly>
 
                         <table class="table table-striped table-hover table-sm mb-1">
-                            <tr>
+                            {{-- <tr>
                                 <th>Account</th>
                                 <td id="accountNoDisp"></td>
-                            </tr>
+                            </tr> --}}
                             <tr>
                                 <th>Payment Terms</th>
                                 <td id="paymentTermsTblDisp"></td>
                             </tr>
                             <tr>
-                                <th>Zone</th>
-                                <td id="zoneTblDisp"></td>
+                                <th>Destination Country : Zone</th>
+                                <td >
+                                    <span id="destinationCountryTblDisp"></span> :
+                                    <span id="zoneTblDisp"></span>
+                                </td>
                             </tr>
+                            {{-- <tr>
+                                <th>Destination Country</th>
+                                <td id="destinationCountryTblDisp"></td>
+                            </tr> --}}
                             <tr class="" id="surchargeTblRow">
                                 <th>Area Surcharge</th>
                                 <td id="areaTblSurcharge"></td>
@@ -844,10 +851,6 @@
                             <tr>
                                 <th>Insurance Required</th>
                                 <td id="insuranceRequiredTblDisp"></td>
-                            </tr>
-                            <tr>
-                                <th>Destination Country</th>
-                                <td id="destinationCountryTblDisp"></td>
                             </tr>
                             <tr>
                                 <th>Payment Method</th>
@@ -930,10 +933,7 @@
                     <div class="col-md-6">
                         <div class="pricing card-deck flex-column flex-md-row mb-3">
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                <span
-                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In KES</span>
-
+                                <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
                                 <div class="card-body pt-0">
                                     <table class="table freight table-md">
                                         <tr>

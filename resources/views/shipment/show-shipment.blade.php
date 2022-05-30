@@ -636,10 +636,10 @@
                                name="netAmountPayable" value="" id="netAmountPayable" readonly>
 
                         <table class="table table-striped table-hover table-sm ">
-                            <tr>
+                            {{-- <tr>
                                 <th>Account</th>
                                 <td>{{ $shipment_package->UPSShipmentNo }}</td>
-                            </tr>
+                            </tr> --}}
                             <tr>
                                 <th>Payment Terms</th>
                                 <td>
@@ -652,13 +652,17 @@
                                     @if ($shipment_package->PaymentTerms == 'F/D')
                                         Free Domicile
                                     @endif
-
                                 </td>
                             </tr>
                             <tr>
-                                <th>Zone</th>
-                                <td>{{ $payment_details->Zone }}</td>
+                                <th>Destination Country : Zone</th>
+                                <td>{{ $ship_to_party_details->Country }} : {{ $payment_details->Zone }}</td>
                             </tr>
+
+                            {{-- <tr>
+                                <th>Destination Country</th>
+                                <td>{{ $ship_to_party_details->Country }}</td>
+                            </tr> --}}
                             <tr class="" id="">
                                 <th>Area Surcharge</th>
                                 <td id="">{{ ($payment_details->SURAmt > 0) ? 'Surcharge Applicable' : 'Surcharge Not Applicable' }}</td>
@@ -693,10 +697,6 @@
                             <tr>
                                 <th>Insurance Required</th>
                                 <td id="insuranceRequiredTblDisp">{{ $shipment_package->IsInsured ? 'YES' : 'No' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Destination Country</th>
-                                <td>{{ $ship_to_party_details->Country }}</td>
                             </tr>
                             <tr>
                                 <th>Payment Method</th>

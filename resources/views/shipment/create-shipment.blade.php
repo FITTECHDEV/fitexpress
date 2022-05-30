@@ -853,9 +853,16 @@
                                     <td id="paymentTermsTblDisp"></td>
                                 </tr>
                                 <tr>
-                                    <th>Zone</th>
-                                    <td id="zoneTblDisp"></td>
+                                    <th>Destination Country : Zone</th>
+                                    <td>
+                                        <span id="destinationCountryTblDisp"></span> :
+                                        <span id="zoneTblDisp"></span>
+                                    </td>
                                 </tr>
+                                {{-- <tr>
+                                    <th>Destination Country</th>
+                                    <td id="destinationCountryTblDisp"></td>
+                                </tr> --}}
                                 <tr class="" id="surchargeTblRow">
                                     <th>Area Surcharge</th>
                                     <td id="areaTblSurcharge"></td>
@@ -876,10 +883,7 @@
                                     <th>Insurance Required</th>
                                     <td id="insuranceRequiredTblDisp"></td>
                                 </tr>
-                                <tr>
-                                    <th>Destination Country</th>
-                                    <td id="destinationCountryTblDisp"></td>
-                                </tr>
+
                                 <tr>
                                     <th>Payment Method</th>
                                     <td>
