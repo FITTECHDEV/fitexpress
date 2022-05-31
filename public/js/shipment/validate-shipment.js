@@ -620,7 +620,11 @@ $(() => {
 
     setZipcodeValidation(shipToCountryOrTerritoryoption);
 
-    surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
+    let cc = $('#shipToCountryOrTerritory option:selected').attr('code');
+    let sc = $('#shipToCountryOrTerritory option:selected').attr('surcharge_criteria');
+    let zcode =(sc == 'Zipcode') ?  $('#shipToPostalZipCode').val() :  $('#shipToCity').val();
+
+    surchargeCheck(cc,zcode);
 
     function setZipcodeValidation(countrycode){
         let countryCode = (countrycode.attr('code'));
@@ -643,19 +647,18 @@ $(() => {
     }
 
     function surchargeCheck(countrycode, zipcode){
+        $('#smartwizard').smartWizard("loader", "show");
         let surchargeCriteria = $('#shipToCountryOrTerritory option:selected').attr('surcharge_criteria');
-            console.log(surchargeCriteria);
         if (surchargeCriteria == null || surchargeCriteria == undefined || surchargeCriteria == 'null') {
             $('#areaTblSurcharge').html('<span>Surcharge Not Applicable</span>');
             $('#surchargeRequired').val(false);
             $('#surchargeType').val('');
         }else{
-
-        let data = {
-            "countryCode" : countrycode,
-            "zipCode" : zipcode,
-            "criteria" : (surchargeCriteria == 'Zipcode') ? 'ZIpCode' : 'City',
-        };
+            let data = {
+                "countryCode" : countrycode,
+                "zipCode" :   (surchargeCriteria == 'Zipcode') ?  $('#shipToPostalZipCode').val() :  $('#shipToCity').val(),
+                "criteria" : (surchargeCriteria == 'Zipcode') ? 'ZIpCode' : 'City',
+            };
             if (countrycode && zipcode) {
                 $.ajax({
                         url: '/surcharge/check',
@@ -669,7 +672,6 @@ $(() => {
                                 $('#surchargeRequired').val(response.surcharge);
                                 $('#surchargeType').val(response.type);
                                 /*TODO: disable the submit button before the surcharge executes*/
-
                             }else{
                                 /*$('#surchargeTblRow').addClass('d-none');*/
                                 $('#areaTblSurcharge').html('<span>'+response.remark+'</span>');
@@ -683,6 +685,8 @@ $(() => {
                     });
             }
         }
+        $('#smartwizard').smartWizard("loader", "hide");
+
 
     }
 
@@ -826,7 +830,9 @@ $(() => {
                             return false;
                         }
                 }
+
                 let process_contract = processContract();
+
                 if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
@@ -894,12 +900,6 @@ $(() => {
             'surchargeCheck': $('#surchargeRequired').val(),
             'surchargeType': $('#surchargeType').val(),
         };
-        $( document ).ajaxStart(function() {
-            $('.overlay').show();
-          });
-          $( document ).ajaxStart(function() {
-            $('.overlay').hide();
-          });
 
         $.ajax({
             url: '/get-ups-contracts',
@@ -908,7 +908,6 @@ $(() => {
             "data": data,
             dataType: 'json',
             success: function(response) {
-                console.log(response);
                 if (response.Status === 'Failed') {
                     status = false;
                     swal({

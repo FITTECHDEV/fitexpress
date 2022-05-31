@@ -537,10 +537,10 @@ Route::get('/test/{id}', function ($id) {
 Route::get('/scm', function () {
     // $zc = new Surcharge();
     // dd($zc->surchargeCheck('FI','41149'));41149, N0G1H0
-    // $results = ZipCode::where('ZIpCode','1917')
+    // $results = ZipCode::where('ZIpCode','like', '%Hospicio%')
     //                     // ->orderBy('ZIpCode')
     //                     // ->where('CountryCode','FI')
-    //                     ->select('DestinationType as type')
+    //                     // ->select('DestinationType as type')
     //                     ->first();
     // dd($results);
     abort(404);

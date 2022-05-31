@@ -416,6 +416,8 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->ShipmentStatus = 'Pending';
             $fitExpressShipmentInfor->CreatedBy = $authUser->full_name;
             $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
+            $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired) ? 1 : 0;
+            $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? '' ;
             $fitExpressShipmentInfor->save();
 
             //* express product details
@@ -592,6 +594,10 @@ class ShipmentController extends Controller
                 "INSAPAmt" => (float)$payment_details[0]->InS_Amt,
                 "INSAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
                 "INSAPBaseAmt" => (float)$payment_details[0]->INS_Base_Amt,
+                    'SURAPAmt'=>  $payment_details[0]->Surcharge,
+                    'SURAPRate' => $payment_details[0]->SurchargeRate,
+                    'SURAPQty'=> $payment_details[0]->SurchargeQty,
+                    'SURAPBaseAmt'=>  $payment_details[0]->SurchargeBase,
                 "LastModifiedBy" => $authUser->full_name,
             ]);
             DB::commit();
@@ -1053,7 +1059,7 @@ class ShipmentController extends Controller
         $shipment->setService($service);
 
         // Set shipment description
-        $shipment->setDescription($shipments->GoodsDescription);
+        $shipment->setDescription(htmlspecialchars($shipments->GoodsDescription));
 
         foreach ($shipmentPackages as $shipmentPakcage) {
             // Add shipment Package
@@ -1091,7 +1097,7 @@ class ShipmentController extends Controller
             $package->setReferenceNumber2($referenceNumber2);
 
             // Add descriptions because it is a package
-            $package->setDescription($shipments->PackageDescription);
+            $package->setDescription(htmlspecialchars($shipments->PackageDescription));
 
             // Add this package
             $shipment->addPackage($package);
@@ -1765,6 +1771,8 @@ class ShipmentController extends Controller
                 'IsInsured' => $packageSummary->isInsured,
                 'ShipmentStatus' => 'Pending',
                 'LastModifiedBy' => $full_name,
+                'IsSurchargeApplicable'=> ($request->surchargeRequired) ? 1 : 0,
+                'SurchargeType'=> ($request->surchargeType) ?? '' ,
             ]);
 
             //*update product details
@@ -1943,7 +1951,7 @@ class ShipmentController extends Controller
             //cost
             $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
-
+            // dd($payment_details);
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 "FRTAPQty" => $payment_details[0]->Freight_Qty ?? null,
                 "FRTAPRate" => $payment_details[0]->Freight_Rate ?? null,
@@ -1962,6 +1970,11 @@ class ShipmentController extends Controller
                 "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
                 "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
                 "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
+                    // FIXME : add searcharge test
+                    'SURAPAmt'=>  $payment_details[0]->Surcharge,
+                    'SURAPRate' => $payment_details[0]->SurchargeRate,
+                    'SURAPQty'=> $payment_details[0]->SurchargeQty,
+                    'SURAPBaseAmt'=>  $payment_details[0]->SurchargeBase,
                 "LastModifiedBy" => $full_name,
             ]);
 
