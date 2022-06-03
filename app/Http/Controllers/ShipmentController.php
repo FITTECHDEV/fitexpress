@@ -417,7 +417,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->CreatedBy = $authUser->full_name;
             $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
             $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired) ? 1 : 0;
-            $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? '' ;
+            $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? '';
             $fitExpressShipmentInfor->save();
 
             //* express product details
@@ -527,8 +527,8 @@ class ShipmentController extends Controller
             $data['DeclaredValueCurr'] = 'USD'; //FIXME: default USD
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
-                $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0 ;
-                $data['surchargeType'] = ($request->surchargeType) ?? '' ;
+            $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0;
+            $data['surchargeType'] = ($request->surchargeType) ?? '';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
 
             // Revenue
@@ -564,10 +564,10 @@ class ShipmentController extends Controller
             $new_payment_details->NetPayable = $request->netAmountPayable;
             $new_payment_details->RefNo = $request->transactionID;
             // FIXME : add searcharge test
-                $new_payment_details->SURAmt =  $payment_details[0]->Surcharge;
-                $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
-                $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
-                $new_payment_details->SURBaseAmt =  $payment_details[0]->SurchargeBase;
+            $new_payment_details->SURAmt =  $payment_details[0]->Surcharge;
+            $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
+            $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
+            $new_payment_details->SURBaseAmt =  $payment_details[0]->SurchargeBase;
             //$new_payment_details->ReceiptNo = $receiptNo;
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
             $new_payment_details->CreatedBy = $authUser->full_name;
@@ -594,10 +594,10 @@ class ShipmentController extends Controller
                 "INSAPAmt" => (float)$payment_details[0]->InS_Amt,
                 "INSAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
                 "INSAPBaseAmt" => (float)$payment_details[0]->INS_Base_Amt,
-                    'SURAPAmt'=>  $payment_details[0]->Surcharge,
-                    'SURAPRate' => $payment_details[0]->SurchargeRate,
-                    'SURAPQty'=> $payment_details[0]->SurchargeQty,
-                    'SURAPBaseAmt'=>  $payment_details[0]->SurchargeBase,
+                'SURAPAmt' =>  $payment_details[0]->Surcharge,
+                'SURAPRate' => $payment_details[0]->SurchargeRate,
+                'SURAPQty' => $payment_details[0]->SurchargeQty,
+                'SURAPBaseAmt' =>  $payment_details[0]->SurchargeBase,
                 "LastModifiedBy" => $authUser->full_name,
             ]);
             DB::commit();
@@ -1106,13 +1106,13 @@ class ShipmentController extends Controller
         // Set Reference Number
         $referenceNumber = new ReferenceNumber;
         $referenceNumber->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
-        $referenceNumber->setValue($shipments->ShipmentReferenceNo1);
+        $referenceNumber->setValue(htmlentities($shipments->ShipmentReferenceNo1));
         // $referenceNumber->setBarCodeIndicator(1);
         $shipment->setReferenceNumber($referenceNumber);
 
         $referenceNumber2 = new ReferenceNumber;
         $referenceNumber2->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
-        $referenceNumber2->setValue($shipments->ShipmentReferenceNo2);
+        $referenceNumber2->setValue(htmlentities($shipments->ShipmentReferenceNo2));
         $shipment->setReferenceNumber2($referenceNumber2);
 
         // Shipment total weight
@@ -1130,7 +1130,6 @@ class ShipmentController extends Controller
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
             $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" => $account->userProfile->ShippingAccount)));
-
             // decrypt logins
             $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
             $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
@@ -1139,133 +1138,124 @@ class ShipmentController extends Controller
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
             $api = new Shipping($upsApiId, $upsLoginId, $upsLoginPassword, env('UPS_SANDBOX', true));
 
-            // $label_specs = new ShipmentRequestLabelSpecification('ZPL');
-            // $label_specs->setStockSizeHeight(4);
-            // $label_specs->setStockSizeWidth(6);
+            $label_specs = new ShipmentRequestLabelSpecification('ZPL');
+            $label_specs->setStockSizeHeight(4);
+            $label_specs->setStockSizeWidth(6);
 
-            $confirm = $api->confirm(Shipping::REQ_VALIDATE, $shipment);
+            $confirm = $api->confirm(Shipping::REQ_VALIDATE, $shipment,  $label_specs);
             // Confirm holds the digest you need to accept the result
             // dd($confirm);
             $track = '';
             if ($confirm) {
                 $accept = $api->accept($confirm->ShipmentDigest);
-                // dd(base64_decode($accept->PackageResults->LabelImage->HTMLImage));
+
+                $track = $accept->ShipmentIdentificationNumber;
+
+                $label_file = $track . '-AWB-label(s).pdf';
+                $awbPath = 'KE-UPS/AWB/' . $label_file;
+
+                $gi = '';
+                $isgi = '';
+                // dd($accept->PackageResults);
+
                 if (is_array($accept->PackageResults)) {
-                    $track = $accept->ShipmentIdentificationNumber;
-                    //init pdf for labels
-                    $label = new FPDF('L', 'mm', array(148, 210));
+                    $isgi =  base64_decode($accept->PackageResults[0]->LabelImage->InternationalSignatureGraphicImage);
+
                     foreach ($accept->PackageResults as $key => $packageResult) {
-                        // generate label
-                        $label_file = $packageResult->TrackingNumber . "-AWB.gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
-                        $base64_string = $packageResult->LabelImage->GraphicImage; //label string
-                        $ifp = fopen($label_file, 'wb'); //file
-                        fwrite($ifp, base64_decode($base64_string)); //create file
-                        // AWB Azure Blob Path
-                        $awbPath = 'KE-UPS/AWB/' . $label_file;
-                        $localPath = public_path('labels/' . $label_file);
+                        $gi .=  base64_decode($packageResult->LabelImage->GraphicImage) . '^FT';
 
-                        // store the file in the labels folder
-                        File::move($label_file, $localPath);
-                        // upload the files to azure blob
-                        Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
-                        fclose($ifp); //close the file
-
-                        // get the local files generate pdf
-                        try {
-                            $label->AddPage();
-                            $label->Image(($localPath), 2, 2, 206, 144);
-                        } catch (Exception $e) {
-                            Log::warning($e->getMessage());
-                        }
-                        // unlink local file
-                        File::delete($localPath);
                         $pkgId = $shipmentPackages[$key]->Id;
-                        //update the AWBFileName
+                        //update document  AWBFileName
                         DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
                             'AWBFilePath' => $awbPath,
                             'PackageTrackingNo' => $packageResult->TrackingNumber,
                             'AWBFileName' => $label_file,
                         ]);
 
-                        $data = [
+                        $this->processDocument([
                             'shipmentID' => $validated['shipmentID'],
                             'pkgId' => $pkgId,
                             'description' => 'AWB',
                             'documentName' => $label_file,
                             'documentPath' => $awbPath,
                             'user' => $account->full_name,
-                        ];
-
-                        $this->processDocument($data);
+                        ]);
                     }
-                    // get the shipment name
-                    $shipment_name = $accept->ShipmentIdentificationNumber . '-AWB-label(s).pdf';
-                    $awb_pdf_local_link = public_path('labels/' . $shipment_name);
-                    // AWB Azure Blob Path
-                    $awb_pdf_remote_link = 'KE-UPS/AWB/' . $shipment_name;
-                    try {
-                        $label->Output('F', $awb_pdf_local_link);
-                    } catch (Exception $e) {
-                        Log::warning($e->getMessage());
-                    }
-                    // push the file to azure
-                    Storage::disk('azure')->put($awb_pdf_remote_link, file_get_contents($awb_pdf_local_link));
-                    //delete local path
-                    File::delete($awb_pdf_local_link);
-                    $data = [
-                        'shipmentID' => $validated['shipmentID'],
-                        'pkgId' => Str::uuid(),
-                        'description' => 'AWB',
-                        'documentName' => $shipment_name,
-                        'documentPath' => $awb_pdf_remote_link,
-                        'user' => $account->full_name,
-                    ];
-                    $this->processDocument($data);
-                    // delete the local file
-                    // File::delete($awb_pdf_local_link);
                 } else {
-                    $track = $accept->PackageResults->TrackingNumber;
-                    // generate label
-                    $label_file = $accept->PackageResults->TrackingNumber . "-AWB.gif"; //label name pdf, png, gif, zpl, star, epl2 and spl.
-                    $base64_string = $accept->PackageResults->LabelImage->GraphicImage; //label string
-                    $ifp = fopen($label_file, 'wb'); //file
-                    fwrite($ifp, base64_decode($base64_string)); //create file
-                    // AWB Azure Blob Path
-                    $awbPath = 'KE-UPS/AWB/' . $label_file;
-                    // store the file in the labels folder
-                    File::move($label_file, 'labels/' . $label_file);
-                    $localPath = asset('labels/' . $label_file);
-                    // upload the files to azure blob
-                    //TODO: QUEUE UPLOAD DOCS
-                    Storage::disk('azure')->put($awbPath, file_get_contents($localPath));
-                    fclose($ifp); //close the file
-                    // unlink local file
-                    //    File::delete($localPath);
+                    $isgi =  base64_decode($accept->PackageResults->LabelImage->InternationalSignatureGraphicImage);
+                    $gi .=  base64_decode($accept->PackageResults->LabelImage->GraphicImage);
+
                     DB::table('FIT_ExpressProductDetails')->where('Id', $shipmentPackages[0]->Id)->update([
                         'AWBFilePath' => $awbPath,
                         'PackageTrackingNo' => $accept->PackageResults->TrackingNumber,
                         'AWBFileName' => $label_file,
                     ]);
-                    //Todo: return the values
-                    $data = [
+
+                    $this->processDocument([
                         'shipmentID' => $validated['shipmentID'],
                         'pkgId' => $shipmentPackages[0]->Id,
                         'description' => 'AWB',
                         'documentName' => $label_file,
                         'documentPath' => $awbPath,
                         'user' => $account->full_name,
-                    ];
-
-                    $this->processDocument($data);
+                    ]);
                 }
-                // shipment tracking number is the shipment identification number
-                // TODO: update package tracking number
-                FIT_ExpressShipmentInfo::where('Id', $validated['shipmentID'])->update([
+
+
+                // extract the shipment no
+                $compStr = trim($isgi);
+                $shipmentno = str_replace(' ', '', substr(explode('^F', $compStr)[2], 6));
+
+                // save the shipment response and no
+                FIT_ExpressShipmentInfo::where('id', $validated['shipmentID'])->update([
                     'UPSTrackingNo' =>  $track,
-                    // 'UPSShipmentNo' =>  $track,
+                    'UPSShipmentNo' =>   $shipmentno,
                     'ShipmentStatus' => 'Submitted',
-                    'UPSSubmitDate' => \Carbon\Carbon::now()
+                    'UPSSubmitDate' => \Carbon\Carbon::now(),
+                    'ZPLFileString' => $gi,
                 ]);
+                // generate the label
+                $curl = curl_init();
+                $headers =  array(
+                    "Accept: application/pdf",
+                    'X-Page-Size: A5',
+                    'X-Page-Orientation: Landscape',
+                    'X-Rotation: 90',
+                    'X-Page-Vertical-Align: Top',
+                    // 'X-Page-Layout: 1x2',//<column>x<row>
+                    'X-Page-Align: ',
+                    'X-Page-Vertical-Align: '
+                );
+                // adjust print density (8dpmm), label width (4 inches), label height (6 inches), and label index (0) as necessary
+                curl_setopt($curl, CURLOPT_URL, 'http://api.labelary.com/v1/printers/8dpmm/labels/5x8/');
+                curl_setopt($curl, CURLOPT_POST, TRUE);
+                curl_setopt($curl, CURLOPT_POSTFIELDS, $gi);
+                curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
+                curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+                $result = curl_exec($curl);
+
+                $filename = $track . '-AWB-label(s).pdf';
+                if (curl_getinfo($curl, CURLINFO_HTTP_CODE) == 200) {
+                    $file = fopen($filename, 'w');
+                    fwrite($file, $result);
+                    // upload file
+                    Storage::disk('azure')->put($awbPath, file_get_contents($filename));
+                    fclose($file);
+                    //delete local path
+                    // File::delete($filename);
+                    Log::notice('ZPL File Created.');
+                } else {
+                    Log::warning('Error:' . $result);
+                }
+                curl_close($curl);
+
+                //update the AWBFileName
+                DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
+                    'AWBFilePath' => $awbPath,
+                    'PackageTrackingNo' => $packageResult->TrackingNumber,
+                    'AWBFileName' => $label_file,
+                ]);
+
                 // update payment details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
                     'UPSTransportChg' => $accept->ShipmentCharges->TransportationCharges->MonetaryValue,
@@ -1328,10 +1318,10 @@ class ShipmentController extends Controller
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
         // pdf view
         $content = view('invoice', [
-                        'logo' => $logo,
-                        'data' => $invoiceShipmentData,
-                        'payment' => $payment
-                    ])->render();
+            'logo' => $logo,
+            'data' => $invoiceShipmentData,
+            'payment' => $payment
+        ])->render();
 
         $receiptFileName = $receipt_no . '-Receipt.pdf';
 
@@ -1405,11 +1395,11 @@ class ShipmentController extends Controller
 
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $shipmentMailData['paymentDetails']['receiptNo'] . '-Receipt.pdf');
             //one or many waybills
-            $label_path ='';
-            if(Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf')){
+            $label_path = '';
+            if (Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf')) {
                 $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf');
-            }else{
-                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/'.$shipmentMailData['shipmentInfo']['shipmentNo'] .'-AWB.gif');
+            } else {
+                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB.gif');
             }
             $data['mailToAttachment'] = [$invoice_path, $label_path];
         } else {
@@ -1438,13 +1428,13 @@ class ShipmentController extends Controller
             $data['mailTo'] = $shipFromPartyDetails->ContractEmailID;
 
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $paymentInformation->ReceiptNo . '-Receipt.pdf');
-                //            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
+            //            $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
 
-            $label_path ='';
-            if(Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf')){
+            $label_path = '';
+            if (Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf')) {
                 $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB-label(s).pdf');
-            }else{
-                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/'.$shipment_package->UPSTrackingNo .'-AWB.gif');
+            } else {
+                $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB.gif');
             }
 
             $data['mailToAttachment'] = [$invoice_path, $label_path];
@@ -1620,7 +1610,7 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-            //         dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
+        //         dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
             //file size
             $maxsize = 5000000; // bytes for 5 mb
@@ -1741,7 +1731,7 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
-            //         dd($packageSummary->docType, $packages);
+        //         dd($packageSummary->docType, $packages);
 
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
@@ -1771,8 +1761,8 @@ class ShipmentController extends Controller
                 'IsInsured' => $packageSummary->isInsured,
                 'ShipmentStatus' => 'Pending',
                 'LastModifiedBy' => $full_name,
-                'IsSurchargeApplicable'=> ($request->surchargeRequired) ? 1 : 0,
-                'SurchargeType'=> ($request->surchargeType) ?? '' ,
+                'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
+                'SurchargeType' => ($request->surchargeType) ?? '',
             ]);
 
             //*update product details
@@ -1904,8 +1894,8 @@ class ShipmentController extends Controller
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
-                $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0 ;
-                $data['surchargeType'] = ($request->surchargeType) ?? '' ;
+            $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0;
+            $data['surchargeType'] = ($request->surchargeType) ?? '';
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
@@ -1930,11 +1920,11 @@ class ShipmentController extends Controller
                 'INSAmt' => $payment_details[0]->InS_Amt ?? null,
                 'INSBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
-                 // FIXME : add searcharge test
-                    'SURAmt'=>  $payment_details[0]->Surcharge,
-                    'SURRate' => $payment_details[0]->SurchargeRate,
-                    'SURQty'=> $payment_details[0]->SurchargeQty,
-                    'SURBaseAmt'=>  $payment_details[0]->SurchargeBase,
+                // FIXME : add searcharge test
+                'SURAmt' =>  $payment_details[0]->Surcharge,
+                'SURRate' => $payment_details[0]->SurchargeRate,
+                'SURQty' => $payment_details[0]->SurchargeQty,
+                'SURBaseAmt' =>  $payment_details[0]->SurchargeBase,
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'RoundoffBase' => $request->roundAmnt,
@@ -1970,11 +1960,11 @@ class ShipmentController extends Controller
                 "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
                 "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
                 "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
-                    // FIXME : add searcharge test
-                    'SURAPAmt'=>  $payment_details[0]->Surcharge,
-                    'SURAPRate' => $payment_details[0]->SurchargeRate,
-                    'SURAPQty'=> $payment_details[0]->SurchargeQty,
-                    'SURAPBaseAmt'=>  $payment_details[0]->SurchargeBase,
+                // FIXME : add searcharge test
+                'SURAPAmt' =>  $payment_details[0]->Surcharge,
+                'SURAPRate' => $payment_details[0]->SurchargeRate,
+                'SURAPQty' => $payment_details[0]->SurchargeQty,
+                'SURAPBaseAmt' =>  $payment_details[0]->SurchargeBase,
                 "LastModifiedBy" => $full_name,
             ]);
 

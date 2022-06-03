@@ -3,6 +3,7 @@
 use App\Http\Controllers\SCMController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
+use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
@@ -22,6 +23,18 @@ use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
 use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\File;
+use Ups\Entity\Address;
+use Ups\Entity\Dimensions;
+use Ups\Entity\Package;
+use Ups\Entity\PaymentInformation;
+use Ups\Entity\ReferenceNumber;
+use Ups\Entity\Service;
+use Ups\Entity\ShipFrom;
+use Ups\Entity\ShipmentRequestLabelSpecification;
+use Ups\Entity\ShipmentTotalWeight;
+use Ups\Entity\ShipTo;
+use Ups\Entity\UnitOfMeasurement;
+use Ups\Shipping;
 
 Auth::routes(['register' => false]);
 
@@ -166,11 +179,9 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
         $disk = Storage::disk('azure');
         if (\request()->has('multiple') &&   \request()->multiple) {
-
             $awb_label_name = $fileName . '-AWB-label(s).pdf';
             $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
             $awb_label_remote_url = $disk->url($awb_label_url);
-
             if (!$disk->exists($awb_label_url)) {
                 // get file names form packagedetails
                 // get the shipment info id get its packages with awbfile name
@@ -195,7 +206,7 @@ Route::group(['middleware' => 'auth'], function () {
                             $pdf->AddPage();
                             $pdf->Image($remoteUrl, 2, 2, 206, 144);
                         }
-    //                        dd($db_filenames);
+                        //                        dd($db_filenames);
                         $file_name = explode('.', $db_filenames[0])[0];
                         $pdf->Output('I', $file_name . '-label(s).pdf');
                         exit;
@@ -283,20 +294,20 @@ Route::group(['middleware' => 'auth'], function () {
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
             $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
 
-        //            dd($shipmentIdentificationNumber);
+            //            dd($shipmentIdentificationNumber);
 
             $xml_row = '<?xml version="1.0" encoding="UTF-8"?>
                          <AccessRequest xml:lang="en-US">
-                            <AccessLicenseNumber>'.$upsApiId.'</AccessLicenseNumber>
-                            <UserId>'.$upsLoginId.'</UserId>
-                            <Password>'.$upsLoginPassword.'</Password>
+                            <AccessLicenseNumber>' . $upsApiId . '</AccessLicenseNumber>
+                            <UserId>' . $upsLoginId . '</UserId>
+                            <Password>' . $upsLoginPassword . '</Password>
                          </AccessRequest>
                       <?xml version="1.0" encoding="UTF-8"?>
                       <VoidShipmentRequest>
                         <Request>
                            <RequestAction>1</RequestAction>
                         </Request>
-                           <ShipmentIdentificationNumber>'.$shipmentIdentificationNumber.'</ShipmentIdentificationNumber>
+                           <ShipmentIdentificationNumber>' . $shipmentIdentificationNumber . '</ShipmentIdentificationNumber>
                       </VoidShipmentRequest>';
             // dd($xml_row);
             $clean_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $xml_row);
@@ -321,7 +332,7 @@ Route::group(['middleware' => 'auth'], function () {
 
             $response = curl_exec($curl);
 
-           dd($response);
+            dd($response);
             // check for curl errors
             if (curl_errno($curl)) {
                 $error_msg = curl_error($curl);
@@ -350,7 +361,7 @@ Route::group(['middleware' => 'auth'], function () {
                     @status=@status OUTPUT,
                     @Remark =@Remark OUTPUT
                     Select @Status as Status, @Remark as Remark',
-                        [$request->shipmentID]
+                    [$request->shipmentID]
                 );
                 Log::info($cancel_status[0]->Remark);
                 // update shipment status to cancelled
@@ -435,33 +446,33 @@ Route::post('getCompanyData', function () {
 });
 
 
-Route::get('/zipcode/validation',function(){
+Route::get('/zipcode/validation', function () {
     $countryCode = \request()->countryCode;
     if (empty($countryCode)) {
-        return ['maxLength'=> '','minLength' => ''];
+        return ['maxLength' => '', 'minLength' => ''];
     }
     $zipCode = new ZipCode();
     $results = $zipCode->validation($countryCode);
 
     return $results;
-
 });
 /** Surcharge check */
-Route::get('/surcharge/check',function(){
+Route::get('/surcharge/check', function () {
     $countrycode = \request()->countryCode;
     $zipcode = \request()->zipCode;
     $criteria = \request()->criteria;
     if (empty($countrycode) || empty($zipcode)) {
-        return ['surcharge' => '',
-                'type' => '',
-                'remark' => '',];
+        return [
+            'surcharge' => '',
+            'type' => '',
+            'remark' => '',
+        ];
     }
 
     $surcharge = new Surcharge();
     $results = $surcharge->surchargeCheck($countrycode, $zipcode, $criteria);
 
     return $results;
-
 });
 /**
  * TEST ROUTES
@@ -518,7 +529,7 @@ Route::get('/test/{id}', function ($id) {
     $data = file_get_contents($path);
     $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
 
-    $invoiceShipmentData['ReceiptNo'] = $rcpt ;
+    $invoiceShipmentData['ReceiptNo'] = $rcpt;
 
     //    dd($invoiceShipmentData);
     // pdf
@@ -876,4 +887,376 @@ Route::get('/scm', function () {
     // create the XMl
     // push to scm
     // store response
+});
+
+Route::get('shipment_test', function () {
+
+    $account = Auth::user();
+    $validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
+
+    $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+    })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+        $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+        $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+    })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+        $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+    })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+        $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+    })
+        ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
+        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+        ->whereNull('PRD.DeletedOn')
+        ->where('PRD.IsDeleted', 0)
+        ->where('PRD.IsActive', 1)
+        ->select([
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.ShipFromAttentionName AS ShipFromAttentionName',
+            'SF.AddressLine1          AS ShipFromAddressLine1',
+            'SF.AddressLine2          AS ShipFromAddressLine2',
+            'SF.PinCode               AS ShipFromPinCode',
+            'SF.City                  AS ShipFromCity',
+            'SF.ProvinceCode          AS ShipFromProvinceCode',
+            'SF.CountryCode           AS ShipFromCountryCode',
+            'SF.ContractEmailID       AS ShipFromContractEmailID',
+            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
+            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
+
+            'ST.CompanyName           AS ShipToCompanyName',
+            'ST.CompanyName           AS ShipToCompanyName',
+            'ST.ShipFromAttentionName AS ShipToAttentionName',
+            'ST.AddressLine1          AS ShipToAddressLine1',
+            'ST.AddressLine2          AS ShipToAddressLine2',
+            'ST.PinCode               AS ShipToPinCode',
+            'ST.City                  AS ShipToCity',
+            'ST.ProvinceCode          AS ShipToProvinceCode',
+            'ST.CountryCode           AS ShipToCountryCode',
+            'ST.ContractEmailID       AS ShipToContractEmailID',
+            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
+            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+        ])->first();
+
+    $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
+        ->select(
+            'Id',
+            'Length AS Length',
+            'Width AS Width',
+            'Height AS Height',
+            'ChgWeight AS ChgWeight',
+            'Packages AS Packages',
+            'PackageType AS PackageType',
+            'Description AS PackageDescription',
+            'ProductReferenceNo1',
+            'ProductReferenceNo2',
+            'ProductBarcodeIndicator',
+            'ProductInsuranceRequired'
+        )
+        ->get();
+
+    // dd($shipments, $shipmentPackages);
+
+    if (empty($shipments)) {
+        dd('No Shipment Found. ID: ' . $validated['shipmentID']);
+    }
+    // Start shipment
+    $shipment = new \Ups\Entity\Shipment;
+    // Set shipper
+    $shipper = $shipment->getShipper();
+    $shipper->setShipperNumber($account->userProfile->ShippingAccount);
+    $shipper->setName(htmlentities($shipments->ShipFromCompanyName));
+    $shipper->setCompanyName(htmlentities($shipments->ShipFromCompanyName));
+    $shipper->setAttentionName(htmlentities($shipments->ShipFromAttentionName));
+    $shipperAddress = $shipper->getAddress();
+    $shipperAddress->setAddressLine1(htmlentities($shipments->ShipFromAddressLine1));
+    $shipperAddress->setAddressLine2(htmlentities($shipments->ShipFromAddressLine2));
+    $shipperAddress->setPostalCode($shipments->ShipFromPinCode);
+    $shipperAddress->setCity($shipments->ShipFromCity);
+    $shipperAddress->setStateProvinceCode($shipments->ShipFromProvinceCode); // required in US
+    $shipperAddress->setCountryCode($shipments->ShipFromCountryCode);
+    $shipper->setAddress($shipperAddress);
+    $shipper->setEmailAddress($shipments->ShipFromContractEmailID);
+    $shipper->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ShipFromContactPhoneNo);
+    $shipment->setShipper($shipper);
+    // dd($shipments->ShipFromAddressLine1);
+    // ship To
+    $shipTo = new ShipTo();
+    $shipToAddress = new Address();
+    $shipToAddress->setAddressLine1(htmlentities($shipments->ShipToAddressLine1));
+    $shipToAddress->setAddressLine2(htmlentities($shipments->ShipToAddressLine2));
+    $shipToAddress->setPostalCode($shipments->ShipToPinCode);
+    $shipToAddress->setCity($shipments->ShipToCity);
+    $shipToAddress->setStateProvinceCode($shipments->ShipToProvinceCode);  // Required in US
+    $shipToAddress->setCountryCode($shipments->ShipToCountryCode);
+    $shipTo->setAddress($shipToAddress);
+    $shipTo->setCompanyName(htmlentities($shipments->ShipToCompanyName));
+    $shipTo->setAttentionName(htmlentities($shipments->ShipToAttentionName));
+    $shipTo->setEmailAddress($shipments->ShipToContractEmailID);
+    $shipTo->setPhoneNumber($shipments->ShipToContactPhoneNoCode . '' . $shipments->ShipToContactPhoneNo);
+    $shipment->setShipTo($shipTo);
+
+    // From address
+    $shipFrom = new ShipFrom();
+    $shipFromAddress = new Address();
+    $shipFromAddress->setAddressLine1($shipments->ShipFromAddressLine1);
+    $shipFromAddress->setAddressLine2($shipments->ShipFromAddressLine2);
+    $shipFromAddress->setPostalCode($shipments->ShipFromPinCode);
+    $shipFromAddress->setCity($shipments->ShipFromCity);
+    $shipFromAddress->setStateProvinceCode($shipments->ShipFromProvinceCode);
+    $shipFromAddress->setCountryCode($shipments->ShipFromCountryCode);
+    $shipFrom->setAddress($shipFromAddress);
+    $shipFrom->setName($shipments->ShipFromCompanyName);
+    // $shipFrom->getName()
+    $shipFrom->setAttentionName($shipments->ShipFromAttentionName);
+    $shipFrom->setCompanyName($shipments->ShipFromCompanyName);
+    $shipFrom->setEmailAddress($shipments->ShipFromContractEmailID);
+    $shipFrom->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ShipFromContactPhoneNo);
+    $shipment->setShipFrom($shipFrom);
+
+    // Set shipment service
+    $service = new Service();
+    $service->setCode('65'); //'UPS Worldwide Saver'
+    $service->setDescription($service->getName());
+    $shipment->setService($service);
+
+    // Set shipment description
+    $shipment->setDescription(htmlspecialchars($shipments->GoodsDescription));
+
+    foreach ($shipmentPackages as $shipmentPakcage) {
+        // Add shipment Package
+        $package = new Package();
+        $package->getPackagingType()->setCode($shipments->PackageType ?? '02'); // 02 my package 01 letter/envelope
+        $package->getPackageWeight()->setWeight($shipmentPakcage->ChgWeight);
+        $weightUnit = new UnitOfMeasurement;
+        $weightUnit->setCode(UnitOfMeasurement::UOM_KGS); //KGS
+        $weightUnit->setDescription('Kilograms');
+        $package->getPackageWeight()->setUnitOfMeasurement($weightUnit);
+
+        // Set dimensions
+        $dimensions = new Dimensions();
+        $dimensions->setHeight($shipmentPakcage->Height);
+        $dimensions->setWidth($shipmentPakcage->Width);
+        $dimensions->setLength($shipmentPakcage->Length);
+        $unit = new UnitOfMeasurement();
+        $unit->setCode(UnitOfMeasurement::UOM_CM); //CM
+        $unit->setDescription('Centimeters');
+        $dimensions->setUnitOfMeasurement($unit);
+        $package->setDimensions($dimensions);
+
+        //TODO: set Product reference number one
+        $referenceNumber = new ReferenceNumber;
+        $referenceNumber->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+        $referenceNumber->setValue($shipmentPakcage->ProductReferenceNo1);
+        $referenceNumber->setBarCodeIndicator($shipmentPakcage->ProductBarcodeIndicator);
+        $package->setReferenceNumber($referenceNumber);
+
+        //TODO: set Product reference number two
+        $referenceNumber2 = new ReferenceNumber;
+        $referenceNumber2->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+        $referenceNumber2->setValue($shipmentPakcage->ProductReferenceNo2);
+        // $referenceNumber2->setBarCodeIndicator($shipmentPakcage->ProductBarcodeIndicator);
+        $package->setReferenceNumber2($referenceNumber2);
+
+        // Add descriptions because it is a package
+        $package->setDescription(htmlspecialchars($shipments->PackageDescription));
+
+        // Add this package
+        $shipment->addPackage($package);
+    }
+
+    // Set Reference Number
+    $referenceNumber = new ReferenceNumber;
+    $referenceNumber->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+    $referenceNumber->setValue($shipments->ShipmentReferenceNo1);
+    // $referenceNumber->setBarCodeIndicator(1);
+    $shipment->setReferenceNumber($referenceNumber);
+
+    $referenceNumber2 = new ReferenceNumber;
+    $referenceNumber2->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+    $referenceNumber2->setValue($shipments->ShipmentReferenceNo2);
+    $shipment->setReferenceNumber2($referenceNumber2);
+
+    // Shipment total weight
+    $shipmentTotalWeight = new ShipmentTotalWeight();
+    $shipmentTotalWeight->setWeight($shipments->TotalChgWeight);
+    $shipmentTotalWeight->setUnitOfMeasurement($weightUnit);
+    $shipment->setShipmentTotalWeight($shipmentTotalWeight);
+
+    //shipment number of packages
+    $shipment->setNumOfPiecesInShipment($shipments->TotalPackages);
+
+    // dd($shipment);
+    // exit();
+    // Get shipment info
+    try {
+        // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
+        $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" => $account->userProfile->ShippingAccount)));
+
+        // decrypt logins
+        $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
+        $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
+        $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
+        // dd($upsLoginPassword,$upsLoginId,$upsApiId,$account->userProfile->ShippingAccount);
+        // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
+        $api = new Shipping($upsApiId, $upsLoginId, $upsLoginPassword, env('UPS_SANDBOX', true));
+
+        $label_specs = new ShipmentRequestLabelSpecification('ZPL');
+        $label_specs->setStockSizeHeight(4);
+        $label_specs->setStockSizeWidth(6);
+
+        $confirm = $api->confirm(Shipping::REQ_VALIDATE, $shipment, $label_specs);
+        // Confirm holds the digest you need to accept the result
+        $track = '';
+        if ($confirm) {
+
+            $accept = $api->accept($confirm->ShipmentDigest);
+            // dd($accept);
+            $track = $accept->ShipmentIdentificationNumber;
+
+            $label_file = $track . '-AWB-label(s).pdf';
+            $awbPath = 'KE-UPS/AWB/' . $label_file;
+
+            $gi = '';
+            $isgi = '';
+
+            if (is_array($accept->PackageResults)) {
+                $isgi =  base64_decode($accept->PackageResults[0]->LabelImage->InternationalSignatureGraphicImage);
+
+                foreach ($accept->PackageResults as $key => $packageResult) {
+                    $gi .=  base64_decode($packageResult->LabelImage->GraphicImage) . '^FT';
+
+                    $pkgId = $shipmentPackages[$key]->Id;
+                    //update document  AWBFileName
+                    DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
+                        'AWBFilePath' => $awbPath,
+                        'PackageTrackingNo' => $packageResult->TrackingNumber,
+                        'AWBFileName' => $label_file,
+                    ]);
+
+                    $data = [
+                        'shipmentID' => $validated['shipmentID'],
+                        'pkgId' => $pkgId,
+                        'description' => 'AWB',
+                        'documentName' => $label_file,
+                        'documentPath' => $awbPath,
+                        'user' => $account->full_name,
+                    ];
+                    $expressDocument = new FIT_ExpressDocument();
+                    $expressDocument->Id = Str::uuid();
+                    $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
+                    $expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
+                    $expressDocument->DocumentType = $data['description'];
+                    $expressDocument->Name = $data['documentName'];
+                    $expressDocument->FilePath = $data['documentPath'];
+                    $expressDocument->CreatedBy = $data['user'];
+                    $expressDocument->LastModifiedBy = $data['user'];
+                    $expressDocument->CreatedOn = Carbon::now();
+                    $expressDocument->LastModifiedOn = Carbon::now();
+                    $expressDocument->save();
+                }
+            } else {
+                $isgi =  base64_decode($accept->PackageResults->LabelImage->InternationalSignatureGraphicImage);
+                $gi .=  base64_decode($accept->PackageResults->LabelImage->GraphicImage);
+
+                DB::table('FIT_ExpressProductDetails')->where('Id', $shipmentPackages[0]->Id)->update([
+                    'AWBFilePath' => $awbPath,
+                    'PackageTrackingNo' => $accept->PackageResults->TrackingNumber,
+                    'AWBFileName' => $label_file,
+                ]);
+                $data = [
+                    'shipmentID' => $validated['shipmentID'],
+                    'pkgId' => $shipmentPackages[0]->Id,
+                    'description' => 'AWB',
+                    'documentName' => $label_file,
+                    'documentPath' => $awbPath,
+                    'user' => $account->full_name,
+                ];
+                $expressDocument = new FIT_ExpressDocument();
+                $expressDocument->Id = Str::uuid();
+                $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
+                $expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
+                $expressDocument->DocumentType = $data['description'];
+                $expressDocument->Name = $data['documentName'];
+                $expressDocument->FilePath = $data['documentPath'];
+                $expressDocument->CreatedBy = $data['user'];
+                $expressDocument->LastModifiedBy = $data['user'];
+                $expressDocument->CreatedOn = Carbon::now();
+                $expressDocument->LastModifiedOn = Carbon::now();
+                $expressDocument->save();
+            }
+
+
+            // extract the shipment no
+            $compStr = trim($isgi);
+            $shipmentno = str_replace(' ', '', substr(explode('^F', $compStr)[2], 6));
+
+            // save the shipment response and no
+            FIT_ExpressShipmentInfo::where('id', $validated['shipmentID'])->update([
+                'UPSTrackingNo' =>  $track,
+                'UPSShipmentNo' =>   $shipmentno,
+                'ShipmentStatus' => 'Submitted',
+                'UPSSubmitDate' => \Carbon\Carbon::now(),
+                'ZPLFileString' => $gi,
+            ]);
+            // generate the label
+            $curl = curl_init();
+            $headers =  array(
+                "Accept: application/pdf",
+                'X-Page-Size: A4',
+                'X-Page-Orientation: Portrait',
+                'X-Rotation: 90',
+                'X-Page-Vertical-Align: Top',
+                // 'X-Page-Layout: 1x2',//<column>x<row>
+                'X-Page-Align: ',
+                'X-Page-Vertical-Align: '
+            );
+            // adjust print density (8dpmm), label width (4 inches), label height (6 inches), and label index (0) as necessary
+            curl_setopt($curl, CURLOPT_URL, 'http://api.labelary.com/v1/printers/8dpmm/labels/5x8/');
+            curl_setopt($curl, CURLOPT_POST, TRUE);
+            curl_setopt($curl, CURLOPT_POSTFIELDS, $gi);
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
+            curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+            $result = curl_exec($curl);
+
+            $filename = $track . '-AWB-label(s).pdf';
+            if (curl_getinfo($curl, CURLINFO_HTTP_CODE) == 200) {
+                $file = fopen($filename, 'w');
+                fwrite($file, $result);
+                // upload file
+                Storage::disk('azure')->put($awbPath, file_get_contents($filename));
+                fclose($file);
+                //delete local path
+                // File::delete($filename);
+                Log::notice('ZPL File Created.');
+            } else {
+                Log::warning('Error:' . $result);
+            }
+            curl_close($curl);
+
+            //update the AWBFileName
+            DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
+                'AWBFilePath' => $awbPath,
+                'PackageTrackingNo' => $packageResult->TrackingNumber,
+                'AWBFileName' => $label_file,
+            ]);
+
+            // update payment details
+            FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
+                'UPSTransportChg' => $accept->ShipmentCharges->TransportationCharges->MonetaryValue,
+                'UPSServiceChg' => $accept->ShipmentCharges->ServiceOptionsCharges->MonetaryValue,
+                'UPSTotalChg' => $accept->ShipmentCharges->TotalCharges->MonetaryValue,
+                'UPSBillingWeight' => $accept->BillingWeight->Weight
+            ]);
+        }
+    } catch (Exception $e) {
+        dd($e->getMessage());
+    }
 });

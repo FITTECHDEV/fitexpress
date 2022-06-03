@@ -75,6 +75,7 @@ class Surcharge extends Model
 
         // if ($found) {
         $feedback = ZipCode::where($criteria, $zipCode)
+        ->where('CountryCode',$countryCode)
             ->select('DestinationType as type')
             ->first();
         if ($feedback) {
