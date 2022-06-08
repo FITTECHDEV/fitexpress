@@ -142,6 +142,15 @@
     <br>
     <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">
         This is computer generated cash sale and does not require any authorized Signature.
+        <span style="font-size: 7px;">
+            Terms & Conditions
+            1.	PIN NO: P051124154Q
+            2.	Payments are due on demand
+            3.	Without prejudice all overdue accounts will attract an interest of 2% P.M. from the date of default until the account is fully settled.
+            4.	All transactions accepted without obligation and are subject to our standard trading conditions (Available on request).
+            5.	Invoice / Receipt disputes must be communicated, in writing, within (14) days of receipt
+            6.	E. & O. E.
+        </span>
     </div>
 </div>
 </body>
