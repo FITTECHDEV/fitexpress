@@ -2100,7 +2100,7 @@ class ShipmentController extends Controller
         // dd($tracking_number);
         try {
 
-            $tracking = new Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'), true);
+            $tracking = new Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'));
             $track =  $tracking->track($tracking_number)->Package->Activity;
             return response()->json([
                 'trackingNumber' => $tracking_number,

@@ -488,6 +488,9 @@ Route::get('/surcharge/check', function () {
 Route::get('/test/{id}', function ($id) {
 
     abort(404);
+
+    $id = '7D1D87AD-9164-4926-B87B-B149A4D10969';
+
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -842,7 +845,7 @@ Route::get('/scm', function () {
 });
 
 Route::get('shipment_test', function () {
-abort(404);
+    abort(404);
     $account = Auth::user();
     $validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
 
