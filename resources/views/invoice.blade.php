@@ -19,14 +19,17 @@
     </style>
 </head>
 <body>
-<div style="border: 1 solid black; margin-top: 20px;">
+<div style="border: 1 solid black; margin-top: 15px; margin-left: 30px;">
     <table id="header">
         <tr>
             <td>
-                <img src="{{$logo}}" style="width:160"/>
+                <div style="text-align: left">
+                    <img src="{{$logo}}" style="width:130;"/>
+                </div>
+
             </td>
             <td>
-                <div style="width:390">
+                <div style="width:330; ">
                     Freight In Time<br/>
                     FIT Building<br/>
                     JKIA, Second Freight Lane<br/>
@@ -48,13 +51,12 @@
                 <h4>Cash Sale</h4>
             </th>
         </tr>
-
     </table>
 
     <table id="body">
         <tr>
             <td>
-                <div style="height:130; margin-right: 20px; margin-left: 10px ">
+                <div style="height:100; margin-right: 10px; margin-left: 5px; ">
                     <table class="">
                         <tr style="width: 380;">
                             <th colspan="2">
@@ -99,13 +101,13 @@
                 </div>
             </td>
             <td>
-                <div style="height:150; margin-right: 5px">
+                <div style="height:100; margin-right: 5px; ">
                     <table class="">
                         <tr>
                             <th>
-                                <div style="width: 150">PAYMENT DETAILS</div>
+                                <div style="width: 150; ">PAYMENT DETAILS</div>
                             </th>
-                            <th style="text-align: right; width:170"></th>
+                            <th style="text-align: right; width:90; "></th>
                         </tr>
                         <tr class="">
                             <td>Payment Mode</td>
@@ -126,7 +128,7 @@
         </tr>
     </table>
 
-    <div style="text-align: center; width: 700; margin:auto;">
+    <div style="text-align: center; width: 700; margin-left: 5px;">
         <p>
             Amount Received from <b>{{ $data['ShipFromAttentionName'] }} </b> For {{ $data['CompanyName'] }}
             of
@@ -140,18 +142,19 @@
             </b>), for shipment Details Mentioned Above. </p>
     </div>
     <br>
+    <br>
     <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">
-        This is computer generated cash sale and does not require any authorized Signature.
-        <span style="font-size: 7px;">
-            Terms & Conditions
-            1.	PIN NO: P051124154Q
-            2.	Payments are due on demand
-            3.	Without prejudice all overdue accounts will attract an interest of 2% P.M. from the date of default until the account is fully settled.
-            4.	All transactions accepted without obligation and are subject to our standard trading conditions (Available on request).
-            5.	Invoice / Receipt disputes must be communicated, in writing, within (14) days of receipt
-            6.	E. & O. E.
-        </span>
+        This is computer generated cash sale and does not require any authorized Signature. <br>
     </div>
+    <div style="text-align: left;font-size: 8px; margin: 2px 10px;">
+            Terms & Conditions <br>
+            1.	PIN NO: P051124154Q <br>
+            2.	Payments are due on demand<br>
+            3.	Without prejudice all overdue accounts will attract an interest of 2% P.M. from the date of default until the account is fully settled.<br>
+            4.	All transactions accepted without obligation and are subject to our standard trading conditions (Available on request).<br>
+            5.	Invoice / Receipt disputes must be communicated, in writing, within (14) days of receipt<br>
+            6.	E. & O. E.<br>
+        </div>
 </div>
 </body>
 </html>

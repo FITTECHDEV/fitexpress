@@ -26,8 +26,37 @@
                     class="badge badge-{{ $shipment_package->ShipmentStatus == 'Cancelled' ? 'danger' : ($shipment_package->ShipmentStatus == 'Pending' ? 'warning' : 'success') }}">{{ strtoupper($shipment_package->ShipmentStatus) }}</span></span>
             {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button> --}}
             @if ($user->canCancelShipment() && $shipment_package->ShipmentStatus != 'Cancelled' && $shipment_package->ShipmentStatus != 'Delivered')
-                <a href="#" id="cancelShipment" class="btn btn-sm btn-outline-warning  ml-1 float-right cancelShipment">
-                    <i class="icofont-close"></i> Cancel</a>
+                <a href="#"class="btn btn-sm btn-outline-warning  ml-1 float-right" data-toggle="modal" data-target="#cancelShipmentModal">
+                    <i class="icofont-close"></i> Cancel
+                </a>
+
+                  <!-- Cancel Shipment Modal -->
+                <div class="modal fade cancelShipmentModal" id="cancelShipmentModal"  tabindex="-1" role="dialog" aria-labelledby="cancelShipmentModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                        <h5 class="modal-title text-capitalize" id="cancelShipmentModalLabel">Cancel Shipment</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="cancelShipmentForm" class="cancelShipmentForm">
+                                <div class="form-group">
+                                    <label for="cancelReason">Select Cancel Reason :</label>
+                                    <select name="cancelReason" class="form-control form-control-md" id="cancelReason" class="cancelReason">
+                                        <option value="" disabled selected></option>
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="submitCancelButton">Cancel Shipment</button>
+                        </div>
+                    </div>
+                    </div>
+                </div>
             @endif
             @if ($user->canCreateShipment())
                 <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
@@ -722,7 +751,7 @@
                             <tr>
                                 <th>Label(s)</th>
                                 <td>
-{{--                                    onclick='copyText(this)' data-toggle="tooltip" title="Click to copy"--}}
+         {{--                                    onclick='copyText(this)' data-toggle="tooltip" title="Click to copy"--}}
                                     <span >
                                         @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                             &nbsp;
@@ -959,7 +988,6 @@
                     {{-- end of right column --}}
                 </div>
                 {{-- /end of outer row --}}
-
             </div>
         </div>
         </div>
@@ -991,14 +1019,12 @@
     </style>
 @endsection
 @section('scripts')
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
-    {{-- <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script> --}}
+    {{-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script> --}}
 
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
     </script>
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
-    {{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script> --}}
 
     <script>
         /**Function to copy text */
@@ -1016,61 +1042,75 @@
         let bank_charges = `{{ $user->bankCharges() }}`;
         $(document).ready(function () {
 
+            let cancelReasons = JSON.parse(@json($cancelShipmentReasons));
+
+            cancelReasons.forEach(element => {
+                    /*update the cancel shipment options*/
+                    $('#cancelReason').append('<option value="'+element.ID+'">'+element.Description+'</option>')
+            });
+
             /*Cancel Shipment*/
-            $('#cancelShipment').on('click', function () {
+            $('#submitCancelButton').on('click', function () {
+                if ($('#cancelReason').val() == '' || $('#cancelReason').val() == null || $('#cancelReason').val() == undefined) {
+                    $('#cancelReason').addClass('is-invalid');
+                }else{
+                    $('#cancelReason').removeClass('is-invalid');
+                    $('#cancelShipmentForm')[0].reset();
+                    $(".cancelShipmentModal").modal('hide');
 
-                swal({
-                    title: "Confirm !!",
-                    text: "Confirm Cancel Shipment !!",
-                    icon: "warning",
-                    buttons: true,
-                    dangerMode: false,
-                }).then((willCancel) => {
-                    if (willCancel) {
-                        /*Ajax to update shipment status*/
-                        let si = `{{ $shipment_package->Id }}`;
-                        let shipIDNo = `{{ $shipment_package->UPSTrackingNo }}`;
-                        $('.overlay').toggle('show');
-                        $.ajax({
-                            url: '/cancel/shipment',
-                            type: 'POST',
-                            data: {
-                                "shipmentID": si,
-                                "cancelReason": '',
-                                "shipmentIdentificationNumber": shipIDNo
-                            },
-                            success: function (response) {
-                                $('.overlay').toggle('hide');
+                    swal({
+                        title: "Confirm !!",
+                        text: "Confirm Cancel Shipment !!",
+                        icon: "warning",
+                        buttons: true,
+                        dangerMode: false,
+                    }).then((willCancel) => {
+                        if (willCancel) {
+                            /*Ajax to update shipment status*/
+                            let si = `{{ $shipment_package->Id }}`;
+                            let shipIDNo = `{{ $shipment_package->UPSTrackingNo }}`;
+                            $('.overlay').toggle('show');
+                            $.ajax({
+                                url: '/cancel/shipment',
+                                type: 'POST',
+                                data: {
+                                    "shipmentID": si,
+                                    "cancelReason": $('#cancelReason').text(),
+                                    "shipmentIdentificationNumber": shipIDNo
+                                },
+                                success: function (response) {
+                                    $('.overlay').toggle('hide');
 
-                                if (response.Response.ResponseStatusCode == 1) {
-                                    swal({
-                                        title: response.Response.ResponseStatusDescription,
-                                        text: "SHIPMENT CANCELLED",
-                                        icon: "success"
-                                    }).then(function () {
-                                        window.location.reload();
-                                    });
-                                } else {
-                                    swal({
-                                        title: response.Response.ResponseStatusDescription,
-                                        text: response.Response.Error.ErrorCode+':'+response.Response.Error.ErrorDescription,
-                                        icon: "warning"
-                                    }).then(function () {
-                                        window.location.reload();
-                                    });
+                                    if (response.ResponseStatusCode == 1) {
+                                        swal({
+                                            title: response.ResponseStatusDescription,
+                                            text: "SHIPMENT CANCELLED",
+                                            icon: "success"
+                                        }).then(function () {
+                                            window.location.reload();
+                                        });
+                                    } else {
+                                        swal({
+                                            title: response.ResponseStatusDescription,
+                                            text: response.Error.ErrorCode+':'+response.Error.ErrorDescription,
+                                            icon: "warning"
+                                        }).then(function () {
+                                            window.location.reload();
+                                        });
+                                    }
+                                },
+                                error: function (err) {
+                                    console.log(err);
                                 }
-                            },
-                            error: function (err) {
-                                console.log(err);
-                            }
 
-                        });
+                            });/**/
 
-                    } else {
+                        } else {
                         /*Do nothing*/
-                        console.log('...');
-                    }
-                });
+                            console.log('...');
+                        }
+                    });
+             }
             });
 
             let choice = $.trim($('#paymentMethod').text()) == 'Card' ? true : false;
@@ -1163,7 +1203,7 @@
             });*/
             /*Disable all inputs*/
             $("form :input").not(
-                "[name=next], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]").prop(
+                "[name=next],[name=cancelReason], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]").prop(
                 "disabled", true);
             $("#emilAddressess_tag").prop('disabled', false);
             /*Number input formatter*/

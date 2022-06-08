@@ -1165,18 +1165,15 @@ class ShipmentController extends Controller
                             'PackageTrackingNo' => $packageResult->TrackingNumber,
                             'AWBFileName' => $label_file,
                         ]);
-
-
                     }
                     $this->processDocument([
-                            'shipmentID' => $validated['shipmentID'],
-                            'pkgId' => $pkgId,
-                            'description' => 'AWB',
-                            'documentName' => $label_file,
-                            'documentPath' => $awbPath,
-                            'user' => $account->full_name,
-                        ]);
-
+                        'shipmentID' => $validated['shipmentID'],
+                        'pkgId' => $pkgId,
+                        'description' => 'AWB',
+                        'documentName' => $label_file,
+                        'documentPath' => $awbPath,
+                        'user' => $account->full_name,
+                    ]);
                 } else {
                     $isgi =  base64_decode($accept->PackageResults->LabelImage->InternationalSignatureGraphicImage);
                     $gi .=  base64_decode($accept->PackageResults->LabelImage->GraphicImage);
@@ -1330,7 +1327,7 @@ class ShipmentController extends Controller
 
         if (!file_exists($invoice_local_path) || !$file_in_azure) {
             try {
-                $html2pdf = new Html2Pdf('P', 'A4', 'en');
+                $html2pdf = new Html2Pdf('L', 'A5', 'en');
                 $html2pdf->setDefaultFont('arial');
                 // $html2pdf->setModeDebug();
                 $html2pdf->writeHTML($content);
@@ -1572,17 +1569,39 @@ class ShipmentController extends Controller
         if (!$user->canCreateShipment()) {
             $view = 'shipment.show-shipment';
         }
-        //? $currencies =$this->getCurrencyList($user->OfficeID);
 
-        $user = Auth::user();
+
 
         $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
         $shipperCountry = DB::select('SET NOCOUNT ON; Declare  @OfficeID as Varchar(50)
-                        Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID]);
-        $shipperCountry = $shipperCountry[0];
+                        Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
+
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
-        // dd($view);
-        return view($view, compact('user', 'shipment_documents', 'shipperCountry', 'currencies', 'countries', 'shipment_package', 'payment_details', 'product_details', 'ship_to_party_details', 'ship_from_party_details'));
+        $cancelShipmentReasons = [];
+        if ($view == 'shipment.show-shipment') {
+            $cancelShipmentReasons = DB::table('Cust_ReasonMaster')
+                ->select('ID', 'Code', 'Description')
+                ->where('IsActive', 1)
+                ->where('IsDeleted', 0)
+                ->get()
+                ->toJson();
+        }
+        return view(
+            $view,
+            compact(
+                'user',
+                'shipment_documents',
+                'shipperCountry',
+                'currencies',
+                'countries',
+                'shipment_package',
+                'payment_details',
+                'product_details',
+                'ship_to_party_details',
+                'ship_from_party_details',
+                'cancelShipmentReasons'
+            )
+        );
     }
 
     /**
@@ -1960,7 +1979,7 @@ class ShipmentController extends Controller
                 "FSCAPBaseAmt" => $payment_details[0]->FSC_In_Base ?? null,
                 "INSAPQty" => $payment_details[0]->INS_Qty ?? null,
 
-                "INSAPRate" => $payment_details[0]->INS_Rate ?? null,// FIXME:
+                "INSAPRate" => $payment_details[0]->INS_Rate ?? null, // FIXME:
 
                 "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
                 "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
@@ -1986,7 +2005,7 @@ class ShipmentController extends Controller
             // if the request has files
             // $files = [];
             if ($request->hasfile('attachmentNames')) {
-            $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
+                $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
                 foreach ($input_data['attachmentNames'] as $i => $file) {
                     // move file to the public storage folder (documents)
                     $ext = $file->extension();
@@ -2053,7 +2072,6 @@ class ShipmentController extends Controller
                     ];
 
                     $response = $this->generateInvoice($invoiceShipmentData);
-
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt  ' . $e->getMessage())->persistent(true, false);
