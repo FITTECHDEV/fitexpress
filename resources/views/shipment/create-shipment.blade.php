@@ -20,10 +20,15 @@
     <div class="row mb-1">
         <div class="col">
             <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
+            {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
+        </div>
+        <div class="col">
+            <span class="h3 text-capitalize" style="margin: auto; width: 70%">{{$shipmentConfig['shipmentType']}} Shipment</span>
+        </div>
+        <div class="col">
             <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
             <a href="/shipment" class="btn btn-info btn-sm float-right mr-1">Home</a>
 
-            {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
     </div>
     <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}" enctype="multipart/form-data">
@@ -792,6 +797,10 @@
                     <div class="row">
                         {{-- left column --}}
                         <div class="col-md-6">
+
+                            <input type="hidden" name="shipmentType" id="shipmentType" class="form-control form-control-sm"
+                                value="{{$shipmentConfig['shipmentType']}}">
+
                             <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
                                 readonly>
                             <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm"
@@ -800,8 +809,10 @@
                                 class="form-control form-control-sm" readonly>
                             <input type="hidden" name="countryOfDestination" id="countryOfDestination"
                                 class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="shipmentType" id="documentType" class="form-control form-control-sm"
+
+                            <input type="hidden" name="documentType" id="documentType" class="form-control form-control-sm"
                                 readonly>
+
                             <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
                                 class="form-control form-control-sm num_input" readonly='true'>
                             <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">

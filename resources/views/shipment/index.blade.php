@@ -25,7 +25,6 @@
         select[name='shipmentTable_length'] {
             /* padding:0; */
         }
-
     </style>
 @endsection
 
@@ -207,14 +206,12 @@
                                         @endif
                                     </a>
                                     @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
-                                        <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf"
-                                            target="_blank">
+                                        <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf" target="_blank">
                                             <span class="mdi mdi-receipt" {{-- data-toggle="tooltip" --}} title="Receipt"></span>
                                         </a>
                                     @endif
-                                     @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
-                                        <a href="/azure/AWB/{{$shipment->UPSTrackingNo}}?&multiple=true"
-                                            target="_blank">
+                                    @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
+                                        <a href="/azure/AWB/{{ $shipment->UPSTrackingNo }}?&multiple=true" target="_blank">
                                             <span class="mdi mdi-airplane-takeoff" {{-- data-toggle="tooltip" --}} title="AWB"></span>
                                         </a>
                                     @endif
@@ -288,6 +285,7 @@
                 });
             });
 
+
             let shipmentTable = $('#shipmentTable').DataTable({
                 stateSave: true,
                 /**/
@@ -308,7 +306,7 @@
                         text: '<a href="#">Column Visibility</a>',
                         columns: ':not(.noVis)',
                         columnText: function(dt, idx, title) {
-                            return  title;
+                            return title;
                         },
 
                     },
@@ -323,7 +321,18 @@
                     let create_shipment = `{{ $user->canCreateShipment() }}`;
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
-                            '<a href="{{ route('shipment.create') }}" class="btn btn-md btn-primary btn-md float-right ml-2"><i class="icon-plus"></i>New</a>'
+                            `<div class="btn-group ml-1">
+                                <button type="button" class="btn btn-primary"><i class="icon-plus"></i>New</button>
+                                <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" id="dropdownMenuSplitButton1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <span class="sr-only">Toggle Dropdown</span>
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuSplitButton1" style="">
+                                    <h6 class="dropdown-header">Shipment Service</h6>
+                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
+                                </div>
+                            </div>`
                         );
                     }
 

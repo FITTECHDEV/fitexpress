@@ -126,33 +126,42 @@ class ShipmentController extends Controller
      *
      * @return Response
      */
-    public function create()
+    public function create($shipmentType)
     {
+        if (! \request()->hasValidSignature()) {
+            abort(401);
+        }
+
         $user = Auth::user();
 
         if (!$user->canCreateShipment()) {
             abort(401);
         }
+        // shipment configuration
+        $shipmentConfig = [
+            'shipmentType' => $shipmentType
+        ];
 
-        $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
-
+        //Get User office id
+        $SCMOfficeID = DB::table('Cust_office')
+                        ->where('ID', $user->OfficeID)
+                        ->pluck('SCMOfficeID');
+        // get all countires
         $countries = Cache::remember('countries', 1440, function () {
             return DB::select('SET NOCOUNT ON;
                 Declare  @Filter as Varchar(50)
                 Exec sp_CountryList @Filter = ?', ['']);
         });
 
-        // dd($countries);
-
+        // get shippers country
         $shipperCountry = DB::select('SET NOCOUNT ON;
                 Declare  @OfficeID as Varchar(50)
-                Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID]);
+                Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
 
-        $shipperCountry = $shipperCountry[0];
-
+        // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        return view('shipment.create-shipment', compact('countries', 'user', 'currencies', 'shipperCountry'));
+        return view('shipment.create-shipment', compact('countries', 'user', 'currencies', 'shipperCountry','shipmentConfig'));
     }
 
     public function getCurrencyList($var = null)
@@ -275,7 +284,7 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-        // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
+        dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
         if ($request->hasFile('attachmentNames')) {
             //file size

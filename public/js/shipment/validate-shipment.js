@@ -987,7 +987,7 @@ $(() => {
                         $('#accountNoDisp').text($('#shippersAccountNumber').val());
                         $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
 
-                        $('#shipmentType').val(getDocumentType(wt)[1]);
+                        $('#documentType').val(getDocumentType(wt)[1]);
 
                         $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
 

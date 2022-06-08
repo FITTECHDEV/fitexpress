@@ -40,16 +40,22 @@ Auth::routes(['register' => false]);
 
 Route::get('/', [App\Http\Controllers\ShipmentController::class, 'index'])->name('home');
 Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->middleware('IsActive');
-Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('profile');
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
-Route::resource('shipment', App\Http\Controllers\ShipmentController::class);
+
+Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create' ]);
+Route::get('/shipment/create/{shipmentType}', [App\Http\Controllers\ShipmentController::class, 'create'])
+            ->name('shipment.create')->middleware(['auth','signed']);
+
 Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 'deletePackage'])->name('deletePackage');
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
 Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class, 'getUpsContracts'])->name('shipment.getUpsContracts');
 Route::get('/tracking/{tracking_number}', [ShipmentController::class, 'track'])->middleware('auth');
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
+
+Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('profile');
+
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
 Route::get('/admin-dashboard', [SCMController::class, 'index'])->name('admin_dashboard')->middleware(['auth', 'signed']);
 /**
@@ -842,7 +848,7 @@ Route::get('/scm', function () {
 });
 
 Route::get('shipment_test', function () {
-abort(404);
+        abort(404);
     $account = Auth::user();
     $validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
 
