@@ -959,6 +959,7 @@ $(() => {
                         $('.vatTblDisp').text(formatCurrency(response.VAT));
 
                         let sub_total = parseFloat(response.SurchargeBase) + parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat($('#insuranceDisp').val());
+
                         $('#subTotal').val(sub_total);
                         $('.subTotalTblDisp').text(formatCurrency(sub_total));
 

@@ -13,13 +13,16 @@
             background-color: #f5f6f724;
             border: 0;
         }
-        .btn-secondary:hover{
+
+        .btn-secondary:hover {
             background-color: #f5f6f724;
         }
-        .btn-secondary a{
+
+        .btn-secondary a {
             text-decoration: none;
         }
-        select[name='shipmentTable_length']{
+
+        select[name='shipmentTable_length'] {
             /* padding:0; */
         }
 
@@ -32,15 +35,26 @@
             <div class="col-md-3 mb-3 stretch-card transparent">
                 <div class="card  p-1" id="pending" style="cursor:pointer; background-color: #FFD254">
                     <div class="card-body p-2 text-light">
-                        <p class="mb-3">Pending</p>
-                        <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Pending')->count() }}</p>
+                        <p class="mb-3">Pending
+                            <span
+                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Pending')->count() / $shipments->count()) * 100, 2) }}
+                                %)</span>
+                        </p>
+                        <p> <span
+                                class="fs-30">{{ $shipments->where('ShipmentStatus', 'Pending')->count() }}</span>
+                        </p>
+
                     </div>
                 </div>
             </div>
             <div class="col-md-2 mb-3 stretch-card transparent">
                 <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
                     <div class="card-body p-2 text-light">
-                        <p class="mb-3">Submitted</p>
+                        <p class="mb-3">Submitted
+                            <span
+                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Submitted')->count() / $shipments->count()) * 100, 2) }}
+                                %)</span>
+                        </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Submitted')->count() }}</p>
                     </div>
                 </div>
@@ -48,7 +62,11 @@
             <div class="col-md-2 mb-3 stretch-card transparent">
                 <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
                     <div class="card-body p-2 text-light">
-                        <p class="mb-3">Delivered</p>
+                        <p class="mb-3">Delivered
+                            <span
+                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Delivered')->count() / $shipments->count()) * 100, 2) }}
+                                %)</span>
+                        </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Delivered')->count() }}</p>
                     </div>
                 </div>
@@ -56,7 +74,11 @@
             <div class="col-md-2 mb-3 stretch-card transparent">
                 <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
                     <div class="card-body p-2">
-                        <p class="mb-3">Cancelled</p>
+                        <p class="mb-3">Cancelled
+                            <span
+                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Cancelled')->count() / $shipments->count()) * 100, 2) }}
+                                %)</span>
+                        </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Cancelled')->count() }}</p>
                     </div>
                 </div>
@@ -79,112 +101,127 @@
                 <table id="shipmentTable" class="table table-sm table-hover">
                     {{-- class="display nowrap table table-bordered table-hover table-sm " > --}}
                     <thead>
-                    <th>Tracking No.</th>
-                    @if ($user->userProfile->AccountType == 'Agent')
-                        <th>Shipper</th>
-                    @endif
-                    <th>Consignee</th>
-                    <th>Ship To</th>
-                    <th>Chg Weight</th>
-                    @if ($user->userProfile->AccountType == 'Agent')
-                        <th>From</th>
-                    @endif
-                    <th>Receipt No</th>
-                    <th>Mode Of Pay</th>
-                    <th>Transaction ID</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    @if ($user->userProfile->isAdmin())
-                        <th>Created By</th>
-                    @endif
-                    <th>Functions</th>
+                        <th>ShipmentNo</th>
+                        <th>Tracking No.</th>
+                        @if ($user->userProfile->AccountType == 'Agent')
+                            <th>Shipper</th>
+                        @endif
+                        <th>Consignee</th>
+                        <th>Ship To</th>
+                        <th>Chg Weight</th>
+                        @if ($user->userProfile->AccountType == 'Agent')
+                            <th>From</th>
+                        @endif
+                        <th>Receipt No</th>
+                        <th>Mode Of Pay</th>
+                        <th>Transaction ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        @if ($user->userProfile->isAdmin())
+                            <th>Created By</th>
+                        @endif
+                        <th>Functions</th>
                     </thead>
                     <tbody>
-                    @forelse ($shipments as $key => $shipment)
-                        <tr>
-                            <td>
-                            {!! $shipment->UPSTrackingNo ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
+                        @forelse ($shipments as $key => $shipment)
+                            <tr>
+                                <td> <a href="/shipment/{{ $shipment->Id }}">{{ $shipment->UPSShipmentNo ?? '' }}</a>
+                                </td>
+                                <td>
+                                    {!! $shipment->UPSTrackingNo ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
 
-                            <!-- Modal -->
-                                <div class="modal fade" id="trackingModal" tabindex="-1"
-                                     aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                    <div class="modal-dialog modal-lg" role="document">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment :
-                                                    <span id="trackingNumber"></span>
-                                                </h5>
-                                                <button type="button" class="close" data-dismiss="modal"
+                                    <!-- Modal -->
+                                    <div class="modal fade" id="trackingModal" tabindex="-1"
+                                        aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment :
+                                                        <span id="trackingNumber"></span>
+                                                    </h5>
+                                                    <button type="button" class="close" data-dismiss="modal"
                                                         aria-label="Close">
-                                                    <span aria-hidden="true">&times;</span>
-                                                </button>
-                                            </div>
-                                            <div class="modal-body text-wrap">
-                                                <table class="table display responsive">
-                                                    <thead>
-                                                    <tr>
-                                                        <th>City</th>
-                                                        <th>Status Description</th>
-                                                        <th>Date</th>
-                                                        <th>Time</th>
-                                                    </tr>
-                                                    </thead>
-                                                    <tbody id="trackingData"></tbody>
-                                                </table>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                                                    Close
-                                                </button>
-                                                {{-- <button type="button" class="btn btn-primary">Save changes</button> --}}
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body text-wrap">
+                                                    <table class="table display responsive">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>City</th>
+                                                                <th>Status Description</th>
+                                                                <th>Date</th>
+                                                                <th>Time</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="trackingData"></tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                                                        Close
+                                                    </button>
+                                                    {{-- <button type="button" class="btn btn-primary">Save changes</button> --}}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
 
-                            </td>
-                            @if ($user->userProfile->AccountType == 'Agent')
-                                <td>
-                                    {{ $shipment->ShipFromCompanyName ?? '' }}
                                 </td>
-                            @endif
-                            <td>{{ $shipment->ShipToCompanyName ?? '' }}</td>
-                            <td>{{ $shipment->ShipToCountry ?? '' }}</td>
-                            <td>{{ number_format((float) $shipment->ChgWeight, 2) }}</td>
-                            @if ($user->userProfile->AccountType == 'Agent')
-                                <td>{{ $shipment->ShipperFromAttentionName }}
-                                    : {{ $shipment->ShipperContactPhoneNo }}</td>
-                            @endif
-                            <td>{{ $shipment->ReceiptNo ?? 'Pending' }}</td>
-                            <td>{{ $shipment->PaymentMode ?? 'Pending' }}</td>
-                            <td>{{ $shipment->RefNo ?? 'Pending' }}</td>
-                            <td>{{ number_format($shipment->AmtPaid, 2) }}</td>
-                            <td>
-                                <span
-                                    class="{{ ($shipment->ShipmentStatus === 'Pending') ? 'text-warning' : (($shipment->ShipmentStatus === 'Delivered') ? 'text-success' : (($shipment->ShipmentStatus === 'Cancelled') ? 'text-danger' : '')) }}"
-                                    style="{{ $shipment->ShipmentStatus === 'Submitted' ? 'color: #06CF9C' : '' }}">
-                                    <i class="{{ $shipment->ShipmentStatus === 'Pending' ? 'mdi mdi-information-outline' : 'mdi mdi-check-circle-outline' }}"></i>
-                                    {{ $shipment->ShipmentStatus}}
-                                </span>
-                                <br><span class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
-                            </td>
-                            @if ($user->userProfile->isAdmin())
-                                <td>{{ $shipment->CreatedBy ?? '' }}</td>
-                            @endif
-                            <td>
-                                <a href="/shipment/{{ $shipment->Id }}" class="btn btn-sm btn-outline-info"
-{{--                                   data-toggle="tooltip"--}}
-                                   title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
-                                    @if ($shipment->ShipmentStatus == 'Pending')
-                                        <span class="mdi mdi-lead-pencil"></span>
-                                    @else
-                                        <span class="mdi mdi-eye"></span>
+                                @if ($user->userProfile->AccountType == 'Agent')
+                                    <td>
+                                        {{ $shipment->ShipFromCompanyName ?? '' }}
+                                    </td>
+                                @endif
+                                <td>{{ $shipment->ShipToCompanyName ?? '' }}</td>
+                                <td>{{ $shipment->ShipToCountry ?? '' }}</td>
+                                <td>{{ number_format((float) $shipment->ChgWeight, 2) }}</td>
+                                @if ($user->userProfile->AccountType == 'Agent')
+                                    <td>{{ $shipment->ShipperFromAttentionName }}
+                                        : {{ $shipment->ShipperContactPhoneNo }}</td>
+                                @endif
+                                <td>{{ $shipment->ReceiptNo ?? 'Pending' }}</td>
+                                <td>{{ $shipment->PaymentMode ?? 'Pending' }}</td>
+                                <td>{{ $shipment->RefNo ?? 'Pending' }}</td>
+                                <td>{{ number_format($shipment->AmtPaid, 2) }}</td>
+                                <td>
+                                    <span
+                                        class="{{ $shipment->ShipmentStatus === 'Pending' ? 'text-warning' : ($shipment->ShipmentStatus === 'Delivered' ? 'text-success' : ($shipment->ShipmentStatus === 'Cancelled' ? 'text-danger' : '')) }}"
+                                        style="{{ $shipment->ShipmentStatus === 'Submitted' ? 'color: #06CF9C' : '' }}">
+                                        <i
+                                            class="{{ $shipment->ShipmentStatus === 'Pending' ? 'mdi mdi-information-outline' : 'mdi mdi-check-circle-outline' }}"></i>
+                                        {{ $shipment->ShipmentStatus }}
+                                    </span>
+                                    <br><span class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
+                                </td>
+                                @if ($user->userProfile->isAdmin())
+                                    <td>{{ $shipment->CreatedBy ?? '' }}</td>
+                                @endif
+                                <td>
+                                    <a href="/shipment/{{ $shipment->Id }}" class="" {{-- data-toggle="tooltip" --}}
+                                        title="{{ $shipment->ShipmentStatus == 'Pending' ? 'Edit' : 'view' }}">
+                                        @if ($shipment->ShipmentStatus == 'Pending')
+                                            <span class="mdi mdi-lead-pencil" {{-- data-toggle="tooltip" --}} title="Edit"></span>
+                                        @else
+                                            <span class="mdi mdi-eye" {{-- data-toggle="tooltip" --}} title="Shipment"></span>
+                                        @endif
+                                    </a>
+                                    @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
+                                        <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf"
+                                            target="_blank">
+                                            <span class="mdi mdi-receipt" {{-- data-toggle="tooltip" --}} title="Receipt"></span>
+                                        </a>
                                     @endif
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                    @endforelse
+                                     @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
+                                        <a href="/azure/AWB/{{$shipment->UPSTrackingNo}}?&multiple=true"
+                                            target="_blank">
+                                            <span class="mdi mdi-airplane-takeoff" {{-- data-toggle="tooltip" --}} title="AWB"></span>
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -197,7 +234,7 @@
 
 @section('scripts')
     <script>
-        $(function () {
+        $(function() {
             let today = new Date();
             let dd = String(today.getDate()).padStart(2, '0');
             let mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
@@ -205,8 +242,8 @@
 
             today = mm + '_' + dd + '_' + yyyy;
             /** track modal*/
-            $('.track').each(function (index, value) {
-                $(this).on('click', function () {
+            $('.track').each(function(index, value) {
+                $(this).on('click', function() {
                     let tracking_number = $(this).attr('id');
                     /** Load the tracking data url: '/tracking/' + tracking_number*/
                     $('.overlay').show();
@@ -214,7 +251,7 @@
                         url: '/tracking/' + tracking_number,
                         type: 'GET',
                         datatype: 'json',
-                        success: function (response) {
+                        success: function(response) {
                             $('.overlay').hide();
                             /**Show the tracking modal*/
                             $('#trackingModal').modal('show');
@@ -227,7 +264,7 @@
                                     '</td><td>' + response.track.GMTTime +
                                     '</td></tr>');
                             } else {
-                                $.each(response.track, function (index, value) {
+                                $.each(response.track, function(index, value) {
                                     let city = value.ActivityLocation.Address
                                         .City ?? '--';
                                     /*let code = value.ActivityLocation.Address.CountryCode ?? '--';*/
@@ -244,7 +281,7 @@
                             }
 
                         },
-                        error: function (error) {
+                        error: function(error) {
                             console.log(error);
                         }
                     });
@@ -253,25 +290,35 @@
 
             let shipmentTable = $('#shipmentTable').DataTable({
                 stateSave: true,
-                /**/scrollX: true,
+                /**/
+                scrollX: true,
                 autoWidth: true,
                 bPaginate: true,
-                buttons: [
+                columnDefs: [{
+                        targets: 1,
+                        className: 'noVis'
+                    },
                     {
+                        targets: 0,
+                        className: 'noVis'
+                    }
+                ],
+                buttons: [{
                         extend: 'colvis',
                         text: '<a href="#">Column Visibility</a>',
-                        columnText: function ( dt, idx, title ) {
-                            return (idx+1)+': '+title;
+                        columns: ':not(.noVis)',
+                        columnText: function(dt, idx, title) {
+                            return  title;
                         },
 
                     },
                     {
                         text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png"/>',
                         extend: 'excel',
-                        title: 'FIT_EXPRESS_REPORT_'+today,
+                        title: 'FIT_EXPRESS_REPORT_' + today,
                     },
                 ],
-                initComplete: function () {
+                initComplete: function() {
                     $("#shipmentTable_length").css('width', 'auto');
                     let create_shipment = `{{ $user->canCreateShipment() }}`;
                     if (create_shipment == 1) {
@@ -339,21 +386,21 @@
             shipmentTable.buttons( 1, null ).container().appendTo( '#print-shipments' );*/
             searchTable('Pending');
 
-            $('#all').on('click', function () {
+            $('#all').on('click', function() {
                 searchTable('');
                 /*location.reload();*/
             });
 
-            $('#pending').on('click', function () {
+            $('#pending').on('click', function() {
                 searchTable('Pending');
             });
-            $('#submitted').on('click', function () {
+            $('#submitted').on('click', function() {
                 searchTable('Submitted');
             });
-            $('#delivered').on('click', function () {
+            $('#delivered').on('click', function() {
                 searchTable('Delivered');
             });
-            $('#cancelled').on('click', function () {
+            $('#cancelled').on('click', function() {
                 searchTable('Cancelled');
             });
 

@@ -89,15 +89,13 @@ class ShipmentController extends Controller
             ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
                 $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
             })
-            // ->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-            //     $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-            // })
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)
             ->select([
                 'FIT_ExpressShipmentInfo.Id AS Id',
                 'UPSTrackingNo',
+                'UPSShipmentNo',
                 'Filename',
                 'ShipmentStatus',
                 'FIT_ExpressShipmentInfo.PackageType AS PackageType',
@@ -115,21 +113,10 @@ class ShipmentController extends Controller
                 'PD.AmtPaid AS AmtPaid',
                 'FIT_ExpressShipmentInfo.TotalChgWeight AS ChgWeight'
             ]);
-        /*
-         * FIT_ExpressShipmentInfo
-         * FIT_ExpressDocument
-         * */
 
-        //    dd($shipments->get()[0]);
-
-        //        $counts = FIT_ExpressShipmentInfo::select('ShipmentStatus', DB::raw('COUNT(*) as aggregate'))
-        //            ->whereNull('DeletedOn');
-        //    dd($user->userProfile);
         if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
             $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->userProfile->Username);
         }
-
-        // dd( $shipments->get());
 
         return view('shipment.index', ['shipments' => $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get(), 'data' => [], 'user' => $user]);
     }
@@ -527,12 +514,14 @@ class ShipmentController extends Controller
             $data['DeclaredValueCurr'] = 'USD'; //FIXME: default USD
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
-            $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0;
+            $data['surchargeCheck'] = ($request->surchargeRequired != 'false') ? 1 : 0;
             $data['surchargeType'] = ($request->surchargeType) ?? '';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
+            // dd('Revenue', $payment_details);
+
             $new_payment_details = new FIT_ExpressPaymentDetail();
             $new_payment_details->Id = Str::uuid();
             $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
@@ -568,6 +557,7 @@ class ShipmentController extends Controller
             $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
             $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
             $new_payment_details->SURBaseAmt =  $payment_details[0]->SurchargeBase;
+            $new_payment_details->SURBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
             //$new_payment_details->ReceiptNo = $receiptNo;
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
             $new_payment_details->CreatedBy = $authUser->full_name;
@@ -576,6 +566,7 @@ class ShipmentController extends Controller
             //cost
             $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
+            // dd('Cost', $payment_details);
             FIT_ExpressPaymentDetail::where('Id', $new_payment_details->Id)->update([
                 "FRTAPQty" => (float)$payment_details[0]->Freight_Qty,
                 "FRTAPRate" => (float)$payment_details[0]->Freight_Rate,
@@ -585,12 +576,12 @@ class ShipmentController extends Controller
                 "FRTAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
                 "FRTAPBaseAmt" => (float)$payment_details[0]->Freight_In_Base,
                 "FSCAPQty" => (float)$payment_details[0]->FSC_Qty,
-                "FSCAPRate" => (float)$payment_details[0]->Ex_Rate,
-                "FSCAPAmt" => (float)$payment_details[0]->InS_Amt,
+                "FSCAPRate" => (float)$payment_details[0]->FSC_rate,
+                "FSCAPAmt" => (float)$payment_details[0]->FSC_Amt,
                 "FSCAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
-                "FSCAPBaseAmt" => (float)$payment_details[0]->Freight_In_Base,
+                "FSCAPBaseAmt" => (float)$payment_details[0]->FSC_In_Base,
                 "INSAPQty" => (float)$payment_details[0]->INS_Qty,
-                "INSAPRate" => (float)$payment_details[0]->Ex_Rate,
+                "INSAPRate" => (float)$payment_details[0]->INS_Rate,
                 "INSAPAmt" => (float)$payment_details[0]->InS_Amt,
                 "INSAPBaseExRate" => (float)$payment_details[0]->Ex_Rate,
                 "INSAPBaseAmt" => (float)$payment_details[0]->INS_Base_Amt,
@@ -598,6 +589,7 @@ class ShipmentController extends Controller
                 'SURAPRate' => $payment_details[0]->SurchargeRate,
                 'SURAPQty' => $payment_details[0]->SurchargeQty,
                 'SURAPBaseAmt' =>  $payment_details[0]->SurchargeBase,
+                'SURAPBaseExRate' => (float)$payment_details[0]->Ex_Rate,
                 "LastModifiedBy" => $authUser->full_name,
             ]);
             DB::commit();
@@ -630,7 +622,7 @@ class ShipmentController extends Controller
                     $expressDocument->Id = Str::uuid();
                     $expressDocument->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
                     $expressDocument->DocumentType = 'Other';
-                    $expressDocument->Name = $input_data['attachmentDescription'][$i] ?? $new_file_name;
+                    $expressDocument->Name = $input_data['attachmentDescription'][$i] ?? '';
                     $expressDocument->FilePath = $storage_path;
                     $expressDocument->CreatedBy = $authUser->full_name;
                     $expressDocument->LastModifiedBy = $authUser->full_name;
@@ -758,10 +750,10 @@ class ShipmentController extends Controller
             @FRTRate as decimal(18,4),
             @FrtQty as decimal(18,2),
             @FRTBase as decimal(18,2),
-            @FSC as decimal(18,2),
-            @FSCRate as decimal(18,4),
-            @FSCQty as decimal(18,2),
-            @FSCBase as decimal(18,2),
+                @FSC as decimal(18,2),
+                @FSCRate as decimal(18,4),
+                @FSCQty as decimal(18,2),
+                @FSCBase as decimal(18,2),
             @INS as decimal(18,2),
             @INSRate as Decimal(18,2),
             @INSQty as decimal(18,2),
@@ -803,6 +795,7 @@ class ShipmentController extends Controller
             @Status = @Status Output ,
             @Remark = @Remark Output,
             @FRT = @FRT Output,
+
             @FRTRate = @FRTRate Output,
             @FrtQty = @FrtQty Output,
             @FRTBase = @FRTBase Output,
@@ -810,6 +803,7 @@ class ShipmentController extends Controller
             @FSCRate = @FSCRate Output,
             @FSCQty = @FSCQty Output,
             @FSCBase = @FSCBase Output,
+
             @INS = @INS Output,
             @INSRate = @INSRate Output,
             @INSQty = @INSQty Output,
@@ -839,10 +833,10 @@ class ShipmentController extends Controller
             @FRTRate  as 'Freight_Rate',
             @FrtQty  as 'Freight_Qty',
             @FRTBase  as 'Freight_In_Base',
-            @FSC  as 'FSC_Amt',
-            @FSCRate  as 'FSC_rate',
-            @FSCQty  as 'FSC_Qty',
-            @FSCBase  as 'FSC_In_Base',
+                @FSC  as 'FSC_Amt',
+                @FSCRate  as 'FSC_rate',
+                @FSCQty  as 'FSC_Qty',
+                @FSCBase  as 'FSC_In_Base',
             @INS  as 'InS_Amt',
             @INSRate  as 'INS_Rate',
             @INSQty  as 'INS_Qty',
@@ -1172,7 +1166,9 @@ class ShipmentController extends Controller
                             'AWBFileName' => $label_file,
                         ]);
 
-                        $this->processDocument([
+
+                    }
+                    $this->processDocument([
                             'shipmentID' => $validated['shipmentID'],
                             'pkgId' => $pkgId,
                             'description' => 'AWB',
@@ -1180,7 +1176,7 @@ class ShipmentController extends Controller
                             'documentPath' => $awbPath,
                             'user' => $account->full_name,
                         ]);
-                    }
+
                 } else {
                     $isgi =  base64_decode($accept->PackageResults->LabelImage->InternationalSignatureGraphicImage);
                     $gi .=  base64_decode($accept->PackageResults->LabelImage->GraphicImage);
@@ -1218,8 +1214,8 @@ class ShipmentController extends Controller
                 $curl = curl_init();
                 $headers =  array(
                     "Accept: application/pdf",
-                    'X-Page-Size: A5',
-                    'X-Page-Orientation: Landscape',
+                    'X-Page-Size: A4',
+                    'X-Page-Orientation: Portrait',
                     'X-Rotation: 90',
                     'X-Page-Vertical-Align: Top',
                     // 'X-Page-Layout: 1x2',//<column>x<row>
@@ -1242,7 +1238,7 @@ class ShipmentController extends Controller
                     Storage::disk('azure')->put($awbPath, file_get_contents($filename));
                     fclose($file);
                     //delete local path
-                    // File::delete($filename);
+                    File::delete($filename);
                     Log::notice('ZPL File Created.');
                 } else {
                     Log::warning('Error:' . $result);
@@ -1250,11 +1246,11 @@ class ShipmentController extends Controller
                 curl_close($curl);
 
                 //update the AWBFileName
-                DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
-                    'AWBFilePath' => $awbPath,
-                    'PackageTrackingNo' => $packageResult->TrackingNumber,
-                    'AWBFileName' => $label_file,
-                ]);
+                // DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
+                //     'AWBFilePath' => $awbPath,
+                //     'PackageTrackingNo' => $packageResult->TrackingNumber,
+                //     'AWBFileName' => $label_file,
+                // ]);
 
                 // update payment details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
@@ -1288,7 +1284,7 @@ class ShipmentController extends Controller
             $expressDocument = new FIT_ExpressDocument();
             $expressDocument->Id = Str::uuid();
             $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
-            $expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
+            $expressDocument->ExpressProductDetailsId = $data['pkgId'] ?? $data['shipmentID']; //TODO: add package id
             $expressDocument->DocumentType = $data['description'];
             $expressDocument->Name = $data['documentName'];
             $expressDocument->FilePath = $data['documentPath'];
@@ -1334,7 +1330,7 @@ class ShipmentController extends Controller
 
         if (!file_exists($invoice_local_path) || !$file_in_azure) {
             try {
-                $html2pdf = new Html2Pdf('L', 'A5', 'en');
+                $html2pdf = new Html2Pdf('P', 'A4', 'en');
                 $html2pdf->setDefaultFont('arial');
                 // $html2pdf->setModeDebug();
                 $html2pdf->writeHTML($content);
@@ -1357,6 +1353,7 @@ class ShipmentController extends Controller
 
             $data = [
                 'shipmentID' => $invoiceShipmentData['shipmentID'],
+
                 'description' => 'Receipt',
                 'documentName' => $receiptFileName,
                 'documentPath' => 'KE-UPS/Receipt/' . $receiptFileName,
@@ -1610,7 +1607,7 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-        //         dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
+        // dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
             //file size
             $maxsize = 5000000; // bytes for 5 mb
@@ -1894,12 +1891,12 @@ class ShipmentController extends Controller
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
-            $data['surchargeCheck'] = ($request->surchargeRequired) ? 1 : 0;
+            $data['surchargeCheck'] = ($request->surchargeRequired == 'false') ? 0 : 1;
             $data['surchargeType'] = ($request->surchargeType) ?? '';
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
-            // dd($payment_details);
+            // dd('Revenue', $data, $payment_details);
 
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 'Zone' => $payment_details[0]->Zone,
@@ -1910,11 +1907,13 @@ class ShipmentController extends Controller
                 'FRTDisAmount' => null,
                 'FRTBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
                 'FRTBaseAmt' => $payment_details[0]->Freight_In_Base ?? null,
+
                 'FSCQty' => $payment_details[0]->FSC_Qty ?? null,
                 'FSCRate' => $payment_details[0]->FSC_rate ?? null,
                 'FSCAmt' => $payment_details[0]->FSC_Amt ?? null,
                 'FSCBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
                 'FSCBaseAmt' => $payment_details[0]->FSC_In_Base ?? null,
+
                 'INSQty' => $payment_details[0]->INS_Qty ?? null,
                 'INSRate' => $payment_details[0]->INS_Rate ?? null,
                 'INSAmt' => $payment_details[0]->InS_Amt ?? null,
@@ -1925,6 +1924,7 @@ class ShipmentController extends Controller
                 'SURRate' => $payment_details[0]->SurchargeRate,
                 'SURQty' => $payment_details[0]->SurchargeQty,
                 'SURBaseAmt' =>  $payment_details[0]->SurchargeBase,
+                'SURBaseExRate' => (float)$payment_details[0]->Ex_Rate,
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'RoundoffBase' => $request->roundAmnt,
@@ -1941,7 +1941,7 @@ class ShipmentController extends Controller
             //cost
             $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
-            // dd($payment_details);
+            // dd('Cost', $data, $payment_details);
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 "FRTAPQty" => $payment_details[0]->Freight_Qty ?? null,
                 "FRTAPRate" => $payment_details[0]->Freight_Rate ?? null,
@@ -1950,13 +1950,18 @@ class ShipmentController extends Controller
                 "FRTAPDisAmount" => null,
                 "FRTAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
                 "FRTAPBaseAmt" => $payment_details[0]->Freight_In_Base ?? null,
+
                 "FSCAPQty" => $payment_details[0]->FSC_Qty ?? null,
-                "FSCAPRate" => $payment_details[0]->Ex_Rate ?? null,
-                "FSCAPAmt" => $payment_details[0]->InS_Amt ?? null,
+                "FSCAPRate" => $payment_details[0]->FSC_rate ?? null,
+
+                "FSCAPAmt" => $payment_details[0]->FSC_Amt ?? null,
+
                 "FSCAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
-                "FSCAPBaseAmt" => $payment_details[0]->Freight_In_Base ?? null,
+                "FSCAPBaseAmt" => $payment_details[0]->FSC_In_Base ?? null,
                 "INSAPQty" => $payment_details[0]->INS_Qty ?? null,
-                "INSAPRate" => $payment_details[0]->Ex_Rate ?? null,
+
+                "INSAPRate" => $payment_details[0]->INS_Rate ?? null,// FIXME:
+
                 "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
                 "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
                 "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
@@ -1965,6 +1970,7 @@ class ShipmentController extends Controller
                 'SURAPRate' => $payment_details[0]->SurchargeRate,
                 'SURAPQty' => $payment_details[0]->SurchargeQty,
                 'SURAPBaseAmt' =>  $payment_details[0]->SurchargeBase,
+                'SURAPBaseExRate' => (float)$payment_details[0]->Ex_Rate,
                 "LastModifiedBy" => $full_name,
             ]);
 
@@ -1980,7 +1986,7 @@ class ShipmentController extends Controller
             // if the request has files
             // $files = [];
             if ($request->hasfile('attachmentNames')) {
-                $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
+            $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
                 foreach ($input_data['attachmentNames'] as $i => $file) {
                     // move file to the public storage folder (documents)
                     $ext = $file->extension();
@@ -2000,7 +2006,7 @@ class ShipmentController extends Controller
                     $expressDocument->Id = Str::uuid();
                     $expressDocument->ExpressShipmentInfoID = $shipment;
                     $expressDocument->DocumentType = 'Other';
-                    $expressDocument->Name = $input_data['attachmentDescription'][$i] ?? $new_file_name;
+                    $expressDocument->Name = $input_data['attachmentDescription'][$i] ?? '';
                     $expressDocument->FilePath = $storage_path;
                     $expressDocument->CreatedBy = Auth::user()->full_name;
                     $expressDocument->LastModifiedBy = Auth::user()->full_name;
@@ -2020,6 +2026,7 @@ class ShipmentController extends Controller
         if ($request->complete) {
 
             $creation = $this->processShipment($shipment);
+
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
                 return redirect()->back();
@@ -2046,6 +2053,7 @@ class ShipmentController extends Controller
                     ];
 
                     $response = $this->generateInvoice($invoiceShipmentData);
+
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt  ' . $e->getMessage())->persistent(true, false);
@@ -2089,13 +2097,25 @@ class ShipmentController extends Controller
 
     public function track($tracking_number)
     {
-
+        // dd($tracking_number);
         try {
-            $tracking = new Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'));
-            return response()->json(['trackingNumber' => $tracking_number, 'track' => $tracking->track($tracking_number)->Package->Activity, 'status' => true]);
+
+            $tracking = new Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'), true);
+            $track =  $tracking->track($tracking_number)->Package->Activity;
+            return response()->json([
+                'trackingNumber' => $tracking_number,
+                'track' => $track,
+                'status' => true,
+                'message' => 'Tracking Complete'
+            ]);
         } catch (Exception $e) {
             Log::warning($e);
-            return response()->json(['trackingNumber' => $tracking_number, 'track' => [], 'status' => false]);
+            return response()->json([
+                'trackingNumber' => $tracking_number,
+                'track' => [],
+                'status' => false,
+                'message' => $e->getMessage()
+            ]);
         }
     }
 

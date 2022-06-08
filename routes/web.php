@@ -179,6 +179,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
         $disk = Storage::disk('azure');
         if (\request()->has('multiple') &&   \request()->multiple) {
+
             $awb_label_name = $fileName . '-AWB-label(s).pdf';
             $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
             $awb_label_remote_url = $disk->url($awb_label_url);
@@ -228,6 +229,13 @@ Route::group(['middleware' => 'auth'], function () {
         }
 
         $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
+
+        if (in_array('pdf', explode('.', $fileName))) {
+            return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            ]);
+        }
 
         if (!$disk->exists($remoteFilePath)) {
             // abort(404);
@@ -294,7 +302,7 @@ Route::group(['middleware' => 'auth'], function () {
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
             $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
 
-            //            dd($shipmentIdentificationNumber);
+            // dd($shipmentIdentificationNumber);
 
             $xml_row = '<?xml version="1.0" encoding="UTF-8"?>
                          <AccessRequest xml:lang="en-US">
@@ -332,7 +340,7 @@ Route::group(['middleware' => 'auth'], function () {
 
             $response = curl_exec($curl);
 
-            dd($response);
+            // dd($response);
             // check for curl errors
             if (curl_errno($curl)) {
                 $error_msg = curl_error($curl);
@@ -546,325 +554,269 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
-    // $zc = new Surcharge();
-    // dd($zc->surchargeCheck('FI','41149'));41149, N0G1H0
-    // $results = ZipCode::where('ZIpCode','like', '%Hospicio%')
-    //                     // ->orderBy('ZIpCode')
-    //                     // ->where('CountryCode','FI')
-    //                     // ->select('DestinationType as type')
-    //                     ->first();
-    // dd($results);
     abort(404);
+    $booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');
+    dd( $booking_shipments);
+    if (count($booking_shipments) > 0) {
+        // get shipment booking data from peding list
+        foreach ($booking_shipments as $key => $booking_shipment) {
+            $booking_data = DB::select(
+                'SET NOCOUNT ON;
+                            Declare @ShipmentID as Uniqueidentifier
+                                Exec [dbo].[sp_SCMBookingIntegration]
+                            @ShipmentID = ?',
+                [$booking_shipment->ShipmentID]
+            );
 
-    $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-    })
-        ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-        })
-        ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-        })
-        ->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-        })
-        ->where('FIT_ExpressShipmentInfo.Id', 'B24C4F8F-FE6F-4309-B2D1-C17E8F925A38')
-        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
-        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-        ->select([
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
-            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
-            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
-            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
-            'SF.CompanyName           AS ShipFromCompanyName',
-            'SF.CompanyName           AS ShipFromCompanyName',
-            'SF.ShipFromAttentionName AS ShipFromAttentionName',
-            'SF.AddressLine1          AS ShipFromAddressLine1',
-            'SF.AddressLine2          AS ShipFromAddressLine2',
-            'SF.PinCode               AS ShipFromPinCode',
-            'SF.City                  AS ShipFromCity',
-            'SF.ProvinceCode          AS ShipFromProvinceCode',
-            'SF.CountryCode           AS ShipFromCountryCode',
-            'SF.ContractEmailID       AS ShipFromContractEmailID',
-            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
-            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo ',
+            $message_date = \Carbon\Carbon::now()->format('Ymdhms');
 
-            'ST.CompanyName           AS ShipToCompanyName',
-            'ST.CompanyName           AS ShipToCompanyName',
-            'ST.ShipFromAttentionName AS ShipToAttentionName',
-            'ST.AddressLine1          AS ShipToAddressLine1',
-            'ST.AddressLine2          AS ShipToAddressLine2',
-            'ST.PinCode               AS ShipToPinCode',
-            'ST.City                  AS ShipToCity',
-            'ST.ProvinceCode          AS ShipToProvinceCode',
-            'ST.CountryCode           AS ShipToCountryCode',
-            'ST.ContractEmailID       AS ShipToContractEmailID',
-            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
-            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
-        ])->first();
-    dd($shipments->ShipToContactPhoneNoCode . '' . $shipments->ShipToContactPhoneNo);
+            $row_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                    <Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
+                        <Header>
+                            <MessageType>BOOKING</MessageType>
+                            <MessageVersion>1</MessageVersion>
+                            <MessageIdentifier>' . $booking_data[0]->ShipmentID . '</MessageIdentifier>
+                            <MessageDateTime>' . $message_date . '</MessageDateTime>
+                            <Partners>
+                                <PartnerInformation>
+                                    <PartnerIdentifier>SCMProFit</PartnerIdentifier>
+                                    <PartnerName>SCMProFit</PartnerName>
+                                    <ContactInformation>
+                                        <ContactName>Administrator</ContactName>
+                                        <ContactNumber>1234569872</ContactNumber>
+                                        <ContactEmail>admin@aurionpro.com</ContactEmail>
+                                    </ContactInformation>
+                                </PartnerInformation>
+                            </Partners>
+                        </Header>
+                        <Bookings>
+                            <Booking>
+                                <Action>Add</Action>
+                                <BasicDetails>
+                                    <BookingType>Normal</BookingType>
+                                    <BookingNo>' . $booking_data[0]->BookingNo . '</BookingNo>
+                                    <BookingDate>' . $booking_data[0]->BookingDate . '</BookingDate>
+                                    <ServiceClass>
+                                        <Code>' . $booking_data[0]->ServiceClass . '</Code>
+                                    </ServiceClass>
+                                    <Client>
+                                        <Code>' . $booking_data[0]->Client . '</Code>
+                                    </Client>
+                                    <Shipper>
+                                        <Code>' . $booking_data[0]->Shipper . '</Code>
+                                    </Shipper>
+                                    <Consignee>
+                                        <Code>' . $booking_data[0]->Consignee . '</Code>
+                                    </Consignee>
+                                    <ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
+                                    <AccountManagement>
+                                        <SalesPIC/>
+                                        <CustomerServicePIC/>
+                                    </AccountManagement>
+                                    <Movement>
+                                        <PlaceOfReceipt>
+                                            <Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
+                                        </PlaceOfReceipt>
+                                        <PlaceOfDelivery>
+                                            <Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
+                                        </PlaceOfDelivery>
+                                        <TransportationMode>' . $booking_data[0]->TransportationMode . '</TransportationMode>
+                                        <ShipmentType>' . $booking_data[0]->ShipmentType . '</ShipmentType>
+                                    </Movement>
+                                    <PackageSummary>
+                                        <TotalPackages/>
+                                        <Weight/>
+                                        <NatureOfGoods>' . $booking_data[0]->NatureOfGoods . '</NatureOfGoods>
+                                    </PackageSummary>
+                                    <SystemInformation>
+                                        <BookingOffice>
+                                            <Code>' . $booking_data[0]->BookingOffice . '</Code>
+                                            <Name/>
+                                        </BookingOffice>
+                                        <Source>' . $booking_data[0]->Source . '</Source>
+                                    </SystemInformation>
+                                    <ServiceTemplateName>' . $booking_data[0]->ServiceTemplateName . '</ServiceTemplateName>
+                                </BasicDetails>
+                                <Parties>
+                                    <Party>
+                                        <PartyName>
+                                            <Code>' . $booking_data[0]->NotiFyCode . '</Code>
+                                        </PartyName>
+                                        <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
+                                        <AddressInformation/>
+                                    </Party>
+                                    <Party>
+                                        <PartyName>
+                                            <Code>' . $booking_data[0]->ForwarderCode . '</Code>
+                                        </PartyName>
+                                        <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
+                                        <AddressInformation/>
+                                    </Party>
+                                    <Party>
+                                        <PartyName>
+                                            <Code>' . $booking_data[0]->DebtorCode . '</Code>
+                                        </PartyName>
+                                        <PartyType>' . $booking_data[0]->DebtoPartyType . '</PartyType>
+                                        <AddressInformation/>
+                                    </Party>
+                                    <Party>
+                                        <PartyName>
+                                            <Code>' . $booking_data[0]->VendorCode . '</Code>
+                                        </PartyName>
+                                        <PartyType>' . $booking_data[0]->VendorPartyType . '</PartyType>
+                                        <AddressInformation/>
+                                    </Party>
+                                    <Party>
+                                        <PartyName>
+                                            <Code>' . $booking_data[0]->ShipToCode . '</Code>
+                                            <Name>' . $booking_data[0]->ShipToName . '</Name>
+                                        </PartyName>
+                                        <PartyType>' . $booking_data[0]->ShipToPartyType . '</PartyType>
+                                        <AddressInformation>
+                                            <AddressLine1>' . $booking_data[0]->ShipToAddressLine1 . '</AddressLine1>
+                                            <AddressLine2>' . $booking_data[0]->ShipToAddressLine2 . '</AddressLine2>
+                                            <City>' . $booking_data[0]->ShipToCity . '</City>
+                                            <StateProvince>' . $booking_data[0]->ShipToCountryCode . '</StateProvince>
+                                            <ZipCode>' . $booking_data[0]->ShipToZipCode . '</ZipCode>
+                                            <Country>
+                                                <Code>' . $booking_data[0]->ShipToCountryCode . '</Code>
+                                                <Name>' . $booking_data[0]->ShipToCountry . '</Name>
+                                            </Country>
+                                        </AddressInformation>
+                                    </Party>
+                                    <Party>
+                                        <PartyName>
+                                            <Code>' . $booking_data[0]->ShipFromCode . '</Code>
+                                            <Name>' . $booking_data[0]->ShipFromName . '</Name>
+                                        </PartyName>
+                                        <PartyType>Shipper</PartyType>
+                                        <AddressInformation>
+                                            <AddressLine1>' . $booking_data[0]->ShipFromAddressLine1 . '</AddressLine1>
+                                            <AddressLine2>' . $booking_data[0]->ShipFromAddressLine2 . '</AddressLine2>
+                                            <City>' . $booking_data[0]->ShipFromCity . '</City>
+                                            <ZipCode>' . $booking_data[0]->ShipFomZipCode . '</ZipCode>
+                                            <Country>
+                                                <Code>' . $booking_data[0]->ShipFromCountryCode . '</Code>
+                                                <Name>' . $booking_data[0]->ShipFromCountry . '</Name>
+                                            </Country>
+                                        </AddressInformation>
+                                    </Party>
+                                </Parties>
+                                <CommercialInvoices>
+                                    <CommercialInvoice>
+                                        <InvoiceNo>' . $booking_data[0]->InvoiceNo . '</InvoiceNo>
+                                        <InvoiceDate>' . $booking_data[0]->InvoiceDate . '</InvoiceDate>
+                                        <Amount>
+                                            <Value>' . $booking_data[0]->InvoiceValue . '</Value>
+                                            <Currency>' . $booking_data[0]->InvoiceCurr . '</Currency>
+                                        </Amount>
+                                    </CommercialInvoice>
+                                </CommercialInvoices><Products>';
+            foreach ($booking_data as $key => $data) {
+                $row_xml .= '<Product>
+                                        <Action>' . $data->ProductAction . '</Action>
+                                        <ProductCode>' . $data->ProductCode . '</ProductCode>
+                                        <ProductDescription>' . $data->ProductDescription . '</ProductDescription>
+                                        <Quantity>
+                                            <Value>' . $data->Package . '</Value>
+                                            <Uom>' . $data->PackageUOM . '</Uom>
+                                        </Quantity>
+                                        <UnitDimension>
+                                            <Length>' . $data->Length . '</Length>
+                                            <Width>' . $data->Width . '</Width>
+                                            <Height>' . $data->Height . '</Height>
+                                            <Uom>' . $data->DimensionUOM . '</Uom>
+                                        </UnitDimension>
+                                        <UnitVolume/>
+                                        <UnitWeight>
+                                            <NetWeight>' . $data->ProductNetWeight . '</NetWeight>
+                                            <GrossWeight>' . $data->ProductGrossWeight . '</GrossWeight>
+                                            <Uom>' . $data->WeightUOM . '</Uom>
+                                        </UnitWeight>
+                                        <UnitRate>
+                                            <Value>' . $data->ProductUnitRate . '</Value>
+                                            <Currency>' . $data->ProductUnitRateCurr . '</Currency>
+                                        </UnitRate>
+                                        <OrderDetails>
+                                            <ExpiryDate/>
+                                            <CountryOfManufacturing/>
+                                            <SKULineNo>' . $data->SKULineNo . '</SKULineNo>
+                                            <BatchNo/>
+                                        </OrderDetails>
+                                    </Product>';
+            }
+            $row_xml .= '</Products><Services>
+                                    <Service>
+                                        <ServiceType>' . $booking_data[0]->ServiceType . '</ServiceType>
+                                        <ProcessType>' . $booking_data[0]->ProcessType . '</ProcessType>
+                                        <ServiceSequenceNo>' . $booking_data[0]->ServiceSequenceNo . '</ServiceSequenceNo>
+                                        <PlaceOfReceipt>
+                                            <Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
+                                        </PlaceOfReceipt>
+                                        <PlaceOfDelivery>
+                                            <Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
+                                        </PlaceOfDelivery>
+                                        <PortOfLoading>
+                                            <Code>' . $booking_data[0]->PortOfLoading . '</Code>
+                                        </PortOfLoading>
+                                        <PortOfDischarge>
+                                            <Code>' . $booking_data[0]->PortOfDischarge . '</Code>
+                                        </PortOfDischarge>
+                                        <ETD>
+                                            <Date>' . $booking_data[0]->ETDDate . '</Date>
+                                            <Time>' . $booking_data[0]->ETDTime . '</Time>
+                                            <TimeZone>' . $booking_data[0]->ETDTimeZone . '</TimeZone>
+                                        </ETD>
+                                        <ETA>
+                                            <Date>' . $booking_data[0]->ETADate . '</Date>
+                                            <Time>' . $booking_data[0]->ETATime . '</Time>
+                                            <TimeZone>' . $booking_data[0]->ETATimeZone . '</TimeZone>
+                                        </ETA>
+                                        <ServiceClass/>
+                                        <ManagedBy>' . $booking_data[0]->ManagedBy . '</ManagedBy>
+                                        <OwnerOfficeorSite>
+                                            <Code>' . $booking_data[0]->OwnerOfficeorSite . '</Code>
+                                        </OwnerOfficeorSite>
+                                        <ExecutingOfficeorSite>
+                                            <Code>' . $booking_data[0]->ExecutingOfficeorSite . '</Code>
+                                        </ExecutingOfficeorSite>
+                                        <PrimaryService>' . $booking_data[0]->PrimaryService . '</PrimaryService>
+                                        <HouseWayBillNo>' . $booking_data[0]->HouseWayBillNo . '</HouseWayBillNo>
+                                        <HouseWayBillDate>' . $booking_data[0]->HouseWayBillDate . '</HouseWayBillDate>
+                                        <Sea>
+                                            <VoyageDate/>
+                                        </Sea>
+                                        <Air>
+                                            <FlightDate/>
+                                            <Freight>' . $booking_data[0]->Freight . '</Freight>
+                                            <OtherCharges>' . $booking_data[0]->OtherCharges . '</OtherCharges>
+                                        </Air>
+                                        <Road>
+                                            <PickupWindowFromDate/>
+                                            <PickupWindowToDate/>
+                                            <DeliveryWindowFromDate/>
+                                            <DeliveryWindowToDate/>
+                                        </Road>
+                                        <Warehouse/>
+                                        <Carrier/>
+                                        <Action>Execute</Action>
+                                        <CountryOfOrigin>
+                                            <Code>' . $booking_data[0]->CountryOfOrigin . '</Code>
+                                        </CountryOfOrigin>
+                                        <CountryOfDestination>
+                                            <Code>' . $booking_data[0]->CountryOfDestination . '</Code>
+                                        </CountryOfDestination>
+                                        <AccountingInformation>' . $booking_data[0]->AccountingInformation . '</AccountingInformation>
+                                    </Service>
+                                </Services>
+                            </Booking>
+                        </Bookings>
+                    </Message>';
+            $booking_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
+        }
+    }
 
-    // Get data from the DB.
-    $booking_data = DB::select(
-        'SET NOCOUNT ON;
-                    Declare @ShipmentID as Uniqueidentifier
-                        Exec [dbo].[sp_SCMBookingIntegration]
-                    @ShipmentID = ?',
-        ['44A46A49-FF4B-44B3-AAA0-0890F27AF065']
-    );
-    //    dd($booking_data);
-    $message_date = \Carbon\Carbon::now()->format('Ymdhms');
-
-    $row_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-		<Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
-			<Header>
-				<MessageType>BOOKING</MessageType>
-				<MessageVersion>1</MessageVersion>
-				<MessageIdentifier>' . $booking_data[0]->ShipmentID . '</MessageIdentifier>
-				<MessageDateTime>' . $message_date . '</MessageDateTime>
-				<Partners>
-					<PartnerInformation>
-						<PartnerIdentifier>SCMProFit</PartnerIdentifier>
-						<PartnerName>SCMProFit</PartnerName>
-						<ContactInformation>
-							<ContactName>Administrator</ContactName>
-							<ContactNumber>1234569872</ContactNumber>
-							<ContactEmail>admin@aurionpro.com</ContactEmail>
-						</ContactInformation>
-					</PartnerInformation>
-				</Partners>
-			</Header>
-			<Bookings>
-				<Booking>
-					<Action>Add</Action>
-					<BasicDetails>
-						<BookingType>Normal</BookingType>
-						<BookingNo>' . $booking_data[0]->BookingNo . '</BookingNo>
-						<BookingDate>' . $booking_data[0]->BookingDate . '</BookingDate>
-						<ServiceClass>
-							<Code>' . $booking_data[0]->ServiceClass . '</Code>
-						</ServiceClass>
-						<Client>
-							<Code>' . $booking_data[0]->Client . '</Code>
-						</Client>
-						<Shipper>
-							<Code>' . $booking_data[0]->Shipper . '</Code>
-						</Shipper>
-						<Consignee>
-							<Code>' . $booking_data[0]->Consignee . '</Code>
-						</Consignee>
-						<ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
-						<AccountManagement>
-							<SalesPIC/>
-							<CustomerServicePIC/>
-						</AccountManagement>
-						<Movement>
-							<PlaceOfReceipt>
-								<Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
-							</PlaceOfReceipt>
-							<PlaceOfDelivery>
-								<Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
-							</PlaceOfDelivery>
-							<TransportationMode>' . $booking_data[0]->TransportationMode . '</TransportationMode>
-							<ShipmentType>' . $booking_data[0]->ShipmentType . '</ShipmentType>
-						</Movement>
-						<PackageSummary>
-							<TotalPackages/>
-							<Weight/>
-							<NatureOfGoods>' . $booking_data[0]->NatureOfGoods . '</NatureOfGoods>
-						</PackageSummary>
-						<SystemInformation>
-							<BookingOffice>
-								<Code>' . $booking_data[0]->BookingOffice . '</Code>
-								<Name/>
-							</BookingOffice>
-							<Source>' . $booking_data[0]->Source . '</Source>
-						</SystemInformation>
-                        <ServiceTemplateName>' . $booking_data[0]->ServiceTemplateName . '</ServiceTemplateName>
-					</BasicDetails>
-					<Parties>
-						<Party>
-							<PartyName>
-								<Code>' . $booking_data[0]->NotiFyCode . '</Code>
-							</PartyName>
-							<PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
-							<AddressInformation/>
-						</Party>
-						<Party>
-							<PartyName>
-								<Code>' . $booking_data[0]->ForwarderCode . '</Code>
-							</PartyName>
-							<PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
-							<AddressInformation/>
-						</Party>
-						<Party>
-							<PartyName>
-								<Code>' . $booking_data[0]->DebtorCode . '</Code>
-							</PartyName>
-							<PartyType>' . $booking_data[0]->DebtoPartyType . '</PartyType>
-							<AddressInformation/>
-						</Party>
-						<Party>
-							<PartyName>
-								<Code>' . $booking_data[0]->VendorCode . '</Code>
-							</PartyName>
-							<PartyType>' . $booking_data[0]->VendorPartyType . '</PartyType>
-							<AddressInformation/>
-						</Party>
-						<Party>
-							<PartyName>
-								<Code>' . $booking_data[0]->ShipToCode . '</Code>
-								<Name>' . $booking_data[0]->ShipToName . '</Name>
-							</PartyName>
-							<PartyType>' . $booking_data[0]->ShipToPartyType . '</PartyType>
-							<AddressInformation>
-								<AddressLine1>' . $booking_data[0]->ShipToAddressLine1 . '</AddressLine1>
-								<AddressLine2>' . $booking_data[0]->ShipToAddressLine2 . '</AddressLine2>
-								<City>' . $booking_data[0]->ShipToCity . '</City>
-								<StateProvince>' . $booking_data[0]->ShipToCountryCode . '</StateProvince>
-								<ZipCode>' . $booking_data[0]->ShipToZipCode . '</ZipCode>
-								<Country>
-									<Code>' . $booking_data[0]->ShipToCountryCode . '</Code>
-									<Name>' . $booking_data[0]->ShipToCountry . '</Name>
-								</Country>
-							</AddressInformation>
-						</Party>
-						<Party>
-							<PartyName>
-								<Code>' . $booking_data[0]->ShipFromCode . '</Code>
-								<Name>' . $booking_data[0]->ShipFromName . '</Name>
-							</PartyName>
-							<PartyType>Shipper</PartyType>
-							<AddressInformation>
-								<AddressLine1>' . $booking_data[0]->ShipFromAddressLine1 . '</AddressLine1>
-								<AddressLine2>' . $booking_data[0]->ShipFromAddressLine2 . '</AddressLine2>
-								<City>' . $booking_data[0]->ShipFromCity . '</City>
-								<ZipCode>' . $booking_data[0]->ShipFomZipCode . '</ZipCode>
-								<Country>
-									<Code>' . $booking_data[0]->ShipFromCountryCode . '</Code>
-									<Name>' . $booking_data[0]->ShipFromCountry . '</Name>
-								</Country>
-							</AddressInformation>
-						</Party>
-					</Parties>
-					<CommercialInvoices>
-						<CommercialInvoice>
-							<InvoiceNo>' . $booking_data[0]->InvoiceNo . '</InvoiceNo>
-							<InvoiceDate>' . $booking_data[0]->InvoiceDate . '</InvoiceDate>
-							<Amount>
-								<Value>' . $booking_data[0]->InvoiceValue . '</Value>
-								<Currency>' . $booking_data[0]->InvoiceCurr . '</Currency>
-							</Amount>
-						</CommercialInvoice>
-					</CommercialInvoices>
-					<Products>
-						<Product>
-							<Action>' . $booking_data[0]->ProductAction . '</Action>
-							<ProductCode>' . $booking_data[0]->ProductCode . '</ProductCode>
-							<ProductDescription>' . $booking_data[0]->ProductDescription . '</ProductDescription>
-							<Quantity>
-								<Value>' . $booking_data[0]->Package . '</Value>
-								<Uom>' . $booking_data[0]->PackageUOM . '</Uom>
-							</Quantity>
-							<UnitDimension>
-								<Length>' . $booking_data[0]->Length . '</Length>
-								<Width>' . $booking_data[0]->Width . '</Width>
-								<Height>' . $booking_data[0]->Height . '</Height>
-								<Uom>' . $booking_data[0]->DimensionUOM . '</Uom>
-							</UnitDimension>
-							<UnitVolume/>
-							<UnitWeight>
-								<NetWeight>' . $booking_data[0]->ProductNetWeight . '</NetWeight>
-								<GrossWeight>' . $booking_data[0]->ProductGrossWeight . '</GrossWeight>
-								<Uom>' . $booking_data[0]->WeightUOM . '</Uom>
-							</UnitWeight>
-							<UnitRate>
-								<Value>' . $booking_data[0]->ProductUnitRate . '</Value>
-								<Currency>' . $booking_data[0]->ProductUnitRateCurr . '</Currency>
-							</UnitRate>
-							<OrderDetails>
-								<ExpiryDate/>
-								<CountryOfManufacturing/>
-								<SKULineNo>' . $booking_data[0]->SKULineNo . '</SKULineNo>
-								<BatchNo/>
-							</OrderDetails>
-						</Product>
-					</Products>
-					<Services>
-						<Service>
-							<ServiceType>' . $booking_data[0]->ServiceType . '</ServiceType>
-							<ProcessType>' . $booking_data[0]->ProcessType . '</ProcessType>
-							<ServiceSequenceNo>' . $booking_data[0]->ServiceSequenceNo . '</ServiceSequenceNo>
-							<PlaceOfReceipt>
-								<Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
-							</PlaceOfReceipt>
-							<PlaceOfDelivery>
-								<Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
-							</PlaceOfDelivery>
-							<PortOfLoading>
-								<Code>' . $booking_data[0]->PortOfLoading . '</Code>
-							</PortOfLoading>
-							<PortOfDischarge>
-								<Code>' . $booking_data[0]->PortOfDischarge . '</Code>
-							</PortOfDischarge>
-							<ETD>
-								<Date>' . $booking_data[0]->ETDDate . '</Date>
-								<Time>' . $booking_data[0]->ETDTime . '</Time>
-								<TimeZone>' . $booking_data[0]->ETDTimeZone . '</TimeZone>
-							</ETD>
-							<ETA>
-								<Date>' . $booking_data[0]->ETADate . '</Date>
-								<Time>' . $booking_data[0]->ETATime . '</Time>
-								<TimeZone>' . $booking_data[0]->ETATimeZone . '</TimeZone>
-							</ETA>
-							<ServiceClass/>
-							<ManagedBy>' . $booking_data[0]->ManagedBy . '</ManagedBy>
-							<OwnerOfficeorSite>
-								<Code>' . $booking_data[0]->OwnerOfficeorSite . '</Code>
-							</OwnerOfficeorSite>
-							<ExecutingOfficeorSite>
-								<Code>' . $booking_data[0]->ExecutingOfficeorSite . '</Code>
-							</ExecutingOfficeorSite>
-							<PrimaryService>' . $booking_data[0]->PrimaryService . '</PrimaryService>
-                            <HouseWayBillNo>' . $booking_data[0]->HouseWayBillNo . '</HouseWayBillNo>
-                            <HouseWayBillDate>' . $booking_data[0]->HouseWayBillDate . '</HouseWayBillDate>
-							<Sea>
-								<VoyageDate/>
-							</Sea>
-							<Air>
-								<FlightDate/>
-                                <Freight>' . $booking_data[0]->Freight . '</Freight>
-                                <OtherCharges>' . $booking_data[0]->OtherCharges . '</OtherCharges>
-							</Air>
-							<Road>
-								<PickupWindowFromDate/>
-								<PickupWindowToDate/>
-								<DeliveryWindowFromDate/>
-								<DeliveryWindowToDate/>
-							</Road>
-							<Warehouse/>
-							<Carrier/>
-							<Action>Execute</Action>
-							<CountryOfOrigin>
-								<Code>' . $booking_data[0]->CountryOfOrigin . '</Code>
-							</CountryOfOrigin>
-							<CountryOfDestination>
-								<Code>' . $booking_data[0]->CountryOfDestination . '</Code>
-							</CountryOfDestination>
-							<AccountingInformation>' . $booking_data[0]->AccountingInformation . '</AccountingInformation>
-						</Service>
-					</Services>
-				</Booking>
-			</Bookings>
-		</Message>';
-
-    $booking_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
-
-    // dd($booking_xml);
+    dd($booking_xml);
 
     libxml_use_internal_errors(true);
     $doc = simplexml_load_string($booking_xml);
@@ -879,7 +831,7 @@ Route::get('/scm', function () {
         libxml_clear_errors();
     }
 
-    file_put_contents('push_prod_02.xml', $booking_xml);
+    file_put_contents('push_single_prod_01.xml', $booking_xml);
 
     return dd($booking_data, $booking_xml);
 
@@ -890,7 +842,7 @@ Route::get('/scm', function () {
 });
 
 Route::get('shipment_test', function () {
-
+abort(404);
     $account = Auth::user();
     $validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
 

@@ -121,9 +121,10 @@
             });
 
             function searchTable(param) {
-                dashboardTable.columns([4])
+                dashboardTable
+                    /*.columns([4])*/
                     .search(param)
-                    .order([6, 'desc'])
+                    .order([6, 'desc']) /**/
                     .draw();
             }
             /** Errors view*/

@@ -581,7 +581,7 @@
                                 <th>Barcoded</th>
                                 <th>Reference One</th>
                                 <th>Reference Two</th>
-                                <th>AWB Label</th>
+                                {{-- <th>AWB Label</th> --}}
                                 </thead>
                                 <tbody>
                                 @forelse ($product_details as $key => $product_detail)
@@ -606,12 +606,12 @@
                                         <td>{{ $product_detail->barcodeIndicator ? 'True' : 'False' }}</td>
                                         <td>{{ $product_detail->referenceOne }}</td>
                                         <td>{{ $product_detail->referenceTwo }}</td>
-                                        <td>
+                                        {{-- <td>
                                             <a href="/azure/AWB/{{ $product_detail->AWBFileName ?? $shipment_package->UPSTrackingNo.'-AWB.gif' }}" target="_blank">
                                                 Download <span class="mdi mdi-download" data-toggle="tooltip"
                                                                title="Preview"></span>
                                             </a>
-                                        </td>
+                                        </td> --}}
                                     </tr>
                                 @empty
                                     <tr>
@@ -891,7 +891,7 @@
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
                                                 <span
-                                                    class="float-right font-weight-bold">{{ number_format($payment_details->AmtPaid - $payment_details->VAT, 2) }}</span>
+                                                    class="float-right font-weight-bold">{{ number_format($payment_details->AmtPaid - ($payment_details->VAT + $payment_details->RoundoffBase), 2) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
