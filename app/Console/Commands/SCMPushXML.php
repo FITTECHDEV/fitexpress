@@ -61,8 +61,8 @@ class SCMPushXML extends Command
                 // dd($booking_shipment);
                 $this->info($booking_shipment->ShipmentID);
                 $this->generateAndPushXML($booking_shipment);
-                exit();
-                return false;
+                // exit();
+                // return false;
             }
         } else {
             Log::notice('No Data for pushing to SCM');
@@ -72,7 +72,7 @@ class SCMPushXML extends Command
 
     private function generateToken()
     {
-        $scm_url = (App::environment() == 'Production') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+        $scm_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
         $curl = curl_init();
         // FIXME : move username and password to env
         curl_setopt_array($curl, array(

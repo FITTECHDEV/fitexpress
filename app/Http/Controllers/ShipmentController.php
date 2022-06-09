@@ -969,7 +969,9 @@ class ShipmentController extends Controller
             ])->first();
 
         $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
-            ->select(
+        ->where('IsDeleted', 0)
+        ->where('IsActive', 1)
+        ->select(
                 'Id',
                 'Length AS Length',
                 'Width AS Width',
@@ -1260,7 +1262,8 @@ class ShipmentController extends Controller
                 if (\request()->ajax()) {
                     return response()->json(['success' => true, 'data' => $confirm], 200);
                 } else {
-                    return [true, 'Entity Created On SCM', $track];
+                    Log::notice('Entity Created On UPS');
+                    return [true, 'Entity Created On UPS', $track];
                 }
             }
         } catch (Exception $e) {
@@ -1342,6 +1345,7 @@ class ShipmentController extends Controller
                 // update receipt details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])
                     ->update(['ReceiptNo' => $receipt_no]);
+                    Log::notice('Receipt Generated.');
             } catch (Exception $e) {
                 Log::warning('Invoice generation Error.');
                 log::warning($e->getMessage());
@@ -1350,7 +1354,6 @@ class ShipmentController extends Controller
 
             $data = [
                 'shipmentID' => $invoiceShipmentData['shipmentID'],
-
                 'description' => 'Receipt',
                 'documentName' => $receiptFileName,
                 'documentPath' => 'KE-UPS/Receipt/' . $receiptFileName,
