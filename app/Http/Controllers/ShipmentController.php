@@ -971,6 +971,7 @@ class ShipmentController extends Controller
         $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
         ->where('IsDeleted', 0)
         ->where('IsActive', 1)
+        ->whereNull('Deleted')
         ->select(
                 'Id',
                 'Length AS Length',
