@@ -284,7 +284,8 @@ class ShipmentController extends Controller
     {
         $packageSummary = [];
         $packages = [];
-        dd($request, json_decode($request->packageSummary),json_decode($request->packages));
+
+        // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
         if ($request->hasFile('attachmentNames')) {
             //file size
@@ -380,6 +381,8 @@ class ShipmentController extends Controller
         }
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
+
+        // check weather it is local or export
 
         try {
             $authUser = Auth::user();
@@ -978,6 +981,8 @@ class ShipmentController extends Controller
             ])->first();
 
         $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
+            ->where('IsDeleted', 0)
+            ->where('IsActive', 1)
             ->select(
                 'Id',
                 'Length AS Length',

@@ -560,6 +560,7 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
+    // dd((bool)\request()->user()->userProfile()->pluck('LocalAWB')->first());
     abort(404);
     $booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');
     dd( $booking_shipments);
