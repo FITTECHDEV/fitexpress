@@ -321,9 +321,8 @@ Route::group(['middleware' => 'auth'], function () {
                         <Request>
                            <RequestAction>1</RequestAction>
                         </Request>
-                           <ShipmentIdentificationNumber>' . $shipmentIdentificationNumber . '</ShipmentIdentificationNumber>
+                           <ShipmentIdentificationNumber>'.$shipmentIdentificationNumber.'</ShipmentIdentificationNumber>
                       </VoidShipmentRequest>';
-            // dd($xml_row);
             $clean_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $xml_row);
             $curl = curl_init();
             curl_setopt_array($curl, array(
@@ -346,7 +345,6 @@ Route::group(['middleware' => 'auth'], function () {
 
             $response = curl_exec($curl);
 
-            // dd($response);
             // check for curl errors
             if (curl_errno($curl)) {
                 $error_msg = curl_error($curl);
@@ -362,7 +360,7 @@ Route::group(['middleware' => 'auth'], function () {
             $xml_array_response = json_decode($json, TRUE);
             Log::info(json_encode($xml_array_response));
             if ($xml_array_response['Response']['ResponseStatusCode'] == 1) {
-                Log::notice('Shipment was voided on scm.');
+                Log::notice('Shipment was voided on UPS.');
                 //cancell the shipment on scm
                 $cancel_status = DB::select(
                     'SET NOCOUNT ON;
@@ -402,9 +400,10 @@ Route::group(['middleware' => 'auth'], function () {
                 ]
             ]);
         }
-        Log::info(json_encode($xml_array_response));
 
-        return response()->json($xml_array_response);
+        Log::info(json_encode($xml_array_response['Response']));
+
+        return response()->json($xml_array_response['Response']);
     });
 
     Route::post('/whatsapp', function (Request $request) {
@@ -494,6 +493,9 @@ Route::get('/surcharge/check', function () {
 Route::get('/test/{id}', function ($id) {
 
     abort(404);
+
+    $id = '7D1D87AD-9164-4926-B87B-B149A4D10969';
+
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -849,7 +851,7 @@ Route::get('/scm', function () {
 });
 
 Route::get('shipment_test', function () {
-        abort(404);
+    abort(404);
     $account = Auth::user();
     $validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
 
