@@ -315,7 +315,7 @@ Route::group(['middleware' => 'auth'], function () {
                         <Request>
                            <RequestAction>1</RequestAction>
                         </Request>
-                           <ShipmentIdentificationNumber>1ZISDE016691676846</ShipmentIdentificationNumber>
+                           <ShipmentIdentificationNumber>'.$shipmentIdentificationNumber.'</ShipmentIdentificationNumber>
                       </VoidShipmentRequest>';
             $clean_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $xml_row);
             $curl = curl_init();
