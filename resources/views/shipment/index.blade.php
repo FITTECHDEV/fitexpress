@@ -36,7 +36,7 @@
                     <div class="card-body p-2 text-light">
                         <p class="mb-3">Pending
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Pending')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Pending')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p> <span
@@ -51,7 +51,7 @@
                     <div class="card-body p-2 text-light">
                         <p class="mb-3">Submitted
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Submitted')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Submitted')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Submitted')->count() }}</p>
@@ -63,7 +63,7 @@
                     <div class="card-body p-2 text-light">
                         <p class="mb-3">Delivered
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Delivered')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Delivered')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Delivered')->count() }}</p>
@@ -75,7 +75,7 @@
                     <div class="card-body p-2">
                         <p class="mb-3">Cancelled
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Cancelled')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Cancelled')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Cancelled')->count() }}</p>
@@ -116,6 +116,7 @@
                         <th>Transaction ID</th>
                         <th>Amount</th>
                         <th>Status</th>
+                        <th>Service Type</th>
                         @if ($user->userProfile->isAdmin())
                             <th>Created By</th>
                         @endif
@@ -192,6 +193,9 @@
                                         {{ $shipment->ShipmentStatus }}
                                     </span>
                                     <br><span class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
+                                </td>
+                                <td>
+                                    {{$shipment->ServiceType}}
                                 </td>
                                 @if ($user->userProfile->isAdmin())
                                     <td>{{ $shipment->CreatedBy ?? '' }}</td>
@@ -322,12 +326,11 @@
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
                             `<div class="btn-group ml-1">
-                                <button type="button" class="btn btn-primary"><i class="icon-plus"></i>New</button>
+                                <button type="button" class="btn btn-sm btn-primary"><i class="icon-plus"></i>New</button>
                                 <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" id="dropdownMenuSplitButton1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="sr-only">Toggle Dropdown</span>
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuSplitButton1" style="">
-                                    <h6 class="dropdown-header">Shipment Service</h6>
                                     <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>

@@ -751,7 +751,7 @@
                             <tr>
                                 <th>Label(s)</th>
                                 <td>
-         {{--                                    onclick='copyText(this)' data-toggle="tooltip" title="Click to copy"--}}
+                    {{--                                    onclick='copyText(this)' data-toggle="tooltip" title="Click to copy"--}}
                                     <span >
                                         @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                             &nbsp;
