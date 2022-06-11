@@ -54,6 +54,7 @@ class SCMPushXML extends Command
          *        5. continue
          */
         # 1. get pending shipment list
+        Log::info('SCM Push XML Started');
         $pending_booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');
 
         if (count($pending_booking_shipments) > 0) {
@@ -68,6 +69,8 @@ class SCMPushXML extends Command
             Log::notice('No Data for pushing to SCM');
             return false;
         }
+        Log::info('SCM Push XML Stopped.');
+
     }
 
     private function generateToken()
