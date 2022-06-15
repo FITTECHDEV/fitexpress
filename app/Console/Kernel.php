@@ -14,7 +14,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        // Commands\SCMPushXML::class,
+        Commands\SCMPushXML::class,
         Commands\UpdateShipmentDeliveryStatus::class,
     ];
 

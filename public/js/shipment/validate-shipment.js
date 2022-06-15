@@ -546,7 +546,7 @@ $(() => {
     });
 
     /*Complete Button*/
-    let btnComplete = $('<button data-toggle="tooltip" title="Push To UPS"></button>').text('Submit').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function(e) {
+    let btnComplete = $('<button title="Process Shipment"></button>').text('Submit').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function(e) {
         e.preventDefault();
         let transID = $('#transactionID');
         if (transID.val().length == 0) {
@@ -890,8 +890,8 @@ $(() => {
        let wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
         let data = {
             'ClientCode': $('#shippersAccountNumber').val(),
-            'OriginCountry': $('#shipFromCountryCode').val(),
-            'DestCountryCode': $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
+            'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() : $('#shipFromCountryCode').val(),
+            'DestCountryCode':(ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
             'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
             'ServiceType': ServiceType,
             'WeightinKG': parseFloat(wt), //TODO: change the chargeable weight

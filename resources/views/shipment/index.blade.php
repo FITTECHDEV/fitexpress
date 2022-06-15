@@ -125,9 +125,10 @@
                     <tbody>
                         @forelse ($shipments as $key => $shipment)
                             <tr>
-                                <td> <a href="/shipment/{{ $shipment->Id }}">{{ $shipment->UPSShipmentNo ?? '' }}</a>
+                                <td> <a href="/shipment/{{ $shipment->Id }}?shipmentType={{$shipment->ServiceType}}">{{ $shipment->UPSShipmentNo ?? '' }}</a>
                                 </td>
                                 <td>
+
                                     {!! $shipment->UPSTrackingNo ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
 
                                     <!-- Modal -->
@@ -325,16 +326,15 @@
                     let create_shipment = `{{ $user->canCreateShipment() }}`;
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
-                            `<div class="btn-group ml-1">
-                                <button type="button" class="btn btn-sm btn-primary"><i class="icon-plus"></i>New</button>
-                                <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" id="dropdownMenuSplitButton1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <span class="sr-only">Toggle Dropdown</span>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuSplitButton1" style="">
+                            `<div class="dropdown show float-right ml-2 ml-0">
+                                <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="icon-plus"></i>  New
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                                     <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
-                                </div>
+                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
+                                 </div>
                             </div>`
                         );
                     }

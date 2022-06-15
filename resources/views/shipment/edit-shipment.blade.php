@@ -20,10 +20,14 @@
 <div class="row mb-1">
     <div class="col">
         <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
-        <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
+        {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button> --}}
+    </div>
+    <div class="col text-center">
+        <h3 class="border border-info rounded">{{ucfirst($shipmentConfig['ServiceType']) }} Shipment</h3>
+    </div>
+    <div class="col">
        @if($user->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
-        <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
-            class="icon-plus"></i>
+        <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1"><i class="icon-plus"></i>
         New</a>
         @endif
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
@@ -253,11 +257,30 @@
                                     <label for="shipFromProvinceState">Province / State
                                         <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
                                     </label>
-                                    <input type="text"
+                                    {{-- <input type="text"
                                         class="form-control form-control-sm @error('shipFromProvinceState') is-invalid @enderror"
                                         value="{{ old('shipFromProvinceState', $ship_from_party_details->Province) }}"
                                         name="shipFromProvinceState" id="shipFromProvinceState"
-                                        placeholder="Ship From Province">
+                                        placeholder="Ship From Province"> --}}
+                                        @if ($shipmentConfig['ServiceType'] == 'Local')
+                                        <select name="shipFromProvinceState" id="shipFromProvinceState" class="form-control form-control-sm shipFromProvinceStateLocal" required>
+                                            <option disabled selected>Select Province</option>
+                                            @foreach ($localLocations as $localLocation)
+                                                <option value="{{$localLocation->Name}}"
+                                                        pr_id="{{$localLocation->Id}}"
+                                                        code="{{$localLocation->Code}}"
+                                                        @if (old('shipFromProvinceState',$ship_from_party_details->Province) == $localLocation->Name)
+                                                            selected
+                                                        @endif>{{$localLocation->Name}}</option>
+                                            @endforeach
+                                        </select>
+                                        @else
+                                        <input type="text" name="shipFromProvinceState"
+                                            class="form-control form-control-sm
+                                                @error('shipFromProvinceState') is-invalid @enderror"
+                                            value="{{ old('shipFromProvinceState') }}" id="shipFromProvinceState"
+                                            placeholder="Ship From Province">
+                                    @endif
                                     <input type="hidden" name="shipFromProvinceStateID"
                                         value="{{ old('shipFromProvinceStateID', $ship_from_party_details->ProvinceID) }}"
                                         id="shipFromProvinceStateID">
@@ -334,19 +357,31 @@
                                 <label for="shipToCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
                                 <select class="custom-select form-control-sm" name="shipToCountryOrTerritory"
-                                    id="shipToCountryOrTerritory" aria-label="Ship From Country or Territory">
+                                    id="shipToCountryOrTerritory" @if ($shipmentConfig['ServiceType'] == 'Local')
+                                    readonly="readonly" disabled @endif>
                                     <option value="" selected disabled>Select Country or Territory</option>
                                     @forelse ($countries as $country)
-                                    <option value="{{$country->CountryName}}" id="{{$country->CountryID }}"
-                                        code="{{$country->CountCode }}"
-                                        surcharge_criteria="{{ $country->SurchargeBasedOn }}"
-                                        @if(old('shipToCountryOrTerritory',
-                                        $ship_to_party_details->Country) == $country->CountryName) selected
-                                        @endif>{{$country->CountryName}}</option>
+                                        @if ($shipmentConfig['ServiceType'] == 'Local')
+                                            <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
+                                                code="{{ $country->CountCode }}"
+                                                isd="{{ $country->ISDCode }}"
+                                                surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                @if ($country->CountCode == 'KE') selected @endif>{{ $country->CountryName }}</option>
+                                        @else
+                                            <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
+                                                code="{{ $country->CountCode }}"
+                                                isd="{{ $country->ISDCode }}"
+                                                surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
+                                                {{ $country->CountryName }}</option>
+                                        @endif
                                     @empty
-                                    <option value="" disabled>No Country Data</option>
+                                        <option value="" disabled>No Country Data</option>
                                     @endforelse
                                 </select>
+                                @if ($shipmentConfig['ServiceType'] == 'Local')
+                                    <input type="hidden" name="shipToCountryOrTerritory" id="shipToCountryOrTerritoryHidden">
+                                @endif
                                 <input type="hidden" name="shipToCountryID" id="shipToCountryID"
                                     value="{{ old('shipToCountryID', $ship_to_party_details->CountryID) }}">
                                 <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
@@ -461,8 +496,6 @@
                     <div class="col-md-6 ">
                         <div class="row">
                             <div class="col-md-6">
-
-
                                 {{-- shipToCity --}}
                                 <div id="shipToCityCol">
                                     <div class="form-group">
@@ -486,10 +519,25 @@
                                     <label for="shipToProvinceState">Province / State
                                         <span style="color: red" class="d-none"
                                             id="shipToProvinceStateRequired">*</span></label>
-                                    <input type="text" class="form-control form-control-sm"
+                                    {{-- <input type="text" class="form-control form-control-sm"
                                         value="{{ old('shipToProvinceState', $ship_to_party_details->Province) }}"
                                         name="shipToProvinceState" id="shipToProvinceState"
-                                        placeholder="Province/State">
+                                        placeholder="Province/State"> --}}
+                                        @if ($shipmentConfig['ServiceType'] == 'Local')
+                                        <select name="shipToProvinceState" id="shipToProvinceState" class="form-control shipToProvinceState" required>
+                                            <option disabled selected>Select Province</option>
+                                            @foreach ($localLocations as $localLocation)
+                                                <option value="{{$localLocation->Name}}"
+                                                        pr_id="{{$localLocation->Id}}"
+                                                        code="{{$localLocation->Code}}"
+                                                        @if(old("shipToProvinceState",$ship_to_party_details->Province) == $localLocation->Name ) selected @endif>{{$localLocation->Name}}</option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        <input type="text" class="form-control form-control-sm"
+                                            value="{{ old('shipToProvinceState') }}" name="shipToProvinceState"
+                                            id="shipToProvinceState" placeholder="Province/State">
+                                     @endif
                                     <input type="hidden" name="shipToProvinceStateID"
                                         value="{{ old('shipToProvinceStateID', $ship_to_party_details->ProvinceID) }}"
                                         id="shipToProvinceStateID">
@@ -763,6 +811,11 @@
                 <div class="row">
                     {{-- left column --}}
                     <div class="col-md-6">
+                        <input type="hidden" name="serviceType" id="serviceType"
+                                    class="form-control form-control-sm"
+                                    value="{{ucfirst($shipmentConfig['ServiceType'])}}"
+                                    readonly>
+
                         <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
                             readonly>
                         <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm"
@@ -1042,6 +1095,31 @@
     /*$('#chargeableWeight').val($('#packageWeight').val());*/
 
     packages =  ({!! json_encode($product_details) !!});
+
+    ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
+
+    if (ServiceType == 'Local') {
+        /*rename shipto select to shipToCountryOrTerritoryLocal*/
+        $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
+
+        /*set shipto destination code on country code*/
+        let shipTo = $('[name="shipToCountryOrTerritoryLocal"] option:selected');
+
+        $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
+        $("#shipToCountryID").val(shipTo.attr('id'));
+        $("#shipToCountryCode").val(shipTo.attr('code'));
+
+
+        $(".shipFromProvinceStateLocal").on('change', function(){
+            $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
+            $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
+        });
+
+        $(".shipToProvinceState").on('change', function(){
+            $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
+            $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
+        });
+    }
      /**
     Create UI*/
     createPackageUI(packages);

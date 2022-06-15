@@ -27,7 +27,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use PDF;
 use RealRashid\SweetAlert\Facades\Alert;
 use Spipu\Html2Pdf\Html2Pdf;
 use Swift_TransportException;
@@ -46,6 +45,7 @@ use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Ups\Tracking;
 use Codedge\Fpdf\Fpdf\Fpdf;
+use TCPDF;
 
 class ShipmentController extends Controller
 {
@@ -129,7 +129,7 @@ class ShipmentController extends Controller
      */
     public function create($serviceType)
     {
-        if (! \request()->hasValidSignature()) {
+        if (!\request()->hasValidSignature()) {
             abort(401);
         }
 
@@ -145,8 +145,8 @@ class ShipmentController extends Controller
 
         //Get User office id
         $SCMOfficeID = DB::table('Cust_office')
-                        ->where('ID', $user->OfficeID)
-                        ->pluck('SCMOfficeID');
+            ->where('ID', $user->OfficeID)
+            ->pluck('SCMOfficeID');
         // get all countires
         $countries = Cache::remember('countries', 1440, function () {
             return DB::select('SET NOCOUNT ON;
@@ -169,10 +169,17 @@ class ShipmentController extends Controller
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        return view('shipment.create-shipment',
-            compact('localLocations','countries',
-                    'user', 'currencies', 'shipperCountry',
-                    'shipmentConfig'));
+        return view(
+            'shipment.create-shipment',
+            compact(
+                'localLocations',
+                'countries',
+                'user',
+                'currencies',
+                'shipperCountry',
+                'shipmentConfig'
+            )
+        );
     }
 
     public function getCurrencyList($var = null)
@@ -666,82 +673,78 @@ class ShipmentController extends Controller
         // if the user clicked create > create on scm else save
         if ($request->complete) {
             // if shipment is local
-            if($request->serviceType == "Local"){
+            if ($request->serviceType == "Local") {
                 // create local shipment waybill
-                $this->processLocalShipment($fitExpressShipmentInfor->Id);
-                // create local receipt
-                toast()->success('Local Shipement WIP');
-                return redirect()->route('shipment.index');
-            }else{
+                $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id);
+            } else {
                 // process shipment ups
                 $creation = $this->processShipment($fitExpressShipmentInfor->Id);
-                Log::info(json_encode($creation));
-                if (!$creation[0]) {
-                    Alert::warning($creation[1])->persistent(true, false);
-                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-                } else {
-                    try {
-                        // generate invoice
-                        $invoiceShipmentData = [
-                            'shipmentID' => $fitExpressShipmentInfor->Id,
-                            'UPSTrackingNo' => $creation[2],
-                            'TotalPackages' => $packageSummary->totalPackages,
-                            'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
-                            'UOMWeight' => 'KG',
-                            'UOMDimensions' => 'CM',
-                            'ShipToCountry' => $request->shipToCountryOrTerritory,
-                            'ShipFromAttentionName' => $request->shipFromAttentionName,
-                            'CompanyName' => $request->shipToName,
-                            'DocumentType' =>  $packageSummary->docType[1],
-                            'PaymentMode' => $request->paymentMethod,
-                            'RefNo' => $request->transactionID,
-                            'NetPayable' => (float)$request->netAmountPayable,
-                            'shipmentID' => $fitExpressShipmentInfor->Id,
-                            'Length' => (float)$package->packageLength,
-                            'Width' => (float)$package->packageWidth,
-                            'Height' => (float)$package->packageHeight,
-                        ];
-                        $response = $this->generateInvoice($invoiceShipmentData);
+            }
+            Log::info(json_encode($creation));
+            if (!$creation[0]) {
+                Alert::warning($creation[1])->persistent(true, false);
+                return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+            } else {
+                try {
+                    // generate invoice
+                    $invoiceShipmentData = [
+                        'shipmentID' => $fitExpressShipmentInfor->Id,
+                        'ServiceType' => $request->serviceType,
+                        'UPSTrackingNo' => $creation[2],
+                        'TotalPackages' => $packageSummary->totalPackages,
+                        'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
+                        'UOMWeight' => 'KG',
+                        'UOMDimensions' => 'CM',
+                        'ShipToCountry' => $request->shipToCountryOrTerritory,
+                        'ShipFromAttentionName' => $request->shipFromAttentionName,
+                        'CompanyName' => $request->shipToName,
+                        'DocumentType' =>  $packageSummary->docType[1],
+                        'PaymentMode' => $request->paymentMethod,
+                        'RefNo' => $request->transactionID,
+                        'NetPayable' => (float)$request->netAmountPayable,
+                        'shipmentID' => $fitExpressShipmentInfor->Id,
+                        'Length' => (float)$package->packageLength,
+                        'Width' => (float)$package->packageWidth,
+                        'Height' => (float)$package->packageHeight,
+                    ];
+                    $response = $this->generateInvoice($invoiceShipmentData);
 
-                        Log::info(json_encode($response));
-                    } catch (Exception $e) {
-                        Log::warning($e->getMessage());
-                        Alert::info('Info', 'Generating the receipt' . $e->getMessage())->persistent(true, false);
+                    Log::info(json_encode($response));
+                } catch (Exception $e) {
+                    Log::warning($e->getMessage());
+                    Alert::info('Info', 'Generating the receipt' . $e->getMessage())->persistent(true, false);
+                    return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
+                }
+                if ($response[0]) {
+                    $shipmentMailData = [
+                        'mailToName' => $request->shipFromAttentionName,
+                        'mailTo' => $request->shipFromEmail,
+                        'shipmentInfo' => [
+                            'shipmentNo' => $creation[2],
+                            'destCountry' => $request->shipToCountryOrTerritory,
+                            'totalPackages' => $packageSummary->totalPackages,
+                            'chgWeight' => (float)$packageSummary->totalChargeableWeight,
+                        ],
+                        'paymentDetails' => [
+                            'amountPaid' => $request->netAmountPayable,
+                            'paymentMode' => $request->paymentMethod,
+                            'transactionNo' => $request->transactionID,
+                            'receiptNo' => $response[1],
+                        ],
+                        'shipToCountry' => $request->shipToCountryOrTerritory,
+                    ];
+                    // Todo: fix mail schedule
+                    $status = $this->sendShipperMail($shipmentMailData, true);
+                    Log::info($status);
+                    if ($status) {
+                        Alert::success('Success', 'Shipment Created')->persistent(true, false);
                         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-                    }
-                    if ($response[0]) {
-                        $shipmentMailData = [
-                            'mailToName' => $request->shipFromAttentionName,
-                            'mailTo' => $request->shipFromEmail,
-                            'shipmentInfo' => [
-                                'shipmentNo' => $creation[2],
-                                'destCountry' => $request->shipToCountryOrTerritory,
-                                'totalPackages' => $packageSummary->totalPackages,
-                                'chgWeight' => (float)$packageSummary->totalChargeableWeight,
-                            ],
-                            'paymentDetails' => [
-                                'amountPaid' => $request->netAmountPayable,
-                                'paymentMode' => $request->paymentMethod,
-                                'transactionNo' => $request->transactionID,
-                                'receiptNo' => $response[1],
-                            ],
-                            'shipToCountry' => $request->shipToCountryOrTerritory,
-                        ];
-                        // Todo: fix mail schedule
-                        $status = $this->sendShipperMail($shipmentMailData, true);
-                        Log::info($status);
-                        if ($status) {
-                            Alert::success('Success', 'Shipment Created')->persistent(true, false);
-                            return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-                        } else {
-                            Alert::info('Email was not Sent to shipper.');
-                            return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
-                        }
+                    } else {
+                        Alert::info('Email was not Sent to shipper.');
+                        return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
                     }
                 }
             }
-
-
         } else {
             toast()->success('Shipement Saved');
         }
@@ -957,14 +960,14 @@ class ShipmentController extends Controller
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-        })
+            })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+            })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+            })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+            })
             ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1006,10 +1009,10 @@ class ShipmentController extends Controller
             ])->first();
 
         $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
-        ->where('IsDeleted', 0)
-        ->where('IsActive', 1)
-        ->whereNull('Deleted')
-        ->select(
+            ->where('IsDeleted', 0)
+            ->where('IsActive', 1)
+            ->whereNull('DeletedOn')
+            ->select(
                 'Id',
                 'Length AS Length',
                 'Width AS Width',
@@ -1315,92 +1318,6 @@ class ShipmentController extends Controller
         }
     }
 
-    public function processLocalShipment($shipmentID)
-    {
-        // get saved shipment record
-        $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-        })
-            ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
-            ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-            ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
-            ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-            ->whereNull('PRD.DeletedOn')
-            ->where('PRD.IsDeleted', 0)
-            ->where('PRD.IsActive', 1)
-            ->select([
-                'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
-                'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
-                'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
-                'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
-                'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
-                'SF.CompanyName           AS ShipFromCompanyName',
-                'SF.CompanyName           AS ShipFromCompanyName',
-                'SF.ShipFromAttentionName AS ShipFromAttentionName',
-                'SF.AddressLine1          AS ShipFromAddressLine1',
-                'SF.AddressLine2          AS ShipFromAddressLine2',
-                'SF.PinCode               AS ShipFromPinCode',
-                'SF.City                  AS ShipFromCity',
-                'SF.ProvinceCode          AS ShipFromProvinceCode',
-                'SF.CountryCode           AS ShipFromCountryCode',
-                'SF.ContractEmailID       AS ShipFromContractEmailID',
-                'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
-                'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
-
-                'ST.CompanyName           AS ShipToCompanyName',
-                'ST.CompanyName           AS ShipToCompanyName',
-                'ST.ShipFromAttentionName AS ShipToAttentionName',
-                'ST.AddressLine1          AS ShipToAddressLine1',
-                'ST.AddressLine2          AS ShipToAddressLine2',
-                'ST.PinCode               AS ShipToPinCode',
-                'ST.City                  AS ShipToCity',
-                'ST.ProvinceCode          AS ShipToProvinceCode',
-                'ST.CountryCode           AS ShipToCountryCode',
-                'ST.ContractEmailID       AS ShipToContractEmailID',
-                'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
-                'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
-            ])->first();
-
-
-        $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipmentID)
-                            ->where('IsDeleted', 0)
-                            ->where('IsActive', 1)
-                            ->whereNull('DeletedOn')
-                            ->select(
-                                    'Id',
-                                    'Length AS Length',
-                                    'Width AS Width',
-                                    'Height AS Height',
-                                    'ChgWeight AS ChgWeight',
-                                    'Packages AS Packages',
-                                    'PackageType AS PackageType',
-                                    'Description AS PackageDescription',
-                                    'ProductReferenceNo1',
-                                    'ProductReferenceNo2',
-                                    'ProductBarcodeIndicator',
-                                    'ProductInsuranceRequired'
-                                )
-                                ->get();
-
-        // dd($shipments, $shipmentPackages);
-
-        //generate the receipt no
-        // generate the awb
-        // generate the receipt
-        // update shipment info
-
-        // return true/false
-
-    }
-
     public function processDocument($data)
     {
         try {
@@ -1426,19 +1343,35 @@ class ShipmentController extends Controller
 
     public function generateInvoice($invoiceShipmentData)
     {
-        // append the logo in base 64 format
-        $path = public_path() . '/images/freight-in-time-logo-Edit.png';
-        $type = pathinfo($path, PATHINFO_EXTENSION);
-        $data = file_get_contents($path);
-        $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
+        $style = array(
+            'position' => 'C',
+            'align' => '',
+            'stretch' => true,
+            'fitwidth' => true,
+            'cellfitalign' => '',
+            'border' => false,
+            'hpadding' => 'auto',
+            'vpadding' => 'auto',
+            'fgcolor' => array(0, 0, 0),
+            'bgcolor' => array(247, 249, 250),
+            'text' => true,
+            'font' => 'helvetica',
+            'fontsize' => 8,
+            'stretchtext' => 4
+        );
 
         $payment = new FIT_ExpressPaymentDetail();
         $receipt_no =  $payment->generateReceiptNo();
-
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
+
+        $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+        $html2pdf->SetAutoPageBreak(TRUE, 0);
+
+        $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
+
         // pdf view
         $content = view('invoice', [
-            'logo' => $logo,
+            'barcode' => $params,
             'data' => $invoiceShipmentData,
             'payment' => $payment
         ])->render();
@@ -1447,15 +1380,42 @@ class ShipmentController extends Controller
 
         $invoice_local_path = public_path('invoices/' . $receiptFileName);
 
-        /**
-         * if the file does not exist in local or azure create it
-         */
+
         $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/' . $receiptFileName);
 
-        if (!file_exists($invoice_local_path) || !$file_in_azure) {
+        if (!$file_in_azure) {
             try {
-                $html2pdf = new Html2Pdf('L', 'A5', 'en');
-                $html2pdf->setDefaultFont('arial');
+                // define('K_PATH_IMAGES', '/images/');
+
+                // $html2pdf = new TCPDF('L', 'A5', 'en');
+                // $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+
+                // set document information
+                $html2pdf->SetCreator(PDF_CREATOR);
+                $html2pdf->SetAuthor('Freight In Time');
+                $html2pdf->SetTitle('Local Shipment Receipt');
+                $html2pdf->SetSubject('Waybill Receipt');
+                $html2pdf->SetKeywords('Freight, Shipment, Shipping, Receipt, Airwaybill');
+
+                // remove default header/footer
+                $html2pdf->setPrintHeader(false);
+                $html2pdf->setPrintFooter(false);
+
+                // set default monospaced font
+                // $html2pdf->SetDefaultMonospacedFont(html2pdf_FONT_MONOSPACED);
+
+                // set margins
+                $html2pdf->SetMargins(3, 5, 2, false);
+
+                // set image scale factor
+                $html2pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+
+                // set font
+                $html2pdf->SetFont('times', '', 10);
+
+                // add a page
+                $html2pdf->AddPage();
+                // $html2pdf->setDefaultFont('arial');
                 // $html2pdf->setModeDebug();
                 $html2pdf->writeHTML($content);
                 // save to invoice folder i
@@ -1465,15 +1425,16 @@ class ShipmentController extends Controller
                 // TODO: schedule file upload to azure
                 Storage::disk('azure')->put($remote_path, file_get_contents($invoice_local_path));
                 //unlink from local storage
-                File::delete($invoice_local_path);
+                // File::delete($invoice_local_path);
                 // update receipt details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])
                     ->update(['ReceiptNo' => $receipt_no]);
-                    Log::notice('Receipt Generated.');
+                Log::notice('Receipt Generated.');
             } catch (Exception $e) {
                 Log::warning('Invoice generation Error.');
-                log::warning($e->getMessage());
-                return [false, ''];
+                Log::warning($e->getMessage());
+                return [false, $e->getMessage()];
+                dd($e);
             }
 
             $data = [
@@ -1486,7 +1447,258 @@ class ShipmentController extends Controller
 
             $this->processDocument($data);
         }
+
         return [true, $receipt_no];
+    }
+
+    public function processLocalShipment($shipmentID)
+    {
+        $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        })
+            ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
+            ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+            ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+            ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+            ->whereNull('PRD.DeletedOn')
+            ->where('PRD.IsDeleted', 0)
+            ->where('PRD.IsActive', 1)
+            ->select([
+                'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+                'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+                'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+                'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+                'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+                'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
+                'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
+                'SF.CompanyName           AS ShipFromCompanyName',
+                // 'SF.CompanyName           AS ShipFromCompanyName',
+                'SF.ShipFromAttentionName AS ShipFromAttentionName',
+                'SF.AddressLine1          AS ShipFromAddressLine1',
+                'SF.AddressLine2          AS ShipFromAddressLine2',
+                'SF.PinCode               AS ShipFromPinCode',
+                'SF.City                  AS ShipFromCity',
+                'SF.ProvinceCode          AS ShipFromProvinceCode',
+                'SF.CountryCode           AS ShipFromCountryCode',
+                'SF.ContractEmailID       AS ShipFromContractEmailID',
+                'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
+                'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
+                'ST.CompanyName           AS ShipToCompanyName',
+                // 'ST.CompanyName           AS ShipToCompanyName',
+                'ST.ShipFromAttentionName AS ShipToAttentionName',
+                'ST.AddressLine1          AS ShipToAddressLine1',
+                'ST.AddressLine2          AS ShipToAddressLine2',
+                'ST.PinCode               AS ShipToPinCode',
+                'ST.City                  AS ShipToCity',
+                'ST.ProvinceCode          AS ShipToProvinceCode',
+                'ST.CountryCode           AS ShipToCountryCode',
+                'ST.ContractEmailID       AS ShipToContractEmailID',
+                'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
+                'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+            ])->first();
+
+        // create new PDF document
+        $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+
+        // set document information
+        $pdf->SetCreator(PDF_CREATOR);
+        $pdf->SetAuthor('Freight In Time');
+        $pdf->SetTitle('Local Shipment AWB');
+        $pdf->SetSubject('Air Waybill');
+        $pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
+
+        // remove default header/footer
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+
+        // set default monospaced font
+        // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+
+        // set margins
+        $pdf->SetMargins(3, 2, 2, false);
+
+        // set image scale factor
+        $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+
+        // set font
+        $pdf->SetFont('times', '', 10);
+
+        // add a page
+        $pdf->AddPage();
+
+        $style = array(
+            'position' => 'R',
+            'align' => '',
+            'stretch' => true,
+            'fitwidth' => true,
+            'cellfitalign' => '',
+            'border' => false,
+            'hpadding' => 'auto',
+            'vpadding' => 'auto',
+            'fgcolor' => array(0, 0, 0),
+            'bgcolor' => array(247, 249, 250),
+            'text' => true,
+            'font' => 'helvetica',
+            'fontsize' => 8,
+            'stretchtext' => 4
+        );
+
+        $track_receipt_no = $shipment->localTrackingNo();
+
+
+        $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
+        $html = '<table bgcolor="#dbf1fb"  cellpadding="0">
+                    <tr>
+                        <td align="center" vertical-align="bottom">
+                            <img src="/images/logo.png" alt="">
+                        </td>
+                        <td colspan="2" align="center">
+                            <tcpdf method="write1DBarcode" params="' . $params . '" />
+                        </td>
+                    </tr>
+                </table>
+            <table border="1" cellspacing="0" cellpadding="2" >
+                <tr bgcolor="#cccccc">
+                    <td colspan="2" align="center"> FROM (SHIPPER)</td>
+                    <td colspan="2" align="center"> To (RECEIVER)</td>
+                </tr>
+                <tr>
+                <td><b>Account No.</b> ' . $shipment->BillParty . '</td>
+                <td><b>Ref.</b> ' . $shipment->ShipmentReferenceNo1 . ' </td>
+                <td><b>Account No.</b> </td>
+                <td><b>Ref.</b> ' . $track_receipt_no . '</td>
+                </tr>
+                <tr>
+                    <td><b>Name</b> ' . $shipment->ShipFromAttentionName . '</td>
+                    <td><b>Phone No.</b> ' . $shipment->ShipFromContactPhoneNo . '</td>
+                    <td><b>Name</b> ' . $shipment->ShipToAttentionName . '</td>
+                    <td><b>Phone No.</b> ' . $shipment->ShipToContactPhoneNo . '</td>
+                </tr>
+                <tr>
+                    <td colspan="2"><b>Company</b> ' . $shipment->ShipFromCompanyName . '</td>
+                    <td colspan="2"><b>Company</b> ' . $shipment->ShipFromCompanyName . '</td>
+                </tr>
+                <tr>
+                    <td colspan="2"><b>Street Address</b> ' . $shipment->ShipFromAddressLine1 . '</td>
+                    <td colspan="2"><b>Street Address</b> ' . $shipment->ShipToAddressLine1 . '</td>
+                </tr>
+                <tr>
+                    <td><b>City</b> ' . $shipment->ShipFromCity . '</td>
+                    <td><b>Province</b> ' . $shipment->ShipFromProvinceCode . '</td>
+                    <td><b>City</b> ' . $shipment->ShipToCity . '</td>
+                    <td><b>Province</b> ' . $shipment->ShipFromProvinceCode . '</td>
+                </tr>
+                <tr>
+                    <td><b>County</b> ' . $shipment->ShipFromCountryCode . ' </td>
+                    <td><b>Postal Code</b> ' . $shipment->ShipFromPinCode . '</td>
+                    <td><b>County</b> ' . $shipment->ShipFromCountryCode . ' </td>
+                    <td><b>Postal Code</b> ' . $shipment->ShipToPinCode . ' </td>
+                </tr>
+                <tr>
+                    <td colspan="2"><b>Telephone</b> ' . $shipment->ShipFromContactPhoneNo . '</td>
+                    <td colspan="2"><b>Telephone</b> ' . $shipment->ShipToContactPhoneNo . '</td>
+                </tr>
+            <tr>
+                <td colspan="2"><b>Goods Description</b> ' . $shipment->GoodsDescription . '</td>
+                <td width="70px"><b>OPS Verify</b></td>
+                <td width="">
+                    <table>
+                        <tr border="1">
+                            <td style="border-right: 1px solid black;" >Items ' . $shipment->TotalPackages . '</td>
+                            <td style="border-right: 1px solid black;" >Weight(KGS) ' . number_format($shipment->TotalChgWeight) . '</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2"><b>Declared Value</b> </td>
+                <td width=""><b>Is Insured (yes/no)</b> ' . ($shipment->IsInsured ? "Yes" : "No") . '</td>
+            </tr>
+            <tr>
+                <th colspan="2" bgcolor="#cccccc" align="center"> Sender\'s Authorization and Signature</th>
+                <th colspan="2" bgcolor="#cccccc" align="center"> Service / Instructions (Tick Options)</th>
+            </tr>
+            <tr>
+                <td colspan="2">
+                <table cellspacing="0" cellpadding="2" >
+                        <tr>
+                            <td colspan="2" align="center">By Signing I agree to Freight In Time\'s Standard Terms and Conditions that apply to this shipment.</td>
+                        </tr>
+                        <tr>
+                            <td><br><hr><br>Signature</td>
+                            <td><br><hr><br>Date</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" bgcolor="#cccccc" align="center">Received By Freight In Time</td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <table cellspacing="0" cellpadding="1" >
+                        <tr>
+                            <td><br><hr><br>Name</td>
+                            <td><br><hr><br>Signature</td>
+                            <td><br><hr><br>Date</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+                </table>';
+
+
+        // output the HTML content
+        $pdf->writeHTML($html, true, false, true, false, '');
+
+        $local_awb_file_name = $track_receipt_no . '-AWB-label(s).pdf';
+        $local_file_path = public_path('invoices/' . $local_awb_file_name);
+        // Close and output PDF document
+        $pdf->Output($local_file_path, 'F');
+        // upload file to azure
+        Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
+        // delete local path
+        // File::delete($local_file_path);
+        Log::notice($track_receipt_no . ' Local shipment Saved');
+        // update payment details
+        // FIT_ExpressPaymentDetail::where('ExpressShipmentInfoId', $shipmentID)->update([
+        //     'ReceiptNo' => $track_receipt_no,
+        //     'LastModifiedBy' => Auth::user()->full_name
+        // ]);
+        // update shipment info
+        FIT_ExpressShipmentInfo::where('Id', $shipmentID)->update([
+            'ShipmentStatus' => 'Submitted',
+            'UPSTrackingNo' =>  $track_receipt_no,
+            'UPSShipmentNo' =>  $track_receipt_no,
+            'LastModifiedBy' => Auth::user()->full_name
+        ]);
+
+        // update packages
+        DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipmentID)->update([
+            'AWBFilePath' => 'KE-UPS/AWB/' . $local_awb_file_name,
+            'PackageTrackingNo' => $track_receipt_no,
+            'AWBFileName' => $local_awb_file_name,
+        ]);
+
+        // process document
+        $this->processDocument([
+            'shipmentID' => $shipmentID,
+            'pkgId' => $shipmentID,
+            'description' => 'AWB',
+            'documentName' => $local_awb_file_name,
+            'documentPath' => 'KE-UPS/AWB/' . $local_awb_file_name,
+            'user' => Auth::user()->full_name,
+        ]);
+
+        return [true,  'Local AWB Created',  $track_receipt_no];
     }
 
     public function sendShipperMail($shipmentMailData, $criteria = false)
@@ -1669,6 +1881,7 @@ class ShipmentController extends Controller
             ->get();
 
 
+
         if (empty($shipment_package) || empty($ship_from_party_details) || empty($product_details) || empty($payment_details)) {
             Alert::info('Shipment Not Found');
             return redirect()->route('home');
@@ -1697,8 +1910,6 @@ class ShipmentController extends Controller
             $view = 'shipment.show-shipment';
         }
 
-
-
         $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
         $shipperCountry = DB::select('SET NOCOUNT ON; Declare  @OfficeID as Varchar(50)
                         Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
@@ -1713,9 +1924,20 @@ class ShipmentController extends Controller
                 ->get()
                 ->toJson();
         }
+        // shipment configuration
+        $shipmentConfig = [
+            'ServiceType' => $shipment_package->ServiceType
+        ];
+        // get all local locatios
+        $localLocations = Cache::remember('localLocations', 1440, function () {
+            return DB::select('SET NOCOUNT ON;
+                Declare  @Filter as Varchar(50)
+                Exec sp_LocalLocationList @Filter = ?', ['']);
+        });
         return view(
             $view,
             compact(
+                'localLocations',
                 'user',
                 'shipment_documents',
                 'shipperCountry',
@@ -1726,7 +1948,8 @@ class ShipmentController extends Controller
                 'product_details',
                 'ship_to_party_details',
                 'ship_from_party_details',
-                'cancelShipmentReasons'
+                'cancelShipmentReasons',
+                'shipmentConfig'
             )
         );
     }
@@ -1751,9 +1974,6 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-
-        $this->processLocalShipment($shipment);
-
 
         $packageSummary = [];
         $packages = [];
@@ -1878,7 +2098,7 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
-        //         dd($packageSummary->docType, $packages);
+        // dd($packageSummary->docType, $packages);
 
         try {
             $full_name = Auth::user()->FirstName . " " . Auth::user()->LastName;
@@ -2034,7 +2254,7 @@ class ShipmentController extends Controller
             $data['OriginCountry'] = $request->shipFromCountryCode;
             $data['DestCountryCode'] = $request->shipToCountryCode;
             $data['ServiceClass'] = $packageSummary->docType[0];
-            $data['ServiceType'] = 'Export';
+            $data['ServiceType'] = ucfirst($request->serviceType);
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue;
             $data['DeclaredValueCurr'] = 'USD'; //FIXME: get from request
@@ -2174,8 +2394,14 @@ class ShipmentController extends Controller
 
         // if the user clicked create > create on scm else save
         if ($request->complete) {
-
-            $creation = $this->processShipment($shipment);
+            // if shipment is local
+            if ($request->serviceType == "Local") {
+                // create local shipment waybill
+                $creation = $this->processLocalShipment($shipment);
+            } else {
+                // process shipment ups
+                $creation = $this->processShipment($shipment);
+            }
 
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
@@ -2185,6 +2411,7 @@ class ShipmentController extends Controller
                 try {
                     $invoiceShipmentData = [
                         'shipmentID' => $shipment,
+                        'ServiceType' => $request->serviceType,
                         'UPSTrackingNo' => $creation[2],
                         'TotalPackages' => $packageSummary->totalPackages,
                         'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,

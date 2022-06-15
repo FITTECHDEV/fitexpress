@@ -59,8 +59,18 @@
                 </div>
             @endif
             @if ($user->canCreateShipment())
-                <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1 float-right"><i
-                        class="icon-plus"></i> New</a>
+                {{-- <a href="{{ route('shipment.create',['shipmentType'=> $shipment_package->ServiceType]) }}" class="btn btn-primary btn-sm ml-1 float-right"><i
+                        class="icon-plus"></i> New</a> --}}
+                        <div class="dropdown show float-right ml-2 ml-0">
+                            <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="icon-plus"></i>  New
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
+                             </div>
+                        </div>
             @endif
             <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
             {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
@@ -708,7 +718,7 @@
                                     @if ($shipment_package->DocumentType == 'ExpSaver')
                                         Non - Document
                                     @endif
-                                    @if ($shipment_package->DocumentType == 'ExpSaverLo')
+                                    @if ($shipment_package->DocumentType == 'ExpSavero')
                                         Local
                                     @endif
                                 </td>
@@ -755,7 +765,7 @@
                                     <span >
                                         @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                             &nbsp;
-                                            {{-- {{dd($shipment_package)}} --}}
+                                            {{-- {{dd( $product_details[0]->PackageTrackingNo)}} --}}
                                             {{-- if multiple lables else single lable --}}
                                             @if ($product_details->count() > 1)
                                                 <a href="/azure/AWB/{{ $product_details[0]->PackageTrackingNo }}?&multiple=true"

@@ -43,9 +43,9 @@ Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
 
-Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create' ]);
+Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create']);
 Route::get('/shipment/create/{shipmentType}', [App\Http\Controllers\ShipmentController::class, 'create'])
-            ->name('shipment.create')->middleware(['auth','signed']);
+    ->name('shipment.create')->middleware(['auth', 'signed']);
 
 Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 'deletePackage'])->name('deletePackage');
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
@@ -321,7 +321,7 @@ Route::group(['middleware' => 'auth'], function () {
                         <Request>
                            <RequestAction>1</RequestAction>
                         </Request>
-                           <ShipmentIdentificationNumber>'.$shipmentIdentificationNumber.'</ShipmentIdentificationNumber>
+                           <ShipmentIdentificationNumber>' . $shipmentIdentificationNumber . '</ShipmentIdentificationNumber>
                       </VoidShipmentRequest>';
             $clean_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $xml_row);
             $curl = curl_init();
@@ -491,10 +491,12 @@ Route::get('/surcharge/check', function () {
  * TEST ROUTES
  */
 Route::get('/test/{id}', function ($id) {
+    // $payment = new FIT_ExpressPaymentDetail();
+    // $receipt_no =  $payment->generateReceiptNo();
+    // dd($receipt_no);
+    // abort(404);
 
-    abort(404);
-
-    $id = '7D1D87AD-9164-4926-B87B-B149A4D10969';
+    $id = '99D5395B-B987-40B2-B5B0-E750B9627418';
 
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
@@ -506,6 +508,7 @@ Route::get('/test/{id}', function ($id) {
     //dd($product);
     $invoiceShipmentData = [
         'shipmentID' => $id,
+        'ServiceType' => $shipment->ServiceType,
         'UPSTrackingNo' => $shipment->UPSTrackingNo,
         'TotalPackages' => $shipment->TotalPackages,
         'TotalChgWeight' => (float)$shipment->TotalChgWeight,
@@ -539,22 +542,64 @@ Route::get('/test/{id}', function ($id) {
 
     $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
 
-    // append the logo
-    $path = public_path() . '/images/freight-in-time-logo-Edit.png';
-    $type = pathinfo($path, PATHINFO_EXTENSION);
-    $data = file_get_contents($path);
-    $logo = 'data:image/' . $type . ';base64,' . base64_encode($data);
 
     $invoiceShipmentData['ReceiptNo'] = $rcpt;
 
     //    dd($invoiceShipmentData);
+    $style = array(
+        'position' => 'C',
+        'align' => '',
+        'stretch' => true,
+        'fitwidth' => true,
+        'cellfitalign' => '',
+        'border' => false,
+        'hpadding' => 'auto',
+        'vpadding' => 'auto',
+        'fgcolor' => array(0, 0, 0),
+        'bgcolor' => array(247, 249, 250),
+        'text' => true,
+        'font' => 'helvetica',
+        'fontsize' => 8,
+        'stretchtext' => 4
+    );
     // pdf
+    $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+    $html2pdf->SetAutoPageBreak(TRUE, 0);
+    $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
+
     $content = view('invoice', [
-        'logo' => $logo, 'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
-        'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom, 'data' => $invoiceShipmentData
+         'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
+        'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom,
+        'data' => $invoiceShipmentData,
+        'barcode' => $params
     ])->render();
-    $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('L', 'A5', 'en');
-    $html2pdf->setDefaultFont('arial');
+    // $html2pdf = new TCPDF('L', 'A5', 'en');
+
+    // set document information
+    $html2pdf->SetCreator(PDF_CREATOR);
+    $html2pdf->SetAuthor('Freight In Time');
+    $html2pdf->SetTitle('Local Shipment AWB');
+    $html2pdf->SetSubject('Air Waybill');
+    $html2pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
+
+    // remove default header/footer
+    $html2pdf->setPrintHeader(false);
+    $html2pdf->setPrintFooter(false);
+
+    // set default monospaced font
+    // $html2pdf->SetDefaultMonospacedFont(html2pdf_FONT_MONOSPACED);
+
+    // set margins
+    $html2pdf->SetMargins(3, 5, 2, false);
+
+    // set image scale factor
+    $html2pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+
+    // set font
+    $html2pdf->SetFont('times', '', 10);
+
+    // add a page
+    $html2pdf->AddPage();
     // $html2pdf->setModeDebug();
     $html2pdf->writeHTML($content);
     // save to invoice folder i
@@ -565,7 +610,7 @@ Route::get('/scm', function () {
     // dd((bool)\request()->user()->userProfile()->pluck('LocalAWB')->first());
     abort(404);
     $booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');
-    dd( $booking_shipments);
+    dd($booking_shipments);
     if (count($booking_shipments) > 0) {
         // get shipment booking data from peding list
         foreach ($booking_shipments as $key => $booking_shipment) {
@@ -858,15 +903,15 @@ Route::get('shipment_test', function () {
     $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
         $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
         $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-    })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-        $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-        $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-    })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-        $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-    })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-        $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-    })
-        ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
+        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        })
+            ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
         ->where('FIT_ExpressShipmentInfo.IsActive', 1)
@@ -907,21 +952,21 @@ Route::get('shipment_test', function () {
         ])->first();
 
     $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
-        ->select(
-            'Id',
-            'Length AS Length',
-            'Width AS Width',
-            'Height AS Height',
-            'ChgWeight AS ChgWeight',
-            'Packages AS Packages',
-            'PackageType AS PackageType',
-            'Description AS PackageDescription',
-            'ProductReferenceNo1',
-            'ProductReferenceNo2',
-            'ProductBarcodeIndicator',
-            'ProductInsuranceRequired'
-        )
-        ->get();
+            ->select(
+                'Id',
+                'Length AS Length',
+                'Width AS Width',
+                'Height AS Height',
+                'ChgWeight AS ChgWeight',
+                'Packages AS Packages',
+                'PackageType AS PackageType',
+                'Description AS PackageDescription',
+                'ProductReferenceNo1',
+                'ProductReferenceNo2',
+                'ProductBarcodeIndicator',
+                'ProductInsuranceRequired'
+            )
+            ->get();
 
     // dd($shipments, $shipmentPackages);
 
