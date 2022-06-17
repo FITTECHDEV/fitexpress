@@ -2,8 +2,6 @@
 
 @section('title', 'Show Shipment')
 
-
-
 @section('content')
 
     <div class="row">
@@ -66,9 +64,9 @@
                                 <i class="icon-plus"></i>  New
                             </a>
                             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
+                                <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
+                                <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
                              </div>
                         </div>
             @endif
@@ -614,9 +612,8 @@
                                 <th>Height (CM)</th>
                                 <th>Volume (CM<sup>3</sup>)</th>
                                 <th>Volumetric Weight (KG)</th>
-                                <th>Chargeable Weight (KG)
-
-                                <th>Declared Value (USD)</th>
+                                <th>Chargeable Weight (KG)</th>
+                                <th>Declared Value {{$shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD'}}</th>
                                 <th>Barcoded</th>
                                 <th>Reference One</th>
                                 <th>Reference Two</th>
@@ -730,7 +727,7 @@
                             </tr>
                             <tr>
                                 <th>Declared Value</th>
-                                <td class="">USD
+                                <td class="">{{$shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD'}}
                                     {{ number_format($shipment_package->TotalDeclaredValue, 2) }}</td>
                             </tr>
                             <tr>
@@ -896,6 +893,7 @@
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                         $payment_details->BillingCurrencyCode }}</span> --}}
+                                                        {{-- {{dd($payment_details)}} --}}
                                                 <span
                                                     class="float-right">{{ number_format($payment_details->FRTBaseAmt, 2) }}</span>
                                             </td>

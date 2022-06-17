@@ -300,9 +300,11 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+        $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
 
+        //Log::info('post received 1');
         // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
         if ($request->hasFile('attachmentNames')) {
@@ -329,6 +331,7 @@ class ShipmentController extends Controller
                 }
             }
         }
+        //Log::info('file validation step 2');
 
         // validate only if it is creation
         if ($request->complete) {
@@ -397,6 +400,8 @@ class ShipmentController extends Controller
                 "transactionID" => ""
             ]);
         }
+        //Log::info('request validation step 2');
+
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
@@ -437,7 +442,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
             $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? '';
             $fitExpressShipmentInfor->save();
-
+            //Log::info('Shipment Saved. 3');
             //* express product details
             //TODO: multiple products
             foreach ($packages as $package) {
@@ -471,6 +476,7 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->LastModifiedBy = $authUser->full_name;
                 $fitExpressProductDetails->save();
             }
+            //Log::info('packages Saved. 4');
 
             //<editor-fold>* create party FROM
             $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
@@ -501,6 +507,7 @@ class ShipmentController extends Controller
             $fitExpressPartyFromDetails->CreatedBy = $authUser->full_name;
             $fitExpressPartyFromDetails->LastModifiedBy = $authUser->full_name;
             $fitExpressPartyFromDetails->save();
+            //Log::info('From Details Saved. 5');
 
             // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
@@ -534,12 +541,13 @@ class ShipmentController extends Controller
             $fitExpressPartyToDetails->LastModifiedBy = $authUser->full_name;
             $fitExpressPartyToDetails->save();
             //</editor-fold>
+            //Log::info('To Details Saved. 6');
 
             $data = [];
             //TODO: calculate revenue and cost based on one package then sum it up
             $data['ClientCode'] = $request->shippersAccountNumber;
-            $data['OriginCountry'] = $request->shipFromCountryCode;
-            $data['DestCountryCode'] = $request->shipToCountryCode;
+            $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
+            $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
             $data['ServiceClass'] = $packageSummary->docType[0]; //FIXME: use the totalPackageWeight
             $data['ServiceType'] = ucfirst($request->serviceType);
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
@@ -595,6 +603,7 @@ class ShipmentController extends Controller
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
             $new_payment_details->CreatedBy = $authUser->full_name;
             $new_payment_details->save();
+            //Log::info('Revenue Details Saved. 7');
 
             //cost
             $data['ChargeType'] = 'Cost';
@@ -625,6 +634,8 @@ class ShipmentController extends Controller
                 'SURAPBaseExRate' => (float)$payment_details[0]->Ex_Rate,
                 "LastModifiedBy" => $authUser->full_name,
             ]);
+            //Log::info('Cost Details Saved. 8');
+
             DB::commit();
         } catch (Exception $e) {
             Log::warning($e->getMessage());
@@ -639,6 +650,8 @@ class ShipmentController extends Controller
                 foreach ($input_data['attachmentNames'] as $i => $file) {
                     $ext = $file->extension();
                     $name = $file->getClientOriginalName();
+                    // move file to local
+                    // $file->move(public_path('documents'), $name);
 
                     $file->move(public_path('documents'), $name);
 
@@ -664,6 +677,7 @@ class ShipmentController extends Controller
                     $expressDocument->save();
                 }
             }
+            //Log::info('Attachment Details Saved. 9');
         } catch (Exception $e) {
             Log::warning($e->getMessage());
             Alert::warning($e->getMessage())->persistent(true, false);
@@ -676,11 +690,13 @@ class ShipmentController extends Controller
             if ($request->serviceType == "Local") {
                 // create local shipment waybill
                 $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id);
+                //Log::info('Local shipment processed. 10');
             } else {
                 // process shipment ups
                 $creation = $this->processShipment($fitExpressShipmentInfor->Id);
+                //Log::info('Export shipment processed. 11');
             }
-            Log::info(json_encode($creation));
+            //Log::info(json_encode($creation));
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
                 return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
@@ -709,7 +725,9 @@ class ShipmentController extends Controller
                     ];
                     $response = $this->generateInvoice($invoiceShipmentData);
 
-                    Log::info(json_encode($response));
+                    //Log::info('Invoice generated 12.');
+
+                    // Log::info(json_encode($response));
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt' . $e->getMessage())->persistent(true, false);
@@ -735,7 +753,11 @@ class ShipmentController extends Controller
                     ];
                     // Todo: fix mail schedule
                     $status = $this->sendShipperMail($shipmentMailData, true);
-                    Log::info($status);
+
+                    //Log::info('Email Sent 13.');
+
+                    Log::notice(ucfirst($request->serviceType) . ' Shipment Created in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
+                    // 1 or 0
                     if ($status) {
                         Alert::success('Success', 'Shipment Created')->persistent(true, false);
                         return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
@@ -746,6 +768,7 @@ class ShipmentController extends Controller
                 }
             }
         } else {
+            Log::notice(ucfirst($request->serviceType) . ' Shipment Updated in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
             toast()->success('Shipement Saved');
         }
         return redirect()->route('shipment.index');
@@ -960,14 +983,14 @@ class ShipmentController extends Controller
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-            })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-            })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-            })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-            })
+        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        })
             ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1386,34 +1409,24 @@ class ShipmentController extends Controller
         if (!$file_in_azure) {
             try {
                 // define('K_PATH_IMAGES', '/images/');
-
                 // $html2pdf = new TCPDF('L', 'A5', 'en');
                 // $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
-
                 // set document information
                 $html2pdf->SetCreator(PDF_CREATOR);
                 $html2pdf->SetAuthor('Freight In Time');
                 $html2pdf->SetTitle('Local Shipment Receipt');
                 $html2pdf->SetSubject('Waybill Receipt');
                 $html2pdf->SetKeywords('Freight, Shipment, Shipping, Receipt, Airwaybill');
-
                 // remove default header/footer
                 $html2pdf->setPrintHeader(false);
                 $html2pdf->setPrintFooter(false);
-
                 // set default monospaced font
                 // $html2pdf->SetDefaultMonospacedFont(html2pdf_FONT_MONOSPACED);
-
                 // set margins
                 $html2pdf->SetMargins(3, 5, 2, false);
-
                 // set image scale factor
                 $html2pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-                // set font
                 $html2pdf->SetFont('times', '', 10);
-
-                // add a page
                 $html2pdf->AddPage();
                 // $html2pdf->setDefaultFont('arial');
                 // $html2pdf->setModeDebug();
@@ -1425,16 +1438,14 @@ class ShipmentController extends Controller
                 // TODO: schedule file upload to azure
                 Storage::disk('azure')->put($remote_path, file_get_contents($invoice_local_path));
                 //unlink from local storage
-                // File::delete($invoice_local_path);
+                File::delete($invoice_local_path);
                 // update receipt details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])
                     ->update(['ReceiptNo' => $receipt_no]);
                 Log::notice('Receipt Generated.');
             } catch (Exception $e) {
-                Log::warning('Invoice generation Error.');
                 Log::warning($e->getMessage());
                 return [false, $e->getMessage()];
-                dd($e);
             }
 
             $data = [
@@ -1478,6 +1489,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
                 'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
                 'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
+                'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
                 'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 // 'SF.CompanyName           AS ShipFromCompanyName',
@@ -1486,8 +1498,10 @@ class ShipmentController extends Controller
                 'SF.AddressLine2          AS ShipFromAddressLine2',
                 'SF.PinCode               AS ShipFromPinCode',
                 'SF.City                  AS ShipFromCity',
+                'SF.Province          AS ShipFromProvince',
                 'SF.ProvinceCode          AS ShipFromProvinceCode',
                 'SF.CountryCode           AS ShipFromCountryCode',
+                'SF.Country           AS ShipFromCountry',
                 'SF.ContractEmailID       AS ShipFromContractEmailID',
                 'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
                 'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
@@ -1498,7 +1512,9 @@ class ShipmentController extends Controller
                 'ST.AddressLine2          AS ShipToAddressLine2',
                 'ST.PinCode               AS ShipToPinCode',
                 'ST.City                  AS ShipToCity',
+                'ST.Province          AS ShipToProvince',
                 'ST.ProvinceCode          AS ShipToProvinceCode',
+                'ST.Country           AS ShipToCountry',
                 'ST.CountryCode           AS ShipToCountryCode',
                 'ST.ContractEmailID       AS ShipToContractEmailID',
                 'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
@@ -1530,12 +1546,12 @@ class ShipmentController extends Controller
 
         // set font
         $pdf->SetFont('times', '', 10);
-
+        $pdf->SetAutoPageBreak(False, 0);
         // add a page
         $pdf->AddPage();
 
         $style = array(
-            'position' => 'R',
+            'position' => 'C',
             'align' => '',
             'stretch' => true,
             'fitwidth' => true,
@@ -1553,109 +1569,111 @@ class ShipmentController extends Controller
 
         $track_receipt_no = $shipment->localTrackingNo();
 
-
         $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
-        $html = '<table bgcolor="#dbf1fb"  cellpadding="0">
-                    <tr>
-                        <td align="center" vertical-align="bottom">
-                            <img src="/images/logo.png" alt="">
-                        </td>
-                        <td colspan="2" align="center">
-                            <tcpdf method="write1DBarcode" params="' . $params . '" />
-                        </td>
-                    </tr>
-                </table>
+        $html = '
+        <table>
+        <tr>
+        <td><img src="/images/logo.png" alt="" style="margin-top: 5px"></td>
+        <td><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
+        <td style="text-align:center"><img src="/images/ups/LOGO_S.gif" alt=""></td>
+        </tr>
+        </table>
             <table border="1" cellspacing="0" cellpadding="2" >
                 <tr bgcolor="#cccccc">
                     <td colspan="2" align="center"> FROM (SHIPPER)</td>
                     <td colspan="2" align="center"> To (RECEIVER)</td>
                 </tr>
                 <tr>
-                <td><b>Account No.</b> ' . $shipment->BillParty . '</td>
-                <td><b>Ref.</b> ' . $shipment->ShipmentReferenceNo1 . ' </td>
-                <td><b>Account No.</b> </td>
-                <td><b>Ref.</b> ' . $track_receipt_no . '</td>
+                    <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
+                    <td><b>Ref:.</b> ' . $shipment->ShipmentReferenceNo1 . ' </td>
+                    <td><b>Account No:.</b> </td>
+                    <td><b>Ref:.</b> ' . $track_receipt_no . '</td>
                 </tr>
                 <tr>
-                    <td><b>Name</b> ' . $shipment->ShipFromAttentionName . '</td>
-                    <td><b>Phone No.</b> ' . $shipment->ShipFromContactPhoneNo . '</td>
-                    <td><b>Name</b> ' . $shipment->ShipToAttentionName . '</td>
-                    <td><b>Phone No.</b> ' . $shipment->ShipToContactPhoneNo . '</td>
+                    <td><b>Name: </b>' . $shipment->ShipFromAttentionName . '</td>
+                    <td><b>Phone: </b>' . $shipment->ShipFromContactPhoneNo . '</td>
+                    <td><b>Name: </b>' . $shipment->ShipToAttentionName . '</td>
+                    <td><b>Phone: </b>' . $shipment->ShipToContactPhoneNo . '</td>
                 </tr>
                 <tr>
-                    <td colspan="2"><b>Company</b> ' . $shipment->ShipFromCompanyName . '</td>
-                    <td colspan="2"><b>Company</b> ' . $shipment->ShipFromCompanyName . '</td>
-                </tr>
-                <tr>
-                    <td colspan="2"><b>Street Address</b> ' . $shipment->ShipFromAddressLine1 . '</td>
-                    <td colspan="2"><b>Street Address</b> ' . $shipment->ShipToAddressLine1 . '</td>
-                </tr>
-                <tr>
-                    <td><b>City</b> ' . $shipment->ShipFromCity . '</td>
-                    <td><b>Province</b> ' . $shipment->ShipFromProvinceCode . '</td>
-                    <td><b>City</b> ' . $shipment->ShipToCity . '</td>
-                    <td><b>Province</b> ' . $shipment->ShipFromProvinceCode . '</td>
-                </tr>
-                <tr>
-                    <td><b>County</b> ' . $shipment->ShipFromCountryCode . ' </td>
-                    <td><b>Postal Code</b> ' . $shipment->ShipFromPinCode . '</td>
-                    <td><b>County</b> ' . $shipment->ShipFromCountryCode . ' </td>
-                    <td><b>Postal Code</b> ' . $shipment->ShipToPinCode . ' </td>
-                </tr>
-                <tr>
-                    <td colspan="2"><b>Telephone</b> ' . $shipment->ShipFromContactPhoneNo . '</td>
-                    <td colspan="2"><b>Telephone</b> ' . $shipment->ShipToContactPhoneNo . '</td>
+                    <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
+                    ' . $shipment->ShipFromCompanyName . '<br>
+                    ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . '
+                    <br> </span>
+                    Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Country: <br>
+                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;">  ' .  ucwords(strtolower($shipment->ShipFromProvince)) . ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
+
+                    </td>
+                    <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
+                    ' . $shipment->ShipToCompanyName . '<br>
+                    ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . '<br>  </span>
+                    Zip Code:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Province:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Country: <br>
+                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' .  ucwords(strtolower($shipment->ShipToProvince)) . ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
+                    </td>
                 </tr>
             <tr>
-                <td colspan="2"><b>Goods Description</b> ' . $shipment->GoodsDescription . '</td>
-                <td width="70px"><b>OPS Verify</b></td>
+                <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
                 <td width="">
                     <table>
                         <tr border="1">
-                            <td style="border-right: 1px solid black;" >Items ' . $shipment->TotalPackages . '</td>
-                            <td style="border-right: 1px solid black;" >Weight(KGS) ' . number_format($shipment->TotalChgWeight) . '</td>
+                            <td style="border-right: 1px solid black;" >Packages: ' . $shipment->TotalPackages . '</td>
+                            <td style="" >Weight(KGS): ' . number_format($shipment->TotalChgWeight) . '</td>
                         </tr>
                     </table>
                 </td>
             </tr>
             <tr>
-                <td colspan="2"><b>Declared Value</b> </td>
-                <td width=""><b>Is Insured (yes/no)</b> ' . ($shipment->IsInsured ? "Yes" : "No") . '</td>
+                <td colspan="2"><b>Declared Value: </b>
+                ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES '.number_format($shipment->DeclaredValue, 2).'/-') .
+                '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
+                ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1" checked="'. ($shipment->IsInsured ? "checked" : "") . '" readonly="true" /> </td>
+                <td width=""></td>
             </tr>
             <tr>
                 <th colspan="2" bgcolor="#cccccc" align="center"> Sender\'s Authorization and Signature</th>
-                <th colspan="2" bgcolor="#cccccc" align="center"> Service / Instructions (Tick Options)</th>
+                <th colspan="" bgcolor="#cccccc" align="center"> Terms & Conditions</th>
             </tr>
             <tr>
                 <td colspan="2">
-                <table cellspacing="0" cellpadding="2" >
+                    <table cellspacing="0" cellpadding="2" >
                         <tr>
-                            <td colspan="2" align="center">By Signing I agree to Freight In Time\'s Standard Terms and Conditions that apply to this shipment.</td>
+                            <td colspan="2" align="center">
+                            By Signing I agree to Freight In Time\'s Standard Terms and Conditions
+                            that apply to this shipment.
+                            </td>
                         </tr>
                         <tr>
-                            <td><br><hr><br>Signature</td>
-                            <td><br><hr><br>Date</td>
+                            <td>
+                             <br>
+                                <br>
+                                <br>
+                                <hr><br>Signature</td>
+                            <td>
+                             <br>
+                                <br>
+                                <br>
+                                <hr><br>Shipment Date</td>
                         </tr>
                     </table>
                 </td>
-            </tr>
-            <tr>
-                <td colspan="2" bgcolor="#cccccc" align="center">Received By Freight In Time</td>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <table cellspacing="0" cellpadding="1" >
-                        <tr>
-                            <td><br><hr><br>Name</td>
-                            <td><br><hr><br>Signature</td>
-                            <td><br><hr><br>Date</td>
-                        </tr>
-                    </table>
+                <td>
+                    1. PIN NO: P051124154Q <br>
+                    2. Payments are due on demand <br>
+                    3. Without prejudice all overdue accounts will attract an interest of<br>    2% P.M. from the date of default until the account is fully settled. <br>
+                    4. All transactions accepted without obligation and are subject to our<br>     standard trading conditions (Available on request). <br>
+                    5. Invoice / Receipt disputes must be communicated, in writing,<br>  within (14) days of receipt. <br>
+                    6. E. & O. E.
                 </td>
             </tr>
                 </table>';
-
-
         // output the HTML content
         $pdf->writeHTML($html, true, false, true, false, '');
 
@@ -1725,8 +1743,9 @@ class ShipmentController extends Controller
             ];
 
             $data['shipToCountry'] = $shipmentMailData['shipToCountry'];
-
+            //Log::info('Email data ready.');
             $invoice_path = Storage::disk('azure')->url('KE-UPS/Receipt/' . $shipmentMailData['paymentDetails']['receiptNo'] . '-Receipt.pdf');
+            //Log::info('Azure Invoice path obtained.');
             //one or many waybills
             $label_path = '';
             if (Storage::disk('azure')->exists('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB-label(s).pdf')) {
@@ -1734,6 +1753,7 @@ class ShipmentController extends Controller
             } else {
                 $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB.gif');
             }
+            //Log::info(('Azure Label Path Obtained.'));
             $data['mailToAttachment'] = [$invoice_path, $label_path];
         } else {
             $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipmentMailData)
@@ -1808,7 +1828,9 @@ class ShipmentController extends Controller
                     return false;
                 }
             } else {
-                Mail::to($data['mailTo'])->later(now()->addMinutes(10), new LabelGenerated($data));
+
+                Mail::to($data['mailTo'])->send(new LabelGenerated($data));
+                //Log::info('Email Sent.');
             }
         } catch (Exception $e) {
             Log::warning($e->getMessage());
@@ -1826,8 +1848,8 @@ class ShipmentController extends Controller
             return response()->json([true, 'Emails Sent']);
             exit();
         }
-        Alert::success('Success !!', 'Email Sent To the shipper')->persistent(false, true);
-        return redirect()->back();
+        // Alert::success('Success !!', 'Email Sent To the shipper')->persistent(false, true);
+        // return redirect()->back();
     }
 
     /**
@@ -1928,7 +1950,7 @@ class ShipmentController extends Controller
         $shipmentConfig = [
             'ServiceType' => $shipment_package->ServiceType
         ];
-        // get all local locatios
+        // get all local locations
         $localLocations = Cache::remember('localLocations', 1440, function () {
             return DB::select('SET NOCOUNT ON;
                 Declare  @Filter as Varchar(50)
@@ -1974,6 +1996,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
+        $datetime1 = Carbon::now();
 
         $packageSummary = [];
         $packages = [];
@@ -2251,8 +2274,8 @@ class ShipmentController extends Controller
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
-            $data['OriginCountry'] = $request->shipFromCountryCode;
-            $data['DestCountryCode'] = $request->shipToCountryCode;
+            $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
+            $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
             $data['ServiceClass'] = $packageSummary->docType[0];
             $data['ServiceType'] = ucfirst($request->serviceType);
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;
@@ -2455,6 +2478,7 @@ class ShipmentController extends Controller
                     'shipToCountry' => $request->shipToCountryOrTerritory,
                 ];
                 $status = $this->sendShipperMail($shipmentMailData, true);
+                Log::notice(ucfirst($request->serviceType) . ' Shipment Created in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
 
                 if ($status) {
                     Alert::success('Success', 'Shipment Created')->persistent(true, false);
@@ -2465,6 +2489,7 @@ class ShipmentController extends Controller
                 }
             }
         } else {
+            Log::notice(ucfirst($request->serviceType) . ' Shipment Updated in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
             toast()->success('Shipement Updated');
         }
 

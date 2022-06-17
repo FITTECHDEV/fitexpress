@@ -265,7 +265,7 @@
                                                             code="{{$localLocation->Code}}"
                                                             @if (old('shipFromProvinceState') == $localLocation->Name)
                                                                 selected
-                                                            @endif>{{$localLocation->Name}}</option>
+                                                            @endif>{{ ucwords(strtolower($localLocation->Name))}}</option>
                                                 @endforeach
                                             </select>
                                             @else
@@ -560,7 +560,7 @@
                                                     <option value="{{$localLocation->Name}}"
                                                             pr_id="{{$localLocation->Id}}"
                                                             code="{{$localLocation->Code}}"
-                                                            @if(old("shipToProvinceState") == $localLocation->Name ) selected @endif>{{$localLocation->Name}}</option>
+                                                            @if(old("shipToProvinceState") == $localLocation->Name ) selected @endif>{{ ucwords(strtolower($localLocation->Name))}}</option>
                                                 @endforeach
                                             </select>
                                         @else
@@ -713,7 +713,7 @@
                                                 <div class="row">
                                                     <div class="col col-md-4 ">
                                                         <label for="" style="font-size: 14px"
-                                                            class="pb-0 mb-0">Declared Value(USD)<span
+                                                            class="pb-0 mb-0">Declared Value{{ $shipmentConfig['ServiceType'] == 'Local' ? '(KES)': '(USD)'}}<span
                                                                 style="color: red" data-toggle="tooltip"
                                                                 title="Value of Goods">*</span></label>
                                                         <label for="" style="font-size: 10px;"
@@ -732,7 +732,7 @@
                                                             </span>
                                                         @enderror
                                                     </div>
-                                                    <input type="hidden" name="declaredValueForCarriageCurr" value="USD">
+                                                    <input type="hidden" name="declaredValueForCarriageCurr" value="{{$shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD'}}">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
                                                             <label for="referenceOne" style="font-size: 14px"
@@ -1165,6 +1165,7 @@
                 data: {
                     'query': search,
                     'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
+                    'ServiceType' : ServiceType,
                     "_token": "{{ csrf_token() }}",
                 },
                 success: function(response) {

@@ -129,7 +129,7 @@
                                 </td>
                                 <td>
 
-                                    {!! $shipment->UPSTrackingNo ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
+                                    {!! $shipment->UPSTrackingNo ? (($shipment->ServiceType == 'Export') ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : $shipment->UPSTrackingNo ): '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
 
                                     <!-- Modal -->
                                     <div class="modal fade" id="trackingModal" tabindex="-1"
@@ -217,7 +217,7 @@
                                     @endif
                                     @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
                                         <a href="/azure/AWB/{{ $shipment->UPSTrackingNo }}?&multiple=true" target="_blank">
-                                            <span class="mdi mdi-airplane-takeoff" {{-- data-toggle="tooltip" --}} title="AWB"></span>
+                                            <span class="{{ $shipment->ServiceType == 'Local' ? 'mdi mdi-truck-delivery' : 'mdi mdi-airplane-takeoff' }}" {{-- data-toggle="tooltip" --}} title="AWB"></span>
                                         </a>
                                     @endif
                                 </td>
@@ -331,7 +331,7 @@
                                     <i class="icon-plus"></i>  New
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
+                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
                                  </div>

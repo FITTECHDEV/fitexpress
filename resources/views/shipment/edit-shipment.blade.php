@@ -271,14 +271,14 @@
                                                         code="{{$localLocation->Code}}"
                                                         @if (old('shipFromProvinceState',$ship_from_party_details->Province) == $localLocation->Name)
                                                             selected
-                                                        @endif>{{$localLocation->Name}}</option>
+                                                        @endif>{{ ucwords(strtolower($localLocation->Name))}}</option>
                                             @endforeach
                                         </select>
                                         @else
                                         <input type="text" name="shipFromProvinceState"
                                             class="form-control form-control-sm
                                                 @error('shipFromProvinceState') is-invalid @enderror"
-                                            value="{{ old('shipFromProvinceState') }}" id="shipFromProvinceState"
+                                            value="{{ old('shipFromProvinceState',$ship_from_party_details->Province) }}" id="shipFromProvinceState"
                                             placeholder="Ship From Province">
                                     @endif
                                     <input type="hidden" name="shipFromProvinceStateID"
@@ -356,6 +356,7 @@
                             <div class="">
                                 <label for="shipToCountryOrTerritory">Country or Territory<span
                                         style="color: red">*</span></label>
+                                        {{-- {{dd($ship_to_party_details)}} --}}
                                 <select class="custom-select form-control-sm" name="shipToCountryOrTerritory"
                                     id="shipToCountryOrTerritory" @if ($shipmentConfig['ServiceType'] == 'Local')
                                     readonly="readonly" disabled @endif>
@@ -372,7 +373,7 @@
                                                 code="{{ $country->CountCode }}"
                                                 isd="{{ $country->ISDCode }}"
                                                 surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
+                                                @if (old('shipToCountryOrTerritory', $ship_to_party_details->Country) == $country->CountryName) selected @endif>
                                                 {{ $country->CountryName }}</option>
                                         @endif
                                     @empty
@@ -530,12 +531,12 @@
                                                 <option value="{{$localLocation->Name}}"
                                                         pr_id="{{$localLocation->Id}}"
                                                         code="{{$localLocation->Code}}"
-                                                        @if(old("shipToProvinceState",$ship_to_party_details->Province) == $localLocation->Name ) selected @endif>{{$localLocation->Name}}</option>
+                                                        @if(old("shipToProvinceState",$ship_to_party_details->Province) == $localLocation->Name ) selected @endif>{{ ucwords(strtolower($localLocation->Name))}}</option>
                                             @endforeach
                                         </select>
                                     @else
                                         <input type="text" class="form-control form-control-sm"
-                                            value="{{ old('shipToProvinceState') }}" name="shipToProvinceState"
+                                            value="{{ old('shipToProvinceState', $ship_to_party_details->Province) }}" name="shipToProvinceState"
                                             id="shipToProvinceState" placeholder="Province/State">
                                      @endif
                                     <input type="hidden" name="shipToProvinceStateID"
@@ -703,7 +704,7 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col col-md-4 ">
-                                                    <label for="" style="font-size: 14px" class="pb-0 mb-0">Declared Value(USD)<span style="color: red" data-toggle="tooltip"  title="Value of Goods">*</span></label>
+                                                    <label for="" style="font-size: 14px" class="pb-0 mb-0">Declared Value{{ $shipmentConfig['ServiceType'] == 'Local' ? '(KES)': '(USD)'}}<span style="color: red" data-toggle="tooltip"  title="Value of Goods">*</span></label>
                                                     <label for="" style="font-size: 10px;" class="font-italic font-weight-bolder">Insurance Required
                                                         <input type="checkbox" name="insuranceCheckBox"
                                                                id="insuranceCheckBox" class=""></label>
@@ -719,7 +720,7 @@
                                                             </span>
                                                     @enderror
                                                 </div>
-                                                <input type="hidden" name="declaredValueForCarriageCurr" value="USD">
+                                                <input type="hidden" name="declaredValueForCarriageCurr" value="{{$shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD'}}">
                                                 <div class="col-md-4">
                                                     <div class="form-group">
                                                         <label for="referenceOne" style="font-size: 14px" class="pb-0 mb-0">Reference #1(AWB NO.)</label>

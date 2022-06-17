@@ -39,7 +39,7 @@ function addPackage(){
             'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
             'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
             'declaredValueForCarriage': parseFloat(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
-            'declaredValueForCarriageCurr': 'USD',
+            'declaredValueForCarriageCurr': (ServiceType == "Local") ? 'KES' : 'USD',
             'referenceOne': $('#referenceOne').val(),
             'referenceTwo': $('#referenceTwo').val(),
             'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val())).toFixed(3),
@@ -86,7 +86,7 @@ function updatePackage(pkg_array_id){
             'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
             'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
             'declaredValueForCarriage': Number(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
-            'declaredValueForCarriageCurr': 'USD',
+            'declaredValueForCarriageCurr': (ServiceType == "Local") ? 'KES' : 'USD',
             'referenceOne': $('#referenceOne').val(),
             'referenceTwo': $('#referenceTwo').val(),
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
@@ -872,7 +872,7 @@ $(() => {
         let curr = '';
         if (inc) {
             val = parseFloat(totalDeclaredValue);
-            curr = 'USD';
+            curr = (ServiceType == "Local") ? 'KES' : 'USD';
         }
 
         /*If the package is empty add*/
@@ -896,7 +896,7 @@ $(() => {
             'ServiceType': ServiceType,
             'WeightinKG': parseFloat(wt), //TODO: change the chargeable weight
             'DeclaredValue': val, //TODO: change to total declared value
-            'DeclaredValueCurr': 'USD',//TODO: always usd
+            'DeclaredValueCurr': (ServiceType == "Local") ? 'KES' : 'USD',//TODO: always usd
             'ChargeType': 'Revenue',
             'FreightType': 'Prepaid',
             'InsuranceRequired': isInsured,
@@ -996,7 +996,7 @@ console.log(data);
 
                         $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
 
-                        $('#declaredValueTblDisp').text('USD' + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
+                        $('#declaredValueTblDisp').text(((ServiceType == "Local") ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
 
                         $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
                         /*! on load check choice */
