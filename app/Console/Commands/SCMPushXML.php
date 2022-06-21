@@ -62,20 +62,21 @@ class SCMPushXML extends Command
                 // dd($booking_shipment);
                 $this->info($booking_shipment->ShipmentID);
                 $this->generateAndPushXML($booking_shipment);
-                // exit();
-                // return false;
+                exit();
+                return false;
             }
         } else {
             Log::notice('No Data for pushing to SCM');
             return false;
         }
-        Log::info('SCM Push XML Stopped.');
-
+        Log::info('SCM Push XML Ended.');
     }
 
     private function generateToken()
     {
-        $scm_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+        // $scm_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+        $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+
         $curl = curl_init();
         // FIXME : move username and password to env
         curl_setopt_array($curl, array(
@@ -111,7 +112,10 @@ class SCMPushXML extends Command
         // ShipmentID
         // UPSShipmentNo
         // UPSTrackingNo
+        // $this->info($scmXmlAccessToken['data']);
         // dd($scmXmlAccessToken);
+        // exit();
+        // return false;
 
         //* check if shipment exists in the submission details
         $submission_exists = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->ShipmentID)->exists();
@@ -419,7 +423,9 @@ class SCMPushXML extends Command
         //* if token is generated then execute
         if ($scmXmlAccessToken['status']) {
 
-            $scm_push_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/api/v1/Booking/ProcessBooking' : 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking';
+            // $scm_push_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/api/v1/Booking/ProcessBooking' : 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking';
+            $scm_push_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/api/v1/Booking/ProcessBooking' : 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking';
+
             // dd($scm_push_url);
             $curl = curl_init();
             //* push to SCM
@@ -435,7 +441,7 @@ class SCMPushXML extends Command
                 CURLOPT_POSTFIELDS => $booking_xml,
                 CURLOPT_HTTPHEADER => array(
                     'Content-Type: application/xml; php=utf-8',
-                    'Authorization: Bearer '.$scmXmlAccessToken['data'],
+                    'Authorization: Bearer ' . $scmXmlAccessToken['data'],
                     // 'Host: fituat.hht.freightintime.com',
                     "Content-Length: " . strlen($booking_xml),
                     "Connection: keep-alive",
@@ -460,6 +466,8 @@ class SCMPushXML extends Command
             $json = json_encode($xml);
             $xml_array_response = json_decode($json, TRUE);
 
+            Log::info(json_encode($xml_array_response));
+
             if (count($xml_array_response) == 1 && in_array('Message', array_keys($xml_array_response))) {
                 $this->info(json_encode($xml_array_response));
                 Log::warning(json_encode($xml_array_response['Message']));
@@ -476,9 +484,12 @@ class SCMPushXML extends Command
                         break;
                     }
                 }
-                $error_response = ['TransactionID' => $xml_array_response['Transaction']['ID'], 'Errors' => $erro];
+                $error_response = [
+                    'TransactionID' => ($xml_array_response['Transaction']['ID'] ??  $xml_array_response['Transaction']['TransactionId']),
+                    'Errors' => $erro
+                ];
                 $error_string = json_encode($error_response['Errors']);
-                Log::warning("XML Push Errors For " . $xml_array_response['Transaction']['ID'] . " " . $error_string);
+                Log::warning("XML Push Errors For " .( $xml_array_response['Transaction']['ID'] ??  $xml_array_response['Transaction']['TransactionId']) . " " . $error_string);
                 foreach ($erro as $item) {
                     if (strpos($item, "already exists") !== false) {
                         $error_string = "Successfully Pushed";
@@ -514,17 +525,36 @@ class SCMPushXML extends Command
             } else {
                 //? save response from scm push into the db
                 Log::notice('Shipment batch ' . date('Y-m-d H:i:s') . ' pushed Successful');
-
+                Log::notice(json_encode($xml_array_response));
                 //? update the shipmentinfo table
                 DB::table('FIT_ExpressShipmentInfo')
                     ->where('Id', $booking_shipment->ShipmentID)->update([
-                        'SCMBookingNO' => $xml_array_response['Transaction']['ID'],
-                        'SCMBookingID' => $xml_array_response['Transaction']['TransactionId'],
+                        "SCMBookingNO" => $xml_array_response['Transaction']['ID'],
+                        "SCMBookingID" => $xml_array_response['Transaction']['TransactionId'],
+                        "LastModifiedBy" => 'System',
+                        "LastModifiedOn" => Carbon::now(),
                     ]);
 
-                //? push  charges
-                $charge_results = DB::select(
-                    'SET NOCOUNT ON;
+                // process updates
+                $process_update = DB::select(
+                    "SET NOCOUNT ON;
+                                    Declare @ShipmentInfoID as Uniqueidentifier,
+                                    @Status as Varchar(30),
+                                    @Remark as Varchar(1000)
+                                        Exec [dbo].[Sp_SCMBookingUpdate]
+                                    @ShipmentInfoID = ?,
+                                    @Status = @Status Output,
+                                    @Remark = @Remark Output
+                                Select @Status as Status,
+                                       @Remark as Remark",
+                    [$booking_shipment->ShipmentID]
+                )[0];
+
+                Log::info($process_update->Remark);
+                if ($process_update->Status != 'Failed') {
+                    //? push  charges
+                    $charge_results = DB::select(
+                        'SET NOCOUNT ON;
 							Declare
 							@ShipmentInfoID as Uniqueidentifier,
 							@Status as Varchar(30),
@@ -534,18 +564,18 @@ class SCMPushXML extends Command
 							@status=@status OUTPUT,
 							@Remark =@Remark OUTPUT
 							Select @Status as Status, @Remark as Remark',
-                    [$booking_shipment->ShipmentID]
-                );
+                        [$booking_shipment->ShipmentID]
+                    );
 
-                if ($charge_results[0]->Status != 'Failed') {
-                    Log::notice($booking_shipment->ShipmentID . " Charges Pushed " . $charge_results[0]->Remark);
-                } else {
-                    Log::error($booking_shipment->ShipmentID . " Charges Not Pushed " . $charge_results[0]->Remark);
-                }
+                    if ($charge_results[0]->Status != 'Failed') {
+                        Log::notice($booking_shipment->ShipmentID . " Charges Pushed " . $charge_results[0]->Remark);
+                    } else {
+                        Log::error($booking_shipment->ShipmentID . " Charges Not Pushed " . $charge_results[0]->Remark);
+                    }
 
-                //? push the document
-                $doc_results = DB::select(
-                    'SET NOCOUNT ON;
+                    //? push the document
+                    $doc_results = DB::select(
+                        'SET NOCOUNT ON;
 						Declare
 						@ShipmentInfoID as Uniqueidentifier,
 						@Status as Varchar(30),
@@ -555,18 +585,32 @@ class SCMPushXML extends Command
 						@status=@status OUTPUT,
 						@Remark =@Remark OUTPUT
 						Select @Status as Status, @Remark as Remark',
-                    [$booking_shipment->ShipmentID]
-                );
+                        [$booking_shipment->ShipmentID]
+                    );
 
-                if ($doc_results[0]->Status != 'Failed') {
-                    Log::notice($booking_shipment->ShipmentID . " Documents Pushed " . $doc_results[0]->Remark);
-                } else {
-                    Log::error($booking_shipment->ShipmentID . " Documents Not Pushed " . $doc_results[0]->Remark);
-                }
+                    if ($doc_results[0]->Status != 'Failed') {
+                        Log::notice($booking_shipment->ShipmentID . " Documents Pushed " . $doc_results[0]->Remark);
+                    } else {
+                        Log::error($booking_shipment->ShipmentID . " Documents Not Pushed " . $doc_results[0]->Remark);
+                    }
 
-                if ($submission_exists) {
-                    FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->ShipmentID)
-                        ->update([
+                    if ($submission_exists) {
+                        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->ShipmentID)
+                            ->update([
+                                "ReferenceNo" => $booking_data[0]->BookingNo,
+                                "FileRespondSend" => $booking_xml,
+                                "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
+                                "AddChargeRespond" =>  $doc_results[0]->Remark,
+                                "DocumentRespond" => $doc_results[0]->Remark,
+                                "CreatedBy" => 'System',
+                                "LastModifiedBy" => 'System',
+                                "CreatedOn" => Carbon::now(),
+                                "LastModifiedOn" => Carbon::now(),
+                            ]);
+                    } else {
+                        FIT_ExpressSubmissionDetail::create([
+                            "Id" => Str::uuid(),
+                            "ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
                             "ReferenceNo" => $booking_data[0]->BookingNo,
                             "FileRespondSend" => $booking_xml,
                             "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
@@ -577,20 +621,7 @@ class SCMPushXML extends Command
                             "CreatedOn" => Carbon::now(),
                             "LastModifiedOn" => Carbon::now(),
                         ]);
-                } else {
-                    FIT_ExpressSubmissionDetail::create([
-                        "Id" => Str::uuid(),
-                        "ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
-                        "ReferenceNo" => $booking_data[0]->BookingNo,
-                        "FileRespondSend" => $booking_xml,
-                        "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
-                        "AddChargeRespond" =>  $doc_results[0]->Remark,
-                        "DocumentRespond" => $doc_results[0]->Remark,
-                        "CreatedBy" => 'System',
-                        "LastModifiedBy" => 'System',
-                        "CreatedOn" => Carbon::now(),
-                        "LastModifiedOn" => Carbon::now(),
-                    ]);
+                    }
                 }
             }
         } else {

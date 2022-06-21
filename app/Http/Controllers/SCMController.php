@@ -30,7 +30,8 @@ class SCMController extends Controller
         }
 
         $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')
-                        ->paginate(600);
+                        ->paginate(1000);
+
         return view('shipment.dashboard', compact('subDetails'));
     }
 
