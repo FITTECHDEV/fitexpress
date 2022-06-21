@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @method static select(string $string)
@@ -41,6 +43,22 @@ class FIT_ExpressShipmentInfo extends Model
     protected $casts = [
         'CreatedOn' => 'datetime:Y-m-d H:m:s',
     ];
+
+    public function localTrackingNo()
+    {
+        $officeInitial = Auth::user()->OfficeCode[0];
+        $y = date('y');
+        $pre_ship_code = 'FE' . $officeInitial . '' . $y;
+
+        $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
+                        from FIT_ExpressShipmentInfo SI With (Nolock)
+                        Where SI.ShipmentStatus != 'Pending' and
+                        SI.ServiceType = 'Local' and Left(SI.UPSShipmentNo,5) = 'FEK22'");
+
+        $ship_code = $pre_ship_code.''.$receiptNo[0]->ShipnentNo;
+
+        return $ship_code;
+    }
 
     // packages
     public function fit_express_product_details(): \Illuminate\Database\Eloquent\Relations\HasOne

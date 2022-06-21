@@ -1,4 +1,5 @@
-@extends('errors::minimal')
+@extends('errors::illustrated-layout')
+
 
 @section('title', __('Forbidden'))
 @section('code', '403')

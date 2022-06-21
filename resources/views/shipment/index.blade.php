@@ -25,7 +25,6 @@
         select[name='shipmentTable_length'] {
             /* padding:0; */
         }
-
     </style>
 @endsection
 
@@ -37,7 +36,7 @@
                     <div class="card-body p-2 text-light">
                         <p class="mb-3">Pending
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Pending')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Pending')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p> <span
@@ -52,7 +51,7 @@
                     <div class="card-body p-2 text-light">
                         <p class="mb-3">Submitted
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Submitted')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Submitted')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Submitted')->count() }}</p>
@@ -64,7 +63,7 @@
                     <div class="card-body p-2 text-light">
                         <p class="mb-3">Delivered
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Delivered')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Delivered')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Delivered')->count() }}</p>
@@ -76,7 +75,7 @@
                     <div class="card-body p-2">
                         <p class="mb-3">Cancelled
                             <span
-                                class="badge badge-primary">({{ number_format(($shipments->where('ShipmentStatus', 'Cancelled')->count() / $shipments->count()) * 100, 2) }}
+                                class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus', 'Cancelled')->count() / $shipments->count()) * 100, 2) }}
                                 %)</span>
                         </p>
                         <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Cancelled')->count() }}</p>
@@ -117,6 +116,7 @@
                         <th>Transaction ID</th>
                         <th>Amount</th>
                         <th>Status</th>
+                        <th>Service Type</th>
                         @if ($user->userProfile->isAdmin())
                             <th>Created By</th>
                         @endif
@@ -125,10 +125,11 @@
                     <tbody>
                         @forelse ($shipments as $key => $shipment)
                             <tr>
-                                <td> <a href="/shipment/{{ $shipment->Id }}">{{ $shipment->UPSShipmentNo ?? '' }}</a>
+                                <td> <a href="/shipment/{{ $shipment->Id }}?shipmentType={{$shipment->ServiceType}}">{{ $shipment->UPSShipmentNo ?? '' }}</a>
                                 </td>
                                 <td>
-                                    {!! $shipment->UPSTrackingNo ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
+
+                                    {!! $shipment->UPSTrackingNo ? (($shipment->ServiceType == 'Export') ? $shipment->UPSTrackingNo . ' <a href="#" id="' . $shipment->UPSTrackingNo . '" class="track"> <i class="fa fa-map-marker" style="font-size:18px" aria-hidden="true"></i> </a>' : $shipment->UPSTrackingNo ): '<span class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
 
                                     <!-- Modal -->
                                     <div class="modal fade" id="trackingModal" tabindex="-1"
@@ -194,6 +195,9 @@
                                     </span>
                                     <br><span class="small text-sm text-muted">{{ $shipment->LastModifiedOn }}</span>
                                 </td>
+                                <td>
+                                    {{$shipment->ServiceType}}
+                                </td>
                                 @if ($user->userProfile->isAdmin())
                                     <td>{{ $shipment->CreatedBy ?? '' }}</td>
                                 @endif
@@ -207,15 +211,13 @@
                                         @endif
                                     </a>
                                     @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
-                                        <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf"
-                                            target="_blank">
+                                        <a href="/azure/Receipt/{{ $shipment->ReceiptNo }}-Receipt.pdf" target="_blank">
                                             <span class="mdi mdi-receipt" {{-- data-toggle="tooltip" --}} title="Receipt"></span>
                                         </a>
                                     @endif
-                                     @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
-                                        <a href="/azure/AWB/{{$shipment->UPSTrackingNo}}?&multiple=true"
-                                            target="_blank">
-                                            <span class="mdi mdi-airplane-takeoff" {{-- data-toggle="tooltip" --}} title="AWB"></span>
+                                    @if ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')
+                                        <a href="/azure/AWB/{{ $shipment->UPSTrackingNo }}?&multiple=true" target="_blank">
+                                            <span class="{{ $shipment->ServiceType == 'Local' ? 'mdi mdi-truck-delivery' : 'mdi mdi-airplane-takeoff' }}" {{-- data-toggle="tooltip" --}} title="AWB"></span>
                                         </a>
                                     @endif
                                 </td>
@@ -288,6 +290,7 @@
                 });
             });
 
+
             let shipmentTable = $('#shipmentTable').DataTable({
                 stateSave: true,
                 /**/
@@ -308,7 +311,7 @@
                         text: '<a href="#">Column Visibility</a>',
                         columns: ':not(.noVis)',
                         columnText: function(dt, idx, title) {
-                            return  title;
+                            return title;
                         },
 
                     },
@@ -323,7 +326,16 @@
                     let create_shipment = `{{ $user->canCreateShipment() }}`;
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
-                            '<a href="{{ route('shipment.create') }}" class="btn btn-md btn-primary btn-md float-right ml-2"><i class="icon-plus"></i>New</a>'
+                            `<div class="dropdown show float-right ml-2 ml-0">
+                                <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="icon-plus"></i>  New
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
+                                 </div>
+                            </div>`
                         );
                     }
 
