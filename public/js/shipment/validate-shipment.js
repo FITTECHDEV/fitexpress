@@ -92,7 +92,6 @@ function updatePackage(pkg_array_id){
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
             'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
         };
-console.log(packages);
         if (packages.length >= 1 && $('#packageType').val() == '01') {
             swal({
                 title: 'Waring !!',
@@ -903,9 +902,7 @@ $(() => {
             'surchargeCheck': $('#surchargeRequired').val(),
             'surchargeType': $('#surchargeType').val(),
         };
-        console.log((sc));
-console.log(ServiceType);
-console.log(data);
+        console.log(data);
         $.ajax({
             url: '/get-ups-contracts',
             type: 'get',

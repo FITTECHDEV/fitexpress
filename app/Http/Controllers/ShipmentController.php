@@ -787,7 +787,6 @@ class ShipmentController extends Controller
             $DeclaredValueCurr = \request()->DeclaredValueCurr;
             $ChargeType = \request()->ChargeType;
             $FreightType = \request()->FreightType;
-
             $SurchargeCheck = \request()->surchargeCheck;
             $SurchargeType = \request()->surchargeType;
         } else {

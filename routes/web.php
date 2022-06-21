@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
 use Codedge\Fpdf\Fpdf\Fpdf;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Ups\Entity\Address;
 use Ups\Entity\Dimensions;
@@ -169,9 +170,19 @@ Route::get('/download-xml/{xmlID}', function ($xmlID) {
 
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/calculator', function () {
-        $countries = DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
+
+        $countries = Cache::rememberForever('countryList', function(){
+           return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
             Exec sp_CountryList @Filter = ?', ['']);
-        return view('shipment.calculator', compact('countries'));
+        });
+
+        $locations = Cache::rememberForever('locationsList', function(){
+            return DB::select('SET NOCOUNT ON;
+            Declare  @Filter as Varchar(50)
+            Exec sp_LocalLocationList @Filter = ?', ['']);
+        });
+
+        return view('shipment.calculator', compact('countries','locations'));
     })->name('calculator');
 
     Route::get('/country/list', function () {
