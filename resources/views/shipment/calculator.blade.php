@@ -10,7 +10,7 @@
                 Charges</span>
             <div class="card-body pt-0">
                 <div class="row">
-                    <div class="col col-sm-12 col-lg-6 col-md-6">
+                    <div class="col-xl-6 col-sm-12 col-lg-6 col-md-6">
                         <form action="" id="calculator">
                             <div class="row">
                                 <div class="col-md-6">
@@ -140,7 +140,8 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <label for="package_weight">Package Weight</label>
-                                            <input type="text" name="package_weight" class="form-control form-control-sm" id="package_weight" readonly>
+                                            <input type="text" name="package_weight"
+                                                class="form-control form-control-sm" id="package_weight" readonly>
                                         </div>
                                         <div class="col-md-6">
                                             <label for="packageQuantity">Add Package(s)</label>
@@ -324,7 +325,7 @@
                         </div>
 
                     </div>
-                    <div class="col col-sm-12 col-lg-6 col-md-6">
+                    <div class="col-xl-6 col-sm-12 col-lg-6 col-md-6">
                         <div class="pricing card-deck flex-column  mb-3">
                             <div class="card card-pricing px-3 mb-4" style="">
                                 <span
@@ -333,7 +334,7 @@
                                 <div class="card-body pt-0 ">
                                     <input type="hidden" name="shippersAccountNumber" id="shippersAccountNumber"
                                         value="{{ Auth::user()->userProfile->ClientCode }}">
-                                    <div id="pricingTable">
+                                    <div id="pricingTable" class="table-responsive">
                                         <table class="table display table-hover table-sm">
                                             <tr>
                                                 <th>ACCOUNT</th>
@@ -479,8 +480,8 @@
                     'InsuranceRequired': inc,
                     // 'surchargeCheck': sur,
                     // 'surchargeType': surchargeType,
-                    'ZipCode' : $('#cityZipCode').val() ?? '',
-                    'Criteria' : $('#shipToCountryCode option:selected').attr('surcharge_criteria') ?? '',
+                    'ZipCode': $('#cityZipCode').val() ?? '',
+                    'Criteria': $('#shipToCountryCode option:selected').attr('surcharge_criteria') ?? '',
                 };
 
             $('#shipToCountryCode').on('change', function() {
@@ -504,7 +505,7 @@
                 }
                 /*check surcharge and update*/
             });
-            $('#cityZipCode').on('change', function(){
+            $('#cityZipCode').on('change', function() {
                 data.ZipCode = $('#cityZipCode').val();
             });
             $('#declaredValueForCarriage').on('change keyup', function() {
@@ -525,6 +526,10 @@
             });
             $('#insuranceCheckBox').on('change', function() {
                 data.InsuranceRequired = $('#insuranceCheckBox').is(':checked') ? true : false;
+                /*check surcharge and update*/
+            });
+            $('#documentType').on('change', function() {
+                data.ServiceClass = $('#documentType option:selected').val();
                 /*check surcharge and update*/
             });
 
@@ -588,7 +593,8 @@
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-2 col-2 text-left">
-                                                                <a href="#" class="text-danger" id="trashInputs" del_code=` + new_pkg_id + `><i class="fa fa-trash"></i></a>
+                                                                <a href="#" class="text-danger" id="trashInputs" del_code=` +
+                    new_pkg_id + `><i class="fa fa-trash"></i></a>
                                                             </div>
                                                         </div>`);
             });
@@ -639,9 +645,12 @@
                 let val = validation();
                 console.log(val);
                 if (val) {
-                    
+                    start();
+
+                    setTimeout(() => {
                         calculate();
-                    
+                    }, 1000);
+
                 }
 
             });
@@ -657,6 +666,7 @@
             }
 
             function stop() {
+                console.log('stop');
                 $('#submit').removeAttr('disabled').html('<span class="h4">Calculate</span>');
                 /*Show the table*/
                 $('#pricingTable').removeClass('d-none');
@@ -689,15 +699,19 @@
                     alert('Check ShipTo Country/Province');
                 }
 
-               /* if (shipToCountryCode.val().length == 0) {
+                if (data.ServiceClass == 'ExpSaverL' && data.WeightinKG > 0.5) {
                     validation = false;
-                    $('#shipToCountryCode').addClass('is-invalid');
-                } else {
-                    $('#shipToCountryCode').removeClass('is-invalid');
+                    alert('Weight weight should be less than 0.5 KGs');
+                }
+
+                if (data.ServiceClass == 'ExpSaverD' && data.WeightinKG > 5) {
+                    validation = false;
+                    alert('Weight weight should be less than 5 KGs');
+
                 }
 
 
-                 Document type*/
+                  /*Document type*/
                 if (documentType.val().length == 0) {
                     validation = false;
                     documentType.addClass('is-invalid');
@@ -706,16 +720,6 @@
                     documentType.removeClass('is-invalid');
                     /*$('#msg_package_type').text('');*/
                 }
-
-                /* Payment Terms */
-                /*if (paymentTerms.val().length == 0) {
-                    validation = false;
-                    paymentTerms.addClass('is-invalid');
-                    $('#msg_package_type').text('This Field is Required.');
-                } else {
-                    paymentTerms.removeClass('is-invalid');
-                    $('#msg_package_type').text('');
-                }*/
 
                 /*Ship packageType validation*/
                 if (packageTypeVal.val().length == 0) {
@@ -737,13 +741,11 @@
                 return validation;
             }
 
-           
+
             /*Process contract details*/
             function calculate(param = null) {
-                start();
                 let status = true;
-                console.log('sending');
-                console.log(data);
+                /*console.log(data);*/
                 $.ajax({
                     url: '/calculate-shipment-data',
                     type: 'get',
@@ -751,98 +753,79 @@
                     data: data,
                     dataType: 'json',
                     success: function(response) {
-                        stop();
-                        console.log('receiving');
-                        console.log(response);
-                       /* stop();
-                        console.log(response)
-                        Hide the loader
-                        $('#pricingTable').show();*/
-                        /*show the table
-                        $('#loader').remove();
-                        if (response.Status === 'Failed') {
-                            status = false;
-                            swal({
-                                title: response.Status,
-                                text: response.Remark,
-                                icon: "warning",
-                                button: "Okay",
-                                dangerMode: true,
-                            });
-                        } else {  */
-                            $('#areaTblSurcharge').text(parseFloat(response.SurchargeBase).toFixed(2));
-                            $('#paymentZone').val(response.Zone);
-                            $('.paymentZoneVal').text(response.Zone);
-                            $('#zoneTblDisp').text(response.Zone);
+                        $('#areaTblSurcharge').text(parseFloat(response.SurchargeBase).toFixed(2));
+                        $('#paymentZone').val(response.Zone);
+                        $('.paymentZoneVal').text(response.Zone);
+                        $('#zoneTblDisp').text(response.Zone);
 
-                            $('#freight').val(response.Freight);
-                            $('.freightTblDisp').text(formatCurrency(response.Freight));
+                        $('#freight').val(response.Freight);
+                        $('.freightTblDisp').text(formatCurrency(response.Freight));
 
-                            $('#fsc').val(response.FSC);
-                            $('.fscTblDisp').text(formatCurrency(response.FSC));
+                        $('#fsc').val(response.FSC);
+                        $('.fscTblDisp').text(formatCurrency(response.FSC));
 
 
-                            let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
+                        let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
 
-                            if (inc) {
-                                $('#insuranceDisp').val(response.INS);
-                                $('#insurance').val(response.INS);
-                                $('.insuranceVal').text(formatCurrency(response.INS));
-                            } else {
-                                $('#insuranceDisp').val(0.00);
-                                $('#insurance').val(0.00);
-                                $('.insuranceVal').text(formatCurrency(0.00));
-                            }
+                        if (inc) {
+                            $('#insuranceDisp').val(response.INS);
+                            $('#insurance').val(response.INS);
+                            $('.insuranceVal').text(formatCurrency(response.INS));
+                        } else {
+                            $('#insuranceDisp').val(0.00);
+                            $('#insurance').val(0.00);
+                            $('.insuranceVal').text(formatCurrency(0.00));
+                        }
 
-                            $('#vat').val(response.VAT);
-                            $('.vatTblDisp').text(formatCurrency(response.VAT));
+                        $('#vat').val(response.VAT);
+                        $('.vatTblDisp').text(formatCurrency(response.VAT));
 
-                            let sub_total = parseFloat(response.Freight) + parseFloat(
-                                response.FSC) + parseFloat(response.INS) ?? 0.0 +  parseFloat(response.SurchargeBase) ?? 0.0;
+                        let sub_total = parseFloat(response.Freight) + parseFloat(
+                            response.FSC) + parseFloat(response.INS) ?? 0.0 + parseFloat(response
+                            .SurchargeBase) ?? 0.0;
 
-                            $('#subTotal').val(sub_total);
-                            $('.subTotalTblDisp').text(formatCurrency(sub_total));
+                        $('#subTotal').val(sub_total);
+                        $('.subTotalTblDisp').text(formatCurrency(sub_total));
 
-                            let total_payable = parseFloat(response.VAT) + sub_total;
-                            $('#totalPayable').val(total_payable);
-                            $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+                        let total_payable = parseFloat(response.VAT) + sub_total;
+                        $('#totalPayable').val(total_payable);
+                        $('.totalPayableTblDisp').text(formatCurrency(total_payable));
 
-                            /** round */
-                            let int_part = Math.trunc(total_payable); /** int part */
-                            let round = 1 - Number((total_payable - int_part).toFixed(
-                                2)); /**to add*/
+                        /** round */
+                        let int_part = Math.trunc(total_payable); /** int part */
+                        let round = 1 - Number((total_payable - int_part).toFixed(
+                            2)); /**to add*/
 
-                            /** Total amount payable */
-                            $('#roundAmnt').val(round);
-                            $('.roundTblDisp').text(formatCurrency(round));
-                            let totalVal = total_payable;
-                            if (round < 1) {
-                                totalVal = Number(totalVal + round).toFixed(2);
-                            }
-                            $('#totalAmnt').val(totalVal);
-                            $('#totalPayable').val(totalVal);
+                        /** Total amount payable */
+                        $('#roundAmnt').val(round);
+                        $('.roundTblDisp').text(formatCurrency(round));
+                        let totalVal = total_payable;
+                        if (round < 1) {
+                            totalVal = Number(totalVal + round).toFixed(2);
+                        }
+                        $('#totalAmnt').val(totalVal);
+                        $('#totalPayable').val(totalVal);
 
-                            $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
+                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
 
-                            $('#paymentTermsDisp').val($('#paymentTerms option:selected')
-                                .text());
-                            $('#accountNo').val($('#shippersAccountNumber').val());
-                            $('#accountNoDisp').text($('#shippersAccountNumber').val());
-                            $('#countryOfDestination').val($('#shipToCountryOrTerritory')
-                                .val());
+                        $('#paymentTermsDisp').val($('#paymentTerms option:selected')
+                            .text());
+                        $('#accountNo').val($('#shippersAccountNumber').val());
+                        $('#accountNoDisp').text($('#shippersAccountNumber').val());
+                        $('#countryOfDestination').val($('#shipToCountryOrTerritory')
+                            .val());
 
-                            $('#shipmentType').val($('#documentType option:selected')
-                                .text());
-                            $('#shipmentTblDisp').text($('#documentType option:selected')
-                                .text());
-
-                        /*}*/
+                        $('#shipmentType').val($('#documentType option:selected')
+                            .text());
+                        $('#shipmentTblDisp').text($('#documentType option:selected')
+                            .text());
 
                     },
                     error: function(error) {
                         console.log(error);
                     }
                 });
+                stop();
 
                 return status;
             }
