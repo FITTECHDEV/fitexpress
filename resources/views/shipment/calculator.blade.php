@@ -124,9 +124,11 @@
                                     <select
                                         class="custom-select form-control-sm @error('packageType') is-invalid @enderror"
                                         name="packageType" id="packageType">
-                                        <option value="02" @if (old('packageType') == '02') selected @endif>My Packaging
+                                        <option value="02" @if (old('packageType') == '02') selected @endif>My
+                                            Packaging
                                         </option>
-                                        <option value="01" @if (old('packageType') == '01') selected @endif>UPS Express
+                                        <option value="01" @if (old('packageType') == '01') selected @endif>UPS
+                                            Express
                                             Envelope </option>
                                         {{-- <option value="21" @if (old('packageType') == '21') selected @endif>UPS Express Box --}}
                                         </option>
@@ -135,7 +137,19 @@
                                     <span id="msg_package_type" class="text-danger text-sm"></span>
                                 </div>
                                 <div class="col-md-6 col-sm-6 text-center">
-                                    <label for="packageQuantity">Add Package(s)</label>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label for="package_weight">Package Weight</label>
+                                            <input type="text" name="package_weight" class="form-control form-control-sm" id="package_weight" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="packageQuantity">Add Package(s)</label>
+                                            <button type="button" class="btn btn-outline-info btn-sm" id="addPackageBtn"
+                                                data-toggle="modal" data-target="#addPackageModal">
+                                                <i class="fa fa-plus"></i> Add/edit
+                                            </button>
+                                        </div>
+                                    </div>
                                     {{-- <input type="number" name="packageQuantity" id="packageQuantity" min="1"
                                         onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
                                         value="{{ old('packageQuantity', 1) }}"
@@ -143,11 +157,7 @@
                                     <span id="msg_package_quantity" class="text-danger text-sm"></span> --}}
                                     {{-- </div>
                                 <div class="col-md-3 col-sm-3"> --}}
-                                    <label for=""></label><br>
-                                    <button type="button" class="btn btn-info btn-sm" id="addPackageBtn" data-toggle="modal"
-                                        data-target="#addPackageModal">
-                                        <i class="fa fa-plus"></i> Add Pkgs
-                                    </button>
+
 
                                 </div>
                             </div>
@@ -186,19 +196,20 @@
                                     <span id="msg_package_weight" class="text-danger text-sm"></span>
                                 </div> --}}
                                 <div class="col-md-12">
-                                    <table class="table table-bordered table-sm mt-1">
+                                    {{-- <table class="table table-bordered table-sm mt-1">
                                         <thead>
-                                            <th>Legnth</th>
-                                            <th>Width</th>
-                                            <th>Height</th>
-                                            <th>Weight</th>
+                                            <th>Total Volume Weight</th>
+                                            <th>Total Package Wight</th>
+                                            <th>Chargeable Weight</th>
                                         </thead>
                                         <tbody id="tb">
-                                            <td colspan="4" class="text-center"><a href="#" style="text-decoration: none"
-                                                    data-toggle="modal" data-target="#addPackageModal"><i
-                                                        class="fa fa-plus"></i> Add Package(s)</a> </td>
+                                            <td colspan="4" class="text-center">
+                                                <a href="#" style="text-decoration: none" data-toggle="modal"
+                                                    data-target="#addPackageModal"><i class="fa fa-plus"></i> Add
+                                                    Package(s)</a>
+                                            </td>
                                         </tbody>
-                                    </table>
+                                    </table> --}}
                                 </div>
                             </div>
                             <div class="row">
@@ -216,8 +227,8 @@
                                             <div class="">
                                                 <div class="text-center">
                                                     <label>Insurance Required </label>
-                                                    <input type="checkbox" name="insuranceCheckBox" id="insuranceCheckBox"
-                                                        class="checkbox style-2 ">
+                                                    <input type="checkbox" name="insuranceCheckBox"
+                                                        id="insuranceCheckBox" class="checkbox style-2 ">
                                                 </div>
                                             </div>
                                         </div>
@@ -254,18 +265,18 @@
                         </form>
 
                         {{-- add package modal --}}
-                        <div class="modal fade modlal-md" data-backdrop="static" data-keyboard="false" id="addPackageModal"
-                            tabindex="-1" role="dialog" aria-labelledby="addPackageModalLabel" aria-hidden="true">
+                        <div class="modal fade modlal-md" data-backdrop="static" data-keyboard="false"
+                            id="addPackageModal" tabindex="-1" role="dialog" aria-labelledby="addPackageModalLabel"
+                            aria-hidden="true">
                             <div class="modal-dialog" role="document">
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="addPackageModalLabel">
                                             Package(s) Details
                                         </h5>
-                                        <a href="#" class="h5" style="text-decoration: none" id="newPackage"><i
-                                                class="fa fa-plus"></i> New</a>
-                                        <button type="button" class="close" data-dismiss="modal"
-                                            aria-label="Close">
+                                        <a href="#" class="h5" style="text-decoration: none"
+                                            id="newPackage"><i class="fa fa-plus"></i> New</a>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
@@ -305,8 +316,7 @@
                                             <button type="button" class="btn btn-secondary float-right"
                                                 data-dismiss="modal">Close</button>
                                             <button type="submit" id="packageSubmitBtn"
-                                                class="btn btn-success float-right">Add
-                                                Package(s)</button>
+                                                class="btn btn-success float-right">Add Package(s)</button>
                                         </div>
                                     </form>
                                 </div>
@@ -454,7 +464,7 @@
                 docType = $('#documentType option:selected').val(),
                 chgWeight = $('#chargeableWeight').val(),
                 sur = 0,
-                surchargeType = '',
+                // surchargeType = '',
                 data = {
                     'ClientCode': $('#shippersAccountNumber').val(),
                     'OriginCountry': org,
@@ -467,12 +477,15 @@
                     'ChargeType': 'Revenue',
                     'FreightType': 'Prepaid',
                     'InsuranceRequired': inc,
-                    'surchargeCheck': sur,
-                    'surchargeType': surchargeType,
+                    // 'surchargeCheck': sur,
+                    // 'surchargeType': surchargeType,
+                    'ZipCode' : $('#cityZipCode').val() ?? '',
+                    'Criteria' : $('#shipToCountryCode option:selected').attr('surcharge_criteria') ?? '',
                 };
 
             $('#shipToCountryCode').on('change', function() {
                 data.DestCountryCode = $('#shipToCountryCode option:selected').val();
+                data.Criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
                 /*get surcharge criteria*/
                 let surcharge_criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
                 if (surcharge_criteria != 'null') {
@@ -480,6 +493,8 @@
                     $('#cityZipCodeLabel').text('Enter ShipTo ' + surcharge_criteria);
                     $('#cityZipCode').addClass('is-invalid');
                     $('#cityZipCode').attr('required', true);
+                    data.ZipCode = $('#cityZipCode').val();
+
                 } else {
                     $('#cityZipCode').attr('placeholder', 'Not Requied');
                     $('#cityZipCodeLabel').text('ShipTo Zipcode/City');
@@ -489,7 +504,13 @@
                 }
                 /*check surcharge and update*/
             });
-
+            $('#cityZipCode').on('change', function(){
+                data.ZipCode = $('#cityZipCode').val();
+            });
+            $('#declaredValueForCarriage').on('change keyup', function() {
+                data.DeclaredValue = $('#declaredValueForCarriage').val();
+                /*check surcharge and update*/
+            });
             $('#shipFromCountryCode').on('change', function() {
                 data.OriginCountry = $('#shipFromCountryCode option:selected').val();
                 /*check surcharge and update*/
@@ -567,8 +588,7 @@
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-2 col-2 text-left">
-                                                                <a href="#" class="text-danger" id="trashInputs" del_code=` +
-                    new_pkg_id + `><i class="fa fa-trash"></i></a>
+                                                                <a href="#" class="text-danger" id="trashInputs" del_code=` + new_pkg_id + `><i class="fa fa-trash"></i></a>
                                                             </div>
                                                         </div>`);
             });
@@ -607,30 +627,27 @@
                  empty the packages*/
                 data.WeightinKG = (me_weight > (vol_weigth / 5000)) ? me_weight : (vol_weigth / 5000);
                 /* clean up the table > append new data*/
-                $('#tb').empty();
+                $('#package_weight').val(me_weight);
+                $('#chargeableWeight').val(data.WeightinKG);
+                $('#volumetricWeight').val((vol_weigth / 5000));
 
             });
 
             $('#submit').on('click', function(e) {
                 e.preventDefault();
-
-
                 /*Validate*/
                 let val = validation();
+                console.log(val);
                 if (val) {
-                    start()
-                    let resp = surchargeCheck();
-                    console.log(resp);
-
-                     setTimeout(() => {
-                          calculate(resp);
-                      }, 7000);
-                    stop();
+                    
+                        calculate();
+                    
                 }
 
             });
 
             function start() {
+                console.log('start');
                 /*calculate*/
                 $('#submit').attr('disabled', 'true').html('Calculating <i class="fa fa-spinner fa-spin"></i>');
                 /*Hide the table*/
@@ -667,15 +684,20 @@
                 } else {
                     $('#shipFromCountryCode').removeClass('is-invalid');
                 }
+                if (data.DestCountryCode == 0) {
+                    validation = false;
+                    alert('Check ShipTo Country/Province');
+                }
 
-                if (shipToCountryCode.val().length == 0) {
+               /* if (shipToCountryCode.val().length == 0) {
                     validation = false;
                     $('#shipToCountryCode').addClass('is-invalid');
                 } else {
                     $('#shipToCountryCode').removeClass('is-invalid');
                 }
 
-                /* Document type*/
+
+                 Document type*/
                 if (documentType.val().length == 0) {
                     validation = false;
                     documentType.addClass('is-invalid');
@@ -686,14 +708,14 @@
                 }
 
                 /* Payment Terms */
-                if (paymentTerms.val().length == 0) {
+                /*if (paymentTerms.val().length == 0) {
                     validation = false;
                     paymentTerms.addClass('is-invalid');
-                    /*$('#msg_package_type').text('This Field is Required.');*/
+                    $('#msg_package_type').text('This Field is Required.');
                 } else {
                     paymentTerms.removeClass('is-invalid');
-                    /*$('#msg_package_type').text('');*/
-                }
+                    $('#msg_package_type').text('');
+                }*/
 
                 /*Ship packageType validation*/
                 if (packageTypeVal.val().length == 0) {
@@ -715,81 +737,29 @@
                 return validation;
             }
 
-            /**/
-            function surchargeCheck() {
-
-                surchargeCriteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
-                console.log('Checking Surcharge ' + surchargeCriteria);
-                let respos = '';
-
-                if (surchargeCriteria == null || surchargeCriteria == undefined || surchargeCriteria == 'null') {
-                    // $('#areaTblSurcharge').html('Surcharge Is Not Applicable');
-                    return [false, 'Not Applicable'];
-                } else {
-
-                    let cz = $('#cityZipCode').val();
-                    let st = $('#shipToCountryCode option:selected').val();
-
-                    if (cz == null || cz == undefined || cz == '' || !st) {
-                        alert('Check Ship To Country or City/Zipcode Entries');
-                        respos = [false, 'Invalid Inputs'];
-                    } else {
-                        let surcharge_data = {
-                            "countryCode": st,
-                            "zipCode": cz,
-                            "criteria": (surchargeCriteria == 'Zipcode') ? 'ZIpCode' : 'City',
-                        };
-
-                        // console.log(surcharge_data);
-                        $.ajax({
-                            url: '/surcharge/check',
-                            type: 'get',
-                            dataType: 'json',
-                            data: surcharge_data,
-                            success: function(response) {
-                                console.log('Surcharge resp ', response);
-                                respos = [true , response];
-                                  if (response.surcharge) {
-                                        $('#areaTblSurcharge').html('<span>' + (response.type ?? "") + ' ' +  response.remark + '</span>');
-                                        data.surchargeCheck = response.surcharge;
-                                        data.surchargeType = response.type;
-                                    } else {
-                                        $('#areaTblSurcharge').html('<span>' + response.remark + '</span>');
-                                        data.surchargeCheck = response.surcharge;
-                                        data.surchargeType = response.type;
-                                    }  /**/
-                                    stop();
-                            },
-                            error: function(error) {
-                                console.log(error);
-                            }
-                        });
-
-                    }
-                }
-
-                return respos;
-            }
-
+           
             /*Process contract details*/
             function calculate(param = null) {
+                start();
                 let status = true;
-                console.log('sending', data);
-                console.log('param', param);
-
+                console.log('sending');
+                console.log(data);
                 $.ajax({
-                    url: '/get-ups-contracts',
+                    url: '/calculate-shipment-data',
                     type: 'get',
                     async: false,
                     data: data,
                     dataType: 'json',
                     success: function(response) {
                         stop();
+                        console.log('receiving');
+                        console.log(response);
+                       /* stop();
                         console.log(response)
-                        /*Hide the loader*/
-                        $('#pricingTable').show();
+                        Hide the loader
+                        $('#pricingTable').show();*/
                         /*show the table
-                        $('#loader').remove();*/
+                        $('#loader').remove();
                         if (response.Status === 'Failed') {
                             status = false;
                             swal({
@@ -799,8 +769,8 @@
                                 button: "Okay",
                                 dangerMode: true,
                             });
-                        } else {
-
+                        } else {  */
+                            $('#areaTblSurcharge').text(parseFloat(response.SurchargeBase).toFixed(2));
                             $('#paymentZone').val(response.Zone);
                             $('.paymentZoneVal').text(response.Zone);
                             $('#zoneTblDisp').text(response.Zone);
@@ -828,7 +798,7 @@
                             $('.vatTblDisp').text(formatCurrency(response.VAT));
 
                             let sub_total = parseFloat(response.Freight) + parseFloat(
-                                    response.FSC) + parseFloat(response.INS) ?? 0.0;
+                                response.FSC) + parseFloat(response.INS) ?? 0.0 +  parseFloat(response.SurchargeBase) ?? 0.0;
 
                             $('#subTotal').val(sub_total);
                             $('.subTotalTblDisp').text(formatCurrency(sub_total));
@@ -866,7 +836,7 @@
                             $('#shipmentTblDisp').text($('#documentType option:selected')
                                 .text());
 
-                        }
+                        /*}*/
 
                     },
                     error: function(error) {

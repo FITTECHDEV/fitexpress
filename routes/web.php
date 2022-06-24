@@ -185,6 +185,8 @@ Route::group(['middleware' => 'auth'], function () {
         return view('shipment.calculator', compact('countries','locations'));
     })->name('calculator');
 
+    Route::get('calculate-shipment-data', [ShipmentController::class, 'calculateShipmentData']);
+
     Route::get('/country/list', function () {
         return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
     });
@@ -537,6 +539,7 @@ Route::get('/test/{id}', function ($id) {
         'UOMWeight' => $product->UOMWeight,
         'UOMDimensions' => $product->UOMDimensions,
         'ShipToCountry' => $shipTo->Country,
+        'ShipToProvince' => $shipTo->Province,
         'ShipFromAttentionName' => $shipFrom->ShipFromAttentionName,
         'CompanyName' => $shipTo->CompanyName,
         'DocumentType' => $shipment->DocumentType,
@@ -1362,7 +1365,7 @@ Route::get('/localreceipt', function () {
     // remove default header/footer
     $pdf->setPrintHeader(false);
     $pdf->setPrintFooter(false);
-
+    $pdf->setFontSubsetting(false);
     // set default monospaced font
     // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 
@@ -1396,7 +1399,7 @@ Route::get('/localreceipt', function () {
     );
 
     $track_receipt_no = $shipment->localTrackingNo();
-
+// dd($shipment);
     $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
     $html = '
     <table>
@@ -1426,7 +1429,7 @@ Route::get('/localreceipt', function () {
             <tr>
                 <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
                 ' . $shipment->ShipFromCompanyName . '<br>
-                ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . '
+                ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipFromAddressLine2 . ' '.$shipment->ShipFromCity.'
                 <br> </span>
                 Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -1438,7 +1441,7 @@ Route::get('/localreceipt', function () {
                 </td>
                 <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
                 ' . $shipment->ShipToCompanyName . '<br>
-                ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . '<br>  </span>
+                ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . ' '.$shipment->ShipToCity.'<br>  </span>
                 Zip Code:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 Province:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 Country: <br>
@@ -1453,7 +1456,7 @@ Route::get('/localreceipt', function () {
                 <table>
                     <tr border="1">
                         <td style="border-right: 1px solid black;" >Packages: ' . $shipment->TotalPackages . '</td>
-                        <td style="" >Weight(KGS): ' . number_format($shipment->TotalChgWeight) . '</td>
+                        <td style="" >Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
                     </tr>
                 </table>
             </td>

@@ -47,8 +47,8 @@
                         </tr>
                     @endif
                     <tr>
-                        <th>Destination Country</th>
-                        <td>{{ $data['ShipToCountry'] }}</td>
+                        <th>Destination</th>
+                        <td>{{ ( $data['ServiceType'] == 'Local') ? $data['ShipToProvince'] : $data['ShipToCountry'] }}</td>
                     </tr>
                 </table>
             </td>

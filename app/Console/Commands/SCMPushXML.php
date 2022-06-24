@@ -205,15 +205,18 @@ class SCMPushXML extends Command
                                     </PartyName>
                                     <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
                                     <AddressInformation/>
-                                </Party>
-                                <Party>
-                                    <PartyName>
-                                        <Code>' . $booking_data[0]->ForwarderCode . '</Code>
-                                    </PartyName>
-                                    <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
-                                    <AddressInformation/>
-                                </Party>
-                                <Party>
+                                </Party>';
+                                if ($booking_data[0]->ForwarderCode) {
+                                    $row_xml .= '<Party>
+                                                <PartyName>
+                                                    <Code>' . $booking_data[0]->ForwarderCode . '</Code>
+                                                </PartyName>
+                                                <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
+                                                <AddressInformation/>
+                                                </Party>';    
+                                }
+                            
+                                $row_xml .= '<Party>
                                     <PartyName>
                                         <Code>' . $booking_data[0]->DebtorCode . '</Code>
                                     </PartyName>
@@ -237,7 +240,7 @@ class SCMPushXML extends Command
                                         <AddressLine1>' . $booking_data[0]->ShipToAddressLine1 . '</AddressLine1>
                                         <AddressLine2>' . $booking_data[0]->ShipToAddressLine2 . '</AddressLine2>
                                         <City>' . $booking_data[0]->ShipToCity . '</City>
-                                        <StateProvince>' . $booking_data[0]->ShipToCountryCode . '</StateProvince>
+                                        <StateProvince>' . $booking_data[0]->ShipToProvince . '</StateProvince>
                                         <ZipCode>' . $booking_data[0]->ShipToZipCode . '</ZipCode>
                                         <Country>
                                             <Code>' . $booking_data[0]->ShipToCountryCode . '</Code>
@@ -255,6 +258,7 @@ class SCMPushXML extends Command
                                         <AddressLine1>' . $booking_data[0]->ShipFromAddressLine1 . '</AddressLine1>
                                         <AddressLine2>' . $booking_data[0]->ShipFromAddressLine2 . '</AddressLine2>
                                         <City>' . $booking_data[0]->ShipFromCity . '</City>
+                                        <StateProvince>' . $booking_data[0]->ShipFromProvince .'</StateProvince>
                                         <ZipCode>' . $booking_data[0]->ShipFomZipCode . '</ZipCode>
                                         <Country>
                                             <Code>' . $booking_data[0]->ShipFromCountryCode . '</Code>

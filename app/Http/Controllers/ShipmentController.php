@@ -10,6 +10,7 @@ use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\Shipment;
+use App\Models\Surcharge;
 use App\Models\User;
 use Exception;
 use Illuminate\Database\QueryException;
@@ -431,7 +432,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume; // TOTAL from packageSummary
             $fitExpressShipmentInfor->TotalChgWeight = (float)$packageSummary->totalChargeableWeight;
             $fitExpressShipmentInfor->TotalDeclaredValue = (float)$packageSummary->totalDeclaredValue; // Total for all the packages
-            $fitExpressShipmentInfor->TotalDeclaredValueCurr = 'USD'; //FIXME: always USD
+            $fitExpressShipmentInfor->TotalDeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: always USD
             $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne; //FIXME: shipment request in the UI
             $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo; //FIXME: shipment request in the UI
             $fitExpressShipmentInfor->IsInsured = $packageSummary->isInsured;
@@ -468,7 +469,7 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
                 $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                 $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
-                $fitExpressProductDetails->DeclaredValueCurr = 'USD'; //FIXME: Get from request
+                $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
                 $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                 $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
                 $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
@@ -552,7 +553,7 @@ class ShipmentController extends Controller
             $data['ServiceType'] = ucfirst($request->serviceType);
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
             $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue; //FIXME: total package declare val
-            $data['DeclaredValueCurr'] = 'USD'; //FIXME: default USD
+            $data['DeclaredValueCurr'] = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: default USD
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['surchargeCheck'] = ($request->surchargeRequired != 'false') ? 1 : 0;
@@ -561,7 +562,7 @@ class ShipmentController extends Controller
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
-            // dd('Revenue', $payment_details);
+            // dd('Revenue', $data, $payment_details);
 
             $new_payment_details = new FIT_ExpressPaymentDetail();
             $new_payment_details->Id = Str::uuid();
@@ -608,7 +609,7 @@ class ShipmentController extends Controller
             //cost
             $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
-            // dd('Cost', $payment_details);
+            // dd('Cost', $data, $payment_details);
             FIT_ExpressPaymentDetail::where('Id', $new_payment_details->Id)->update([
                 "FRTAPQty" => (float)$payment_details[0]->Freight_Qty,
                 "FRTAPRate" => (float)$payment_details[0]->Freight_Rate,
@@ -712,6 +713,7 @@ class ShipmentController extends Controller
                         'UOMWeight' => 'KG',
                         'UOMDimensions' => 'CM',
                         'ShipToCountry' => $request->shipToCountryOrTerritory,
+                        'ShipToProvince' => $request->shipToProvinceState,
                         'ShipFromAttentionName' => $request->shipFromAttentionName,
                         'CompanyName' => $request->shipToName,
                         'DocumentType' =>  $packageSummary->docType[1],
@@ -1388,7 +1390,7 @@ class ShipmentController extends Controller
 
         $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
         $html2pdf->SetAutoPageBreak(TRUE, 0);
-
+        $html2pdf->setFontSubsetting(false);
         $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
 
         // pdf view
@@ -1533,7 +1535,7 @@ class ShipmentController extends Controller
         // remove default header/footer
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
-
+        $pdf->setFontSubsetting(false);
         // set default monospaced font
         // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 
@@ -1597,7 +1599,7 @@ class ShipmentController extends Controller
                 <tr>
                     <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
                     ' . $shipment->ShipFromCompanyName . '<br>
-                    ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . '
+                    ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipFromAddressLine2 . ' ' . $shipment->ShipFromCity . '
                     <br> </span>
                     Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -1609,7 +1611,7 @@ class ShipmentController extends Controller
                     </td>
                     <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
                     ' . $shipment->ShipToCompanyName . '<br>
-                    ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . '<br>  </span>
+                    ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . ' ' . $shipment->ShipToCity . '<br>  </span>
                     Zip Code:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Province:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Country: <br>
@@ -1624,16 +1626,16 @@ class ShipmentController extends Controller
                     <table>
                         <tr border="1">
                             <td style="border-right: 1px solid black;" >Packages: ' . $shipment->TotalPackages . '</td>
-                            <td style="" >Weight(KGS): ' . number_format($shipment->TotalChgWeight) . '</td>
+                            <td style="" >Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
                         </tr>
                     </table>
                 </td>
             </tr>
             <tr>
                 <td colspan="2"><b>Declared Value: </b>
-                ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES '.number_format($shipment->DeclaredValue, 2).'/-') .
-                '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
-                ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1" checked="'. ($shipment->IsInsured ? "checked" : "") . '" readonly="true" /> </td>
+                ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' . number_format($shipment->DeclaredValue, 2) . '/-') .
+            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
+                ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? "checked" : "") . '" readonly="true" /> </td>
                 <td width=""></td>
             </tr>
             <tr>
@@ -1695,7 +1697,8 @@ class ShipmentController extends Controller
             'ShipmentStatus' => 'Submitted',
             'UPSTrackingNo' =>  $track_receipt_no,
             'UPSShipmentNo' =>  $track_receipt_no,
-            'LastModifiedBy' => Auth::user()->full_name
+            'LastModifiedBy' => Auth::user()->full_name,
+            'UPSSubmitDate' => Carbon::now()
         ]);
 
         // update packages
@@ -2144,7 +2147,7 @@ class ShipmentController extends Controller
                 'TotalVolume' => (float)$packageSummary->totalVolume,
                 'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
                 'TotalDeclaredValue' => (float)$packageSummary->totalDeclaredValue,
-                'TotalDeclaredValueCurr' => 'USD', //FIXME: USD for now
+                'TotalDeclaredValueCurr' => ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD', //FIXME: USD for now
                 'ShipmentReferenceNo1' => $request->referenceOne,
                 'ShipmentReferenceNo2' => $request->referenceTwo,
                 'IsInsured' => $packageSummary->isInsured,
@@ -2177,7 +2180,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->VolumeWeight =  (float)($package->packageVolumeWeight); //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
-                    $fitExpressProductDetails->DeclaredValueCurr = 'USD'; //FIXME: Get from request
+                    $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
@@ -2207,7 +2210,7 @@ class ShipmentController extends Controller
                         'VolumeWeight' => (float)($package->volumetricWeight),
                         'ChgWeight' => (float)($package->chargeableWeight),
                         'DeclaredValue' => (float)($package->declaredValueForCarriage),
-                        'DeclaredValueCurr' => 'USD', //FIXME: Get from request
+                        'DeclaredValueCurr' => ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD', //FIXME: Get from request
                         'ProductBarcodeIndicator' => $package->barcodeIndicator,
                         'ProductInsuranceRequired' => $package->isInsured,
                         'ProductReferenceNo1' => $package->referenceOne,
@@ -2279,7 +2282,7 @@ class ShipmentController extends Controller
             $data['ServiceType'] = ucfirst($request->serviceType);
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue;
-            $data['DeclaredValueCurr'] = 'USD'; //FIXME: get from request
+            $data['DeclaredValueCurr'] = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: get from request
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
@@ -2440,6 +2443,7 @@ class ShipmentController extends Controller
                         'UOMWeight' => $request->uomWeight,
                         'UOMDimensions' => $request->uomDimension,
                         'ShipToCountry' => $request->shipToCountryOrTerritory,
+                        'ShipToProvince' => $request->shipToProvinceState,
                         'ShipFromAttentionName' => $request->shipFromAttentionName,
                         'CompanyName' => $request->shipToName,
                         'DocumentType' => $packageSummary->docType[1],
@@ -2537,5 +2541,94 @@ class ShipmentController extends Controller
         }
 
         return response()->json(['status' => true, 'title' => 'success', 'message' => 'Your Package has been Deleted !!']);
+    }
+
+    public function calculateShipmentData(Request $request)
+    {
+        $reqeust_data = $request->all();
+        // dd($reqeust_data);
+
+        $reqeust_data['InsuranceRequired'] = $reqeust_data['InsuranceRequired'] == 'false' ? 0 : 1;
+        //unset inc
+        // unset($reqeust_data['InsuranceRequired']);
+        // dd($reqeust_data);
+        $data = [
+            'countryCode' => $reqeust_data['DestCountryCode'],
+            'zipCode' => $reqeust_data['ZipCode'],
+            'criteria' => ($reqeust_data['Criteria'] == 'Zipcode') ? 'ZIpCode' : 'City'
+        ];
+        // dd($data);
+        // check surcharge if not local
+        $surcharge = null;
+        if ($reqeust_data['ServiceType'] != 'Local') {
+            $surcharge = $this->checkSurcharge($data);
+        }else{
+            $surcharge = [
+                'surcharge' => false,
+                'type' => '',
+                'remark' => 'Surcharge Not Applicable.',
+            ];
+        }
+        // dd($surcharge);
+        // remove zipcode and criteria from data 
+        unset($reqeust_data['ZipCode'], $reqeust_data['Criteria']);
+        // dd($surcharge['surcharge']);
+        // dd($reqeust_data,$data, $surcharge);
+        // update surcharge required and type in data 
+        $reqeust_data['SurchargeCheck'] = ((bool)$surcharge['surcharge']) ? 1 : 0;
+        $reqeust_data['SurchargeType'] = $surcharge['type'];
+        $reqeust_data['WeightinKG'] = (float)$reqeust_data['WeightinKG'];
+
+        // dd($reqeust_data,$data, $surcharge, $reqeust_data);
+        // process contract
+        $contract = $this->getUpsContracts($reqeust_data);
+        $resp_data = (array)$contract->getData();
+
+        // dd($reqeust_data,$data, $surcharge, $reqeust_data, $resp_data);
+
+        // dd($resp_data);
+        $ajax_response = [
+            'Status' => $resp_data['Status'],
+            'Remark' => $resp_data['Remark'],
+            'Zone' => $resp_data['Zone'],
+            'Freight' => $resp_data['Freight'],
+            'FSC' => $resp_data['FSC'],
+            'INS' => $resp_data['INS'],
+            'VAT' => $resp_data['VAT'] ?? 0.00,
+            'SurchargeBase' => $resp_data['SurchargeBase'] ?? 0.00,
+            'SurchargeRequired' => $surcharge['surcharge'],
+            'SurchargeType' => $surcharge['type'],
+            'SurchargeRemarks' => $surcharge['remark'],
+
+        ];
+        // dd($ajax_response);
+        return response()->json($ajax_response);
+    }
+
+    public function checkSurcharge($data)
+    {
+        $countrycode = $data['countryCode']; //UG
+        $zipcode = $data['zipCode']; // null
+        $criteria = $data['criteria']; // City
+        // dd($countrycode, $zipcode, $criteria,);
+        // dd(empty($criteria));
+        if(empty($criteria) || ($criteria == 'null')){
+        return [
+                'surcharge' => false,
+                'type' => '',
+                'remark' => 'Surcharge Not Applicable.',
+            ];
+        }
+        if (empty($countrycode) || empty($zipcode)) {
+            return [
+                'surcharge' => false,
+                'type' => '',
+                'remark' => 'Ship to Country/Ship To Province Or Zipcode not Provided.',
+            ];
+        }
+
+        $surcharge = new Surcharge();
+        $results = $surcharge->surchargeCheck($countrycode, $zipcode, $criteria);
+        return $results;
     }
 }

@@ -170,6 +170,7 @@ function packageSummary() {
         totalVolume += parseFloat(parseFloat(val.packageVolume).toFixed(3));
         totalPackageWeight += parseFloat(parseFloat(val.packageWeight).toFixed(3));
     });
+    console.log('total declared val '+totalDeclaredValue);
     /*let totalchgweight = ((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight);*/
 
     $('#totalPackages').text(totalPackages);
@@ -840,9 +841,9 @@ $(() => {
                 } else {
                     if($('#packageType').val() == '02'){
                       swal({
-                            title: 'Info ',
-                            text: 'Kindly add the package to go next',
-                            icon: 'info'
+                            title: 'Something Is not Right',
+                            text: 'Kindly check ship from and ship to Information and ensure Packages are added.',
+                            icon: 'warning'
                         });
                     }
 
@@ -866,14 +867,13 @@ $(() => {
     function processContract(sc = null) {
         let status = true;
         /* Get Scm rates and charges*/
-        let inc = isInsured;
+
         let val = '';
         let curr = '';
-        if (inc) {
-            val = parseFloat(totalDeclaredValue);
+        if (isInsured) {
+            val = totalDeclaredValue.totalDeclaredValue;
             curr = (ServiceType == "Local") ? 'KES' : 'USD';
         }
-
         /*If the package is empty add*/
         if(packages.length == 0 && $('#packageType').val() == '01'){
           status =  addPackage();
@@ -893,8 +893,8 @@ $(() => {
             'DestCountryCode':(ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
             'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
             'ServiceType': ServiceType,
-            'WeightinKG': parseFloat(wt), //TODO: change the chargeable weight
-            'DeclaredValue': val, //TODO: change to total declared value
+            'WeightinKG': parseFloat(wt),
+            'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
             'DeclaredValueCurr': (ServiceType == "Local") ? 'KES' : 'USD',//TODO: always usd
             'ChargeType': 'Revenue',
             'FreightType': 'Prepaid',
@@ -944,10 +944,7 @@ $(() => {
                         $('#fsc').val(response.FSC);
                         $('.fscTblDisp').text(formatCurrency(response.FSC));
 
-
-                        let inc = isInsured;
-
-                        if (inc) {
+                        if (isInsured) {
                             $('#insuranceDisp').val(response.INS);
                             $('#insurance').val(response.INS);
                             $('.insuranceVal').text(formatCurrency(response.INS));
