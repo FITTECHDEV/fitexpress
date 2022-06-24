@@ -776,9 +776,10 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
-    public function getUpsContracts($data = [])
+    public function getUpsContracts($data = [], $calc = false)
     {
-        if (\request()->method() == 'GET') {
+        // dd($data['surchargeCheck'], $data['surchargeType']);
+        if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
             $DestCountryCode = \request()->DestCountryCode;
@@ -803,8 +804,9 @@ class ShipmentController extends Controller
             $ChargeType = $data['ChargeType'];
             $FreightType = $data['FreightType'];
 
-            $SurchargeCheck = $data['surchargeCheck'] ?? 0;
-            $SurchargeType = $data['surchargeType'] ?? '';
+            $SurchargeCheck = $data['surchargeCheck'];
+            $SurchargeType = $data['surchargeType'];
+
         }
         $response = DB::select(
             "SET NOCOUNT ON;
@@ -2545,22 +2547,22 @@ class ShipmentController extends Controller
 
     public function calculateShipmentData(Request $request)
     {
-        $reqeust_data = $request->all();
-        // dd($reqeust_data);
+        $request_all = $request->all();
+        // dd($request_all);
 
-        $reqeust_data['InsuranceRequired'] = $reqeust_data['InsuranceRequired'] == 'false' ? 0 : 1;
+        $request_all['InsuranceRequired'] = $request_all['InsuranceRequired'] == 'false' ? 0 : 1;
         //unset inc
-        // unset($reqeust_data['InsuranceRequired']);
-        // dd($reqeust_data);
+        // unset($request_all['InsuranceRequired']);
+        // dd($request_all);
         $data = [
-            'countryCode' => $reqeust_data['DestCountryCode'],
-            'zipCode' => $reqeust_data['ZipCode'],
-            'criteria' => ($reqeust_data['Criteria'] == 'Zipcode') ? 'ZIpCode' : 'City'
+            'countryCode' => $request_all['DestCountryCode'],
+            'zipCode' => $request_all['ZipCode'],
+            'criteria' => ($request_all['Criteria'] == 'Zipcode') ? 'ZIpCode' : 'City'
         ];
         // dd($data);
         // check surcharge if not local
-        $surcharge = null;
-        if ($reqeust_data['ServiceType'] != 'Local') {
+        $surcharge = [];
+        if ($request_all['ServiceType'] != 'Local') {
             $surcharge = $this->checkSurcharge($data);
         }else{
             $surcharge = [
@@ -2571,20 +2573,21 @@ class ShipmentController extends Controller
         }
         // dd($surcharge);
         // remove zipcode and criteria from data 
-        unset($reqeust_data['ZipCode'], $reqeust_data['Criteria']);
+        unset($request_all['ZipCode'], $request_all['Criteria']);
         // dd($surcharge['surcharge']);
-        // dd($reqeust_data,$data, $surcharge);
+        // dd($request_all,$data, $surcharge);
         // update surcharge required and type in data 
-        $reqeust_data['SurchargeCheck'] = ((bool)$surcharge['surcharge']) ? 1 : 0;
-        $reqeust_data['SurchargeType'] = $surcharge['type'];
-        $reqeust_data['WeightinKG'] = (float)$reqeust_data['WeightinKG'];
+        $request_all['surchargeCheck'] = ((bool)$surcharge['surcharge']) ? 1 : 0;
+        $request_all['surchargeType'] = $surcharge['type'];
+        $request_all['WeightinKG'] = (float)$request_all['WeightinKG'];
 
-        // dd($reqeust_data,$data, $surcharge, $reqeust_data);
+        // dd($request_all,$data, $surcharge, $request_all);
+        // dd($request_all);
         // process contract
-        $contract = $this->getUpsContracts($reqeust_data);
+        $contract = $this->getUpsContracts($request_all, true);
         $resp_data = (array)$contract->getData();
 
-        // dd($reqeust_data,$data, $surcharge, $reqeust_data, $resp_data);
+        // dd($request_all,$data, $surcharge, $request_all, $resp_data);
 
         // dd($resp_data);
         $ajax_response = [

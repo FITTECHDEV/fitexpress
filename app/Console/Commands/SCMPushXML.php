@@ -62,8 +62,8 @@ class SCMPushXML extends Command
                 // dd($booking_shipment);
                 $this->info($booking_shipment->ShipmentID);
                 $this->generateAndPushXML($booking_shipment);
-                exit();
-                return false;
+                // exit();
+                // return false;
             }
         } else {
             Log::notice('No Data for pushing to SCM');
