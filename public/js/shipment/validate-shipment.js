@@ -549,8 +549,11 @@ $(() => {
     let btnComplete = $('<button title="Process Shipment"></button>').text('Submit').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function(e) {
         e.preventDefault();
         let transID = $('#transactionID');
+        console.log('hit');
         if (transID.val().length == 0) {
             transID.addClass('is-invalid');
+        }else if(($('#waybillno').val() != undefined) && ($('#waybillno').val() .length == 0)){
+            $('#waybillno').addClass('is-invalid');
         } else {
             transID.removeClass('is-invalid');
             /*play();*/
@@ -819,7 +822,7 @@ $(() => {
         }
         $('.complete').addClass('d-none');
         if (currentStepIndex == 2 && stepDirection === 'forward') {
-            /**TODO: add package case its empty*/
+            
             $('.save').removeClass('d-none');
             let validStepThree = validateStepThree();
 
@@ -832,7 +835,8 @@ $(() => {
                         if (!confirmed) {
                             return false;
                         }
-                }
+                }        
+
                 let st = $("#serviceType").val();
                 let process_contract = processContract(st);
 
@@ -1359,7 +1363,7 @@ $(() => {
 
         $('#chargeableWeight').val(chargeable_weight);
         $('#chgWeightDisp').val(chargeable_weight);
-        $('#volumetricWeight').val(vw);
+        $('#volumetricWeight').val(parseFloat(vw).toFixed(3));
         /*$('#chgWeightTblDisp').text(chargeable_weight + ' ' + uomWeight);
         console.log('vw '+vw);*/
         return true;

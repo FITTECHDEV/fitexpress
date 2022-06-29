@@ -20,17 +20,18 @@
     <div class="row mb-1">
         <div class="col">
             <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
-                        {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
+            {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button> --}}
         </div>
         <div class="col text-center">
-          <h3 class="border border-info rounded">{{ucfirst($shipmentConfig['ServiceType']) }} Shipment</h3>
+            <h3 class="border border-info rounded">{{ ucfirst($shipmentConfig['ServiceType']) }} Shipment</h3>
         </div>
         <div class="col">
             <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
             <a href="/shipment" class="btn btn-info btn-sm float-right mr-1">Home</a>
         </div>
     </div>
-    <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}" enctype="multipart/form-data">
+    <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}"
+        enctype="multipart/form-data">
         @csrf
         <div id="smartwizard">
             <ul class="nav" style="height:540%;">
@@ -50,12 +51,12 @@
                         <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="35"
                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-pmyackage icon-md"></i> --}}
-                         &nbsp;<small>Package Information</small></a></li>
+                        &nbsp;<small>Package Information</small></a></li>
                 <li class="nav-item " style="height: 55px;"><a href="#step-4" class="nav-link">
                         <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35"
                             alt="Aeroplane Takeoff">
                         {{-- <i class="icofont-pay icon-md"></i> --}}
-                         &nbsp;<small>Payment Information</small></a></li>
+                        &nbsp;<small>Payment Information</small></a></li>
             </ul>
             <div class="tab-content p-1">
                 <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
@@ -210,11 +211,12 @@
                                         value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                         id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                     <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                    <option value=""></option>
-                                                </select> -->
+                                                        <option value=""></option>
+                                                    </select> -->
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="shipFromPhoneNumber">Phone Number <span style="color: red">*</span></label>
+                                    <label for="shipFromPhoneNumber">Phone Number <span
+                                            style="color: red">*</span></label>
                                     <input type="text"
                                         class="form-control form-control-sm number_input @error('shipFromPhoneNumber') is-invalid @enderror"
                                         value="{{ old('shipFromPhoneNumber') }}" name="shipFromPhoneNumber"
@@ -253,22 +255,21 @@
                                 <div class="col-md-6">
                                     <div class="">
                                         <label for="shipFromProvinceState">Province / State
-                                            <i style="color: red" class="d-none"
-                                                id="shipFromProvinceStateRequired">*</i>
+                                            <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
                                         </label>
                                         @if ($shipmentConfig['ServiceType'] == 'Local')
-                                            <select name="shipFromProvinceState" id="shipFromProvinceState" class="form-control form-control-sm shipFromProvinceStateLocal" required>
+                                            <select name="shipFromProvinceState" id="shipFromProvinceState"
+                                                class="form-control form-control-sm shipFromProvinceStateLocal" required>
                                                 <option disabled selected>Select Province</option>
                                                 @foreach ($localLocations as $localLocation)
-                                                    <option value="{{$localLocation->Name}}"
-                                                            pr_id="{{$localLocation->Id}}"
-                                                            code="{{$localLocation->Code}}"
-                                                            @if (old('shipFromProvinceState') == $localLocation->Name)
-                                                                selected
-                                                            @endif>{{ ucwords(strtolower($localLocation->Name))}}</option>
+                                                    <option value="{{ $localLocation->Name }}"
+                                                        pr_id="{{ $localLocation->Id }}"
+                                                        code="{{ $localLocation->Code }}"
+                                                        @if (old('shipFromProvinceState') == $localLocation->Name) selected @endif>
+                                                        {{ ucwords(strtolower($localLocation->Name)) }}</option>
                                                 @endforeach
                                             </select>
-                                            @else
+                                        @else
                                             <input type="text" name="shipFromProvinceState"
                                                 class="form-control form-control-sm
                                                     @error('shipFromProvinceState') is-invalid @enderror"
@@ -350,22 +351,24 @@
                                     {{-- TODO: make kenya mandatory for Local --}}
                                     <label for="shipToCountryOrTerritory">Country or Territory<span
                                             style="color: red">*</span></label>
-                                            {{-- {{dd($countries)}} --}}
-                                    <select class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror"
+                                    {{-- {{dd($countries)}} --}}
+                                    <select
+                                        class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror"
                                         name="shipToCountryOrTerritory" id="shipToCountryOrTerritory"
-                                        aria-label="Ship From Country or Territory" @if ($shipmentConfig['ServiceType'] == 'Local')
-                                            readonly="readonly" disabled @endif>
+                                        aria-label="Ship From Country or Territory"
+                                        @if ($shipmentConfig['ServiceType'] == 'Local') readonly="readonly" disabled @endif>
                                         <option value="" selected disabled>Select Country or Territory</option>
                                         @forelse ($countries as $country)
                                             @if ($shipmentConfig['ServiceType'] == 'Local')
-                                                <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
-                                                    code="{{ $country->CountCode }}"
+                                                <option value="{{ $country->CountryName }}"
+                                                    id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
                                                     surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                    @if ($country->CountCode == 'KE') selected @endif>{{ $country->CountryName }}</option>
+                                                    @if ($country->CountCode == 'KE') selected @endif>
+                                                    {{ $country->CountryName }}</option>
                                             @else
-                                                <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
-                                                    code="{{ $country->CountCode }}"
+                                                <option value="{{ $country->CountryName }}"
+                                                    id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
                                                     surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
                                                     @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
@@ -376,7 +379,8 @@
                                         @endforelse
                                     </select>
                                     @if ($shipmentConfig['ServiceType'] == 'Local')
-                                        <input type="hidden" name="shipToCountryOrTerritory" id="shipToCountryOrTerritoryHidden">
+                                        <input type="hidden" name="shipToCountryOrTerritory"
+                                            id="shipToCountryOrTerritoryHidden">
                                     @endif
                                     <input type="hidden" name="shipToCountryID" id="shipToCountryID"
                                         value="{{ old('shipToCountryID') }}">
@@ -424,12 +428,12 @@
                                                     placeholder="Enter Company Name">
                                                 <div class="input-group-prepend">
                                                     <button type="button" id="searchCompanyNameButton"
-                                                        class="btn btn-info btn-sm"><i
-                                                            class="fa fa-search"></i></button>
+                                                        class="btn btn-info btn-sm"><i class="fa fa-search"></i></button>
                                                 </div>
                                             </div>
-                                            <button type="button" id="modalBtnClose" class="btn btn-sm btn-secondary ml-1"
-                                                data-dismiss="modal" data-toggle=""><i class="fa fa-times"></i></button>
+                                            <button type="button" id="modalBtnClose"
+                                                class="btn btn-sm btn-secondary ml-1" data-dismiss="modal"
+                                                data-toggle=""><i class="fa fa-times"></i></button>
                                         </div>
                                         <div class="modal-body p-2" id="searchModalResults"
                                             style="overflow:scroll; max-height:400px;">
@@ -538,8 +542,8 @@
                                             <label for="shipToCity">City <span style="color: red"
                                                     id="shipToCityRequired">*</span></label>
                                             <input type="text" class="form-control form-control-sm" name="shipToCity"
-                                                id="shipToCity" value="{{ old('shipToCity') }}" aria-label="Ship To City"
-                                                placeholder="Ship To City">
+                                                id="shipToCity" value="{{ old('shipToCity') }}"
+                                                aria-label="Ship To City" placeholder="Ship To City">
                                             <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                             @error('shipToCity')
                                                 <span class="invalid-feedback">
@@ -554,20 +558,22 @@
                                         <label for="shipToProvinceState">Province / State <span style="color: red"
                                                 class="d-none" id="shipToProvinceStateRequired">*</span></label>
                                         @if ($shipmentConfig['ServiceType'] == 'Local')
-                                            <select name="shipToProvinceState" id="shipToProvinceState" class="form-control shipToProvinceState" required>
+                                            <select name="shipToProvinceState" id="shipToProvinceState"
+                                                class="form-control shipToProvinceState" required>
                                                 <option disabled selected>Select Province</option>
                                                 @foreach ($localLocations as $localLocation)
-                                                    <option value="{{$localLocation->Name}}"
-                                                            pr_id="{{$localLocation->Id}}"
-                                                            code="{{$localLocation->Code}}"
-                                                            @if(old("shipToProvinceState") == $localLocation->Name ) selected @endif>{{ ucwords(strtolower($localLocation->Name))}}</option>
+                                                    <option value="{{ $localLocation->Name }}"
+                                                        pr_id="{{ $localLocation->Id }}"
+                                                        code="{{ $localLocation->Code }}"
+                                                        @if (old('shipToProvinceState') == $localLocation->Name) selected @endif>
+                                                        {{ ucwords(strtolower($localLocation->Name)) }}</option>
                                                 @endforeach
                                             </select>
                                         @else
                                             <input type="text" class="form-control form-control-sm"
                                                 value="{{ old('shipToProvinceState') }}" name="shipToProvinceState"
                                                 id="shipToProvinceState" placeholder="Province/State">
-                                         @endif
+                                        @endif
                                         <input type="hidden" name="shipToProvinceStateID"
                                             value="{{ old('shipToProvinceStateID') }}" id="shipToProvinceStateID">
                                         <input type="hidden" name="shipToProvinceStateCode"
@@ -585,9 +591,10 @@
                                     <div class="form-group">
                                         <label for="shipToPostalZipCode">Postal/Zip Code <span style="color: #ff0000"
                                                 class="d-none" id="shipToPostalZipCodeRequired">*</span></label>
-                                        <input type="text" class="form-control form-control-sm" name="shipToPostalZipCode"
-                                            value="{{ old('shipToPostalZipCode') }}" id="shipToPostalZipCode"
-                                            aria-label="Ship To Postal/Zip Code" placeholder="Ship To Postal/Zip Code">
+                                        <input type="text" class="form-control form-control-sm"
+                                            name="shipToPostalZipCode" value="{{ old('shipToPostalZipCode') }}"
+                                            id="shipToPostalZipCode" aria-label="Ship To Postal/Zip Code"
+                                            placeholder="Ship To Postal/Zip Code">
                                         <span id="msg_ship_to_postal_code" class="text-danger text-sm"></span>
                                         @error('shipToPostalZipCode')
                                             <span class="invalid-feedback">
@@ -610,8 +617,8 @@
                                     <span class="text-danger">*</span>
                                 </label>
                                 <div class="col-md-8">
-                                    <input type="text" value="{{ old('descriptonOfGoods') }}" name="descriptonOfGoods"
-                                        id="descriptonOfGoods"
+                                    <input type="text" value="{{ old('descriptonOfGoods') }}"
+                                        name="descriptonOfGoods" id="descriptonOfGoods"
                                         class="form-control form-control-sm @error('descriptionOfGoods') is-invalid @enderror">
                                     @error('descriptionOfGoods')
                                         <span class="invalid-feedback">
@@ -649,7 +656,8 @@
                                                                 UPS Express Envelope
                                                             </option>
                                                         </select>
-                                                        <input type="hidden" name="packageTypeName" id="packageTypeName">
+                                                        <input type="hidden" name="packageTypeName"
+                                                            id="packageTypeName">
                                                         <span id="msg_package_type" class="text-danger text-sm"></span>
                                                         @error('packageType')
                                                             <span class="invalid-feedback">
@@ -664,7 +672,8 @@
                                                             onkeyup="if((this.value < 0) || (this.value == 0)){this.value = ''}"
                                                             UOM value="{{ old('packageQuantity', 1) }}"
                                                             class="form-control form-control-sm text-right number_input">
-                                                        <span id="msg_package_quantity" class="text-danger text-sm"></span>
+                                                        <span id="msg_package_quantity"
+                                                            class="text-danger text-sm"></span>
                                                     </div>
                                                     <div class="col-md-4">
                                                         <div class="form-group">
@@ -674,9 +683,8 @@
                                                                 <input type="text" min="0.00"
                                                                     class="form-control form-control-sm  text-right"
                                                                     value="{{ old('packageWeight') }}"
-                                                                    {{-- onchange="if((this.value < 0.50)){this.value = 0.50}" --}}
-                                                                    placeholder="Package Weight" name="packageWeight"
-                                                                    id="packageWeight">
+                                                                    {{-- onchange="if((this.value < 0.50)){this.value = 0.50}" --}} placeholder="Package Weight"
+                                                                    name="packageWeight" id="packageWeight">
                                                                 <span id="msg_package_weight"
                                                                     class="text-danger text-sm"></span>
                                                             </div>
@@ -713,7 +721,8 @@
                                                 <div class="row">
                                                     <div class="col col-md-4 ">
                                                         <label for="" style="font-size: 14px"
-                                                            class="pb-0 mb-0">Declared Value{{ $shipmentConfig['ServiceType'] == 'Local' ? '(KES)': '(USD)'}}<span
+                                                            class="pb-0 mb-0">Declared
+                                                            Value{{ $shipmentConfig['ServiceType'] == 'Local' ? '(KES)' : '(USD)' }}<span
                                                                 style="color: red" data-toggle="tooltip"
                                                                 title="Value of Goods">*</span></label>
                                                         <label for="" style="font-size: 10px;"
@@ -732,7 +741,8 @@
                                                             </span>
                                                         @enderror
                                                     </div>
-                                                    <input type="hidden" name="declaredValueForCarriageCurr" value="{{$shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD'}}">
+                                                    <input type="hidden" name="declaredValueForCarriageCurr"
+                                                        value="{{ $shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD' }}">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
                                                             <label for="referenceOne" style="font-size: 14px"
@@ -763,8 +773,8 @@
                                                     <div class="col-md-6">
                                                         <div class="form-group">
                                                             <label for="volumetricWeight">Package Volumetric Weight</label>
-                                                            <input type="text" readonly="readonly" name="volumetricWeight"
-                                                                id="volumetricWeight"
+                                                            <input type="text" readonly="readonly"
+                                                                name="volumetricWeight" id="volumetricWeight"
                                                                 value="{{ old('volumetricWeight') }}"
                                                                 class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                                                         </div>
@@ -772,8 +782,9 @@
                                                     <div class="col-md-6">
                                                         <div class="form-group">
                                                             <label for="chargeableWeight">Package Chargeable Weight</label>
-                                                            <input type="text" readonly="readonly" name="chargeableWeight"
-                                                                id="chargeableWeight" value="0.00"
+                                                            <input type="text" readonly="readonly"
+                                                                name="chargeableWeight" id="chargeableWeight"
+                                                                value="0.00"
                                                                 class="form-control form-control-sm num_input @error('chargeableWeight') is-invalid @enderror">
                                                         </div>
                                                     </div>
@@ -833,9 +844,8 @@
                         {{-- left column --}}
                         <div class="col-md-6">
                             <input type="hidden" name="serviceType" id="serviceType"
-                                    class="form-control form-control-sm"
-                                    value="{{ucfirst($shipmentConfig['ServiceType'])}}"
-                                    readonly>
+                                class="form-control form-control-sm"
+                                value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
 
                             <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
                                 readonly>
@@ -845,8 +855,8 @@
                                 class="form-control form-control-sm" readonly>
                             <input type="hidden" name="countryOfDestination" id="countryOfDestination"
                                 class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="shipmentType" id="documentType" class="form-control form-control-sm"
-                                readonly>
+                            <input type="hidden" name="shipmentType" id="documentType"
+                                class="form-control form-control-sm" readonly>
                             <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
                                 class="form-control form-control-sm num_input" readonly='true'>
                             <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
@@ -857,16 +867,16 @@
                                 id="currency" readonly>
                             <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone"
                                 id="paymentZone" readonly>
-                            <input type="hidden" class="form-control form-control-sm num_input" name="freight" id="freight"
-                                readonly>
-                            <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc"
-                                readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input" name="freight"
+                                id="freight" readonly>
+                            <input type="hidden" class="form-control form-control-sm num_input" name="fsc"
+                                id="fsc" readonly>
                             <input type="hidden" class="form-control form-control-sm num_input text-right"
                                 name="insuranceDisp" id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
                                 name="subTotal" id="subTotal" readonly>
-                            <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat"
-                                id="vat" readonly>
+                            <input type="hidden" class="form-control form-control-sm number_input num_input"
+                                name="vat" id="vat" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
                                 name="totalPayable" id="totalPayable" readonly>
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
@@ -878,14 +888,14 @@
                             <input type="hidden" class="form-control form-control-sm number_input num_input"
                                 name="netAmountPayable" id="netAmountPayable" readonly>
 
-                            <input type="hidden" class="form-control form-control-sm"
-                                name="surchargeRequired" id="surchargeRequired" readonly>
+                            <input type="hidden" class="form-control form-control-sm" name="surchargeRequired"
+                                id="surchargeRequired" readonly>
 
-                            <input type="hidden" class="form-control form-control-sm"
-                                name="surchargeType" id="surchargeType" readonly>
+                            <input type="hidden" class="form-control form-control-sm" name="surchargeType"
+                                id="surchargeType" readonly>
 
-                            <input type="hidden" class="form-control form-control-sm"
-                                name="surchargeValue" id="surchargeValue" readonly>
+                            <input type="hidden" class="form-control form-control-sm" name="surchargeValue"
+                                id="surchargeValue" readonly>
 
 
                             <table class="table table-striped table-hover table-sm ">
@@ -928,14 +938,22 @@
                                     <th>Insurance Required</th>
                                     <td id="insuranceRequiredTblDisp"></td>
                                 </tr>
-
+                               @if(Auth::user()->userprofile->CreateLocalWaybillNo)
+                                <tr>
+                                    <th>Enter Waybill ID</th>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" id="waybillno" name="waybillno">
+                                    </td>
+                                </tr>
+                                @endif
                                 <tr>
                                     <th>Payment Method</th>
                                     <td>
                                         <select name="paymentMethod" id="paymentMethod"
                                             class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                             @if ($user->userProfile->AccountType != 'Agent')
-                                                <option value="Account" @if (old('paymentMethod') == 'Account') selected @endif>
+                                                <option value="Account"
+                                                    @if (old('paymentMethod') == 'Account') selected @endif>
                                                     Account
                                                 </option>
                                             @endif
@@ -963,19 +981,20 @@
                                 </tr>
                                 <tr>
                                     <th class="mb-0">Attachment(s)
-                                    <small class="muted">
-                                        <a class="addAttachment" type="" style="">
-                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
-                                        </a>
-                                    </small>
-                                </th>
+                                        <small class="muted">
+                                            <a class="addAttachment" type="" style="">
+                                                <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                            </a>
+                                        </small>
+                                    </th>
                                 </tr>
                                 <tr>
                                     <td id="attachmentDiv" colspan="2">
                                         <div class="input-group hdtuto control-group lst increment">
-                                            <input type="file" name="attachmentNames[]" class="myfrm form-control mr-1 form-control-sm">
-                                            <input type="text" name="attachmentDescription[]" class="myfrm form-control form-control-sm"
-                                                placeholder="Description">
+                                            <input type="file" name="attachmentNames[]"
+                                                class="myfrm form-control mr-1 form-control-sm">
+                                            <input type="text" name="attachmentDescription[]"
+                                                class="myfrm form-control form-control-sm" placeholder="Description">
                                             {{-- <div class="input-group-btn">
                                                 <button class="btn btn-success btn-sm" type="button" style="width: 100px;">
                                                     <i class="fldemo fa fa-plus"></i>Add
@@ -989,10 +1008,10 @@
                                                     class="myfrm form-control mr-1 form-control-sm">
                                                 <input type="text" name="attachmentDescription[]"
                                                     class="myfrm form-control form-control-sm" placeholder="Description">
-                                                    <div class="input-group-btn">
-                                                        <button class="btn btn-danger btn-sm" type="button" style="">
+                                                <div class="input-group-btn">
+                                                    <button class="btn btn-danger btn-sm" type="button" style="">
                                                         <i class="fldemo fa fa-minus"></i> </button>
-                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
@@ -1106,7 +1125,6 @@
             max-height: 500px;
             overflow-y: auto;
         }
-
     </style>
     <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
         type="text/css" />
@@ -1123,10 +1141,12 @@
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 
     <script>
+       
         /*$('#chargeableWeight').val($('#packageWeight').val());
 
+        
 
-        $("input:select[name='shipFromProvinceState']")*/
+            $("input:select[name='shipFromProvinceState']")*/
 
         ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
 
@@ -1142,12 +1162,12 @@
             $("#shipToCountryCode").val(shipTo.attr('code'));
 
 
-            $(".shipFromProvinceStateLocal").on('change', function(){
+            $(".shipFromProvinceStateLocal").on('change', function() {
                 $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
                 $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
             });
 
-            $(".shipToProvinceState").on('change', function(){
+            $(".shipToProvinceState").on('change', function() {
                 $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
                 $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
             });
@@ -1165,7 +1185,7 @@
                 data: {
                     'query': search,
                     'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
-                    'ServiceType' : ServiceType,
+                    'ServiceType': ServiceType,
                     "_token": "{{ csrf_token() }}",
                 },
                 success: function(response) {
@@ -1276,7 +1296,7 @@
                         $('#displayPackages').empty();
                     }
                 });
-            }else{
+            } else {
                 if (packageType == '01') {
                     $('#addPackage').hide(2000);
                     $('#packageQuantity').val('1').attr('readonly', 'true');
@@ -1288,7 +1308,7 @@
                     $('#chargeableWeight').val('0.00');
                     $('#declaredValueForCarriage').val('0.00');
                     $('#chgWeightTblDisp').text('0.0 KGS');
-                }else{
+                } else {
                     $('#addPackage').show();
                     $('#packageQuantity').val('1').removeAttr('readonly');
                     $('#packageLength').val('0.00').removeAttr('readonly');

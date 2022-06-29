@@ -906,6 +906,14 @@
                                 <th>Insurance Required</th>
                                 <td id="insuranceRequiredTblDisp"></td>
                             </tr>
+                            @if(Auth::user()->userprofile->CreateLocalWaybillNo)
+                                <tr>
+                                    <th>Enter Waybill ID</th>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" id="waybillno" name="waybillno">
+                                    </td>
+                                </tr>
+                                @endif
                             <tr>
                                 <th>Payment Method</th>
                                 <td>

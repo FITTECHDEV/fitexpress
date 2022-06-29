@@ -126,6 +126,15 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="row text-center">
+                                            <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
+                                                <div class="custom-control custom-switch">
+                                                    <input type="checkbox" class="custom-control-input" id="createLocalWaybillno"
+                                                        name="createLocalWaybillno">
+                                                    <label class="custom-control-label" for="createLocalWaybillno">Create local Waybill No</label>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <div id="addUserFormErrors" class="alert alert-danger d-none"></div>
                                     </div>
                                     <!-- Modal footer -->
@@ -287,6 +296,16 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="row text-center">
+                                        <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
+                                            <div class="custom-control custom-switch">
+                                                <input type="checkbox" class="custom-control-input" id="createLocalWaybillno"
+                                                    name="createLocalWaybillno">
+                                                <label class="custom-control-label" for="createLocalWaybillno">Create local Waybill No</label>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div id="updateUserFormErrors" class="alert alert-danger d-none"></div>
                                 </div>
                                 <input type="hidden" name="UpdateUserID" id="UpdateUserID" class="">
@@ -374,6 +393,8 @@
                 type: 'GET',
                 datatype: 'json',
                 success: function(response) {
+                    /*console.log(response);*/
+                    console.log((response.CreateLocalWaybillNo ?? 'not defined') == true);
                     if (response.toString().length > 0) {
                         /*Show the modal*/
                         $('#editModal').modal('show');
@@ -389,7 +410,9 @@
                         $('#editUpsloginid').val(response.UPSLoginID);
                         $('#editUpsapiid').val(response.UPSAPIID);
 
-                        $('#editcancelShipment').prop('checked',response.CancelShipment ? true : false);
+                        $('#editcancelShipment').prop('checked',  (response.CancelShipment ?? 0));
+                        $('#createLocalWaybillno').prop('checked', (response.CreateLocalWaybillNo ?? 0));
+                        
                         $('#editcreateShiment').prop('checked',response.CreateShipment ? true : false);
                         $('#editisAdmin').prop('checked',response.IsAdmin ? true : false);
                         $('#editisnManager').prop('checked',response.IsManager ? true : false);

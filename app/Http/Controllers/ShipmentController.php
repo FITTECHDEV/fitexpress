@@ -304,7 +304,7 @@ class ShipmentController extends Controller
         $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
-
+        // dd($request->waybillno);
         //Log::info('post received 1');
         // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
@@ -690,7 +690,7 @@ class ShipmentController extends Controller
             // if shipment is local
             if ($request->serviceType == "Local") {
                 // create local shipment waybill
-                $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id);
+                $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id, $request->waybillno);
                 //Log::info('Local shipment processed. 10');
             } else {
                 // process shipment ups
@@ -1465,7 +1465,7 @@ class ShipmentController extends Controller
         return [true, $receipt_no];
     }
 
-    public function processLocalShipment($shipmentID)
+    public function processLocalShipment($shipmentID, $waybillno)
     {
         $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
@@ -1569,8 +1569,12 @@ class ShipmentController extends Controller
             'fontsize' => 8,
             'stretchtext' => 4
         );
-
-        $track_receipt_no = $shipment->localTrackingNo();
+        $track_receipt_no = '';
+        if($waybillno != null){
+            $track_receipt_no = $waybillno;
+        }else{
+            $track_receipt_no = $shipment->localTrackingNo();
+        }
 
         $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
@@ -2424,7 +2428,7 @@ class ShipmentController extends Controller
             // if shipment is local
             if ($request->serviceType == "Local") {
                 // create local shipment waybill
-                $creation = $this->processLocalShipment($shipment);
+                $creation = $this->processLocalShipment($shipment, $request->waybillno);
             } else {
                 // process shipment ups
                 $creation = $this->processShipment($shipment);
