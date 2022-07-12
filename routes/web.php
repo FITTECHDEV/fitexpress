@@ -515,10 +515,8 @@ Route::get('/surcharge/check', function () {
  * TEST ROUTES
  */
 Route::get('/test/{id}', function ($id) {
-    // $payment = new FIT_ExpressPaymentDetail();
-    // $receipt_no =  $payment->generateReceiptNo();
-    // dd($receipt_no);
-    // abort(404);
+
+    abort(404);
 
     $id = 'C88C87F9-15D0-4F97-B9C6-3AD3CEA44A3F';
 

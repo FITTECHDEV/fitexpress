@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\SCMAPIController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,3 +19,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::post('login', [AuthController::class, 'login']);
+
+// Route::group(['middleware' => 'api'], function () {
+    Route::post('confirm/shipment', [SCMAPIController::class, 'ConfirmShipment']);
+    Route::post('ups_weight_details_update', [SCMAPIController::class, 'SCMWeightDetailsUpdate']);
+// });
