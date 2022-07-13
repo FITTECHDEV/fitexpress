@@ -24,6 +24,7 @@ use RealRashid\SweetAlert\Facades\Alert;
 use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Rawilk\Printing\Facades\Printing;
 use Ups\Entity\Address;
 use Ups\Entity\Dimensions;
 use Ups\Entity\Package;
@@ -630,6 +631,13 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
+    // $printJob = Printing::newPrintTask()
+    // ->printer('')
+    // ->file(public_path().'/invoices/2206200010-Receipt.pdf')
+    // ->send();
+
+    // dd($printJob->id());
+
     // dd((bool)\request()->user()->userProfile()->pluck('LocalAWB')->first());
     abort(404);
     $booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');

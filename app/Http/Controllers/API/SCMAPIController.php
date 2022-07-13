@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Rawilk\Printing\Facades\Printing;
 use TCPDF;
 
 class SCMAPIController extends Controller
@@ -315,6 +316,15 @@ class SCMAPIController extends Controller
         $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
         // Close and output PDF document
         $pdf->Output($path, 'F');
+
+        //print the pdf
+        $printJob = Printing::newPrintTask()
+                    ->printer(71481926)
+                    ->file($path)
+                    ->send();
+        // get the print job id
+        // $printJob->id();
+
         Log::notice('WeightNote ' . substr($shipment->WeightNoteNo, 4) . ' pdf Generated. ' . date('Y-m-d H:m:i'));
         return $path;
     }
