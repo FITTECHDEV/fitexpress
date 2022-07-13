@@ -938,7 +938,7 @@
                                     <th>Insurance Required</th>
                                     <td id="insuranceRequiredTblDisp"></td>
                                 </tr>
-                               @if(Auth::user()->userprofile->CreateLocalWaybillNo)
+                               @if(Auth::user()->userprofile->CreateLocalWaybillNo && ($shipmentConfig['ServiceType'] == 'Local'))
                                 <tr>
                                     <th>Enter Waybill ID</th>
                                     <td>
@@ -1141,10 +1141,10 @@
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 
     <script>
-       
+
         /*$('#chargeableWeight').val($('#packageWeight').val());
 
-        
+
 
             $("input:select[name='shipFromProvinceState']")*/
 
