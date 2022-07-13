@@ -318,10 +318,10 @@ class SCMAPIController extends Controller
         $pdf->Output($path, 'F');
 
         //print the pdf
-        $printJob = Printing::newPrintTask()
-                    ->printer(71481926)
-                    ->file($path)
-                    ->send();
+        // $printJob = Printing::newPrintTask()
+        //             ->printer(71481926)
+        //             ->file($path)
+        //             ->send();
         // get the print job id
         // $printJob->id();
 
