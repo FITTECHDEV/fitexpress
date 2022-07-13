@@ -518,9 +518,9 @@ Route::get('/test/{id}', function ($id) {
     // $payment = new FIT_ExpressPaymentDetail();
     // $receipt_no =  $payment->generateReceiptNo();
     // dd($receipt_no);
-    // abort(404);
+    abort(404);
 
-    $id = '99D5395B-B987-40B2-B5B0-E750B9627418';
+    // $id = '746572A3-CE67-4F85-BD73-9D84C5E48095';
 
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
@@ -532,7 +532,7 @@ Route::get('/test/{id}', function ($id) {
     //dd($product);
     $invoiceShipmentData = [
         'shipmentID' => $id,
-        'ServiceType' => $shipment->ServiceType,
+        'ServiceType' => "Export",
         'UPSTrackingNo' => $shipment->UPSTrackingNo,
         'TotalPackages' => $shipment->TotalPackages,
         'TotalChgWeight' => (float)$shipment->TotalChgWeight,
