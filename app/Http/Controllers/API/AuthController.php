@@ -12,9 +12,8 @@ class AuthController extends Controller
     public function login(Request $request)
     {
       $credentials = $request->only(['LoginID', 'password']);
-
       if (!$token = auth()->attempt($credentials)) {
-        return response()->json(['error' => 'Unauthorized'], 401);
+            return response()->json(['error' => 'Unauthorized'], 401);
       }
 
       return response(['APIToken' => auth()->user()->APIToken]);
