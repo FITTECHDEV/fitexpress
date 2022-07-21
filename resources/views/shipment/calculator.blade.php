@@ -289,22 +289,22 @@
                                                         <div class="row">
                                                             <div class="col-md-3 col-3">
                                                                 <label for="">Legnth</label>
-                                                                <input type="text" name="package_length"
+                                                                <input type="text" name="package_length[]"
                                                                     class="form-control form-control-sm">
                                                             </div>
                                                             <div class="col-md-3 col-3">
                                                                 <label for="">Width</label>
-                                                                <input type="text" name="package_width"
+                                                                <input type="text" name="package_width[]"
                                                                     class="form-control form-control-sm">
                                                             </div>
                                                             <div class="col-md-3 col-3">
                                                                 <label for="">Height</label>
-                                                                <input type="text" name="package_height"
+                                                                <input type="text"  id="package_height" name="package_height[]"
                                                                     class="form-control form-control-sm">
                                                             </div>
                                                             <div class="col-md-3 col-3">
                                                                 <label for="">Weight</label>
-                                                                <input type="text" name="package_weight"
+                                                                <input type="text" name="package_weight[]"
                                                                     class="form-control form-control-sm">
                                                             </div>
                                                         </div>
@@ -570,24 +570,23 @@
                 total_inputs++;
                 $('#defaultRow').removeClass("col-md-12 col-12").addClass("col-md-10 col-10");
                 let new_pkg_id = 'packageDetails_' + total_inputs;
-                $('#clonedPackageDetails').append(`<div class="row pt-1" id=` + new_pkg_id +
-                    `>
+                $('#clonedPackageDetails').append(`<div class="row pt-1" id=` + new_pkg_id +`>
                                                             <div class="col-md-10 col-10">
                                                                 <div class="row">
                                                                     <div class="col-md-3 col-3">
-                                                                        <input type="text" name="package_length"
+                                                                        <input type="text" name="package_length[]"
                                                                             class="form-control form-control-sm">
                                                                     </div>
                                                                     <div class="col-md-3 col-3">
-                                                                        <input type="text" name="package_width"
+                                                                        <input type="text" name="package_width[]"
                                                                             class="form-control form-control-sm">
                                                                     </div>
                                                                     <div class="col-md-3 col-3">
-                                                                        <input type="text" name="package_height"
+                                                                        <input type="text" id="package_height" name="package_height[]"
                                                                             class="form-control form-control-sm">
                                                                     </div>
                                                                     <div class="col-md-3 col-3">
-                                                                        <input type="text" name="package_weight"
+                                                                        <input type="text" name="package_weight[]"
                                                                             class="form-control form-control-sm">
                                                                     </div>
                                                                 </div>
@@ -607,35 +606,56 @@
             /* add packages */
             $('form[name="packages"]').on('submit', function(e) {
                 e.preventDefault();
+
                 let form_data = $(this).serializeArray();
-                let obj = JSON.parse(JSON.stringify(form_data));
-                /* let parsed_data = JSON.parse(JSON.stringify(data));
+
+                var package_height = $("input[name='package_height[]']").map(function(){return $(this).val();}).get();
+                var package_length = $("input[name='package_length[]']").map(function(){return $(this).val();}).get();
+                var package_width = $("input[name='package_width[]']").map(function(){return $(this).val();}).get();
+                var package_weight = $("input[name='package_weight[]']").map(function(){return $(this).val();}).get();
+
+                var me_weight = 0;
+                package_weight.forEach(function(num){me_weight+=parseFloat(num) || 0;});
+
+                var vol_weight = 0;
+                var vol = package_height.map(function(x, index) {
+                                var curMult = x * package_length[index] * package_width[index];
+                                return curMult;
+                            });
+
+                            vol.forEach(function(num){vol_weight+=parseFloat(num) || 0;});
+
+
+                /*console.log(package_height, package_length, package_width, me_weight, vol_weight);
+                console.log(vol_weight/5000);*/
+
+
+                /*let obj = JSON.parse(JSON.stringify(form_data));
+                 let parsed_data = JSON.parse(JSON.stringify(data));
                 let legnth = data.reduce((accumulator, current) => accumulator + parseFloat(current.legnth), 0);*/
-                let me_length = 0,
+                /*let me_length = 0,
                     me_width = 0,
                     me_height = 0,
                     me_weight = 0,
-                    vol_weigth = 0;
+                    vol_weight = 0;
                 let l = 0,
                     w = 0,
                     h = 0;
-
                 $.map(obj, function(val, i) {
                     me_length += (val.name == "package_length") ? l = parseFloat(val.value) : 0;
                     me_width += (val.name == "package_width") ? w = parseFloat(val.value) : 0;
                     me_height += (val.name == "package_height") ? h = parseFloat(val.value) : 0;
                     me_weight += (val.name == "package_weight") ? parseFloat(val.value) : 0;
-                    vol_weigth += (l * w * h);
+                    vol_weight += (l * w * h);
                 });
-                console.log('l ' + me_length, 'w ' + me_width, 'h ' + me_height, 'w ' + me_weight, 'vw ' + (
-                    vol_weigth / 5000));
-                /* console.log((typeof parseFloat(me_weight).toFixed(4), typeof(vol_weigth)));
+                console.log('l ' + me_length, 'w ' + me_width, 'h ' + me_height, 'w ' + me_weight, 'vw ' + ((me_length * me_width* me_height)/5000));
+                 console.log((typeof parseFloat(me_weight).toFixed(4), typeof(vol_weight)));
                  empty the packages*/
-                data.WeightinKG = (me_weight > (vol_weigth / 5000)) ? me_weight : (vol_weigth / 5000);
+                data.WeightinKG = (me_weight > (vol_weight / 5000)) ? me_weight : (vol_weight / 5000);
                 /* clean up the table > append new data*/
                 $('#package_weight').val(me_weight);
                 $('#chargeableWeight').val(data.WeightinKG);
-                $('#volumetricWeight').val((vol_weigth / 5000));
+                $('#volumetricWeight').val((vol_weight / 5000));
 
             });
 

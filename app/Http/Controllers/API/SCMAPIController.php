@@ -134,8 +134,10 @@ class SCMAPIController extends Controller
             $path =  $this->generateWeightNote($shipment);
             // send pdf to email this user
             try {
-                Mail::to($user->Email)
+                Mail::to('weights@freight-in-time.com')
                     ->send(new ShipmentWeighed($shipment, $path));
+                // Mail::to($user->Email)
+                //     ->send(new ShipmentWeighed($shipment, $path));
                 Log::notice('Weight Note pdf sent to email.');
             } catch (Exception $e) {
                 Log::warning($e->getMessage());
@@ -214,7 +216,7 @@ class SCMAPIController extends Controller
                         </tr>
                         </table>';
 
-        $html .= '<div style="text-align: center; font-size: 18px">WEIGHT NOTE</div>';
+        $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
 
         $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
                     <tr><td><b><u>SHIPMENT DETAILS</u></b></td></tr>
@@ -265,27 +267,27 @@ class SCMAPIController extends Controller
                     <table style="padding-left: 10px">
                         <tr>
                             <td><b>Shipment Weight.</b></td>
-                            <td>' . $shipment->ShipmentWeight . ' kg</td>
+                            <td>' . number_format($shipment->ShipmentWeight, 2) . ' kg</td>
                             <td><b>Dimension</b></td>
-                            <td>' . $shipment->Length . ' X ' . $shipment->Width . ' X ' . $shipment->Height . ' cm</td>
+                            <td>' . number_format($shipment->Length, 2) . ' X ' . number_format($shipment->Width, 2) . ' X ' . number_format($shipment->Height, 2) . ' cm</td>
                         </tr>
                         <tr>
                             <td><b>Gross Weight</b></td>
                             <td>' . $shipment->MachineWeight . ' kg</td>
                             <td><b>Volume</b></td>
-                            <td>' . $shipment->Volume . ' cm<sup>3</sup></td>
+                            <td>' . number_format($shipment->Volume, 3) . ' cm<sup>3</sup></td>
                         </tr>
                         <tr>
                             <td><b>Tare Weight</b></td>
-                            <td>' . $shipment->TareWeight . ' kg</td>
+                            <td>' . number_format($shipment->TareWeight, 2). ' kg</td>
                             <td><b>Volume Weight</b></td>
-                            <td>' . $shipment->VolumeWeight . ' kg</td>
+                            <td>' . number_format($shipment->VolumeWeight, 3). ' kg</td>
                         </tr>
                         <tr>
                             <td><b>Net Weight</b></td>
-                            <td>' . $shipment->GrossWeight . ' kg</td>
+                            <td>' . number_format($shipment->GrossWeight, 2) . ' kg</td>
                             <td><b>Chargeble Weight</b></td>
-                            <td>' . $shipment->ChargeableWeight . ' kg</td>
+                            <td>' . number_format($shipment->ChargeableWeight, 2) . ' kg</td>
                         </tr>
                         <tr>
                             <td colspan="4">
@@ -318,10 +320,10 @@ class SCMAPIController extends Controller
         $pdf->Output($path, 'F');
 
         //print the pdf
-        $printJob = Printing::newPrintTask()
-                    ->printer(71481926)
-                    ->file($path)
-                    ->send();
+        // $printJob = Printing::newPrintTask()
+        //             ->printer(71481926)
+        //             ->file($path)
+        //             ->send();
         // get the print job id
         // $printJob->id();
 
