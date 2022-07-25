@@ -172,18 +172,18 @@ Route::get('/download-xml/{xmlID}', function ($xmlID) {
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/calculator', function () {
 
-        $countries = Cache::rememberForever('countryList', function(){
-           return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
+        $countries = Cache::rememberForever('countryList', function () {
+            return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
             Exec sp_CountryList @Filter = ?', ['']);
         });
 
-        $locations = Cache::rememberForever('locationsList', function(){
+        $locations = Cache::rememberForever('locationsList', function () {
             return DB::select('SET NOCOUNT ON;
             Declare  @Filter as Varchar(50)
             Exec sp_LocalLocationList @Filter = ?', ['']);
         });
 
-        return view('shipment.calculator', compact('countries','locations'));
+        return view('shipment.calculator', compact('countries', 'locations'));
     })->name('calculator');
 
     Route::get('calculate-shipment-data', [ShipmentController::class, 'calculateShipmentData']);
@@ -199,11 +199,11 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
         $disk = Storage::disk('azure');
         if (\request()->has('multiple') &&   \request()->multiple) {
-
             $awb_label_name = $fileName . '-AWB-label(s).pdf';
             $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
             $awb_label_remote_url = $disk->url($awb_label_url);
             if (!$disk->exists($awb_label_url)) {
+                // dd('here');
                 // get file names form packagedetails
                 // get the shipment info id get its packages with awbfile name
                 $db_filenames = DB::table('FIT_ExpressShipmentInfo')
@@ -218,6 +218,7 @@ Route::group(['middleware' => 'auth'], function () {
                 //     ->pluck('AWBFileName')->toArray());
 
                 if ($subDir == 'AWB') {
+                    // abort(404);
                     try {
                         $pdf = new FPDF('L', 'mm', array(148, 210));
                         foreach ($db_filenames as $key => $db_filename) {
@@ -247,14 +248,29 @@ Route::group(['middleware' => 'auth'], function () {
             }
             return false;
         }
-
+        // dd('out ');
         $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
-
         if (in_array('pdf', explode('.', $fileName))) {
-            return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
-                'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-            ]);
+
+            if ($disk->exists($remoteFilePath)) {
+                return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+                ]);
+            } else {
+                // if it is receipt
+                if ($subDir == 'Receipt') {
+                    Alert::info("Kindly Contact Support. !!");
+                    return redirect()->back();
+                }
+                // upload file
+                Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
+
+                return Response::make(file_get_contents($fileName), 200, [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+                ]);
+            }
         }
 
         if (!$disk->exists($remoteFilePath)) {
@@ -519,7 +535,7 @@ Route::get('/test/{id}', function ($id) {
 
     abort(404);
 
-    $id = 'C88C87F9-15D0-4F97-B9C6-3AD3CEA44A3F';
+    // $id = 'C88C87F9-15D0-4F97-B9C6-3AD3CEA44A3F';
 
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
@@ -585,7 +601,7 @@ Route::get('/test/{id}', function ($id) {
         'font' => 'helvetica',
         'fontsize' => 8,
         'stretchtext' => 4
-    );
+     );
     // pdf
     $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
     $html2pdf->SetAutoPageBreak(TRUE, 0);
@@ -602,9 +618,9 @@ Route::get('/test/{id}', function ($id) {
     // set document information
     $html2pdf->SetCreator(PDF_CREATOR);
     $html2pdf->SetAuthor('Freight In Time');
-    $html2pdf->SetTitle('Local Shipment AWB');
+    $html2pdf->SetTitle('Air Waybill Receipt');
     $html2pdf->SetSubject('Air Waybill');
-    $html2pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
+    $html2pdf->SetKeywords('Freight, Shipment, Shipping, Receipt, Airwaybill');
 
     // remove default header/footer
     $html2pdf->setPrintHeader(false);
@@ -626,8 +642,24 @@ Route::get('/test/{id}', function ($id) {
     $html2pdf->AddPage();
     // $html2pdf->setModeDebug();
     $html2pdf->writeHTML($content);
-    // save to invoice folder i
-    return $html2pdf->Output();
+
+    $receiptFileName = $rcpt . '-Receipt.pdf';
+
+    $html2pdf->Output('invoices/' . $receiptFileName, 'F');
+    // remote path
+
+    $invoice_local_path = public_path('invoices/' . $receiptFileName);
+
+    // check if file exists on azure
+    $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/' . $receiptFileName);
+    if (!$file_in_azure) {
+        // push the file to azure
+        Storage::disk('azure')->put('KE-UPS/Receipt/' . $receiptFileName, file_get_contents($invoice_local_path));
+    }
+
+    Alert::success('Receipt Generated and uploaded. !!');
+    return redirect()->back();
+
 });
 
 Route::get('/scm', function () {
@@ -1299,6 +1331,7 @@ Route::get('shipment_test', function () {
 });
 
 Route::get('/localreceipt', function () {
+    abort(404);
     $shipmentID = '39bf3a51-d9db-4b50-acee-f295e2538fbd';
 
     $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
@@ -1405,7 +1438,7 @@ Route::get('/localreceipt', function () {
     );
 
     $track_receipt_no = $shipment->localTrackingNo();
-        // dd($shipment);
+    // dd($shipment);
     $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
     $html = '
     <table>
@@ -1435,7 +1468,7 @@ Route::get('/localreceipt', function () {
             <tr>
                 <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
                 ' . $shipment->ShipFromCompanyName . '<br>
-                ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipFromAddressLine2 . ' '.$shipment->ShipFromCity.'
+                ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipFromAddressLine2 . ' ' . $shipment->ShipFromCity . '
                 <br> </span>
                 Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -1447,7 +1480,7 @@ Route::get('/localreceipt', function () {
                 </td>
                 <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
                 ' . $shipment->ShipToCompanyName . '<br>
-                ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . ' '.$shipment->ShipToCity.'<br>  </span>
+                ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . ' ' . $shipment->ShipToCity . '<br>  </span>
                 Zip Code:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 Province:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 Country: <br>
@@ -1469,9 +1502,9 @@ Route::get('/localreceipt', function () {
         </tr>
         <tr>
             <td colspan="2"><b>Declared Value: </b>
-            ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES '.number_format($shipment->DeclaredValue, 2).'/-') .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
-            ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1" checked="'. ($shipment->IsInsured ? "checked" : "") . '" readonly="true" /> </td>
+            ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' . number_format($shipment->DeclaredValue, 2) . '/-') .
+        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
+            ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? "checked" : "") . '" readonly="true" /> </td>
             <td width=""></td>
         </tr>
         <tr>
@@ -1522,59 +1555,59 @@ Route::get('/localreceipt', function () {
     $pdf->Output($local_file_path, 'I');
 });
 
-Route::get('weightNote', function(){
-    // abort(404);
+Route::get('weightNote', function () {
+    abort(404);
     $shipment = DB::table('FIT_ShipmentWeight')->where('id', '37786CA8-6D8A-4D93-AFAC-1B1008FF9B50')->first();
     // dd($shipment);
     $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
-        // set document information
-        $pdf->SetCreator(PDF_CREATOR);
-        $pdf->SetAuthor('Freight In Time');
-        $pdf->SetTitle('WEIGHT NOTE');
-        $pdf->SetSubject('WEIGHT NOTE');
-        $pdf->SetKeywords('weight, note');
+    // set document information
+    $pdf->SetCreator(PDF_CREATOR);
+    $pdf->SetAuthor('Freight In Time');
+    $pdf->SetTitle('WEIGHT NOTE');
+    $pdf->SetSubject('WEIGHT NOTE');
+    $pdf->SetKeywords('weight, note');
 
-        // remove default header/footer
-        $pdf->setPrintHeader(false);
-        $pdf->setPrintFooter(false);
-        $pdf->setFontSubsetting(false);
-        // set default monospaced font
-        // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+    // remove default header/footer
+    $pdf->setPrintHeader(false);
+    $pdf->setPrintFooter(false);
+    $pdf->setFontSubsetting(false);
+    // set default monospaced font
+    // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 
-        // set margins
-        $pdf->SetMargins(3, 2, 2, false);
+    // set margins
+    $pdf->SetMargins(3, 2, 2, false);
 
-        // set image scale factor
-        $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-        // set a barcode on the page footer
-        $pdf->setBarcode(date('Y-m-d H:i:s'));
-        // set font
-        $pdf->SetFont('helvetica', '', 10);
-        $pdf->SetAutoPageBreak(False, 0);
-        // add a page
-        $pdf->AddPage();
+    // set image scale factor
+    $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+    // set a barcode on the page footer
+    $pdf->setBarcode(date('Y-m-d H:i:s'));
+    // set font
+    $pdf->SetFont('helvetica', '', 10);
+    $pdf->SetAutoPageBreak(False, 0);
+    // add a page
+    $pdf->AddPage();
 
-        $style = array(
-            'position' => 'R',
-            'align' => '',
-            'stretch' => true,
-            'fitwidth' => true,
-            'cellfitalign' => '',
-            'border' => false,
-            'hpadding' => 'auto',
-            'vpadding' => 'auto',
-            'fgcolor' => array(0, 0, 0),
-            'bgcolor' => array(255, 255, 255),
-            'text' => true,
-            'font' => 'times',
-            'fontsize' => 12,
-            'stretchtext' => 4
-        );
+    $style = array(
+        'position' => 'R',
+        'align' => '',
+        'stretch' => true,
+        'fitwidth' => true,
+        'cellfitalign' => '',
+        'border' => false,
+        'hpadding' => 'auto',
+        'vpadding' => 'auto',
+        'fgcolor' => array(0, 0, 0),
+        'bgcolor' => array(255, 255, 255),
+        'text' => true,
+        'font' => 'times',
+        'fontsize' => 12,
+        'stretchtext' => 4
+    );
 
-        $params = $pdf->serializeTCPDFtagParameters([$shipment->WeightNoteNo, "C128", '3', '3', 50, 25, 0.4, $style, "N"]);
+    $params = $pdf->serializeTCPDFtagParameters([$shipment->WeightNoteNo, "C128", '3', '3', 50, 25, 0.4, $style, "N"]);
 
-        $html = '<table style="border: 2px solid black; margin: 5px;">
+    $html = '<table style="border: 2px solid black; margin: 5px;">
                     <table style="font-size:15px;padding-top: 3px;padding-left: 5px;">
                         <tr>
                             <td>
@@ -1593,9 +1626,9 @@ Route::get('weightNote', function(){
                         </tr>
                         </table>';
 
-        $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
+    $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
 
-        $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
+    $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
                     <tr><td><b><u>SHIPMENT DETAILS</u></b></td></tr>
                     </table> <table style="padding-left: 10px">
                             <tr>
@@ -1634,7 +1667,7 @@ Route::get('weightNote', function(){
                                 </td>
                             </tr>
                         </table>';
-        $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
+    $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
                     <tr>
                         <td><b>
                             <u>WEIGHT DETAILS</u>
@@ -1656,9 +1689,9 @@ Route::get('weightNote', function(){
                         </tr>
                         <tr>
                             <td><b>Tare Weight</b></td>
-                            <td>' . number_format($shipment->TareWeight, 2). ' kg</td>
+                            <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
                             <td><b>Volume Weight</b></td>
-                            <td>' . number_format($shipment->VolumeWeight, 3). ' kg</td>
+                            <td>' . number_format($shipment->VolumeWeight, 3) . ' kg</td>
                         </tr>
                         <tr>
                             <td><b>Net Weight</b></td>
@@ -1690,18 +1723,18 @@ Route::get('weightNote', function(){
                         </tr>
                     </table>
                 </table>';
-        // output the HTML content
-        $pdf->writeHTML($html, true, true, false, false, '');
-        $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
-        // Close and output PDF document
-        $pdf->Output($path, 'I');
+    // output the HTML content
+    $pdf->writeHTML($html, true, true, false, false, '');
+    $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
+    // Close and output PDF document
+    $pdf->Output($path, 'I');
 
-        //print the pdf
-        // $printJob = Printing::newPrintTask()
-        //             ->printer(71481926)
-        //             ->file($path)
-        //             ->send();
-        // get the print job id
-        // $printJob->id();
+    //print the pdf
+    // $printJob = Printing::newPrintTask()
+    //             ->printer(71481926)
+    //             ->file($path)
+    //             ->send();
+    // get the print job id
+    // $printJob->id();
 
 });

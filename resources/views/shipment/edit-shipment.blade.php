@@ -906,7 +906,7 @@
                                 <th>Insurance Required</th>
                                 <td id="insuranceRequiredTblDisp"></td>
                             </tr>
-                            @if(Auth::user()->userprofile->CreateLocalWaybillNo)
+                            @if(Auth::user()->userprofile->CreateLocalWaybillNo && (ucfirst($shipmentConfig['ServiceType']) == 'Local'))
                                 <tr>
                                     <th>Enter Waybill ID</th>
                                     <td>

@@ -1296,6 +1296,12 @@ class ShipmentController extends Controller
                 curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
                 $result = curl_exec($curl);
 
+                $retry = 0;
+                while(curl_errno($curl) == 28 && $retry < 3){
+                    $result = curl_exec($curl);
+                    $retry++;
+                }
+
                 $filename = $track . '-AWB-label(s).pdf';
                 if (curl_getinfo($curl, CURLINFO_HTTP_CODE) == 200) {
                     $file = fopen($filename, 'w');
@@ -2576,11 +2582,11 @@ class ShipmentController extends Controller
             ];
         }
         // dd($surcharge);
-        // remove zipcode and criteria from data 
+        // remove zipcode and criteria from data
         unset($request_all['ZipCode'], $request_all['Criteria']);
         // dd($surcharge['surcharge']);
         // dd($request_all,$data, $surcharge);
-        // update surcharge required and type in data 
+        // update surcharge required and type in data
         $request_all['surchargeCheck'] = ((bool)$surcharge['surcharge']) ? 1 : 0;
         $request_all['surchargeType'] = $surcharge['type'];
         $request_all['WeightinKG'] = (float)$request_all['WeightinKG'];
