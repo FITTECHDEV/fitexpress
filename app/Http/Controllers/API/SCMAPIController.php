@@ -142,8 +142,8 @@ class SCMAPIController extends Controller
 
             // send pdf to email this user
             try {
-                // Mail::to('weights@freight-in-time.com')
-                //     ->send(new ShipmentWeighed($shipment, $path[1]));
+                Mail::to('weights@freight-in-time.com')
+                    ->send(new ShipmentWeighed($shipment, $path[1]));
                 // Mail::to($user->Email)
                 //     ->send(new ShipmentWeighed($shipment, $path));
                 Log::notice('Weight Note pdf sent to email.');
