@@ -9,6 +9,7 @@ use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
+use App\Models\SCMAPI;
 use App\Models\Surcharge;
 use App\Models\ZipCode;
 use Illuminate\Support\Facades\Auth;
@@ -1737,4 +1738,40 @@ Route::get('weightNote', function () {
     // get the print job id
     // $printJob->id();
 
+});
+
+Route::get('/upload/weights', function(){
+    // get the files within the weightnote folder
+    $files = File::allFiles(storage_path('app\WeightNotes'));
+    // loop through the files
+    foreach ($files as $key => $file) {
+       $file_name = $file->getFilename();
+       $local_path = $file->getPathname();
+
+
+       $remote_path = 'Kenya/WeightNotes/' . $file_name;
+        //    check if the file exists on azure
+        $exists = Storage::disk('azure')->exists($remote_path);
+       if(!$exists){
+            // upload the file to azure
+            Storage::disk('azure')->put($remote_path, file_get_contents($local_path));
+           // update the db
+           $NewWeighNoteNo =  explode("-",$file_name)[0];
+           SCMAPI::where('WeightNoteNo', $NewWeighNoteNo)
+                ->update([
+                    'DocumentType' => 'WeightNote',
+                    'Name' => $file_name,
+                    'FilePath' => $remote_path,
+                ]);
+
+        // dd($NewWeighNoteNo);
+
+       }else{
+        //    delete the file
+        File::delete($local_path);
+
+       }
+
+    }
+    dd('done');
 });
