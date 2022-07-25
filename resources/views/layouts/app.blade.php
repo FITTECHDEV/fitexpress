@@ -75,6 +75,13 @@
         /*    text-align: center;*/
         /*    color: #61534e;*/
         /*}*/
+        #load{
+            width:100%;
+            height:100%;
+            position:fixed;
+            z-index:9999;
+            background:url("http://code.jquery.com/mobile/1.3.1/images/ajax-loader.gif") no-repeat center center rgba(0,0,0,0.25)
+        }
     </style>
     @yield('styles')
 </head>
@@ -82,6 +89,8 @@
 <body class="sidebar-icon-only">
 <div id="app">
     <div class="overlay"></div>
+    <div id="load"></div>
+
     <div class="container-fluid page-body-wrapper ml-1 pl-0">
         @include('includes._navbar')
         @include('includes._sidebar')
@@ -117,6 +126,20 @@
 <script src="{{ asset('vendors/select2/select2.min.js') }}"></script>
 
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+<script>
+    document.onreadystatechange = function () {
+    var state = document.readyState
+    if (state == 'interactive') {
+        document.getElementById('contents').style.visibility="hidden";
+    } else if (state == 'complete') {
+        setTimeout(function(){
+            document.getElementById('interactive');
+            document.getElementById('load').style.visibility="hidden";
+            document.getElementById('contents').style.visibility="visible";
+        },1000);
+    }
+    }
+</script>
 <script>
     /**/
     $(document).on({

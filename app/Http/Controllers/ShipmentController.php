@@ -993,8 +993,7 @@ class ShipmentController extends Controller
             $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
         })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
             $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-        })
-            ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
+        })->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)
@@ -1051,8 +1050,7 @@ class ShipmentController extends Controller
                 'ProductReferenceNo2',
                 'ProductBarcodeIndicator',
                 'ProductInsuranceRequired'
-            )
-            ->get();
+            )->get();
 
         // dd($shipments, $shipmentPackages);
 
@@ -1276,6 +1274,7 @@ class ShipmentController extends Controller
                     'UPSSubmitDate' => \Carbon\Carbon::now(),
                     'ZPLFileString' => $gi,
                 ]);
+
                 // generate the label
                 $curl = curl_init();
                 $headers =  array(

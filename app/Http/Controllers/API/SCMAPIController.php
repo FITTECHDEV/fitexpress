@@ -10,8 +10,10 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Rawilk\Printing\Facades\Printing;
 use TCPDF;
@@ -95,6 +97,12 @@ class SCMAPIController extends Controller
             'Width' => $validated['width'],
             'Height' => $validated['height'],
 
+            // added columns
+            'DocumentType' => 'WeightNote',
+            // 'Name' => '0.7-error_production.png'
+            // 'FilePath' => 'KE-UPS/Others/0.7-error_production.png'
+
+
             'CreatedBy' => $user->full_name,
             'CreatedOn' => Carbon::now(),
             'LastModifiedBy' => $user->full_name,
@@ -124,18 +132,18 @@ class SCMAPIController extends Controller
         $response["Remark"] = $results[0]->Remark;
 
         // generate pdf for the shipment
-        $shipment = DB::table('FIT_ShipmentWeight')
-            ->where('WeightNoteNo', $NewWeighNoteNo)
+        $shipment = SCMAPI::where('WeightNoteNo', $NewWeighNoteNo)
             ->orderBy('CreatedOn', 'desc')
             ->first();
 
         // save pdf to storage folder
         if (!empty($shipment)) {
             $path =  $this->generateWeightNote($shipment);
+
             // send pdf to email this user
             try {
-                Mail::to('weights@freight-in-time.com')
-                    ->send(new ShipmentWeighed($shipment, $path));
+                // Mail::to('weights@freight-in-time.com')
+                //     ->send(new ShipmentWeighed($shipment, $path[1]));
                 // Mail::to($user->Email)
                 //     ->send(new ShipmentWeighed($shipment, $path));
                 Log::notice('Weight Note pdf sent to email.');
@@ -147,7 +155,7 @@ class SCMAPIController extends Controller
         return response()->json($response);
     }
 
-    public function generateWeightNote($shipment)
+    public function generateWeightNote($shipment): array
     {
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -313,11 +321,30 @@ class SCMAPIController extends Controller
                         </tr>
                     </table>
                 </table>';
+
         // output the HTML content
         $pdf->writeHTML($html, true, true, false, false, '');
-        $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
+
+        $name =  $shipment->WeightNoteNo . '-WeightNote.pdf';
+        $path = storage_path() . '/app/WeightNotes/' .$name;
+
+        $storage_path = 'Kenya/WeightNotes/' . $name;
+
+        // $azure_path =
+
         // Close and output PDF document
         $pdf->Output($path, 'F');
+
+        Storage::disk('azure')->put($storage_path, file_get_contents($path));
+
+        File::delete($path);
+
+        // update file name and path
+        $shipment->Name = $name;
+        $shipment->FilePath = $storage_path;
+        $shipment->save();
+
+        Log::notice(json_encode($shipment));
 
         //print the pdf
         // $printJob = Printing::newPrintTask()
@@ -328,6 +355,6 @@ class SCMAPIController extends Controller
         // $printJob->id();
 
         Log::notice('WeightNote ' . substr($shipment->WeightNoteNo, 4) . ' pdf Generated. ' . date('Y-m-d H:m:i'));
-        return $path;
+        return [$name, $path];
     }
 }

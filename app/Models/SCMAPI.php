@@ -9,6 +9,15 @@ class SCMAPI extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'ID';
+
     protected $table = 'FIT_ShipmentWeight';
+
+    protected $fillable = ['Name','FilePath'];
+    protected $guarded = [];
+
+    const CREATED_AT = 'CreatedOn';
+    const UPDATED_AT = 'LastModifiedOn';
+    const DELETED_AT = 'DeletedOn';
 
 }
