@@ -1741,6 +1741,7 @@ Route::get('weightNote', function () {
 });
 
 Route::get('/upload/weights', function(){
+    abort(404);
     // get the files within the weightnote folder
     $files = File::allFiles(storage_path('app\WeightNotes'));
     // loop through the files

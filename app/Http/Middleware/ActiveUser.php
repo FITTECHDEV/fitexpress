@@ -20,7 +20,7 @@ class ActiveUser
     public function handle(Request $request, Closure $next)
     {
         //check if user is active else log them out
-        if (($request->user()->IsActive == 0) || (\request()->user()->userProfile->Status == 0)) {
+        if (($request->user()->IsActive == 0) || ($request->user()->userProfile->Status ?? 0) == 0) {
            Auth::Logout();
            return redirect('/login')->with('IsActiveError','Account is inactive. Please contact admin.');
         }
