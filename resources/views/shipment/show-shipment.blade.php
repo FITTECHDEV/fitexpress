@@ -1027,7 +1027,7 @@
     </style>
 @endsection
 @section('scripts')
-     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script> 
+     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
@@ -1059,6 +1059,8 @@
 
             /*Cancel Shipment*/
             $('#submitCancelButton').on('click', function () {
+                jQuery.noConflict();
+
                 if ($('#cancelReason').val() == '' || $('#cancelReason').val() == null || $('#cancelReason').val() == undefined) {
                     $('#cancelReason').addClass('is-invalid');
                 }else{
@@ -1084,7 +1086,8 @@
                                 data: {
                                     "shipmentID": si,
                                     "cancelReason": $('#cancelReason').text(),
-                                    "shipmentIdentificationNumber": shipIDNo
+                                    "shipmentIdentificationNumber": shipIDNo,
+                                    "_token": "{{ csrf_token() }}",
                                 },
                                 success: function (response) {
                                     $('.overlay').toggle('hide');

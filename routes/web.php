@@ -306,15 +306,15 @@ Route::group(['middleware' => 'auth'], function () {
     });
 
     Route::post('/cancel/shipment', function (Request $request) {
+        // dd('here');
         // todo: check authorization
         if (!Auth::user()->canCancelShipment() && !empty($request->shipmentID)) {
-            abort(302);
+            Alert::warning('You are unauthorised to cancel shipmets. !!')->persistent(true, false);
+            return redirect()->back();
         }
         try {
             $remarks = [];
-
             //cancel shipment on ups
-
             $ship = new \App\Models\Shipment();
             $cancel_url = env('CANCEL_SHIPMENT_SANDBOX', 'FALSE') ? 'https://wwwcie.ups.com/ups.app/xml/Void' : 'https://onlinetools.ups.com/ups.app/xml/Void';
             // dd($cancel_url);
