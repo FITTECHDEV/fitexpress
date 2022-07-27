@@ -337,7 +337,7 @@ class SCMAPIController extends Controller
 
         Storage::disk('azure')->put($storage_path, file_get_contents($path));
 
-        File::delete($path);
+        // File::delete($path);
 
         // update file name and path
         $shipment->Name = $name;

@@ -663,7 +663,7 @@
                 e.preventDefault();
                 /*Validate*/
                 let val = validation();
-                console.log(val);
+                /*console.log(val);*/
                 if (val) {
                     start();
 
@@ -676,7 +676,7 @@
             });
 
             function start() {
-                console.log('start');
+                /*console.log('start');*/
                 /*calculate*/
                 $('#submit').attr('disabled', 'true').html('Calculating <i class="fa fa-spinner fa-spin"></i>');
                 /*Hide the table*/
@@ -686,7 +686,7 @@
             }
 
             function stop() {
-                console.log('stop');
+                /*console.log('stop');*/
                 $('#submit').removeAttr('disabled').html('<span class="h4">Calculate</span>');
                 /*Show the table*/
                 $('#pricingTable').removeClass('d-none');
@@ -800,9 +800,8 @@
                         $('#vat').val(response.VAT);
                         $('.vatTblDisp').text(formatCurrency(response.VAT));
 
-                        let sub_total = parseFloat(response.Freight) + parseFloat(
-                            response.FSC) + parseFloat(response.INS) ?? 0.0 + parseFloat(response
-                            .SurchargeBase) ?? 0.0;
+                        let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat(response.INS) + parseFloat(response
+                            .SurchargeBase);
 
                         $('#subTotal').val(sub_total);
                         $('.subTotalTblDisp').text(formatCurrency(sub_total));
