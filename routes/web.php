@@ -25,6 +25,7 @@ use RealRashid\SweetAlert\Facades\Alert;
 use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Mail;
 use Rawilk\Printing\Facades\Printing;
 use Ups\Entity\Address;
 use Ups\Entity\Dimensions;
@@ -321,7 +322,7 @@ Route::group(['middleware' => 'auth'], function () {
             // dd($cancel_url);
             $availability = ($ship->isSiteAvailible($cancel_url));
             if (!$availability) {
-                return response()->json([
+                return response()->json([ 
                     "TransactionReference" => [],
                     "ResponseStatusCode" => "0",
                     "ResponseStatusDescription" => "Failure",
@@ -664,6 +665,27 @@ Route::get('/test/{id}', function ($id) {
 });
 
 Route::get('/scm', function () {
+
+    // Mail::raw('Hi, welcome user!', function ($message) {
+    //     $message->to('it3@freight-in-time.com')
+    //       ->subject('Confirmation Email');
+    //   });
+
+    // $results = DB::select(
+    // "SET NOCOUNT ON;
+    // Declare
+    // @ProductID as uniqueidentifier,
+    // @ShipmentID as uniqueidentifier,
+    // @Remark as Varchar(1000),
+    // @Status as Varchar(100)
+    // EXEC dbo.sp_ShipmentInfo
+    // @ShipmentNo = ?,
+    // @ProductID = ?",
+    //     [
+    //         'KE-AE-22-00810', 'B6FAF662-DB9D-414F-AAFF-AEC4011EB683'
+    //     ]
+    // );
+    // dd($results);
     // $printJob = Printing::newPrintTask()
     // ->printer('')
     // ->file(public_path().'/invoices/2206200010-Receipt.pdf')

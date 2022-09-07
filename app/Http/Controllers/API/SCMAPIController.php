@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use JsonException;
 use Rawilk\Printing\Facades\Printing;
 use TCPDF;
 
@@ -22,36 +23,33 @@ class SCMAPIController extends Controller
 {
     public function ConfirmShipment(Request $request)
     {
-        // confirm shipment sp
+
         $shipmentID = $request->ShipmentID;
+        $productID = $request->ProductID;
         $results = DB::select(
             "
         SET NOCOUNT ON;
         Declare
+        @ProductID as uniqueidentifier,
         @ShipmentID as uniqueidentifier,
         @Remark as Varchar(1000),
         @Status as Varchar(100)
         EXEC dbo.sp_ShipmentInfo
         @ShipmentNo = ?,
-        @ShipmentID = @ShipmentID OUTPUT,
-        @Status = @Status OUTPUT,
-        @Remark = @Remark OUTPUT
-        Select @ShipmentID as ShipmentID, @Status as Status , @Remark as Remark",
+        @ProductID = ? ",
             [
-                $shipmentID
+                $shipmentID, $productID
             ]
         );
 
-        //KE-AE-22-00808
-        // KE-AE-22-00808 - success - present
-        // KE-OI-22-00056 - failed-  closed
-        $response = array();
-        $response["ShipmentID"] = $results[0]->ShipmentID;
-        $response["Status"] = $results[0]->Status;
-        $response["Remark"] = $results[0]->Remark;
+        $status = (count($results) > 0) ? ((count((array)$results[0]) >= 1) ? true : false) : true;
 
+        $finals = [];
+        foreach ($results as $key => $result) {
+            $finals[$key] = (array) $result;
+        }
 
-        return json_encode($response);
+        return json_encode(['status' => $status, 'data' => json_encode($finals)]);
     }
     public function SCMWeightDetailsUpdate(Request $request)
     {
@@ -64,59 +62,75 @@ class SCMAPIController extends Controller
             "length" => "",
             "width" => "",
             "SHIPMENTID" => "",
+            "EquipmentType" => "",
             "Weight" => "",
             "height" => "",
             "tearWeight" => "",
-            "chargeableWeight" => ""
+            "chargeableWeight" => "",
+            "EquipmentNo" => ""
         ]);
+
         // get user
         $user = User::where('LoginID', $validated['LoginID'])->first();
+        // TODO: validate user
+
         // generate weight note number
         $weighNoteNo = DB::select("Select  right( '000000' + cast(Isnull(Max(Cast(Right(SW.WeightNoteNo,6) as numeric(18,0))),0)+1  as varchar(5)),6) as WeightNoteNumber
         from FIT_ShipmentWeight SW With (Nolock)
         Where Left(SW.WeightNoteNo, 4) = 'KE22'");
 
+        // Weight note number
         $NewWeighNoteNo = 'KE' . date('y') . $weighNoteNo[0]->WeightNoteNumber;
 
+        $id = Str::uuid();
         // insert values to db get id
-        DB::table('FIT_ShipmentWeight')->insertGetId([
-            'ID' => Str::uuid(),
+        DB::table('FIT_ShipmentWeight')->insert([
+            'ID' => $id,
             'WeightNoteNo' => $NewWeighNoteNo, // ag
             // 'ShipmentNo' => $validated['ProcessNumber'],
             'ShipmentNo' => $validated['ProcessNumber'],
             'ShipmentID' => $validated['SHIPMENTID'],
-
+            'EquipmentType' => $validated['EquipmentType'],
+            'EquipmentNumber' => $validated['EquipmentNo'],
             'MachineWeight' => $validated['scannedWeight'],
             'TareWeight' => $validated['tearWeight'], // tear weight
             'GrossWeight' => $validated['actualWeight'], // actual weight
             'VolumeWeight' => $validated['volumetricWeight'],
             'ChargeableWeight' => $validated['chargeableWeight'],
             'Volume' => (float)$validated['length'] * (float)$validated['width'] * (float)$validated['height'],
-
             'Length' => $validated['length'],
             'Width' => $validated['width'],
             'Height' => $validated['height'],
-
-            // added columns
             'DocumentType' => 'WeightNote',
-            // 'Name' => '0.7-error_production.png'
-            // 'FilePath' => 'KE-UPS/Others/0.7-error_production.png'
-
-
-            'CreatedBy' => $user->full_name,
+            'CreatedBy' => 'Test',
             'CreatedOn' => Carbon::now(),
-            'LastModifiedBy' => $user->full_name,
+            'LastModifiedBy' => 'Test',
             'LastModifiedOn' => Carbon::now(),
         ]);
-        // pass the shipment id to the sps for update
 
+        // Decode JSON data to PHP associative array
+        $arr = json_decode($request->prods, true);
+
+        // Loop through the associative array key are ids value are quantity
+        foreach ($arr as $key => $value) {
+            // Log::notice($key.'=>'.$value);
+            if ((int)$value > 0) {
+                DB::table('FIT_ShipmentWeightLineItems')->insert([
+                    'ID' => Str::uuid(),
+                    'ShipmentWeightID' => $id,
+                    'ProductID' =>  str_replace('-use', '', $key),
+                    'Quantity' => $value,
+                    'CreatedOn' => Carbon::now(),
+                ]);
+            }
+        }
+
+        // pass the shipment id to the sps for update
         $results = DB::select(
-            "
-            SET NOCOUNT ON;
-            Declare
+            "SET NOCOUNT ON; Declare
             @Remark as Varchar(1000),
             @Status as Varchar(100)
-            EXEC dbo.sp_ShipmentInfoUpdate
+                EXEC dbo.sp_ShipmentInfoUpdate
             @ShipmentID = ?,
             @Status = @Status OUTPUT,
             @Remark = @Remark OUTPUT
@@ -126,24 +140,47 @@ class SCMAPIController extends Controller
             ]
         );
 
+
         $response = array();
         $response["WeightNoteNo"] = $NewWeighNoteNo;
         $response["Status"] = $results[0]->Status;
         $response["Remark"] = $results[0]->Remark;
 
         // generate pdf for the shipment
-        $shipment = SCMAPI::where('WeightNoteNo', $NewWeighNoteNo)
-            ->orderBy('CreatedOn', 'desc')
-            ->first();
+        $shipment =DB::table('FIT_ShipmentWeight')->where('WeightNoteNo', $NewWeighNoteNo)->first();
+            // ->orderBy('CreatedOn', 'desc')
 
         // save pdf to storage folder
         if (!empty($shipment)) {
-            $path =  $this->generateWeightNote($shipment);
-
-            // send pdf to email this user
+           // send pdf to email this user
             try {
-                Mail::to('weights@freight-in-time.com')
-                    ->send(new ShipmentWeighed($shipment, $path[1]));
+
+                $wn =  $this->generateWeightNote($shipment);
+
+            DB::table('FIT_ShipmentWeight')
+                ->where('WeightNoteNo', $NewWeighNoteNo)
+                ->update([
+                    'Name' => $wn[0], //name index
+                    'FilePath' => $wn[1], //path index
+                ]);
+
+
+                $results = DB::select(
+                    "SET NOCOUNT ON; Declare
+                        @ShipmentWeightNoteID as  Varchar(1000),
+                        @Remark as Varchar(1000),
+                        @Status as Varchar(100)
+                            EXEC dbo.sp_AddEquipment
+                        @ShipmentWeightNoteID = ?,
+                        @Status = @Status OUTPUT,
+                        @Remark = @Remark OUTPUT
+                        Select @Status as Status , @Remark as Remark",
+                            [
+                                $id
+                            ]
+                    );
+                // Mail::to('it3@freight-in-time.com')
+                //     ->send(new ShipmentWeighed($shipment, $path[1]));
                 // Mail::to($user->Email)
                 //     ->send(new ShipmentWeighed($shipment, $path));
                 Log::notice('Weight Note pdf sent to email.');
@@ -153,6 +190,129 @@ class SCMAPIController extends Controller
             }
         }
         return response()->json($response);
+    }
+
+    public function AddOrUpdateProduct(Request $request)
+    {
+        // Log::info(json_encode($request->all()));
+        // return response()->json($request->all());
+        $code = $request->Code;
+        $ShipmentID = $request->ShipmentID;
+        $ProductID = $request->ProductID;
+        $ProductCode = $request->ProductCode;
+        $Descrption = $request->Descrption;
+        $Qty = $request->Qty;
+        $QtyUOM = $request->QtyUOM;
+        $Length = $request->Length;
+        $Width = $request->Width;
+        $Height = $request->Height;
+        $DIMUOM = $request->DIMUOM;
+        $TotalGrossWeight = $request->TotalGrossWeight;
+        $WHTUOM = $request->WHTUOM;
+
+        Log::info(json_encode([
+            $ShipmentID,
+            $ProductID,
+            $ProductCode,
+            $Descrption,
+            $Qty,
+            $QtyUOM,
+            $Length,
+            $Width,
+            $Height,
+            $DIMUOM,
+            $TotalGrossWeight,
+            $WHTUOM,
+        ]));
+
+        $results = DB::select(
+            "SET NOCOUNT ON;
+                Declare
+                @ShipmentID as Uniqueidentifier,
+                @ProductID as Uniqueidentifier,
+                @ProductCode as Varchar(10),
+                @Descrption as Varchar(100),
+                @Qty as decimal(8,0),
+                @QtyUOM as Char(3),
+                @Length as decimal(8,2),
+                @Width as decimal(8,2),
+                @Height as decimal(8,2),
+                @DIMUOM as Char(3),
+                @TotalGrossWeight as decimal(8,2),
+                @WHTUOM as Char(3),
+                @Status as Varchar(20),
+	            @Remark as Varchar(1000)
+                 EXEC dbo.sp_ProductAddorUpdate
+                @ShipmentID = ?,
+                @ProductID = ?,
+                @ProductCode = ?,
+                @Descrption = ?,
+                @Qty = ?,
+                @QtyUOM = ?,
+                @Length = ?,
+                @Width = ?,
+                @Height = ?,
+                @DIMUOM = ?,
+                @TotalGrossWeight = ?,
+                @WHTUOM = ? ,
+                @Status = @Status Output ,
+                @Remark = @Remark Output
+                Select @Status as Status , @Remark as Remark",
+            [
+                $ShipmentID,
+                $ProductID,
+                $ProductCode,
+                $Descrption,
+                $Qty,
+                $QtyUOM,
+                $Length,
+                $Width,
+                $Height,
+                'CMS',
+                $TotalGrossWeight,
+                $WHTUOM,
+            ]
+        );
+
+        $products = $this->GetProducts($code, null);
+
+        $data = [];
+        foreach ($results as $key => $result) {
+            $data[$key] = (array) $result;
+        }
+
+        $status = (count((array)$results[0]) > 1) ? true : false;
+
+        // return  status and products
+        return json_encode(['status' => $status, 'data' => $products['data']]);
+    }
+
+    public function GetProducts($shipmentID = null, $productID = null)
+    {
+        $results = DB::select(
+            "
+        SET NOCOUNT ON;
+        Declare
+        @ProductID as uniqueidentifier,
+        @ShipmentID as uniqueidentifier,
+        @Remark as Varchar(1000),
+        @Status as Varchar(100)
+        EXEC dbo.sp_ShipmentInfo
+        @ShipmentNo = ?,
+        @ProductID = ? ",
+            [
+                $shipmentID, $productID
+            ]
+        );
+
+        $status = (count((array)$results[0]) > 1) ? true : false;
+
+        $finals = [];
+        foreach ($results as $key => $result) {
+            $finals[$key] = (array) $result;
+        }
+
+        return (['status' => $status, 'data' => json_encode($finals)]);
     }
 
     public function generateWeightNote($shipment): array
@@ -225,7 +385,6 @@ class SCMAPIController extends Controller
                         </table>';
 
         $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
-
         $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
                     <tr><td><b><u>SHIPMENT DETAILS</u></b></td></tr>
                     </table> <table style="padding-left: 10px">
@@ -287,9 +446,9 @@ class SCMAPIController extends Controller
                         </tr>
                         <tr>
                             <td><b>Tare Weight</b></td>
-                            <td>' . number_format($shipment->TareWeight, 2). ' kg</td>
+                            <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
                             <td><b>Volume Weight</b></td>
-                            <td>' . number_format($shipment->VolumeWeight, 3). ' kg</td>
+                            <td>' . number_format($shipment->VolumeWeight, 3) . ' kg</td>
                         </tr>
                         <tr>
                             <td><b>Net Weight</b></td>
@@ -326,33 +485,15 @@ class SCMAPIController extends Controller
         $pdf->writeHTML($html, true, true, false, false, '');
 
         $name =  $shipment->WeightNoteNo . '-WeightNote.pdf';
-        $path = storage_path() . '/app/WeightNotes/' .$name;
+        $path = storage_path() . '/app/WeightNotes/' . $name;
 
         $storage_path = 'Kenya/WeightNotes/' . $name;
 
-        // $azure_path =
-
         // Close and output PDF document
         $pdf->Output($path, 'F');
+        // TODO: Delete local file path
 
         Storage::disk('azure')->put($storage_path, file_get_contents($path));
-
-        // File::delete($path);
-
-        // update file name and path
-        $shipment->Name = $name;
-        $shipment->FilePath = $storage_path;
-        $shipment->save();
-
-        Log::notice(json_encode($shipment));
-
-        //print the pdf
-        // $printJob = Printing::newPrintTask()
-        //             ->printer(71481926)
-        //             ->file($path)
-        //             ->send();
-        // get the print job id
-        // $printJob->id();
 
         Log::notice('WeightNote ' . substr($shipment->WeightNoteNo, 4) . ' pdf Generated. ' . date('Y-m-d H:m:i'));
         return [$name, $path];

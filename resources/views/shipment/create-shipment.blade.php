@@ -66,7 +66,7 @@
                                 <div class="col-md-6">
                                     <div class="">
                                         <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}}
-                                            Shiper's UPS Account No. </label>
+                                            Shipper's UPS Account No. </label>
                                         <input type="text"
                                             class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                             name="shippersAccountNumber" id="shippersAccountNumber"

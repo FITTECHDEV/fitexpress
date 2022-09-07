@@ -258,7 +258,7 @@ class ShipmentController extends Controller
                     $response[] = array(
                         "label" => $res->Code,
                         "value" => $res->Code,
-                        "Address_City" => $res->Address_City,
+                    "Address_City" => $res->Address_City,
                         "Address_CountryId" => $res->Address_CountryId,
                         "Address_Line1" => $res->Address_Line1,
                         "Address_Line2" => $res->Address_Line2,
@@ -279,6 +279,7 @@ class ShipmentController extends Controller
                 }
             }
         }
+
         return $response;
     }
 

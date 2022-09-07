@@ -25,4 +25,6 @@ Route::post('login', [AuthController::class, 'login']);
 // Route::group(['middleware' => 'api'], function () {
     Route::post('confirm/shipment', [SCMAPIController::class, 'ConfirmShipment']);
     Route::post('ups_weight_details_update', [SCMAPIController::class, 'SCMWeightDetailsUpdate']);
+    Route::post('add-update', [SCMAPIController::class, 'AddOrUpdateProduct']);
+
 // });
