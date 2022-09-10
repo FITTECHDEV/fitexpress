@@ -79,17 +79,18 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
     // push  charges
     $charge_results = DB::select(
         'SET NOCOUNT ON;
-	Declare
-	@ShipmentInfoID as Uniqueidentifier,
-	@Status as Varchar(30),
-	@Remark as Varchar(1000)
-		Exec [dbo].[Sp_AddUPSCharges]
-	@ShipmentInfoID = ?,
-	@status=@status OUTPUT,
-	@Remark =@Remark OUTPUT
-	Select @Status as Status, @Remark as Remark',
-        [$chargeID]
-    );
+        Declare
+        @ShipmentInfoID as Uniqueidentifier,
+        @Status as Varchar(30),
+        @Remark as Varchar(1000)
+            Exec [dbo].[Sp_AddUPSCharges]
+        @ShipmentInfoID = ?,
+        @status=@status OUTPUT,
+        @Remark =@Remark OUTPUT
+        Select @Status as Status, @Remark as Remark',
+            [$chargeID]
+        );
+        // dd($charge_results);
     if ($charge_results[0]->Status != 'Failed') {
         Log::notice($chargeID . " Charges Pushed " . $charge_results[0]->Remark);
         Alert::success('Add Charges', $charge_results[0]->Remark)->persistent(true, false);
@@ -307,6 +308,7 @@ Route::group(['middleware' => 'auth'], function () {
         return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
     });
 
+
     Route::post('/cancel/shipment', [ShipmentController::class, 'cancelShipment']);
 
     Route::post('/whatsapp', function (Request $request) {
@@ -406,7 +408,10 @@ Route::get('/surcharge/check', function () {
  */
 Route::get('/test/{id}', function ($id) {
 
-    abort(404);
+    if (auth()->user()->full_name != "Emmanuel Amanga") {
+        abort(404);
+    }
+    // abort(404);
 
     // $id = 'C88C87F9-15D0-4F97-B9C6-3AD3CEA44A3F';
 
@@ -517,11 +522,11 @@ Route::get('/test/{id}', function ($id) {
     $html2pdf->writeHTML($content);
 
     $receiptFileName = $rcpt . '-Receipt.pdf';
+    $invoice_local_path = public_path('invoices/' . $receiptFileName);
 
-    $html2pdf->Output('invoices/' . $receiptFileName, 'F');
+    $html2pdf->Output($invoice_local_path, 'F');
     // remote path
 
-    $invoice_local_path = public_path('invoices/' . $receiptFileName);
 
     // check if file exists on azure
     $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/' . $receiptFileName);
@@ -533,7 +538,7 @@ Route::get('/test/{id}', function ($id) {
     Alert::success('Receipt Generated and uploaded. !!');
     return redirect()->back();
 
-});
+})->middleware('auth');
 
 Route::get('/scm', function () {
 

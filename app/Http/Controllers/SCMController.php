@@ -37,7 +37,9 @@ class SCMController extends Controller
 
     public function generateToken(): array
     {
-        $scm_url = (App::environment() == 'Production') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+        // $scm_url = (App::environment() == 'Production') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+        $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+
         $curl = curl_init();
         // FIXME : move username and password to env
         curl_setopt_array($curl, array(
@@ -69,7 +71,6 @@ class SCMController extends Controller
     {
         // generate token
         $token = $this->generateToken();
-
         // Get data from the DB.
 
         $booking_data = DB::select('SET NOCOUNT ON;
@@ -382,8 +383,10 @@ class SCMController extends Controller
         // if token is generated then execute
         if ($token['status']) {
 
-            $scm_push_url = (App::environment() == 'Production') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
-        //    dd($scm_url);
+            // $scm_push_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
+            $scm_push_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/api/v1/Booking/ProcessBooking' : 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking';
+
+            //    dd($scm_url);
             $curl = curl_init();
             curl_setopt_array($curl, array(
                 CURLOPT_URL => $scm_push_url,
@@ -406,7 +409,7 @@ class SCMController extends Controller
             ));
 
             $response = curl_exec($curl);
-            dd($response);
+            // dd($response);
             // check for curl errors
             if (curl_errno($curl)) {
                 $error_msg = curl_error($curl);
@@ -422,7 +425,7 @@ class SCMController extends Controller
             $json = json_encode($xml);
             $xml_array_response = json_decode($json, TRUE);
 
-            dd($xml);
+            // dd($xml);
             if (count($xml_array_response) == 1 && in_array('Message', array_keys($xml_array_response))) {
                 $this->info(json_encode($xml_array_response));
                 Log::warning(json_encode($xml_array_response['Message']));

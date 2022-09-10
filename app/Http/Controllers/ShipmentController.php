@@ -250,7 +250,7 @@ class ShipmentController extends Controller
             $query = $accountNo;
         }
 
-        $results = DB::select("EXEC [dbo].[sp_UPSClientList] @Filter = ?", [$query]);
+        $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_UPSClientList] @Filter = ?", [$query]);
 
         $response = [];
         if (count($results) > 0) {
@@ -1192,10 +1192,12 @@ class ShipmentController extends Controller
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
             $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" => $account->userProfile->ShippingAccount)));
+
             // decrypt logins
             $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
             $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
             $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
+
             // dd($upsLoginPassword,$upsLoginId,$upsApiId,$account->userProfile->ShippingAccount);
             // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
             $api = new Shipping($upsApiId, $upsLoginId, $upsLoginPassword, env('UPS_SANDBOX', true));
@@ -1296,11 +1298,13 @@ class ShipmentController extends Controller
                 curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
                 $result = curl_exec($curl);
 
+
                 $retry = 0;
                 while (curl_errno($curl) == 28 && $retry < 3) {
                     $result = curl_exec($curl);
                     $retry++;
                 }
+
 
                 $filename = $track . '-AWB-label(s).pdf';
                 if (curl_getinfo($curl, CURLINFO_HTTP_CODE) == 200) {
