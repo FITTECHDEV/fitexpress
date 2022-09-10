@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\UploadFileToAzure;
 use App\Mail\LabelGenerated;
+use App\Mail\RequestToCancelShipment;
 use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
@@ -258,7 +259,7 @@ class ShipmentController extends Controller
                     $response[] = array(
                         "label" => $res->Code,
                         "value" => $res->Code,
-                    "Address_City" => $res->Address_City,
+                        "Address_City" => $res->Address_City,
                         "Address_CountryId" => $res->Address_CountryId,
                         "Address_Line1" => $res->Address_Line1,
                         "Address_Line2" => $res->Address_Line2,
@@ -807,7 +808,6 @@ class ShipmentController extends Controller
 
             $SurchargeCheck = $data['surchargeCheck'];
             $SurchargeType = $data['surchargeType'];
-
         }
         $response = DB::select(
             "SET NOCOUNT ON;
@@ -1297,7 +1297,7 @@ class ShipmentController extends Controller
                 $result = curl_exec($curl);
 
                 $retry = 0;
-                while(curl_errno($curl) == 28 && $retry < 3){
+                while (curl_errno($curl) == 28 && $retry < 3) {
                     $result = curl_exec($curl);
                     $retry++;
                 }
@@ -1576,9 +1576,9 @@ class ShipmentController extends Controller
             'stretchtext' => 4
         );
         $track_receipt_no = '';
-        if($waybillno != null){
+        if ($waybillno != null) {
             $track_receipt_no = $waybillno;
-        }else{
+        } else {
             $track_receipt_no = $shipment->localTrackingNo();
         }
 
@@ -2516,9 +2516,11 @@ class ShipmentController extends Controller
         // dd($tracking_number);
         try {
 
-            $tracking = new Tracking(env('UPS_ACCESS_KEY'), env('UPS_USER_ID'), env('UPS_PASSWORD'));
+            $tracking = new Tracking(config('fitexpress.ups_access_key'), config('fitexpress.ups_user_id'),
+            config('fitexpress.ups_password'));
+
             $track =  $tracking->track($tracking_number)->Package->Activity;
-            // dd($track);
+
             return response()->json([
                 'trackingNumber' => $tracking_number,
                 'track' => $track,
@@ -2575,7 +2577,7 @@ class ShipmentController extends Controller
         $surcharge = [];
         if ($request_all['ServiceType'] != 'Local') {
             $surcharge = $this->checkSurcharge($data);
-        }else{
+        } else {
             $surcharge = [
                 'surcharge' => false,
                 'type' => '',
@@ -2626,8 +2628,8 @@ class ShipmentController extends Controller
         $criteria = $data['criteria']; // City
         // dd($countrycode, $zipcode, $criteria,);
         // dd(empty($criteria));
-        if(empty($criteria) || ($criteria == 'null')){
-        return [
+        if (empty($criteria) || ($criteria == 'null')) {
+            return [
                 'surcharge' => false,
                 'type' => '',
                 'remark' => 'Surcharge Not Applicable.',
@@ -2644,5 +2646,218 @@ class ShipmentController extends Controller
         $surcharge = new Surcharge();
         $results = $surcharge->surchargeCheck($countrycode, $zipcode, $criteria);
         return $results;
+    }
+
+    /**
+     * cancelShipment
+     *
+     * @param  mixed $request
+     * @return void
+     */
+    public function cancelShipment(Request $request)
+    {
+        // check authorization
+        if (!Auth::user()->canCancelShipment() && !empty($request->shipmentID)) {
+            Alert::warning('You are unauthorised to cancel shipmets. !!')->persistent(true, false);
+            return redirect()->back();
+        }
+        /**
+         * 1. cancel UPS >
+         *                  true > cancel SCM
+         *                                     true > cancel local
+         *                  false > update Status [pending_cancel_UPS] > send email () > listen to schedular for updates
+         *                                      false > update Status [pending_cancel_SCM]
+         * ups
+         * scm
+         * local -> id
+         */
+        try {
+            $remarks = [];
+            // $ship = new \App\Models\Shipment();
+            //
+            // $availability = ($ship->isSiteAvailible($cancel_url));
+            // if (!$availability) {
+            //     return response()->json([
+            //         "TransactionReference" => [],
+            //         "ResponseStatusCode" => "0",
+            //         "ResponseStatusDescription" => "Failure",
+            //         "Error" => [
+            //             "ErrorSeverity" => "Hard",
+            //             "ErrorCode" => "500",
+            //             "ErrorDescription" => "Server Not Found."
+            //         ]
+            //     ]);
+            // }
+            // $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
+            $shipmentIdentificationNumber = "1Z3WW8700422217249";
+
+            // $shipmentIdentificationNumber
+
+            $xml_array_response = $this->voidShipmentUPS($shipmentIdentificationNumber);
+
+            Log::info(json_encode($xml_array_response));
+
+            if ($xml_array_response[0]['Response']['ResponseStatusCode'] == 1) {
+                Log::notice('Shipment was voided on UPS.');
+                //cancell the shipment on scm
+                // todo: test cacelation on SCM
+                $cancel_status = DB::select(
+                        'SET NOCOUNT ON;
+                        Declare
+                        @ShipmentInfoID as Uniqueidentifier,
+                        @Status as Varchar(20),
+                        @Remark as Varchar(100)
+                            Exec [dbo].[sp_SCMBookingCancellation]
+                        @ShipmentInfoID = ?,
+                        @status=@status OUTPUT,
+                        @Remark =@Remark OUTPUT
+                        Select @Status as Status, @Remark as Remark',
+                        [$request->shipmentID]
+                    );
+
+                Log::info($cancel_status[0]->Remark);
+
+                // update shipment status to cancelled
+                $this->udpateVoidedShipment($request->shipmentID,"Cancelled", $request->cancelReason);
+
+            } else {
+                // Update shipment status
+                $this->udpateVoidedShipment($request->shipmentID,"PendingCancelled", $request->cancelReason);
+
+                // get shipment number
+                $shipmentNumber = DB::table('FIT_ExpressShipmentInfo')
+                    ->where('id', $request->shipmentID)
+                    ->pluck('UPSShipmentNo');
+
+                // send an email to ups admin
+                Mail::to('it3@freight-in-time.com')
+                    ->send(new RequestToCancelShipment($shipmentIdentificationNumber, $shipmentNumber[0]));
+
+            }
+        } catch (Exception $th) {
+            // Log::warning($th);
+            return response()->json([
+                "TransactionReference" => [],
+                "ResponseStatusCode" => "0",
+                "ResponseStatusDescription" => "Failure",
+                "Error" => [
+                    "ErrorSeverity" => "Hard",
+                    "ErrorCode" => "500",
+                    "ErrorDescription" => $th->getMessage()
+                ]
+            ]);
+        }
+
+        Log::info(json_encode($xml_array_response[0]['Response']));
+
+        return response()->json($xml_array_response[0]['Response']);
+    }
+
+    /**
+     * voidShipmentUPS
+     *
+     * @param  mixed $tracking_no
+     * @return void
+     */
+    /**
+     * voidShipmentUPS
+     *
+     * @param  mixed $tracking_no
+     * @return array
+     */
+    public function voidShipmentUPS($tracking_no): array
+    {
+
+        // decrypt logins
+        $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
+        $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
+        $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
+        $cancel_url = config('fitexpress.ups_cancel_shipment_debug') ? config('fitexpress.ups_void_test_url') : config('fitexpress.ups_void_prod_url');
+
+
+        $xml_row = '<?xml version="1.0" encoding="UTF-8"?>
+                         <AccessRequest xml:lang="en-US">
+                            <AccessLicenseNumber>' . $upsApiId . '</AccessLicenseNumber>
+                            <UserId>' . $upsLoginId . '</UserId>
+                            <Password>' . $upsLoginPassword . '</Password>
+                         </AccessRequest>
+                      <?xml version="1.0" encoding="UTF-8"?>
+                      <VoidShipmentRequest>
+                        <Request>
+                           <RequestAction>1</RequestAction>
+                        </Request>
+                           <ShipmentIdentificationNumber>1Z12345E0392508488</ShipmentIdentificationNumber>
+                      </VoidShipmentRequest>';
+
+
+         // 1Z12345E0390817264 //Request is processed, and shipment is voided.
+        // 1Z12345E0392508488 //Error 190101, Time for voiding has expired.
+        // 1Z12345E1290420899 //Error 190103, A completed order cannot be voided.
+
+        $clean_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $xml_row);
+
+        $curl = curl_init();
+
+        curl_setopt_array($curl, array(
+            CURLOPT_URL => $cancel_url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => $xml_row,
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/xml, application/x-www-form-urlencoded, charset=utf-8',
+                "Content-Length: " . strlen($xml_row),
+                "Connection: keep-alive",
+                "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            ),
+        ));
+
+        $response = curl_exec($curl);
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+        /** retry link access */
+        $retry = 0;
+        while ((curl_errno($curl) == 28 || curl_errno($curl) == 22 || $httpCode != 200) && $retry < 3) {
+            $response = curl_exec($curl);
+            $retry++;
+        }
+
+        // check for curl errors
+        if (curl_errno($curl)) {
+            $error_msg = curl_error($curl);
+        }
+
+        curl_close($curl);
+
+        if (isset($error_msg)) {
+            Log::warning($error_msg);
+        }
+
+        $xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
+        $json = json_encode($xml);
+        $xml_array_response = json_decode($json, TRUE);
+
+        return  [$xml_array_response, $httpCode];
+    }
+
+    public function voidShipmentSCM($tracking_no)
+    {
+    }
+
+    public function udpateVoidedShipment($shipmentID, $status = "Cancelled", $cancel_reason = "Default")
+    {
+        DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
+            ->update([
+                'ShipmentStatus' => $status,
+                'IsDeleted' => 0,
+                'IsActive' => 1,
+                'CancelledOn' => Carbon::now()->toDateTimeString(),
+                'CancelledBy' => Auth::user()->full_name,
+                'CancelReason' => $cancel_reason,
+            ]);
     }
 }

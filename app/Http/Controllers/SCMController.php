@@ -333,7 +333,8 @@ class SCMController extends Controller
              </Message>';
 
 
-        $booking_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
+
+             $booking_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
 
         // dd($booking_xml);
         libxml_use_internal_errors(true);

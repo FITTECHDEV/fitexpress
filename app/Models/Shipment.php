@@ -26,11 +26,19 @@ class Shipment extends Model
 
         // Get response
         $response = curl_exec($curlInit);
+        $httpCode = curl_getinfo($curlInit, CURLINFO_HTTP_CODE);
+
+        /** retry link access */
+        $retry = 0;
+        while((curl_errno($curlInit) == 28 || curl_errno($curlInit) == 22 || $httpCode != 200) && $retry < 3){
+            $response = curl_exec($curlInit);
+            $retry++;
+        }
 
         // Close a cURL session
         curl_close($curlInit);
 
-        return $response?true:false;
+        return $httpCode == 200 ? true : false;
     }
 
 }
