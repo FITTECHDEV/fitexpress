@@ -415,7 +415,9 @@
             });
 
             $('#pending').on('click', function() {
-                searchTable('Pending');
+                // searchTable('Pending');
+                shipmentTable.column(11).search(param)
+                    .draw();
             });
             $('#submitted').on('click', function() {
                 searchTable('Submitted');

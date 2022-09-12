@@ -2692,8 +2692,9 @@ class ShipmentController extends Controller
             //         ]
             //     ]);
             // }
-            // $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
-            $shipmentIdentificationNumber = "1Z3WW8700422217249";
+            $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
+            // dd($shipmentIdentificationNumber);
+            // $shipmentIdentificationNumber = "1Z3WW8700422217249";
 
             // $shipmentIdentificationNumber
 
@@ -2723,10 +2724,12 @@ class ShipmentController extends Controller
 
                 // update shipment status to cancelled
                 $this->udpateVoidedShipment($request->shipmentID,"Cancelled", $request->cancelReason);
+                Log::info("Shipment Voided locally.");
 
             } else {
                 // Update shipment status
-                $this->udpateVoidedShipment($request->shipmentID,"PendingCancelled", $request->cancelReason);
+                $this->udpateVoidedShipment($request->shipmentID,"PendingCancel", $request->cancelReason);
+                Log::info("Shipment Void locally updated to pendingcancel.");
 
                 // get shipment number
                 $shipmentNumber = DB::table('FIT_ExpressShipmentInfo')
@@ -2734,8 +2737,10 @@ class ShipmentController extends Controller
                     ->pluck('UPSShipmentNo');
 
                 // send an email to ups admin
-                Mail::to('it3@freight-in-time.com')
+                Mail::to(['it3@freight-in-time.com', 'amay@freight-in-time.com', 'sotieno@ups.com'])
                     ->send(new RequestToCancelShipment($shipmentIdentificationNumber, $shipmentNumber[0]));
+
+                Log::info("MAil Sent to UPS admn.");
 
             }
         } catch (Exception $th) {
@@ -2790,7 +2795,7 @@ class ShipmentController extends Controller
                         <Request>
                            <RequestAction>1</RequestAction>
                         </Request>
-                           <ShipmentIdentificationNumber>1Z12345E0392508488</ShipmentIdentificationNumber>
+                           <ShipmentIdentificationNumber>'.$tracking_no.'</ShipmentIdentificationNumber>
                       </VoidShipmentRequest>';
 
 
@@ -2823,9 +2828,11 @@ class ShipmentController extends Controller
         $response = curl_exec($curl);
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
+        Log::info($httpCode);
+
         /** retry link access */
         $retry = 0;
-        while ((curl_errno($curl) == 28 || curl_errno($curl) == 22 || $httpCode != 200) && $retry < 3) {
+        while ((curl_errno($curl) == 28 || curl_errno($curl) == 22 || $httpCode != 200) && $retry < 2) {
             $response = curl_exec($curl);
             $retry++;
         }

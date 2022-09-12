@@ -30,6 +30,7 @@ class SCMAPIController extends Controller
      */
     public function ConfirmShipment(Request $request)
     {
+        Log::notice($request);
 
         $shipmentID = $request->ShipmentID;
         $productID = $request->ProductID;
@@ -40,13 +41,14 @@ class SCMAPIController extends Controller
             @ShipmentID as uniqueidentifier,
             @Remark as Varchar(1000),
             @Status as Varchar(100)
-            EXEC dbo.sp_ShipmentInfo
+                EXEC dbo.sp_ShipmentInfo
             @ShipmentNo = ?,
-            @ProductID = ? ",
+            @ProductID = ?",
             [
                 $shipmentID, $productID
             ]
         );
+        Log::info(json_encode($results));
 
         $status = (count($results) > 0) ? ((count((array)$results[0]) >= 1) ? true : false) : true;
 
