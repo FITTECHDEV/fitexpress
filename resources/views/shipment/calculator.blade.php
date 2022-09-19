@@ -620,11 +620,11 @@
                 var vol_weight = 0;
                 var vol = package_height.map(function(x, index) {
                                 var curMult = x * package_length[index] * package_width[index];
-                                return curMult;
+                                return parseFloat(curMult).toFixed(3);
                             });
-
-                            vol.forEach(function(num){vol_weight+=parseFloat(num) || 0;});
-
+                    vol.forEach(function(num){
+                            vol_weight+=parseFloat(num) || 0;
+                        });
 
                 /*console.log(package_height, package_length, package_width, me_weight, vol_weight);
                 console.log(vol_weight/5000);*/
@@ -654,8 +654,8 @@
                 data.WeightinKG = (me_weight > (vol_weight / 5000)) ? me_weight : (vol_weight / 5000);
                 /* clean up the table > append new data*/
                 $('#package_weight').val(me_weight);
-                $('#chargeableWeight').val(data.WeightinKG);
-                $('#volumetricWeight').val((vol_weight / 5000));
+                $('#chargeableWeight').val(parseFloat(data.WeightinKG).toFixed(2));
+                $('#volumetricWeight').val(parseFloat(vol_weight / 5000).toFixed(3));
 
             });
 

@@ -5,6 +5,7 @@ namespace App\Console;
 use Illuminate\Console\Application;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\App;
 
 class Kernel extends ConsoleKernel
 {
@@ -28,8 +29,14 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
-        $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
-        $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
+        if (App::environment() == "PRODUCTION") {
+            $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
+            $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
+        }else{
+            $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
+            // $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
+        }
+
     }
 
     /**

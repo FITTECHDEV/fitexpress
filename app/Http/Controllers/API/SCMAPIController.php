@@ -48,8 +48,13 @@ class SCMAPIController extends Controller
             ]
         );
 
-        $status = (count($results) > 0) ? ((count((array)$results[0]) >= 1) ? true : false) : true;
+        $status = (count($results) > 0) ? ((count((array)$results[0]) >= 1) ? true : false) : false;
+        if (str_contains(array_values((array)$results[0])[0],'Failed')) {
+            $status = false;
+        }
 
+// Log::info('confirm '.json_encode($results)."".$status." ".count($results));
+// Log::info(" request ".json_encode($request));
         $finals = [];
         foreach ($results as $key => $result) {
             $finals[$key] = (array) $result;
@@ -101,10 +106,10 @@ class SCMAPIController extends Controller
             'ID' => $id,
             'WeightNoteNo' => $NewWeighNoteNo, // ag
             // 'ShipmentNo' => $validated['ProcessNumber'],
-            'ShipmentNo' => $validated['ProcessNumber'],
+            'ShipmentNo' => strtoupper($validated['ProcessNumber']) ,
             'ShipmentID' => $validated['SHIPMENTID'],
             'EquipmentType' => $validated['EquipmentType'],
-            'EquipmentNumber' => $validated['EquipmentNo'],
+            'EquipmentNumber' => strtoupper($validated['EquipmentNo']),
             'MachineWeight' => $validated['scannedWeight'],
             'TareWeight' => $validated['tearWeight'], // tear weight
             'GrossWeight' => $validated['actualWeight'], // actual weight
@@ -215,6 +220,11 @@ class SCMAPIController extends Controller
      */
     public function generateWeightNote($shipment): array
     {
+
+    $qty = DB::table('FIT_ShipmentWeightLineItems')
+        ->where('ShipmentWeightID', $shipment->ID)
+        ->sum('Quantity');
+
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
         // set document information
@@ -263,96 +273,96 @@ class SCMAPIController extends Controller
 
         $params = $pdf->serializeTCPDFtagParameters([$shipment->WeightNoteNo, "C128", '3', '3', 50, 25, 0.4, $style, "N"]);
 
-        $html = '<table style="border: 2px solid black; margin: 5px;">
-                    <table style="font-size:15px;padding-top: 3px;padding-left: 5px;">
-                        <tr>
-                            <td>
-                                <img src="/images/logo2.png" alt="" style="padding-top: 10px">
-                            </td>
-                            <td >
-                                Freight In Time <br>
-                                FIT Building <br>
-                                JKIA, Second Freight Lane <br>
-                                Nairobi, Kenya <br>
-                                fitsales@freight-in-time.com <br>
-                            </td>
-                            <td style="text-align:center">
-                                <tcpdf method="write1DBarcode" params="' . $params . '" />
-                            </td>
-                        </tr>
-                        </table>';
+        $html = '<table style="border: 2px solid black; margin: 5px;"><table style="font-size:15px;padding-top: 3px;padding-left: 5px;">
+            <tr>
+                <td>
+                    <img src="/images/logo2.png" alt="" style="padding-top: 10px">
+                </td>
+                <td >
+                    Freight In Time <br>
+                    FIT Building <br>
+                    JKIA, Second Freight Lane <br>
+                    Nairobi, Kenya <br>
+                    fitsales@freight-in-time.com <br>
+                </td>
+                <td style="text-align:center">
+                    <tcpdf method="write1DBarcode" params="' . $params . '" />
+                </td>
+            </tr>
+            </table>';
 
         $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
-        $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
-                    <tr><td><b><u>SHIPMENT DETAILS</u></b></td></tr>
-                    </table> <table style="padding-left: 10px">
-                            <tr>
-                                <td><b>Shipment No.</b></td>
-                                <td>' . $shipment->ShipmentNo . '</td>
-                                <td><b>Date</b></td>
-                                <td>' . date('d/m/Y', strtotime($shipment->CreatedOn)) . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Shipper</b></td>
-                                <td>' . $shipment->Shipper . '</td>
-                                <td><b>Consignee</b></td>
-                                <td>' . $shipment->Consignee . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Agent</b></td>
-                                <td>' . $shipment->Agent . '</td>
-                                <td><b>Booking No.</b></td>
-                                <td>' . $shipment->BookingNumber . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Master No.</b></td>
-                                <td>' . $shipment->MasterNumber . '</td>
-                                <td><b>House No.</b></td>
-                                <td>' . $shipment->HouseNumber . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Equipment No.</b></td>
-                                <td>' . $shipment->EquipmentNumber . '</td>
-                                <td><b>Device Name</b></td>
-                                <td>' . $shipment->DeviceName . '</td>
-                            </tr>
-                            <tr>
-                                <td colspan="4">
-                                    <hr style="height:1px; margin:10px">
-                                </td>
-                            </tr>
-                        </table>';
-        $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
+        $html .= '<table style="font-size: 14px; padding-left: 10px; margin-bottom: 5px;">
+                <tr><td><b><u>SHIPMENT DETAILS</u></b></td></tr>
+                </table>
+                <table style="padding-left: 10px; width:100%;">
+                        <tr>
+                            <td style="width:20%;"><b>Shipment No.</b></td>
+                            <td style="width:200px;">' . $shipment->ShipmentNo . '</td>
+                            <td style="width:18%;"><b>Date</b></td>
+                            <td style="width:200px;">' . date('d/m/Y', strtotime($shipment->CreatedOn)) . '</td>
+                        </tr>
+                        <tr>
+                            <td><b>Shipper</b></td>
+                            <td>' . $shipment->Shipper . '</td>
+                            <td><b>Consignee</b></td>
+                            <td>' . $shipment->Consignee . '</td>
+                        </tr>
+                        <tr>
+                            <td><b>Agent</b></td>
+                            <td>' . $shipment->Agent . '</td>
+                            <td><b>Booking No.</b></td>
+                            <td>' . $shipment->BookingNumber . '</td>
+                        </tr>
+                        <tr>
+                            <td><b>Master No.</b></td>
+                            <td>' . $shipment->MasterNumber . '</td>
+                            <td><b>House No.</b></td>
+                            <td>' . $shipment->HouseNumber . '</td>
+                        </tr>
+                        <tr>
+                            <td><b>Equipment No.</b></td>
+                            <td>' . $shipment->EquipmentNumber . ' ('.$shipment->EquipmentType.')</td>
+                            <td><b>Device Name</b></td>
+                            <td>' . $shipment->DeviceName . '</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4">
+                                <hr style="height:1px; margin:10px">
+                            </td>
+                        </tr>
+                    </table>';
+                    $html .= '<table style="font-size: 14px; padding: 2px; margin-bottom: 5px;">
                     <tr>
                         <td><b>
                             <u>WEIGHT DETAILS</u>
                         </b></td>
                     </tr>
                     </table>
-                    <table style="padding-left: 10px">
+                    <table style="padding-left: 10px; width:100%;">
                         <tr>
-                            <td><b>Shipment Weight.</b></td>
-                            <td>' . number_format($shipment->ShipmentWeight, 2) . ' kg</td>
-                            <td><b>Dimension</b></td>
-                            <td>' . number_format($shipment->Length, 2) . ' X ' . number_format($shipment->Width, 2) . ' X ' . number_format($shipment->Height, 2) . ' cm</td>
+                            <td style="width:20%;"><b>Shipment QTY.</b></td>
+                            <td style="width:200px">' . $qty . ' PKG(s)</td>
+                            <td style="width:18%;"><b>Volume</b></td>
+                            <td style="width:200px">' . number_format($shipment->Volume, 3) . ' cm<sup>3</sup></td>
                         </tr>
                         <tr>
                             <td><b>Gross Weight</b></td>
                             <td>' . $shipment->MachineWeight . ' kg</td>
-                            <td><b>Volume</b></td>
-                            <td>' . number_format($shipment->Volume, 3) . ' cm<sup>3</sup></td>
-                        </tr>
-                        <tr>
-                            <td><b>Tare Weight</b></td>
-                            <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
                             <td><b>Volume Weight</b></td>
                             <td>' . number_format($shipment->VolumeWeight, 3) . ' kg</td>
                         </tr>
                         <tr>
-                            <td><b>Net Weight</b></td>
-                            <td>' . number_format($shipment->GrossWeight, 2) . ' kg</td>
+                            <td><b>Tare Weight</b></td>
+                            <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
                             <td><b>Chargeble Weight</b></td>
                             <td>' . number_format($shipment->ChargeableWeight, 2) . ' kg</td>
+                        </tr>
+                        <tr>
+                            <td><b>Net Weight</b></td>
+                            <td>' . number_format($shipment->GrossWeight, 2) . ' kg</td>
+                            <td></td>
+                            <td></td>
                         </tr>
                         <tr>
                             <td colspan="4">
@@ -360,13 +370,13 @@ class SCMAPIController extends Controller
                             </td>
                         </tr>
                     </table>
-                    <table style="padding-left: 10px;">
+                    <table style="padding-left: 10px; width: 100%;">
                     <tr><td colspan="4"><b><u>OFFICE USE</u></b></td></tr>
                         <tr>
-                            <td><b>Weighing Done By.</b></td>
-                            <td>' . $shipment->CreatedBy . '</td>
-                            <td><b>Weighing Done On</b></td>
-                            <td>' . date('d/m/Y H:m:i', strtotime($shipment->CreatedOn)) . '</td>
+                            <td style="width:20%;"><b>Weighing Done By.</b></td>
+                            <td style="width:200px;">' . $shipment->CreatedBy . '</td>
+                            <td style="width:20%;"><b>Weighing Done On</b></td>
+                            <td style="width:200px;">' . date('d/m/Y H:m:i', strtotime($shipment->CreatedOn)) . '</td>
                         </tr>
                         <tr>
                             <td colspan="4" style="text-align: center; padding-top: 8px">
@@ -378,9 +388,6 @@ class SCMAPIController extends Controller
                         </tr>
                     </table>
                 </table>';
-
-
-                // output the HTML content
         $pdf->writeHTML($html, true, true, false, false, '');
 
         $name =  $shipment->WeightNoteNo . '-WeightNote.pdf';
@@ -397,7 +404,7 @@ class SCMAPIController extends Controller
 
         Log::notice('WeightNote ' . substr($shipment->WeightNoteNo, 4) . ' pdf Generated. ' . date('Y-m-d H:m:i'));
 
-        return [$name, $path];
+        return [$name, $storage_path];
     }
 
     public function AddOrUpdateProduct(Request $request)
@@ -415,7 +422,7 @@ class SCMAPIController extends Controller
         $Width = $request->Width;
         $Height = $request->Height;
         $DIMUOM = $request->DIMUOM;
-        $TotalGrossWeight = $request->TotalGrossWeight;
+        $GrossWt = $request->TotalGrossWeight;
         $WHTUOM = $request->WHTUOM;
 
         Log::info(json_encode([
@@ -429,7 +436,7 @@ class SCMAPIController extends Controller
             $Width,
             $Height,
             $DIMUOM,
-            $TotalGrossWeight,
+            $GrossWt,
             $WHTUOM,
         ]));
 
@@ -446,7 +453,7 @@ class SCMAPIController extends Controller
                 @Width as decimal(8,2),
                 @Height as decimal(8,2),
                 @DIMUOM as Char(3),
-                @TotalGrossWeight as decimal(8,2),
+                @GrossWt as decimal(8,2),
                 @WHTUOM as Char(3),
                 @Status as Varchar(20),
 	            @Remark as Varchar(1000)
@@ -461,7 +468,7 @@ class SCMAPIController extends Controller
                 @Width = ?,
                 @Height = ?,
                 @DIMUOM = ?,
-                @TotalGrossWeight = ?,
+                @GrossWt = ?,
                 @WHTUOM = ? ,
                 @Status = @Status Output ,
                 @Remark = @Remark Output
@@ -477,7 +484,7 @@ class SCMAPIController extends Controller
                 $Width,
                 $Height,
                 'CMS',
-                $TotalGrossWeight,
+                $GrossWt,
                 $WHTUOM,
             ]
         );
