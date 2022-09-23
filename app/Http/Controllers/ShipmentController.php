@@ -2692,8 +2692,11 @@ class ShipmentController extends Controller
             //         ]
             //     ]);
             // }
-            // $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
-            $shipmentIdentificationNumber = "1Z3WW8700422217249";
+            $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
+            // $shipmentIdentificationNumber = "1Z3WW8700422217249";
+            // 1Z12345E0390817264 //Request is processed, and shipment is voided.
+        // 1Z12345E0392508488 //Error 190101, Time for voiding has expired.
+        // 1Z12345E1290420899 //Error 190103, A completed order cannot be voided.
 
             // $shipmentIdentificationNumber
 
@@ -2790,11 +2793,11 @@ class ShipmentController extends Controller
                         <Request>
                            <RequestAction>1</RequestAction>
                         </Request>
-                           <ShipmentIdentificationNumber>1Z12345E0392508488</ShipmentIdentificationNumber>
+                           <ShipmentIdentificationNumber>'.$tracking_no.'</ShipmentIdentificationNumber>
                       </VoidShipmentRequest>';
 
 
-         // 1Z12345E0390817264 //Request is processed, and shipment is voided.
+        // 1Z12345E0390817264 //Request is processed, and shipment is voided.
         // 1Z12345E0392508488 //Error 190101, Time for voiding has expired.
         // 1Z12345E1290420899 //Error 190103, A completed order cannot be voided.
 

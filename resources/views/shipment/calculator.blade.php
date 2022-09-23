@@ -620,7 +620,7 @@
                 var vol_weight = 0;
                 var vol = package_height.map(function(x, index) {
                                 var curMult = x * package_length[index] * package_width[index];
-                                return parseFloat(curMult).toFixed(3);
+                                return parseFloat(curMult).toFixed(2);
                             });
                     vol.forEach(function(num){
                             vol_weight+=parseFloat(num) || 0;
@@ -655,7 +655,7 @@
                 /* clean up the table > append new data*/
                 $('#package_weight').val(me_weight);
                 $('#chargeableWeight').val(parseFloat(data.WeightinKG).toFixed(2));
-                $('#volumetricWeight').val(parseFloat(vol_weight / 5000).toFixed(3));
+                $('#volumetricWeight').val(parseFloat(vol_weight / 5000).toFixed(2));
 
             });
 
