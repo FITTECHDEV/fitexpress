@@ -16,13 +16,14 @@
                 <th>File Respond Received</th>
                 <th>Charge Respond</th>
                 <th>Document Respond</th>
+                <th>Submitted On</th>
                 <th>Triggered By</th>
                 <th>Triggered On</th>
             </thead>
             <tbody>
                 @forelse ($subDetails as $subDetail)
                     <tr>
-                        <td>{{ $subDetail->ReferenceNo }}</td>
+                        <td><a target="__blank" href="/shipment/{{ $subDetail->ExpressShipmentInfoID }}">{{ $subDetail->ReferenceNo }}</a></td>
                         <td>
                             <a target="_blank" href="{{ URL::signedRoute('download-xml', [$subDetail->Id]) }}"
                                 class="text-sm">XML File <i class="mdi mdi-download"></i>
@@ -71,6 +72,7 @@
                                 Success
                             @endif
                         </td>
+                        <td>{{ $subDetail->CreatedOn }}</td>
                         <td>{{ $subDetail->CreatedBy }}</td>
                         <td>{{ $subDetail->LastModifiedOn }}</td>
                     </tr>

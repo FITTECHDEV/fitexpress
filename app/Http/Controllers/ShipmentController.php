@@ -306,7 +306,15 @@ class ShipmentController extends Controller
         $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
-        // dd($request->waybillno);
+
+        if(isset($request->waybillno) || $request->waybillno != ''){
+            // dd('yeah');
+           $request->validate([
+                'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
+           ]);
+        //    dd('erer');
+        }
+
         //Log::info('post received 1');
         // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
@@ -411,6 +419,9 @@ class ShipmentController extends Controller
         // check weather it is local or export
 
         try {
+            // if (!$this->confirmLocalWaybilID()) {
+            //     # code...
+            // }
             $authUser = Auth::user();
             DB::beginTransaction();
 
@@ -691,6 +702,7 @@ class ShipmentController extends Controller
         if ($request->complete) {
             // if shipment is local
             if ($request->serviceType == "Local") {
+                // todo: confirm shipment local number
                 // create local shipment waybill
                 $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id, $request->waybillno);
                 //Log::info('Local shipment processed. 10');
@@ -2018,6 +2030,13 @@ class ShipmentController extends Controller
 
         $packageSummary = [];
         $packages = [];
+        if(isset($request->waybillno) || $request->waybillno != ''){
+            // dd('yeah');
+           $request->validate([
+                'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
+           ]);
+        //    dd('erer');
+        }
         // dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
             //file size
@@ -2695,8 +2714,8 @@ class ShipmentController extends Controller
             $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
             // $shipmentIdentificationNumber = "1Z3WW8700422217249";
             // 1Z12345E0390817264 //Request is processed, and shipment is voided.
-        // 1Z12345E0392508488 //Error 190101, Time for voiding has expired.
-        // 1Z12345E1290420899 //Error 190103, A completed order cannot be voided.
+            // 1Z12345E0392508488 //Error 190101, Time for voiding has expired.
+            // 1Z12345E1290420899 //Error 190103, A completed order cannot be voided.
 
             // $shipmentIdentificationNumber
 
@@ -2866,5 +2885,16 @@ class ShipmentController extends Controller
                 'CancelledBy' => Auth::user()->full_name,
                 'CancelReason' => $cancel_reason,
             ]);
+    }
+
+    public function confirmLocalWaybilID($waybillID)
+    {
+        // if (!$request->ajax()) {
+            // $waybillID = $request->waybillID;
+
+           return DB::table('FIT_ExpressShipmentInfo')
+                    ->where('UPSShipmentNo', $waybillID)->exists();
+
+        // }
     }
 }

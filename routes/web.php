@@ -310,6 +310,7 @@ Route::group(['middleware' => 'auth'], function () {
 
 
     Route::post('/cancel/shipment', [ShipmentController::class, 'cancelShipment']);
+    // Route::post('/confirm/local/waybillid', [ShipmentController::class, 'confirmLocalWaybilID']);
 
     Route::post('/whatsapp', function (Request $request) {
 

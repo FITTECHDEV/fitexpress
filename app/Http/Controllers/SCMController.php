@@ -28,7 +28,7 @@ class SCMController extends Controller
         if (!\request()->hasValidSignature()) {
             abort(401);
         }
-
+        
         $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')
                         ->paginate(1000);
 
