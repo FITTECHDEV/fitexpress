@@ -2747,12 +2747,12 @@ class ShipmentController extends Controller
                 Log::info($cancel_status[0]->Remark);
 
                 // update shipment status to cancelled
-                $this->udpateVoidedShipment($request->shipmentID,"Cancelled", $request->cancelReason);
+                $this->udpateVoidedShipment($request->shipmentID,"Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
                 Log::info("Shipment Voided locally.");
 
             } else {
                 // Update shipment status
-                $this->udpateVoidedShipment($request->shipmentID,"PendingCancel", $request->cancelReason);
+                $this->udpateVoidedShipment($request->shipmentID,"PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);
                 Log::info("Shipment Void locally updated to pendingcancel.");
 
                 // get shipment number
@@ -2883,8 +2883,19 @@ class ShipmentController extends Controller
     {
     }
 
-    public function udpateVoidedShipment($shipmentID, $status = "Cancelled", $cancel_reason = "Default")
+    public function udpateVoidedShipment($shipmentID, $status = "Cancelled",
+                                            $cancel_reason = null,
+                                            $cancelCode = null,
+                                            $cancellID = null)
     {
+        // if($cancel_reason != null && $cancelCode != null && $cancellID != null){
+        //     DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
+        //     ->update([
+        //         'CancelReasonID' => $cancellID,
+        //         'CancelReasonCode' => $cancelCode,
+        //         'CancelReason' => $cancel_reason
+        //     ]);
+        // }
         DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
             ->update([
                 'ShipmentStatus' => $status,
@@ -2892,8 +2903,11 @@ class ShipmentController extends Controller
                 'IsActive' => 1,
                 'CancelledOn' => Carbon::now()->toDateTimeString(),
                 'CancelledBy' => Auth::user()->full_name,
-                'CancelReason' => $cancel_reason,
+                'CancelReasonID' => $cancellID,
+                'CancelReasonCode' => $cancelCode,
+                'CancelReason' => $cancel_reason
             ]);
+
     }
 
     public function confirmLocalWaybilID($waybillID)

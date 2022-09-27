@@ -23,7 +23,7 @@ Kindy find the Quotation for your shipment as below:
         </tr>
         <tr>
             <td><b>Amount</b></td>
-            <td>{{ $data['DeclaredValueCurr'] }} {{ $data["totCharge"] }}/-</td>
+            <td>KES {{ $data["totCharge"] }}/-</td>
         </tr>
 </table>
 <br>
