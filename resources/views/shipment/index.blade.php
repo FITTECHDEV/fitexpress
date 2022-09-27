@@ -38,7 +38,7 @@
                         <span class="badge badge-secondary">
                             ({{ number_format((($shipments->where('ShipmentStatus',
                             'Pending')->count() + $shipments->where('ShipmentStatus',
-                            'PendingCancel')->count()) / $shipments->count()) * 100, 2) }}
+                            'PendingCancel')->count()) / ($shipments->count() > 0 ? $shipments->count() :  1)) * 100, 2) }}
                             %)</span>
                     </p>
                     <p> <span class="fs-30">{{ $shipments->where('ShipmentStatus', 'Pending')->count() + $shipments->where('ShipmentStatus',
@@ -53,7 +53,7 @@
                 <div class="card-body p-2 text-light">
                     <p class="mb-3">Submitted
                         <span class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus',
-                            'Submitted')->count() / $shipments->count()) * 100, 2) }}
+                            'Submitted')->count() / ($shipments->count() > 0 ? $shipments->count() :  1)) * 100, 2) }}
                             %)</span>
                     </p>
                     <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Submitted')->count() }}</p>
@@ -65,7 +65,7 @@
                 <div class="card-body p-2 text-light">
                     <p class="mb-3">Delivered
                         <span class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus',
-                            'Delivered')->count() / $shipments->count()) * 100, 2) }}
+                            'Delivered')->count() / ($shipments->count() > 0 ? $shipments->count() :  1)) * 100, 2) }}
                             %)</span>
                     </p>
                     <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Delivered')->count() }}</p>
@@ -77,7 +77,7 @@
                 <div class="card-body p-2">
                     <p class="mb-3">Cancelled
                         <span class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus',
-                            'Cancelled')->count() / $shipments->count()) * 100, 2) }}
+                            'Cancelled')->count() / ($shipments->count() > 0 ? $shipments->count() :  1)) * 100, 2) }}
                             %)</span>
                     </p>
                     <p class="fs-30">{{ $shipments->where('ShipmentStatus', 'Cancelled')->count() }}</p>
@@ -88,7 +88,7 @@
             <div class="card card-tale p-1" id="all" style="cursor:pointer">
                 <div class="card-body p-2">
                     <p class="mb-3">All Shipment</p>
-                    <p class="fs-30">{{ $shipments->count() }}</p>
+                    <p class="fs-30">{{ ($shipments->count() > 0 ? $shipments->count() :  0) }}</p>
                     <p></p>
                 </div>
             </div>

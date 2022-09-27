@@ -406,6 +406,10 @@
                                             </tr>
                                         </table>
                                     </div>
+                                    <div class="card shadow-lg p-2">
+                                        <p class="font-weight-bold">Share Quote: <span class="fa fa-envelope" style="font-size:24px; color: blue;" data-toggle="tooltip" title="Email" id="shareQuote"></span>
+                                        </p>
+                                    </div>
                                     <div id="tableLoader" class="d-none">
                                         <img src="{{ asset('images/loader_min.gif') }}" id="loader">
                                     </div>
@@ -449,6 +453,7 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js"></script>
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
+    <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $(function() {
 
@@ -482,7 +487,8 @@
                     // 'surchargeType': surchargeType,
                     'ZipCode': $('#cityZipCode').val() ?? '',
                     'Criteria': $('#shipToCountryCode option:selected').attr('surcharge_criteria') ?? '',
-                };
+                },
+                calculations = {};
 
             $('#shipToCountryCode').on('change', function() {
                 data.DestCountryCode = $('#shipToCountryCode option:selected').val();
@@ -505,6 +511,7 @@
                 }
                 /*check surcharge and update*/
             });
+
             $('#cityZipCode').on('change', function() {
                 data.ZipCode = $('#cityZipCode').val();
             });
@@ -620,11 +627,11 @@
                 var vol_weight = 0;
                 var vol = package_height.map(function(x, index) {
                                 var curMult = x * package_length[index] * package_width[index];
-                                return curMult;
+                                return parseFloat(curMult).toFixed(2);
                             });
-
-                            vol.forEach(function(num){vol_weight+=parseFloat(num) || 0;});
-
+                    vol.forEach(function(num){
+                            vol_weight+=parseFloat(num) || 0;
+                        });
 
                 /*console.log(package_height, package_length, package_width, me_weight, vol_weight);
                 console.log(vol_weight/5000);*/
@@ -654,8 +661,8 @@
                 data.WeightinKG = (me_weight > (vol_weight / 5000)) ? me_weight : (vol_weight / 5000);
                 /* clean up the table > append new data*/
                 $('#package_weight').val(me_weight);
-                $('#chargeableWeight').val(data.WeightinKG);
-                $('#volumetricWeight').val((vol_weight / 5000));
+                $('#chargeableWeight').val(parseFloat(data.WeightinKG).toFixed(2));
+                $('#volumetricWeight').val(parseFloat(vol_weight / 5000).toFixed(2));
 
             });
 
@@ -673,6 +680,83 @@
 
                 }
 
+            });
+
+            const Toast = Swal.mixin({
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true,
+                                didOpen: (toast) => {
+                                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                                }
+                            });
+
+            $('#shareQuote').on('click', function(){
+                data.orgCountry = $('#shipFromCountryCode option:selected').text().trim();
+                data.dstCountry = $('#shipToCountryCode option:selected').text().trim();
+                data.totCharge = $('.totalAmntroundTblDisp').text();
+                        Swal.fire({
+                            // icon:'info',
+                            title: 'Customer Email Address',
+                            input: 'email',
+                            // inputLabel: 'Your email address',
+                            inputPlaceholder: 'Enter Customer email address',
+                            showCancelButton: true,
+                            cancelButtonColor: '#d33',
+                            allowOutsideClick:false,
+                            padding: '0px',
+                            // width: 600,
+                            // showCloseButton: true,
+                            cancelButtonText:'<i class="fa fa-close"></i> Cancel !',
+                            confirmButtonText:'<i class="fa fa-paper-plane"></i> Send Quote!',
+                            confirmButtonAriaLabel: 'Send Quote!',
+                            showLoaderOnConfirm: true,
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            }).then((result) => {
+                            if (result.isConfirmed) {
+
+                                $('#shareQuote').html('Sending Quote <i class="fa fa-spinner fa-spin"></i>');
+
+                                    $.ajax({
+                                        type: "GET",
+                                        data: {
+                                            'email': result.value,
+                                            'data' : data,
+                                        },
+                                        url: 'send-quote',
+                                        success: function(response) {
+                                            $('#shareQuote').html('');
+                                            if (response.status) {
+                                                Swal.fire({
+                                                        title: "Quote Sent !",
+                                                        text: "Quote Has Been Sent to the Customer.",
+                                                        type: "success",
+                                                        icon: "success"
+                                                    });
+                                            }else{
+                                                    Toast.fire({
+                                                    icon: 'warning',
+                                                    title: 'Something Went Wrong ! Try again !!'
+                                                });
+                                            }
+                                        },
+                                        error: function(data) {
+
+                                            $('#shareQuote').html('');
+
+                                                Toast.fire({
+                                                    icon: 'warning',
+                                                    title: 'Something Went Wrong ! Try again !!'
+                                                });
+                                        }
+                                    });
+                            }
+                        }).catch((err) => {
+                                console.log(err);
+                        });
             });
 
             function start() {
@@ -761,7 +845,6 @@
                 return validation;
             }
 
-
             /*Process contract details*/
             function calculate(param = null) {
                 let status = true;
@@ -773,6 +856,7 @@
                     data: data,
                     dataType: 'json',
                     success: function(response) {
+                        calculations = response;
                         $('#areaTblSurcharge').text(parseFloat(response.SurchargeBase).toFixed(2));
                         $('#paymentZone').val(response.Zone);
                         $('.paymentZoneVal').text(response.Zone);

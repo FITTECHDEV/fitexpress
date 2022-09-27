@@ -62,6 +62,9 @@ Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])-
 
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
 Route::get('/admin-dashboard', [SCMController::class, 'index'])->name('admin_dashboard')->middleware(['auth', 'signed']);
+
+Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
+
 /**
  * Get SCM Submission Errors
  */
@@ -310,6 +313,7 @@ Route::group(['middleware' => 'auth'], function () {
 
 
     Route::post('/cancel/shipment', [ShipmentController::class, 'cancelShipment']);
+    // Route::post('/confirm/local/waybillid', [ShipmentController::class, 'confirmLocalWaybilID']);
 
     Route::post('/whatsapp', function (Request $request) {
 
@@ -1455,9 +1459,10 @@ Route::get('/localreceipt', function () {
 });
 
 Route::get('weightNote', function () {
-    abort(404);
-    $shipment = DB::table('FIT_ShipmentWeight')->where('id', '37786CA8-6D8A-4D93-AFAC-1B1008FF9B50')->first();
-    // dd($shipment);
+    // abort(404);
+    $shipment = DB::table('FIT_ShipmentWeight')->where('id', 'E64C1E41-339C-4707-8691-35A58ED73CD0')->first();
+    $qty = DB::table('FIT_ShipmentWeightLineItems')->where('ShipmentWeightID', 'E64C1E41-339C-4707-8691-35A58ED73CD0')->sum('Quantity');
+    // dd($qty);
     $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
     // set document information
@@ -1526,15 +1531,15 @@ Route::get('weightNote', function () {
                         </table>';
 
     $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
-
-    $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
+    $html .= '<table style="font-size: 14px; padding-left: 10px; margin-bottom: 5px;">
                     <tr><td><b><u>SHIPMENT DETAILS</u></b></td></tr>
-                    </table> <table style="padding-left: 10px">
+                    </table>
+                    <table style="padding-left: 10px; width:100%;">
                             <tr>
-                                <td><b>Shipment No.</b></td>
-                                <td>' . $shipment->ShipmentNo . '</td>
-                                <td><b>Date</b></td>
-                                <td>' . date('d/m/Y', strtotime($shipment->CreatedOn)) . '</td>
+                                <td style="width:20%;"><b>Shipment No.</b></td>
+                                <td style="width:200px;">' . $shipment->ShipmentNo . '</td>
+                                <td style="width:18%;"><b>Date</b></td>
+                                <td style="width:200px;">' . date('d/m/Y', strtotime($shipment->CreatedOn)) . '</td>
                             </tr>
                             <tr>
                                 <td><b>Shipper</b></td>
@@ -1556,7 +1561,7 @@ Route::get('weightNote', function () {
                             </tr>
                             <tr>
                                 <td><b>Equipment No.</b></td>
-                                <td>' . $shipment->EquipmentNumber . '</td>
+                                <td>' . $shipment->EquipmentNumber . ' ('.$shipment->EquipmentType.')</td>
                                 <td><b>Device Name</b></td>
                                 <td>' . $shipment->DeviceName . '</td>
                             </tr>
@@ -1566,37 +1571,37 @@ Route::get('weightNote', function () {
                                 </td>
                             </tr>
                         </table>';
-    $html .= '<table style="font-size: 14px; padding: 5px; margin-bottom: 5px;">
+    $html .= '<table style="font-size: 14px; padding: 2px; margin-bottom: 5px;">
                     <tr>
                         <td><b>
                             <u>WEIGHT DETAILS</u>
                         </b></td>
                     </tr>
                     </table>
-                    <table style="padding-left: 10px">
+                    <table style="padding-left: 10px; width:100%;">
                         <tr>
-                            <td><b>Shipment Weight.</b></td>
-                            <td>' . number_format($shipment->ShipmentWeight, 2) . ' kg</td>
-                            <td><b>Dimension</b></td>
-                            <td>' . number_format($shipment->Length, 2) . ' X ' . number_format($shipment->Width, 2) . ' X ' . number_format($shipment->Height, 2) . ' cm</td>
+                            <td style="width:20%;"><b>Shipment QTY.</b></td>
+                            <td style="width:200px">' . $qty . ' PKG(s)</td>
+                            <td style="width:18%;"><b>Volume</b></td>
+                            <td style="width:200px">' . number_format($shipment->Volume, 3) . ' cm<sup>3</sup></td>
                         </tr>
                         <tr>
                             <td><b>Gross Weight</b></td>
                             <td>' . $shipment->MachineWeight . ' kg</td>
-                            <td><b>Volume</b></td>
-                            <td>' . number_format($shipment->Volume, 3) . ' cm<sup>3</sup></td>
-                        </tr>
-                        <tr>
-                            <td><b>Tare Weight</b></td>
-                            <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
                             <td><b>Volume Weight</b></td>
                             <td>' . number_format($shipment->VolumeWeight, 3) . ' kg</td>
                         </tr>
                         <tr>
-                            <td><b>Net Weight</b></td>
-                            <td>' . number_format($shipment->GrossWeight, 2) . ' kg</td>
+                            <td><b>Tare Weight</b></td>
+                            <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
                             <td><b>Chargeble Weight</b></td>
                             <td>' . number_format($shipment->ChargeableWeight, 2) . ' kg</td>
+                        </tr>
+                        <tr>
+                            <td><b>Net Weight</b></td>
+                            <td>' . number_format($shipment->GrossWeight, 2) . ' kg</td>
+                            <td></td>
+                            <td></td>
                         </tr>
                         <tr>
                             <td colspan="4">
@@ -1604,13 +1609,13 @@ Route::get('weightNote', function () {
                             </td>
                         </tr>
                     </table>
-                    <table style="padding-left: 10px;">
+                    <table style="padding-left: 10px; width: 100%;">
                     <tr><td colspan="4"><b><u>OFFICE USE</u></b></td></tr>
                         <tr>
-                            <td><b>Weighing Done By.</b></td>
-                            <td>' . $shipment->CreatedBy . '</td>
-                            <td><b>Weighing Done On</b></td>
-                            <td>' . date('d/m/Y H:m:i', strtotime($shipment->CreatedOn)) . '</td>
+                            <td style="width:20%;"><b>Weighing Done By.</b></td>
+                            <td style="width:200px;">' . $shipment->CreatedBy . '</td>
+                            <td style="width:20%;"><b>Weighing Done On</b></td>
+                            <td style="width:200px;">' . date('d/m/Y H:m:i', strtotime($shipment->CreatedOn)) . '</td>
                         </tr>
                         <tr>
                             <td colspan="4" style="text-align: center; padding-top: 8px">
@@ -1626,7 +1631,8 @@ Route::get('weightNote', function () {
     $pdf->writeHTML($html, true, true, false, false, '');
     $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
     // Close and output PDF document
-    $pdf->Output($path, 'I');
+    // $pdf->Output($path, 'I');
+    $pdf->Output('test.pdf','I');
 
     //print the pdf
     // $printJob = Printing::newPrintTask()
