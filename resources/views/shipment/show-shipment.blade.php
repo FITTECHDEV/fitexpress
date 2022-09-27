@@ -1051,10 +1051,21 @@
         $(document).ready(function () {
 
             let cancelReasons = JSON.parse(@json($cancelShipmentReasons));
+            let data = {
+                        "cancelReason": $('#cancelReason option:selected').text(),
+                        "cancelCode": $('#cancelReason option:selected').attr('code'),
+                        "cancelID": $('#cancelReason').val()
+                        };
+
+            $('#cancelReason').change(function(){
+                data.cancelReason = $('#cancelReason option:selected').text();
+                data.cancelCode = $('#cancelReason option:selected').attr('code'),
+                data.cancelID = $('#cancelReason').val()
+            });
 
             cancelReasons.forEach(element => {
-                    /*update the cancel shipment options*/
-                    $('#cancelReason').append('<option value="'+element.ID+'">'+element.Description+'</option>')
+                /*update the cancel shipment options*/
+                $('#cancelReason').append('<option value="'+element.ID+'" code="'+element.Code+'">'+element.Description+'</option>')
             });
 
             /*Cancel Shipment*/
@@ -1079,16 +1090,16 @@
                             /*Ajax to update shipment status*/
                             let si = `{{ $shipment_package->Id }}`;
                             let shipIDNo = `{{ $shipment_package->UPSTrackingNo }}`;
+                            data.shipmentI = si;
+                            data.shipmentIdentificationNumbe = shipIDNo;
+                            data._token = "{{ csrf_token() }}";
+
                             $('.overlay').toggle('show');
+                            console.log(data);
                             $.ajax({
                                 url: '/cancel/shipment',
                                 type: 'POST',
-                                data: {
-                                    "shipmentID": si,
-                                    "cancelReason": $('#cancelReason').text(),
-                                    "shipmentIdentificationNumber": shipIDNo,
-                                    "_token": "{{ csrf_token() }}",
-                                },
+                                data: data,
                                 success: function (response) {
                                     $('.overlay').toggle('hide');
 

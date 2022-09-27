@@ -2713,10 +2713,12 @@ class ShipmentController extends Controller
             //     ]);
             // }
             $shipmentIdentificationNumber = ($request->shipmentIdentificationNumber);
+
             // $shipmentIdentificationNumber = "1Z3WW8700422217249";
             // 1Z12345E0390817264 //Request is processed, and shipment is voided.
             // 1Z12345E0392508488 //Error 190101, Time for voiding has expired.
             // 1Z12345E1290420899 //Error 190103, A completed order cannot be voided.
+
 
             // $shipmentIdentificationNumber
 
@@ -2745,11 +2747,13 @@ class ShipmentController extends Controller
                 Log::info($cancel_status[0]->Remark);
 
                 // update shipment status to cancelled
-                $this->udpateVoidedShipment($request->shipmentID,"Cancelled", $request->cancelReason);
+                $this->udpateVoidedShipment($request->shipmentID,"Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
+                Log::info("Shipment Voided locally.");
 
             } else {
                 // Update shipment status
-                $this->udpateVoidedShipment($request->shipmentID,"PendingCancelled", $request->cancelReason);
+                $this->udpateVoidedShipment($request->shipmentID,"PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);
+                Log::info("Shipment Void locally updated to pendingcancel.");
 
                 // get shipment number
                 $shipmentNumber = DB::table('FIT_ExpressShipmentInfo')
@@ -2757,8 +2761,10 @@ class ShipmentController extends Controller
                     ->pluck('UPSShipmentNo');
 
                 // send an email to ups admin
-                Mail::to('it3@freight-in-time.com')
+                Mail::to(['it3@freight-in-time.com', 'amay@freight-in-time.com', 'sotieno@ups.com'])
                     ->send(new RequestToCancelShipment($shipmentIdentificationNumber, $shipmentNumber[0]));
+
+                Log::info("MAil Sent to UPS admn.");
 
             }
         } catch (Exception $th) {
@@ -2846,9 +2852,11 @@ class ShipmentController extends Controller
         $response = curl_exec($curl);
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
+        Log::info($httpCode);
+
         /** retry link access */
         $retry = 0;
-        while ((curl_errno($curl) == 28 || curl_errno($curl) == 22 || $httpCode != 200) && $retry < 3) {
+        while ((curl_errno($curl) == 28 || curl_errno($curl) == 22 || $httpCode != 200) && $retry < 2) {
             $response = curl_exec($curl);
             $retry++;
         }
@@ -2875,8 +2883,19 @@ class ShipmentController extends Controller
     {
     }
 
-    public function udpateVoidedShipment($shipmentID, $status = "Cancelled", $cancel_reason = "Default")
+    public function udpateVoidedShipment($shipmentID, $status = "Cancelled",
+                                            $cancel_reason = null,
+                                            $cancelCode = null,
+                                            $cancellID = null)
     {
+        // if($cancel_reason != null && $cancelCode != null && $cancellID != null){
+        //     DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
+        //     ->update([
+        //         'CancelReasonID' => $cancellID,
+        //         'CancelReasonCode' => $cancelCode,
+        //         'CancelReason' => $cancel_reason
+        //     ]);
+        // }
         DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
             ->update([
                 'ShipmentStatus' => $status,
@@ -2884,8 +2903,11 @@ class ShipmentController extends Controller
                 'IsActive' => 1,
                 'CancelledOn' => Carbon::now()->toDateTimeString(),
                 'CancelledBy' => Auth::user()->full_name,
-                'CancelReason' => $cancel_reason,
+                'CancelReasonID' => $cancellID,
+                'CancelReasonCode' => $cancelCode,
+                'CancelReason' => $cancel_reason
             ]);
+
     }
 
     public function confirmLocalWaybilID($waybillID)
