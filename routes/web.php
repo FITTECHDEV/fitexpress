@@ -545,7 +545,12 @@ Route::get('/test/{id}', function ($id) {
 })->middleware('auth');
 
 Route::get('/scm', function () {
-
+    $reserves = DB::table('FIT_ExpressShipmentInfo')
+                ->select('ShipmentStatus',DB::raw('count(*) as reserves_count'))
+                ->groupBy('ShipmentStatus')
+                ->get();
+// $reserves =DB::table('FIT_ExpressShipmentInfo')->groupBy('ShipmentStatus')->count();
+    dd($reserves);
     // Mail::raw('Hi, welcome user!', function ($message) {
     //     $message->to('it3@freight-in-time.com')
     //       ->subject('Confirmation Email');
