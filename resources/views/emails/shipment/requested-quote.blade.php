@@ -4,7 +4,7 @@
 Thanks for considering Freight In Time - UPS as your logistics partner. <br>
 Kindy find the Quotation for your shipment as below:
 
-<table border="1" style="border-collapse: collapse;">
+<table border="1" style="border-collapse: collapse; width:80%">
         <tr>
             <td><b>Shipment Service</b></td>
             <td>{{ $data['ServiceType'] }}</td>
