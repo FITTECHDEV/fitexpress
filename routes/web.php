@@ -62,6 +62,9 @@ Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])-
 
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
 Route::get('/admin-dashboard', [SCMController::class, 'index'])->name('admin_dashboard')->middleware(['auth', 'signed']);
+
+Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
+
 /**
  * Get SCM Submission Errors
  */

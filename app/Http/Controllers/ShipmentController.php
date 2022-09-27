@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\UploadFileToAzure;
 use App\Mail\LabelGenerated;
+use App\Mail\RequestedQuote;
 use App\Mail\RequestToCancelShipment;
 use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
@@ -2896,5 +2897,23 @@ class ShipmentController extends Controller
                     ->where('UPSShipmentNo', $waybillID)->exists();
 
         // }
+    }
+
+    public function sendQuote(): array
+    {
+
+        try {
+            $data = \request()->data;
+            $email = \request()->email;
+
+            Mail::to($email)->send(new RequestedQuote($data));
+
+            return ["status" => true, 'statusText'=> $email];
+
+        } catch (Exception $e) {
+            return ["status" => false, 'statusText'=> $e->getMessage()];
+        }
+
+
     }
 }
