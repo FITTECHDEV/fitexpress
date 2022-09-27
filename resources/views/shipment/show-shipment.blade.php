@@ -1090,8 +1090,8 @@
                             /*Ajax to update shipment status*/
                             let si = `{{ $shipment_package->Id }}`;
                             let shipIDNo = `{{ $shipment_package->UPSTrackingNo }}`;
-                            data.shipmentI = si;
-                            data.shipmentIdentificationNumbe = shipIDNo;
+                            data.shipmentID = si;
+                            data.shipmentIdentificationNumber = shipIDNo;
                             data._token = "{{ csrf_token() }}";
 
                             $('.overlay').toggle('show');
