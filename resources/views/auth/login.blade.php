@@ -31,7 +31,7 @@
                             {{-- {{dd($IsActiveError)}} --}}
                             @if (isset($IsActiveError))
                                 <span class="alert alert-warning">
-                                    <strong>{{dd($message)}}</strong>
+                                    <strong>{{__($message)}}</strong>
                                 </span>
                             @endif
                             <div class="auth-form-light text-left py-5 px-4 px-sm-5">

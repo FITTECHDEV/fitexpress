@@ -107,7 +107,7 @@ class SettingsController extends Controller
             "IsManager" => isset($validated['isManager']) ? 1 : 0,
             "CancelShipment" => isset($validated['cancelShipment']) ? 1 : 0,
             "CreateLocalWaybillno" => isset($validated['createLocalWaybillno']) ? 1 : 0,
-            "Status" => "Active",
+            "Status" => 1,
             "CreatedBy" =>  Auth::user()->full_name,
             "CreatedOn" => Carbon::now(),
             "LastModifiedOn" => Carbon::now(),

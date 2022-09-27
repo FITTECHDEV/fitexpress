@@ -35,11 +35,14 @@
             <div class="card  p-1" id="pending" style="cursor:pointer; background-color: #FFD254">
                 <div class="card-body p-2 text-light">
                     <p class="mb-3">Pending
-                        <span class="badge badge-secondary">({{ number_format(($shipments->where('ShipmentStatus',
-                            'Pending')->count() / $shipments->count()) * 100, 2) }}
+                        <span class="badge badge-secondary">
+                            ({{ number_format((($shipments->where('ShipmentStatus',
+                            'Pending')->count() + $shipments->where('ShipmentStatus',
+                            'PendingCancel')->count()) / $shipments->count()) * 100, 2) }}
                             %)</span>
                     </p>
-                    <p> <span class="fs-30">{{ $shipments->where('ShipmentStatus', 'Pending')->count() }}</span>
+                    <p> <span class="fs-30">{{ $shipments->where('ShipmentStatus', 'Pending')->count() + $shipments->where('ShipmentStatus',
+                        'PendingCancel')->count() }}</span>
                     </p>
 
                 </div>
@@ -428,7 +431,7 @@
             });
 
             function searchTable(param) {
-                shipmentTable.search(param)
+                shipmentTable.column(11).search(param,false,false,false)
                     .draw();
             }
 
