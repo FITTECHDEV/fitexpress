@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Scopes\SysCountryCodeScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 
 /**
  * @method static select(string $string)
@@ -34,6 +37,17 @@ class FIT_ExpressShipmentInfo extends Model
     const UPDATED_AT = 'LastModifiedOn';
     const DELETED_AT = 'DeletedOn';
 
+     /**
+     * The "booted" method of the model.
+     *
+     * @return void
+     */
+    protected static function booted()
+    {
+        static::addGlobalScope('SysCountryCode', function(Builder $builder){
+            $builder->where('OfficeCode', '=', Session::get('SysCountryCode'));
+        });
+    }
 
     /**
      * The attributes that should be cast.
@@ -83,4 +97,5 @@ class FIT_ExpressShipmentInfo extends Model
     {
         return $this->hasMany(FIT_ExpressDocument::class, 'ExpressShipmentInfoID', 'Id');
     }
+
 }

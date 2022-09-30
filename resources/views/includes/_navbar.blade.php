@@ -1,11 +1,11 @@
 <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
     <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
         <a class="navbar-brand brand-logo mr-5" href="{{route('home')}}">
-            {{-- <img src="images/logo.svg" class="mr-2" alt="logo"/> --}}
+            {{-- <img src="images/logo.svg" class="mr-2" alt="logo" /> --}}
             {{ config('app.name', 'Fit Express') }}
         </a>
         <a class="navbar-brand brand-logo-mini" href="{{route('home')}}">
-            {{-- <img src="images/logo-mini.svg" alt="logo"/> --}}
+            {{-- <img src="images/logo-mini.svg" alt="logo" /> --}}
             {{ 'FITEXp' }}
         </a>
     </div>
@@ -78,12 +78,24 @@
                     </a>
                 </div>
             </li> --}}
+            {{-- {{ dd(Session::get('UserOfficeMappings')) }} --}}
+            <li class="nav-item nav-profile">
+                <select id="SysCountryCode" name="SysCountryCode" class="form-control border border-primary shadow">
+                    @if ((Session::get('UserOfficeMappings') !== null) > 0)
+                        @foreach (Session::get('UserOfficeMappings') as $userOfficeMapping)
+                            <option value="{{ $userOfficeMapping->OfficeCode }}"  @if($userOfficeMapping->OfficeCode == Session::get('SysCountryCode')) selected @endif>
+                                {{ $userOfficeMapping->Office }} : {{ Session::get('SysCountryCode') }}
+                            </option>
+                        @endforeach
+                    @endif
+                </select>
+            </li>
             <li class="nav-item nav-profile dropdown">
                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
                     <!-- <img src="{{ asset('images/no_profile_picture.jpg')}}" alt="profile" /> -->
-                     <img src="{{Avatar::create(Auth::user()->full_name ?? 'NA')->toBase64()}}" alt="profile" />
+                    <img src="{{Avatar::create(Auth::user()->full_name ?? 'NA')->toBase64()}}" alt="profile" />
                 </a>
-                <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
+                <div class="dropdown-menu dropdown-menu-right navbar-dropdown shadow" aria-labelledby="profileDropdown">
                     <a class="dropdown-item" href="/profile">
                         <i class="ti-user text-primary"></i>
                         {{ Auth::user()->full_name ?? '' }}
@@ -115,4 +127,3 @@
         </button>
     </div>
 </nav>
-

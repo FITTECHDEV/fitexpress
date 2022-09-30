@@ -48,6 +48,7 @@ use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Ups\Tracking;
 use Codedge\Fpdf\Fpdf\Fpdf;
+use Illuminate\Support\Facades\Session;
 use TCPDF;
 
 class ShipmentController extends Controller
@@ -59,9 +60,12 @@ class ShipmentController extends Controller
     protected $upsLoginPassword;
     protected $upsApiID;
 
+    public $SysCountryCode;
+
     public function __construct()
     {
         $this->middleware(['auth', 'IsActive']);
+        $this->SysCountryCode = Session::get('SysCountryCode');
     }
 
     /**
@@ -82,9 +86,9 @@ class ShipmentController extends Controller
         }
 
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-        })
+                $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+                $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+            })
             ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
                 $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
                 $shipToJoin->where('ST.PartyType', '=', 'shipTo');
@@ -2896,7 +2900,8 @@ class ShipmentController extends Controller
         //         'CancelReason' => $cancel_reason
         //     ]);
         // }
-        DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
+        DB::table('FIT_ExpressShipmentInfo')
+            ->where('Id', $shipmentID)
             ->update([
                 'ShipmentStatus' => $status,
                 'IsDeleted' => 0,

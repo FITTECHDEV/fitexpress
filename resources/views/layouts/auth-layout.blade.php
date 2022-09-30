@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="{{ asset('vendors/feather/feather.css') }}">
     <link rel="stylesheet" href="{{ asset('vendors/ti-icons/css/themify-icons.css') }}">
     <link rel="stylesheet" href="{{ asset('css/vendor.bundle.base.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@6.6.6/css/flag-icons.min.css" />
     @yield('styles')
 </head>
 
@@ -35,10 +36,11 @@
             </div>
         </div>
     </div>
-     <!-- Scripts -->
-     <script src="{{ asset('js/app.js') }}"></script>
-     <script src="{{ asset('js/template.js') }}"></script>
+    <!-- Scripts -->
+    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/template.js') }}"></script>
 
-     @yield('scripts')
+    @yield('scripts')
 </body>
+
 </html>

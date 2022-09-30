@@ -26,6 +26,7 @@ use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
 use Rawilk\Printing\Facades\Printing;
 use Ups\Entity\Address;
 use Ups\Entity\Dimensions;
@@ -408,6 +409,16 @@ Route::get('/surcharge/check', function () {
     return $results;
 });
 /**
+ *
+ */
+Route::get('/change-country/{code}', function($code){
+    // FIXME  confirm user has permission to view office
+    Session::put('SysCountryCode', $code);
+    toast()->success('Code Changed !');
+    return redirect()->back();
+})->middleware('auth');
+
+/**
  * TEST ROUTES
  */
 Route::get('/test/{id}', function ($id) {
@@ -545,12 +556,12 @@ Route::get('/test/{id}', function ($id) {
 })->middleware('auth');
 
 Route::get('/scm', function () {
-    $reserves = DB::table('FIT_ExpressShipmentInfo')
-                ->select('ShipmentStatus',DB::raw('count(*) as reserves_count'))
-                ->groupBy('ShipmentStatus')
-                ->get();
+    // $reserves = DB::table('FIT_ExpressShipmentInfo')
+    //             ->select('ShipmentStatus',DB::raw('count(*) as reserves_count'))
+    //             ->groupBy('ShipmentStatus')
+    //             ->get();
 // $reserves =DB::table('FIT_ExpressShipmentInfo')->groupBy('ShipmentStatus')->count();
-    dd($reserves);
+    // dd($reserves);
     // Mail::raw('Hi, welcome user!', function ($message) {
     //     $message->to('it3@freight-in-time.com')
     //       ->subject('Confirmation Email');

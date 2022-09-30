@@ -83,6 +83,8 @@
             background:url("http://code.jquery.com/mobile/1.3.1/images/ajax-loader.gif") no-repeat center center rgba(0,0,0,0.25)
         }
     </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@6.6.6/css/flag-icons.min.css" />
+
     @yield('styles')
 </head>
 
@@ -151,7 +153,24 @@
             /*$("body").removeClass("loading");
             $('.overlay').hide();*/
         }
+
+
+
     });
+    $('#SysCountryCode').on('change', function(){
+        $(this).attr('disabled', true);
+            $.ajax({
+                url: '/change-country/'+$(this).val(),
+                type: 'GET',
+                success: function(response){
+                    window.location.reload();
+                },
+                error: function(err){
+                    console.log(error);
+                }
+            })
+        });
+
     $(function () {
         $.ajaxSetup({
             headers: {
