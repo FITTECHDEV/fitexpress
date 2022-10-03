@@ -137,7 +137,6 @@
                                 class="track"> <i class="fa fa-map-marker" style="font-size:18px"
                                     aria-hidden="true"></i> </a>' : $shipment->UPSTrackingNo ): '<span
                                 class="text-warning"><i class="mdi mdi-information-outline"></i> Pending</span>' !!}
-
                             <!-- Modal -->
                             <div class="modal fade" id="trackingModal" tabindex="-1" aria-labelledby="exampleModalLabel"
                                 aria-hidden="true">
@@ -174,7 +173,6 @@
                                     </div>
                                 </div>
                             </div>
-
                         </td>
                         @if ($user->userProfile->AccountType == 'Agent')
                         <td>

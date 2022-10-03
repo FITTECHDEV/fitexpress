@@ -174,6 +174,10 @@ return [
         // Rap2hpoutre\LaravelLogViewer\LaravelLogViewerServiceProvider::class,
         Arcanedev\LogViewer\LogViewerServiceProvider::class,
         ZanySoft\Zip\ZipServiceProvider::class,
+
+        // Yajra\Datatables\DatatablesServiceProvider::class,
+        yajra\Datatables\DatatablesServiceProvider::class,
+
         /*
          * Application Service Providers...
          */
@@ -243,6 +247,9 @@ return [
         'PDF' => Barryvdh\Snappy\Facades\SnappyPdf::class,
         'SnappyImage' => Barryvdh\Snappy\Facades\SnappyImage::class,
         'Zip' => ZanySoft\Zip\ZipFacade::class,
+
+        // 'Datatables' => Yajra\Datatables\Facades\Datatables::class,
+        'Datatables' => yajra\Datatables\Datatables::class,
     ],
 
 ];

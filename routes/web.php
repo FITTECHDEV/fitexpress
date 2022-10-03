@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DataTablesController;
 use App\Http\Controllers\SCMController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
@@ -418,6 +419,10 @@ Route::get('/change-country/{code}', function($code){
     return redirect()->back();
 })->middleware('auth');
 
+Route::get('datatables', [DataTablesController::class, 'shipmentData'])->name('shipmentTable.data');
+
+// Route::controller();
+
 /**
  * TEST ROUTES
  */
@@ -556,8 +561,9 @@ Route::get('/test/{id}', function ($id) {
 })->middleware('auth');
 
 Route::get('/scm', function () {
+    return (Carbon::now()->subDays(60)->format('Y-m-d H:m:i'));
     // $reserves = DB::table('FIT_ExpressShipmentInfo')
-    //             ->select('ShipmentStatus',DB::raw('count(*) as reserves_count'))
+    //             ->select('ShipmentStatus', DB::raw('count(ShipmentStatus) as reserves_count'))
     //             ->groupBy('ShipmentStatus')
     //             ->get();
 // $reserves =DB::table('FIT_ExpressShipmentInfo')->groupBy('ShipmentStatus')->count();
