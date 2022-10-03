@@ -21,7 +21,9 @@
                             <i class="icon-search"></i>
                         </span>
                     </div>
-                    <input type="text" class="form-control" id="navbar-search-input" placeholder="Search now"
+                    <input type="text" class="form-control"
+                        name="searchShipment" id="searchShipment"
+                        placeholder="Search UPSTracking No."
                         aria-label="search" aria-describedby="search">
                 </div>
             </li>

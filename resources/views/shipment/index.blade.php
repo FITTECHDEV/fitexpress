@@ -98,7 +98,7 @@
 <div id="export-shipments"></div>
 <div class="tab-content pt-0" id="pills-tabContent">
     <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab">
-        <div class="table-responsive">
+        <div class="table-responsive" style="min-height: 400px">
             <table id="shipmentTable" class="table table-sm table-hover">
                 {{-- class="display nowrap table table-bordered table-hover table-sm " > --}}
                 <thead>

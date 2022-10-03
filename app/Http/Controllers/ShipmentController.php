@@ -84,9 +84,9 @@ class ShipmentController extends Controller
             Auth::logout();
             return redirect('/login');
         }
-        
+
         $start = Carbon::now();
-        $end = Carbon::now()->subDays(60)->format('Y-m-d H:m:i');
+        $end = Carbon::now()->subDays(1000)->format('Y-m-d H:m:i');
 
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
                 $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
@@ -102,7 +102,7 @@ class ShipmentController extends Controller
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [$start, $end])
+            // ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [$start, $end])
             ->select([
                 'FIT_ExpressShipmentInfo.Id AS Id',
                 'UPSTrackingNo',
@@ -2946,5 +2946,18 @@ class ShipmentController extends Controller
         }
 
 
+    }
+
+    public function searchShipment()
+    {
+        $query = \request()->param;
+
+        $results = FIT_ExpressShipmentInfo::where('UPSTrackingNo', 'like', '%'.$query)
+                    ->select('Id AS pin', 'UPSTrackingNo AS value')
+                    ->take(10)
+                    ->get();
+
+
+        return response()->json($results);
     }
 }

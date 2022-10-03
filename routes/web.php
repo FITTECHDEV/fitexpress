@@ -421,6 +421,8 @@ Route::get('/change-country/{code}', function($code){
 
 Route::get('datatables', [DataTablesController::class, 'shipmentData'])->name('shipmentTable.data');
 
+Route::get('/search-shipment', [ShipmentController::class, 'searchShipment']);
+
 // Route::controller();
 
 /**

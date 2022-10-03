@@ -83,6 +83,8 @@
         }
     </style>
     {{-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@6.6.6/css/flag-icons.min.css" /> --}}
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
     @yield('styles')
 </head>
 
@@ -109,6 +111,8 @@
 
 <!-- Scripts -->
 <script src="{{ asset('js/app.js') }}"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+
 {{-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script> --}}
 {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta/js/bootstrap.min.js"></script> --}}
 
@@ -126,6 +130,7 @@
 <script src="{{ asset('vendors/select2/select2.min.js') }}"></script>
 
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
 <script>
     document.onreadystatechange = function () {
     var state = document.readyState
@@ -151,10 +156,8 @@
             /*$("body").removeClass("loading");
             $('.overlay').hide();*/
         }
-
-
-
     });
+
     $('#SysCountryCode').on('change', function(){
         $(this).attr('disabled', true);
             $.ajax({
@@ -176,6 +179,27 @@
             }
         });
         $('[data-toggle="tooltip"]').tooltip();
+
+    $("#searchShipment").autocomplete({
+            source: function (request, response) {
+                return $.get("/search-shipment", {
+                    'query': request.term,
+                    "_token": "{{ csrf_token() }}",
+                }, function (data) {
+                    response(data);
+                });
+            },
+            select: function (event, ui) {
+                window.location.href = '/shipment/'+ui.item.pin;
+                return false;
+            },
+            focus: function (event, ui) {
+                console.log(ui.item);
+                return false;
+            },
+        });
+
+
     });
 </script>
 @yield('scripts')

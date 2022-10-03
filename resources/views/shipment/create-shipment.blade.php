@@ -1143,10 +1143,7 @@
     <script>
 
         /*$('#chargeableWeight').val($('#packageWeight').val());
-
-
-
-            $("input:select[name='shipFromProvinceState']")*/
+        $("input:select[name='shipFromProvinceState']")*/
 
         ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
 
