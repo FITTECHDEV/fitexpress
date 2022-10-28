@@ -86,7 +86,7 @@
                     @if ((Session::get('UserOfficeMappings') !== null) > 0)
                         @foreach (Session::get('UserOfficeMappings') as $userOfficeMapping)
                             <option value="{{ $userOfficeMapping->OfficeCode }}"  @if($userOfficeMapping->OfficeCode == Session::get('SysCountryCode')) selected @endif>
-                                {{ $userOfficeMapping->Office }} : {{ Session::get('SysCountryCode') }}
+                               {{ $userOfficeMapping->Office }} : {{ $userOfficeMapping->OfficeCode }}
                             </option>
                         @endforeach
                     @endif

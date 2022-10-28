@@ -33,6 +33,7 @@
         "tremby/laravel-git-version": "^1.2",
         "twilio/sdk": "^6.36",
         "tymon/jwt-auth": "^1.0",
+        "yajra/laravel-datatables": "^1.5",
         "yajra/laravel-datatables-oracle": "^9.21",
         "zanysoft/laravel-zip": "^1.0"
     },

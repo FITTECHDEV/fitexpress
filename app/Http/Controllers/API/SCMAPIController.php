@@ -199,8 +199,8 @@ class SCMAPIController extends Controller
                             ]
                     );
 
-                // Mail::to('it3@freight-in-time.com')
-                //     ->send(new ShipmentWeighed($shipment, $path[1]));
+                Mail::to(['weights@freight-in-time.com', 'it3@freight-in-time.com'])
+                    ->send(new ShipmentWeighed($shipment, $wn[1]));
                 // Mail::to($user->Email)
                 //     ->send(new ShipmentWeighed($shipment, $path));
 

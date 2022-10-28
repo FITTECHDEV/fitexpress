@@ -6,6 +6,7 @@ use App\Models\FIT_ExpressShipmentInfo;
 use Illuminate\Http\Request;
 use Datatables;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class DataTablesController extends Controller
 {
@@ -16,55 +17,128 @@ class DataTablesController extends Controller
 
     public function shipmentData()
     {
+        // TODO: dynamic
+        // Session::put('SysCountryCode', 'UPS');
+
         $user = Auth::user();
 
-        $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+    $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         })
-        ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-        })
-        ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-        })
-        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
-        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-        ->select([
-            'FIT_ExpressShipmentInfo.Id AS Id',
-            'UPSTrackingNo',
-            'UPSShipmentNo',
-            'Filename',
-            'ShipmentStatus',
-            'FIT_ExpressShipmentInfo.PackageType AS PackageType',
-            // 'ShipmentStatus',
-            'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn',
-            'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy',
-            'FIT_ExpressShipmentInfo.LastModifiedOn as LastModifiedOn',
-            'SF.CompanyName as ShipFromCompanyName',
-            'SF.ShipFromAttentionName as ShipperFromAttentionName',
-            'SF.ContactPhoneNo as ShipperContactPhoneNo',
-            'ST.CompanyName as ShipToCompanyName',
-            'ST.Country as ShipToCountry',
-            'PD.ReceiptNo AS ReceiptNo',
-            'PD.PaymentMode AS PaymentMode',
-            'PD.RefNo AS RefNo',
-            'PD.AmtPaid AS AmtPaid',
-            'FIT_ExpressShipmentInfo.TotalChgWeight AS ChgWeight',
-            'FIT_ExpressShipmentInfo.ServiceType'
-        ]);
+            ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+            })
+            ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+            })
+            ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+            ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+            ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+            ->select([
+                'FIT_ExpressShipmentInfo.Id AS Id',
+                'UPSTrackingNo as TrackingNo',
+                'UPSShipmentNo as ShipmentNo',
+                'Filename',
+                'ShipmentStatus',
+                'FIT_ExpressShipmentInfo.PackageType AS PackageType',
+                'ShipmentStatus AS Status',
+                'FIT_ExpressShipmentInfo.CreatedOn AS Created_On',
+                'FIT_ExpressShipmentInfo.CreatedBy AS Created_By',
+                'FIT_ExpressShipmentInfo.LastModifiedOn as LastModifiedOn',
+                'SF.CompanyName as Shipper',
+                'SF.ShipFromAttentionName as ShipperFromAttentionName',
+                'SF.ContactPhoneNo as ShipperContactPhoneNo',
+                'SF.Country as From',
+                'ST.CompanyName as Consignee',
+                'ST.Country as To',
+                'PD.ReceiptNo AS ReceiptNo',
+                'PD.PaymentMode AS Mode_Of_Pay',
+                'PD.RefNo AS Transaction_ID',
+                'PD.AmtPaid AS Amount',
+                'FIT_ExpressShipmentInfo.TotalChgWeight AS Chg_Weight',
+                'FIT_ExpressShipmentInfo.ServiceType AS Service_Type'
+            ]);
 
-    if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
-        $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->userProfile->Username);
-    }
+        if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
+            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->userProfile->Username);
+        }
 
-    $shipments = $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get();
+        $shipments = $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get();
 
         return Datatables::of($shipments)
-        ->addColumn('functions', function($shipment){
-            return '<a href="#edit-'.$shipment->id.'" class="btn btn-xs btn-primary"><i class="glyphicon glyphicon-edit"></i> Edit</a>';
-        })->make(true);
+            ->editColumn('ShipmentNo', function($row){
+                $html = '<a href="/shipment/'.$row->Id .'"?shipmentType="'.$row->Service_Type.'" data-toggle="tooltip" data-placement="top" title="View">'.$row->ShipmentNo ?? "".'</a>  ';
+                // track
+                $html .= ($row->Service_Type == 'Export') ? ' <a href="#" id="' . $row->TrackingNo . '" class="track ml-2" data-toggle="tooltip" data-placement="top" title="Track"><i class="fa fa-map-marker" style="font-size:20px"
+                aria-hidden="true"></i></a>' : '';
+
+                return $html;
+            })
+            ->editColumn('TrackingNo', function ($row) {
+                $html = $row->TrackingNo;
+                return $html;
+            })
+            ->editColumn('Status', function ($row) {
+                $html = ''; $text_color = '';
+                $icon = '';
+                switch ($row->Status) {
+                    case 'Submitted':
+                        $text_color = 'success';
+                        $icon = 'mdi mdi-check';
+                        break;
+                    case 'Delivered':
+                        $text_color = 'success';
+                        $icon = 'mdi mdi-check-circle-outline';
+                        break;
+                    case ('Pending'):
+                        $text_color = 'warning';
+                        $icon = 'mdi mdi-information-outline';
+                        break;
+                    case 'Cancelled':
+                        $text_color = 'danger';
+                        $icon = 'mdi mdi-information-outline';
+                        break;
+                    default:
+                        $html = $row->Status;
+                        break;
+                }
+
+                $html = '<span class="text-' . $text_color . '"><i class="' . $icon . '"></i> ' . $row->Status . '</span>';
+                $html .= '<br><span class="small text-sm text-muted">' . $row->LastModifiedOn . '</span>';
+
+                return $html;
+            })
+            ->editColumn('Service_Type', function ($row) {
+                $class = '';
+                switch ($row->Service_Type) {
+                    case 'Export':
+                        $class = 'mdi mdi-airplane-takeoff';
+                        break;
+                    case 'Local':
+                        $class = 'mdi mdi-truck-delivery';
+                        break;
+                    default:
+                        $class = '';
+                        break;
+                }
+                return '<i class="' . $class . '"></i> ' . $row->Service_Type;
+            })
+            ->addColumn('Functions', function ($shipment) {
+                // show icon
+                $html = '<a href="/shipment/' . $shipment->Id . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
+                // waybill
+                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                    '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
+                            <span class="mdi mdi-receipt" title="Receipt"></span></a>' : ' ';
+                // reciept
+                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                    '<a href="/azure/AWB/' . $shipment->UPSTrackingNo . '?&multiple=true" target="_blank"><span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span></a>' : '';
+
+                return $html;
+            })
+            ->rawColumns(['ShipmentNo','TrackingNo', 'Service_Type', 'Status', 'Functions'])
+            ->make(true);
     }
 }

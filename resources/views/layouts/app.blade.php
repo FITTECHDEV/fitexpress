@@ -4,12 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <title>{{ config('app.name', 'FIT Exp') }} - @yield('title')</title>
-
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
@@ -74,13 +71,13 @@
         /*    text-align: center;*/
         /*    color: #61534e;*/
         /*}*/
-        #load{
+        /* #load{
             width:100%;
             height:100%;
             position:fixed;
             z-index:9999;
             background:url("http://code.jquery.com/mobile/1.3.1/images/ajax-loader.gif") no-repeat center center rgba(0,0,0,0.25)
-        }
+        } */
     </style>
     {{-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@6.6.6/css/flag-icons.min.css" /> --}}
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
@@ -91,7 +88,7 @@
 <body class="sidebar-icon-only">
 <div id="app">
     <div class="overlay"></div>
-    <div id="load"></div>
+    {{-- <div id="load"></div> --}}
 
     <div class="container-fluid page-body-wrapper ml-1 pl-0">
         @include('includes._navbar')
@@ -108,7 +105,7 @@
 </div>
 <!-- Include jQuery -->
 {{-- <script src="https://code.jquery.com/jquery-3.5.0.min.js"></script> --}}
-
+{{-- <script src="http://code.jquery.com/jquery-1.11.3.min.js"></script> --}}
 <!-- Scripts -->
 <script src="{{ asset('js/app.js') }}"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
@@ -132,18 +129,21 @@
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 
 <script>
-    document.onreadystatechange = function () {
-    var state = document.readyState
-    if (state == 'interactive') {
-        /* document.getElementById('contents').style.visibility="hidden";*/
-    } else if (state == 'complete') {
-        setTimeout(function(){
-            document.getElementById('interactive');
-            document.getElementById('load').style.visibility="hidden";
-            /* document.getElementById('contents').style.visibility="visible";*/
-        },1000);
-    }
-    }
+    $(document).ready(function() {
+        $("body").tooltip({ selector: '[data-toggle=tooltip]' });
+    });
+   /* document.onreadystatechange = function () {
+        var state = document.readyState
+        if (state == 'interactive') {
+             document.getElementById('contents').style.visibility="hidden";*
+        } else if (state == 'complete') {
+            setTimeout(function(){
+                document.getElementById('interactive');
+                document.getElementById('load').style.visibility="hidden";
+                /* document.getElementById('contents').style.visibility="visible";
+            },1000);
+        }
+    }*/
 </script>
 <script>
     /**/
@@ -172,15 +172,15 @@
             })
         });
 
+
     $(function () {
         $.ajaxSetup({
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
         });
-        $('[data-toggle="tooltip"]').tooltip();
 
-    $("#searchShipment").autocomplete({
+        $("#searchShipment").autocomplete({
             source: function (request, response) {
                 return $.get("/search-shipment", {
                     'query': request.term,
@@ -198,8 +198,6 @@
                 return false;
             },
         });
-
-
     });
 </script>
 @yield('scripts')

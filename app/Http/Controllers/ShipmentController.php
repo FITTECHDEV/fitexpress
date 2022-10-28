@@ -77,7 +77,7 @@ class ShipmentController extends Controller
     {
 
         $user = Auth::user();
-        // dd($user);
+
         if ($user->userProfile() == '') {
             Log::info('Unauthorised Access ', [$user->full_name, $user->EmployeeCode]);
             Alert::warning('Alert', 'UNAUTHORISED !!')->persistent(true, false);
@@ -85,53 +85,54 @@ class ShipmentController extends Controller
             return redirect('/login');
         }
 
-        $start = Carbon::now();
-        $end = Carbon::now()->subDays(1000)->format('Y-m-d H:m:i');
+        $total = FIT_ExpressShipmentInfo::whereNull('DeletedOn')
+                ->where('isActive', 1)
+                ->where('isDeleted', 0)
+                ->count();
 
-        $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-                $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-                $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-            })
-            ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-            })
-            ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-            })
-            ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-            ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
-            ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-            // ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [$start, $end])
-            ->select([
-                'FIT_ExpressShipmentInfo.Id AS Id',
-                'UPSTrackingNo',
-                'UPSShipmentNo',
-                'Filename',
-                'ShipmentStatus',
-                'FIT_ExpressShipmentInfo.PackageType AS PackageType',
-                'ShipmentStatus', 'FIT_ExpressShipmentInfo.CreatedOn AS CreatedOn',
-                'FIT_ExpressShipmentInfo.CreatedBy AS CreatedBy',
-                'FIT_ExpressShipmentInfo.LastModifiedOn as LastModifiedOn',
-                'SF.CompanyName as ShipFromCompanyName',
-                'SF.ShipFromAttentionName as ShipperFromAttentionName',
-                'SF.ContactPhoneNo as ShipperContactPhoneNo',
-                'ST.CompanyName as ShipToCompanyName',
-                'ST.Country as ShipToCountry',
-                'PD.ReceiptNo AS ReceiptNo',
-                'PD.PaymentMode AS PaymentMode',
-                'PD.RefNo AS RefNo',
-                'PD.AmtPaid AS AmtPaid',
-                'FIT_ExpressShipmentInfo.TotalChgWeight AS ChgWeight',
-                'FIT_ExpressShipmentInfo.ServiceType'
-            ]);
+        $shipments = DB::table('FIT_ExpressShipmentInfo')
+                    ->select('ShipmentStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
+                    ->where('isActive', 1)
+                    ->where('isDeleted', 0)
+                    ->where('OfficeCode', '=', Session::get('SysCountryCode'))
+                    ->groupBy('ShipmentStatus');
+
 
         if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
             $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->userProfile->Username);
         }
 
-        return view('shipment.index', ['shipments' => $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get(), 'data' => [], 'user' => $user]);
+        $shipments = $shipments->get();
+        $shipments = $this->cleanStats($shipments);
+        return view('shipment.index', ['total' => $total,'shipments' => $shipments, 'user' => $user]);
     }
+
+    public function cleanStats($stats)
+    {
+        $output = ['Pending'=>0,'Submitted'=>0,'Delivered'=>0,'Cancelled'=>0];
+
+        foreach ($stats as $key => $stat) {
+            switch ($stat->ShipmentStatus) {
+                case 'Pending':
+                    $output['Pending'] = $stat->StatusCount;
+                    break;
+                case 'Submitted':
+                    $output['Submitted'] = $stat->StatusCount;
+                    break;
+                case 'Delivered':
+                    $output['Delivered'] = $stat->StatusCount;
+                    break;
+                case 'Cancelled':
+                    $output['Cancelled'] = $stat->StatusCount;
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return $output;
+    }
+
 
     /**
      * Show the form for creating a new resource.
@@ -316,12 +317,12 @@ class ShipmentController extends Controller
         $packageSummary = [];
         $packages = [];
 
-        if(isset($request->waybillno) || $request->waybillno != ''){
+        if (isset($request->waybillno) || $request->waybillno != '') {
             // dd('yeah');
-           $request->validate([
+            $request->validate([
                 'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
-           ]);
-        //    dd('erer');
+            ]);
+            //    dd('erer');
         }
 
         //Log::info('post received 1');
@@ -431,6 +432,7 @@ class ShipmentController extends Controller
             // if (!$this->confirmLocalWaybilID()) {
             //     # code...
             // }
+            // dd($request);
             $authUser = Auth::user();
             DB::beginTransaction();
 
@@ -465,9 +467,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
             $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? '';
             $fitExpressShipmentInfor->save();
-            //Log::info('Shipment Saved. 3');
-            //* express product details
-            //TODO: multiple products
+            // multiple products
             foreach ($packages as $package) {
                 $fitExpressProductDetails = new FIT_ExpressProductDetail();
                 $fitExpressProductDetails->Id = Str::uuid();
@@ -499,9 +499,7 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->LastModifiedBy = $authUser->full_name;
                 $fitExpressProductDetails->save();
             }
-            //Log::info('packages Saved. 4');
 
-            //<editor-fold>* create party FROM
             $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
             $fitExpressPartyFromDetails->Id = Str::uuid();
             $fitExpressPartyFromDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
@@ -530,9 +528,6 @@ class ShipmentController extends Controller
             $fitExpressPartyFromDetails->CreatedBy = $authUser->full_name;
             $fitExpressPartyFromDetails->LastModifiedBy = $authUser->full_name;
             $fitExpressPartyFromDetails->save();
-            //Log::info('From Details Saved. 5');
-
-            // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
 
             //* create party TO
             $fitExpressPartyToDetails = new FIT_ExpressPartyDetail();
@@ -563,11 +558,9 @@ class ShipmentController extends Controller
             $fitExpressPartyToDetails->CreatedBy = $authUser->full_name;
             $fitExpressPartyToDetails->LastModifiedBy = $authUser->full_name;
             $fitExpressPartyToDetails->save();
-            //</editor-fold>
-            //Log::info('To Details Saved. 6');
 
             $data = [];
-            //TODO: calculate revenue and cost based on one package then sum it up
+            //calculate revenue and cost based on one package then sum it up
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
             $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
@@ -584,7 +577,6 @@ class ShipmentController extends Controller
 
             // Revenue
             $payment_details = $this->getUpsContracts($data);
-            // dd('Revenue', $data, $payment_details);
 
             $new_payment_details = new FIT_ExpressPaymentDetail();
             $new_payment_details->Id = Str::uuid();
@@ -626,12 +618,10 @@ class ShipmentController extends Controller
             $new_payment_details->PaidOn = \Carbon\Carbon::now();
             $new_payment_details->CreatedBy = $authUser->full_name;
             $new_payment_details->save();
-            //Log::info('Revenue Details Saved. 7');
 
             //cost
             $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
-            // dd('Cost', $data, $payment_details);
             FIT_ExpressPaymentDetail::where('Id', $new_payment_details->Id)->update([
                 "FRTAPQty" => (float)$payment_details[0]->Freight_Qty,
                 "FRTAPRate" => (float)$payment_details[0]->Freight_Rate,
@@ -657,8 +647,6 @@ class ShipmentController extends Controller
                 'SURAPBaseExRate' => (float)$payment_details[0]->Ex_Rate,
                 "LastModifiedBy" => $authUser->full_name,
             ]);
-            //Log::info('Cost Details Saved. 8');
-
             DB::commit();
         } catch (Exception $e) {
             Log::warning($e->getMessage());
@@ -700,7 +688,6 @@ class ShipmentController extends Controller
                     $expressDocument->save();
                 }
             }
-            //Log::info('Attachment Details Saved. 9');
         } catch (Exception $e) {
             Log::warning($e->getMessage());
             Alert::warning($e->getMessage())->persistent(true, false);
@@ -711,15 +698,17 @@ class ShipmentController extends Controller
         if ($request->complete) {
             // if shipment is local
             if ($request->serviceType == "Local") {
+                // dd($fitExpressShipmentInfor->Id, $request->waybillno);
+
                 // todo: confirm shipment local number
                 // create local shipment waybill
                 $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id, $request->waybillno);
-                //Log::info('Local shipment processed. 10');
             } else {
                 // process shipment ups
                 $creation = $this->processShipment($fitExpressShipmentInfor->Id);
-                //Log::info('Export shipment processed. 11');
             }
+            // dd($fitExpressShipmentInfor);
+
             //Log::info(json_encode($creation));
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
@@ -1555,6 +1544,8 @@ class ShipmentController extends Controller
                 'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
             ])->first();
 
+        // dd($shipment);
+
         // create new PDF document
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -2039,12 +2030,12 @@ class ShipmentController extends Controller
 
         $packageSummary = [];
         $packages = [];
-        if(isset($request->waybillno) || $request->waybillno != ''){
+        if (isset($request->waybillno) || $request->waybillno != '') {
             // dd('yeah');
-           $request->validate([
+            $request->validate([
                 'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
-           ]);
-        //    dd('erer');
+            ]);
+            //    dd('erer');
         }
         // dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
         if ($request->hasFile('attachmentNames')) {
@@ -2548,8 +2539,11 @@ class ShipmentController extends Controller
         // dd($tracking_number);
         try {
 
-            $tracking = new Tracking(config('fitexpress.ups_access_key'), config('fitexpress.ups_user_id'),
-            config('fitexpress.ups_password'));
+            $tracking = new Tracking(
+                config('fitexpress.ups_access_key'),
+                config('fitexpress.ups_user_id'),
+                config('fitexpress.ups_password')
+            );
 
             $track =  $tracking->track($tracking_number)->Package->Activity;
 
@@ -2739,7 +2733,7 @@ class ShipmentController extends Controller
                 //cancell the shipment on scm
                 // todo: test cacelation on SCM
                 $cancel_status = DB::select(
-                        'SET NOCOUNT ON;
+                    'SET NOCOUNT ON;
                         Declare
                         @ShipmentInfoID as Uniqueidentifier,
                         @Status as Varchar(20),
@@ -2749,18 +2743,17 @@ class ShipmentController extends Controller
                         @status=@status OUTPUT,
                         @Remark =@Remark OUTPUT
                         Select @Status as Status, @Remark as Remark',
-                        [$request->shipmentID]
-                    );
+                    [$request->shipmentID]
+                );
 
                 Log::info($cancel_status[0]->Remark);
 
                 // update shipment status to cancelled
-                $this->udpateVoidedShipment($request->shipmentID,"Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
+                $this->udpateVoidedShipment($request->shipmentID, "Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
                 Log::info("Shipment Voided locally.");
-
             } else {
                 // Update shipment status
-                $this->udpateVoidedShipment($request->shipmentID,"PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);
+                $this->udpateVoidedShipment($request->shipmentID, "PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);
                 Log::info("Shipment Void locally updated to pendingcancel.");
 
                 // get shipment number
@@ -2773,7 +2766,6 @@ class ShipmentController extends Controller
                     ->send(new RequestToCancelShipment($shipmentIdentificationNumber, $shipmentNumber[0]));
 
                 Log::info("MAil Sent to UPS admn.");
-
             }
         } catch (Exception $th) {
             // Log::warning($th);
@@ -2827,7 +2819,7 @@ class ShipmentController extends Controller
                         <Request>
                            <RequestAction>1</RequestAction>
                         </Request>
-                           <ShipmentIdentificationNumber>'.$tracking_no.'</ShipmentIdentificationNumber>
+                           <ShipmentIdentificationNumber>' . $tracking_no . '</ShipmentIdentificationNumber>
                       </VoidShipmentRequest>';
 
 
@@ -2891,11 +2883,13 @@ class ShipmentController extends Controller
     {
     }
 
-    public function udpateVoidedShipment($shipmentID, $status = "Cancelled",
-                                            $cancel_reason = null,
-                                            $cancelCode = null,
-                                            $cancellID = null)
-    {
+    public function udpateVoidedShipment(
+        $shipmentID,
+        $status = "Cancelled",
+        $cancel_reason = null,
+        $cancelCode = null,
+        $cancellID = null
+    ) {
         // if($cancel_reason != null && $cancelCode != null && $cancellID != null){
         //     DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
         //     ->update([
@@ -2916,16 +2910,15 @@ class ShipmentController extends Controller
                 'CancelReasonCode' => $cancelCode,
                 'CancelReason' => $cancel_reason
             ]);
-
     }
 
     public function confirmLocalWaybilID($waybillID)
     {
         // if (!$request->ajax()) {
-            // $waybillID = $request->waybillID;
+        // $waybillID = $request->waybillID;
 
-           return DB::table('FIT_ExpressShipmentInfo')
-                    ->where('UPSShipmentNo', $waybillID)->exists();
+        return DB::table('FIT_ExpressShipmentInfo')
+            ->where('UPSShipmentNo', $waybillID)->exists();
 
         // }
     }
@@ -2939,23 +2932,20 @@ class ShipmentController extends Controller
 
             Mail::to($email)->send(new RequestedQuote($data));
 
-            return ["status" => true, 'statusText'=> $email];
-
+            return ["status" => true, 'statusText' => $email];
         } catch (Exception $e) {
-            return ["status" => false, 'statusText'=> $e->getMessage()];
+            return ["status" => false, 'statusText' => $e->getMessage()];
         }
-
-
     }
 
     public function searchShipment()
     {
         $query = \request()->param;
 
-        $results = FIT_ExpressShipmentInfo::where('UPSTrackingNo', 'like', '%'.$query)
-                    ->select('Id AS pin', 'UPSTrackingNo AS value')
-                    ->take(10)
-                    ->get();
+        $results = FIT_ExpressShipmentInfo::where('UPSTrackingNo', 'like', '%' . $query)
+            ->select('Id AS pin', 'UPSTrackingNo AS value')
+            ->take(10)
+            ->get();
 
 
         return response()->json($results);

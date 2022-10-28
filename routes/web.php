@@ -12,6 +12,7 @@ use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
 use App\Models\SCMAPI;
 use App\Models\Surcharge;
+use App\Models\User;
 use App\Models\ZipCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -41,6 +42,7 @@ use Ups\Entity\ShipmentTotalWeight;
 use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
+use Yajra\DataTables\Facades\DataTables;
 
 Auth::routes(['register' => false]);
 
@@ -414,9 +416,13 @@ Route::get('/surcharge/check', function () {
  */
 Route::get('/change-country/{code}', function($code){
     // FIXME  confirm user has permission to view office
+
     Session::put('SysCountryCode', $code);
     toast()->success('Code Changed !');
-    return redirect()->back();
+
+    return response()->json(['success'=>true]);
+    // return redirect()->route('home');
+
 })->middleware('auth');
 
 Route::get('datatables', [DataTablesController::class, 'shipmentData'])->name('shipmentTable.data');
@@ -1666,6 +1672,10 @@ Route::get('weightNote', function () {
     // get the print job id
     // $printJob->id();
 
+});
+
+Route::get('z_con', function(Request $request){
+    Log::info(json_encode($request));
 });
 
 Route::get('/upload/weights', function(){
