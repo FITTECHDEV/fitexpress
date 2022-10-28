@@ -126,7 +126,8 @@
 <script src="{{asset('js/hoverable-collapse.js')}}"></script>
 <script src="{{ asset('vendors/select2/select2.min.js') }}"></script>
 
-<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+{{-- <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script> --}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
 
 <script>
     $(document).ready(function() {

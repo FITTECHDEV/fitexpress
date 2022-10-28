@@ -949,7 +949,9 @@
                                 <tr>
                                     <th>Payment Method</th>
                                     <td>
-                                        <select name="paymentMethod" id="paymentMethod"
+                                        <div class="row">
+                                            <div class="col-sm-5">
+                                                <select name="paymentMethod" id="paymentMethod"
                                             class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                             @if ($user->userProfile->AccountType != 'Agent')
                                                 <option value="Account"
@@ -970,6 +972,12 @@
                                                 Card
                                             </option>
                                         </select>
+                                            </div>
+                                            <div class="col-sm-6">
+
+                                            </div>
+                                        </div>
+
                                     </td>
                                 </tr>
                                 <tr>

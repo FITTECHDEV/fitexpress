@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DataTablesController;
+use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\SCMController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
@@ -95,9 +96,9 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
         @status=@status OUTPUT,
         @Remark =@Remark OUTPUT
         Select @Status as Status, @Remark as Remark',
-            [$chargeID]
-        );
-        // dd($charge_results);
+        [$chargeID]
+    );
+    // dd($charge_results);
     if ($charge_results[0]->Status != 'Failed') {
         Log::notice($chargeID . " Charges Pushed " . $charge_results[0]->Remark);
         Alert::success('Add Charges', $charge_results[0]->Remark)->persistent(true, false);
@@ -414,22 +415,21 @@ Route::get('/surcharge/check', function () {
 /**
  *
  */
-Route::get('/change-country/{code}', function($code){
+Route::get('/change-country/{code}', function ($code) {
     // FIXME  confirm user has permission to view office
-
     Session::put('SysCountryCode', $code);
     toast()->success('Code Changed !');
 
-    return response()->json(['success'=>true]);
-    // return redirect()->route('home');
-
+    return response()->json(['success' => true]);
 })->middleware('auth');
 
 Route::get('datatables', [DataTablesController::class, 'shipmentData'])->name('shipmentTable.data');
 
 Route::get('/search-shipment', [ShipmentController::class, 'searchShipment']);
 
-// Route::controller();
+/**!SECTION MPESA*/
+Route::post('process-payment', [MpesaController::class, 'processPayment'])->name('mpesa.process_payment');
+
 
 /**
  * TEST ROUTES
@@ -507,7 +507,7 @@ Route::get('/test/{id}', function ($id) {
         'font' => 'helvetica',
         'fontsize' => 8,
         'stretchtext' => 4
-     );
+    );
     // pdf
     $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
     $html2pdf->SetAutoPageBreak(TRUE, 0);
@@ -565,7 +565,6 @@ Route::get('/test/{id}', function ($id) {
 
     Alert::success('Receipt Generated and uploaded. !!');
     return redirect()->back();
-
 })->middleware('auth');
 
 Route::get('/scm', function () {
@@ -574,7 +573,7 @@ Route::get('/scm', function () {
     //             ->select('ShipmentStatus', DB::raw('count(ShipmentStatus) as reserves_count'))
     //             ->groupBy('ShipmentStatus')
     //             ->get();
-// $reserves =DB::table('FIT_ExpressShipmentInfo')->groupBy('ShipmentStatus')->count();
+    // $reserves =DB::table('FIT_ExpressShipmentInfo')->groupBy('ShipmentStatus')->count();
     // dd($reserves);
     // Mail::raw('Hi, welcome user!', function ($message) {
     //     $message->to('it3@freight-in-time.com')
@@ -1489,7 +1488,7 @@ Route::get('/localreceipt', function () {
 });
 
 Route::get('weightNote', function () {
-    // abort(404);
+    abort(404);
     $shipment = DB::table('FIT_ShipmentWeight')->where('id', 'E64C1E41-339C-4707-8691-35A58ED73CD0')->first();
     $qty = DB::table('FIT_ShipmentWeightLineItems')->where('ShipmentWeightID', 'E64C1E41-339C-4707-8691-35A58ED73CD0')->sum('Quantity');
     // dd($qty);
@@ -1591,7 +1590,7 @@ Route::get('weightNote', function () {
                             </tr>
                             <tr>
                                 <td><b>Equipment No.</b></td>
-                                <td>' . $shipment->EquipmentNumber . ' ('.$shipment->EquipmentType.')</td>
+                                <td>' . $shipment->EquipmentNumber . ' (' . $shipment->EquipmentType . ')</td>
                                 <td><b>Device Name</b></td>
                                 <td>' . $shipment->DeviceName . '</td>
                             </tr>
@@ -1662,7 +1661,7 @@ Route::get('weightNote', function () {
     $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
     // Close and output PDF document
     // $pdf->Output($path, 'I');
-    $pdf->Output('test.pdf','I');
+    $pdf->Output('test.pdf', 'I');
 
     //print the pdf
     // $printJob = Printing::newPrintTask()
@@ -1674,43 +1673,41 @@ Route::get('weightNote', function () {
 
 });
 
-Route::get('z_con', function(Request $request){
+Route::get('z_con', function (Request $request) {
     Log::info(json_encode($request));
 });
 
-Route::get('/upload/weights', function(){
+Route::get('/upload/weights', function () {
     abort(404);
     // get the files within the weightnote folder
     $files = File::allFiles(storage_path('app\WeightNotes'));
     // loop through the files
     foreach ($files as $key => $file) {
-       $file_name = $file->getFilename();
-       $local_path = $file->getPathname();
+        $file_name = $file->getFilename();
+        $local_path = $file->getPathname();
 
 
-       $remote_path = 'Kenya/WeightNotes/' . $file_name;
+        $remote_path = 'Kenya/WeightNotes/' . $file_name;
         //    check if the file exists on azure
         $exists = Storage::disk('azure')->exists($remote_path);
-       if(!$exists){
+        if (!$exists) {
             // upload the file to azure
             Storage::disk('azure')->put($remote_path, file_get_contents($local_path));
-           // update the db
-           $NewWeighNoteNo =  explode("-",$file_name)[0];
-           SCMAPI::where('WeightNoteNo', $NewWeighNoteNo)
+            // update the db
+            $NewWeighNoteNo =  explode("-", $file_name)[0];
+            SCMAPI::where('WeightNoteNo', $NewWeighNoteNo)
                 ->update([
                     'DocumentType' => 'WeightNote',
                     'Name' => $file_name,
                     'FilePath' => $remote_path,
                 ]);
 
-        // dd($NewWeighNoteNo);
+            // dd($NewWeighNoteNo);
 
-       }else{
-        //    delete the file
-        File::delete($local_path);
-
-       }
-
+        } else {
+            //    delete the file
+            File::delete($local_path);
+        }
     }
     dd('done');
 });

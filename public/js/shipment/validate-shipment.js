@@ -822,7 +822,7 @@ $(() => {
         }
         $('.complete').addClass('d-none');
         if (currentStepIndex == 2 && stepDirection === 'forward') {
-            
+
             $('.save').removeClass('d-none');
             let validStepThree = validateStepThree();
 
@@ -835,7 +835,7 @@ $(() => {
                         if (!confirmed) {
                             return false;
                         }
-                }        
+                }
 
                 let st = $("#serviceType").val();
                 let process_contract = processContract(st);
@@ -1117,10 +1117,15 @@ $(() => {
             validation = false;
             shipFromPhoneNumberVal.addClass('is-invalid');
             /* $('#msg_ship_from_phone').text('This Field is Required.');*/
+            /*Clear phone no on payment model*/
+            $('#phoneNo').val();
+
         } else {
             shipFromPhoneNumberVal.removeClass('is-invalid');
             /*validation = true;*/
             /*$('#msg_ship_from_phone').text('');*/
+            /*Append phone no to the payment model*/
+            $('#phoneNo').val(shipFromPhoneNumberVal.val());
         }
 
         return validation;
