@@ -86,16 +86,16 @@ class ShipmentController extends Controller
         }
 
         $total = FIT_ExpressShipmentInfo::whereNull('DeletedOn')
-                ->where('isActive', 1)
-                ->where('isDeleted', 0)
-                ->count();
+            ->where('isActive', 1)
+            ->where('isDeleted', 0)
+            ->count();
 
         $shipments = DB::table('FIT_ExpressShipmentInfo')
-                    ->select('ShipmentStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
-                    ->where('isActive', 1)
-                    ->where('isDeleted', 0)
-                    ->where('OfficeCode', '=', Session::get('SysCountryCode'))
-                    ->groupBy('ShipmentStatus');
+            ->select('ShipmentStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
+            ->where('isActive', 1)
+            ->where('isDeleted', 0)
+            ->where('OfficeCode', '=', Session::get('SysCountryCode'))
+            ->groupBy('ShipmentStatus');
 
 
         if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
@@ -104,12 +104,12 @@ class ShipmentController extends Controller
 
         $shipments = $shipments->get();
         $shipments = $this->cleanStats($shipments);
-        return view('shipment.index', ['total' => $total,'shipments' => $shipments, 'user' => $user]);
+        return view('shipment.index', ['total' => $total, 'shipments' => $shipments, 'user' => $user]);
     }
 
     public function cleanStats($stats)
     {
-        $output = ['Pending'=>0,'Submitted'=>0,'Delivered'=>0,'Cancelled'=>0];
+        $output = ['Pending' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0];
 
         foreach ($stats as $key => $stat) {
             switch ($stat->ShipmentStatus) {
@@ -699,7 +699,6 @@ class ShipmentController extends Controller
             // if shipment is local
             if ($request->serviceType == "Local") {
                 // dd($fitExpressShipmentInfor->Id, $request->waybillno);
-
                 // todo: confirm shipment local number
                 // create local shipment waybill
                 $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id, $request->waybillno);
@@ -707,9 +706,7 @@ class ShipmentController extends Controller
                 // process shipment ups
                 $creation = $this->processShipment($fitExpressShipmentInfor->Id);
             }
-            // dd($fitExpressShipmentInfor);
 
-            //Log::info(json_encode($creation));
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
                 return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
@@ -737,11 +734,8 @@ class ShipmentController extends Controller
                         'Width' => (float)$package->packageWidth,
                         'Height' => (float)$package->packageHeight,
                     ];
-                    $response = $this->generateInvoice($invoiceShipmentData);
 
-                    //Log::info('Invoice generated 12.');
-
-                    // Log::info(json_encode($response));
+                    $response = $this->generateCashSale($invoiceShipmentData);
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt' . $e->getMessage())->persistent(true, false);
@@ -767,8 +761,6 @@ class ShipmentController extends Controller
                     ];
                     // Todo: fix mail schedule
                     $status = $this->sendShipperMail($shipmentMailData, true);
-
-                    //Log::info('Email Sent 13.');
 
                     Log::notice(ucfirst($request->serviceType) . ' Shipment Created in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
                     // 1 or 0
@@ -986,7 +978,6 @@ class ShipmentController extends Controller
         $validated['shipmentID'] = '';
         //ajax request
         if (\request()->ajax()) {
-            // get the shipment id from the request
             $validated = \request()->validate([
                 'shipmentID' => 'required'
             ]);
@@ -1167,10 +1158,8 @@ class ShipmentController extends Controller
             $referenceNumber2->setValue($shipmentPakcage->ProductReferenceNo2);
             // $referenceNumber2->setBarCodeIndicator($shipmentPakcage->ProductBarcodeIndicator);
             $package->setReferenceNumber2($referenceNumber2);
-
             // Add descriptions because it is a package
             $package->setDescription(htmlspecialchars($shipments->PackageDescription));
-
             // Add this package
             $shipment->addPackage($package);
         }
@@ -1195,9 +1184,6 @@ class ShipmentController extends Controller
 
         //shipment number of packages
         $shipment->setNumOfPiecesInShipment($shipments->TotalPackages);
-
-        // dd($shipment);
-        // exit();
         // Get shipment info
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
@@ -1345,7 +1331,6 @@ class ShipmentController extends Controller
                     'UPSTotalChg' => $accept->ShipmentCharges->TotalCharges->MonetaryValue,
                     'UPSBillingWeight' => $accept->BillingWeight->Weight
                 ]);
-
                 if (\request()->ajax()) {
                     return response()->json(['success' => true, 'data' => $confirm], 200);
                 } else {
@@ -1356,6 +1341,7 @@ class ShipmentController extends Controller
         } catch (Exception $e) {
             Log::warning($e->getMessage());
             if (\request()->ajax()) {
+
                 return response()->json(['success' => false, 'error' => $e->getMessage()], 200);
             } else {
                 Alert::warning('Error', explode('.', $e->getMessage())[0])->persistent(false, true);
@@ -1387,7 +1373,7 @@ class ShipmentController extends Controller
         return true;
     }
 
-    public function generateInvoice($invoiceShipmentData)
+    public function generateCashSale($invoiceShipmentData)
     {
         $style = array(
             'position' => 'C',
@@ -1416,7 +1402,7 @@ class ShipmentController extends Controller
         $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
 
         // pdf view
-        $content = view('invoice', [
+        $content = view('docs.cashSale', [
             'barcode' => $params,
             'data' => $invoiceShipmentData,
             'payment' => $payment
@@ -2490,7 +2476,7 @@ class ShipmentController extends Controller
                         'Height' => (float)$request->packageHeight,
                     ];
 
-                    $response = $this->generateInvoice($invoiceShipmentData);
+                    $response = $this->generateCashSale($invoiceShipmentData);
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt  ' . $e->getMessage())->persistent(true, false);
@@ -2949,5 +2935,222 @@ class ShipmentController extends Controller
 
 
         return response()->json($results);
+    }
+
+    public function genereateDocument($type, $id)
+    {
+        if ($type == 'parking-list') {
+            return $this->generateParkingList($id);
+        } else if ($type == 'invoice') {
+            return $this->generateInvoice($id);
+        } else {
+            return [false, []];
+        }
+    }
+
+    public function generateParkingList($shipmentID)
+    {
+        /**
+         * get the data from the sp -- done
+         * create the template -- done
+         * populate the template --done
+         * upload to azure --done
+         * update db data with azure link -- done
+         * -- notify --done
+         * return redirect back --done
+         */
+
+        # get data from sp
+        $data = DB::select('Declare @ShipmentID varchar(10)
+        Exec sp_CommercialInvoice_Header
+        @ShipmentID = ?', [$shipmentID]);
+
+        $details = DB::select('Declare @ShipmentID varchar(10)
+        Exec sp_CommercialInvoice_Detail
+        @ShipmentID = ?', [$shipmentID]);
+        # valdiate
+        if (!$data || count($data) < 0 || empty($data)) {
+            return [false, []];
+        }
+        # get data to obj -> array
+        $data = (array)($data[0]);
+        # convert data to uppercase
+        foreach ($data as $key => $dat) {
+            $data[$key] = Str::upper($dat);
+        }
+
+
+        # Create pdf instance
+        $style = array(
+            'position' => 'C',
+            'align' => '',
+            'stretch' => true,
+            'fitwidth' => true,
+            'cellfitalign' => '',
+            'border' => false,
+            'hpadding' => 'auto',
+            'vpadding' => 'auto',
+            'fgcolor' => array(0, 0, 0),
+            'bgcolor' => array(247, 249, 250),
+            'text' => true,
+            'font' => 'helvetica',
+            'fontsize' => 8,
+            'stretchtext' => 4
+        );
+        $html2pdf = new TCPDF('P', PDF_UNIT, 'A4', true, 'UTF-8', false);
+        $html2pdf->SetAutoPageBreak(TRUE, 0);
+        $html2pdf->setFontSubsetting(false);
+        $params = $html2pdf->serializeTCPDFtagParameters([$data['WaybillNumber'], "C93", 65, 1, "", "", "", $style, "N"]);
+
+        # pdf view
+        $content = view('docs.parkinglist', [
+            'barcode' => $params,
+            'data' => $data,
+            'details' => $details,
+        ])->render();
+
+        $html2pdf->SetCreator(PDF_CREATOR);
+        $html2pdf->SetAuthor('Freight In Time');
+        $html2pdf->SetTitle('PARKING LIST');
+        $html2pdf->SetSubject('Parking List');
+        $html2pdf->SetKeywords('Freight In Time, Shipment, Shipping, Parking List');
+        $html2pdf->setPrintHeader(false);
+        $html2pdf->setPrintFooter(false);
+        $html2pdf->SetMargins(8, 5, 8, false);
+        $html2pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+        $html2pdf->SetFont('times', '', 10);
+        $html2pdf->AddPage();
+        $html2pdf->writeHTML($content);
+
+        $parking_list_file_name = $data['WaybillNumber'] . '-parking-list.pdf';
+        $parking_list_local_path = public_path('parking-lists/' . $parking_list_file_name);
+
+        // save to parkinglist folder F
+        $html2pdf->Output($parking_list_local_path, 'F');
+
+        $parking_list_remote_path = 'KE-UPS/Parking_Lists/' . $parking_list_file_name;
+
+        Storage::disk('azure')->put($parking_list_remote_path, file_get_contents($parking_list_local_path));
+
+        # update db
+        $data = [
+            'shipmentID' => $shipmentID,
+            'description' => 'ParkingList',
+            'documentName' => $parking_list_file_name,
+            'documentPath' => $parking_list_remote_path,
+            'user' => Auth::user()->full_name,
+        ];
+
+        $this->processDocument($data);
+
+        Alert::success('Success', 'Parkinglist Generated')->persistent(false, true);
+
+        //unlink from local storage
+        File::delete($parking_list_local_path);
+
+        return redirect()->back();
+    }
+
+    public function generateInvoice($shipmentID)
+    {
+        /**
+         * get the data from the sp -- done
+         * create the template --done
+         * populate the template -- done         *
+         * upload to azure get link
+         * update db data with azure link
+         * -- notify
+         * return true
+         */
+        # get data from sp
+        $data = DB::select('Declare @ShipmentID varchar(10)
+                            Exec sp_CommercialInvoice_Header
+                            @ShipmentID = ?', [$shipmentID]);
+
+        $details = DB::select('Declare @ShipmentID varchar(10)
+                            Exec sp_CommercialInvoice_Detail
+                            @ShipmentID = ?', [$shipmentID]);
+        # valdiate
+        if (!$data || count($data) < 0 || empty($data)) {
+            return [false, []];
+        }
+
+        # get data to obj -> array
+        $data = (array)($data[0]);
+        # convert data to uppercase
+        foreach ($data as $key => $dat) {
+            $data[$key] = Str::upper($dat);
+        }
+
+        # Create pdf instance
+        $html2pdf = new TCPDF('P', PDF_UNIT, 'A4', true, 'UTF-8', false, true);
+        $html2pdf->SetAutoPageBreak(TRUE, 0);
+        $html2pdf->setFontSubsetting(false);
+        # create pdf image
+        $path = $this->generateBarcodePNG($data['WaybillNumber']);
+
+        // pdf view
+        $content = view('docs.invoice', [
+            'data' => $data,
+            'details' => $details,
+            'image' => $path,
+        ])->render();
+
+        $html2pdf->SetCreator(PDF_CREATOR);
+        $html2pdf->SetAuthor('Freight In Time');
+        $html2pdf->SetTitle('INVOICE');
+        $html2pdf->SetSubject('Parking List');
+        $html2pdf->SetKeywords('Freight In Time, Shipment, Shipping, Parking List');
+        $html2pdf->setPrintHeader(false);
+        $html2pdf->setPrintFooter(false);
+        $html2pdf->SetMargins(8, 5, 8, false);
+        $html2pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+        $html2pdf->SetFont('times', '', 10);
+        $html2pdf->AddPage();
+        $html2pdf->writeHTML($content);
+
+        $invoice_file_name = $data['WaybillNumber'] . '-invoice.pdf';
+
+        $invoice_local_path = public_path('Invoices/' . $invoice_file_name);
+
+        // save to invoice folder F
+        $html2pdf->Output($invoice_local_path, 'F');
+
+        # delete barcode
+        // File::unlink($path);
+
+        $invoice_remote_path = 'KE-UPS/Invoices/' . $invoice_file_name;
+
+        Storage::disk('azure')->put($invoice_remote_path, file_get_contents($invoice_local_path));
+
+           # update db
+           $data = [
+            'shipmentID' => $shipmentID,
+            'description' => 'Invoice',
+            'documentName' => $invoice_file_name,
+            'documentPath' => $invoice_remote_path,
+            'user' => Auth::user()->full_name,
+        ];
+
+        $this->processDocument($data);
+
+        Alert::success('Success', 'Invoice Generated')->persistent(false, true);
+        //unlink from local storage
+        File::delete($invoice_local_path);
+
+        return redirect()->back();
+    }
+
+    public function generateBarcodePNG($code)
+    {
+        $generatorPNG = new \Picqer\Barcode\BarcodeGeneratorPNG();
+
+        $image = $generatorPNG->getBarcode($code, $generatorPNG::TYPE_CODE_93, 3, 50);
+
+        $path = public_path(trim($code) . '.png');
+
+        file_put_contents($path, $image);
+
+        return $path;
     }
 }

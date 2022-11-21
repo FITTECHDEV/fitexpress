@@ -840,7 +840,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <th>Invoice/Receipt</th>
+                                <th>Cash Sale</th>
                                 <td>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                         {{ $payment_details->ReceiptNo }}
@@ -851,6 +851,23 @@
                                     @endif
                                 </td>
                             </tr>
+                            @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first() || !$shipment_documents->where('DocumentType', 'Invoice')->first())
+                                <tr>
+                                <th>Invoice | Packing List</th>
+                                <td>
+                                   <div class="row">
+                                        @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first())
+                                            <div class="col-md-6">Parking List <a href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}"><span class="fa fa-refresh" title="Generate"></span></a></div>
+                                        @endif
+
+                                        @if (!$shipment_documents->where('DocumentType', 'Invoice')->first())
+                                            <div class="col-md-6">Invoice <a href="{{ URL::signedRoute('generate.document', ['invoice', $shipment_package->Id]) }}"><span class="fa fa-refresh" title="Generate"></span></a></div>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                            @endif
+
                             <tr>
                                 <th class="mb-0">Attachment(s) <br>
                                     {{-- <small class="muted">
@@ -864,7 +881,7 @@
                                         @forelse($shipment_documents as $document)
                                             <li class="">
                                                 {{ $document->Name }}
-                                                <a href="/azure/Others/{{ basename($document->FilePath) }}"
+                                                <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
                                                    target="_blank">
                                                     <span class="mdi mdi-download" data-toggle="tooltip"
                                                           title="Preview"></span>

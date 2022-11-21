@@ -918,7 +918,7 @@
                                 <th>Payment Method</th>
                                 <td>
                                     <div class="row">
-                                        <div class="col-md-6">
+                                        <div class="col-md-12" id="payment_method_col">
                                             <select name="paymentMethod" id="paymentMethod"
                                                 class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                                 @if($user->userProfile->AccountType != 'Agent')
@@ -933,10 +933,11 @@
                                                     'Card') selected @endif>Card</option>
                                             </select>
                                         </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-6 d-none" id="mpesa_col">
                                             {{-- <!--  Button trigger mpesa-modal --> --}}
-                                            <button type="button" class="btn btn-success" data-toggle="modal" data-target="#exampleModal" id="open_mpesa_model">
-                                                M-PESA
+                                            <button type="button" class="btn btn-sm p-0 shadow-md" data-toggle="modal" data-target="#exampleModal" id="open_mpesa_model">
+                                                <img src="{{ asset('images/lipa_na_mpesa_2.png') }}" class="img m-0 border border-success bg-white" alt=""
+                                                    style="width: 100%; border-radius:10px; height: auto;">
                                             </button>
 
                                             {{-- <!-- M-Pesa Modal --> --}}
@@ -947,9 +948,9 @@
                                                         <span class="" id="exampleModalLabel"><img src="{{ asset('images/lipa_na_mpesa_2.png') }}" class="img-fluid rounded" style="width: 90%; height:60px; margin: auto;" alt=""></span>
                                                     </div>
                                                     <div class="modal-body pt-2 pb-2">
-                                                        <div id="payment_form_status"></div>
+                                                        <div id="payment_form_status" class="text-center p-2"></div>
                                                         <div id="payment_form">
-                                                            <form action="" method="post" id="m_pesa_form">
+                                                            {{-- <form action="" method="post" id="m_pesa_form"> --}}
                                                                 <div class="form-group row">
                                                                     <label for="phoneNo" class="h6 col-md-4 control-label">PHONE NUMBER</label>
                                                                     <div class="col-md-8">
@@ -960,17 +961,15 @@
                                                                     <label for="amount" class="h6 col-md-4 control-label">AMOUNT</label>
                                                                     <div class="col-md-8">
                                                                         <input type="text" name="amount_disp" id="amount_disp" value="" class="form-control form-control-sm" disabled>
-                                                                        <input type="hidden" name="amount" id="" value="" class="form-control form-control-sm" >
+                                                                        <input type="hidden" name="amount" id="amount" value="" class="form-control form-control-sm" >
                                                                     </div>
                                                                 </div>
-                                                            </form>
+                                                            {{-- </form> --}}
                                                         </div>
-
-
                                                     </div>
                                                     <div class="modal-footer">
                                                     <button type="button" class="btn btn-warning btn-sm" data-dismiss="modal" id="close_mpesa_modal"><i class="fa fa-times"></i> Close</button>
-                                                    <button type="button" class="btn btn-success btn-sm" id="process_payment"><i class="fa fa-money"></i> Process Payment</button>
+                                                    <button class="btn btn-success btn-sm" id="process_payment"><i class="fa fa-money"></i> Process Payment</button>
                                                     </div>
                                                 </div>
                                                 </div>

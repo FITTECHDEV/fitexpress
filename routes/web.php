@@ -11,6 +11,7 @@ use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
+use App\Models\Mpesa;
 use App\Models\SCMAPI;
 use App\Models\Surcharge;
 use App\Models\User;
@@ -429,6 +430,22 @@ Route::get('/search-shipment', [ShipmentController::class, 'searchShipment']);
 
 /**!SECTION MPESA*/
 Route::post('process-payment', [MpesaController::class, 'processPayment'])->name('mpesa.process_payment');
+Route::get('process-payment-query/{id}', [MpesaController::class, 'lnmoQuery'])->name('mpesa.process_payment_query');
+Route::get('validate', function(Request $request){
+
+    $post_data_expected = file_get_contents("php://input");
+    $decoded_data = json_decode($post_data_expected, true);
+
+    Log::warning($post_data_expected);
+
+    if ($request->has('access')) {
+        Log::notice(json_encode($request->input('invitee')));
+     }
+});
+
+/**!SECTION INVOICE & PARKING LIST */
+Route::get('generate/{type}/{id}', [ShipmentController::class, 'genereateDocument'])
+->middleware(['signed', 'auth'])->name('generate.document');
 
 
 /**
@@ -513,7 +530,7 @@ Route::get('/test/{id}', function ($id) {
     $html2pdf->SetAutoPageBreak(TRUE, 0);
     $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
 
-    $content = view('invoice', [
+    $content = view('docs.cashSale', [
         'shipment' => $shipment, 'shipmentNo' => $shipmentAccNo, 'product' => $product,
         'payment' => $payment, 'shipTo' => $shipTo, 'shipFrom' => $shipFrom,
         'data' => $invoiceShipmentData,
@@ -557,10 +574,10 @@ Route::get('/test/{id}', function ($id) {
 
 
     // check if file exists on azure
-    $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/' . $receiptFileName);
+    $file_in_azure = Storage::disk('azure')->exists('KE/' . $receiptFileName);
     if (!$file_in_azure) {
         // push the file to azure
-        Storage::disk('azure')->put('KE-UPS/Receipt/' . $receiptFileName, file_get_contents($invoice_local_path));
+        Storage::disk('azure')->put('KE' . $receiptFileName, file_get_contents($invoice_local_path));
     }
 
     Alert::success('Receipt Generated and uploaded. !!');
@@ -1710,4 +1727,14 @@ Route::get('/upload/weights', function () {
         }
     }
     dd('done');
+});
+
+Route::get('barcode', function () {
+
+    $generatorPNG = new Picqer\Barcode\BarcodeGeneratorPNG();
+
+    $image = $generatorPNG->getBarcode('000005263635', $generatorPNG::TYPE_CODE_93);
+
+    return response($image)->header('Content-type','image/png');
+
 });

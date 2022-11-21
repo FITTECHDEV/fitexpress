@@ -62,7 +62,7 @@ class LoginController extends Controller
     {
         Session::put('SysCountryCode', $user->OfficeCode);
         $UserofficeMappings = OfficeMapping::where('UserID', $user->ID)->get();
-        Session::put('UserOfficeMappings',$UserofficeMappings);
+        Session::put('UserOfficeMappings', $UserofficeMappings);
     }
 
     // protected $username = 'LoginID';
