@@ -87,14 +87,17 @@ class ShipmentController extends Controller
 
         $total = FIT_ExpressShipmentInfo::whereNull('DeletedOn')
             ->where('isActive', 1)
-            ->where('isDeleted', 0)
-            ->count();
+            ->where('isDeleted', 0);
 
-        $shipments = DB::table('FIT_ExpressShipmentInfo')
-            ->select('ShipmentStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
-            ->where('isActive', 1)
+        // totals for admins
+        if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
+            $total = $total->where('CreatedBy', $user->full_name);
+        }
+
+        $shipments = FIT_ExpressShipmentInfo::where('isActive', 1)
             ->where('isDeleted', 0)
             ->where('OfficeCode', '=', Session::get('SysCountryCode'))
+            ->select('ShipmentStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
             ->groupBy('ShipmentStatus');
 
 
@@ -104,7 +107,7 @@ class ShipmentController extends Controller
 
         $shipments = $shipments->get();
         $shipments = $this->cleanStats($shipments);
-        return view('shipment.index', ['total' => $total, 'shipments' => $shipments, 'user' => $user]);
+        return view('shipment.index', ['total' => $total->count(), 'shipments' => $shipments, 'user' => $user]);
     }
 
     public function cleanStats($stats)

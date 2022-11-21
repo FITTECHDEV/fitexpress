@@ -80,10 +80,10 @@
                     </a>
                 </div>
             </li> --}}
-            {{-- {{ dd(Session::get('SysCountryCode')) }} --}}
+            {{-- {{ dd(Session::get('UserOfficeMappings')->count()) }} --}}
             <li class="nav-item nav-profile">
                 <select id="SysCountryCode" name="SysCountryCode" class="form-control border border-primary shadow">
-                    @if ((Session::get('UserOfficeMappings') !== null) > 0)
+                    @if (Session::get('UserOfficeMappings')->count() > 0)
                         @foreach (Session::get('UserOfficeMappings') as $userOfficeMapping)
                             <option value="{{ $userOfficeMapping->OfficeCode }}"  @if($userOfficeMapping->OfficeCode == Session::get('SysCountryCode')) selected @endif>
                                {{ $userOfficeMapping->Office }} : {{ $userOfficeMapping->OfficeCode }}
