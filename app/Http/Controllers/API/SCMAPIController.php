@@ -199,10 +199,8 @@ class SCMAPIController extends Controller
                             ]
                     );
 
-                Mail::to(['weights@freight-in-time.com', 'it3@freight-in-time.com'])
+                Mail::to(['weights@freight-in-time.com', 'it3@freight-in-time.com','export1@freight-in-time.com'])
                     ->send(new ShipmentWeighed($shipment, $wn[1]));
-                // Mail::to($user->Email)
-                //     ->send(new ShipmentWeighed($shipment, $path));
 
                 Log::notice('Weight Note pdf sent to email.');
 
@@ -234,7 +232,7 @@ class SCMAPIController extends Controller
         $pdf->SetAuthor('Freight In Time');
         $pdf->SetTitle('WEIGHT NOTE');
         $pdf->SetSubject('WEIGHT NOTE');
-        $pdf->SetKeywords('weight, note');
+        $pdf->SetKeywords('weight note, shipmentweight');
 
         // remove default header/footer
         $pdf->setPrintHeader(false);
@@ -402,7 +400,8 @@ class SCMAPIController extends Controller
 
         Storage::disk('azure')->put($storage_path, file_get_contents($path));
 
-        // TODO: Delete local file path
+        // Delete local file path
+        File::delete($path);
 
         Log::notice('WeightNote ' . substr($shipment->WeightNoteNo, 4) . ' pdf Generated. ' . date('Y-m-d H:m:i'));
 
@@ -411,8 +410,6 @@ class SCMAPIController extends Controller
 
     public function AddOrUpdateProduct(Request $request)
     {
-        // Log::info(json_encode($request->all()));
-        // return response()->json($request->all());
         $code = $request->Code;
         $ShipmentID = $request->ShipmentID;
         $ProductID = $request->ProductID;

@@ -665,8 +665,6 @@ class ShipmentController extends Controller
                     $ext = $file->extension();
                     $name = $file->getClientOriginalName();
                     // move file to local
-                    // $file->move(public_path('documents'), $name);
-
                     $file->move(public_path('documents'), $name);
 
                     $local_storage_path = public_path('documents') . "\\" . $name;
@@ -1320,13 +1318,6 @@ class ShipmentController extends Controller
                 }
                 curl_close($curl);
 
-                //update the AWBFileName
-                // DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
-                //     'AWBFilePath' => $awbPath,
-                //     'PackageTrackingNo' => $packageResult->TrackingNumber,
-                //     'AWBFileName' => $label_file,
-                // ]);
-
                 // update payment details
                 FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
                     'UPSTransportChg' => $accept->ShipmentCharges->TransportationCharges->MonetaryValue,
@@ -1533,8 +1524,6 @@ class ShipmentController extends Controller
                 'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
             ])->first();
 
-        // dd($shipment);
-
         // create new PDF document
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -1702,13 +1691,9 @@ class ShipmentController extends Controller
         // upload file to azure
         Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
         // delete local path
-        // File::delete($local_file_path);
+        File::delete($local_file_path);
         Log::notice($track_receipt_no . ' Local shipment Saved');
-        // update payment details
-        // FIT_ExpressPaymentDetail::where('ExpressShipmentInfoId', $shipmentID)->update([
-        //     'ReceiptNo' => $track_receipt_no,
-        //     'LastModifiedBy' => Auth::user()->full_name
-        // ]);
+
         // update shipment info
         FIT_ExpressShipmentInfo::where('Id', $shipmentID)->update([
             'ShipmentStatus' => 'Submitted',
@@ -3090,13 +3075,13 @@ class ShipmentController extends Controller
         $html2pdf->SetAutoPageBreak(TRUE, 0);
         $html2pdf->setFontSubsetting(false);
         # create pdf image
-        $path = $this->generateBarcodePNG($data['WaybillNumber']);
+        $barcode_path = $this->generateBarcodePNG($data['WaybillNumber']);
 
         // pdf view
         $content = view('docs.invoice', [
             'data' => $data,
             'details' => $details,
-            'image' => $path,
+            'image' => $barcode_path,
         ])->render();
 
         $html2pdf->SetCreator(PDF_CREATOR);
@@ -3120,7 +3105,7 @@ class ShipmentController extends Controller
         $html2pdf->Output($invoice_local_path, 'F');
 
         # delete barcode
-        // File::unlink($path);
+        File::unlink($barcode_path);
 
         $invoice_remote_path = 'KE-UPS/Invoices/' . $invoice_file_name;
 
