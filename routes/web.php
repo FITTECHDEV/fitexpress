@@ -209,13 +209,16 @@ Route::group(['middleware' => 'auth'], function () {
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 
     Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
+
         $disk = Storage::disk('azure');
+
+
         if (\request()->has('multiple') &&   \request()->multiple) {
             $awb_label_name = $fileName . '-AWB-label(s).pdf';
             $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
             $awb_label_remote_url = $disk->url($awb_label_url);
             if (!$disk->exists($awb_label_url)) {
-                // dd('here');
+
                 // get file names form packagedetails
                 // get the shipment info id get its packages with awbfile name
                 $db_filenames = DB::table('FIT_ExpressShipmentInfo')
@@ -225,9 +228,7 @@ Route::group(['middleware' => 'auth'], function () {
                     ->where('FIT_ExpressProductDetails.IsDeleted', 0)
                     ->whereNull('FIT_ExpressProductDetails.DeletedOn')
                     ->pluck('AWBFileName');
-                // $db_filenames = (DB::table('FIT_ExpressProductDetails')
-                //     ->where('ExpressShipmentInfoID', $fileName)
-                //     ->pluck('AWBFileName')->toArray());
+
 
                 if ($subDir == 'AWB') {
                     // abort(404);
@@ -260,8 +261,15 @@ Route::group(['middleware' => 'auth'], function () {
             }
             return false;
         }
+
         // dd('out ');
         $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
+
+        if (!$disk->exists($remoteFilePath)) {
+            Alert::info('File Not Found !');
+            return redirect()->back();
+        }
+
         if (in_array('pdf', explode('.', $fileName))) {
 
             if ($disk->exists($remoteFilePath)) {
@@ -270,6 +278,7 @@ Route::group(['middleware' => 'auth'], function () {
                     'Content-Disposition' => 'inline; filename="' . $fileName . '"'
                 ]);
             } else {
+
                 // if it is receipt
                 if ($subDir == 'Receipt') {
                     Alert::info("Kindly Contact Support. !!");
@@ -285,14 +294,9 @@ Route::group(['middleware' => 'auth'], function () {
             }
         }
 
-        if (!$disk->exists($remoteFilePath)) {
-            // abort(404);
-            Alert::info('File Not Found !');
-            return redirect()->back();
-        }
 
         $remoteUrl = $disk->url($remoteFilePath);
-        //TODO: convert AWB to PDF
+
         if ($subDir == 'AWB') {
             // array(148 , 210)
             $pdf = new FPDF('L', 'mm', array(148, 210));
@@ -431,7 +435,7 @@ Route::get('/search-shipment', [ShipmentController::class, 'searchShipment']);
 /**!SECTION MPESA*/
 Route::post('process-payment', [MpesaController::class, 'processPayment'])->name('mpesa.process_payment');
 Route::get('process-payment-query/{id}', [MpesaController::class, 'lnmoQuery'])->name('mpesa.process_payment_query');
-Route::get('validate', function(Request $request){
+Route::get('validate', function (Request $request) {
 
     $post_data_expected = file_get_contents("php://input");
     $decoded_data = json_decode($post_data_expected, true);
@@ -440,12 +444,12 @@ Route::get('validate', function(Request $request){
 
     if ($request->has('access')) {
         Log::notice(json_encode($request->input('invitee')));
-     }
+    }
 });
 
 /**!SECTION INVOICE & PARKING LIST */
 Route::get('generate/{type}/{id}', [ShipmentController::class, 'genereateDocument'])
-->middleware(['signed', 'auth'])->name('generate.document');
+    ->middleware(['signed', 'auth'])->name('generate.document');
 
 
 /**
@@ -1735,6 +1739,5 @@ Route::get('barcode', function () {
 
     $image = $generatorPNG->getBarcode('000005263635', $generatorPNG::TYPE_CODE_93);
 
-    return response($image)->header('Content-type','image/png');
-
+    return response($image)->header('Content-type', 'image/png');
 });

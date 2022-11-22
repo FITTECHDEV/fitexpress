@@ -3018,7 +3018,11 @@ class ShipmentController extends Controller
 
         $parking_list_remote_path = 'KE-UPS/Parking_Lists/' . $parking_list_file_name;
 
-        Storage::disk('azure')->put($parking_list_remote_path, file_get_contents($parking_list_local_path));
+        $parking_list_file_in_azure = Storage::disk('azure')->exists($parking_list_remote_path);
+
+        if (!$parking_list_file_in_azure) {
+            Storage::disk('azure')->put($parking_list_remote_path, file_get_contents($parking_list_local_path));
+        }
 
         # update db
         $data = [
@@ -3099,17 +3103,21 @@ class ShipmentController extends Controller
 
         $invoice_file_name = $data['WaybillNumber'] . '-invoice.pdf';
 
-        $invoice_local_path = public_path('Invoices/' . $invoice_file_name);
+        $invoice_local_path = public_path('invoices/' . $invoice_file_name);
 
         // save to invoice folder F
         $html2pdf->Output($invoice_local_path, 'F');
 
         # delete barcode
-        File::unlink($barcode_path);
+        File::delete($barcode_path);
 
         $invoice_remote_path = 'KE-UPS/Invoices/' . $invoice_file_name;
 
-        Storage::disk('azure')->put($invoice_remote_path, file_get_contents($invoice_local_path));
+        $invoice_file_in_azure = Storage::disk('azure')->exists( $invoice_remote_path);
+
+        if (!$invoice_file_in_azure) {
+            Storage::disk('azure')->put($invoice_remote_path, file_get_contents($invoice_local_path));
+        }
 
            # update db
            $data = [

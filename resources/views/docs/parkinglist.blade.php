@@ -26,7 +26,7 @@
                 {{ $data['Shp.Province'] }}<br>
                 {{ $data['Shp.Country'] }}<br>
                 {{ $data['Shp.PinCode'] }}<br>
-                {{ $data["Shp.ContractEmailID"] }}<br>
+                <strong>Email:&nbsp;</strong> {{ $data["Shp.ContractEmailID"] }}<br>
 
                 <strong>Phone.:&nbsp;</strong>{{ $data['Shp.ContactPhoneNo'] }}<br>
             </td>
@@ -40,7 +40,7 @@
                 {{ $data['Con.Province'] }}<br>
                 {{ $data['Con.Country'] }}<br>
                 {{ $data['Con.PinCode'] }}<br>
-                {{ $data["Con.ContractEmailID"] }}<br>
+                <strong>Email:&nbsp;</strong> {{ $data["Con.ContractEmailID"] }}<br>
                 <strong>Phone.:&nbsp;</strong>{{ $data['Con.ContactPhoneNo'] }}<br>
             </td>
         </tr>
@@ -53,10 +53,10 @@
     <tbody>
         <tr>
             <td style="">
-                SHIPMENT INFORMATION
+                <strong>SHIPMENT INFORMATION</strong>
             </td>
             <td style="vertical-align: top;">
-                PACKAGE INFORMATION
+                <strong>PACKAGE INFORMATION</strong>
             </td>
         </tr>
         <tr>
@@ -81,17 +81,17 @@
     style="border-collapse: collapse; border: 1px solid black; width: 100%">
     <tbody>
         <tr>
-            <td style="padding-left:2px;">DESCRIPTION OF GOODS </td>
-            <td style="">SPECIAL MARKS &amp; NUMBERS</td>
-            <td style="">NO.OF UNITS</td>
-            <td style="">UNIT OF MEASURE</td>
+            <td style="padding-left:2px;"><strong> DESCRIPTION OF GOODS</strong></td>
+            <td style=""><strong>SPECIAL MARKS &amp; NUMBERS</strong></td>
+            <td style=""><strong>NO.OF UNITS</strong></td>
+            <td style=""><strong>WEIGHT/UOM</strong></td>
         </tr>
         @foreach ($details as $detail)
         <tr >
             <td style="">{{ $detail->Description }}</td>
             <td style=""></td>
             <td style="">1</td>
-            <td style="">KG</td>
+            <td style="">{{ number_format($detail->ChgWeight, 2) }}&nbsp; KG</td>
         </tr>
         @endforeach
     </tbody>
@@ -101,8 +101,8 @@
 <table cellpadding="2" cellspacing="1" style="border-collapse: collapse; border: 1px solid black; width: 100%">
     <tbody>
         <tr>
-            <td>
-                SHIPPER MEMO:<br>
+            <td style="height: 50px;">
+               <strong>SHIPPER MEMO:</strong><br>
             </td>
         </tr>
     </tbody>

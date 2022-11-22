@@ -29,7 +29,7 @@
                             {{ $data["Shp.Country"] }}<br>
 
                             {{ $data["Shp.PinCode"] }}<br>
-                            {{ $data["Shp.ContractEmailID"] }}<br>
+                            <strong>Email:&nbsp;</strong> {{ $data["Shp.ContractEmailID"] }}<br>
 
                             <strong>Phone:</strong> {{ $data["Shp.ContactPhoneNo"] }}<br>
                         </td>
@@ -49,7 +49,7 @@
                             {{ $data["Con.Province"] }}<br>
                             {{ $data["Con.Country"] }}<br>
                             {{ $data["Con.PinCode"] }}<br>
-                            {{ $data["Con.ContractEmailID"] }}<br>
+                           <strong>Email:&nbsp;</strong> {{ $data["Con.ContractEmailID"] }}<br>
 
                             <strong>Phone:</strong> {{ $data["Con.ContactPhoneNo"] }}<br>
                         </td>
@@ -67,7 +67,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="height: 177px">
+                        <td style="height: 191px">
                             <strong>Waybill Number:</strong> {{ $data["WaybillNumber"] }}<br>
 
                             <strong>Shipment ID:</strong> {{ $data["ShipmentID"] }}
@@ -96,9 +96,8 @@
                         <td><strong>SOLD TO INFFORMAITION</strong></td>
                     </tr>
                     <tr>
-                        <td>
+                        <td style="">
                             <strong>Tax ID/VAT No.:</strong> {{ $data['Con.VATNumber'] }}<br>
-
                             <strong>Conctact Name:</strong> {{ $data["Con.ContractName"] }}<br>
                             {{ $data["Con.CompanyName"] }}<br>
                             {{ $data["Con.AddressLine1"] }}<br>
@@ -107,7 +106,7 @@
                             {{ $data["Con.Province"] }}<br>
                             {{ $data["Con.Country"] }}<br>
                             {{ $data["Con.PinCode"] }}<br>
-                            {{ $data["Con.ContractEmailID"] }}<br>
+                            <strong>Email:&nbsp;</strong> {{ $data["Con.ContractEmailID"] }}<br>
                             <strong>Phone:</strong> {{ $data["Con.ContactPhoneNo"] }}<br>
                         </td>
                     </tr>
@@ -126,7 +125,7 @@
                 <thead>
                     <tr>
                         <th scope="col" style="text-align: left"><strong>Units</strong></th>
-                        <th scope="col"><strong>U/M</strong></th>
+                        <th scope="col"><strong>WEIGHT/UOM</strong></th>
                         <th scope="col"><strong>Description Of Goods/Part No.</strong></th>
                         <th scope="col"><strong>Harm. Code</strong></th>
                         <th scope="col"><strong>C/T/O</strong></th>
@@ -138,7 +137,7 @@
                     @foreach ($details as $detail)
                     <tr>
                         <td>1</td>
-                        <td>KG</td>
+                        <td>{{ $detail->ChgWeight }}&nbsp; KG</td>
                         <td>{{ $detail->Description }}</td>
                         <td></td>
                         <td></td>
