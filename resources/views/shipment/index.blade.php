@@ -109,14 +109,14 @@
                 <thead>
                     <th>ShipmentNo</th>
                     <th>TrackingNo</th>
-                    @if ($user->userProfile->AccountType == 'Agent')
+                    {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
                     <th>Shipper</th>
-                    @endif
+                    {{-- @endif --}}
                     <th>Consignee</th>
                     <th>Chg Weight</th>
-                    @if ($user->userProfile->AccountType == 'Agent')
+                    {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
                     <th>From</th>
-                    @endif
+                    {{-- @endif --}}
                     <th>To</th>
                     <th>ReceiptNo</th>
                     <th>Mode Of Pay</th>
@@ -124,9 +124,9 @@
                     <th>Amount</th>
                     <th>Status</th>
                     <th>Service Type</th>
-                    @if ($user->userProfile->isAdmin())
+                    {{-- @if ($user->userProfile->isAdmin()) --}}
                     <th>Created By</th>
-                    @endif
+                    {{-- @endif --}}
                     <th>Functions</th>
                 </thead>
                 <tbody></tbody>

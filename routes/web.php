@@ -471,7 +471,7 @@ Route::get('/test/{id}', function ($id) {
     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
         ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName', 'CompanyName')->first();
-    //dd($product);
+    // dd($product);
     $invoiceShipmentData = [
         'shipmentID' => $id,
         'ServiceType' => 'Export',
@@ -578,10 +578,11 @@ Route::get('/test/{id}', function ($id) {
 
 
     // check if file exists on azure
-    $file_in_azure = Storage::disk('azure')->exists('KE/' . $receiptFileName);
+    $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/' . $receiptFileName);
+    // dd( $file_in_azure);
     if (!$file_in_azure) {
         // push the file to azure
-        Storage::disk('azure')->put('KE' . $receiptFileName, file_get_contents($invoice_local_path));
+        Storage::disk('azure')->put('KE-UPS/Receipt/' . $receiptFileName, file_get_contents($invoice_local_path));
     }
 
     Alert::success('Receipt Generated and uploaded. !!');
