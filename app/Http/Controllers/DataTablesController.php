@@ -49,10 +49,13 @@ class DataTablesController extends Controller
                 'FIT_ExpressShipmentInfo.LastModifiedOn as LastModifiedOn',
                 'SF.CompanyName as Shipper',
                 'SF.ShipFromAttentionName as ShipperFromAttentionName',
+                'SF.ContactPhoneNoCode as ShipperContactPhoneNoCode',
                 'SF.ContactPhoneNo as ShipperContactPhoneNo',
                 'SF.Country as From',
                 'ST.CompanyName as Consignee',
                 'ST.Country as To',
+                'ST.ContactPhoneNoCode as ConsigneeContactPhoneNoCode',
+                'ST.ContactPhoneNo as ConsigneeContactPhoneNo',
                 'PD.ReceiptNo AS ReceiptNo',
                 'PD.PaymentMode AS Mode_Of_Pay',
                 'PD.RefNo AS Transaction_ID',
@@ -68,6 +71,14 @@ class DataTablesController extends Controller
         $shipments = $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get();
 
         return Datatables::of($shipments)
+            ->editColumn('Shipper', function($row){
+                $html = $row->Shipper.'<br><small>'.$row->ShipperContactPhoneNoCode.''.$row->ShipperContactPhoneNo.'</small>';
+                return $html;
+            })
+            ->editColumn('Consignee', function($row){
+                $html = $row->Consignee.'<br><small>'.$row->ConsigneeContactPhoneNoCode.''.$row->ConsigneeContactPhoneNo.'</small>';
+                return $html;
+            })
             ->editColumn('ShipmentNo', function($row){
                 $html = '<a href="/shipment/'.$row->Id .'"?shipmentType="'.$row->Service_Type.'" data-toggle="tooltip" data-placement="top" title="View">'.$row->ShipmentNo ?? "".'</a>  ';
                 // track
@@ -138,7 +149,7 @@ class DataTablesController extends Controller
 
                 return $html;
             })
-            ->rawColumns(['ShipmentNo','TrackingNo', 'Service_Type', 'Status', 'Functions'])
+            ->rawColumns(['Shipper','Consignee','ShipmentNo','TrackingNo', 'Service_Type', 'Status', 'Functions'])
             ->make(true);
     }
 }

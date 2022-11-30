@@ -457,9 +457,9 @@ Route::get('generate/{type}/{id}', [ShipmentController::class, 'genereateDocumen
  */
 Route::get('/test/{id}', function ($id) {
 
-    if (auth()->user()->full_name != "Emmanuel Amanga") {
-        abort(404);
-    }
+    // if (auth()->user()->full_name != "Emmanuel Amanga") {
+    //     abort(404);
+    // }
     // abort(404);
 
     // $id = 'C88C87F9-15D0-4F97-B9C6-3AD3CEA44A3F';
