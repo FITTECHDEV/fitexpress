@@ -32,6 +32,8 @@ class User extends Authenticatable implements JWTSubject
      */
     protected $fillable = [
         'Name',
+        'FirstName',
+        'LastName',
         'LoginID',
         'ID',
         'OfficeCode',
@@ -63,17 +65,18 @@ class User extends Authenticatable implements JWTSubject
 
     public function getJWTIdentifier()
     {
-      return $this->getKey();
+        return $this->getKey();
     }
 
     public function getJWTCustomClaims()
     {
-      return [];
+        return [];
     }
 
     public function getFullNameAttribute()
     {
-        return $this->FirstName . ' ' . $this->LastName;
+        // return $this->FirstName . ' ' . $this->LastName;
+        return $this->LoginID;
     }
 
     public function userProfile()
@@ -93,9 +96,8 @@ class User extends Authenticatable implements JWTSubject
 
     public function bankCharges()
     {
-       $bankCharges = CompanySetting::where('CompanyCode', $this->OfficeCode)
+        $bankCharges = CompanySetting::where('CompanyCode', $this->OfficeCode)
             ->pluck('BankCharges');
         return $bankCharges[0] ?? 0.025;
     }
-
 }

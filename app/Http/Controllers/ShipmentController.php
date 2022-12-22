@@ -102,10 +102,11 @@ class ShipmentController extends Controller
 
 
         if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
-            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->userProfile->Username);
+            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->full_name);
         }
 
         $shipments = $shipments->get();
+        // dd($user->full_name,$shipments);
         $shipments = $this->cleanStats($shipments);
 
         return view('shipment.index', ['total' => $total->count(), 'shipments' => $shipments, 'user' => $user]);
@@ -119,6 +120,9 @@ class ShipmentController extends Controller
             switch ($stat->ShipmentStatus) {
                 case 'Pending':
                     $output['Pending'] = $stat->StatusCount;
+                    break;
+                case 'PendingCancel':
+                    $output['Pending'] += $stat->StatusCount;
                     break;
                 case 'Submitted':
                     $output['Submitted'] = $stat->StatusCount;
@@ -3114,14 +3118,14 @@ class ShipmentController extends Controller
 
         $invoice_remote_path = 'KE-UPS/Invoices/' . $invoice_file_name;
 
-        $invoice_file_in_azure = Storage::disk('azure')->exists( $invoice_remote_path);
+        $invoice_file_in_azure = Storage::disk('azure')->exists($invoice_remote_path);
 
         if (!$invoice_file_in_azure) {
             Storage::disk('azure')->put($invoice_remote_path, file_get_contents($invoice_local_path));
         }
 
-           # update db
-           $data = [
+        # update db
+        $data = [
             'shipmentID' => $shipmentID,
             'description' => 'Invoice',
             'documentName' => $invoice_file_name,

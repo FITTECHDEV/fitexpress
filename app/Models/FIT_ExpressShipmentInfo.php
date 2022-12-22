@@ -44,9 +44,9 @@ class FIT_ExpressShipmentInfo extends Model
      */
     protected static function booted()
     {
-        static::addGlobalScope('SysCountryCode', function(Builder $builder){
-            $builder->where('OfficeCode', '=', Session::get('SysCountryCode'));
-        });
+        // static::addGlobalScope('SysCountryCode', function(Builder $builder){
+        //     $builder->where('OfficeCode', '=', Session::get('SysCountryCode'));
+        // });
     }
 
     /**

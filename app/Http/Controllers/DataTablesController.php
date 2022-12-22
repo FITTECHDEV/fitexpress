@@ -65,7 +65,7 @@ class DataTablesController extends Controller
             ]);
 
         if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
-            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->userProfile->Username);
+            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->full_name);
         }
 
         $shipments = $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get();

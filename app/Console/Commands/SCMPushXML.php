@@ -213,9 +213,9 @@ class SCMPushXML extends Command
                                                 </PartyName>
                                                 <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
                                                 <AddressInformation/>
-                                                </Party>';    
+                                                </Party>';
                                 }
-                            
+
                                 $row_xml .= '<Party>
                                     <PartyName>
                                         <Code>' . $booking_data[0]->DebtorCode . '</Code>
