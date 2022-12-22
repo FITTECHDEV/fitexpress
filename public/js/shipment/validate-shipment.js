@@ -10,7 +10,7 @@ let totalChargeableWeight = 0,
     isInsured = 0,
     ServiceType = 'Export';
 
-console.log(ServiceType);
+/**console.log(ServiceType);**/
 /**Count the number of words and prevent further input */
 function countChar(val, count, show = nul) {
     var len = val.value.length;
@@ -502,12 +502,12 @@ $(() => {
 
 
     /*payment terms on change*/
-    $("#paymentTermsTblDisp").text('Prepaid');
-    /*$('#paymentTerms').on('change', function() {
+    $("#paymentTermsTblDisp").text($('#paymentTerms option:selected').text());
+    /**/$('#paymentTerms').on('change', function() {
         let text = $('#paymentTerms option:selected').text();
         $('#paymentTermsName').val(text);
         $("#paymentTermsTblDisp").text(text);
-    });*/
+    });
 
     /*Finish Button*/
     let btnSave = $('<button type="button" data-toggle="tooltip" title="Save For Later"></button>').css('background-color', 'blue').text('Save').addClass('btn btn-info save d-none').on('click', function(e) {

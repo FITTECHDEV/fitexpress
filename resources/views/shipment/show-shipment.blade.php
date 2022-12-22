@@ -152,40 +152,38 @@
                         </div>
                         <div class="col-md-6">
 
-                            <div class="form-group">
-                                <label for="shipFromCountryOrTerritory">Country or Territory</label>
-                                <br>
-                                {{-- <select class="custom-select" name="shipFromCountryOrTerritory"
-                                    id="shipFromCountryOrTerritory">
-                                    <option value="" selected disabled></option>
-                                    @forelse ($countries as $country)
-                                    <option value="{{$country->CountryName}}" id="{{  $country->CountryID }}"
-                                        code="{{ $country->CountCode }}" @if (old('shipFromCountryOrTerritory', $ship_from_party_details->Country) == $country->CountryName) selected
-                                        @endif>{{$country->CountryName}}</option>
-                                    @empty
-                                    <option value="" disabled>No Country Data</option>
-                                    @endforelse
-                                </select> --}}
-                                {{-- <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                    value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
-                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                    value="{{ old('shipFromCountryId', $ship_from_party_details->CountryID) }}"> --}}
-                                <input type="text" name="shipFromCountryOrTerritory"
-                                       class="form-control form-control-sm"
-                                       value="{{ $shipperCountry->CountryName }}" id="shipFromCountryOrTerritory"
-                                       readonly
-                                       aria-readonly="true">
-                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                       value="{{ $shipperCountry->CountryCode }}">
-                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                       value="{{ $shipperCountry->CountryID }}">
-                                <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
-                                @error('shipFromCountryOrTerritory')
-                                <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="shipFromCountryOrTerritory">Payment Terms</label>
+                                    <select name="paymentTerms" class="form-control form-control-sm p-1" id="paymentTerms" readonly disabled>
+                                            <option value="P/P" @if($shipment_package->PaymentTerms == "P/P") selected @endif>Freight Prepaid</option>
+                                            <option value="F/D"@if($shipment_package->PaymentTerms == "F/D") selected @endif>Freight Domicile</option>
+                                            <option value="P/C"@if($shipment_package->PaymentTerms == "F/C") selected @endif>Freight Collect</option>
+                                        </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="shipFromCountryOrTerritory">Country or Territory</label>
+                                        <input type="text" name="shipFromCountryOrTerritory"
+                                                class="form-control form-control-sm"
+                                                value="{{ $shipperCountry->CountryName }}" id="shipFromCountryOrTerritory"
+                                                readonly
+                                                aria-readonly="true">
+                                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                                            value="{{ $shipperCountry->CountryCode }}">
+                                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
+                                            value="{{ $shipperCountry->CountryID }}">
+                                        <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
+                                        @error('shipFromCountryOrTerritory')
+                                        <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
                             </div>
+
+
                         </div>
                     </div>
                     <div class="row">

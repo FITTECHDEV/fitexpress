@@ -98,23 +98,39 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="shipFromCountryOrTerritory">Country or Territory<span
-                                        style="color: red">*</span></label>
-                                <br>
-                                <input type="text" name="shipFromCountryOrTerritory" class="form-control form-control-sm"
-                                    value="{{ $shipperCountry->CountryName }}" id="shipFromCountryOrTerritory" readonly
-                                    aria-readonly="true">
-                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                    value="{{ $shipperCountry->CountryCode }}">
-                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                    value="{{ $shipperCountry->CountryID }}">
-                                <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
-                                @error('shipFromCountryOrTerritory')
-                                    <span class="invalid-feedback">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="shipFromCountryOrTerritory">Payment Terms<span
+                                                style="color: red">*</span></label>
+                                            <select name="paymentTerms" class="form-control form-control-sm p-1" id="paymentTerms">
+                                                    <option value="P/P" if(old('paymentTerms') == "P/P") selected @endif>Freight Prepaid</option>
+                                                @if (Auth::user()->userProfile->AccountType == "AccountCustomer")
+                                                    <option value="F/D" if(old('paymentTerms') == "F/D") selected @endif>Freight Domicile</option>
+                                                    {{-- <option value="P/C">Freight Collect</option> --}}
+                                                @endif
+                                            </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="shipFromCountryOrTerritory">Country or Territory<span
+                                                style="color: red">*</span></label>
+                                        <input type="text" name="shipFromCountryOrTerritory" class="form-control form-control-sm"
+                                            value="{{ $shipperCountry->CountryName }}" id="shipFromCountryOrTerritory" readonly
+                                            aria-readonly="true">
+                                        <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                                            value="{{ $shipperCountry->CountryCode }}">
+                                        <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
+                                            value="{{ $shipperCountry->CountryID }}">
+                                        <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
+                                        @error('shipFromCountryOrTerritory')
+                                            <span class="invalid-feedback">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

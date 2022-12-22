@@ -50,6 +50,9 @@ use Ups\Tracking;
 use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Session;
 use TCPDF;
+use Ups\Entity\BillShipper;
+use Ups\Entity\ItemizedPaymentInformation;
+use Ups\Entity\ShipmentCharge;
 
 class ShipmentController extends Controller
 {
@@ -456,8 +459,10 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->PackageType = $request->packageType;
             $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
             $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages; //FIXME: from packageSummary
-            $fitExpressShipmentInfor->PaymentTerms = 'P/P'; //FIXME: $request->paymentTerms p/p for now
-            $fitExpressShipmentInfor->PaymentTermsName = 'Freight Prepaid'; //FIXME: $request->paymentTermsName Freight Prepaid for now
+
+            $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
+            $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
+
             $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]; //FIXME: from packageSummary
             $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight; // TOTAL from packageSummary
             $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight; // TOTAL from packageSummary
@@ -1014,6 +1019,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
                 'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
                 'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+                'FIT_ExpressShipmentInfo.PaymentTerms as PaymentTerms',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.ShipFromAttentionName AS ShipFromAttentionName',
@@ -1193,7 +1199,29 @@ class ShipmentController extends Controller
         // Get shipment info
         try {
             // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
-            $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" => $account->userProfile->ShippingAccount)));
+            // TODO: check shipment (P/P, F/D, F/C)
+            if ($shipments->PaymentTerms == "F/D") {
+                $itemizedPaymentInformation = new ItemizedPaymentInformation();
+                $ship_charge = new ShipmentCharge();
+                $ship_charge->setType('01');
+                $bill_shipper = new BillShipper();
+                $bill_shipper->setAccountNumber($account->userProfile->ShippingAccount);
+                $ship_charge->setBillShipper($bill_shipper);
+                $itemizedPaymentInformation->setShipmentCharge($ship_charge);
+                $shipment->setItemizedPaymentInformation($itemizedPaymentInformation);
+
+                $ship_charge = new ShipmentCharge();
+                $ship_charge->setType('02');
+                $bill_shipper = new BillShipper();
+                $bill_shipper->setAccountNumber($account->userProfile->ShippingAccount);
+                $ship_charge->setBillShipper($bill_shipper);
+                $itemizedPaymentInformation->setShipmentCharge($ship_charge);
+                $shipment->setItemizedPaymentInformation($itemizedPaymentInformation);
+            } else {
+                $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" => $account->userProfile->ShippingAccount)));
+            }
+
+
 
             // decrypt logins
             $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
@@ -2153,8 +2181,10 @@ class ShipmentController extends Controller
                 'PackageType' => $request->packageType,
                 'GoodDescription' => $request->descriptonOfGoods,
                 'TotalPackages' => $packageSummary->totalPackages,
-                'PaymentTerms' => 'P/P', //FIXME: $request->paymentTerms p/p for now,
-                'PaymentTermsName' => 'Freight Prepaid', //FIXME: from $request->paymentTermsName,
+
+                'PaymentTerms' => $request->paymentTerms,
+                'PaymentTermsName' => $request->paymentTermsName,
+
                 'DocumentType' => $packageSummary->docType[0],
                 'TotalGrossWeight' => (float)$packageSummary->totalPackageWeight,
                 'TotalVolumeWeight' => (float)$packageSummary->totalVolumeWeight,
