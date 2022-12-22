@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\Mobile\Auth\MobileAuthController;
 use App\Http\Controllers\API\SCMAPIController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,3 +29,7 @@ Route::post('login', [AuthController::class, 'login']);
     Route::post('add-update', [SCMAPIController::class, 'AddOrUpdateProduct']);
 
 // });
+
+Route::group(['prefix'=>'mobile/auth'], function(){
+    Route::post('login', [MobileAuthController::class, 'login']);
+});
