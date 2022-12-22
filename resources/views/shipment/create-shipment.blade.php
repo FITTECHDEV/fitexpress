@@ -104,12 +104,13 @@
                                         <label for="shipFromCountryOrTerritory">Payment Terms<span
                                                 style="color: red">*</span></label>
                                             <select name="paymentTerms" class="form-control form-control-sm p-1" id="paymentTerms">
-                                                    <option value="P/P" if(old('paymentTerms') == "P/P") selected @endif>Freight Prepaid</option>
+                                                    <option value="P/P" @if(old('paymentTerms') == "P/P") selected @endif>Freight Prepaid</option>
                                                 @if (Auth::user()->userProfile->AccountType == "AccountCustomer")
-                                                    <option value="F/D" if(old('paymentTerms') == "F/D") selected @endif>Freight Domicile</option>
+                                                    <option value="F/D" @if(old('paymentTerms') == "F/D") selected @endif>Freight Domicile</option>
                                                     {{-- <option value="P/C">Freight Collect</option> --}}
                                                 @endif
                                             </select>
+                                            <input type="hidden" name="paymentTermsName">
                                     </div>
                                 </div>
                                 <div class="col-md-6">

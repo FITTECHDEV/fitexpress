@@ -114,6 +114,7 @@
                                                 {{-- <option value="P/C"@if($shipment_package->PaymentTerms == "F/C") selected @endif>Freight Collect</option> --}}
                                             @endif
                                         </select>
+                                        <input type="hidden" name="paymentTermsName">
                                 </div>
                             </div>
                             <div class="col-md-6">
