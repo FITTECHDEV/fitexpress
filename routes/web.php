@@ -212,9 +212,9 @@ Route::group(['middleware' => 'auth'], function () {
 
         $disk = Storage::disk('azure');
 
+        $awb_label_name = $fileName . '-AWB-label(s).pdf';
+        if (\request()->has('multiple') && \request()->multiple) {
 
-        if (\request()->has('multiple') &&   \request()->multiple) {
-            $awb_label_name = $fileName . '-AWB-label(s).pdf';
             $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
             $awb_label_remote_url = $disk->url($awb_label_url);
             if (!$disk->exists($awb_label_url)) {
@@ -262,12 +262,17 @@ Route::group(['middleware' => 'auth'], function () {
             return false;
         }
 
-        // dd('out ');
         $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
 
         if (!$disk->exists($remoteFilePath)) {
-            Alert::info('File Not Found !');
-            return redirect()->back();
+            // TODO: check local dir
+            $local_file_path = public_path($awb_label_name);
+            return Response::make(file_get_contents($local_file_path), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            ]);
+            // Alert::info('File Not Found !');
+            // return redirect()->back();
         }
 
         if (in_array('pdf', explode('.', $fileName))) {
@@ -281,9 +286,13 @@ Route::group(['middleware' => 'auth'], function () {
 
                 // if it is receipt
                 if ($subDir == 'Receipt') {
-                    Alert::info("Kindly Contact Support. !!");
-                    return redirect()->back();
+                    // todo: redirect to it test route with shipment id.
+                    $shipment_id = DB::table('FIT_ExpressShipmentInfo')
+                                    ->where('UPSTrackingNo', $fileName)->first();
+                    // Alert::info("Kindly Contact Support. !!");
+                    return redirect()->route('manual.receipt', $shipment_id->Id);
                 }
+
                 // upload file
                 Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
 
@@ -326,7 +335,7 @@ Route::group(['middleware' => 'auth'], function () {
     // Route::post('/confirm/local/waybillid', [ShipmentController::class, 'confirmLocalWaybilID']);
 
     Route::post('/whatsapp', function (Request $request) {
-
+        abort(404);
         return response()->json(['status' => true, 'title' => 'Empty !!', 'icon' => 'info', 'message' => 'We are working on this feature.']);
 
         // TODO: validate request signature
@@ -457,13 +466,6 @@ Route::get('generate/{type}/{id}', [ShipmentController::class, 'genereateDocumen
  */
 Route::get('/test/{id}', function ($id) {
 
-    // if (auth()->user()->full_name != "Emmanuel Amanga") {
-    //     abort(404);
-    // }
-    // abort(404);
-
-    // $id = 'C88C87F9-15D0-4F97-B9C6-3AD3CEA44A3F';
-
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -471,7 +473,7 @@ Route::get('/test/{id}', function ($id) {
     $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipFrom = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
         ->where('PartyType', 'shipFrom')->select('ShipFromAttentionName', 'CompanyName')->first();
-    // dd($product);
+
     $invoiceShipmentData = [
         'shipmentID' => $id,
         'ServiceType' => 'Export',
@@ -506,13 +508,9 @@ Route::get('/test/{id}', function ($id) {
         $rcpt = $payment->ReceiptNo;
     }
 
-
     $shipmentAccNo = Auth::user()->userProfile->ShippingAccount;
-
-
     $invoiceShipmentData['ReceiptNo'] = $rcpt;
 
-    //    dd($invoiceShipmentData);
     $style = array(
         'position' => 'C',
         'align' => '',
@@ -529,6 +527,7 @@ Route::get('/test/{id}', function ($id) {
         'fontsize' => 8,
         'stretchtext' => 4
     );
+
     // pdf
     $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
     $html2pdf->SetAutoPageBreak(TRUE, 0);
@@ -540,8 +539,6 @@ Route::get('/test/{id}', function ($id) {
         'data' => $invoiceShipmentData,
         'barcode' => $params
     ])->render();
-    // $html2pdf = new TCPDF('L', 'A5', 'en');
-
     // set document information
     $html2pdf->SetCreator(PDF_CREATOR);
     $html2pdf->SetAuthor('Freight In Time');
@@ -552,19 +549,12 @@ Route::get('/test/{id}', function ($id) {
     // remove default header/footer
     $html2pdf->setPrintHeader(false);
     $html2pdf->setPrintFooter(false);
-
-    // set default monospaced font
-    // $html2pdf->SetDefaultMonospacedFont(html2pdf_FONT_MONOSPACED);
-
     // set margins
     $html2pdf->SetMargins(3, 5, 2, false);
-
     // set image scale factor
     $html2pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
     // set font
     $html2pdf->SetFont('times', '', 10);
-
     // add a page
     $html2pdf->AddPage();
     // $html2pdf->setModeDebug();
@@ -575,19 +565,19 @@ Route::get('/test/{id}', function ($id) {
 
     $html2pdf->Output($invoice_local_path, 'F');
     // remote path
-
-
+    $remote_file_path  = 'KE-UPS/Receipt/' . $receiptFileName;
     // check if file exists on azure
-    $file_in_azure = Storage::disk('azure')->exists('KE-UPS/Receipt/' . $receiptFileName);
-    // dd( $file_in_azure);
+    $file_in_azure = Storage::disk('azure')->exists($remote_file_path);
     if (!$file_in_azure) {
         // push the file to azure
-        Storage::disk('azure')->put('KE-UPS/Receipt/' . $receiptFileName, file_get_contents($invoice_local_path));
+        Storage::disk('azure')->put($remote_file_path, file_get_contents($invoice_local_path));
     }
-
+    // todo: download the generated receipt
     Alert::success('Receipt Generated and uploaded. !!');
     return redirect()->back();
-})->middleware('auth');
+})
+->middleware('auth')
+->name('manual.receipt');
 
 Route::get('/scm', function () {
     return (Carbon::now()->subDays(60)->format('Y-m-d H:m:i'));
@@ -642,663 +632,669 @@ Route::get('/scm', function () {
             $message_date = \Carbon\Carbon::now()->format('Ymdhms');
 
             $row_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-                    <Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2" xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
-                        <Header>
-                            <MessageType>BOOKING</MessageType>
-                            <MessageVersion>1</MessageVersion>
-                            <MessageIdentifier>' . $booking_data[0]->ShipmentID . '</MessageIdentifier>
-                            <MessageDateTime>' . $message_date . '</MessageDateTime>
-                            <Partners>
-                                <PartnerInformation>
-                                    <PartnerIdentifier>SCMProFit</PartnerIdentifier>
-                                    <PartnerName>SCMProFit</PartnerName>
-                                    <ContactInformation>
-                                        <ContactName>Administrator</ContactName>
-                                        <ContactNumber>1234569872</ContactNumber>
-                                        <ContactEmail>admin@aurionpro.com</ContactEmail>
-                                    </ContactInformation>
-                                </PartnerInformation>
-                            </Partners>
-                        </Header>
-                        <Bookings>
-                            <Booking>
-                                <Action>Add</Action>
-                                <BasicDetails>
-                                    <BookingType>Normal</BookingType>
-                                    <BookingNo>' . $booking_data[0]->BookingNo . '</BookingNo>
-                                    <BookingDate>' . $booking_data[0]->BookingDate . '</BookingDate>
-                                    <ServiceClass>
-                                        <Code>' . $booking_data[0]->ServiceClass . '</Code>
-                                    </ServiceClass>
-                                    <Client>
-                                        <Code>' . $booking_data[0]->Client . '</Code>
-                                    </Client>
-                                    <Shipper>
-                                        <Code>' . $booking_data[0]->Shipper . '</Code>
-                                    </Shipper>
-                                    <Consignee>
-                                        <Code>' . $booking_data[0]->Consignee . '</Code>
-                                    </Consignee>
-                                    <ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
-                                    <AccountManagement>
-                                        <SalesPIC/>
-                                        <CustomerServicePIC/>
-                                    </AccountManagement>
-                                    <Movement>
-                                        <PlaceOfReceipt>
-                                            <Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
-                                        </PlaceOfReceipt>
-                                        <PlaceOfDelivery>
-                                            <Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
-                                        </PlaceOfDelivery>
-                                        <TransportationMode>' . $booking_data[0]->TransportationMode . '</TransportationMode>
-                                        <ShipmentType>' . $booking_data[0]->ShipmentType . '</ShipmentType>
-                                    </Movement>
-                                    <PackageSummary>
-                                        <TotalPackages/>
-                                        <Weight/>
-                                        <NatureOfGoods>' . $booking_data[0]->NatureOfGoods . '</NatureOfGoods>
-                                    </PackageSummary>
-                                    <SystemInformation>
-                                        <BookingOffice>
-                                            <Code>' . $booking_data[0]->BookingOffice . '</Code>
-                                            <Name/>
-                                        </BookingOffice>
-                                        <Source>' . $booking_data[0]->Source . '</Source>
-                                    </SystemInformation>
-                                    <ServiceTemplateName>' . $booking_data[0]->ServiceTemplateName . '</ServiceTemplateName>
-                                </BasicDetails>
-                                <Parties>
-                                    <Party>
-                                        <PartyName>
-                                            <Code>' . $booking_data[0]->NotiFyCode . '</Code>
-                                        </PartyName>
-                                        <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
-                                        <AddressInformation/>
-                                    </Party>
-                                    <Party>
-                                        <PartyName>
-                                            <Code>' . $booking_data[0]->ForwarderCode . '</Code>
-                                        </PartyName>
-                                        <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
-                                        <AddressInformation/>
-                                    </Party>
-                                    <Party>
-                                        <PartyName>
-                                            <Code>' . $booking_data[0]->DebtorCode . '</Code>
-                                        </PartyName>
-                                        <PartyType>' . $booking_data[0]->DebtoPartyType . '</PartyType>
-                                        <AddressInformation/>
-                                    </Party>
-                                    <Party>
-                                        <PartyName>
-                                            <Code>' . $booking_data[0]->VendorCode . '</Code>
-                                        </PartyName>
-                                        <PartyType>' . $booking_data[0]->VendorPartyType . '</PartyType>
-                                        <AddressInformation/>
-                                    </Party>
-                                    <Party>
-                                        <PartyName>
-                                            <Code>' . $booking_data[0]->ShipToCode . '</Code>
-                                            <Name>' . $booking_data[0]->ShipToName . '</Name>
-                                        </PartyName>
-                                        <PartyType>' . $booking_data[0]->ShipToPartyType . '</PartyType>
-                                        <AddressInformation>
-                                            <AddressLine1>' . $booking_data[0]->ShipToAddressLine1 . '</AddressLine1>
-                                            <AddressLine2>' . $booking_data[0]->ShipToAddressLine2 . '</AddressLine2>
-                                            <City>' . $booking_data[0]->ShipToCity . '</City>
-                                            <StateProvince>' . $booking_data[0]->ShipToCountryCode . '</StateProvince>
-                                            <ZipCode>' . $booking_data[0]->ShipToZipCode . '</ZipCode>
-                                            <Country>
-                                                <Code>' . $booking_data[0]->ShipToCountryCode . '</Code>
-                                                <Name>' . $booking_data[0]->ShipToCountry . '</Name>
-                                            </Country>
-                                        </AddressInformation>
-                                    </Party>
-                                    <Party>
-                                        <PartyName>
-                                            <Code>' . $booking_data[0]->ShipFromCode . '</Code>
-                                            <Name>' . $booking_data[0]->ShipFromName . '</Name>
-                                        </PartyName>
-                                        <PartyType>Shipper</PartyType>
-                                        <AddressInformation>
-                                            <AddressLine1>' . $booking_data[0]->ShipFromAddressLine1 . '</AddressLine1>
-                                            <AddressLine2>' . $booking_data[0]->ShipFromAddressLine2 . '</AddressLine2>
-                                            <City>' . $booking_data[0]->ShipFromCity . '</City>
-                                            <ZipCode>' . $booking_data[0]->ShipFomZipCode . '</ZipCode>
-                                            <Country>
-                                                <Code>' . $booking_data[0]->ShipFromCountryCode . '</Code>
-                                                <Name>' . $booking_data[0]->ShipFromCountry . '</Name>
-                                            </Country>
-                                        </AddressInformation>
-                                    </Party>
-                                </Parties>
-                                <CommercialInvoices>
-                                    <CommercialInvoice>
-                                        <InvoiceNo>' . $booking_data[0]->InvoiceNo . '</InvoiceNo>
-                                        <InvoiceDate>' . $booking_data[0]->InvoiceDate . '</InvoiceDate>
-                                        <Amount>
-                                            <Value>' . $booking_data[0]->InvoiceValue . '</Value>
-                                            <Currency>' . $booking_data[0]->InvoiceCurr . '</Currency>
-                                        </Amount>
-                                    </CommercialInvoice>
-                                </CommercialInvoices><Products>';
-            foreach ($booking_data as $key => $data) {
+<Message xmlns:ns2="urn:ean.ucc:deliver:2" xmlns:ns1="urn:ean.ucc:2"
+    xmlns:ns0="http://www.unece.org/cefact/namespaces/SBDH">
+    <Header>
+        <MessageType>BOOKING</MessageType>
+        <MessageVersion>1</MessageVersion>
+        <MessageIdentifier>' . $booking_data[0]->ShipmentID . '</MessageIdentifier>
+        <MessageDateTime>' . $message_date . '</MessageDateTime>
+        <Partners>
+            <PartnerInformation>
+                <PartnerIdentifier>SCMProFit</PartnerIdentifier>
+                <PartnerName>SCMProFit</PartnerName>
+                <ContactInformation>
+                    <ContactName>Administrator</ContactName>
+                    <ContactNumber>1234569872</ContactNumber>
+                    <ContactEmail>admin@aurionpro.com</ContactEmail>
+                </ContactInformation>
+            </PartnerInformation>
+        </Partners>
+    </Header>
+    <Bookings>
+        <Booking>
+            <Action>Add</Action>
+            <BasicDetails>
+                <BookingType>Normal</BookingType>
+                <BookingNo>' . $booking_data[0]->BookingNo . '</BookingNo>
+                <BookingDate>' . $booking_data[0]->BookingDate . '</BookingDate>
+                <ServiceClass>
+                    <Code>' . $booking_data[0]->ServiceClass . '</Code>
+                </ServiceClass>
+                <Client>
+                    <Code>' . $booking_data[0]->Client . '</Code>
+                </Client>
+                <Shipper>
+                    <Code>' . $booking_data[0]->Shipper . '</Code>
+                </Shipper>
+                <Consignee>
+                    <Code>' . $booking_data[0]->Consignee . '</Code>
+                </Consignee>
+                <ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
+                <AccountManagement>
+                    <SalesPIC />
+                    <CustomerServicePIC />
+                </AccountManagement>
+                <Movement>
+                    <PlaceOfReceipt>
+                        <Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
+                    </PlaceOfReceipt>
+                    <PlaceOfDelivery>
+                        <Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
+                    </PlaceOfDelivery>
+                    <TransportationMode>' . $booking_data[0]->TransportationMode . '</TransportationMode>
+                    <ShipmentType>' . $booking_data[0]->ShipmentType . '</ShipmentType>
+                </Movement>
+                <PackageSummary>
+                    <TotalPackages />
+                    <Weight />
+                    <NatureOfGoods>' . $booking_data[0]->NatureOfGoods . '</NatureOfGoods>
+                </PackageSummary>
+                <SystemInformation>
+                    <BookingOffice>
+                        <Code>' . $booking_data[0]->BookingOffice . '</Code>
+                        <Name />
+                    </BookingOffice>
+                    <Source>' . $booking_data[0]->Source . '</Source>
+                </SystemInformation>
+                <ServiceTemplateName>' . $booking_data[0]->ServiceTemplateName . '</ServiceTemplateName>
+            </BasicDetails>
+            <Parties>
+                <Party>
+                    <PartyName>
+                        <Code>' . $booking_data[0]->NotiFyCode . '</Code>
+                    </PartyName>
+                    <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
+                    <AddressInformation />
+                </Party>
+                <Party>
+                    <PartyName>
+                        <Code>' . $booking_data[0]->ForwarderCode . '</Code>
+                    </PartyName>
+                    <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
+                    <AddressInformation />
+                </Party>
+                <Party>
+                    <PartyName>
+                        <Code>' . $booking_data[0]->DebtorCode . '</Code>
+                    </PartyName>
+                    <PartyType>' . $booking_data[0]->DebtoPartyType . '</PartyType>
+                    <AddressInformation />
+                </Party>
+                <Party>
+                    <PartyName>
+                        <Code>' . $booking_data[0]->VendorCode . '</Code>
+                    </PartyName>
+                    <PartyType>' . $booking_data[0]->VendorPartyType . '</PartyType>
+                    <AddressInformation />
+                </Party>
+                <Party>
+                    <PartyName>
+                        <Code>' . $booking_data[0]->ShipToCode . '</Code>
+                        <Name>' . $booking_data[0]->ShipToName . '</Name>
+                    </PartyName>
+                    <PartyType>' . $booking_data[0]->ShipToPartyType . '</PartyType>
+                    <AddressInformation>
+                        <AddressLine1>' . $booking_data[0]->ShipToAddressLine1 . '</AddressLine1>
+                        <AddressLine2>' . $booking_data[0]->ShipToAddressLine2 . '</AddressLine2>
+                        <City>' . $booking_data[0]->ShipToCity . '</City>
+                        <StateProvince>' . $booking_data[0]->ShipToCountryCode . '</StateProvince>
+                        <ZipCode>' . $booking_data[0]->ShipToZipCode . '</ZipCode>
+                        <Country>
+                            <Code>' . $booking_data[0]->ShipToCountryCode . '</Code>
+                            <Name>' . $booking_data[0]->ShipToCountry . '</Name>
+                        </Country>
+                    </AddressInformation>
+                </Party>
+                <Party>
+                    <PartyName>
+                        <Code>' . $booking_data[0]->ShipFromCode . '</Code>
+                        <Name>' . $booking_data[0]->ShipFromName . '</Name>
+                    </PartyName>
+                    <PartyType>Shipper</PartyType>
+                    <AddressInformation>
+                        <AddressLine1>' . $booking_data[0]->ShipFromAddressLine1 . '</AddressLine1>
+                        <AddressLine2>' . $booking_data[0]->ShipFromAddressLine2 . '</AddressLine2>
+                        <City>' . $booking_data[0]->ShipFromCity . '</City>
+                        <ZipCode>' . $booking_data[0]->ShipFomZipCode . '</ZipCode>
+                        <Country>
+                            <Code>' . $booking_data[0]->ShipFromCountryCode . '</Code>
+                            <Name>' . $booking_data[0]->ShipFromCountry . '</Name>
+                        </Country>
+                    </AddressInformation>
+                </Party>
+            </Parties>
+            <CommercialInvoices>
+                <CommercialInvoice>
+                    <InvoiceNo>' . $booking_data[0]->InvoiceNo . '</InvoiceNo>
+                    <InvoiceDate>' . $booking_data[0]->InvoiceDate . '</InvoiceDate>
+                    <Amount>
+                        <Value>' . $booking_data[0]->InvoiceValue . '</Value>
+                        <Currency>' . $booking_data[0]->InvoiceCurr . '</Currency>
+                    </Amount>
+                </CommercialInvoice>
+            </CommercialInvoices>
+            <Products>';
+                foreach ($booking_data as $key => $data) {
                 $row_xml .= '<Product>
-                                        <Action>' . $data->ProductAction . '</Action>
-                                        <ProductCode>' . $data->ProductCode . '</ProductCode>
-                                        <ProductDescription>' . $data->ProductDescription . '</ProductDescription>
-                                        <Quantity>
-                                            <Value>' . $data->Package . '</Value>
-                                            <Uom>' . $data->PackageUOM . '</Uom>
-                                        </Quantity>
-                                        <UnitDimension>
-                                            <Length>' . $data->Length . '</Length>
-                                            <Width>' . $data->Width . '</Width>
-                                            <Height>' . $data->Height . '</Height>
-                                            <Uom>' . $data->DimensionUOM . '</Uom>
-                                        </UnitDimension>
-                                        <UnitVolume/>
-                                        <UnitWeight>
-                                            <NetWeight>' . $data->ProductNetWeight . '</NetWeight>
-                                            <GrossWeight>' . $data->ProductGrossWeight . '</GrossWeight>
-                                            <Uom>' . $data->WeightUOM . '</Uom>
-                                        </UnitWeight>
-                                        <UnitRate>
-                                            <Value>' . $data->ProductUnitRate . '</Value>
-                                            <Currency>' . $data->ProductUnitRateCurr . '</Currency>
-                                        </UnitRate>
-                                        <OrderDetails>
-                                            <ExpiryDate/>
-                                            <CountryOfManufacturing/>
-                                            <SKULineNo>' . $data->SKULineNo . '</SKULineNo>
-                                            <BatchNo/>
-                                        </OrderDetails>
-                                    </Product>';
-            }
-            $row_xml .= '</Products><Services>
-                                    <Service>
-                                        <ServiceType>' . $booking_data[0]->ServiceType . '</ServiceType>
-                                        <ProcessType>' . $booking_data[0]->ProcessType . '</ProcessType>
-                                        <ServiceSequenceNo>' . $booking_data[0]->ServiceSequenceNo . '</ServiceSequenceNo>
-                                        <PlaceOfReceipt>
-                                            <Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
-                                        </PlaceOfReceipt>
-                                        <PlaceOfDelivery>
-                                            <Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
-                                        </PlaceOfDelivery>
-                                        <PortOfLoading>
-                                            <Code>' . $booking_data[0]->PortOfLoading . '</Code>
-                                        </PortOfLoading>
-                                        <PortOfDischarge>
-                                            <Code>' . $booking_data[0]->PortOfDischarge . '</Code>
-                                        </PortOfDischarge>
-                                        <ETD>
-                                            <Date>' . $booking_data[0]->ETDDate . '</Date>
-                                            <Time>' . $booking_data[0]->ETDTime . '</Time>
-                                            <TimeZone>' . $booking_data[0]->ETDTimeZone . '</TimeZone>
-                                        </ETD>
-                                        <ETA>
-                                            <Date>' . $booking_data[0]->ETADate . '</Date>
-                                            <Time>' . $booking_data[0]->ETATime . '</Time>
-                                            <TimeZone>' . $booking_data[0]->ETATimeZone . '</TimeZone>
-                                        </ETA>
-                                        <ServiceClass/>
-                                        <ManagedBy>' . $booking_data[0]->ManagedBy . '</ManagedBy>
-                                        <OwnerOfficeorSite>
-                                            <Code>' . $booking_data[0]->OwnerOfficeorSite . '</Code>
-                                        </OwnerOfficeorSite>
-                                        <ExecutingOfficeorSite>
-                                            <Code>' . $booking_data[0]->ExecutingOfficeorSite . '</Code>
-                                        </ExecutingOfficeorSite>
-                                        <PrimaryService>' . $booking_data[0]->PrimaryService . '</PrimaryService>
-                                        <HouseWayBillNo>' . $booking_data[0]->HouseWayBillNo . '</HouseWayBillNo>
-                                        <HouseWayBillDate>' . $booking_data[0]->HouseWayBillDate . '</HouseWayBillDate>
-                                        <Sea>
-                                            <VoyageDate/>
-                                        </Sea>
-                                        <Air>
-                                            <FlightDate/>
-                                            <Freight>' . $booking_data[0]->Freight . '</Freight>
-                                            <OtherCharges>' . $booking_data[0]->OtherCharges . '</OtherCharges>
-                                        </Air>
-                                        <Road>
-                                            <PickupWindowFromDate/>
-                                            <PickupWindowToDate/>
-                                            <DeliveryWindowFromDate/>
-                                            <DeliveryWindowToDate/>
-                                        </Road>
-                                        <Warehouse/>
-                                        <Carrier/>
-                                        <Action>Execute</Action>
-                                        <CountryOfOrigin>
-                                            <Code>' . $booking_data[0]->CountryOfOrigin . '</Code>
-                                        </CountryOfOrigin>
-                                        <CountryOfDestination>
-                                            <Code>' . $booking_data[0]->CountryOfDestination . '</Code>
-                                        </CountryOfDestination>
-                                        <AccountingInformation>' . $booking_data[0]->AccountingInformation . '</AccountingInformation>
-                                    </Service>
-                                </Services>
-                            </Booking>
-                        </Bookings>
-                    </Message>';
-            $booking_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
-        }
-    }
+                    <Action>' . $data->ProductAction . '</Action>
+                    <ProductCode>' . $data->ProductCode . '</ProductCode>
+                    <ProductDescription>' . $data->ProductDescription . '</ProductDescription>
+                    <Quantity>
+                        <Value>' . $data->Package . '</Value>
+                        <Uom>' . $data->PackageUOM . '</Uom>
+                    </Quantity>
+                    <UnitDimension>
+                        <Length>' . $data->Length . '</Length>
+                        <Width>' . $data->Width . '</Width>
+                        <Height>' . $data->Height . '</Height>
+                        <Uom>' . $data->DimensionUOM . '</Uom>
+                    </UnitDimension>
+                    <UnitVolume />
+                    <UnitWeight>
+                        <NetWeight>' . $data->ProductNetWeight . '</NetWeight>
+                        <GrossWeight>' . $data->ProductGrossWeight . '</GrossWeight>
+                        <Uom>' . $data->WeightUOM . '</Uom>
+                    </UnitWeight>
+                    <UnitRate>
+                        <Value>' . $data->ProductUnitRate . '</Value>
+                        <Currency>' . $data->ProductUnitRateCurr . '</Currency>
+                    </UnitRate>
+                    <OrderDetails>
+                        <ExpiryDate />
+                        <CountryOfManufacturing />
+                        <SKULineNo>' . $data->SKULineNo . '</SKULineNo>
+                        <BatchNo />
+                    </OrderDetails>
+                </Product>';
+                }
+                $row_xml .= '</Products>
+            <Services>
+                <Service>
+                    <ServiceType>' . $booking_data[0]->ServiceType . '</ServiceType>
+                    <ProcessType>' . $booking_data[0]->ProcessType . '</ProcessType>
+                    <ServiceSequenceNo>' . $booking_data[0]->ServiceSequenceNo . '</ServiceSequenceNo>
+                    <PlaceOfReceipt>
+                        <Code>' . $booking_data[0]->PlaceOfReceipt . '</Code>
+                    </PlaceOfReceipt>
+                    <PlaceOfDelivery>
+                        <Code>' . $booking_data[0]->PlaceOfDelivery . '</Code>
+                    </PlaceOfDelivery>
+                    <PortOfLoading>
+                        <Code>' . $booking_data[0]->PortOfLoading . '</Code>
+                    </PortOfLoading>
+                    <PortOfDischarge>
+                        <Code>' . $booking_data[0]->PortOfDischarge . '</Code>
+                    </PortOfDischarge>
+                    <ETD>
+                        <Date>' . $booking_data[0]->ETDDate . '</Date>
+                        <Time>' . $booking_data[0]->ETDTime . '</Time>
+                        <TimeZone>' . $booking_data[0]->ETDTimeZone . '</TimeZone>
+                    </ETD>
+                    <ETA>
+                        <Date>' . $booking_data[0]->ETADate . '</Date>
+                        <Time>' . $booking_data[0]->ETATime . '</Time>
+                        <TimeZone>' . $booking_data[0]->ETATimeZone . '</TimeZone>
+                    </ETA>
+                    <ServiceClass />
+                    <ManagedBy>' . $booking_data[0]->ManagedBy . '</ManagedBy>
+                    <OwnerOfficeorSite>
+                        <Code>' . $booking_data[0]->OwnerOfficeorSite . '</Code>
+                    </OwnerOfficeorSite>
+                    <ExecutingOfficeorSite>
+                        <Code>' . $booking_data[0]->ExecutingOfficeorSite . '</Code>
+                    </ExecutingOfficeorSite>
+                    <PrimaryService>' . $booking_data[0]->PrimaryService . '</PrimaryService>
+                    <HouseWayBillNo>' . $booking_data[0]->HouseWayBillNo . '</HouseWayBillNo>
+                    <HouseWayBillDate>' . $booking_data[0]->HouseWayBillDate . '</HouseWayBillDate>
+                    <Sea>
+                        <VoyageDate />
+                    </Sea>
+                    <Air>
+                        <FlightDate />
+                        <Freight>' . $booking_data[0]->Freight . '</Freight>
+                        <OtherCharges>' . $booking_data[0]->OtherCharges . '</OtherCharges>
+                    </Air>
+                    <Road>
+                        <PickupWindowFromDate />
+                        <PickupWindowToDate />
+                        <DeliveryWindowFromDate />
+                        <DeliveryWindowToDate />
+                    </Road>
+                    <Warehouse />
+                    <Carrier />
+                    <Action>Execute</Action>
+                    <CountryOfOrigin>
+                        <Code>' . $booking_data[0]->CountryOfOrigin . '</Code>
+                    </CountryOfOrigin>
+                    <CountryOfDestination>
+                        <Code>' . $booking_data[0]->CountryOfDestination . '</Code>
+                    </CountryOfDestination>
+                    <AccountingInformation>' . $booking_data[0]->AccountingInformation . '</AccountingInformation>
+                </Service>
+            </Services>
+        </Booking>
+    </Bookings>
+</Message>';
+$booking_xml = preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
+}
+}
 
-    dd($booking_xml);
+dd($booking_xml);
 
-    libxml_use_internal_errors(true);
-    $doc = simplexml_load_string($booking_xml);
-    $xml = explode("\n", $booking_xml);
-    if (!$doc) {
-        $errors = libxml_get_errors();
-        dd($errors);
-        // foreach ($errors as $error) {
-        // 	echo ($this->display_xml_error($error, $xml));
-        // }
-        // exit();
-        libxml_clear_errors();
-    }
+libxml_use_internal_errors(true);
+$doc = simplexml_load_string($booking_xml);
+$xml = explode("\n", $booking_xml);
+if (!$doc) {
+$errors = libxml_get_errors();
+dd($errors);
+// foreach ($errors as $error) {
+// echo ($this->display_xml_error($error, $xml));
+// }
+// exit();
+libxml_clear_errors();
+}
 
-    file_put_contents('push_single_prod_01.xml', $booking_xml);
+file_put_contents('push_single_prod_01.xml', $booking_xml);
 
-    return dd($booking_data, $booking_xml);
+return dd($booking_data, $booking_xml);
 
-    // loop through the data
-    // create the XMl
-    // push to scm
-    // store response
+// loop through the data
+// create the XMl
+// push to scm
+// store response
 });
 
 Route::get('shipment_test', function () {
-    abort(404);
-    $account = Auth::user();
-    $validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
+abort(404);
+$account = Auth::user();
+$validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
 
-    $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-    })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-        $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-        $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-    })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-        $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-    })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-        $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-    })
-        ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
-        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
-        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-        ->whereNull('PRD.DeletedOn')
-        ->where('PRD.IsDeleted', 0)
-        ->where('PRD.IsActive', 1)
-        ->select([
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
-            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
-            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
-            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
-            'SF.CompanyName           AS ShipFromCompanyName',
-            'SF.CompanyName           AS ShipFromCompanyName',
-            'SF.ShipFromAttentionName AS ShipFromAttentionName',
-            'SF.AddressLine1          AS ShipFromAddressLine1',
-            'SF.AddressLine2          AS ShipFromAddressLine2',
-            'SF.PinCode               AS ShipFromPinCode',
-            'SF.City                  AS ShipFromCity',
-            'SF.ProvinceCode          AS ShipFromProvinceCode',
-            'SF.CountryCode           AS ShipFromCountryCode',
-            'SF.ContractEmailID       AS ShipFromContractEmailID',
-            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
-            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
+$shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+$shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+$shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+})->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+$shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+$shipToJoin->where('ST.PartyType', '=', 'shipTo');
+})->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+$paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+})->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+$productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+})
+->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
+->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+->where('FIT_ExpressShipmentInfo.IsActive', 1)
+->whereNull('PRD.DeletedOn')
+->where('PRD.IsDeleted', 0)
+->where('PRD.IsActive', 1)
+->select([
+'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+'SF.CompanyName AS ShipFromCompanyName',
+'SF.CompanyName AS ShipFromCompanyName',
+'SF.ShipFromAttentionName AS ShipFromAttentionName',
+'SF.AddressLine1 AS ShipFromAddressLine1',
+'SF.AddressLine2 AS ShipFromAddressLine2',
+'SF.PinCode AS ShipFromPinCode',
+'SF.City AS ShipFromCity',
+'SF.ProvinceCode AS ShipFromProvinceCode',
+'SF.CountryCode AS ShipFromCountryCode',
+'SF.ContractEmailID AS ShipFromContractEmailID',
+'SF.ContactPhoneNoCode AS ShipFromContactPhoneNoCode',
+'SF.ContactPhoneNo AS ShipFromContactPhoneNo',
 
-            'ST.CompanyName           AS ShipToCompanyName',
-            'ST.CompanyName           AS ShipToCompanyName',
-            'ST.ShipFromAttentionName AS ShipToAttentionName',
-            'ST.AddressLine1          AS ShipToAddressLine1',
-            'ST.AddressLine2          AS ShipToAddressLine2',
-            'ST.PinCode               AS ShipToPinCode',
-            'ST.City                  AS ShipToCity',
-            'ST.ProvinceCode          AS ShipToProvinceCode',
-            'ST.CountryCode           AS ShipToCountryCode',
-            'ST.ContractEmailID       AS ShipToContractEmailID',
-            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
-            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
-        ])->first();
+'ST.CompanyName AS ShipToCompanyName',
+'ST.CompanyName AS ShipToCompanyName',
+'ST.ShipFromAttentionName AS ShipToAttentionName',
+'ST.AddressLine1 AS ShipToAddressLine1',
+'ST.AddressLine2 AS ShipToAddressLine2',
+'ST.PinCode AS ShipToPinCode',
+'ST.City AS ShipToCity',
+'ST.ProvinceCode AS ShipToProvinceCode',
+'ST.CountryCode AS ShipToCountryCode',
+'ST.ContractEmailID AS ShipToContractEmailID',
+'ST.ContactPhoneNoCode AS ShipToContactPhoneNoCode',
+'ST.ContactPhoneNo AS ShipToContactPhoneNo',
+])->first();
 
-    $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
-        ->select(
-            'Id',
-            'Length AS Length',
-            'Width AS Width',
-            'Height AS Height',
-            'ChgWeight AS ChgWeight',
-            'Packages AS Packages',
-            'PackageType AS PackageType',
-            'Description AS PackageDescription',
-            'ProductReferenceNo1',
-            'ProductReferenceNo2',
-            'ProductBarcodeIndicator',
-            'ProductInsuranceRequired'
-        )
-        ->get();
+$shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])
+->select(
+'Id',
+'Length AS Length',
+'Width AS Width',
+'Height AS Height',
+'ChgWeight AS ChgWeight',
+'Packages AS Packages',
+'PackageType AS PackageType',
+'Description AS PackageDescription',
+'ProductReferenceNo1',
+'ProductReferenceNo2',
+'ProductBarcodeIndicator',
+'ProductInsuranceRequired'
+)
+->get();
 
-    // dd($shipments, $shipmentPackages);
+// dd($shipments, $shipmentPackages);
 
-    if (empty($shipments)) {
-        dd('No Shipment Found. ID: ' . $validated['shipmentID']);
-    }
-    // Start shipment
-    $shipment = new \Ups\Entity\Shipment;
-    // Set shipper
-    $shipper = $shipment->getShipper();
-    $shipper->setShipperNumber($account->userProfile->ShippingAccount);
-    $shipper->setName(htmlentities($shipments->ShipFromCompanyName));
-    $shipper->setCompanyName(htmlentities($shipments->ShipFromCompanyName));
-    $shipper->setAttentionName(htmlentities($shipments->ShipFromAttentionName));
-    $shipperAddress = $shipper->getAddress();
-    $shipperAddress->setAddressLine1(htmlentities($shipments->ShipFromAddressLine1));
-    $shipperAddress->setAddressLine2(htmlentities($shipments->ShipFromAddressLine2));
-    $shipperAddress->setPostalCode($shipments->ShipFromPinCode);
-    $shipperAddress->setCity($shipments->ShipFromCity);
-    $shipperAddress->setStateProvinceCode($shipments->ShipFromProvinceCode); // required in US
-    $shipperAddress->setCountryCode($shipments->ShipFromCountryCode);
-    $shipper->setAddress($shipperAddress);
-    $shipper->setEmailAddress($shipments->ShipFromContractEmailID);
-    $shipper->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ShipFromContactPhoneNo);
-    $shipment->setShipper($shipper);
-    // dd($shipments->ShipFromAddressLine1);
-    // ship To
-    $shipTo = new ShipTo();
-    $shipToAddress = new Address();
-    $shipToAddress->setAddressLine1(htmlentities($shipments->ShipToAddressLine1));
-    $shipToAddress->setAddressLine2(htmlentities($shipments->ShipToAddressLine2));
-    $shipToAddress->setPostalCode($shipments->ShipToPinCode);
-    $shipToAddress->setCity($shipments->ShipToCity);
-    $shipToAddress->setStateProvinceCode($shipments->ShipToProvinceCode);  // Required in US
-    $shipToAddress->setCountryCode($shipments->ShipToCountryCode);
-    $shipTo->setAddress($shipToAddress);
-    $shipTo->setCompanyName(htmlentities($shipments->ShipToCompanyName));
-    $shipTo->setAttentionName(htmlentities($shipments->ShipToAttentionName));
-    $shipTo->setEmailAddress($shipments->ShipToContractEmailID);
-    $shipTo->setPhoneNumber($shipments->ShipToContactPhoneNoCode . '' . $shipments->ShipToContactPhoneNo);
-    $shipment->setShipTo($shipTo);
+if (empty($shipments)) {
+dd('No Shipment Found. ID: ' . $validated['shipmentID']);
+}
+// Start shipment
+$shipment = new \Ups\Entity\Shipment;
+// Set shipper
+$shipper = $shipment->getShipper();
+$shipper->setShipperNumber($account->userProfile->ShippingAccount);
+$shipper->setName(htmlentities($shipments->ShipFromCompanyName));
+$shipper->setCompanyName(htmlentities($shipments->ShipFromCompanyName));
+$shipper->setAttentionName(htmlentities($shipments->ShipFromAttentionName));
+$shipperAddress = $shipper->getAddress();
+$shipperAddress->setAddressLine1(htmlentities($shipments->ShipFromAddressLine1));
+$shipperAddress->setAddressLine2(htmlentities($shipments->ShipFromAddressLine2));
+$shipperAddress->setPostalCode($shipments->ShipFromPinCode);
+$shipperAddress->setCity($shipments->ShipFromCity);
+$shipperAddress->setStateProvinceCode($shipments->ShipFromProvinceCode); // required in US
+$shipperAddress->setCountryCode($shipments->ShipFromCountryCode);
+$shipper->setAddress($shipperAddress);
+$shipper->setEmailAddress($shipments->ShipFromContractEmailID);
+$shipper->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ShipFromContactPhoneNo);
+$shipment->setShipper($shipper);
+// dd($shipments->ShipFromAddressLine1);
+// ship To
+$shipTo = new ShipTo();
+$shipToAddress = new Address();
+$shipToAddress->setAddressLine1(htmlentities($shipments->ShipToAddressLine1));
+$shipToAddress->setAddressLine2(htmlentities($shipments->ShipToAddressLine2));
+$shipToAddress->setPostalCode($shipments->ShipToPinCode);
+$shipToAddress->setCity($shipments->ShipToCity);
+$shipToAddress->setStateProvinceCode($shipments->ShipToProvinceCode); // Required in US
+$shipToAddress->setCountryCode($shipments->ShipToCountryCode);
+$shipTo->setAddress($shipToAddress);
+$shipTo->setCompanyName(htmlentities($shipments->ShipToCompanyName));
+$shipTo->setAttentionName(htmlentities($shipments->ShipToAttentionName));
+$shipTo->setEmailAddress($shipments->ShipToContractEmailID);
+$shipTo->setPhoneNumber($shipments->ShipToContactPhoneNoCode . '' . $shipments->ShipToContactPhoneNo);
+$shipment->setShipTo($shipTo);
 
-    // From address
-    $shipFrom = new ShipFrom();
-    $shipFromAddress = new Address();
-    $shipFromAddress->setAddressLine1($shipments->ShipFromAddressLine1);
-    $shipFromAddress->setAddressLine2($shipments->ShipFromAddressLine2);
-    $shipFromAddress->setPostalCode($shipments->ShipFromPinCode);
-    $shipFromAddress->setCity($shipments->ShipFromCity);
-    $shipFromAddress->setStateProvinceCode($shipments->ShipFromProvinceCode);
-    $shipFromAddress->setCountryCode($shipments->ShipFromCountryCode);
-    $shipFrom->setAddress($shipFromAddress);
-    $shipFrom->setName($shipments->ShipFromCompanyName);
-    // $shipFrom->getName()
-    $shipFrom->setAttentionName($shipments->ShipFromAttentionName);
-    $shipFrom->setCompanyName($shipments->ShipFromCompanyName);
-    $shipFrom->setEmailAddress($shipments->ShipFromContractEmailID);
-    $shipFrom->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ShipFromContactPhoneNo);
-    $shipment->setShipFrom($shipFrom);
+// From address
+$shipFrom = new ShipFrom();
+$shipFromAddress = new Address();
+$shipFromAddress->setAddressLine1($shipments->ShipFromAddressLine1);
+$shipFromAddress->setAddressLine2($shipments->ShipFromAddressLine2);
+$shipFromAddress->setPostalCode($shipments->ShipFromPinCode);
+$shipFromAddress->setCity($shipments->ShipFromCity);
+$shipFromAddress->setStateProvinceCode($shipments->ShipFromProvinceCode);
+$shipFromAddress->setCountryCode($shipments->ShipFromCountryCode);
+$shipFrom->setAddress($shipFromAddress);
+$shipFrom->setName($shipments->ShipFromCompanyName);
+// $shipFrom->getName()
+$shipFrom->setAttentionName($shipments->ShipFromAttentionName);
+$shipFrom->setCompanyName($shipments->ShipFromCompanyName);
+$shipFrom->setEmailAddress($shipments->ShipFromContractEmailID);
+$shipFrom->setPhoneNumber($shipments->ShipFromContactPhoneNoCode . '' . $shipments->ShipFromContactPhoneNo);
+$shipment->setShipFrom($shipFrom);
 
-    // Set shipment service
-    $service = new Service();
-    $service->setCode('65'); //'UPS Worldwide Saver'
-    $service->setDescription($service->getName());
-    $shipment->setService($service);
+// Set shipment service
+$service = new Service();
+$service->setCode('65'); //'UPS Worldwide Saver'
+$service->setDescription($service->getName());
+$shipment->setService($service);
 
-    // Set shipment description
-    $shipment->setDescription(htmlspecialchars($shipments->GoodsDescription));
+// Set shipment description
+$shipment->setDescription(htmlspecialchars($shipments->GoodsDescription));
 
-    foreach ($shipmentPackages as $shipmentPakcage) {
-        // Add shipment Package
-        $package = new Package();
-        $package->getPackagingType()->setCode($shipments->PackageType ?? '02'); // 02 my package 01 letter/envelope
-        $package->getPackageWeight()->setWeight($shipmentPakcage->ChgWeight);
-        $weightUnit = new UnitOfMeasurement;
-        $weightUnit->setCode(UnitOfMeasurement::UOM_KGS); //KGS
-        $weightUnit->setDescription('Kilograms');
-        $package->getPackageWeight()->setUnitOfMeasurement($weightUnit);
+foreach ($shipmentPackages as $shipmentPakcage) {
+// Add shipment Package
+$package = new Package();
+$package->getPackagingType()->setCode($shipments->PackageType ?? '02'); // 02 my package 01 letter/envelope
+$package->getPackageWeight()->setWeight($shipmentPakcage->ChgWeight);
+$weightUnit = new UnitOfMeasurement;
+$weightUnit->setCode(UnitOfMeasurement::UOM_KGS); //KGS
+$weightUnit->setDescription('Kilograms');
+$package->getPackageWeight()->setUnitOfMeasurement($weightUnit);
 
-        // Set dimensions
-        $dimensions = new Dimensions();
-        $dimensions->setHeight($shipmentPakcage->Height);
-        $dimensions->setWidth($shipmentPakcage->Width);
-        $dimensions->setLength($shipmentPakcage->Length);
-        $unit = new UnitOfMeasurement();
-        $unit->setCode(UnitOfMeasurement::UOM_CM); //CM
-        $unit->setDescription('Centimeters');
-        $dimensions->setUnitOfMeasurement($unit);
-        $package->setDimensions($dimensions);
+// Set dimensions
+$dimensions = new Dimensions();
+$dimensions->setHeight($shipmentPakcage->Height);
+$dimensions->setWidth($shipmentPakcage->Width);
+$dimensions->setLength($shipmentPakcage->Length);
+$unit = new UnitOfMeasurement();
+$unit->setCode(UnitOfMeasurement::UOM_CM); //CM
+$unit->setDescription('Centimeters');
+$dimensions->setUnitOfMeasurement($unit);
+$package->setDimensions($dimensions);
 
-        //TODO: set Product reference number one
-        $referenceNumber = new ReferenceNumber;
-        $referenceNumber->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
-        $referenceNumber->setValue($shipmentPakcage->ProductReferenceNo1);
-        $referenceNumber->setBarCodeIndicator($shipmentPakcage->ProductBarcodeIndicator);
-        $package->setReferenceNumber($referenceNumber);
+//TODO: set Product reference number one
+$referenceNumber = new ReferenceNumber;
+$referenceNumber->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+$referenceNumber->setValue($shipmentPakcage->ProductReferenceNo1);
+$referenceNumber->setBarCodeIndicator($shipmentPakcage->ProductBarcodeIndicator);
+$package->setReferenceNumber($referenceNumber);
 
-        //TODO: set Product reference number two
-        $referenceNumber2 = new ReferenceNumber;
-        $referenceNumber2->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
-        $referenceNumber2->setValue($shipmentPakcage->ProductReferenceNo2);
-        // $referenceNumber2->setBarCodeIndicator($shipmentPakcage->ProductBarcodeIndicator);
-        $package->setReferenceNumber2($referenceNumber2);
+//TODO: set Product reference number two
+$referenceNumber2 = new ReferenceNumber;
+$referenceNumber2->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+$referenceNumber2->setValue($shipmentPakcage->ProductReferenceNo2);
+// $referenceNumber2->setBarCodeIndicator($shipmentPakcage->ProductBarcodeIndicator);
+$package->setReferenceNumber2($referenceNumber2);
 
-        // Add descriptions because it is a package
-        $package->setDescription(htmlspecialchars($shipments->PackageDescription));
+// Add descriptions because it is a package
+$package->setDescription(htmlspecialchars($shipments->PackageDescription));
 
-        // Add this package
-        $shipment->addPackage($package);
-    }
+// Add this package
+$shipment->addPackage($package);
+}
 
-    // Set Reference Number
-    $referenceNumber = new ReferenceNumber;
-    $referenceNumber->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
-    $referenceNumber->setValue($shipments->ShipmentReferenceNo1);
-    // $referenceNumber->setBarCodeIndicator(1);
-    $shipment->setReferenceNumber($referenceNumber);
+// Set Reference Number
+$referenceNumber = new ReferenceNumber;
+$referenceNumber->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+$referenceNumber->setValue($shipments->ShipmentReferenceNo1);
+// $referenceNumber->setBarCodeIndicator(1);
+$shipment->setReferenceNumber($referenceNumber);
 
-    $referenceNumber2 = new ReferenceNumber;
-    $referenceNumber2->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
-    $referenceNumber2->setValue($shipments->ShipmentReferenceNo2);
-    $shipment->setReferenceNumber2($referenceNumber2);
+$referenceNumber2 = new ReferenceNumber;
+$referenceNumber2->setCode(ReferenceNumber::CODE_TRANSACTION_REFERENCE_NUMBER);
+$referenceNumber2->setValue($shipments->ShipmentReferenceNo2);
+$shipment->setReferenceNumber2($referenceNumber2);
 
-    // Shipment total weight
-    $shipmentTotalWeight = new ShipmentTotalWeight();
-    $shipmentTotalWeight->setWeight($shipments->TotalChgWeight);
-    $shipmentTotalWeight->setUnitOfMeasurement($weightUnit);
-    $shipment->setShipmentTotalWeight($shipmentTotalWeight);
+// Shipment total weight
+$shipmentTotalWeight = new ShipmentTotalWeight();
+$shipmentTotalWeight->setWeight($shipments->TotalChgWeight);
+$shipmentTotalWeight->setUnitOfMeasurement($weightUnit);
+$shipment->setShipmentTotalWeight($shipmentTotalWeight);
 
-    //shipment number of packages
-    $shipment->setNumOfPiecesInShipment($shipments->TotalPackages);
+//shipment number of packages
+$shipment->setNumOfPiecesInShipment($shipments->TotalPackages);
 
-    // dd($shipment);
-    // exit();
-    // Get shipment info
-    try {
-        // Set payment information env('SHIPPER_ACCOUNT_NUMBER') '' $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID
-        $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" => $account->userProfile->ShippingAccount)));
+// dd($shipment);
+// exit();
+// Get shipment info
+try {
+// Set payment information env('SHIPPER_ACCOUNT_NUMBER') ''
+// $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID;
+$shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" =>
+$account->userProfile->ShippingAccount)));
 
-        // decrypt logins
-        $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
-        $upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
-        $upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
-        // dd($upsLoginPassword,$upsLoginId,$upsApiId,$account->userProfile->ShippingAccount);
-        // env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
-        $api = new Shipping($upsApiId, $upsLoginId, $upsLoginPassword, env('UPS_SANDBOX', true));
+// decrypt logins
+$upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
+$upsLoginId = Crypt::decryptString(auth()->User()->userProfile->UPSLoginID);
+$upsApiId = Crypt::decryptString(auth()->User()->userProfile->UPSAPIID);
+// dd($upsLoginPassword,$upsLoginId,$upsApiId,$account->userProfile->ShippingAccount);
+// env('UPS_ACCESS_KEY')env('UPS_USER_ID')env('UPS_PASSWORD') env('UPS_SANDBOX')
+$api = new Shipping($upsApiId, $upsLoginId, $upsLoginPassword, env('UPS_SANDBOX', true));
 
-        $label_specs = new ShipmentRequestLabelSpecification('ZPL');
-        $label_specs->setStockSizeHeight(4);
-        $label_specs->setStockSizeWidth(6);
+$label_specs = new ShipmentRequestLabelSpecification('ZPL');
+$label_specs->setStockSizeHeight(4);
+$label_specs->setStockSizeWidth(6);
 
-        $confirm = $api->confirm(Shipping::REQ_VALIDATE, $shipment, $label_specs);
-        // Confirm holds the digest you need to accept the result
-        $track = '';
-        if ($confirm) {
+$confirm = $api->confirm(Shipping::REQ_VALIDATE, $shipment, $label_specs);
+// Confirm holds the digest you need to accept the result
+$track = '';
+if ($confirm) {
 
-            $accept = $api->accept($confirm->ShipmentDigest);
-            // dd($accept);
-            $track = $accept->ShipmentIdentificationNumber;
+$accept = $api->accept($confirm->ShipmentDigest);
+// dd($accept);
+$track = $accept->ShipmentIdentificationNumber;
 
-            $label_file = $track . '-AWB-label(s).pdf';
-            $awbPath = 'KE-UPS/AWB/' . $label_file;
+$label_file = $track . '-AWB-label(s).pdf';
+$awbPath = 'KE-UPS/AWB/' . $label_file;
 
-            $gi = '';
-            $isgi = '';
+$gi = '';
+$isgi = '';
 
-            if (is_array($accept->PackageResults)) {
-                $isgi =  base64_decode($accept->PackageResults[0]->LabelImage->InternationalSignatureGraphicImage);
+if (is_array($accept->PackageResults)) {
+$isgi = base64_decode($accept->PackageResults[0]->LabelImage->InternationalSignatureGraphicImage);
 
-                foreach ($accept->PackageResults as $key => $packageResult) {
-                    $gi .=  base64_decode($packageResult->LabelImage->GraphicImage) . '^FT';
+foreach ($accept->PackageResults as $key => $packageResult) {
+$gi .= base64_decode($packageResult->LabelImage->GraphicImage) . '^FT';
 
-                    $pkgId = $shipmentPackages[$key]->Id;
-                    //update document  AWBFileName
-                    DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
-                        'AWBFilePath' => $awbPath,
-                        'PackageTrackingNo' => $packageResult->TrackingNumber,
-                        'AWBFileName' => $label_file,
-                    ]);
+$pkgId = $shipmentPackages[$key]->Id;
+//update document AWBFileName
+DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
+'AWBFilePath' => $awbPath,
+'PackageTrackingNo' => $packageResult->TrackingNumber,
+'AWBFileName' => $label_file,
+]);
 
-                    $data = [
-                        'shipmentID' => $validated['shipmentID'],
-                        'pkgId' => $pkgId,
-                        'description' => 'AWB',
-                        'documentName' => $label_file,
-                        'documentPath' => $awbPath,
-                        'user' => $account->full_name,
-                    ];
-                    $expressDocument = new FIT_ExpressDocument();
-                    $expressDocument->Id = Str::uuid();
-                    $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
-                    $expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
-                    $expressDocument->DocumentType = $data['description'];
-                    $expressDocument->Name = $data['documentName'];
-                    $expressDocument->FilePath = $data['documentPath'];
-                    $expressDocument->CreatedBy = $data['user'];
-                    $expressDocument->LastModifiedBy = $data['user'];
-                    $expressDocument->CreatedOn = Carbon::now();
-                    $expressDocument->LastModifiedOn = Carbon::now();
-                    $expressDocument->save();
-                }
-            } else {
-                $isgi =  base64_decode($accept->PackageResults->LabelImage->InternationalSignatureGraphicImage);
-                $gi .=  base64_decode($accept->PackageResults->LabelImage->GraphicImage);
+$data = [
+'shipmentID' => $validated['shipmentID'],
+'pkgId' => $pkgId,
+'description' => 'AWB',
+'documentName' => $label_file,
+'documentPath' => $awbPath,
+'user' => $account->full_name,
+];
+$expressDocument = new FIT_ExpressDocument();
+$expressDocument->Id = Str::uuid();
+$expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
+$expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
+$expressDocument->DocumentType = $data['description'];
+$expressDocument->Name = $data['documentName'];
+$expressDocument->FilePath = $data['documentPath'];
+$expressDocument->CreatedBy = $data['user'];
+$expressDocument->LastModifiedBy = $data['user'];
+$expressDocument->CreatedOn = Carbon::now();
+$expressDocument->LastModifiedOn = Carbon::now();
+$expressDocument->save();
+}
+} else {
+$isgi = base64_decode($accept->PackageResults->LabelImage->InternationalSignatureGraphicImage);
+$gi .= base64_decode($accept->PackageResults->LabelImage->GraphicImage);
 
-                DB::table('FIT_ExpressProductDetails')->where('Id', $shipmentPackages[0]->Id)->update([
-                    'AWBFilePath' => $awbPath,
-                    'PackageTrackingNo' => $accept->PackageResults->TrackingNumber,
-                    'AWBFileName' => $label_file,
-                ]);
-                $data = [
-                    'shipmentID' => $validated['shipmentID'],
-                    'pkgId' => $shipmentPackages[0]->Id,
-                    'description' => 'AWB',
-                    'documentName' => $label_file,
-                    'documentPath' => $awbPath,
-                    'user' => $account->full_name,
-                ];
-                $expressDocument = new FIT_ExpressDocument();
-                $expressDocument->Id = Str::uuid();
-                $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
-                $expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
-                $expressDocument->DocumentType = $data['description'];
-                $expressDocument->Name = $data['documentName'];
-                $expressDocument->FilePath = $data['documentPath'];
-                $expressDocument->CreatedBy = $data['user'];
-                $expressDocument->LastModifiedBy = $data['user'];
-                $expressDocument->CreatedOn = Carbon::now();
-                $expressDocument->LastModifiedOn = Carbon::now();
-                $expressDocument->save();
-            }
+DB::table('FIT_ExpressProductDetails')->where('Id', $shipmentPackages[0]->Id)->update([
+'AWBFilePath' => $awbPath,
+'PackageTrackingNo' => $accept->PackageResults->TrackingNumber,
+'AWBFileName' => $label_file,
+]);
+$data = [
+'shipmentID' => $validated['shipmentID'],
+'pkgId' => $shipmentPackages[0]->Id,
+'description' => 'AWB',
+'documentName' => $label_file,
+'documentPath' => $awbPath,
+'user' => $account->full_name,
+];
+$expressDocument = new FIT_ExpressDocument();
+$expressDocument->Id = Str::uuid();
+$expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
+$expressDocument->ExpressProductDetailsId = $data['pkgId']; //TODO: add package id
+$expressDocument->DocumentType = $data['description'];
+$expressDocument->Name = $data['documentName'];
+$expressDocument->FilePath = $data['documentPath'];
+$expressDocument->CreatedBy = $data['user'];
+$expressDocument->LastModifiedBy = $data['user'];
+$expressDocument->CreatedOn = Carbon::now();
+$expressDocument->LastModifiedOn = Carbon::now();
+$expressDocument->save();
+}
 
 
-            // extract the shipment no
-            $compStr = trim($isgi);
-            $shipmentno = str_replace(' ', '', substr(explode('^F', $compStr)[2], 6));
+// extract the shipment no
+$compStr = trim($isgi);
+$shipmentno = str_replace(' ', '', substr(explode('^F', $compStr)[2], 6));
 
-            // save the shipment response and no
-            FIT_ExpressShipmentInfo::where('id', $validated['shipmentID'])->update([
-                'UPSTrackingNo' =>  $track,
-                'UPSShipmentNo' =>   $shipmentno,
-                'ShipmentStatus' => 'Submitted',
-                'UPSSubmitDate' => \Carbon\Carbon::now(),
-                'ZPLFileString' => $gi,
-            ]);
-            // generate the label
-            $curl = curl_init();
-            $headers =  array(
-                "Accept: application/pdf",
-                'X-Page-Size: A4',
-                'X-Page-Orientation: Portrait',
-                'X-Rotation: 90',
-                'X-Page-Vertical-Align: Top',
-                // 'X-Page-Layout: 1x2',//<column>x<row>
-                'X-Page-Align: ',
-                'X-Page-Vertical-Align: '
-            );
-            // adjust print density (8dpmm), label width (4 inches), label height (6 inches), and label index (0) as necessary
-            curl_setopt($curl, CURLOPT_URL, 'http://api.labelary.com/v1/printers/8dpmm/labels/5x8/');
-            curl_setopt($curl, CURLOPT_POST, TRUE);
-            curl_setopt($curl, CURLOPT_POSTFIELDS, $gi);
-            curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
-            curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-            $result = curl_exec($curl);
+// save the shipment response and no
+FIT_ExpressShipmentInfo::where('id', $validated['shipmentID'])->update([
+'UPSTrackingNo' => $track,
+'UPSShipmentNo' => $shipmentno,
+'ShipmentStatus' => 'Submitted',
+'UPSSubmitDate' => \Carbon\Carbon::now(),
+'ZPLFileString' => $gi,
+]);
+// generate the label
+$curl = curl_init();
+$headers = array(
+"Accept: application/pdf",
+'X-Page-Size: A4',
+'X-Page-Orientation: Portrait',
+'X-Rotation: 90',
+'X-Page-Vertical-Align: Top',
+// 'X-Page-Layout: 1x2',//<column>x<row>
+        'X-Page-Align: ',
+        'X-Page-Vertical-Align: '
+        );
+        // adjust print density (8dpmm), label width (4 inches), label height (6 inches), and label index (0) as
+        // necessary
+        curl_setopt($curl, CURLOPT_URL, 'http://api.labelary.com/v1/printers/8dpmm/labels/5x8/');
+        curl_setopt($curl, CURLOPT_POST, TRUE);
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $gi);
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
+        curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+        $result = curl_exec($curl);
 
-            $filename = $track . '-AWB-label(s).pdf';
-            if (curl_getinfo($curl, CURLINFO_HTTP_CODE) == 200) {
-                $file = fopen($filename, 'w');
-                fwrite($file, $result);
-                // upload file
-                Storage::disk('azure')->put($awbPath, file_get_contents($filename));
-                fclose($file);
-                //delete local path
-                // File::delete($filename);
-                Log::notice('ZPL File Created.');
-            } else {
-                Log::warning('Error:' . $result);
-            }
-            curl_close($curl);
-
-            //update the AWBFileName
-            DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
-                'AWBFilePath' => $awbPath,
-                'PackageTrackingNo' => $packageResult->TrackingNumber,
-                'AWBFileName' => $label_file,
-            ]);
-
-            // update payment details
-            FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
-                'UPSTransportChg' => $accept->ShipmentCharges->TransportationCharges->MonetaryValue,
-                'UPSServiceChg' => $accept->ShipmentCharges->ServiceOptionsCharges->MonetaryValue,
-                'UPSTotalChg' => $accept->ShipmentCharges->TotalCharges->MonetaryValue,
-                'UPSBillingWeight' => $accept->BillingWeight->Weight
-            ]);
+        $filename = $track . '-AWB-label(s).pdf';
+        if (curl_getinfo($curl, CURLINFO_HTTP_CODE) == 200) {
+        $file = fopen($filename, 'w');
+        fwrite($file, $result);
+        // upload file
+        Storage::disk('azure')->put($awbPath, file_get_contents($filename));
+        fclose($file);
+        //delete local path
+        // File::delete($filename);
+        Log::notice('ZPL File Created.');
+        } else {
+        Log::warning('Error:' . $result);
         }
-    } catch (Exception $e) {
+        curl_close($curl);
+
+        //update the AWBFileName
+        DB::table('FIT_ExpressProductDetails')->where('Id', $pkgId)->update([
+        'AWBFilePath' => $awbPath,
+        'PackageTrackingNo' => $packageResult->TrackingNumber,
+        'AWBFileName' => $label_file,
+        ]);
+
+        // update payment details
+        FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $validated['shipmentID'])->update([
+        'UPSTransportChg' => $accept->ShipmentCharges->TransportationCharges->MonetaryValue,
+        'UPSServiceChg' => $accept->ShipmentCharges->ServiceOptionsCharges->MonetaryValue,
+        'UPSTotalChg' => $accept->ShipmentCharges->TotalCharges->MonetaryValue,
+        'UPSBillingWeight' => $accept->BillingWeight->Weight
+        ]);
+        }
+        } catch (Exception $e) {
         dd($e->getMessage());
-    }
-});
+        }
+        });
 
-Route::get('/localreceipt', function () {
-    abort(404);
-    $shipmentID = '39bf3a51-d9db-4b50-acee-f295e2538fbd';
+        Route::get('/localreceipt', function () {
+        abort(404);
+        $shipmentID = '39bf3a51-d9db-4b50-acee-f295e2538fbd';
 
-    $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+        $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
         $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
         $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-    })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
         $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
         $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-    })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
         $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-    })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
         $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-    })
+        })
         ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1307,74 +1303,74 @@ Route::get('/localreceipt', function () {
         ->where('PRD.IsDeleted', 0)
         ->where('PRD.IsActive', 1)
         ->select([
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
-            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
-            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
-            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
-            'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
-            'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
-            'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
-            'SF.CompanyName           AS ShipFromCompanyName',
-            // 'SF.CompanyName           AS ShipFromCompanyName',
-            'SF.ShipFromAttentionName AS ShipFromAttentionName',
-            'SF.AddressLine1          AS ShipFromAddressLine1',
-            'SF.AddressLine2          AS ShipFromAddressLine2',
-            'SF.PinCode               AS ShipFromPinCode',
-            'SF.City                  AS ShipFromCity',
-            'SF.Province          AS ShipFromProvince',
-            'SF.ProvinceCode          AS ShipFromProvinceCode',
-            'SF.CountryCode           AS ShipFromCountryCode',
-            'SF.Country           AS ShipFromCountry',
-            'SF.ContractEmailID       AS ShipFromContractEmailID',
-            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
-            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
-            'ST.CompanyName           AS ShipToCompanyName',
-            // 'ST.CompanyName           AS ShipToCompanyName',
-            'ST.ShipFromAttentionName AS ShipToAttentionName',
-            'ST.AddressLine1          AS ShipToAddressLine1',
-            'ST.AddressLine2          AS ShipToAddressLine2',
-            'ST.PinCode               AS ShipToPinCode',
-            'ST.City                  AS ShipToCity',
-            'ST.Province          AS ShipToProvince',
-            'ST.ProvinceCode          AS ShipToProvinceCode',
-            'ST.Country           AS ShipToCountry',
-            'ST.CountryCode           AS ShipToCountryCode',
-            'ST.ContractEmailID       AS ShipToContractEmailID',
-            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
-            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+        'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+        'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+        'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+        'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+        'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+        'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
+        'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
+        'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
+        'SF.CompanyName AS ShipFromCompanyName',
+        // 'SF.CompanyName AS ShipFromCompanyName',
+        'SF.ShipFromAttentionName AS ShipFromAttentionName',
+        'SF.AddressLine1 AS ShipFromAddressLine1',
+        'SF.AddressLine2 AS ShipFromAddressLine2',
+        'SF.PinCode AS ShipFromPinCode',
+        'SF.City AS ShipFromCity',
+        'SF.Province AS ShipFromProvince',
+        'SF.ProvinceCode AS ShipFromProvinceCode',
+        'SF.CountryCode AS ShipFromCountryCode',
+        'SF.Country AS ShipFromCountry',
+        'SF.ContractEmailID AS ShipFromContractEmailID',
+        'SF.ContactPhoneNoCode AS ShipFromContactPhoneNoCode',
+        'SF.ContactPhoneNo AS ShipFromContactPhoneNo',
+        'ST.CompanyName AS ShipToCompanyName',
+        // 'ST.CompanyName AS ShipToCompanyName',
+        'ST.ShipFromAttentionName AS ShipToAttentionName',
+        'ST.AddressLine1 AS ShipToAddressLine1',
+        'ST.AddressLine2 AS ShipToAddressLine2',
+        'ST.PinCode AS ShipToPinCode',
+        'ST.City AS ShipToCity',
+        'ST.Province AS ShipToProvince',
+        'ST.ProvinceCode AS ShipToProvinceCode',
+        'ST.Country AS ShipToCountry',
+        'ST.CountryCode AS ShipToCountryCode',
+        'ST.ContractEmailID AS ShipToContractEmailID',
+        'ST.ContactPhoneNoCode AS ShipToContactPhoneNoCode',
+        'ST.ContactPhoneNo AS ShipToContactPhoneNo',
         ])->first();
 
-    // create new PDF document
-    $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+        // create new PDF document
+        $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
-    // set document information
-    $pdf->SetCreator(PDF_CREATOR);
-    $pdf->SetAuthor('Freight In Time');
-    $pdf->SetTitle('Local Shipment AWB');
-    $pdf->SetSubject('Air Waybill');
-    $pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
+        // set document information
+        $pdf->SetCreator(PDF_CREATOR);
+        $pdf->SetAuthor('Freight In Time');
+        $pdf->SetTitle('Local Shipment AWB');
+        $pdf->SetSubject('Air Waybill');
+        $pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
 
-    // remove default header/footer
-    $pdf->setPrintHeader(false);
-    $pdf->setPrintFooter(false);
-    $pdf->setFontSubsetting(false);
-    // set default monospaced font
-    // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+        // remove default header/footer
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->setFontSubsetting(false);
+        // set default monospaced font
+        // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 
-    // set margins
-    $pdf->SetMargins(3, 2, 2, false);
+        // set margins
+        $pdf->SetMargins(3, 2, 2, false);
 
-    // set image scale factor
-    $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+        // set image scale factor
+        $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
-    // set font
-    $pdf->SetFont('times', '', 10);
-    $pdf->SetAutoPageBreak(False, 0);
-    // add a page
-    $pdf->AddPage();
+        // set font
+        $pdf->SetFont('times', '', 10);
+        $pdf->SetAutoPageBreak(False, 0);
+        // add a page
+        $pdf->AddPage();
 
-    $style = array(
+        $style = array(
         'position' => 'C',
         'align' => '',
         'stretch' => true,
@@ -1389,20 +1385,22 @@ Route::get('/localreceipt', function () {
         'font' => 'helvetica',
         'fontsize' => 8,
         'stretchtext' => 4
-    );
+        );
 
-    $track_receipt_no = $shipment->localTrackingNo();
-    // dd($shipment);
-    $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
-    $html = '
-    <table>
-    <tr>
-    <td><img src="/images/logo.png" alt="" style="margin-top: 5px"></td>
-    <td><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
-    <td style="text-align:center"><img src="/images/ups/LOGO_S.gif" alt=""></td>
-    </tr>
-    </table>
-        <table border="1" cellspacing="0" cellpadding="2" >
+        $track_receipt_no = $shipment->localTrackingNo();
+        // dd($shipment);
+        $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
+        $html = '
+        <table>
+            <tr>
+                <td><img src="/images/logo.png" alt="" style="margin-top: 5px"></td>
+                <td>
+                    <tcpdf method="write1DBarcode" params="' . $params . '" />
+                </td>
+                <td style="text-align:center"><img src="/images/ups/LOGO_S.gif" alt=""></td>
+            </tr>
+        </table>
+        <table border="1" cellspacing="0" cellpadding="2">
             <tr bgcolor="#cccccc">
                 <td colspan="2" align="center"> FROM (SHIPPER)</td>
                 <td colspan="2" align="center"> To (RECEIVER)</td>
@@ -1421,129 +1419,145 @@ Route::get('/localreceipt', function () {
             </tr>
             <tr>
                 <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
-                ' . $shipment->ShipFromCompanyName . '<br>
-                ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipFromAddressLine2 . ' ' . $shipment->ShipFromCity . '
-                <br> </span>
-                Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                Country: <br>
-                <span style="font-size: 18px;">' . $shipment->ShipFromPinCode . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                </span><span style="font-size: 18px;">  ' .  ucwords(strtolower($shipment->ShipFromProvince)) . ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
+                        ' . $shipment->ShipFromCompanyName . '<br>
+                        ' . $shipment->ShipFromAddressLine1 . '<br> ' . $shipment->ShipFromAddressLine2 . ' ' .
+                        $shipment->ShipFromCity . '
+                        <br> </span>
+                    Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Country: <br>
+                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode .
+                        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipFromProvince)) . '
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
 
                 </td>
                 <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
-                ' . $shipment->ShipToCompanyName . '<br>
-                ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . ' ' . $shipment->ShipToCity . '<br>  </span>
-                Zip Code:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                Province:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                Country: <br>
-                <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                </span><span style="font-size: 18px;"> ' .  ucwords(strtolower($shipment->ShipToProvince)) . ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
+                        ' . $shipment->ShipToCompanyName . '<br>
+                        ' . $shipment->ShipToAddressLine1 . '<br> ' . $shipment->ShipToAddressLine2 . ' ' .
+                        $shipment->ShipToCity . '<br> </span>
+                    Zip Code:
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Country: <br>
+                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode .
+                        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipToProvince)) . '
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
                 </td>
             </tr>
-        <tr>
-            <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
-            <td width="">
-                <table>
-                    <tr border="1">
-                        <td style="border-right: 1px solid black;" >Packages: ' . $shipment->TotalPackages . '</td>
-                        <td style="" >Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-        <tr>
-            <td colspan="2"><b>Declared Value: </b>
-            ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' . number_format($shipment->DeclaredValue, 2) . '/-') .
-        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
-            ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? "checked" : "") . '" readonly="true" /> </td>
+            <tr>
+                <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
+                <td width="">
+                    <table>
+                        <tr border="1">
+                            <td style="border-right: 1px solid black;">Packages: ' . $shipment->TotalPackages . '</td>
+                            <td style="">Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2"><b>Declared Value: </b>
+                    ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+                        number_format($shipment->DeclaredValue, 2) . '/-') .
+                        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
+                        ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
+                            checked="' . ($shipment->IsInsured ? " checked" : "" ) . '" readonly="true" /> </td>
             <td width=""></td>
         </tr>
         <tr>
-            <th colspan="2" bgcolor="#cccccc" align="center"> Sender\'s Authorization and Signature</th>
-            <th colspan="" bgcolor="#cccccc" align="center"> Terms & Conditions</th>
-        </tr>
-        <tr>
-            <td colspan="2">
-                <table cellspacing="0" cellpadding="2" >
-                    <tr>
-                        <td colspan="2" align="center">
-                        By Signing I agree to Freight In Time\'s Standard Terms and Conditions
-                        that apply to this shipment.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                         <br>
-                            <br>
-                            <br>
-                            <hr><br>Signature</td>
-                        <td>
-                         <br>
-                            <br>
-                            <br>
-                            <hr><br>Shipment Date</td>
-                    </tr>
-                </table>
-            </td>
-            <td>
-                1. PIN NO: P051124154Q <br>
-                2. Payments are due on demand <br>
-                3. Without prejudice all overdue accounts will attract an interest of<br>    2% P.M. from the date of default until the account is fully settled. <br>
-                4. All transactions accepted without obligation and are subject to our<br>     standard trading conditions (Available on request). <br>
-                5. Invoice / Receipt disputes must be communicated, in writing,<br>  within (14) days of receipt. <br>
-                6. E. & O. E.
-            </td>
-        </tr>
-            </table>';
+            <th colspan="2" bgcolor="#cccccc" align="center"> Sender\' s Authorization and Signature</th>
+                <th colspan="" bgcolor="#cccccc" align="center"> Terms & Conditions</th>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <table cellspacing="0" cellpadding="2">
+                        <tr>
+                            <td colspan="2" align="center">
+                                By Signing I agree to Freight In Time\'s Standard Terms and Conditions
+                                that apply to this shipment.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <br>
+                                <br>
+                                <br>
+                                <hr><br>Signature
+                            </td>
+                            <td>
+                                <br>
+                                <br>
+                                <br>
+                                <hr><br>Shipment Date
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    1. PIN NO: P051124154Q <br>
+                    2. Payments are due on demand <br>
+                    3. Without prejudice all overdue accounts will attract an interest of<br> 2% P.M. from the date of
+                    default until the account is fully settled. <br>
+                    4. All transactions accepted without obligation and are subject to our<br> standard trading
+                    conditions (Available on request). <br>
+                    5. Invoice / Receipt disputes must be communicated, in writing,<br> within (14) days of receipt.
+                    <br>
+                    6. E. & O. E.
+                </td>
+            </tr>
+        </table>';
 
 
-    // output the HTML content
-    $pdf->writeHTML($html, true, false, true, false, '');
+        // output the HTML content
+        $pdf->writeHTML($html, true, false, true, false, '');
 
-    $local_awb_file_name = $track_receipt_no . '-AWB-label(s).pdf';
-    $local_file_path = public_path('invoices/' . $local_awb_file_name);
-    // Close and output PDF document
-    $pdf->Output($local_file_path, 'I');
-});
+        $local_awb_file_name = $track_receipt_no . '-AWB-label(s).pdf';
+        $local_file_path = public_path('invoices/' . $local_awb_file_name);
+        // Close and output PDF document
+        $pdf->Output($local_file_path, 'I');
+        });
 
-Route::get('weightNote', function () {
-    abort(404);
-    $shipment = DB::table('FIT_ShipmentWeight')->where('id', 'E64C1E41-339C-4707-8691-35A58ED73CD0')->first();
-    $qty = DB::table('FIT_ShipmentWeightLineItems')->where('ShipmentWeightID', 'E64C1E41-339C-4707-8691-35A58ED73CD0')->sum('Quantity');
-    // dd($qty);
-    $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+        Route::get('weightNote', function () {
+        abort(404);
+        $shipment = DB::table('FIT_ShipmentWeight')->where('id', 'E64C1E41-339C-4707-8691-35A58ED73CD0')->first();
+        $qty = DB::table('FIT_ShipmentWeightLineItems')->where('ShipmentWeightID',
+        'E64C1E41-339C-4707-8691-35A58ED73CD0')->sum('Quantity');
+        // dd($qty);
+        $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
-    // set document information
-    $pdf->SetCreator(PDF_CREATOR);
-    $pdf->SetAuthor('Freight In Time');
-    $pdf->SetTitle('WEIGHT NOTE');
-    $pdf->SetSubject('WEIGHT NOTE');
-    $pdf->SetKeywords('weight, note');
+        // set document information
+        $pdf->SetCreator(PDF_CREATOR);
+        $pdf->SetAuthor('Freight In Time');
+        $pdf->SetTitle('WEIGHT NOTE');
+        $pdf->SetSubject('WEIGHT NOTE');
+        $pdf->SetKeywords('weight, note');
 
-    // remove default header/footer
-    $pdf->setPrintHeader(false);
-    $pdf->setPrintFooter(false);
-    $pdf->setFontSubsetting(false);
-    // set default monospaced font
-    // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+        // remove default header/footer
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->setFontSubsetting(false);
+        // set default monospaced font
+        // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 
-    // set margins
-    $pdf->SetMargins(3, 2, 2, false);
+        // set margins
+        $pdf->SetMargins(3, 2, 2, false);
 
-    // set image scale factor
-    $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-    // set a barcode on the page footer
-    $pdf->setBarcode(date('Y-m-d H:i:s'));
-    // set font
-    $pdf->SetFont('helvetica', '', 10);
-    $pdf->SetAutoPageBreak(False, 0);
-    // add a page
-    $pdf->AddPage();
+        // set image scale factor
+        $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+        // set a barcode on the page footer
+        $pdf->setBarcode(date('Y-m-d H:i:s'));
+        // set font
+        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetAutoPageBreak(False, 0);
+        // add a page
+        $pdf->AddPage();
 
-    $style = array(
+        $style = array(
         'position' => 'R',
         'align' => '',
         'stretch' => true,
@@ -1558,187 +1572,192 @@ Route::get('weightNote', function () {
         'font' => 'times',
         'fontsize' => 12,
         'stretchtext' => 4
-    );
+        );
 
-    $params = $pdf->serializeTCPDFtagParameters([$shipment->WeightNoteNo, "C128", '3', '3', 50, 25, 0.4, $style, "N"]);
+        $params = $pdf->serializeTCPDFtagParameters([$shipment->WeightNoteNo, "C128", '3', '3', 50, 25, 0.4, $style,
+        "N"]);
 
-    $html = '<table style="border: 2px solid black; margin: 5px;">
-                    <table style="font-size:15px;padding-top: 3px;padding-left: 5px;">
-                        <tr>
-                            <td>
-                                <img src="/images/logo2.png" alt="" style="padding-top: 10px">
-                            </td>
-                            <td >
-                                Freight In Time <br>
-                                FIT Building <br>
-                                JKIA, Second Freight Lane <br>
-                                Nairobi, Kenya <br>
-                                fitsales@freight-in-time.com <br>
-                            </td>
-                            <td style="text-align:center">
-                                <tcpdf method="write1DBarcode" params="' . $params . '" />
-                            </td>
-                        </tr>
-                        </table>';
+        $html = '<table style="border: 2px solid black; margin: 5px;">
+            <table style="font-size:15px;padding-top: 3px;padding-left: 5px;">
+                <tr>
+                    <td>
+                        <img src="/images/logo2.png" alt="" style="padding-top: 10px">
+                    </td>
+                    <td>
+                        Freight In Time <br>
+                        FIT Building <br>
+                        JKIA, Second Freight Lane <br>
+                        Nairobi, Kenya <br>
+                        fitsales@freight-in-time.com <br>
+                    </td>
+                    <td style="text-align:center">
+                        <tcpdf method="write1DBarcode" params="' . $params . '" />
+                    </td>
+                </tr>
+            </table>';
 
-    $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
-    $html .= '<table style="font-size: 14px; padding-left: 10px; margin-bottom: 5px;">
-                    <tr><td><b><u>SHIPMENT DETAILS</u></b></td></tr>
-                    </table>
-                    <table style="padding-left: 10px; width:100%;">
-                            <tr>
-                                <td style="width:20%;"><b>Shipment No.</b></td>
-                                <td style="width:200px;">' . $shipment->ShipmentNo . '</td>
-                                <td style="width:18%;"><b>Date</b></td>
-                                <td style="width:200px;">' . date('d/m/Y', strtotime($shipment->CreatedOn)) . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Shipper</b></td>
-                                <td>' . $shipment->Shipper . '</td>
-                                <td><b>Consignee</b></td>
-                                <td>' . $shipment->Consignee . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Agent</b></td>
-                                <td>' . $shipment->Agent . '</td>
-                                <td><b>Booking No.</b></td>
-                                <td>' . $shipment->BookingNumber . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Master No.</b></td>
-                                <td>' . $shipment->MasterNumber . '</td>
-                                <td><b>House No.</b></td>
-                                <td>' . $shipment->HouseNumber . '</td>
-                            </tr>
-                            <tr>
-                                <td><b>Equipment No.</b></td>
-                                <td>' . $shipment->EquipmentNumber . ' (' . $shipment->EquipmentType . ')</td>
-                                <td><b>Device Name</b></td>
-                                <td>' . $shipment->DeviceName . '</td>
-                            </tr>
-                            <tr>
-                                <td colspan="4">
-                                    <hr style="height:1px; margin:10px">
-                                </td>
-                            </tr>
-                        </table>';
-    $html .= '<table style="font-size: 14px; padding: 2px; margin-bottom: 5px;">
-                    <tr>
-                        <td><b>
+            $html .= '<div style="text-align: center; font-size: 18px"><b>WEIGHT NOTE</b></div>';
+            $html .= '<table style="font-size: 14px; padding-left: 10px; margin-bottom: 5px;">
+                <tr>
+                    <td><b><u>SHIPMENT DETAILS</u></b></td>
+                </tr>
+            </table>
+            <table style="padding-left: 10px; width:100%;">
+                <tr>
+                    <td style="width:20%;"><b>Shipment No.</b></td>
+                    <td style="width:200px;">' . $shipment->ShipmentNo . '</td>
+                    <td style="width:18%;"><b>Date</b></td>
+                    <td style="width:200px;">' . date('d/m/Y', strtotime($shipment->CreatedOn)) . '</td>
+                </tr>
+                <tr>
+                    <td><b>Shipper</b></td>
+                    <td>' . $shipment->Shipper . '</td>
+                    <td><b>Consignee</b></td>
+                    <td>' . $shipment->Consignee . '</td>
+                </tr>
+                <tr>
+                    <td><b>Agent</b></td>
+                    <td>' . $shipment->Agent . '</td>
+                    <td><b>Booking No.</b></td>
+                    <td>' . $shipment->BookingNumber . '</td>
+                </tr>
+                <tr>
+                    <td><b>Master No.</b></td>
+                    <td>' . $shipment->MasterNumber . '</td>
+                    <td><b>House No.</b></td>
+                    <td>' . $shipment->HouseNumber . '</td>
+                </tr>
+                <tr>
+                    <td><b>Equipment No.</b></td>
+                    <td>' . $shipment->EquipmentNumber . ' (' . $shipment->EquipmentType . ')</td>
+                    <td><b>Device Name</b></td>
+                    <td>' . $shipment->DeviceName . '</td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <hr style="height:1px; margin:10px">
+                    </td>
+                </tr>
+            </table>';
+            $html .= '<table style="font-size: 14px; padding: 2px; margin-bottom: 5px;">
+                <tr>
+                    <td><b>
                             <u>WEIGHT DETAILS</u>
                         </b></td>
-                    </tr>
-                    </table>
-                    <table style="padding-left: 10px; width:100%;">
-                        <tr>
-                            <td style="width:20%;"><b>Shipment QTY.</b></td>
-                            <td style="width:200px">' . $qty . ' PKG(s)</td>
-                            <td style="width:18%;"><b>Volume</b></td>
-                            <td style="width:200px">' . number_format($shipment->Volume, 3) . ' cm<sup>3</sup></td>
-                        </tr>
-                        <tr>
-                            <td><b>Gross Weight</b></td>
-                            <td>' . $shipment->MachineWeight . ' kg</td>
-                            <td><b>Volume Weight</b></td>
-                            <td>' . number_format($shipment->VolumeWeight, 3) . ' kg</td>
-                        </tr>
-                        <tr>
-                            <td><b>Tare Weight</b></td>
-                            <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
-                            <td><b>Chargeble Weight</b></td>
-                            <td>' . number_format($shipment->ChargeableWeight, 2) . ' kg</td>
-                        </tr>
-                        <tr>
-                            <td><b>Net Weight</b></td>
-                            <td>' . number_format($shipment->GrossWeight, 2) . ' kg</td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td colspan="4">
-                                <hr style="height:1px; margin:10px">
-                            </td>
-                        </tr>
-                    </table>
-                    <table style="padding-left: 10px; width: 100%;">
-                    <tr><td colspan="4"><b><u>OFFICE USE</u></b></td></tr>
-                        <tr>
-                            <td style="width:20%;"><b>Weighing Done By.</b></td>
-                            <td style="width:200px;">' . $shipment->CreatedBy . '</td>
-                            <td style="width:20%;"><b>Weighing Done On</b></td>
-                            <td style="width:200px;">' . date('d/m/Y H:m:i', strtotime($shipment->CreatedOn)) . '</td>
-                        </tr>
-                        <tr>
-                            <td colspan="4" style="text-align: center; padding-top: 8px">
-                                <p>
-                                    <i>This is a system generated Weight Note.
-                                    Which does not require any authorization signature.</i>
-                                </p>
-                            </td>
-                        </tr>
-                    </table>
-                </table>';
-    // output the HTML content
-    $pdf->writeHTML($html, true, true, false, false, '');
-    $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
-    // Close and output PDF document
-    // $pdf->Output($path, 'I');
-    $pdf->Output('test.pdf', 'I');
+                </tr>
+            </table>
+            <table style="padding-left: 10px; width:100%;">
+                <tr>
+                    <td style="width:20%;"><b>Shipment QTY.</b></td>
+                    <td style="width:200px">' . $qty . ' PKG(s)</td>
+                    <td style="width:18%;"><b>Volume</b></td>
+                    <td style="width:200px">' . number_format($shipment->Volume, 3) . ' cm<sup>3</sup></td>
+                </tr>
+                <tr>
+                    <td><b>Gross Weight</b></td>
+                    <td>' . $shipment->MachineWeight . ' kg</td>
+                    <td><b>Volume Weight</b></td>
+                    <td>' . number_format($shipment->VolumeWeight, 3) . ' kg</td>
+                </tr>
+                <tr>
+                    <td><b>Tare Weight</b></td>
+                    <td>' . number_format($shipment->TareWeight, 2) . ' kg</td>
+                    <td><b>Chargeble Weight</b></td>
+                    <td>' . number_format($shipment->ChargeableWeight, 2) . ' kg</td>
+                </tr>
+                <tr>
+                    <td><b>Net Weight</b></td>
+                    <td>' . number_format($shipment->GrossWeight, 2) . ' kg</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <hr style="height:1px; margin:10px">
+                    </td>
+                </tr>
+            </table>
+            <table style="padding-left: 10px; width: 100%;">
+                <tr>
+                    <td colspan="4"><b><u>OFFICE USE</u></b></td>
+                </tr>
+                <tr>
+                    <td style="width:20%;"><b>Weighing Done By.</b></td>
+                    <td style="width:200px;">' . $shipment->CreatedBy . '</td>
+                    <td style="width:20%;"><b>Weighing Done On</b></td>
+                    <td style="width:200px;">' . date('d/m/Y H:m:i', strtotime($shipment->CreatedOn)) . '</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="text-align: center; padding-top: 8px">
+                        <p>
+                            <i>This is a system generated Weight Note.
+                                Which does not require any authorization signature.</i>
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </table>';
+        // output the HTML content
+        $pdf->writeHTML($html, true, true, false, false, '');
+        $path = storage_path() . '/app/WeightNotes/' . $shipment->WeightNoteNo . '-WeightNote.pdf';
+        // Close and output PDF document
+        // $pdf->Output($path, 'I');
+        $pdf->Output('test.pdf', 'I');
 
-    //print the pdf
-    // $printJob = Printing::newPrintTask()
-    //             ->printer(71481926)
-    //             ->file($path)
-    //             ->send();
-    // get the print job id
-    // $printJob->id();
+        //print the pdf
+        // $printJob = Printing::newPrintTask()
+        // ->printer(71481926)
+        // ->file($path)
+        // ->send();
+        // get the print job id
+        // $printJob->id();
 
-});
+        });
 
-Route::get('z_con', function (Request $request) {
-    Log::info(json_encode($request));
-});
+        Route::get('z_con', function (Request $request) {
+        Log::info(json_encode($request));
+        });
 
-Route::get('/upload/weights', function () {
-    abort(404);
-    // get the files within the weightnote folder
-    $files = File::allFiles(storage_path('app\WeightNotes'));
-    // loop through the files
-    foreach ($files as $key => $file) {
+        Route::get('/upload/weights', function () {
+        abort(404);
+        // get the files within the weightnote folder
+        $files = File::allFiles(storage_path('app\WeightNotes'));
+        // loop through the files
+        foreach ($files as $key => $file) {
         $file_name = $file->getFilename();
         $local_path = $file->getPathname();
 
 
         $remote_path = 'Kenya/WeightNotes/' . $file_name;
-        //    check if the file exists on azure
+        // check if the file exists on azure
         $exists = Storage::disk('azure')->exists($remote_path);
         if (!$exists) {
-            // upload the file to azure
-            Storage::disk('azure')->put($remote_path, file_get_contents($local_path));
-            // update the db
-            $NewWeighNoteNo =  explode("-", $file_name)[0];
-            SCMAPI::where('WeightNoteNo', $NewWeighNoteNo)
-                ->update([
-                    'DocumentType' => 'WeightNote',
-                    'Name' => $file_name,
-                    'FilePath' => $remote_path,
-                ]);
+        // upload the file to azure
+        Storage::disk('azure')->put($remote_path, file_get_contents($local_path));
+        // update the db
+        $NewWeighNoteNo = explode("-", $file_name)[0];
+        SCMAPI::where('WeightNoteNo', $NewWeighNoteNo)
+        ->update([
+        'DocumentType' => 'WeightNote',
+        'Name' => $file_name,
+        'FilePath' => $remote_path,
+        ]);
 
-            // dd($NewWeighNoteNo);
+        // dd($NewWeighNoteNo);
 
         } else {
-            //    delete the file
-            File::delete($local_path);
+        // delete the file
+        File::delete($local_path);
         }
-    }
-    dd('done');
-});
+        }
+        dd('done');
+        });
 
-Route::get('barcode', function () {
+        Route::get('barcode', function () {
 
-    $generatorPNG = new Picqer\Barcode\BarcodeGeneratorPNG();
+        $generatorPNG = new Picqer\Barcode\BarcodeGeneratorPNG();
 
-    $image = $generatorPNG->getBarcode('000005263635', $generatorPNG::TYPE_CODE_93);
+        $image = $generatorPNG->getBarcode('000005263635', $generatorPNG::TYPE_CODE_93);
 
-    return response($image)->header('Content-type', 'image/png');
-});
+        return response($image)->header('Content-type', 'image/png');
+        });

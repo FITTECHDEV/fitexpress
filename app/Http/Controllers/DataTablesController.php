@@ -139,13 +139,15 @@ class DataTablesController extends Controller
             ->addColumn('Functions', function ($shipment) {
                 // show icon
                 $html = '<a href="/shipment/' . $shipment->Id . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
-                // waybill
+                // reciept
                 $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
                     '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
                             <span class="mdi mdi-receipt" title="Receipt"></span></a>' : ' ';
-                // reciept
+                // waybill
                 $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
-                    '<a href="/azure/AWB/' . $shipment->UPSTrackingNo . '?&multiple=true" target="_blank"><span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span></a>' : '';
+                    '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" target="_blank">
+                    <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
+                    </a>' : '';
 
                 return $html;
             })
