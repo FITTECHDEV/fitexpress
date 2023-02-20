@@ -7,6 +7,7 @@
         <div class="p-1">
             <button class="btn btn-sm btn-warning" style="width:90px;" id="fail">Failed</button>
             <button class="btn btn-sm btn-success" style="width:90px;" id="success">Success</button>
+            <a href="/scm/re-trigger-all" target="_blank" class="btn btn-sm btn-primary" style="width:100px;" >Re-Trigger All</a>
         </div>
 
         <table class="table table-sm" id="dashboardTable">
@@ -44,7 +45,7 @@
                             @endif
                         </td>
                         <td>
-                            @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully'))
+                            @if (!str_contains($subDetail->AddChargeRespond, 'Revenue & Cost Charges Added Sucessfully...........') || !str_contains($subDetail->AddChargeRespond, 'Success'))
                                 <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond" data-toggle="tooltip" title="View">
                                     <span class="text-danger">Fail</span>
                                     <i class="mdi mdi-eye"></i>
@@ -58,7 +59,7 @@
                             @endif
                         </td>
                         <td>
-                            @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded'))
+                            @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded') || !str_contains($subDetail->DocumentRespond, 'All Documents Sucessfully Uploaded into SCM...........'))
                                 {{-- {{ substr($subDetail->DocumentRespond, 0, 30) }} --}}
                                 <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip" title="View">
                                     <span class="text-danger">Fail</span>

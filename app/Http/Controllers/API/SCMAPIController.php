@@ -30,10 +30,11 @@ class SCMAPIController extends Controller
      */
     public function ConfirmShipment(Request $request)
     {
-        Log::notice($request);
+        Log::info($request, ['SCM CONFIRM SHIPMENT NO REQUEST']);
 
         $shipmentID = $request->ShipmentID;
         $productID = $request->ProductID;
+
         $results = DB::select(
             "SET NOCOUNT ON;
             Declare
@@ -48,15 +49,25 @@ class SCMAPIController extends Controller
                 $shipmentID, $productID
             ]
         );
-        Log::info(json_encode($results));
 
-        $status = (count($results) > 0) ? ((count((array)$results[0]) >= 1) ? true : false) : false;
-        if (str_contains(array_values((array)$results[0])[0],'Failed')) {
-            $status = false;
+        Log::info($results, ['SHIPMENT INFO RESPONSE']);
+
+        $count = intval(count($results));
+
+        Log::info(gettype(($count) > 0));
+
+        $status = (($count) > 0) ? ((intval(count((array)$results[0])) >= 1) ? true : false) : false;
+
+        Log::info($status);
+
+        Log::info("CONFIRM STATUS: " . boolval($status) . " PRODUCT COUNT: " . count($results));
+
+        if ($count > 0) {
+            if (str_contains(array_values((array)$results[0])[0], 'Failed')) {
+                $status = false;
+            }
         }
 
-// Log::info('confirm '.json_encode($results)."".$status." ".count($results));
-// Log::info(" request ".json_encode($request));
         $finals = [];
         foreach ($results as $key => $result) {
             $finals[$key] = (array) $result;
@@ -97,7 +108,7 @@ class SCMAPIController extends Controller
         // generate weight note number
         $weighNoteNo = DB::select("Select  right( '000000' + cast(Isnull(Max(Cast(Right(SW.WeightNoteNo,6) as numeric(18,0))),0)+1  as varchar(5)),6) as WeightNoteNumber
         from FIT_ShipmentWeight SW With (Nolock)
-        Where Left(SW.WeightNoteNo, 4) = 'KE22'");
+        Where Left(SW.WeightNoteNo, 4) = 'KE23'");
 
         // Weight note number
         $NewWeighNoteNo = 'KE' . date('y') . $weighNoteNo[0]->WeightNoteNumber;
@@ -108,7 +119,7 @@ class SCMAPIController extends Controller
             'ID' => $id,
             'WeightNoteNo' => $NewWeighNoteNo, // ag
             // 'ShipmentNo' => $validated['ProcessNumber'],
-            'ShipmentNo' => strtoupper($validated['ProcessNumber']) ,
+            'ShipmentNo' => strtoupper($validated['ProcessNumber']),
             'ShipmentID' => $validated['SHIPMENTID'],
             'EquipmentType' => $validated['EquipmentType'],
             'EquipmentNumber' => strtoupper($validated['EquipmentNo']),
@@ -167,21 +178,21 @@ class SCMAPIController extends Controller
 
         // generate pdf for the shipment
         $shipment = DB::table('FIT_ShipmentWeight')->where('WeightNoteNo', $NewWeighNoteNo)->first();
-            // ->orderBy('CreatedOn', 'desc')
+        // ->orderBy('CreatedOn', 'desc')
 
         // save pdf to storage folder
         if (!empty($shipment)) {
-           // send pdf to email this user
+            // send pdf to email this user
             try {
                 /** generate wheight note */
-            $wn =  $this->generateWeightNote($shipment);
+                $wn =  $this->generateWeightNote($shipment);
                 /**update file name and path */
-            DB::table('FIT_ShipmentWeight')
-                ->where('WeightNoteNo', $NewWeighNoteNo)
-                ->update([
-                    'Name' => $wn[0], //name index
-                    'FilePath' => $wn[1], //path index
-                ]);
+                DB::table('FIT_ShipmentWeight')
+                    ->where('WeightNoteNo', $NewWeighNoteNo)
+                    ->update([
+                        'Name' => $wn[0], //name index
+                        'FilePath' => $wn[1], //path index
+                    ]);
 
                 /** add equipment to scm */
                 $results = DB::select(
@@ -194,16 +205,15 @@ class SCMAPIController extends Controller
                         @Status = @Status OUTPUT,
                         @Remark = @Remark OUTPUT
                         Select @Status as Status , @Remark as Remark",
-                            [
-                                $id
-                            ]
-                    );
+                    [
+                        $id
+                    ]
+                );
 
-                Mail::to(['weights@freight-in-time.com', 'it3@freight-in-time.com','export1@freight-in-time.com'])
+                Mail::to(['weights@freight-in-time.com', 'it3@freight-in-time.com', 'export1@freight-in-time.com'])
                     ->send(new ShipmentWeighed($shipment, $wn[1]));
 
                 Log::notice('Weight Note pdf sent to email.');
-
             } catch (Exception $e) {
                 Log::warning($e->getMessage());
                 $response["Remark"] = "Email was not sent";
@@ -221,9 +231,9 @@ class SCMAPIController extends Controller
     public function generateWeightNote($shipment): array
     {
 
-    $qty = DB::table('FIT_ShipmentWeightLineItems')
-        ->where('ShipmentWeightID', $shipment->ID)
-        ->sum('Quantity');
+        $qty = DB::table('FIT_ShipmentWeightLineItems')
+            ->where('ShipmentWeightID', $shipment->ID)
+            ->sum('Quantity');
 
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -322,7 +332,7 @@ class SCMAPIController extends Controller
                         </tr>
                         <tr>
                             <td><b>Equipment No.</b></td>
-                            <td>' . $shipment->EquipmentNumber . ' ('.$shipment->EquipmentType.')</td>
+                            <td>' . $shipment->EquipmentNumber . ' (' . $shipment->EquipmentType . ')</td>
                             <td><b>Device Name</b></td>
                             <td>' . $shipment->DeviceName . '</td>
                         </tr>
@@ -332,7 +342,7 @@ class SCMAPIController extends Controller
                             </td>
                         </tr>
                     </table>';
-                    $html .= '<table style="font-size: 14px; padding: 2px; margin-bottom: 5px;">
+        $html .= '<table style="font-size: 14px; padding: 2px; margin-bottom: 5px;">
                     <tr>
                         <td><b>
                             <u>WEIGHT DETAILS</u>
@@ -400,12 +410,14 @@ class SCMAPIController extends Controller
 
         Storage::disk('azure')->put($storage_path, file_get_contents($path));
 
+        $url = Storage::disk('azure')->url($storage_path);
+
         // Delete local file path
-        File::delete($path);
+        // File::delete($path);
 
         Log::notice('WeightNote ' . substr($shipment->WeightNoteNo, 4) . ' pdf Generated. ' . date('Y-m-d H:m:i'));
 
-        return [$name, $storage_path];
+        return [$name, $url];
     }
 
     public function AddOrUpdateProduct(Request $request)
@@ -528,6 +540,4 @@ class SCMAPIController extends Controller
 
         return (['status' => $status, 'data' => json_encode($finals)]);
     }
-
-
 }

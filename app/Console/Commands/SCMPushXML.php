@@ -54,8 +54,11 @@ class SCMPushXML extends Command
          *        5. continue
          */
         # 1. get pending shipment list
-        Log::info('SCM Push XML Started');
+        $this->info('SCM Push XML Started');
+
         $pending_booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');
+       
+       // dd($pending_booking_shipments);
 
         if (count($pending_booking_shipments) > 0) {
             foreach ($pending_booking_shipments as $key => $booking_shipment) {
@@ -113,7 +116,8 @@ class SCMPushXML extends Command
         // UPSShipmentNo
         // UPSTrackingNo
         // $this->info($scmXmlAccessToken['data']);
-        // dd($scmXmlAccessToken);
+        // dd($booking_shipment);
+
         // exit();
         // return false;
 
@@ -128,6 +132,12 @@ class SCMPushXML extends Command
                         @ShipmentID = ?',
             [$booking_shipment->ShipmentID]
         );
+
+        // dd($booking_data);
+
+        if (count($booking_data) < 1) {
+            return;
+        }
 
         $message_date = \Carbon\Carbon::now()->format('Ymdhms');
 

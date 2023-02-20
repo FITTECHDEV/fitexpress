@@ -5,6 +5,7 @@ use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\SCMController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
+use App\Mail\ShipmentWeighed;
 use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
@@ -67,6 +68,7 @@ Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'send
 Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('profile');
 
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
+Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);;
 Route::get('/admin-dashboard', [SCMController::class, 'index'])->name('admin_dashboard')->middleware(['auth', 'signed']);
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
@@ -1760,4 +1762,19 @@ $headers = array(
         $image = $generatorPNG->getBarcode('000005263635', $generatorPNG::TYPE_CODE_93);
 
         return response($image)->header('Content-type', 'image/png');
+        });
+
+        Route::get('/wn', function(){
+            abort(404);
+            $url = Storage::disk('azure')->url('Kenya/WeightNotes/KE23000416-WeightNote.pdf');
+            $name = 'KE23000416-WeightNote.pdf';
+           try {
+             $shipment = DB::table('FIT_ShipmentWeight')->where('WeightNoteNo', 'KE23000416')->first();
+            
+                Mail::to(['weights@freight-in-time.com', 'it3@freight-in-time.com', 'export1@freight-in-time.com'])
+                ->send(new ShipmentWeighed($shipment, $url));
+            } catch (Exception $th) {
+                dd($th);
+            }
+            
         });

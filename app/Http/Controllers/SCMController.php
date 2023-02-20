@@ -8,6 +8,7 @@ use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -29,9 +30,9 @@ class SCMController extends Controller
             abort(401);
         }
         
-        $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')
-                        ->paginate(1000);
+        $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')->get();
 
+        
         return view('shipment.dashboard', compact('subDetails'));
     }
 
@@ -573,6 +574,13 @@ class SCMController extends Controller
             return redirect()->back();
         }
 
+        return redirect()->back();
+    }
+
+    public function reTrigger()
+    {
+        Artisan::call('SCM:PushXML');
+        Alert::warning('Success', 'Retriggering process started')->persistent(true, false);
         return redirect()->back();
     }
 }
