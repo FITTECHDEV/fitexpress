@@ -250,6 +250,8 @@ return [
 
         // 'Datatables' => Yajra\Datatables\Facades\Datatables::class,
         'Datatables' => yajra\Datatables\Datatables::class,
+
+        'Aramex' => Octw\Aramex\Aramex::class,
     ],
 
 ];

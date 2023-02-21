@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a7901b08012c64f7f1aecf396371e078",
+    "content-hash": "aaa94827b076d58949f5fa9af8401f8c",
     "packages": [
         {
             "name": "academe/laravel-azure-file-storage-driver",
@@ -4109,6 +4109,63 @@
                 "source": "https://github.com/nikic/PHP-Parser/tree/v4.14.0"
             },
             "time": "2022-05-31T20:59:12+00:00"
+        },
+        {
+            "name": "octw/aramex",
+            "version": "1.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Moustafa22/Laravel-Aramex-SDK.git",
+                "reference": "32870964bd6d9e0282cddf9bf2dc3883041d2084"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Moustafa22/Laravel-Aramex-SDK/zipball/32870964bd6d9e0282cddf9bf2dc3883041d2084",
+                "reference": "32870964bd6d9e0282cddf9bf2dc3883041d2084",
+                "shasum": ""
+            },
+            "type": "package",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Octw\\Aramex\\AramexServiceProvider"
+                    ],
+                    "aliases": {
+                        "Aramex": "Octw\\Aramex\\Aramex"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Octw\\Aramex\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Moustafa Allahham",
+                    "email": "iteng.moustafa@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A Library to integrate with Aramex APIs",
+            "keywords": [
+                "aramex",
+                "integraton",
+                "laravel",
+                "php",
+                "sdk",
+                "ship",
+                "shipping"
+            ],
+            "support": {
+                "issues": "https://github.com/Moustafa22/Laravel-Aramex-SDK/issues",
+                "source": "https://github.com/Moustafa22/Laravel-Aramex-SDK/tree/1.2.1"
+            },
+            "time": "2021-09-18T15:06:21+00:00"
         },
         {
             "name": "opis/closure",
