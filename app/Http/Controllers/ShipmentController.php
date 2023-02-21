@@ -326,27 +326,26 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+
+        // variable declaration
         $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
 
+        // check and valdate the waybill number
         if (isset($request->waybillno) || $request->waybillno != '') {
-            // dd('yeah');
             $request->validate([
                 'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
             ]);
-            //    dd('erer');
         }
 
-        //Log::info('post received 1');
-        // dd($request, json_decode($request->packageSummary),json_decode($request->packages));
-
+        // file vlaidation
         if ($request->hasFile('attachmentNames')) {
             //file size
             $maxsize = 5000000; // bytes for 5 mb
             // Allowed Extensions
             $allowedfileExtension = ['pdf', 'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'tif', 'tiff'];
-            foreach ($files = $request->file('attachmentNames') as $key => $file) {
+            foreach ($request->file('attachmentNames') as $key => $file) {
                 $extension = $file->getClientOriginalExtension();
                 $check = in_array(strtolower($extension), $allowedfileExtension);
                 if (!$check) {
@@ -358,6 +357,7 @@ class ShipmentController extends Controller
                     return redirect()->back()->withInput();
                 }
             }
+            // file description validation 
             foreach (array_slice($request->attachmentDescription, 0, count($request->attachmentDescription) - 1) as $key => $desc) {
                 if ($desc == null) {
                     Alert::error('Description Error ', 'Attachment Must have a Descritption.')->persistent(true, false);
@@ -365,9 +365,8 @@ class ShipmentController extends Controller
                 }
             }
         }
-        //Log::info('file validation step 2');
 
-        // validate only if it is creation
+        // validate for creation
         if ($request->complete) {
             $request->validate([
                 // step one
@@ -434,21 +433,14 @@ class ShipmentController extends Controller
                 "transactionID" => ""
             ]);
         }
-        //Log::info('request validation step 2');
 
+        // init packages and summary 
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-
-        // check weather it is local or export
-
         try {
-            // if (!$this->confirmLocalWaybilID()) {
-            //     # code...
-            // }
-            // dd($request);
+
             $authUser = Auth::user();
             DB::beginTransaction();
-
             //* create shipment
             $fitExpressShipmentInfor = new FIT_ExpressShipmentInfo();
             $fitExpressShipmentInfor->Id = Str::uuid();
@@ -456,24 +448,22 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->OfficeID = $authUser->OfficeID ?? null;
             $fitExpressShipmentInfor->UPSShipmentNo = $request->shippersAccountNumber;
             $fitExpressShipmentInfor->BillToPartyCode = $request->shippersAccountNumber;
-            $fitExpressShipmentInfor->UPSTrackingNo = null; // ! Required on db ?? should be optional
+            $fitExpressShipmentInfor->UPSTrackingNo = null; // no tracking number at this point 
             $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
             $fitExpressShipmentInfor->PackageType = $request->packageType;
             $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
-            $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages; //FIXME: from packageSummary
-
+            $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages;
             $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
             $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
-
-            $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]; //FIXME: from packageSummary
-            $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight; // TOTAL from packageSummary
-            $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight; // TOTAL from packageSummary
-            $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume; // TOTAL from packageSummary
+            $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+            $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight;
+            $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight;
+            $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume;
             $fitExpressShipmentInfor->TotalChgWeight = (float)$packageSummary->totalChargeableWeight;
-            $fitExpressShipmentInfor->TotalDeclaredValue = (float)$packageSummary->totalDeclaredValue; // Total for all the packages
-            $fitExpressShipmentInfor->TotalDeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: always USD
-            $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne; //FIXME: shipment request in the UI
-            $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo; //FIXME: shipment request in the UI
+            $fitExpressShipmentInfor->TotalDeclaredValue = (float)$packageSummary->totalDeclaredValue;
+            $fitExpressShipmentInfor->TotalDeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD';
+            $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;
+            $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
             $fitExpressShipmentInfor->IsInsured = $packageSummary->isInsured;
             $fitExpressShipmentInfor->ShipmentStatus = 'Pending';
             $fitExpressShipmentInfor->ServiceType = $request->serviceType;
@@ -707,20 +697,22 @@ class ShipmentController extends Controller
             return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
         }
 
+        $ship = new FIT_ExpressShipmentInfo();
+
         // if the user clicked create > create on scm else save
         if ($request->complete) {
             // if shipment is local
-            if ($request->serviceType == "Local") {
-                // dd($fitExpressShipmentInfor->Id, $request->waybillno);
-                // todo: confirm shipment local number
-                // create local shipment waybill
-                $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id, $request->waybillno);
-            } else {
-                // process shipment ups
-                // $creation = $this->processShipment($fitExpressShipmentInfor->Id);
-                $creation[0] = true;
-                $creation[2] = $fitExpressShipmentInfor->localTrackingNo(); // unique number 
-            }
+            // if ($request->serviceType == "Local") {
+            // dd($fitExpressShipmentInfor->Id, $request->waybillno);
+            // todo: confirm shipment local number
+            // create local shipment waybill
+            $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id, $request->waybillno);
+            // } else {
+            //     // process shipment ups
+            //     // $creation = $this->processShipment($fitExpressShipmentInfor->Id);
+            //     $creation[0] = true;
+            //     $creation[2] = $ship->localTrackingNo(); // unique number 
+            // }
 
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
@@ -751,7 +743,6 @@ class ShipmentController extends Controller
                     ];
 
                     $response = $this->generateCashSale($invoiceShipmentData);
-                    
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt' . $e->getMessage())->persistent(true, false);
@@ -1568,7 +1559,7 @@ class ShipmentController extends Controller
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
         $pdf->SetAuthor('Freight In Time');
-        $pdf->SetTitle('Local Shipment AWB');
+        $pdf->SetTitle('Shipment AWB');
         $pdf->SetSubject('Air Waybill');
         $pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
 
@@ -1617,11 +1608,13 @@ class ShipmentController extends Controller
         $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
         <table>
-        <tr>
-        <td><img src="/images/logo.png" alt="" style="margin-top: 5px"></td>
-        <td><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
-        <td style="text-align:center"><img src="/images/ups/LOGO_S.gif" alt=""></td>
-        </tr>
+            <tr>
+                <td>
+                    <img src="/images/logo.png" alt="" style="margin-top: 5px">
+                    </td>
+                <td>  </td>
+                <td style="text-align:center"><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
+            </tr>
         </table>
             <table border="1" cellspacing="0" cellpadding="2" >
                 <tr bgcolor="#cccccc">
@@ -1719,6 +1712,8 @@ class ShipmentController extends Controller
                 </td>
             </tr>
                 </table>';
+
+        // <img src="/images/ups/LOGO_S.gif" alt="">
         // output the HTML content
         $pdf->writeHTML($html, true, false, true, false, '');
 
@@ -2466,18 +2461,20 @@ class ShipmentController extends Controller
             return redirect()->route('shipment.show', [$shipment]);
         }
 
+        $ship = new FIT_ExpressShipmentInfo();
+
         // if the user clicked create > create on scm else save
         if ($request->complete) {
             // if shipment is local
-            if ($request->serviceType == "Local") {
-                // create local shipment waybill
-                $creation = $this->processLocalShipment($shipment, $request->waybillno);
-            } else {
-                // process shipment ups
-                // $creation = $this->processShipment($shipment);
-                $creation[0] = true;
-                $creation[2] = $fitExpressShipmentInfor->localTrackingNo(); // unique number 
-            }
+            // if ($request->serviceType == "Local") {
+            // create local shipment waybill
+            $creation = $this->processLocalShipment($shipment, $request->waybillno);
+            // } else {
+            //     // process shipment ups
+            //     // $creation = $this->processShipment($shipment);
+            //     $creation[0] = true;
+            //     $creation[2] = $ship->localTrackingNo(); // unique number 
+            // }
 
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
