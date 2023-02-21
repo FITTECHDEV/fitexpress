@@ -717,7 +717,9 @@ class ShipmentController extends Controller
                 $creation = $this->processLocalShipment($fitExpressShipmentInfor->Id, $request->waybillno);
             } else {
                 // process shipment ups
-                $creation = $this->processShipment($fitExpressShipmentInfor->Id);
+                // $creation = $this->processShipment($fitExpressShipmentInfor->Id);
+                $creation[0] = true;
+                $creation[2] = $fitExpressShipmentInfor->localTrackingNo(); // unique number 
             }
 
             if (!$creation[0]) {
@@ -749,6 +751,7 @@ class ShipmentController extends Controller
                     ];
 
                     $response = $this->generateCashSale($invoiceShipmentData);
+                    
                 } catch (Exception $e) {
                     Log::warning($e->getMessage());
                     Alert::info('Info', 'Generating the receipt' . $e->getMessage())->persistent(true, false);
@@ -2471,7 +2474,9 @@ class ShipmentController extends Controller
                 $creation = $this->processLocalShipment($shipment, $request->waybillno);
             } else {
                 // process shipment ups
-                $creation = $this->processShipment($shipment);
+                // $creation = $this->processShipment($shipment);
+                $creation[0] = true;
+                $creation[2] = $fitExpressShipmentInfor->localTrackingNo(); // unique number 
             }
 
             if (!$creation[0]) {
