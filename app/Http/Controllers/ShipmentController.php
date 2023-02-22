@@ -1554,7 +1554,7 @@ class ShipmentController extends Controller
             ])->first();
 
         // create new PDF document
-        $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+        $pdf = new TCPDF('P', PDF_UNIT, 'A4', true, 'UTF-8', false);
 
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
@@ -1577,7 +1577,7 @@ class ShipmentController extends Controller
         $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
         // set font
-        $pdf->SetFont('times', '', 10);
+        $pdf->SetFont('times', '', 9);
         $pdf->SetAutoPageBreak(False, 0);
         // add a page
         $pdf->AddPage();
@@ -1592,126 +1592,147 @@ class ShipmentController extends Controller
             'hpadding' => 'auto',
             'vpadding' => 'auto',
             'fgcolor' => array(0, 0, 0),
-            'bgcolor' => array(247, 249, 250),
+            'bgcolor' => array(), //247, 249, 250
             'text' => true,
             'font' => 'helvetica',
             'fontsize' => 8,
             'stretchtext' => 4
         );
-        $track_receipt_no = '';
-        if ($waybillno != null) {
-            $track_receipt_no = $waybillno;
-        } else {
-            $track_receipt_no = $shipment->localTrackingNo();
-        }
 
+        $track_receipt_no = $shipment->localTrackingNo();
+        // dd($shipment);
         $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
-        <table>
+        <table style="margin-bottom: 0px;">
             <tr>
-                <td>
-                    <img src="/images/logo.png" alt="" style="margin-top: 5px">
-                    </td>
-                <td>  </td>
+                <td><img src="/images/logo2.jpg" height="74" alt="" style="margin-top: 5px"></td>
+                <td></td>
                 <td style="text-align:center"><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
             </tr>
         </table>
-            <table border="1" cellspacing="0" cellpadding="2" >
-                <tr bgcolor="#cccccc">
-                    <td colspan="2" align="center"> FROM (SHIPPER)</td>
-                    <td colspan="2" align="center"> To (RECEIVER)</td>
-                </tr>
-                <tr>
-                    <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
-                    <td><b>Ref:.</b> ' . $shipment->ShipmentReferenceNo1 . ' </td>
-                    <td><b>Account No:.</b> </td>
-                    <td><b>Ref:.</b> ' . $track_receipt_no . '</td>
-                </tr>
-                <tr>
-                    <td><b>Name: </b>' . $shipment->ShipFromAttentionName . '</td>
-                    <td><b>Phone: </b>' . $shipment->ShipFromContactPhoneNo . '</td>
-                    <td><b>Name: </b>' . $shipment->ShipToAttentionName . '</td>
-                    <td><b>Phone: </b>' . $shipment->ShipToContactPhoneNo . '</td>
-                </tr>
-                <tr>
-                    <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
-                    ' . $shipment->ShipFromCompanyName . '<br>
-                    ' . $shipment->ShipFromAddressLine1 . '<br>  ' . $shipment->ShipFromAddressLine2 . ' ' . $shipment->ShipFromCity . '
-                    <br> </span>
+        <table border="1" cellspacing="0" cellpadding="2">
+            <tr bgcolor="#cccccc">
+                <td colspan="2" align="center"> FROM (SHIPPER)</td>
+                <td colspan="2" align="center"> To (RECEIVER)</td>
+            </tr>
+            <tr>
+                <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
+                <td><b>Ref:.</b> ' . $shipment->ShipmentReferenceNo1 . ' </td>
+                <td><b>Account No:.</b> </td>
+                <td><b>Ref:.</b> ' . $track_receipt_no . '</td>
+            </tr>
+            <tr>
+                <td><b>Name: </b>' . $shipment->ShipFromAttentionName . '</td>
+                <td><b>Phone: </b>' . $shipment->ShipFromContactPhoneNo . '</td>
+                <td><b>Name: </b>' . $shipment->ShipToAttentionName . '</td>
+                <td><b>Phone: </b>' . $shipment->ShipToContactPhoneNo . '</td>
+            </tr>
+            <tr>
+                <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
+                        ' . $shipment->ShipFromCompanyName . '<br>
+                        ' . $shipment->ShipFromAddressLine1 . '<br> ' . $shipment->ShipFromAddressLine2 . ' ' .
+        $shipment->ShipFromCity . '
+                        <br> </span>
                     Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Country: <br>
-                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;">  ' .  ucwords(strtolower($shipment->ShipFromProvince)) . ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode .
+        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipFromProvince)) . '
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
 
-                    </td>
-                    <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
-                    ' . $shipment->ShipToCompanyName . '<br>
-                    ' . $shipment->ShipToAddressLine1 . '<br>  ' . $shipment->ShipToAddressLine2 . ' ' . $shipment->ShipToCity . '<br>  </span>
-                    Zip Code:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Province:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                </td>
+                <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
+                        ' . $shipment->ShipToCompanyName . '<br>
+                        ' . $shipment->ShipToAddressLine1 . '<br> ' . $shipment->ShipToAddressLine2 . ' ' .
+        $shipment->ShipToCity . '<br> </span>
+                    Zip Code:
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Country: <br>
-                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' .  ucwords(strtolower($shipment->ShipToProvince)) . ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode .
+        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipToProvince)) . '
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
-                    </td>
-                </tr>
+                </td>
+            </tr>
             <tr>
                 <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
                 <td width="">
                     <table>
                         <tr border="1">
-                            <td style="border-right: 1px solid black;" >Packages: ' . $shipment->TotalPackages . '</td>
-                            <td style="" >Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
+                            <td style="border-right: 1px solid black;">Packages: ' . $shipment->TotalPackages . '</td>
+                            <td style="">Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
                         </tr>
                     </table>
                 </td>
             </tr>
             <tr>
                 <td colspan="2"><b>Declared Value: </b>
-                ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' . number_format($shipment->DeclaredValue, 2) . '/-') .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
-                ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? "checked" : "") . '" readonly="true" /> </td>
-                <td width=""></td>
-            </tr>
-            <tr>
-                <th colspan="2" bgcolor="#cccccc" align="center"> Sender\'s Authorization and Signature</th>
+                    ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+            number_format($shipment->DeclaredValue, 2) . '/-') .
+        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
+                        ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
+                            checked="' . ($shipment->IsInsured ? " checked" : "") . '" readonly="true" /> </td>
+            <td width=""></td>
+        </tr>
+        <tr>
+            <th colspan="2" bgcolor="#cccccc" align="center"> Sender\' s Authorization and Signature</th>
                 <th colspan="" bgcolor="#cccccc" align="center"> Terms & Conditions</th>
             </tr>
             <tr>
                 <td colspan="2">
-                    <table cellspacing="0" cellpadding="2" >
+                    <table cellspacing="0" cellpadding="">
                         <tr>
-                            <td colspan="2" align="center">
-                            By Signing I agree to Freight In Time\'s Standard Terms and Conditions
-                            that apply to this shipment.
+                            <td colspan="2" align="" style="font-size: 8px;">
+                                I/We agree to Freight In Time\'s Standard Terms and Conditions that apply to this shipment.<br>
+                                I/We understand that Freight In Time does not transport cash or dengerous goods.<br>
+                                I/We authorize Freight In Time to act as forwading agent for export control and customs purposes.
                             </td>
                         </tr>
                         <tr>
                             <td>
-                             <br>
                                 <br>
                                 <br>
-                                <hr><br>Signature</td>
+                                <br>
+                                <br>
+                                <br>
+                                <br>
+                                <hr style="width: 80%">
+                                <br>
+                                Signature
+                            </td>
                             <td>
-                             <br>
                                 <br>
                                 <br>
-                                <hr><br>Shipment Date</td>
+                                <br>
+                                <br>
+                                <br>
+                                <br>
+                                <hr style="width: 80%">
+                                <br>
+                                Shipment Date
+                            </td>
                         </tr>
                     </table>
                 </td>
                 <td>
                     1. PIN NO: P051124154Q <br>
                     2. Payments are due on demand <br>
-                    3. Without prejudice all overdue accounts will attract an interest of<br>    2% P.M. from the date of default until the account is fully settled. <br>
-                    4. All transactions accepted without obligation and are subject to our<br>     standard trading conditions (Available on request). <br>
-                    5. Invoice / Receipt disputes must be communicated, in writing,<br>  within (14) days of receipt. <br>
-                    6. E. & O. E.
+                    3. Without prejudice all overdue accounts will attract an interest of<br> 2% P.M. from the date of
+                    default until the account is fully settled. <br>
+                    4. All transactions accepted without obligation and are subject to our<br> standard trading
+                    conditions (Available on request). <br>
+                    5. Invoice / Receipt disputes must be communicated, in writing,<br> within (14) days of receipt.
+                    <br>
+                    6. E. & O. E. <br>
+                    7.Detailed T&C is available on request.
                 </td>
             </tr>
-                </table>';
+        </table>';
 
         // <img src="/images/ups/LOGO_S.gif" alt="">
         // output the HTML content
