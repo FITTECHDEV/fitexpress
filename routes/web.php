@@ -1283,7 +1283,7 @@ Route::get('shipment_test', function () {
 });
 
 Route::get('/localreceipt', function () {
-    // abort(404);
+    abort(404);
     $shipmentID = 'BB05AB0D-6CD9-49E6-8643-D5BFE49E2328';
 
     $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {

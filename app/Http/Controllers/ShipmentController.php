@@ -2758,12 +2758,12 @@ class ShipmentController extends Controller
 
             // $shipmentIdentificationNumber
 
-            $xml_array_response = $this->voidShipmentUPS($shipmentIdentificationNumber);
+            // $xml_array_response = $this->voidShipmentUPS($shipmentIdentificationNumber);
 
-            Log::info(json_encode($xml_array_response));
+            // Log::info(json_encode($xml_array_response));
 
-            if ($xml_array_response[0]['Response']['ResponseStatusCode'] == 1) {
-                Log::notice('Shipment was voided on UPS.');
+            // if ($xml_array_response[0]['Response']['ResponseStatusCode'] == 1) {
+            if (true) {
                 //cancell the shipment on scm
                 // todo: test cacelation on SCM
                 $cancel_status = DB::select(
@@ -2785,22 +2785,23 @@ class ShipmentController extends Controller
                 // update shipment status to cancelled
                 $this->udpateVoidedShipment($request->shipmentID, "Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
                 Log::info("Shipment Voided locally.");
-            } else {
-                // Update shipment status
-                $this->udpateVoidedShipment($request->shipmentID, "PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);
-                Log::info("Shipment Void locally updated to pendingcancel.");
+            } 
+            // else {
+            //     // Update shipment status
+            //     $this->udpateVoidedShipment($request->shipmentID, "PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);
+            //     Log::info("Shipment Void locally updated to pendingcancel.");
 
-                // get shipment number
-                $shipmentNumber = DB::table('FIT_ExpressShipmentInfo')
-                    ->where('id', $request->shipmentID)
-                    ->pluck('UPSShipmentNo');
+            //     // get shipment number
+            //     $shipmentNumber = DB::table('FIT_ExpressShipmentInfo')
+            //         ->where('id', $request->shipmentID)
+            //         ->pluck('UPSShipmentNo');
 
-                // send an email to ups admin
-                Mail::to(['it3@freight-in-time.com', 'amay@freight-in-time.com', 'sotieno@ups.com'])
-                    ->send(new RequestToCancelShipment($shipmentIdentificationNumber, $shipmentNumber[0]));
+            //     // send an email to ups admin
+            //     Mail::to(['it3@freight-in-time.com', 'amay@freight-in-time.com', 'sotieno@ups.com'])
+            //         ->send(new RequestToCancelShipment($shipmentIdentificationNumber, $shipmentNumber[0]));
 
-                Log::info("MAil Sent to UPS admn.");
-            }
+            //     Log::info("MAil Sent to UPS admn.");
+            // }
         } catch (Exception $th) {
             // Log::warning($th);
             return response()->json([
