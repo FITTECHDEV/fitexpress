@@ -1791,3 +1791,142 @@ Route::get('/wn', function () {
         dd($th);
     }
 });
+
+Route::group(['prefix' => 'aramex', 'middleware' => ['auth', 'web']], function () {
+    Route::get('countries', function () {
+        // $data = Aramex::fetchCountries($countryCode); 
+        // Or 
+        $countries = Aramex::fetchCountries();
+
+        $cities = Aramex::fetchCities('AE'); 
+
+        $amman = Aramex::validateAddress([
+                'line1' => 'Test', // optional (Passing it is recommended)
+                'line2' => 'Test', // optional
+                'line3' => 'Test', // optional
+                'country_code' => 'JO',
+                'postal_code' => '', // optional
+                'city' => 'Amman'
+            ]);
+
+        dd("COUNTRIES",$countries, "CITIES", $cities,"VALIDATE ADRESS", $amman);
+    });
+
+    Route::get('calculate-rate', function(){
+        $originAddress = [
+            'line1' => 'Test string',
+            'city' => 'Amman',
+            'country_code' => 'JO'
+        ];
+
+        $destinationAddress = [
+            'line1' => 'Test String',
+            'city' => 'Dubai',
+            'country_code' => 'AE'
+        ];
+
+        $shipmentDetails = [
+            'weight' => 5, // KG
+            'number_of_pieces' => 2,
+            'payment_type' => 'P', // if u don't pass it, it will take the config default value 
+            'product_group' => 'EXP', // if u don't pass it, it will take the config default value
+            'product_type' => 'PPX', // if u don't pass it, it will take the config default value
+            'height' => 5.5, // CM
+            'width' => 3,  // CM
+            'length' => 2.3  // CM
+        ];
+
+        $shipmentDetails = [
+            'weight' => 5, // KG
+            'number_of_pieces' => 2,
+        ];
+
+        $currency = 'USD';
+        $data = Aramex::calculateRate($originAddress, $destinationAddress, $shipmentDetails, $currency);
+
+        if (!$data->error) {
+            dd($data);
+        } else {
+            dd($data->errors);
+        }
+    });
+
+    Route::get('create-pickup', function(){
+         $data = Aramex::createPickup([
+    		'name' => 'MyName',
+    		'cell_phone' => '+123123123',
+    		'phone' => '+123123123',
+    		'email' => 'myEmail@gmail.com',
+    		'city' => 'New York',
+    		'country_code' => 'US',
+            'zip_code'=> 10001,
+    		'line1' => 'The line1 Details',
+            'line2' => 'The line2 Details',
+    		'line3' => 'The line2 Details',
+    		'pickup_date' => time() + 45000,
+    		'ready_time' => time()  + 43000,
+    		'last_pickup_time' => time() +  45000,
+    		'closing_time' => time()  + 45000,
+    		'status' => 'Ready', 
+    		'pickup_location' => 'some location',
+    		'weight' => 123,
+    		'volume' => 1
+    	]);
+
+        // extracting GUID
+       if (!$data->error)
+            $guid = $data->pickupGUID;
+       else 
+            dd($dara->errors);
+
+    });
+
+    Route::get('create-shipment', function(){
+                $callResponse = Aramex::createShipment([
+            'shipper' => [
+                'name' => 'Steve',
+                'email' => 'email@users.companies',
+                'phone'      => '+123456789982',
+                'cell_phone' => '+321654987789',
+                'country_code' => 'US',
+                'city' => 'New York',
+                'zip_code' => 32160,
+                'line1' => 'Line1 Details',
+                'line2' => 'Line2 Details',
+                'line3' => 'Line3 Details',
+            ],
+            'consignee' => [
+                'name' => 'Steve',
+                'email' => 'email@users.companies',
+                'phone'      => '+123456789982',
+                'cell_phone' => '+321654987789',
+                'country_code' => 'US',
+                'city' => 'New York',
+                'zip_code' => 32160,
+                'line1' => 'Line1 Details',
+                'line2' => 'Line2 Details',
+                'line3' => 'Line3 Details',
+            ],
+            'shipping_date_time' => time() + 50000,
+            'due_date' => time() + 60000,
+            'comments' => 'No Comment',
+            'pickup_location' => 'at reception',
+            // 'pickup_guid' => $guid,
+            'weight' => 1,
+            'number_of_pieces' => 1,
+            'description' => 'Goods Description, like Boxes of flowers',
+        ]);
+        if (!empty($callResponse->error))
+        {
+            foreach ($callResponse->errors as $errorObject) {
+              handleError($errorObject->Code, $errorObject->Message);
+            }
+        }
+        else {
+            dd($response->Shipments);
+          // extract your data here, for example
+          // $shipmentId = $response->Shipments->ProcessedShipment->ID;
+          // $labelUrl = $response->Shipments->ProcessedShipment->ShipmentLabel->LabelURL;
+        }
+    });
+});

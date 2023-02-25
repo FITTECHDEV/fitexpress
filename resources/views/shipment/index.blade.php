@@ -32,11 +32,11 @@
 <div class=" transparent">
     <div class="row justify-content-center">
         {{-- @foreach ($shipments as $shipment)
-        <div class="col-md-{{$shipments->count()/12}} mr-2 mb-3 stretch-card transparent">
+        <div class="col-md-{{$shipments->count()/12}} mr-2 mb-3  transparent">
             <div class="card  p-1" id="{{ $shipment->ShipmentStatus }}"
                 style="cursor:pointer; background-color: {{ ($shipment->ShipmentStatus == 'Cancelled') ? 'red' : (($shipment->ShipmentStatus == 'Submitted') ? '#06CF9C' : (($shipment->ShipmentStatus == 'Delivered') ? 'green' : (($shipment->ShipmentStatus == 'Pending') ? '#FFD254' :''))) }}">
-                <div class="card-body p-2 text-light">
-                    <p class="mb-3">{{ $shipment->ShipmentStatus }}
+                <div class="card-body p-0 text-light">
+                    <p class="mb-1">{{ $shipment->ShipmentStatus }}
                         <span class="badge badge-secondary">
                             ({{ number_format(($shipment->StatusCount/$total)*100, 2) }}%)</span>
                     </p>
@@ -47,55 +47,78 @@
             </div>
         </div>
         @endforeach --}}
-        <div class="col-md-3 mb-3 stretch-card transparent">
+        <div class="col-md-2 mb-3  transparent">
             <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
-                <div class="card-body p-2">
-                    <p class="mb-3">Pending
+                <div class="card-body p-0">
+                    <p class="mb-1">Pending</p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
                         <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total == 0) ? 1 : $total)) * 100, 2) }}
                             %)</span>
                     </p>
-                    <p class="fs-30">{{ ($shipments['Pending'] ?? 0) }}</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2 mb-3 stretch-card transparent">
+        <div class="col-md-2 mb-3  transparent">
             <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
-                <div class="card-body p-2 text-light">
-                    <p class="mb-3">Submitted <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total == 0) ? 1 : $total)) * 100, 2) }}
+                <div class="card-body p-0 text-light">
+                    <p class="mb-1">Submitted 
+                    </p>
+                    <p>
+                        <span class="fs-30">{{ number_format($shipments['Submitted'])?? 0 }}</span>
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total == 0) ? 1 : $total)) *
+                            100, 2) }}
                             %)</span>
                     </p>
-                    <p class="fs-30">{{ $shipments['Submitted']?? 0 }}</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2 mb-3 stretch-card transparent">
+        <div class="col-md-2 mb-3  transparent">
             <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
-                <div class="card-body p-2 text-light">
-                    <p class="mb-3">Delivered
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0)/(($total == 0) ? 1 : $total)) * 100, 2) }}
+                <div class="card-body p-0 text-light">
+                    <p class="mb-1">Delivered</p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['Delivered']) ?? 0) }}</span>
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0)/(($total == 0) ? 1 : $total)) *
+                            100, 2) }}
                             %)</span>
                     </p>
-                    <p class="fs-30">{{ ($shipments['Delivered'] ?? 0) }}</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-2 mb-3 stretch-card transparent">
+        <div class="col-md-2 mb-3  transparent">
+            <div class="card bg-secondary p-1" id="pendingCancel" style="cursor:pointer">
+                <div class="card-body p-0">
+                    <p class="mb-1 text-white">Pending Cancellation</p>
+                    <p>
+                        <span class="fs-30 text-white">{{ (number_format($shipments['PendingCancel']) ?? 0) }}</span>
+                            <span class="badge badge-secondary">({{ number_format((($shipments['PendingCancel'] ?? 0)/(($total == 0) ? 1
+                                : $total)) * 100, 2) }}
+                                %)</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3  transparent">
             <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
-                <div class="card-body p-2">
-                    <p class="mb-3">Cancelled
+                <div class="card-body p-0">
+                    <p class="mb-1">Cancelled </p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['Cancelled']) ?? 0) }}</span>
                         <span class="badge badge-secondary">({{ number_format((($shipments['Cancelled'] ?? 0)/(($total == 0) ? 1 : $total)) * 100, 2) }}
-                            %)</span>
+                                %)</span>
                     </p>
-                    <p class="fs-30">{{ ($shipments['Cancelled'] ?? 0) }}</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 mb-3 stretch-card transparent">
+        <div class="col-md-2 mb-3  transparent">
             <div class="card card-tale p-1" id="all" style="cursor:pointer">
-                <div class="card-body p-2">
-                    <p class="mb-3">All Shipment</p>
-                    <p class="fs-30">{{ ($total) }}</p>
-                    <p></p>
+                <div class="card-body p-0">
+                    <p class="mb-1">All Shipment</p>
+                    <p>
+                    <span class="fs-30">{{ number_format($total) }}</sp)an>
+                    </p>
+
                 </div>
             </div>
         </div>
@@ -398,7 +421,10 @@
             /* Add the Export buttons to the toolbox*/
             shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
-            /*searchTable('Pending');*/
+            // setTimeout(() => {
+                searchTable('Pending');
+            // }, 6000);
+            /**/
 
             $('#all').on('click', function() {
                 searchTable('');
@@ -416,7 +442,9 @@
             $('#cancelled').on('click', function() {
                 searchTable('Cancelled');
             });
-
+            $('#pendingCancel').on('click', function() {
+                searchTable('PendingCancel');
+            });
             function searchTable(param) {
                 shipmentTable.column(11).search(param,false,false,false)
                     .draw();

@@ -117,7 +117,7 @@ class ShipmentController extends Controller
 
     public function cleanStats($stats)
     {
-        $output = ['Pending' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0];
+        $output = ['Pending' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel'=>0];
 
         foreach ($stats as $key => $stat) {
             switch ($stat->ShipmentStatus) {
@@ -125,7 +125,7 @@ class ShipmentController extends Controller
                     $output['Pending'] = $stat->StatusCount;
                     break;
                 case 'PendingCancel':
-                    $output['Pending'] += $stat->StatusCount;
+                    $output['PendingCancel'] = $stat->StatusCount;
                     break;
                 case 'Submitted':
                     $output['Submitted'] = $stat->StatusCount;
