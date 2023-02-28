@@ -800,6 +800,8 @@ $(() => {
         }
     });
 
+    let status = false;
+
     /* Initialize the leaveStep event*/
     $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
 
@@ -817,6 +819,12 @@ $(() => {
                 /**TODO: only check surcharge for export*/
                 surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
 
+                /* Address validation ARAMEX*/
+               validateAramexAddress();
+                console.log(status);
+                if (!status) {
+                    return false;
+                }
                 $('.save').removeClass('d-none');
             }
         }
@@ -866,6 +874,59 @@ $(() => {
         $('#smartwizard').smartWizard("loader", "show");
         return true;
     });
+
+    /**aramex address validation */
+    function validateAramexAddress() {
+        let address = {
+            'line1': $('#shipToAddressLineOne').val(), // optional (Passing it is recommended)
+            'line2': $('#shipToAddressLineOne').val(), // optional
+            'line3': '', // optional
+            'country_code': $('#shipToCountryOrTerritory option:selected').attr('code'),
+            'postal_code': $('#shipToPostalZipCode').val(), // optional
+            'city': $('#shipToCity').val(),
+        };
+        // disable the next button
+        $('#smartwizard').smartWizard("loader", "show");
+        $.ajax({
+            url: '/aramex/validate-address',
+            type: 'POST',
+            async: false,
+            data: address,
+            dataType: 'json',
+            success: function (response) {
+                console.log(response);
+                $('#smartwizard').smartWizard("loader", "hide");
+                if (response.status == 1) {
+                    status = true;
+                } else {
+                    swal({
+                        title: "Error !!",
+                        text: response.message,
+                        icon: "warning",
+                        button: "Okay",
+                        /*dangerMode: true,*/
+                    });
+                    status = false;
+                }
+                return;
+            },
+            error: function (err) {
+                $('#smartwizard').smartWizard("loader", "hide");
+                swal({
+                    title: "Error !!",
+                    text: "Something is not Quite Right !!",
+                    icon: "warning",
+                    button: "Okay",
+                    /*dangerMode: true,*/
+                });
+                console.log(err);
+                status = false;
+                return;
+            }
+        });
+        return;
+    }
+
 
     /*Process contract details*/
     function processContract(sc = null) {
@@ -1600,7 +1661,7 @@ $(() => {
     /*Form Submission*/
     $('#form-errors').hide();
 
-    // if the user account type is accountcustomer then dynamically autocomplete 
+    // if the user account type is accountcustomer then dynamically autocomplete
     if (window.user_account_type == 'AccountCustomer') {
         $("#shippersAccountNumber").trigger('change');
         populateShipper($('#shippersAccountNumber').val());
@@ -1638,7 +1699,7 @@ $(() => {
         });
     }
 
-    /*Shipper account change 
+    /*Shipper account change
     $("#shippersAccountNumber").autocomplete({
         minLength: 2,
         source: function (request, response) {
@@ -1691,14 +1752,14 @@ $(() => {
                $('#shipFromProvinceState').val(ui.item.State_Name);
                $('#shipFromCity').val(ui.item.Address_City);
                $('#shipFromPostalZipCode').val(ui.item.Address_Pin);*/
-            /*$('#').val(ui.item.Address_State);
-            $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
-            $('#shipFromCountryCode').val(ui.item.Country_Code);
-            $('#shipFromCountryId').val(ui.item.Address_CountryId);
-            $('#shipFromEmail').val(ui.item.Email);*
-            return false;
-        },
-    });*/
+    /*$('#').val(ui.item.Address_State);
+    $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+    $('#shipFromCountryCode').val(ui.item.Country_Code);
+    $('#shipFromCountryId').val(ui.item.Address_CountryId);
+    $('#shipFromEmail').val(ui.item.Email);*
+    return false;
+},
+});*/
 
 
 

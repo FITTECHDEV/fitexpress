@@ -19,9 +19,9 @@ class FIT_ExpressShipmentInfo extends Model
 
     protected $table = "FIT_ExpressShipmentInfo";
 
-//    protected $primaryKey = 'Id';
+    //    protected $primaryKey = 'Id';
 
-   protected $fillable = [
+    protected $fillable = [
         'UPSShipmentNo',
         'UPSTrackingNo',
         'Filename',
@@ -37,7 +37,7 @@ class FIT_ExpressShipmentInfo extends Model
     const UPDATED_AT = 'LastModifiedOn';
     const DELETED_AT = 'DeletedOn';
 
-     /**
+    /**
      * The "booted" method of the model.
      *
      * @return void
@@ -66,10 +66,10 @@ class FIT_ExpressShipmentInfo extends Model
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)
-                        Where SI.ShipmentStatus != 'Pending' and
+                        Where SI.ShipmentStatus != 'PendingProcessing' and
                         SI.ServiceType = 'Local' and Left(SI.UPSShipmentNo,5) = 'FEK22'");
 
-        $ship_code = $pre_ship_code.''.$receiptNo[0]->ShipnentNo;
+        $ship_code = $pre_ship_code . '' . $receiptNo[0]->ShipnentNo;
 
         return $ship_code;
     }

@@ -13,33 +13,33 @@
             </a>
         </li>
         @if (Auth::User()->userProfile->isAdmin())
-            <li class="nav-item {{ \request()->is('/admin-dashboard') ? 'active' : '' }}">
-                <a class="nav-link active" href="{{ URL::signedRoute('admin_dashboard') }}">
-                    <i class="mdi mdi-view-dashboard menu-icon"></i>
-                    <span class="menu-title">SCM Intergration</span>
-                </a>
-            </li>
-            <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
-                <a class="nav-link active" href="{{ route('settings.index') }}">
-                    <i class="mdi mdi-account-settings menu-icon"></i>
-                    <span class="menu-title">Settings</span>
-                </a>
-            </li>
-            <li class="nav-item {{ \request()->is('/logs') ? 'active' : '' }}">
-                <a class="nav-link active" href="{{ url('/log-viewer') }}" target="_blank">
-                    <i class="mdi mdi-block-helper menu-icon"></i>
-                    <span class="menu-title">Logs</span>
-                </a>
-            </li>
+        <li class="nav-item {{ \request()->is('/admin-dashboard') ? 'active' : '' }}">
+            <a class="nav-link active" href="{{ URL::signedRoute('admin_dashboard') }}">
+                <i class="mdi mdi-view-dashboard menu-icon"></i>
+                <span class="menu-title">SCM Intergration</span>
+            </a>
+        </li>
+        <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
+            <a class="nav-link active" href="{{ route('settings.index') }}">
+                <i class="mdi mdi-account-settings menu-icon"></i>
+                <span class="menu-title">Settings</span>
+            </a>
+        </li>
+        <li class="nav-item {{ \request()->is('/logs') ? 'active' : '' }}">
+            <a class="nav-link active" href="{{ url('/log-viewer') }}" target="_blank">
+                <i class="mdi mdi-block-helper menu-icon"></i>
+                <span class="menu-title">Logs</span>
+            </a>
+        </li>
         @endif
 
 
         {{-- <li class="nav-item"> --}}
-        {{-- <a class="nav-link" href="{{route('shipment.index')}}"> --}}
-        {{-- <i class="icon-layout menu-icon"></i> --}}
-        {{-- <span class="menu-title">Shipment</span> --}}
-        {{-- </a> --}}
-        {{-- </li> --}}
+            {{-- <a class="nav-link" href="{{route('shipment.index')}}"> --}}
+                {{-- <i class="icon-layout menu-icon"></i> --}}
+                {{-- <span class="menu-title">Shipment</span> --}}
+                {{-- </a> --}}
+            {{-- </li> --}}
         {{-- <li class="nav-item {{ \request()->is('shipment/*') ? 'active' :'' }}">
             <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
                 <i class="icon-layout menu-icon"></i>
@@ -48,10 +48,13 @@
             </a>
             <div class="collapse" id="ui-basic">
                 <ul class="nav flex-column sub-menu">
-                    <li class="nav-item"><a class="nav-link" href="{{route('shipment.create')}}">Create Shipment</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{route('shipment.create')}}">Create Shipment</a>
+                    </li>
                     <li class="nav-item"><a class="nav-link" href="{{route('shipment.index')}}">All Shipments</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{route('shipment.index')}}?filter=pending">Pending</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{route('shipment.index')}}?filter=submitted">Submitted</a></li>
+                    <li class="nav-item"><a class="nav-link"
+                            href="{{route('shipment.index')}}?filter=pending">PendingProcessing</a></li>
+                    <li class="nav-item"><a class="nav-link"
+                            href="{{route('shipment.index')}}?filter=submitted">Submitted</a></li>
                 </ul>
             </div>
         </li> --}}

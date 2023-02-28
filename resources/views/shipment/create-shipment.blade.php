@@ -1195,6 +1195,10 @@
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 @endsection
 @section('scripts')
+<script>
+    window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
+    window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
+</script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>

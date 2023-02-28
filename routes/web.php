@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\AramexController;
 use App\Http\Controllers\DataTablesController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\SCMController;
@@ -462,6 +462,12 @@ Route::get('validate', function (Request $request) {
 Route::get('generate/{type}/{id}', [ShipmentController::class, 'genereateDocument'])
     ->middleware(['signed', 'auth'])->name('generate.document');
 
+    /**
+     * ARAMEX
+     */
+Route::group(['prefix' => 'aramex'], function () {
+    Route::post('validate-address', [AramexController::class, 'validateShipmentAddress'])->name('aramex.validateAddress');
+});
 
 /**
  * TEST ROUTES
@@ -1792,24 +1798,26 @@ Route::get('/wn', function () {
     }
 });
 
-Route::group(['prefix' => 'aramex', 'middleware' => ['auth', 'web']], function () {
+Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], function () {
     Route::get('countries', function () {
-        // $data = Aramex::fetchCountries($countryCode); 
-        // Or 
+        // $data = Aramex::fetchCountries($countryCode);
+        // Or
         $countries = Aramex::fetchCountries();
 
-        $cities = Aramex::fetchCities('AE'); 
+        // $cities = Aramex::fetchCities('AE');
 
-        $amman = Aramex::validateAddress([
-                'line1' => 'Test', // optional (Passing it is recommended)
-                'line2' => 'Test', // optional
-                'line3' => 'Test', // optional
-                'country_code' => 'JO',
-                'postal_code' => '', // optional
-                'city' => 'Amman'
-            ]);
+        // $amman = Aramex::validateAddress([
+        //         'line1' => 'Test', // optional (Passing it is recommended)
+        //         'line2' => 'Test', // optional
+        //         'line3' => 'Test', // optional
+        //         'country_code' => 'JO',
+        //         'postal_code' => '', // optional
+        //         'city' => 'Amman'
+        //     ]);
 
-        dd("COUNTRIES",$countries, "CITIES", $cities,"VALIDATE ADRESS", $amman);
+        dd("COUNTRIES",$countries
+        //, "CITIES", $cities,"VALIDATE ADRESS", $amman
+        );
     });
 
     Route::get('calculate-rate', function(){
@@ -1828,7 +1836,7 @@ Route::group(['prefix' => 'aramex', 'middleware' => ['auth', 'web']], function (
         $shipmentDetails = [
             'weight' => 5, // KG
             'number_of_pieces' => 2,
-            'payment_type' => 'P', // if u don't pass it, it will take the config default value 
+            'payment_type' => 'P', // if u don't pass it, it will take the config default value
             'product_group' => 'EXP', // if u don't pass it, it will take the config default value
             'product_type' => 'PPX', // if u don't pass it, it will take the config default value
             'height' => 5.5, // CM
@@ -1867,7 +1875,7 @@ Route::group(['prefix' => 'aramex', 'middleware' => ['auth', 'web']], function (
     		'ready_time' => time()  + 43000,
     		'last_pickup_time' => time() +  45000,
     		'closing_time' => time()  + 45000,
-    		'status' => 'Ready', 
+    		'status' => 'Ready',
     		'pickup_location' => 'some location',
     		'weight' => 123,
     		'volume' => 1
@@ -1876,7 +1884,7 @@ Route::group(['prefix' => 'aramex', 'middleware' => ['auth', 'web']], function (
         // extracting GUID
        if (!$data->error)
             $guid = $data->pickupGUID;
-       else 
+       else
             dd($dara->errors);
 
     });

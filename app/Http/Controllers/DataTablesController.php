@@ -22,16 +22,19 @@ class DataTablesController extends Controller
 
         $user = Auth::user();
 
-    $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-        })
+        $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+                $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+                $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+            })
             ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
                 $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
                 $shipToJoin->where('ST.PartyType', '=', 'shipTo');
             })
             ->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
                 $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+            })
+            ->join('Cust_User AS CU', function ($custUserJoin) {
+                $custUserJoin->on('FIT_ExpressShipmentInfo.CreatedBy', '=', 'CU.LoginID');
             })
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -61,8 +64,12 @@ class DataTablesController extends Controller
                 'PD.RefNo AS Transaction_ID',
                 'PD.AmtPaid AS Amount',
                 'FIT_ExpressShipmentInfo.TotalChgWeight AS Chg_Weight',
-                'FIT_ExpressShipmentInfo.ServiceType AS Service_Type'
+                'FIT_ExpressShipmentInfo.ServiceType AS Service_Type',
+                'CU.FirstName AS FirstName',
+                'CU.LastName AS LastName',
             ]);
+
+        // dd($shipments->first());
 
         if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
             $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->full_name);
@@ -71,19 +78,27 @@ class DataTablesController extends Controller
         $shipments = $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get();
 
         return Datatables::of($shipments)
-            ->editColumn('Shipper', function($row){
-                $html = $row->Shipper.'<br><small>'.$row->ShipperContactPhoneNoCode.''.$row->ShipperContactPhoneNo.'</small>';
+            ->editColumn('Shipper', function ($row) {
+                $html = ucwords(strtolower($row->Shipper)) . '<br><small>' . $row->ShipperContactPhoneNoCode . '' . $row->ShipperContactPhoneNo . '</small>';
                 return $html;
             })
-            ->editColumn('Consignee', function($row){
-                $html = $row->Consignee.'<br><small>'.$row->ConsigneeContactPhoneNoCode.''.$row->ConsigneeContactPhoneNo.'</small>';
+            ->editColumn('Chg_Weight', function ($row) {
+                $html = number_format($row->Chg_Weight, 2);
                 return $html;
             })
-            ->editColumn('ShipmentNo', function($row){
-                $html = '<a href="/shipment/'.$row->Id .'"?shipmentType="'.$row->Service_Type.'" data-toggle="tooltip" data-placement="top" title="View">'.$row->ShipmentNo ?? "".'</a>  ';
+            ->editColumn('Amount', function ($row) {
+                $html = number_format($row->Amount, 2);
+                return $html;
+            })
+            ->editColumn('Consignee', function ($row) {
+                $html = ucwords(strtolower($row->Consignee)) . '<br><small>' . $row->ConsigneeContactPhoneNoCode . '' . $row->ConsigneeContactPhoneNo . '</small>';
+                return $html;
+            })
+            ->editColumn('ShipmentNo', function ($row) {
+                $html = '<a href="/shipment/' . $row->Id . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
                 // track
-                $html .= ($row->Service_Type == 'Export') ? ' <a href="#" id="' . $row->TrackingNo . '" class="track ml-2" data-toggle="tooltip" data-placement="top" title="Track"><i class="fa fa-map-marker" style="font-size:20px"
-                aria-hidden="true"></i></a>' : '';
+                // $html .= ($row->Service_Type == 'Export') ? ' <a href="#" id="' . $row->TrackingNo . '" class="track ml-2" data-toggle="tooltip" data-placement="top" title="Track"><i class="fa fa-map-marker" style="font-size:20px"
+                // aria-hidden="true"></i></a>' : '';
 
                 return $html;
             })
@@ -92,7 +107,8 @@ class DataTablesController extends Controller
                 return $html;
             })
             ->editColumn('Status', function ($row) {
-                $html = ''; $text_color = '';
+                $html = '';
+                $text_color = '';
                 $icon = '';
                 switch ($row->Status) {
                     case 'Submitted':
@@ -103,7 +119,7 @@ class DataTablesController extends Controller
                         $text_color = 'success';
                         $icon = 'mdi mdi-check-circle-outline';
                         break;
-                    case ('Pending'):
+                    case ('PendingProcessing'):
                         $text_color = 'warning';
                         $icon = 'mdi mdi-information-outline';
                         break;
@@ -136,22 +152,25 @@ class DataTablesController extends Controller
                 }
                 return '<i class="' . $class . '"></i> ' . $row->Service_Type;
             })
+            ->editColumn('Created_By', function ($row) {
+                return $row->FirstName .' '. $row->LastName;
+            })
             ->addColumn('Functions', function ($shipment) {
                 // show icon
                 $html = '<a href="/shipment/' . $shipment->Id . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
                 // reciept
-                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ? 
                     '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
                             <span class="mdi mdi-receipt" title="Receipt"></span></a>' : ' ';
                 // waybill
-                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ? 
                     '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" target="_blank">
                     <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
                     </a>' : '';
 
                 return $html;
             })
-            ->rawColumns(['Shipper','Consignee','ShipmentNo','TrackingNo', 'Service_Type', 'Status', 'Functions'])
+            ->rawColumns(['Chg_Weight','Shipper', 'Consignee', 'ShipmentNo', 'TrackingNo', 'Service_Type', 'Status', 'Functions'])
             ->make(true);
     }
 }

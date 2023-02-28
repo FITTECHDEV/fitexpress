@@ -17,7 +17,7 @@ return [
 	 *		For Development => 'TEST'
 	 *  	For Staging => 'LIVE'
 	 */	
-	'ENV' => 'TEST',
+	'ENV' => 'LIVE',
 
 
 
@@ -37,29 +37,38 @@ return [
 	// 	'Version'			 	=> 'v1'
 	// ],
 	'TEST' => [
-		'AccountNumber'		 	=> '20016',
-		'UserName'			 	=> 'testingapi@aramex.com',
-		'Password'			 	=> 'R123456789$r',
-		'AccountPin'		 	=> '331421',
-		'AccountEntity'		 	=> 'AMM',
-		'AccountCountryCode'	=> 'JO',
-		'Version'			 	=> 'v1'
+		'AccountNumber'		 	=> '75443',
+		'UserName'			 	=> 'amay@freight-in-time.com',
+		'Password'			 	=> 'Freight@FIT@2023',
+		'AccountPin'		 	=> '432432',
+		'AccountEntity'		 	=> 'NBO',
+		'AccountCountryCode'	=> 'KE',
+		'Version'			 	=> '1.0'
 	],
 
 	/**  					Client Information
 	 *	Live Credentials
 	 */
 	'LIVE' => [
-		'AccountNumber'		 	=> '',
-		'UserName'			 	=> '',
-		'Password'			 	=> '',
-		'AccountPin'		 	=> '',
-		'AccountEntity'		 	=> '',
-		'AccountCountryCode'	=> '',
-		'Version'			 	=> ''
+		// 'AccountNumber'		 	=> '',
+		// 'UserName'			 	=> '',
+		// 'Password'			 	=> '',
+		// 'AccountPin'		 	=> '',
+		// 'AccountEntity'		 	=> '',
+		// 'AccountCountryCode'	=> '',
+		// 'Version'			 	=> '',
+
+		'AccountCountryCode' => 'KE',
+		'AccountEntity' => 'NBO',
+		'AccountNumber' => '75443',
+		'AccountPin' => '432432',
+		'UserName' => 'amay@freight-in-time.com',
+		'Password' => 'Fre!ght@F!T#2023',
+		'Version' => 'v1.0',
+		'Source' => NULL
 	],
 
-	'CompanyName' => 'Moustafa Allahham',
+	'CompanyName' => 'Freight In Time Group',
 
 	/**						Business Attributes
 	 *  Usually there are attributes that never change in the projects (specially

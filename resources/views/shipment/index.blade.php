@@ -34,7 +34,7 @@
         {{-- @foreach ($shipments as $shipment)
         <div class="col-md-{{$shipments->count()/12}} mr-2 mb-3  transparent">
             <div class="card  p-1" id="{{ $shipment->ShipmentStatus }}"
-                style="cursor:pointer; background-color: {{ ($shipment->ShipmentStatus == 'Cancelled') ? 'red' : (($shipment->ShipmentStatus == 'Submitted') ? '#06CF9C' : (($shipment->ShipmentStatus == 'Delivered') ? 'green' : (($shipment->ShipmentStatus == 'Pending') ? '#FFD254' :''))) }}">
+                style="cursor:pointer; background-color: {{ ($shipment->ShipmentStatus == 'Cancelled') ? 'red' : (($shipment->ShipmentStatus == 'Submitted') ? '#06CF9C' : (($shipment->ShipmentStatus == 'Delivered') ? 'green' : (($shipment->ShipmentStatus == 'PendingProcessing') ? '#FFD254' :''))) }}">
                 <div class="card-body p-0 text-light">
                     <p class="mb-1">{{ $shipment->ShipmentStatus }}
                         <span class="badge badge-secondary">
@@ -50,10 +50,11 @@
         <div class="col-md-2 mb-3  transparent">
             <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
                 <div class="card-body p-0">
-                    <p class="mb-1">Pending</p>
+                    <p class="mb-1">Pending Processing</p>
                     <p>
-                        <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total == 0) ? 1 : $total)) * 100, 2) }}
+                        <span class="fs-30">{{ (number_format($shipments['PendingProcessing']) ?? 0) }}</span>
+                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingProcessing']/(($total
+                            == 0) ? 1 : $total)) * 100, 2) }}
                             %)</span>
                     </p>
                 </div>
@@ -62,11 +63,12 @@
         <div class="col-md-2 mb-3  transparent">
             <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
                 <div class="card-body p-0 text-light">
-                    <p class="mb-1">Submitted 
+                    <p class="mb-1">Submitted
                     </p>
                     <p>
                         <span class="fs-30">{{ number_format($shipments['Submitted'])?? 0 }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total == 0) ? 1 : $total)) *
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
+                            == 0) ? 1 : $total)) *
                             100, 2) }}
                             %)</span>
                     </p>
@@ -79,7 +81,8 @@
                     <p class="mb-1">Delivered</p>
                     <p>
                         <span class="fs-30">{{ (number_format($shipments['Delivered']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0)/(($total == 0) ? 1 : $total)) *
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0)/(($total
+                            == 0) ? 1 : $total)) *
                             100, 2) }}
                             %)</span>
                     </p>
@@ -92,9 +95,10 @@
                     <p class="mb-1 text-white">Pending Cancellation</p>
                     <p>
                         <span class="fs-30 text-white">{{ (number_format($shipments['PendingCancel']) ?? 0) }}</span>
-                            <span class="badge badge-secondary">({{ number_format((($shipments['PendingCancel'] ?? 0)/(($total == 0) ? 1
-                                : $total)) * 100, 2) }}
-                                %)</span>
+                        <span class="badge badge-secondary">({{ number_format((($shipments['PendingCancel'] ??
+                            0)/(($total == 0) ? 1
+                            : $total)) * 100, 2) }}
+                            %)</span>
                     </p>
                 </div>
             </div>
@@ -105,8 +109,9 @@
                     <p class="mb-1">Cancelled </p>
                     <p>
                         <span class="fs-30">{{ (number_format($shipments['Cancelled']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Cancelled'] ?? 0)/(($total == 0) ? 1 : $total)) * 100, 2) }}
-                                %)</span>
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Cancelled'] ?? 0)/(($total
+                            == 0) ? 1 : $total)) * 100, 2) }}
+                            %)</span>
                     </p>
                 </div>
             </div>
@@ -116,7 +121,7 @@
                 <div class="card-body p-0">
                     <p class="mb-1">All Shipment</p>
                     <p>
-                    <span class="fs-30">{{ number_format($total) }}</sp)an>
+                        <span class="fs-30">{{ number_format($total) }}</sp)an>
                     </p>
 
                 </div>
@@ -128,7 +133,7 @@
 <div class="" id="pills-tabContent">
     <div>
         <div class="table-responsive">
-            <table class="table table-sm table-hover" id="shipmentTable">
+            <table class="table table-sm table-hover table-striped table-condensed" id="shipmentTable">
                 <thead>
                     <th>ShipmentNo</th>
                     <th>TrackingNo</th>
@@ -207,6 +212,8 @@
             today = mm + '_' + dd + '_' + yyyy;
 
             let shipmentTable = $('#shipmentTable').DataTable({
+                processing: true,
+                serverSide: true,
                 stateSave: true,
                 scrollX: true,
                 autoWidth: true,
@@ -422,7 +429,7 @@
             shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
             // setTimeout(() => {
-                searchTable('Pending');
+                searchTable('PendingProcessing');
             // }, 6000);
             /**/
 
@@ -431,7 +438,7 @@
             });
 
             $('#pending').on('click', function() {
-                searchTable('Pending');
+                searchTable('PendingProcessing');
             });
             $('#submitted').on('click', function() {
                 searchTable('Submitted');
