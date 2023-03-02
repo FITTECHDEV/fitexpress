@@ -16,6 +16,7 @@ class AramexController extends Controller
 
             $response = Aramex::validateAddress($data);
 
+
             if (property_exists($response, 'error')) {
 
                 return response()->json(['status' => 0, 'message' => $response->errors->Notification->Message], 200);

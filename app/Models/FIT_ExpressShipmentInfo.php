@@ -61,13 +61,16 @@ class FIT_ExpressShipmentInfo extends Model
     public function localTrackingNo()
     {
         $officeInitial = Auth::user()->OfficeCode[0];
+
         $y = date('y');
         $pre_ship_code = 'FE' . $officeInitial . '' . $y;
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)
                         Where SI.ShipmentStatus != 'PendingProcessing' and
-                        SI.ServiceType = 'Local' and Left(SI.UPSShipmentNo,5) = 'FEK22'");
+                         Left(SI.UPSShipmentNo,5) = '$pre_ship_code' ");
+
+                        // and SI.ServiceType = 'Local'
 
         $ship_code = $pre_ship_code . '' . $receiptNo[0]->ShipnentNo;
 

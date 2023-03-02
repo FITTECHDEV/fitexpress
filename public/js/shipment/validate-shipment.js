@@ -885,6 +885,7 @@ $(() => {
             'postal_code': $('#shipToPostalZipCode').val(), // optional
             'city': $('#shipToCity').val(),
         };
+        console.log(address);
         // disable the next button
         $('#smartwizard').smartWizard("loader", "show");
         $.ajax({

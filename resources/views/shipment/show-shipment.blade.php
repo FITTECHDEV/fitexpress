@@ -893,11 +893,20 @@
                                         @forelse($shipment_documents as $document)
                                         <li class="">
                                             {{ $document->Name }}
+                                            @if ($document->DocumentType == 'AramexAWB')
+                                            <a href="{{$document->FilePath}}"
+                                                target="_blank">
+                                                <span class="mdi mdi-download" data-toggle="tooltip"
+                                                    title="Preview"></span>
+                                            </a>
+                                            @else
                                             <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
                                                 target="_blank">
                                                 <span class="mdi mdi-download" data-toggle="tooltip"
                                                     title="Preview"></span>
                                             </a>
+                                            @endif
+
                                         </li>
                                         @empty
                                         @endforelse
