@@ -66,7 +66,7 @@ function addPackage() {
  * @param pkg_array_id
  */
 function updatePackage(pkg_array_id) {
-    console.log('updating');
+    /* console.log('updating'); */
     let validPackage = validatePackge();
     if (validPackage) {
         let package_id = $('#packageId').val() ?? '';
@@ -95,13 +95,13 @@ function updatePackage(pkg_array_id) {
         if (packages.length >= 1 && $('#packageType').val() == '01') {
             swal({
                 title: 'Waring !!',
-                text: 'Only one package allowed for UPS EXpress Envelope.',
+                text: 'Only one package allowed for EXpress Envelope.',
                 icon: 'warning'
             });
         } else {
             let endVal = $('#packageQuantity').val() ?? 1;
             for (let index = 0; index < endVal; index++) {
-                console.log('updating package');
+                /* console.log('updating package'); */
                 /*packages.id = package_id;*/
                 packages.push(package);
                 /*packages.id = '';*/
@@ -170,7 +170,7 @@ function packageSummary() {
         totalVolume += parseFloat(parseFloat(val.packageVolume).toFixed(3));
         totalPackageWeight += parseFloat(parseFloat(val.packageWeight).toFixed(3));
     });
-    console.log('total declared val ' + totalDeclaredValue);
+    /* console.log('total declared val ' + totalDeclaredValue); */
     /*let totalchgweight = ((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight);*/
 
     $('#totalPackages').text(totalPackages);
@@ -179,8 +179,8 @@ function packageSummary() {
     $('#totalVolumeWeight').text(Number(totalVolumeWeight).toFixed(3));
     $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(3));
     $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue ?? 0.00));
-    /*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'
-        // console.log(totalChargeableWeight);*/
+    /*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'*/
+        /* console.log(totalChargeableWeight);*/
     $('#chgWeightTblDisp').text(totalChargeableWeight + ' KG');
 
     /*Add package summary to the packages array for revenue calculation*/
@@ -549,7 +549,7 @@ $(() => {
     let btnComplete = $('<button title="Process Shipment"></button>').text('Submit').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function (e) {
         e.preventDefault();
         let transID = $('#transactionID');
-        console.log('hit');
+        /* console.log('hit'); */
         if (transID.val().length == 0) {
             transID.addClass('is-invalid');
         } else if (($('#waybillno').val() != undefined) && ($('#waybillno').val().length == 0)) {
@@ -560,7 +560,7 @@ $(() => {
             /*Confirm upload*/
             swal({
                 title: "Confirm !!",
-                text: (ServiceType == "Local") ? "Create Local Shipment ?" : "On Confirm the shipment will be submitted to UPS and no Charges will be allowed.",
+                text: (ServiceType == "Local") ? "Create Local Shipment ?" : "On Confirm the shipment will be submitted and no Charges will be allowed.",
                 icon: "info",
                 buttons: [true, 'Confirm'],
                 dangerMode: false,
@@ -597,7 +597,7 @@ $(() => {
 
         setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
 
-        surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
+        /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
@@ -628,7 +628,7 @@ $(() => {
     let sc = $('#shipToCountryOrTerritory option:selected').attr('surcharge_criteria');
     let zcode = (sc == 'Zipcode') ? $('#shipToPostalZipCode').val() : $('#shipToCity').val();
 
-    surchargeCheck(cc, zcode);
+    /* surchargeCheck(cc, zcode); */
 
     function setZipcodeValidation(countrycode) {
         let countryCode = (countrycode.attr('code'));
@@ -817,11 +817,11 @@ $(() => {
                 return false;
             } else {
                 /**TODO: only check surcharge for export*/
-                surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val());
+                /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
                 /* Address validation ARAMEX*/
                validateAramexAddress();
-                console.log(status);
+                /* console.log(status); */
                 if (!status) {
                     return false;
                 }
@@ -848,7 +848,7 @@ $(() => {
                 let st = $("#serviceType").val();
                 let process_contract = processContract(st);
 
-                if ((packages.length > 0) && process_contract) {
+            if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
                     if ($('#packageType').val() == '02') {
@@ -885,8 +885,8 @@ $(() => {
             'postal_code': $('#shipToPostalZipCode').val(), // optional
             'city': $('#shipToCity').val(),
         };
-        console.log(address);
-        // disable the next button
+        /* console.log(address); */
+        /*  disable the next button */
         $('#smartwizard').smartWizard("loader", "show");
         $.ajax({
             url: '/aramex/validate-address',
@@ -895,7 +895,7 @@ $(() => {
             data: address,
             dataType: 'json',
             success: function (response) {
-                console.log(response);
+                /* console.log(response); */
                 $('#smartwizard').smartWizard("loader", "hide");
                 if (response.status == 1) {
                     status = true;
@@ -965,10 +965,12 @@ $(() => {
             'ChargeType': 'Revenue',
             'FreightType': 'Prepaid',
             'InsuranceRequired': isInsured,
-            'surchargeCheck': $('#surchargeRequired').val(),
-            'surchargeType': $('#surchargeType').val(),
+            'surchargeCheck': 0,
+            /* 'surchargeCheck': $('#surchargeRequired').val(), */
+            'surchargeType': 'DAS',
+            /* 'surchargeType': $('#surchargeType').val(), */
         };
-        console.log(data);
+        /* console.log(data); */
         $.ajax({
             url: '/get-ups-contracts',
             type: 'get',
@@ -1666,12 +1668,12 @@ $(() => {
     if (window.user_account_type == 'AccountCustomer') {
         $("#shippersAccountNumber").trigger('change');
         populateShipper($('#shippersAccountNumber').val());
-        console.log('change triggered');
+        /* console.log('change triggered'); */
 
     }
 
     function populateShipper(params) {
-        console.log(params);
+        /* console.log(params); */
         $.ajax({
             url: "/getShipper",
             data: {

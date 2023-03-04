@@ -65,7 +65,7 @@
         @if ($user->canCreateShipment())
         {{-- <a href="{{ route('shipment.create',['shipmentType'=> $shipment_package->ServiceType]) }}"
             class="btn btn-primary btn-sm ml-1 float-right"><i class="icon-plus"></i> New</a> --}}
-        <div class="dropdown show float-right ml-2 ml-0">
+        {{-- <div class="dropdown show float-right ml-2 ml-0">
             <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="icon-plus"></i> New
@@ -79,7 +79,7 @@
                     href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i
                         class="mdi mdi-truck-delivery"></i> Local</a>
             </div>
-        </div>
+        </div> --}}
         @endif
         <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
@@ -128,13 +128,13 @@
                                 <div class="form-group">
                                     <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i>
                                         --}}
-                                        Shiper's UPS Account No. </label>
+                                        Shiper's  Account No. </label>
                                     <input type="text"
                                         class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                         name="shippersAccountNumber" id="shippersAccountNumber"
                                         aria-label="Ship From Name"
                                         value="{{ old('shippersAccountNumber', $ship_from_party_details->UPSAccountNumber) }}"
-                                        placeholder="Shiper's UPS Account No.">
+                                        placeholder="Shiper's Account No.">
                                     @error('shippersAccountNumber')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
@@ -386,7 +386,7 @@
                                     value="{{ old('receiversAccountNumber', $ship_to_party_details->UPSAccountNumber) }}"
                                     class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
                                     name="receiversAccountNumber" id="receiversAccountNumber"
-                                    aria-label="Ship From Name" placeholder="UPS Account No.">
+                                    aria-label="Ship From Name" placeholder="Account No.">
                                 @error('receiversAccountNumber')
                                 <span class="invalid-feedback">
                                     <strong>{{ $message }}</strong>
@@ -671,7 +671,8 @@
                 {{-- outer row --}}
                 <div class="row">
                     {{-- left column --}}
-                    <div class="col col-sm-12 col-md-6">
+                    <div class="col col-sm-12 col-md-6 ">
+
                         {{-- transactionamount, netpayable TODO: add default values --}}
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
                             name="transactionAmount" value="" id="transactionAmount" readonly>
@@ -921,8 +922,7 @@
                     <div class="col col-sm-12 col-md-6">
                         <div class="pricing card-deck flex-column flex-md-row ">
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                <span
-                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
+                                <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
                                     Summary In KES</span>
                                 <div class="card-body pt-0 table-responsive">
                                     <table class="table freight display responsive table-md">
@@ -1137,7 +1137,7 @@
                             data._token = "{{ csrf_token() }}";
 
                             $('.overlay').toggle('show');
-                            console.log(data);
+                            /* console.log(data); */
                             $.ajax({
                                 url: '/cancel/shipment',
                                 type: 'POST',

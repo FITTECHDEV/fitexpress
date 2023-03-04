@@ -66,13 +66,13 @@
                                 <div class="col-md-6">
                                     <div class="">
                                         <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i> --}}
-                                            Shipper's UPS Account No. </label>
+                                            Shipper's Account No. </label>
                                         <input type="text"
                                             class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                             name="shippersAccountNumber" id="shippersAccountNumber"
                                             aria-label="Ship From Name"
                                             value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}"
-                                            placeholder="Shiper's UPS Account No.">
+                                            placeholder="Shiper's Account No.">
                                         @error('shippersAccountNumber')
                                             <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
@@ -670,7 +670,7 @@
                                                             </option>
                                                             <option value="01"
                                                                 @if (old('packageType') == '01') selected @endif>
-                                                                UPS Express Envelope
+                                                                Express Envelope
                                                             </option>
                                                         </select>
                                                         <input type="hidden" name="packageTypeName"
@@ -955,11 +955,11 @@
                                     <th>Insurance Required</th>
                                     <td id="insuranceRequiredTblDisp"></td>
                                 </tr>
-                               @if(Auth::user()->userprofile->CreateLocalWaybillNo && ($shipmentConfig['ServiceType'] == 'Local'))
+                            @if((Auth::user()->userprofile->CreateLocalWaybillNo && ($shipmentConfig['ServiceType'] == 'Local')) || isset($shipmentConfig['waybillNo']))
                                 <tr>
                                     <th>Enter Waybill ID</th>
                                     <td>
-                                        <input type="text" class="form-control form-control-sm" id="waybillno" name="waybillno">
+                                        <input type="text" class="form-control form-control-sm" id="waybillno" value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}" name="waybillno">
                                     </td>
                                 </tr>
                                 @endif

@@ -25,6 +25,10 @@
     select[name='shipmentTable_length'] {
         /* padding:0; */
     }
+
+    .card:hover {
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.5);
+    }
 </style>
 @endsection
 
@@ -159,6 +163,7 @@
                 </thead>
                 <tbody></tbody>
             </table>
+
             <!-- Modal -->
             <div class="modal fade" id="trackingModal" tabindex="-1" aria-labelledby="exampleModalLabel"
                 aria-hidden="true">
@@ -193,6 +198,32 @@
                 </div>
             </div>
 
+            <!-- Modal for Manual Shipment-->
+            <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="exportManualLabel"
+                aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exportManualLabel">Enter Manual Waybill Number</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="manualWaybillForm">
+                                <input type="text" name="manualWaybillNo" id="manualWaybillNo"
+                                class="form-control form-control-sm" placeholder="e.g. KEM23...">
+                            </form>
+                            <div id="waybillError" class="d-none"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-success" id="proceed">Proceed</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
     <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
@@ -213,7 +244,7 @@
 
             let shipmentTable = $('#shipmentTable').DataTable({
                 processing: true,
-                serverSide: true,
+                // serverSide: true,
                 stateSave: true,
                 scrollX: true,
                 autoWidth: true,
@@ -321,7 +352,9 @@
                                     <i class="icon-plus"></i>  New
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff"></i> Export</a>
+                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff"></i> ExportDigital</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="#" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff"></i> ExportManual</a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
                                  </div>
@@ -502,6 +535,46 @@
                     });
                 });
             });*/
+
+            $('#proceed').click(function(){
+               let waybillno = $('#manualWaybillNo').val();
+                const regex = /^KEM\d*$/;
+                let testMatch = regex.test(waybillno);
+
+                if (waybillno == '' || waybillno == undefined) {
+                    $('#manualWaybillNo').addClass('is-invalid');
+                    $('#waybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Waybill Number is required</span>');
+               }else if(waybillno.length < 8){
+                    $('#manualWaybillNo').addClass('is-invalid');
+                    $('#waybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>');
+               }else if(!testMatch){
+                    $('#manualWaybillNo').addClass('is-invalid');
+                    $('#waybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>');
+               }else{
+                    $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
+                    $('#waybillError').removeClass('d-none').html('Validating ...');
+                    $('#proceed').prop('disable', true);
+
+                    $.ajax({
+                        url: `{{ route('validate.manualWaybill') }}`,
+                        type: 'POST',
+                        data: { 'waybillID' : waybillno},
+                        datatype: 'json',
+                        success: function(response){
+                            $('#manualWaybillNo').prop('disabled', 'false');
+
+                            if (response[0]) {
+                                location.href = '/shipment/create/Export/?waybillno='+waybillno;
+                            }else{
+                                $('#proceed').prop('disable', false);
+                                $('#waybillError').html(response[1]);
+                            }
+                        }
+                    });
+               }
+
+            });
+
         });
 </script>
 @endsection

@@ -27,7 +27,7 @@ $("#create_shipment_btn").on('click', function(e) {
                     /*$('.loader').hide();
                     $('#smartwizard').smartWizard("reset");*/
                     swal("Something went wrong!", JSON.parse(JSON.stringify(response.error)), "error");
-                    console.log("response " + JSON.parse(JSON.stringify(response)));
+                    /* console.log("response " + JSON.parse(JSON.stringify(response))); */
                 }
             },
             /* beforeSend: function() {
@@ -37,7 +37,7 @@ $("#create_shipment_btn").on('click', function(e) {
                 $('.loader').hide();
             },*/
             error: function(response) {
-                console.log(response);
+                /* console.log(response); */
                 $('.loader').hide();
 
                 $('#smartwizard').smartWizard("reset");
@@ -236,14 +236,14 @@ $("#create_shipment_btn").on('click', function(e) {
 
 if (((currentStepIndex == 0 && stepDirection === 'forward'))) {
     let validStepOne = validateStepOne();
-    console.log(validStepOne);
+    /* console.log(validStepOne); */
     if (!validStepOne) {
         return false;
     }
 }
 if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
     let validStepTwo = validateStepTwo();
-    console.log(validStepTwo);
+    /* console.log(validStepTwo); */
     if (!validStepTwo) {
         return false;
     }
@@ -251,7 +251,7 @@ if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
 
 if (((currentStepIndex == 2 && stepDirection === 'forward'))) {
     let validStepThree = validateStepThree();
-    console.log(validStepThree);
+    /* console.log(validStepThree); */
     if (!validStepThree) {
         return false;
     }

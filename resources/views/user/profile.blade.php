@@ -13,10 +13,10 @@
                         <div class="card-body box-profile">
                             <div class="text-center">
                                 <img class="profile-user-img img-fluid img-circle"
-                                     src="{{ asset('images/ups/LOGO_S.gif')}}"
+                                     src="{{ asset('images/logo2.jpg')}}"
                                      alt="User profile picture">
                             </div>
-                            <h3 class="profile-username text-center">{{ $user->full_name ?? ""}}</h3>
+                            <h5 class="profile-username text-center">{{ ucwords($user->FirstName.' '.$user->LastName) ?? ""}}</h3>
                             <p class="text-muted text-center">{{ $user->userProfile->AccountType ?? "" }}</p>
                         </div>
                         <!-- /.card-body -->
@@ -43,7 +43,7 @@
                                                 Full Name
                                             </th>
                                             <td>
-                                                {{ $user->full_name  ?? ""}}
+                                                {{ ucwords($user->FirstName.' '.$user->LastName) ?? ""}}
                                             </td>
                                         </tr>
                                         <tr>

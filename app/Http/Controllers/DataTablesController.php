@@ -22,10 +22,12 @@ class DataTablesController extends Controller
 
         $user = Auth::user();
 
+        $threeMonthsAgo = now()->subMonths(3);
+
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-                $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-                $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-            })
+            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+        })
             ->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
                 $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
                 $shipToJoin->where('ST.PartyType', '=', 'shipTo');
@@ -39,6 +41,7 @@ class DataTablesController extends Controller
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [$threeMonthsAgo, now()])
             ->select([
                 'FIT_ExpressShipmentInfo.Id AS Id',
                 'UPSTrackingNo as TrackingNo',
@@ -67,7 +70,9 @@ class DataTablesController extends Controller
                 'FIT_ExpressShipmentInfo.ServiceType AS Service_Type',
                 'CU.FirstName AS FirstName',
                 'CU.LastName AS LastName',
-            ]);
+            ])
+            ->orderBy('LastModifiedOn', 'desc');
+            // ->take(200);
 
         // dd($shipments->first());
 

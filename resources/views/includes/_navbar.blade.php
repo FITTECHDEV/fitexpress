@@ -1,12 +1,13 @@
 <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
     <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
         <a class="navbar-brand brand-logo mr-5" href="{{route('home')}}">
-            {{-- <img src="images/logo.svg" class="mr-2" alt="logo" /> --}}
-            {{ config('app.name', 'Fit Express') }}
+            <img src="{{ asset('images/logo2.jpg') }}" class="mr-2" alt="logo" />
+            {{-- {{ config('app.name', 'Fit Express') }} --}}
         </a>
         <a class="navbar-brand brand-logo-mini" href="{{route('home')}}">
             {{-- <img src="images/logo-mini.svg" alt="logo" /> --}}
-            {{ 'FITEXp' }}
+            <img src="{{ asset('images/logo2.jpg') }}" class="mr-2" alt="logo" />
+            {{-- {{ 'FITEXp' }} --}}
         </a>
     </div>
     <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
@@ -23,7 +24,7 @@
                     </div>
                     <input type="text" class="form-control"
                         name="searchShipment" id="searchShipment"
-                        placeholder="Search UPSTracking No."
+                        placeholder="Search Tracking No."
                         aria-label="search" aria-describedby="search">
                 </div>
             </li>
@@ -102,7 +103,7 @@
                 <div class="dropdown-menu dropdown-menu-right navbar-dropdown shadow" aria-labelledby="profileDropdown">
                     <a class="dropdown-item" href="/profile">
                         <i class="ti-user text-primary"></i>
-                        {{ Auth::user()->full_name ?? '' }}
+                        {{ ucwords($user->FirstName.' '.$user->LastName) ?? ""}}
                     </a>
                     {{-- <a class="dropdown-item" href="/profile">
                         <i class="ti-settings text-primary"></i>

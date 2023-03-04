@@ -43,7 +43,7 @@
                                                 </select>
                                             </div>
                                             <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
-                                                <label for="Upsaccountno" class="control-label">UPS Account No</label>
+                                                <label for="Upsaccountno" class="control-label">Account No</label>
                                                 <input type="text" name="Upsaccountno" id="Upsaccountno"
                                                     class="form-control form-control-sm" required>
                                             </div>
@@ -62,7 +62,7 @@
                                         </div>
                                         <div class="form-group row">
                                             <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
-                                                <label for="Upsshippingaccountno" class="control-label">UPS Shipping
+                                                <label for="Upsshippingaccountno" class="control-label"> Shipping
                                                     Account No</label>
                                                 <input type="text" name="Upsshippingaccountno" id="Upsshippingaccountno"
                                                     class="form-control form-control-sm" required>
@@ -79,7 +79,7 @@
 
                                         <div class="form-group row">
                                             <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
-                                                <label for="Upsloginpassword" class="contorl-label ">UPS Login
+                                                <label for="Upsloginpassword" class="contorl-label ">Login
                                                     Password</label>
                                                 <input type="password" name="Upsloginpassword" id="Upsloginpassword"
                                                     class="form-control form-control-sm" required>
@@ -212,7 +212,7 @@
                                             </select>
                                         </div>
                                         <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
-                                            <label for="editUpsaccountno" class="control-label">UPS Account No</label>
+                                            <label for="editUpsaccountno" class="control-label"> Account No</label>
                                             <input type="text" name="editUpsaccountno" id="editUpsaccountno"
                                                 class="form-control form-control-sm" required>
                                         </div>
@@ -220,7 +220,7 @@
 
                                     <div class="form-group row">
                                         <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
-                                            <label for="editUpsshippingaccountno" class="control-label">UPS Shipping Account
+                                            <label for="editUpsshippingaccountno" class="control-label"> Shipping Account
                                                 No</label>
                                             <input type="text" name="editUpsshippingaccountno" id="editUpsshippingaccountno"
                                                 class="form-control form-control-sm" required>
@@ -251,7 +251,7 @@
 
                                     <div class="form-group row">
                                         <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
-                                            <label for="editUpsloginpassword" class="contorl-label ">UPS Login Password</label>
+                                            <label for="editUpsloginpassword" class="contorl-label "> Login Password</label>
                                             <input type="password" name="editUpsloginpassword" id="editUpsloginpassword"
                                                 class="form-control form-control-sm" required>
                                         </div>
@@ -412,7 +412,7 @@
 
                         $('#editcancelShipment').prop('checked',  (response.CancelShipment ?? 0));
                         $('#createLocalWaybillno').prop('checked', (response.CreateLocalWaybillNo ?? 0));
-                        
+
                         $('#editcreateShiment').prop('checked',response.CreateShipment ? true : false);
                         $('#editisAdmin').prop('checked',response.IsAdmin ? true : false);
                         $('#editisnManager').prop('checked',response.IsManager ? true : false);

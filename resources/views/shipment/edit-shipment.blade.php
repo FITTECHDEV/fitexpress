@@ -26,10 +26,10 @@
         <h3 class="border border-info rounded">{{ucfirst($shipmentConfig['ServiceType']) }} Shipment</h3>
     </div>
     <div class="col">
-       @if($user->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
+       {{-- @if($user->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1"><i class="icon-plus"></i>
         New</a>
-        @endif
+        @endif --}}
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
     </div>
 </div>
@@ -65,13 +65,13 @@
                             <div>
                                 <div class="row">
                                     <div class="form-group col-md-6">
-                                        <label for="shippersAccountNumber">Shiper's UPS Account No.</label>
+                                        <label for="shippersAccountNumber">Shiper's Account No.</label>
                                         <input type="text"
                                             class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                             name="shippersAccountNumber" id="shippersAccountNumber"
                                             aria-label="Ship From Name"
                                             value="{{ old('shippersAccountNumber', $ship_from_party_details->UPSAccountNumber) }}"
-                                            placeholder="Shiper's UPS Account No.">
+                                            placeholder="Shiper's Account No.">
                                         @error('shippersAccountNumber')
                                         <span class="invalid-feedback">
                                             <strong>{{ $message }}</strong>
@@ -351,7 +351,7 @@
                                     value="{{ old('receiversAccountNumber', $ship_to_party_details->UPSAccountNumber) }}"
                                     class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
                                     name="receiversAccountNumber" id="receiversAccountNumber" aria-label="Ship From Name"
-                                    placeholder="UPS Account No." autofocus>
+                                    placeholder="Account No." autofocus>
                                 @error('receiversAccountNumber')
                                 <span class="invalid-feedback">
                                     <strong>{{ $message }}</strong>
@@ -656,7 +656,7 @@
                                                             Packaging
                                                         </option>
                                                         <option value="01"
-                                                                @if ($shipment_package->PackageType == '01') selected @else disabled @endif>UPS
+                                                                @if ($shipment_package->PackageType == '01') selected @else disabled @endif>
                                                             Express
                                                             Envelope
                                                         </option>
@@ -885,7 +885,9 @@
 
                          <input type="hidden" class="form-control form-control-sm"
                             name="surchargeValue" id="surchargeValue" readonly>
+                        <div class="">
 
+                        </div>
                         <table class="table table-striped table-hover table-sm mb-1">
                             {{-- <tr>
                                 <th>Account</th>
@@ -926,11 +928,11 @@
                                 <th>Insurance Required</th>
                                 <td id="insuranceRequiredTblDisp"></td>
                             </tr>
-                            @if(Auth::user()->userprofile->CreateLocalWaybillNo && (ucfirst($shipmentConfig['ServiceType']) == 'Local'))
+                            @if((Auth::user()->userprofile->CreateLocalWaybillNo && (ucfirst($shipmentConfig['ServiceType']) == 'Local')) || isset($shipmentConfig['waybillNo']))
                                 <tr>
                                     <th>Enter Waybill ID</th>
                                     <td>
-                                        <input type="text" class="form-control form-control-sm" id="waybillno" name="waybillno">
+                                        <input type="text" class="form-control form-control-sm" value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}" id="waybillno" name="waybillno">
                                     </td>
                                 </tr>
                                 @endif

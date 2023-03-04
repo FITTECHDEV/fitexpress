@@ -153,10 +153,13 @@ class ShipmentController extends Controller
      */
     public function create($serviceType)
     {
+
+        $waybillNo = \request()->get('waybillno');
+
         // request validation
-        if (!\request()->hasValidSignature()) {
-            abort(401);
-        }
+        // if (!\request()->hasValidSignature()) {
+        //     abort(401);
+        // }
 
         $user = Auth::user();
 
@@ -166,7 +169,9 @@ class ShipmentController extends Controller
         }
         // shipment configuration
         $shipmentConfig = [
-            'ServiceType' => $serviceType // Export or Local
+            'ServiceType' => $serviceType,
+            // Export or Local
+            'waybillNo' => $waybillNo // Export or Local
         ];
 
         //Get User office id
@@ -443,7 +448,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->Id = Str::uuid();
             $fitExpressShipmentInfor->OfficeCode = $authUser->OfficeCode;
             $fitExpressShipmentInfor->OfficeID = $authUser->OfficeID ?? null;
-            $fitExpressShipmentInfor->UPSShipmentNo = $request->shippersAccountNumber;
+            $fitExpressShipmentInfor->UPSShipmentNo = $request->WaybillNo; // $request->shippersAccountNumber;
             $fitExpressShipmentInfor->BillToPartyCode = $request->shippersAccountNumber;
             $fitExpressShipmentInfor->UPSTrackingNo = null; // no tracking number at this point
             $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
@@ -715,8 +720,14 @@ class ShipmentController extends Controller
                 Alert::warning($creation[1])->persistent(true, false);
                 return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
             } else {
-                // send to aramex
-                $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
+                // generate aramex waybill
+                if ($request->serviceType != "Local") {
+                    // send to aramex
+                    $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
+                } else {
+                    $aramex = [true, ''];
+                }
+
                 if (!$aramex[0]) {
                     Alert::html($aramex[1])->persistent(true, false);
                     return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
@@ -948,7 +959,7 @@ class ShipmentController extends Controller
                 'pickup_location' => 'at reception',
                 // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
                 'product_type' => $this->getAramexDocumentType($shipment->TotalChgWeight)[0],
-                'customs_value_amount' =>$this->getAramexDocumentType($shipment->TotalChgWeight)[1],
+                'customs_value_amount' => $this->getAramexDocumentType($shipment->TotalChgWeight)[1],
                 // 'payment_type' => ($shipment->PaymentTerms == 'P/P' ? 'P' : ''), // P/P or F/D
                 'pickup_guid' => NULL,
                 'weight' => $shipment->TotalChgWeight,
@@ -988,7 +999,7 @@ class ShipmentController extends Controller
                 'shipmentID' => $shipmentID,
                 'pkgId' => $shipmentPackages[0]->Id,
                 'description' => 'AramexAWB',
-                'documentName' => basename($labelUrl),
+                'documentName' => 'Aramex-AWB-' . $shipmentId,
                 'documentPath' => $labelUrl,
                 'user' => $user->full_name,
             ]);
@@ -997,10 +1008,7 @@ class ShipmentController extends Controller
 
             // save the shipment response and no
             FIT_ExpressShipmentInfo::where('id', $shipmentID)->update([
-                // 'ShipmentStatus' => 'Submitted',
-                // 'UPSTrackingNo' => $track_receipt_no,
                 'UPSTrackingNo' => $shipmentId,
-                // 'UPSShipmentNo' => $shipmentId,
                 'ShipmentStatus' => 'Submitted',
                 'UPSSubmitDate' => \Carbon\Carbon::now(),
                 'ZPLFileString' => $gi,
@@ -1837,8 +1845,8 @@ class ShipmentController extends Controller
             'stretchtext' => 4
         );
 
-        $track_receipt_no = $shipment->localTrackingNo();
-        // dd($shipment);
+        $track_receipt_no = ($waybillno == '') ? $shipment->localTrackingNo() : $waybillno;
+        // dd($track_receipt_no);
         $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
         <table style="margin-bottom: 0px;">
@@ -2242,9 +2250,11 @@ class ShipmentController extends Controller
                 ->get()
                 ->toJson();
         }
+
         // shipment configuration
         $shipmentConfig = [
-            'ServiceType' => $shipment_package->ServiceType
+            'ServiceType' => $shipment_package->ServiceType,
+            'waybillNo' => $shipment_package->UPSShipmentNo,
         ];
         // get all local locations
         $localLocations = Cache::remember('localLocations', 1440, function () {
@@ -2297,10 +2307,10 @@ class ShipmentController extends Controller
         $packageSummary = [];
         $packages = [];
         if (isset($request->waybillno) || $request->waybillno != '') {
-            // dd('yeah');
-            $request->validate([
-                'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
-            ]);
+            // dd('yeah'); TODO: remove waybill update since its an update
+            // $request->validate([
+            //     'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
+            // ]);
             //    dd('erer');
         }
         // dd($request, json_decode($request->packageSummary)[0],json_decode($request->packages));
@@ -2433,7 +2443,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor = FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                 'OfficeCode' => Auth::user()->OfficeCode,
                 'OfficeID' => Auth::user()->OfficeID,
-                'UPSShipmentNo' => $request->shippersAccountNumber,
+                'UPSShipmentNo' => $request->waybillno, // $request->shippersAccountNumber,
                 'BillToPartyCode' => $request->shippersAccountNumber,
                 'UPSTrackingNo' => null,
                 'ServiceLevel' => $request->packageType,
@@ -2532,59 +2542,59 @@ class ShipmentController extends Controller
             }
             //* update party FROM
             $fitExpressPartyFromDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
-            ->where('PartyType', 'shipFrom')->update([
-                'UPSCode' => $request->shippersAccountNumber,
-                'UPSAccountNumber' => $request->shippersAccountNumber,
-                'UPSID' => str::uuid(),
-                //TODO: get the right id
-                'CompanyName' => $request->shipFromName,
-                'VATNumber' => $request->shippersVATNo,
-                'ShipFromAttentionName' => $request->shipFromAttentionName,
-                'AddressLine1' => $request->shipFromAddressLineOne,
-                'AddressLine2' => $request->shipFromAddressLineTwo,
-                'City' => $request->shipFromCity ?? '',
-                'Province' => $request->shipFromProvinceState ?? '',
-                'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
-                'ProvinceID' => $request->shipFromProvinceStateID,
-                'PinCode' => $request->shipFromPostalZipCode,
-                'Country' => $request->shipFromCountryOrTerritory,
-                'CountryCode' => $request->shipFromCountryCode,
-                'CountryID' => $request->shipFromCountryId,
-                'ContactPerson' => $request->shipFromAttentionName,
-                'ContactPhoneNo' => $request->shipFromPhoneNumber,
-                'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
-                'ContractEmailID' => $request->shipFromEmail,
-                'ReferenceNo' => $request->shipFromPhoneNumber,
-                'LastModifiedBy' => $full_name,
-            ]);
+                ->where('PartyType', 'shipFrom')->update([
+                    'UPSCode' => $request->shippersAccountNumber,
+                    'UPSAccountNumber' => $request->shippersAccountNumber,
+                    'UPSID' => str::uuid(),
+                    //TODO: get the right id
+                    'CompanyName' => $request->shipFromName,
+                    'VATNumber' => $request->shippersVATNo,
+                    'ShipFromAttentionName' => $request->shipFromAttentionName,
+                    'AddressLine1' => $request->shipFromAddressLineOne,
+                    'AddressLine2' => $request->shipFromAddressLineTwo,
+                    'City' => $request->shipFromCity ?? '',
+                    'Province' => $request->shipFromProvinceState ?? '',
+                    'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
+                    'ProvinceID' => $request->shipFromProvinceStateID,
+                    'PinCode' => $request->shipFromPostalZipCode,
+                    'Country' => $request->shipFromCountryOrTerritory,
+                    'CountryCode' => $request->shipFromCountryCode,
+                    'CountryID' => $request->shipFromCountryId,
+                    'ContactPerson' => $request->shipFromAttentionName,
+                    'ContactPhoneNo' => $request->shipFromPhoneNumber,
+                    'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
+                    'ContractEmailID' => $request->shipFromEmail,
+                    'ReferenceNo' => $request->shipFromPhoneNumber,
+                    'LastModifiedBy' => $full_name,
+                ]);
 
             //* update party TO
             $fitExpressPartyToDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
-            ->where('PartyType', 'shipTo')->update([
-                'UPSCode' => $request->receiversAccountNumber,
-                'UPSAccountNumber' => $request->receiversAccountNumber,
-                'UPSID' => str::uuid(),
-                //TODO: get the right id
-                'CompanyName' => $request->shipToName,
-                'VATNumber' => $request->receiversVATNo,
-                'ShipFromAttentionName' => $request->shipToAttentionName,
-                'AddressLine1' => $request->shipToAddressLineOne,
-                'AddressLine2' => $request->shipToAddressLineTwo,
-                'City' => $request->shipToCity,
-                'Province' => $request->shipToProvinceState,
-                'ProvinceCode' => $request->shipToProvinceStateCode,
-                'ProvinceID' => $request->shipToProvinceStateID,
-                'PinCode' => $request->shipToPostalZipCode,
-                'Country' => $request->shipToCountryOrTerritory,
-                'CountryCode' => $request->shipToCountryCode,
-                'CountryID' => $request->shipToCountryID,
-                'ContactPerson' => $request->shipToAttentionName,
-                'ContactPhoneNo' => $request->shipToPhoneNumber,
-                'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
-                'ContractEmailID' => $request->shipToEmail,
-                'ReferenceNo' => $request->shipToPhoneNumber,
-                'LastModifiedBy' => $full_name,
-            ]);
+                ->where('PartyType', 'shipTo')->update([
+                    'UPSCode' => $request->receiversAccountNumber,
+                    'UPSAccountNumber' => $request->receiversAccountNumber,
+                    'UPSID' => str::uuid(),
+                    //TODO: get the right id
+                    'CompanyName' => $request->shipToName,
+                    'VATNumber' => $request->receiversVATNo,
+                    'ShipFromAttentionName' => $request->shipToAttentionName,
+                    'AddressLine1' => $request->shipToAddressLineOne,
+                    'AddressLine2' => $request->shipToAddressLineTwo,
+                    'City' => $request->shipToCity,
+                    'Province' => $request->shipToProvinceState,
+                    'ProvinceCode' => $request->shipToProvinceStateCode,
+                    'ProvinceID' => $request->shipToProvinceStateID,
+                    'PinCode' => $request->shipToPostalZipCode,
+                    'Country' => $request->shipToCountryOrTerritory,
+                    'CountryCode' => $request->shipToCountryCode,
+                    'CountryID' => $request->shipToCountryID,
+                    'ContactPerson' => $request->shipToAttentionName,
+                    'ContactPhoneNo' => $request->shipToPhoneNumber,
+                    'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
+                    'ContractEmailID' => $request->shipToEmail,
+                    'ReferenceNo' => $request->shipToPhoneNumber,
+                    'LastModifiedBy' => $full_name,
+                ]);
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
@@ -2738,11 +2748,12 @@ class ShipmentController extends Controller
             // if shipment is local
             // if ($request->serviceType == "Local") {
             // create local shipment waybill
-            $shipinfo = FIT_ExpressShipmentInfo::where('Id', $shipment)->select('UPSShipmentNo')->first();
-            $creation = [true, '', $shipinfo->UPSShipmentNo];
-            if($shipinfo->UPSShipmentNo != null ){
-                $creation = $this->processLocalShipment($shipment, $request->WaybillNo);
-            }
+            // $shipinfo = FIT_ExpressShipmentInfo::where('Id', $shipment)->select('UPSShipmentNo')->first();
+            // $creation = [true, '', $shipinfo->UPSShipmentNo];
+            // if($shipinfo->UPSShipmentNo == null ){
+            $creation = $this->processLocalShipment($shipment, $request->WaybillNo);
+            // }
+            // dd($shipinfo);
             // } else {
             //     // process shipment ups
             //     // $creation = $this->processShipment($shipment);
@@ -2754,9 +2765,16 @@ class ShipmentController extends Controller
                 Alert::warning($creation[1])->persistent(true, false);
                 return redirect()->back();
             } else {
-                // generate invoice
-                // send to aramex
-                $aramex = $this->processShipmentAramex($shipment, $creation[2]);
+                // generate aramex waybill
+                if ($request->serviceType != "Local") {
+                    // send to aramex
+                    $aramex = $this->processShipmentAramex($shipment, $creation[2]);
+
+                } else {
+                    $aramex = [true, ''];
+
+                }
+
                 if (!$aramex[0]) {
                     Alert::html(($aramex[1]))->persistent(true, false);
                     return redirect()->route('shipment.show', [$shipment]);
@@ -3212,10 +3230,19 @@ class ShipmentController extends Controller
             ]);
     }
 
-    public function confirmLocalWaybilID($waybillID)
+    public function confirmLocalWaybilID($waybillID = null)
     {
-        // if (!$request->ajax()) {
-        // $waybillID = $request->waybillID;
+
+        if (\request()->ajax()) {
+            $waybillID = \request()->waybillID;
+            $response = DB::table('FIT_ExpressShipmentInfo')
+                ->where('UPSShipmentNo', $waybillID)->exists();
+            if ($response) {
+                return response()->json([false, 'Waybill Already Exists !!']);
+            } else {
+                return response()->json([true, 'Waybill Not Found']);
+            }
+        }
 
         return DB::table('FIT_ExpressShipmentInfo')
             ->where('UPSShipmentNo', $waybillID)->exists();

@@ -127,7 +127,7 @@
                                         <option value="02" @if (old('packageType') == '02') selected @endif>My
                                             Packaging
                                         </option>
-                                        <option value="01" @if (old('packageType') == '01') selected @endif>UPS
+                                        <option value="01" @if (old('packageType') == '01') selected @endif>
                                             Express
                                             Envelope </option>
                                         {{-- <option value="21" @if (old('packageType') == '21') selected @endif>UPS Express Box --}}

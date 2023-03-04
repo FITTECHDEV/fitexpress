@@ -182,7 +182,8 @@ return [
 	 *					  “RPT” to get a streamed file
 	 */
 	'LabelInfo' => [
-		'ReportID' 		=> 9201,
+		'ReportID' 		=> 9202, // A4 pdf
+
 		'ReportType'	=> 'URL',
 	]
 ];

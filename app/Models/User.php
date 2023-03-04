@@ -100,4 +100,9 @@ class User extends Authenticatable implements JWTSubject
             ->pluck('BankCharges');
         return $bankCharges[0] ?? 0.025;
     }
+
+    public function shipment_count()
+    {
+        return FIT_ExpressShipmentInfo::where('CreatedBy', $this->user->LoginID)->count();
+    }
 }

@@ -34,7 +34,7 @@
                         <div class="card-body table-responsive">
                             <table class="table table-sm">
                                 <tr>
-                                    <th>Shiper's UPS Account No.</th>
+                                    <th>Shiper's Account No.</th>
                                     <td>{{$shipment_package->UPSShipmentNo ?? '-'}}</td>
                                 </tr>
                                 <tr>
@@ -101,7 +101,7 @@
                         <div class="card-body table-responsive">
                             <table class="table table-sm">
                                 <tr>
-                                    <th>Receivers's UPS Account No.</th>
+                                    <th>Receivers's Account No.</th>
                                     <td>{{$ship_to_party_details->UPSShipmentNo ?? '-'}}</td>
                                 </tr>
                                 <tr>
@@ -286,7 +286,7 @@
                                     <th>TOTAL AMOUNT PAYED</th>
                                     <td>{{$payment_details->BillingCurrencyCode}} {{number_format($payment_details->AmtPaid , 2)?? "-"}}</td>
                                 </tr>
-                                
+
                             </table>
                         </div>
                     </div>

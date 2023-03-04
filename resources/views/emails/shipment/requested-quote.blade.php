@@ -1,7 +1,7 @@
 @component('mail::message')
 # Dear Customer,
 
-Thanks for considering Freight In Time - UPS as your logistics partner. <br>
+Thanks for considering Freight In Time as your logistics partner. <br>
 Kindy find the Quotation for your shipment as below:
 
 <table border="1" style="border-collapse: collapse; width:80%">
