@@ -721,12 +721,14 @@ class ShipmentController extends Controller
                 return redirect()->route('shipment.show', [$fitExpressShipmentInfor->Id]);
             } else {
                 // generate aramex waybill
-                if ($request->serviceType != "Local") {
-                    // send to aramex
-                    $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
-                } else {
-                    $aramex = [true, ''];
-                }
+                // if ($request->serviceType != "Local") {
+                //     // send to aramex
+                //     $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
+                $aramex[0] = true;
+
+                // } else {
+                //     $aramex = [true, ''];
+                // }
 
                 if (!$aramex[0]) {
                     Alert::html($aramex[1])->persistent(true, false);
@@ -953,10 +955,10 @@ class ShipmentController extends Controller
                     'line2' => $shipment->ShipToAddressLine2,
                     'line3' => NULL,
                 ],
-                'shipping_date_time' => time() + 50000,
-                'due_date' => time() + 60000,
+                'shipping_date_time' => Carbon::now(),
+                'due_date' => NULL,
                 'comments' => NULL,
-                'pickup_location' => 'at reception',
+                'pickup_location' => Null,
                 // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
                 'product_type' => $this->getAramexDocumentType($shipment->TotalChgWeight)[0],
                 'customs_value_amount' => $this->getAramexDocumentType($shipment->TotalChgWeight)[1],
@@ -2766,14 +2768,14 @@ class ShipmentController extends Controller
                 return redirect()->back();
             } else {
                 // generate aramex waybill
-                if ($request->serviceType != "Local") {
-                    // send to aramex
-                    $aramex = $this->processShipmentAramex($shipment, $creation[2]);
+                // if ($request->serviceType != "Local") {
+                //     // send to aramex
+                //     $aramex = $this->processShipmentAramex($shipment, $creation[2]);
+                $aramex[0] = true;
+                // } else {
+                //     $aramex = [true, ''];
 
-                } else {
-                    $aramex = [true, ''];
-
-                }
+                // }
 
                 if (!$aramex[0]) {
                     Alert::html(($aramex[1]))->persistent(true, false);
@@ -3364,34 +3366,34 @@ class ShipmentController extends Controller
         $html2pdf->writeHTML($content);
 
         $parking_list_file_name = $data['WaybillNumber'] . '-parking-list.pdf';
-        $parking_list_local_path = public_path('parking-lists/' . $parking_list_file_name);
+        // $parking_list_local_path = public_path('parking-lists/' . $parking_list_file_name);
 
         // save to parkinglist folder F
-        $html2pdf->Output($parking_list_local_path, 'F');
+        $html2pdf->Output($parking_list_file_name, 'I');
 
-        $parking_list_remote_path = 'KE-UPS/Parking_Lists/' . $parking_list_file_name;
+        // $parking_list_remote_path = 'KE-UPS/Parking_Lists/' . $parking_list_file_name;
 
-        $parking_list_file_in_azure = Storage::disk('azure')->exists($parking_list_remote_path);
+        // $parking_list_file_in_azure = Storage::disk('azure')->exists($parking_list_remote_path);
 
-        if (!$parking_list_file_in_azure) {
-            Storage::disk('azure')->put($parking_list_remote_path, file_get_contents($parking_list_local_path));
-        }
+        // if (!$parking_list_file_in_azure) {
+        //     Storage::disk('azure')->put($parking_list_remote_path, file_get_contents($parking_list_local_path));
+        // }
 
         # update db
-        $data = [
-            'shipmentID' => $shipmentID,
-            'description' => 'ParkingList',
-            'documentName' => $parking_list_file_name,
-            'documentPath' => $parking_list_remote_path,
-            'user' => Auth::user()->full_name,
-        ];
+        // $data = [
+        //     'shipmentID' => $shipmentID,
+        //     'description' => 'ParkingList',
+        //     'documentName' => $parking_list_file_name,
+        //     'documentPath' => $parking_list_remote_path,
+        //     'user' => Auth::user()->full_name,
+        // ];
 
-        $this->processDocument($data);
+        // $this->processDocument($data);
 
-        Alert::success('Success', 'Parkinglist Generated')->persistent(false, true);
+        //Alert::success('Success', 'Parkinglist Generated')->persistent(false, true);
 
         //unlink from local storage
-        File::delete($parking_list_local_path);
+        // File::delete($parking_list_local_path);
 
         return redirect()->back();
     }
@@ -3456,38 +3458,77 @@ class ShipmentController extends Controller
 
         $invoice_file_name = $data['WaybillNumber'] . '-invoice.pdf';
 
-        $invoice_local_path = public_path('invoices/' . $invoice_file_name);
+        // $invoice_local_path = public_path('invoices/' . $invoice_file_name);
 
         // save to invoice folder F
-        $html2pdf->Output($invoice_local_path, 'F');
+        $html2pdf->Output($invoice_file_name, 'I');
 
-        # delete barcode
+        // # delete barcode
         File::delete($barcode_path);
 
-        $invoice_remote_path = 'KE-UPS/Invoices/' . $invoice_file_name;
+        // $invoice_remote_path = 'KE-UPS/Invoices/' . $invoice_file_name;
 
-        $invoice_file_in_azure = Storage::disk('azure')->exists($invoice_remote_path);
+        // $invoice_file_in_azure = Storage::disk('azure')->exists($invoice_remote_path);
 
-        if (!$invoice_file_in_azure) {
-            Storage::disk('azure')->put($invoice_remote_path, file_get_contents($invoice_local_path));
+        // if (!$invoice_file_in_azure) {
+        //     Storage::disk('azure')->put($invoice_remote_path, file_get_contents($invoice_local_path));
+        // }
+
+        // # update db
+        // $data = [
+        //     'shipmentID' => $shipmentID,
+        //     'description' => 'Invoice',
+        //     'documentName' => $invoice_file_name,
+        //     'documentPath' => $invoice_remote_path,
+        //     'user' => Auth::user()->full_name,
+        // ];
+
+        // $this->processDocument($data);
+
+        // Alert::success('Success', 'Invoice Generated')->persistent(false, true);
+        // //unlink from local storage
+        // File::delete($invoice_local_path);
+
+        // return redirect()->back();
+    }
+
+    public function uploadScans(Request $request)
+    {
+        if ($request->hasFile('file')) {
+
+            $file = $request->file('file');
+            $name = $request->name;
+            $shipmentID = $request->shipmentID;
+
+            $filename = $file->getClientOriginalName();
+            $path = $file->move(storage_path('invoices'), $filename);
+            $folder = ($name == 'invoice') ? 'Invoices' : 'Parking_Lists';
+            $invoice_remote_path = 'KE-UPS/'.$folder.'/'. $filename;
+            // $invoice_file_in_azure = Storage::disk('azure')->exists($invoice_remote_path);
+
+            // if (!$invoice_file_in_azure) {
+                Storage::disk('azure')->put($invoice_remote_path, file_get_contents($path));
+            // }
+
+            # update db
+            $data = [
+                'shipmentID' => $shipmentID,
+                'description' => $name,
+                'documentName' => $filename,
+                'documentPath' => $invoice_remote_path,
+                'user' => Auth::user()->full_name,
+            ];
+
+            $this->processDocument($data);
+
+            // //unlink from local storage
+            // File::delete($invoice_local_path);
+
+
+            return response()->json(['success' => true, 'path' => $path, 'message' => 'File uploaded successfully !!']);
         }
 
-        # update db
-        $data = [
-            'shipmentID' => $shipmentID,
-            'description' => 'Invoice',
-            'documentName' => $invoice_file_name,
-            'documentPath' => $invoice_remote_path,
-            'user' => Auth::user()->full_name,
-        ];
-
-        $this->processDocument($data);
-
-        Alert::success('Success', 'Invoice Generated')->persistent(false, true);
-        //unlink from local storage
-        File::delete($invoice_local_path);
-
-        return redirect()->back();
+        return response()->json(['success' => false, 'path' => '', 'message' => 'File not found']);
     }
 
     public function generateBarcodePNG($code)

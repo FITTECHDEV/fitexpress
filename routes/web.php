@@ -472,6 +472,8 @@ Route::get('validate', function (Request $request) {
 Route::get('generate/{type}/{id}', [ShipmentController::class, 'genereateDocument'])
     ->middleware(['signed', 'auth'])->name('generate.document');
 
+Route::post('upload/scans', [ShipmentController::class, 'uploadScans'])
+    ->middleware(['auth'])->name('upload.scans');
 /**
  * ARAMEX
  */

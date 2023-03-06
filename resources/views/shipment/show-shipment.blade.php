@@ -859,27 +859,45 @@
                                     @endif
                                 </td>
                             </tr>
-                            @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first() ||
-                            !$shipment_documents->where('DocumentType', 'Invoice')->first())
+                            {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first() || !$shipment_documents->where('DocumentType', 'Invoice')->first()) --}}
                             <tr>
                                 <th>Invoice | Packing List</th>
                                 <td>
                                     <div class="row">
-                                        @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first())
-                                        <div class="col-md-6">Parking List <a
-                                                href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}"><span
-                                                    class="fa fa-refresh" title="Generate"></span></a></div>
-                                        @endif
+                                        {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first()) --}}
+                                        <div class="col-md-3"><a
+                                            target="__blank"
+                                                href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}">Parking List <span
+                                                    class="fa fa-refresh mb-2" title="Generate"></span></a>
+                                           <br>
+                                            <a target="__blank" href="{{ URL::signedRoute('generate.document', ['invoice', $shipment_package->Id]) }}">Invoice <span
+                                                    class="fa fa-refresh" title="Generate"></span></a>
+                                            </div>
+                                        {{-- @endif --}}
 
-                                        @if (!$shipment_documents->where('DocumentType', 'Invoice')->first())
-                                        <div class="col-md-6">Invoice <a
-                                                href="{{ URL::signedRoute('generate.document', ['invoice', $shipment_package->Id]) }}"><span
-                                                    class="fa fa-refresh" title="Generate"></span></a></div>
-                                        @endif
+                                        {{-- @if (!$shipment_documents->where('DocumentType', 'Invoice')->first()) --}}
+                                        <div class="col-md-9">
+                                            <div class="">
+                                                <div class="">
+                                                    <form id="upload-form" enctype="multipart/form-data">
+                                                        <input type="hidden" name="shipmentID" value="{{ $shipment_package->Id }}">
+                                                        <input type="file" name="file" it="file" class="mb-1"> <br>
+                                                        <select name="name" id="name" class="">
+                                                            <option value="">Type</option>
+                                                            <option value="ParkingList">ParkingList</option>
+                                                            <option value="Invoice">Invoice</option>
+                                                        </select>
+                                                        <button type="submit" name="upload" id="upload" class="btn btn-sm btn-outline-success p-1">Upload File</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        {{-- @endif --}}
                                     </div>
                                 </td>
                             </tr>
-                            @endif
+                            {{-- @endif --}}
 
                             <tr>
                                 <th class="mb-0">Attachment(s) <br>
@@ -1092,6 +1110,39 @@
         let bank_charges = `{{ $user->bankCharges() }}`;
         $(document).ready(function () {
 
+            $('#upload-form').submit(function(event) {
+                event.preventDefault(); // Prevent page from refreshing on form submission
+                var formData = new FormData(this); // Create FormData object to store file data
+                if($('#file').val() == ''){
+                    alert('Upload file !!');
+                }else if($('#name').val() == ''){
+                    alert('File Type is Required !!');
+                }else{
+                    $('#upload').attr('disabled', true).html('...uploading !!');
+                    $.ajax({
+                        url: '/upload/scans', // URL of server-side file upload script
+                        type: 'POST',
+                        data: formData,
+                        processData: false, // Disable automatic processing of data for jQuery
+                        contentType: false, // Disable automatic content type header for jQuery
+                        success: function(response) {
+                            $('#upload').attr('disabled', false).html('Upload File');
+                            if (response.success) {
+                                alert(response.message);
+                                location.reload();
+                            }else{
+                                alert(response.message)
+                            }
+                            console.log('File uploaded successfully'); // Handle success response
+                        },
+                        error: function(jqXHR, textStatus, errorMessage) {
+                            $('#upload').attr('disabled', false).html('Upload File');
+                        console.log('File upload failed: ' + errorMessage); // Handle error response
+                        }
+                    });
+                }
+            });
+
             let cancelReasons = JSON.parse(@json($cancelShipmentReasons));
             let data = {
                         "cancelReason": $('#cancelReason option:selected').text(),
@@ -1267,9 +1318,10 @@
             });*/
             /*Disable all inputs*/
             $("form :input").not(
-                "[name=next],[name=cancelReason], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]").prop(
+                "[name=shipmentID],[name=upload],[name=file],[name=name],[name=next],[name=cancelReason], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]").prop(
                 "disabled", true);
             $("#emilAddressess_tag").prop('disabled', false);
+            $("#name").prop('disabled', false);
             /*Number input formatter*/
             document.querySelector('.number_input').addEventListener('focus', function (evt) {
                 evt.target.select();
