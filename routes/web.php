@@ -479,6 +479,7 @@ Route::post('upload/scans', [ShipmentController::class, 'uploadScans'])
  */
 Route::group(['prefix' => 'aramex'], function () {
     Route::post('validate-address', [AramexController::class, 'validateShipmentAddress'])->name('aramex.validateAddress');
+    Route::get('track', [AramexController::class, 'track'])->name('aramex.track');
 });
 
 /**
@@ -1981,7 +1982,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
                             "shipper_reference": "FEK2300008",
                             "consignee_reference": "ConG-Ref-01"
                         }', true);
-// dd($shipme);
+    // dd($shipme);
         $callResponse = Aramex::createShipment($shipme);
 
 

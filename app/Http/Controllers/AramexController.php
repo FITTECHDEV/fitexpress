@@ -30,7 +30,24 @@ class AramexController extends Controller
             Log::info($ex->getMessage());
             return response()->json(['status' => 0, 'message' => 'Please check your inputs and try again.'], 400);
         }
+    }
 
+    public function track(Request $request)
+    {
+        $shipments = [
+            $request->ProcessedShipmentID
+        ];
+        try {
 
+            $data = Aramex::trackShipments($shipments);
+            if (!$data->error){
+                dd($data, 'With Error');
+            }else {
+                dd($data, 'No Error');
+            }
+
+        } catch (Exception $ex) {
+            Log::warning($ex->getMessage());
+        }
     }
 }

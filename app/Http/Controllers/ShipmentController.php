@@ -723,8 +723,8 @@ class ShipmentController extends Controller
                 // generate aramex waybill
                 // if ($request->serviceType != "Local") {
                 //     // send to aramex
-                //     $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
-                $aramex[0] = true;
+                    $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
+
 
                 // } else {
                 //     $aramex = [true, ''];
@@ -955,10 +955,10 @@ class ShipmentController extends Controller
                     'line2' => $shipment->ShipToAddressLine2,
                     'line3' => NULL,
                 ],
-                'shipping_date_time' => Carbon::now(),
-                'due_date' => NULL,
+                'shipping_date_time' => time() + 50000,
+                'due_date' => time() + 60000,
                 'comments' => NULL,
-                'pickup_location' => Null,
+                'pickup_location' => 'at reception',
                 // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
                 'product_type' => $this->getAramexDocumentType($shipment->TotalChgWeight)[0],
                 'customs_value_amount' => $this->getAramexDocumentType($shipment->TotalChgWeight)[1],
@@ -2770,8 +2770,8 @@ class ShipmentController extends Controller
                 // generate aramex waybill
                 // if ($request->serviceType != "Local") {
                 //     // send to aramex
-                //     $aramex = $this->processShipmentAramex($shipment, $creation[2]);
-                $aramex[0] = true;
+                    $aramex = $this->processShipmentAramex($shipment, $creation[2]);
+
                 // } else {
                 //     $aramex = [true, ''];
 
