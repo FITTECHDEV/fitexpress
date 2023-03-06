@@ -13,6 +13,12 @@
             </a>
         </li>
         @if (Auth::User()->userProfile->isAdmin())
+        <li class="nav-item {{ \request()->is('/processing') ? 'active' : '' }}">
+            <a class="nav-link active" href="{{ route('processing.index') }}">
+                <i class="fa fa-send-o menu-icon"></i>
+                <span class="menu-title">Processing</span>
+            </a>
+        </li>
         <li class="nav-item {{ \request()->is('/admin-dashboard') ? 'active' : '' }}">
             <a class="nav-link active" href="{{ URL::signedRoute('admin_dashboard') }}">
                 <i class="mdi mdi-view-dashboard menu-icon"></i>

@@ -5,6 +5,7 @@ use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\SCMController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\ProcessingController;
 use App\Mail\ShipmentWeighed;
 use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
@@ -479,6 +480,14 @@ Route::post('upload/scans', [ShipmentController::class, 'uploadScans'])
  */
 Route::group(['prefix' => 'aramex'], function () {
     Route::post('validate-address', [AramexController::class, 'validateShipmentAddress'])->name('aramex.validateAddress');
+});
+
+
+/**
+ * PROCESSING LINKS
+ */
+Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
+    Route::get('/', [ProcessingController::class, 'index'])->name('processing.index');
 });
 
 /**

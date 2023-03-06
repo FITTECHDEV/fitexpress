@@ -63,7 +63,8 @@ class FIT_ExpressShipmentInfo extends Model
         $officeInitial = Auth::user()->OfficeCode[0];
 
         $y = date('y');
-        $pre_ship_code = 'FE' . $officeInitial . '' . $y;
+
+        $pre_ship_code = 'KED'. $y;
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)
@@ -99,6 +100,36 @@ class FIT_ExpressShipmentInfo extends Model
     public function fit_express_documents()
     {
         return $this->hasMany(FIT_ExpressDocument::class, 'ExpressShipmentInfoID', 'Id');
+    }
+
+
+    public function cleanStats($stats)
+    {
+        $output = ['PendingProcessing' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
+
+        foreach ($stats as $key => $stat) {
+            switch ($stat->ShipmentStatus) {
+                case 'PendingProcessing':
+                    $output['PendingProcessing'] = $stat->StatusCount;
+                    break;
+                case 'PendingCancel':
+                    $output['PendingCancel'] = $stat->StatusCount;
+                    break;
+                case 'Submitted':
+                    $output['Submitted'] = $stat->StatusCount;
+                    break;
+                case 'Delivered':
+                    $output['Delivered'] = $stat->StatusCount;
+                    break;
+                case 'Cancelled':
+                    $output['Cancelled'] = $stat->StatusCount;
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return $output;
     }
 
 }

@@ -110,40 +110,12 @@ class ShipmentController extends Controller
         }
 
         $shipments = $shipments->get();
-        // dd($user->full_name,$shipments);
-        $shipments = $this->cleanStats($shipments);
-
+        $ship = new FIT_ExpressShipmentInfo();
+        $shipments = $ship->cleanStats($shipments);
         return view('shipment.index', ['total' => $total->count(), 'shipments' => $shipments, 'user' => $user]);
     }
 
-    public function cleanStats($stats)
-    {
-        $output = ['PendingProcessing' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
 
-        foreach ($stats as $key => $stat) {
-            switch ($stat->ShipmentStatus) {
-                case 'PendingProcessing':
-                    $output['PendingProcessing'] = $stat->StatusCount;
-                    break;
-                case 'PendingCancel':
-                    $output['PendingCancel'] = $stat->StatusCount;
-                    break;
-                case 'Submitted':
-                    $output['Submitted'] = $stat->StatusCount;
-                    break;
-                case 'Delivered':
-                    $output['Delivered'] = $stat->StatusCount;
-                    break;
-                case 'Cancelled':
-                    $output['Cancelled'] = $stat->StatusCount;
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        return $output;
-    }
 
 
     /**
@@ -468,6 +440,7 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
             $fitExpressShipmentInfor->IsInsured = $packageSummary->isInsured;
             $fitExpressShipmentInfor->ShipmentStatus = 'PendingProcessing';
+            $fitExpressShipmentInfor->ProcessingStatus = 'PendingProcessing';
             $fitExpressShipmentInfor->ServiceType = $request->serviceType;
             $fitExpressShipmentInfor->CreatedBy = $authUser->full_name;
             $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
@@ -2468,6 +2441,7 @@ class ShipmentController extends Controller
                 'ShipmentReferenceNo2' => $request->referenceTwo,
                 'IsInsured' => $packageSummary->isInsured,
                 'ShipmentStatus' => 'PendingProcessing',
+                'ProcessingStatus' => 'PendingProcessing',
                 'LastModifiedBy' => $full_name,
                 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
                 'SurchargeType' => ($request->surchargeType) ?? '',
