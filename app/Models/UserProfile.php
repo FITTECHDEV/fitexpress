@@ -33,5 +33,34 @@ class UserProfile extends Model
         return $this->IsManager ?? 0;
     }
 
+    public function exportManual()
+    {
+        return $this->CreateLocalWaybillNo ?? 0;
+    }
+
+     public function localAWB()
+    {
+        return $this->LocalAWB ?? 0;
+    }
+
+     public function scmIntergration()
+    {
+        return ($this->isManager() && $this->isAdmin()) ?? 0;
+    }
+
+    public function canCancelShipment()
+    {
+        return $this->CancelShipment ?? 0;
+    }
+
+     public function canCreateShipment()
+    {
+        return $this->CreateShipment ?? 0;
+    }
+
+    public function viewServiceProviderAWB()
+    {
+        return $this->isAdmin();
+    }
 
 }

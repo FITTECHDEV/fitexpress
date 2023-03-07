@@ -164,7 +164,7 @@ class ShipmentController extends Controller
         $user = Auth::user();
 
         // user authorization
-        if (!$user->canCreateShipment()) {
+        if (!$user->userProfile->canCreateShipment()) {
             abort(403);
         }
         // shipment configuration
@@ -2395,7 +2395,7 @@ class ShipmentController extends Controller
         }
         $user = Auth::user();
 
-        if (!$user->canCreateShipment()) {
+        if (!$user->userProfile->canCreateShipment()) {
             $view = 'shipment.show-shipment';
         }
 
@@ -3162,7 +3162,7 @@ class ShipmentController extends Controller
     public function cancelShipment(Request $request)
     {
         // check authorization
-        if (!Auth::user()->canCancelShipment() && !empty($request->shipmentID)) {
+        if (!Auth::user()->userProfile->canCancelShipment() && !empty($request->shipmentID)) {
             Alert::warning('You are unauthorised to cancel shipmets. !!')->persistent(true, false);
             return redirect()->back();
         }

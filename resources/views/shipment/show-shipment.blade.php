@@ -25,7 +25,7 @@
                 strtoupper($shipment_package->ShipmentStatus) }}</span></span>
         {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         --}}
-        @if ($user->canCancelShipment() && $shipment_package->ShipmentStatus != 'Cancelled' &&
+        @if ($user->userProfile->canCancelShipment() && $shipment_package->ShipmentStatus != 'Cancelled' &&
         $shipment_package->ShipmentStatus != 'Delivered')
         <a href="#" class="btn btn-sm btn-outline-warning  ml-1 float-right" data-toggle="modal"
             data-target="#cancelShipmentModal">
@@ -62,7 +62,7 @@
             </div>
         </div>
         @endif
-        @if ($user->canCreateShipment())
+        @if ($user->userProfile->canCreateShipment())
         {{-- <a href="{{ route('shipment.create',['shipmentType'=> $shipment_package->ServiceType]) }}"
             class="btn btn-primary btn-sm ml-1 float-right"><i class="icon-plus"></i> New</a> --}}
         {{-- <div class="dropdown show float-right ml-2 ml-0">
@@ -79,11 +79,18 @@
                     href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i
                         class="mdi mdi-truck-delivery"></i> Local</a>
             </div>
-        </div> --}}
+            </div> --}}
         @endif
-        <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
+    </div>
+    <div class="col">
+        @isset($shipment_package->UPSShipmentNo)
+            <b>Shipment NO:</b> {{ $shipment_package->UPSShipmentNo }}
+        @endisset
+    </div>
+    <div class="col">
+        <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
     </div>
 </div>
 <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}">
@@ -783,7 +790,7 @@
                                         @else
                                         <a href="/azure/AWB/{{ $product_details[0]->AWBFileName ?? $shipment_package->UPSTrackingNo.'-AWB.gif'}}"
                                             target="_blank">
-                                            Preview <span class="mdi mdi-download" data-toggle="tooltip"
+                                            {{ $shipment_package->UPSShipmentNo }} <span class="mdi mdi-download" data-toggle="tooltip"
                                                 title="Preview"></span>
                                         </a>
                                         @endif
@@ -851,10 +858,9 @@
                                 <td>
                                     @if ($shipment_package->ShipmentStatus === 'Submitted' ||
                                     $shipment_package->ShipmentStatus === 'Delivered')
-                                    {{ $payment_details->ReceiptNo }}
+
                                     <a href="/azure/Receipt/{{ $payment_details->ReceiptNo }}-Receipt.pdf"
-                                        target="_blank">
-                                        <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                        target="_blank"> {{ $payment_details->ReceiptNo }} <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                     </a>
                                     @endif
                                 </td>
@@ -912,7 +918,7 @@
                                         @forelse($shipment_documents as $document)
                                         <li class="">
                                             {{ $document->Name }}
-                                            @if ($document->DocumentType == 'AramexAWB')
+                                            @if ($document->DocumentType == 'AramexAWB' && $user->userProfile->viewServiceProviderAWB() )
                                             <a href="{{$document->FilePath}}"
                                                 target="_blank">
                                                 <span class="mdi mdi-download" data-toggle="tooltip"

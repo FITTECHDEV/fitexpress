@@ -26,7 +26,7 @@
         <h3 class="border border-info rounded">{{ucfirst($shipmentConfig['ServiceType']) }} Shipment</h3>
     </div>
     <div class="col">
-       {{-- @if($user->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
+       {{-- @if($user->userProfile->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1"><i class="icon-plus"></i>
         New</a>
         @endif --}}
