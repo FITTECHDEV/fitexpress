@@ -711,7 +711,7 @@ class ShipmentController extends Controller
             $creation = $this->generateFITAWB($fitExpressShipmentInfor->Id, $request->waybillno);
             // } else {
             //     // process shipment ups
-            //     // $creation = $this->processShipment($fitExpressShipmentInfor->Id);
+            //     // $creation = $this->processShipmentUPS($fitExpressShipmentInfor->Id);
             // $creation[0] = true;
             //     $creation[2] = $ship->localTrackingNo(); // unique number
             // }
@@ -932,7 +932,6 @@ class ShipmentController extends Controller
 
             ]);
 
-
         } catch (Exception $ex) {
             return [false, $ex->getMessage()];
         }
@@ -976,6 +975,209 @@ class ShipmentController extends Controller
             return [true, 'Shipment Created !!', $shipmentId];
         }
 
+    }
+
+    public function processShipmentAramexManual(){
+
+        $soapClient = new SoapClient('https://ws.aramex.net/ShippingAPI.V2/Shipping/Service_1_0.svc?singleWsdl');
+
+
+        $params = array(
+            'Shipments' => array(
+                'Shipment' => array(
+                    'Shipper' => [
+                        'Reference1' => '',
+                        'Reference2' => '',
+                        'AccountNumber' => '',
+                        'PartyAddress' => [
+                            'Line1' => '',
+                            'Line2' => '',
+                            'Line3' => '',
+                            'City' => '',
+                            'StateOrProvinceCode' => '',
+                            'PostCode' => '',
+                            'CountryCode' => ''
+                    ],
+                        'Contact' => [
+                            'Department' => '',
+                            'PersonName' => '',
+                            'Title' => '',
+                            'CompanyName' => '',
+                            'PhoneNumber1' => '',
+                            'PhoneNumber1Ext' => '',
+                            'PhoneNumber2' => '',
+                            'PhoneNumber2Ext' => '',
+                            'FaxNumber' => '',
+                            'CellPhone' => '',
+                            'EmailAddress' => '',
+                            'Type' => ''
+                        ],
+                    ],
+
+                    'Consignee' => array(
+                        'Reference1' => '',
+                        'Reference2' => '',
+                        'AccountNumber' => '',
+                        'PartyAddress' => array(
+                            'Line1' => '',
+                            'Line2' => '',
+                            'Line3' => '',
+                            'City' => '',
+                            'StateOrProvinceCode' => '',
+                            'PostCode' => '',
+                            'CountryCode' => ''
+                        ),
+
+                        'Contact' => array(
+                            'Department' => '',
+                            'PersonName' => '',
+                            'Title' => 'Mr.',
+                            'CompanyName' => '',
+                            'PhoneNumber1' => '',
+                            'PhoneNumber1Ext' => '',
+                            'PhoneNumber2' => '',
+                            'PhoneNumber2Ext' => '',
+                            'FaxNumber' => '',
+                            'CellPhone' => '',
+                            //required
+                            'EmailAddress' => '',
+                            'Type' => ''
+                        ),
+                    ),
+
+                    'ThirdParty' => array(
+                        'Reference1' => '',
+                        'Reference2' => '',
+                        'AccountNumber' => '',
+                        'PartyAddress' => array(
+                            'Line1' => '',
+                            'Line2' => '',
+                            'Line3' => '',
+                            'City' => '',
+                            'StateOrProvinceCode' => '',
+                            'PostCode' => '',
+                            'CountryCode' => ''
+                        ),
+                        'Contact' => array(
+                            'Department' => '',
+                            'PersonName' => '',
+                            'Title' => '',
+                            'CompanyName' => '',
+                            'PhoneNumber1' => '',
+                            'PhoneNumber1Ext' => '',
+                            'PhoneNumber2' => '',
+                            'PhoneNumber2Ext' => '',
+                            'FaxNumber' => '',
+                            'CellPhone' => '',
+                            'EmailAddress' => '',
+                            'Type' => ''
+                        ),
+                    ),
+
+                    'Reference1' => '',
+                    'Reference2' => '',
+                    'Reference3' => '',
+                    'ForeignHAWB' => '',
+                    // unique
+                    'TransportType' => 0,
+                    'ShippingDateTime' => time(),
+                    'DueDate' => time(),
+                    'PickupLocation' => 'at reception',
+                    'PickupGUID' => '',
+                    'Comments' => '',
+                    'AccountingInstrcutions' => '',
+                    'OperationsInstructions' => '',
+
+                    'Details' => array(
+                        'Dimensions' => array(
+                            'Length' => 0,
+                            'Width' => 0,
+                            'Height' => 0,
+                            'Unit' => 'cm',
+
+                        ),
+
+                        'ActualWeight' => array(
+                            'Value' => 0,
+                            'Unit' => 'Kg'
+                        ),
+
+                        'ProductGroup' => 'EXP',
+                        'ProductType' => 'PDX',
+                        'PaymentType' => 'P',
+
+                        'PaymentOptions' => '',
+                        'Services' => '',
+                        'NumberOfPieces' => 1,
+                        'DescriptionOfGoods' => '',
+                        'GoodsOriginCountry' => '',
+
+                        'CashOnDeliveryAmount' => array(
+                            'Value' => 0,
+                            'CurrencyCode' => ''
+                        ),
+
+                        'InsuranceAmount' => array(
+                            'Value' => 0,
+                            'CurrencyCode' => ''
+                        ),
+
+                        'CollectAmount' => array(
+                            'Value' => 0,
+                            'CurrencyCode' => ''
+                        ),
+
+                        'CashAdditionalAmount' => array(
+                            'Value' => 0,
+                            'CurrencyCode' => ''
+                        ),
+
+                        'CashAdditionalAmountDescription' => '',
+
+                        'CustomsValueAmount' => array(
+                            'Value' => 0,
+                            'CurrencyCode' => ''
+                        ),
+
+                        'Items' => array()
+                    ),
+                ),
+            ),
+
+            'ClientInfo' => array(
+                'AccountCountryCode' => 'KE',
+                'AccountEntity' => 'NBO',
+                'AccountNumber' => '75443',
+                'AccountPin' => '432432',
+                'UserName' => 'amay@freight-in-time.com',
+                'Password' => 'Fre!ght@F!T#2023',
+                'Version' => 'v1.0',
+                'Source' => NULL
+            ),
+
+            'Transaction' => array(
+                'Reference1' => '',
+                'Reference2' => '',
+                'Reference3' => '',
+                'Reference4' => '',
+                'Reference5' => '',
+            ),
+            'LabelInfo' => array(
+                'ReportID' => 9729, // 9201
+                'ReportType' => 'URL',
+            ),
+        );
+
+        $params['Shipments']['Shipment']['Details']['Items'][] = array(
+            'PackageType' => 'Box',
+            'Quantity' => 2,
+            'Weight' => array(
+                'Value' => 0.5,
+                'Unit' => 'Kg',
+            ),
+            'Comments' => 'Test Shipment',
+            'Reference' => 'TEST'
+        );
     }
 
     public function getAramexDocumentType($packageWeight)
@@ -1175,7 +1377,7 @@ class ShipmentController extends Controller
         return $response;
     }
 
-    public function processShipment($shipment = null)
+    public function processShipmentUPS($shipment = null)
     {
         $account = Auth::user();
         //* DICTIONARY
@@ -1610,10 +1812,10 @@ class ShipmentController extends Controller
             'fitwidth' => true,
             'cellfitalign' => '',
             'border' => false,
-            'hpadding' => 'auto',
-            'vpadding' => 'auto',
+            'hpadding' => '5',
+            'vpadding' => '5',
             'fgcolor' => array(0, 0, 0),
-            'bgcolor' => array(247, 249, 250),
+            'bgcolor' => array(),
             'text' => true,
             'font' => 'helvetica',
             'fontsize' => 8,
@@ -1626,9 +1828,10 @@ class ShipmentController extends Controller
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
 
         $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
-        $html2pdf->SetAutoPageBreak(TRUE, 0);
-        $html2pdf->setFontSubsetting(false);
-        $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
+        // $html2pdf->SetAutoPageBreak(TRUE, 0);
+        // $html2pdf->setFontSubsetting(false);
+        // $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
+        $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, 80, 25, 0.4, $style, "N"]);
 
         // pdf view
         $content = view('docs.cashSale', [
@@ -2717,7 +2920,7 @@ class ShipmentController extends Controller
             // }
             // } else {
             //     // process shipment ups
-            //     // $creation = $this->processShipment($shipment);
+            //     // $creation = $this->processShipmentUPS($shipment);
             // $creation[0] = true;
             //     $creation[2] = $ship->localTrackingNo(); // unique number
             // }
