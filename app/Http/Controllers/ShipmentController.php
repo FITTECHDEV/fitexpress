@@ -915,6 +915,7 @@ class ShipmentController extends Controller
                 'shipping_date_time' => time() + 50000,
                 'due_date' => time() + 60000,
                 'comments' => NULL,
+                'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM': NULL,
                 'pickup_location' => 'at reception',
                 // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
                 'product_type' => $this->getAramexDocumentType($shipment->TotalChgWeight)[0],
@@ -977,208 +978,7 @@ class ShipmentController extends Controller
 
     }
 
-    public function processShipmentAramexManual(){
 
-        $soapClient = new SoapClient('https://ws.aramex.net/ShippingAPI.V2/Shipping/Service_1_0.svc?singleWsdl');
-
-
-        $params = array(
-            'Shipments' => array(
-                'Shipment' => array(
-                    'Shipper' => [
-                        'Reference1' => '',
-                        'Reference2' => '',
-                        'AccountNumber' => '',
-                        'PartyAddress' => [
-                            'Line1' => '',
-                            'Line2' => '',
-                            'Line3' => '',
-                            'City' => '',
-                            'StateOrProvinceCode' => '',
-                            'PostCode' => '',
-                            'CountryCode' => ''
-                    ],
-                        'Contact' => [
-                            'Department' => '',
-                            'PersonName' => '',
-                            'Title' => '',
-                            'CompanyName' => '',
-                            'PhoneNumber1' => '',
-                            'PhoneNumber1Ext' => '',
-                            'PhoneNumber2' => '',
-                            'PhoneNumber2Ext' => '',
-                            'FaxNumber' => '',
-                            'CellPhone' => '',
-                            'EmailAddress' => '',
-                            'Type' => ''
-                        ],
-                    ],
-
-                    'Consignee' => array(
-                        'Reference1' => '',
-                        'Reference2' => '',
-                        'AccountNumber' => '',
-                        'PartyAddress' => array(
-                            'Line1' => '',
-                            'Line2' => '',
-                            'Line3' => '',
-                            'City' => '',
-                            'StateOrProvinceCode' => '',
-                            'PostCode' => '',
-                            'CountryCode' => ''
-                        ),
-
-                        'Contact' => array(
-                            'Department' => '',
-                            'PersonName' => '',
-                            'Title' => 'Mr.',
-                            'CompanyName' => '',
-                            'PhoneNumber1' => '',
-                            'PhoneNumber1Ext' => '',
-                            'PhoneNumber2' => '',
-                            'PhoneNumber2Ext' => '',
-                            'FaxNumber' => '',
-                            'CellPhone' => '',
-                            //required
-                            'EmailAddress' => '',
-                            'Type' => ''
-                        ),
-                    ),
-
-                    'ThirdParty' => array(
-                        'Reference1' => '',
-                        'Reference2' => '',
-                        'AccountNumber' => '',
-                        'PartyAddress' => array(
-                            'Line1' => '',
-                            'Line2' => '',
-                            'Line3' => '',
-                            'City' => '',
-                            'StateOrProvinceCode' => '',
-                            'PostCode' => '',
-                            'CountryCode' => ''
-                        ),
-                        'Contact' => array(
-                            'Department' => '',
-                            'PersonName' => '',
-                            'Title' => '',
-                            'CompanyName' => '',
-                            'PhoneNumber1' => '',
-                            'PhoneNumber1Ext' => '',
-                            'PhoneNumber2' => '',
-                            'PhoneNumber2Ext' => '',
-                            'FaxNumber' => '',
-                            'CellPhone' => '',
-                            'EmailAddress' => '',
-                            'Type' => ''
-                        ),
-                    ),
-
-                    'Reference1' => '',
-                    'Reference2' => '',
-                    'Reference3' => '',
-                    'ForeignHAWB' => '',
-                    // unique
-                    'TransportType' => 0,
-                    'ShippingDateTime' => time(),
-                    'DueDate' => time(),
-                    'PickupLocation' => 'at reception',
-                    'PickupGUID' => '',
-                    'Comments' => '',
-                    'AccountingInstrcutions' => '',
-                    'OperationsInstructions' => '',
-
-                    'Details' => array(
-                        'Dimensions' => array(
-                            'Length' => 0,
-                            'Width' => 0,
-                            'Height' => 0,
-                            'Unit' => 'cm',
-
-                        ),
-
-                        'ActualWeight' => array(
-                            'Value' => 0,
-                            'Unit' => 'Kg'
-                        ),
-
-                        'ProductGroup' => 'EXP',
-                        'ProductType' => 'PDX',
-                        'PaymentType' => 'P',
-
-                        'PaymentOptions' => '',
-                        'Services' => '',
-                        'NumberOfPieces' => 1,
-                        'DescriptionOfGoods' => '',
-                        'GoodsOriginCountry' => '',
-
-                        'CashOnDeliveryAmount' => array(
-                            'Value' => 0,
-                            'CurrencyCode' => ''
-                        ),
-
-                        'InsuranceAmount' => array(
-                            'Value' => 0,
-                            'CurrencyCode' => ''
-                        ),
-
-                        'CollectAmount' => array(
-                            'Value' => 0,
-                            'CurrencyCode' => ''
-                        ),
-
-                        'CashAdditionalAmount' => array(
-                            'Value' => 0,
-                            'CurrencyCode' => ''
-                        ),
-
-                        'CashAdditionalAmountDescription' => '',
-
-                        'CustomsValueAmount' => array(
-                            'Value' => 0,
-                            'CurrencyCode' => ''
-                        ),
-
-                        'Items' => array()
-                    ),
-                ),
-            ),
-
-            'ClientInfo' => array(
-                'AccountCountryCode' => 'KE',
-                'AccountEntity' => 'NBO',
-                'AccountNumber' => '75443',
-                'AccountPin' => '432432',
-                'UserName' => 'amay@freight-in-time.com',
-                'Password' => 'Fre!ght@F!T#2023',
-                'Version' => 'v1.0',
-                'Source' => NULL
-            ),
-
-            'Transaction' => array(
-                'Reference1' => '',
-                'Reference2' => '',
-                'Reference3' => '',
-                'Reference4' => '',
-                'Reference5' => '',
-            ),
-            'LabelInfo' => array(
-                'ReportID' => 9729, // 9201
-                'ReportType' => 'URL',
-            ),
-        );
-
-        $params['Shipments']['Shipment']['Details']['Items'][] = array(
-            'PackageType' => 'Box',
-            'Quantity' => 2,
-            'Weight' => array(
-                'Value' => 0.5,
-                'Unit' => 'Kg',
-            ),
-            'Comments' => 'Test Shipment',
-            'Reference' => 'TEST'
-        );
-    }
 
     public function getAramexDocumentType($packageWeight)
     {
@@ -2906,7 +2706,7 @@ class ShipmentController extends Controller
             return redirect()->route('shipment.show', [$shipment]);
         }
 
-        $ship = new FIT_ExpressShipmentInfo();
+        // $ship = new FIT_ExpressShipmentInfo();
 
         // if the user clicked create > create on scm else save
         if ($request->complete) {
@@ -3686,7 +3486,7 @@ class ShipmentController extends Controller
             $this->processDocument($data);
 
             // //unlink from local storage
-            // File::delete($invoice_local_path);
+            File::delete($path);
 
 
             return response()->json(['success' => true, 'path' => $path, 'message' => 'File uploaded successfully !!']);

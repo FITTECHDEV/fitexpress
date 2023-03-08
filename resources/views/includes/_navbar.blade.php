@@ -103,7 +103,7 @@
                 <div class="dropdown-menu dropdown-menu-right navbar-dropdown shadow" aria-labelledby="profileDropdown">
                     <a class="dropdown-item" href="/profile">
                         <i class="ti-user text-primary"></i>
-                        {{ ucwords($user->FirstName.' '.$user->LastName) ?? ""}}
+                        {{ ucwords(Auth::user()->FirstName.' '.Auth::user()->LastName) ?? ""}}
                     </a>
                     {{-- <a class="dropdown-item" href="/profile">
                         <i class="ti-settings text-primary"></i>

@@ -24,7 +24,7 @@ class UserProfile extends Model
 
     public function isAdmin()
     {
-       return $this->IsAdmin == 1;
+       return $this->IsAdmin;
     }
 
     //function to check manager
