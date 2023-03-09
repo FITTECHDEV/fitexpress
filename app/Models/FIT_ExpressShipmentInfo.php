@@ -67,7 +67,7 @@ class FIT_ExpressShipmentInfo extends Model
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)
-                        Where SI.ShipmentStatus != 'PendingProcessing' and
+                        Where Len(SI.UPSShipmentNo) = 10 and SI.ShipmentStatus != 'PendingProcessing' and
                          Left(SI.UPSShipmentNo,5) = '$pre_ship_code' ");
 
                         // and SI.ServiceType = 'Local'

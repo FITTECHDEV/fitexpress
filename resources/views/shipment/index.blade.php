@@ -205,9 +205,9 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="exportManualLabel">Enter Manual Waybill Number</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
-                            </button>
+                            </button> -->
                         </div>
                         <div class="modal-body">
                             <form id="manualWaybillForm">
@@ -217,7 +217,7 @@
                             <div id="waybillError" class="d-none"></div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal" id="close">Close</button>
                             <button type="button" class="btn btn-success" id="proceed">Proceed</button>
                         </div>
                     </div>
@@ -344,7 +344,7 @@
                 ],
                 initComplete: function() {
                     $("#shipmentTable_length").css('width', 'auto');
-                    let create_shipment = `{{ $user->canCreateShipment() }}`;
+                    let create_shipment = `{{ $user->userProfile->canCreateShipment() }}`;
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
                             `<div class="dropdown show float-right ml-2 ml-0">
@@ -352,12 +352,16 @@
                                     <i class="icon-plus"></i>  New
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff"></i> ExportDigital</a>
+                                    <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Digital</a>
+                                    @if(Auth::User()->userProfile->exportManual())
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="#" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff"></i> ExportManual</a>
-                                    <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
-                                 </div>
+                                    <a class="dropdown-item pt-1" href="#" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
+                                    @endif
+                                    @if(Auth::User()->userProfile->localAWB())
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local</a>
+                                    @endif
+                                    </div>
                             </div>`
                         );
                     }
@@ -561,18 +565,28 @@
                         data: { 'waybillID' : waybillno},
                         datatype: 'json',
                         success: function(response){
-                            $('#manualWaybillNo').prop('disabled', 'false');
+                            $('#manualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
                                 location.href = '/shipment/create/Export/?waybillno='+waybillno;
                             }else{
                                 $('#proceed').prop('disable', false);
-                                $('#waybillError').html(response[1]);
+                                $('#waybillError').html(response[1]);                                
                             }
+                        }, 
+                        error: function(error){
+                            console.log(error);
                         }
                     });
                }
 
+            });
+
+            $('#close').click(function(){
+                $('#manualWaybillForm')[0].reset();
+                $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', false);
+                $('#waybillError').addClass('d-none').html('');
+                $('#proceed').prop('disable', false);
             });
 
         });
