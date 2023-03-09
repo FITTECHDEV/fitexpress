@@ -99,7 +99,7 @@
     <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">
         This is computer generated cash sale and does not require any authorized Signature. <br>
     </div>
-    <div style="text-align: left; font-size: 8px; margin: 2px 10px;">
+    <div style="text-align: left; font-size: 8px; margin: 1px 10px;">
         Terms & Conditions <br>
         1. PIN NO: P051124154Q <br>
         2. Payments are due on demand<br>
