@@ -101,6 +101,7 @@
                 </main>
             </div>
         </div>
+        @include('includes._footer')
     </div>
 </div>
 <!-- Include jQuery -->
