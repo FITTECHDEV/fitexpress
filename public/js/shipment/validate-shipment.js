@@ -1107,6 +1107,7 @@ $(() => {
         }*/
 
         /*Validate Email*/
+
         if (shipFromEmailVal.val() != '' || shipFromEmailVal.val() != undefined) {
             if (!validateEmail(shipFromEmailVal.val())) {
                 validation = false;
@@ -1114,7 +1115,8 @@ $(() => {
             } else {
                 $('#shipFromEmail').removeClass('is-invalid');
             }
-        } else if (shipFromEmailVal.val() == '' || shipFromEmailVal.val() == undefined) {
+        }
+        if (shipFromEmailVal.val() == '' || shipFromEmailVal.val() == undefined) {
             validation = false;
             $('#shipFromEmail').addClass('is-invalid');
         } else {
