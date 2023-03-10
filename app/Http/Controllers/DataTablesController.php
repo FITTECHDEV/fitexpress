@@ -102,8 +102,8 @@ class DataTablesController extends Controller
             ->editColumn('ShipmentNo', function ($row) {
                 $html = '<a href="/shipment/' . $row->Id . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
                 // track
-                // $html .= ($row->Service_Type == 'Export') ? ' <a href="#" id="' . $row->TrackingNo . '" class="track ml-2" data-toggle="tooltip" data-placement="top" title="Track"><i class="fa fa-map-marker" style="font-size:20px"
-                // aria-hidden="true"></i></a>' : '';
+                $html .= ($row->Service_Type == 'Export') ? ' <a href="#" id="' . $row->Id . '" class="track ml-2" data-toggle="tooltip" data-placement="top" title="Track"><i class="fa fa-map-marker" style="font-size:20px"
+                aria-hidden="true"></i></a>' : '';
 
                 return $html;
             })
