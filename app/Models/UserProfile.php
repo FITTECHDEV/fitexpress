@@ -60,7 +60,7 @@ class UserProfile extends Model
 
     public function viewServiceProviderAWB()
     {
-        return $this->isAdmin();
+        return $this->isManager();
     }
 
 }
