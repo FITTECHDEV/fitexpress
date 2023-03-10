@@ -61,7 +61,7 @@ Route::get('/shipment/create/{shipmentType}/{waybillNo?}', [App\Http\Controllers
 Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 'deletePackage'])->name('deletePackage');
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
 Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class, 'getUpsContracts'])->name('shipment.getUpsContracts');
-Route::get('/tracking/{tracking_number}', [ShipmentController::class, 'track'])->middleware('auth');
+Route::get('/tracking/{shipment_id}', [ShipmentController::class, 'track'])->middleware('auth');
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
 

@@ -915,7 +915,7 @@ class ShipmentController extends Controller
                 'shipping_date_time' => time() + 50000,
                 'due_date' => time() + 60000,
                 'comments' => NULL,
-                'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM': NULL,
+                'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM' : NULL,
                 'pickup_location' => 'at reception',
                 // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
                 'product_type' => $this->getAramexDocumentType($shipment->TotalChgWeight)[0],
@@ -1705,7 +1705,7 @@ class ShipmentController extends Controller
     public function generateFITAWB($shipmentID, $waybillno)
     {
 
-      $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+        $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
@@ -2813,34 +2813,65 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.show', [$shipment]);
     }
 
-    public function track($tracking_number)
+    public function track($shipment_id)
     {
-        // dd($tracking_number);
-        try {
+        $shipment = FIT_ExpressShipmentInfo::where('Id', $shipment_id)
+            ->pluck('UPSTrackingNo')[0];
 
-            $tracking = new Tracking(
-                config('fitexpress.ups_access_key'),
-                config('fitexpress.ups_user_id'),
-                config('fitexpress.ups_password')
-            );
 
-            $track = $tracking->track($tracking_number)->Package->Activity;
+        $shipments = [$shipment];
+        // $shipments = ['32437641202'];
 
+        $data = Aramex::trackShipments($shipments);
+        if ($data->HasErrors) {
+            $track = [];
             return response()->json([
-                'trackingNumber' => $tracking_number,
+                'trackingNumber' => $shipment,
                 'track' => $track,
                 'status' => true,
+                'provider' => 'Aramex',
                 'message' => 'Tracking Complete'
             ]);
-        } catch (Exception $e) {
-            Log::warning($e);
+        } else {
+            if (count((array) $data->TrackingResults) > 0) {
+                $track = ((array) $data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
+            }else{
+                $track = [];
+            }
             return response()->json([
-                'trackingNumber' => $tracking_number,
-                'track' => [],
-                'status' => false,
-                'message' => $e->getMessage()
+                'trackingNumber' => $shipment,
+                'track' => $track,
+                'status' => true,
+                'provider' => 'Aramex',
+                'message' => 'Tracking Complete'
             ]);
         }
+
+        // try {
+
+        //     $tracking = new Tracking(
+        //         config('fitexpress.ups_access_key'),
+        //         config('fitexpress.ups_user_id'),
+        //         config('fitexpress.ups_password')
+        //     );
+
+        //     $track = $tracking->track($tracking_number)->Package->Activity;
+
+        //     return response()->json([
+        //         'trackingNumber' => $tracking_number,
+        //         'track' => $track,
+        //         'status' => true,
+        //         'message' => 'Tracking Complete'
+        //     ]);
+        // } catch (Exception $e) {
+        //     Log::warning($e);
+        //     return response()->json([
+        //         'trackingNumber' => $tracking_number,
+        //         'track' => [],
+        //         'status' => false,
+        //         'message' => $e->getMessage()
+        //     ]);
+        // }
     }
 
     /**

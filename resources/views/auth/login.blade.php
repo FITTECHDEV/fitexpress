@@ -101,6 +101,7 @@
                                             password?</a>
                                     </div> --}}
                                 </form>
+                                <div class="text-center pt-2 font-weight-600" style="font-size: 10px">{{ config('app.version') }}</div>
                             </div>
                         </div>
                     </div>

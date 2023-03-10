@@ -181,7 +181,7 @@
                             <table class="table display responsive">
                                 <thead>
                                     <tr>
-                                        <th>City</th>
+                                        <th>Location</th>
                                         <th>Status Description</th>
                                         <th>Date & Time</th>
                                     </tr>
@@ -376,29 +376,49 @@
                         type: 'GET',
                         datatype: 'json',
                         success: function(response) {
+                            console.log(response);
                             $('.overlay').hide();
                             $('#trackingModal').modal('show');
                             $('#trackingData').empty();
                             $('#trackingNumber').html(response.trackingNumber);
 
-                            if (response.track.length == undefined) {
-                                var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
-                            } else {
-                                $.each(response.track, function(index, value) {
-                                    let city = value.ActivityLocation.Address.City ?? '--';
-                                    let status_description = value.Status.StatusType.Description ?? '--';
-                                    let s_date = value.GMTDate;
-                                    let s_time = value.GMTTime;
+                            if (response.provider == 'Aramex') {
 
-                                    var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
+                                if (response.track.length == undefined || response.track.length == 0 ) {
+                                $('#trackingData').append('No Tracking Information');
+                                }else{
+                                $.each(response.track.Value.TrackingResult, function(index, value) {
+                                    // console.log(value.Value.TrackingResult);
+                                // let city = value.ActivityLocation.Address.City ?? '--';
+                                // let status_description = value.Status.StatusType.Description ?? '--';
+                                // let s_date = value.GMTDate;
+                                // let s_time = value.GMTTime;
 
-                                    $('#trackingData').append('<tr><td>' + city + '</td><td>' + status_description + '</td><td>' + d.toLocaleString() + '</td></tr>');
+                                // var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
+                                    $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + value.UpdateDateTime.toLocaleString() + '</td></tr>');
+
                                 });
                             }
-
-                            if (!response.status) {
-                                $('#trackingData').append(response.message);
                             }
+
+                            // if (response.track.length == undefined) {
+                            //     var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
+                            // } else {
+                            //     $.each(response.track, function(index, value) {
+                            //         let city = value.ActivityLocation.Address.City ?? '--';
+                            //         let status_description = value.Status.StatusType.Description ?? '--';
+                            //         let s_date = value.GMTDate;
+                            //         let s_time = value.GMTTime;
+
+                            //         var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
+
+                            //         $('#trackingData').append('<tr><td>' + city + '</td><td>' + status_description + '</td><td>' + d.toLocaleString() + '</td></tr>');
+                            //     });
+                            // }
+
+                            // if (!response.status) {
+                            //     $('#trackingData').append(response.message);
+                            // }
 
                         },
                         error: function(error) {
@@ -571,9 +591,9 @@
                                 location.href = '/shipment/create/Export/?waybillno='+waybillno;
                             }else{
                                 $('#proceed').prop('disable', false);
-                                $('#waybillError').html(response[1]);                                
+                                $('#waybillError').html(response[1]);
                             }
-                        }, 
+                        },
                         error: function(error){
                             console.log(error);
                         }
