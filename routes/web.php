@@ -62,7 +62,7 @@ Route::get('/shipment/create/{shipmentType}/{waybillNo?}', [App\Http\Controllers
 Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 'deletePackage'])->name('deletePackage');
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
 Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class, 'getUpsContracts'])->name('shipment.getUpsContracts');
-Route::get('/tracking/{tracking_number}', [ShipmentController::class, 'track'])->middleware('auth');
+Route::get('/tracking/{shipment_id}', [ShipmentController::class, 'track'])->middleware('auth');
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
 
@@ -176,10 +176,12 @@ Route::get('/download-xml/{xmlID}', function ($xmlID) {
             Alert::warning('The XML File is not properly formarted.')->persistent(true, false);
             libxml_clear_errors();
         }
-        return response()->streamDownload(function () use ($xml_string) {
-            echo $xml_string;
-        }
-            , $xml_db_string->ReferenceNo . '-uploaded.xml');
+        return response()->streamDownload(
+            function () use ($xml_string) {
+                echo $xml_string;
+            }
+            , $xml_db_string->ReferenceNo . '-uploaded.xml'
+        );
     } else {
         Alert::info('Resource Not Found');
         return redirect()->back();
@@ -187,157 +189,167 @@ Route::get('/download-xml/{xmlID}', function ($xmlID) {
 })->name('download-xml')->middleware(['auth', 'signed']);
 
 Route::group(['middleware' => 'auth'], function () {
-    Route::get('/calculator', function () {
+    Route::get(
+        '/calculator',
+        function () {
 
-        $countries = Cache::rememberForever('countryList', function () {
-            return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
+            $countries = Cache::rememberForever(
+                'countryList',
+                function () {
+                        return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
             Exec sp_CountryList @Filter = ?', ['']);
-        }
-        );
+                    }
+            );
 
-        $locations = Cache::rememberForever('locationsList', function () {
-            return DB::select('SET NOCOUNT ON;
+            $locations = Cache::rememberForever(
+                'locationsList',
+                function () {
+                        return DB::select('SET NOCOUNT ON;
             Declare  @Filter as Varchar(50)
             Exec sp_LocalLocationList @Filter = ?', ['']);
-        }
-        );
+                    }
+            );
 
-        return view('shipment.calculator', compact('countries', 'locations'));
-    }
+            return view('shipment.calculator', compact('countries', 'locations'));
+        }
     )->name('calculator');
 
     Route::get('calculate-shipment-data', [ShipmentController::class, 'calculateShipmentData']);
 
-    Route::get('/country/list', function () {
-        return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
-    }
+    Route::get(
+        '/country/list',
+        function () {
+            return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
+        }
     );
 
     Route::resource('settings', SettingsController::class);
 
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 
-    Route::get('/azure/{subDir}/{fileName}', function ($subDir, $fileName) {
+    Route::get(
+        '/azure/{subDir}/{fileName}',
+        function ($subDir, $fileName) {
 
-        $disk = Storage::disk('azure');
+            $disk = Storage::disk('azure');
 
-        $awb_label_name = $fileName . '-AWB-label(s).pdf';
-        if (\request()->has('multiple') && \request()->multiple) {
+            $awb_label_name = $fileName . '-AWB-label(s).pdf';
+            if (\request()->has('multiple') && \request()->multiple) {
 
-            $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
-            $awb_label_remote_url = $disk->url($awb_label_url);
-            if (!$disk->exists($awb_label_url)) {
+                $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
+                $awb_label_remote_url = $disk->url($awb_label_url);
+                if (!$disk->exists($awb_label_url)) {
 
-                // get file names form packagedetails
-                // get the shipment info id get its packages with awbfile name
-                $db_filenames = DB::table('FIT_ExpressShipmentInfo')
-                    ->join('FIT_ExpressProductDetails', 'FIT_ExpressProductDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
-                    ->where('UPSTrackingNo', $fileName)
-                    ->where('FIT_ExpressProductDetails.IsActive', 1)
-                    ->where('FIT_ExpressProductDetails.IsDeleted', 0)
-                    ->whereNull('FIT_ExpressProductDetails.DeletedOn')
-                    ->pluck('AWBFileName');
+                    // get file names form packagedetails
+                    // get the shipment info id get its packages with awbfile name
+                    $db_filenames = DB::table('FIT_ExpressShipmentInfo')
+                        ->join('FIT_ExpressProductDetails', 'FIT_ExpressProductDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
+                        ->where('UPSTrackingNo', $fileName)
+                        ->where('FIT_ExpressProductDetails.IsActive', 1)
+                        ->where('FIT_ExpressProductDetails.IsDeleted', 0)
+                        ->whereNull('FIT_ExpressProductDetails.DeletedOn')
+                        ->pluck('AWBFileName');
 
 
-                if ($subDir == 'AWB') {
-                    // abort(404);
-                    try {
-                        $pdf = new FPDF('L', 'mm', array(148, 210));
-                        foreach ($db_filenames as $key => $db_filename) {
-                            $url = 'KE-UPS/AWB/' . $db_filename;
-                            $remoteUrl = $disk->url($url);
+                    if ($subDir == 'AWB') {
+                        // abort(404);
+                        try {
+                            $pdf = new FPDF('L', 'mm', array(148, 210));
+                            foreach ($db_filenames as $key => $db_filename) {
+                                $url = 'KE-UPS/AWB/' . $db_filename;
+                                $remoteUrl = $disk->url($url);
 
-                            $pdf->AddPage();
-                            $pdf->Image($remoteUrl, 2, 2, 206, 144);
+                                $pdf->AddPage();
+                                $pdf->Image($remoteUrl, 2, 2, 206, 144);
+                            }
+                            //                        dd($db_filenames);
+                            $file_name = explode('.', $db_filenames[0])[0];
+                            $pdf->Output('I', $file_name . '-label(s).pdf');
+                            exit;
+                        } catch (Exception $e) {
+                            Log::warning($e->getMessage());
+                            Alert::warning($e->getMessage());
+                            return redirect()->back();
                         }
-                        //                        dd($db_filenames);
-                        $file_name = explode('.', $db_filenames[0])[0];
-                        $pdf->Output('I', $file_name . '-label(s).pdf');
-                        exit;
-                    } catch (Exception $e) {
-                        Log::warning($e->getMessage());
-                        Alert::warning($e->getMessage());
-                        return redirect()->back();
+
+                        return false;
+                    }
+                } else {
+                    return Response::make(file_get_contents($awb_label_remote_url), 200, [
+                        'Content-Type' => 'application/pdf',
+                        'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+                    ]);
+                }
+                return false;
+            }
+
+            $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
+
+            if (!$disk->exists($remoteFilePath)) {
+                // TODO: check local dir
+                $local_file_path = public_path($awb_label_name);
+                return Response::make(file_get_contents($local_file_path), 200, [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+                ]);
+                // Alert::info('File Not Found !');
+                // return redirect()->back();
+            }
+
+            if (in_array('pdf', explode('.', $fileName))) {
+
+                if ($disk->exists($remoteFilePath)) {
+                    return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
+                        'Content-Type' => 'application/pdf',
+                        'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+                    ]);
+                } else {
+
+                    // if it is receipt
+                    if ($subDir == 'Receipt') {
+                        // todo: redirect to it test route with shipment id.
+                        $shipment_id = DB::table('FIT_ExpressShipmentInfo')
+                            ->where('UPSTrackingNo', $fileName)->first();
+                        // Alert::info("Kindly Contact Support. !!");
+                        return redirect()->route('manual.receipt', $shipment_id->Id);
                     }
 
-                    return false;
+                    // upload file
+                    Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
+
+                    return Response::make(file_get_contents($fileName), 200, [
+                        'Content-Type' => 'application/pdf',
+                        'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+                    ]);
                 }
-            } else {
-                return Response::make(file_get_contents($awb_label_remote_url), 200, [
-                    'Content-Type' => 'application/pdf',
+            }
+
+
+            $remoteUrl = $disk->url($remoteFilePath);
+
+            if ($subDir == 'AWB') {
+                // array(148 , 210)
+                $pdf = new FPDF('L', 'mm', array(148, 210));
+                $pdf->AddPage();
+                $img = file_get_contents($remoteUrl);
+                //793.92 px by  1122.24px
+                // $pdf->Image($remoteUrl, 3, 3,200, 120);
+                $pdf->Image($remoteUrl, 2, 2, 206, 144);
+                $file_name = explode('.', $fileName)[0];
+                $pdf->Output('I', $file_name . '-label(s).pdf');
+                exit;
+                return false;
+            }
+
+            if ($subDir != 'Others') {
+                return Response::make(file_get_contents($remoteUrl), 200, [
+                    'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
                     'Content-Disposition' => 'inline; filename="' . $fileName . '"'
                 ]);
             }
-            return false;
+
+            return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
         }
-
-        $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
-
-        if (!$disk->exists($remoteFilePath)) {
-            // TODO: check local dir
-            $local_file_path = public_path($awb_label_name);
-            return Response::make(file_get_contents($local_file_path), 200, [
-                'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-            ]);
-            // Alert::info('File Not Found !');
-            // return redirect()->back();
-        }
-
-        if (in_array('pdf', explode('.', $fileName))) {
-
-            if ($disk->exists($remoteFilePath)) {
-                return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
-                    'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-                ]);
-            } else {
-
-                // if it is receipt
-                if ($subDir == 'Receipt') {
-                    // todo: redirect to it test route with shipment id.
-                    $shipment_id = DB::table('FIT_ExpressShipmentInfo')
-                        ->where('UPSTrackingNo', $fileName)->first();
-                    // Alert::info("Kindly Contact Support. !!");
-                    return redirect()->route('manual.receipt', $shipment_id->Id);
-                }
-
-                // upload file
-                Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
-
-                return Response::make(file_get_contents($fileName), 200, [
-                    'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-                ]);
-            }
-        }
-
-
-        $remoteUrl = $disk->url($remoteFilePath);
-
-        if ($subDir == 'AWB') {
-            // array(148 , 210)
-            $pdf = new FPDF('L', 'mm', array(148, 210));
-            $pdf->AddPage();
-            $img = file_get_contents($remoteUrl);
-            //793.92 px by  1122.24px
-            // $pdf->Image($remoteUrl, 3, 3,200, 120);
-            $pdf->Image($remoteUrl, 2, 2, 206, 144);
-            $file_name = explode('.', $fileName)[0];
-            $pdf->Output('I', $file_name . '-label(s).pdf');
-            exit;
-            return false;
-        }
-
-        if ($subDir != 'Others') {
-            return Response::make(file_get_contents($remoteUrl), 200, [
-                'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-            ]);
-        }
-
-        return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
-    }
     );
 
 
@@ -345,49 +357,53 @@ Route::group(['middleware' => 'auth'], function () {
 
     Route::post('/confirm/manual/waybillid', [ShipmentController::class, 'confirmLocalWaybilID'])->name('validate.manualWaybill');
 
-    Route::post('/whatsapp', function (Request $request) {
-        abort(404);
-        return response()->json(['status' => true, 'title' => 'Empty !!', 'icon' => 'info', 'message' => 'We are working on this feature.']);
+    Route::post(
+        '/whatsapp',
+        function (Request $request) {
+            abort(404);
+            return response()->json(['status' => true, 'title' => 'Empty !!', 'icon' => 'info', 'message' => 'We are working on this feature.']);
 
-        // TODO: validate request signature
-        if (!$request->hasValidSignature()) {
-            abort(401);
+            // TODO: validate request signature
+            if (!$request->hasValidSignature()) {
+                abort(401);
+            }
+            if (empty($request)) {
+                Alert::info('Be Adviced. !!', 'Request Is empty.');
+                return response()->json(['status' => true, 'title' => 'Empty !!', 'icon' => 'info', 'message' => 'Request Is Empty']);
+            }
+            try {
+                \request()->user()->notify(new \App\Notifications\ShipmentProcessed($request, $request->tel));
+                Alert::success('Success');
+                Log::notice('Whatsapp message sent to ' . $request->tel);
+                return response()->json(['status' => true, 'title' => 'Message Sent !!', 'icon' => 'success', 'message' => 'Message sent']);
+            } catch (Exception $e) {
+                Log::error($e);
+                return response()->json(['status' => false, 'title' => 'Error !!', 'icon' => 'error', 'message' => 'Something went wrong.']);
+            }
+            return redirect()->route('home')->with('status', 'Order Placed!');
         }
-        if (empty($request)) {
-            Alert::info('Be Adviced. !!', 'Request Is empty.');
-            return response()->json(['status' => true, 'title' => 'Empty !!', 'icon' => 'info', 'message' => 'Request Is Empty']);
-        }
-        try {
-            \request()->user()->notify(new \App\Notifications\ShipmentProcessed($request, $request->tel));
-            Alert::success('Success');
-            Log::notice('Whatsapp message sent to ' . $request->tel);
-            return response()->json(['status' => true, 'title' => 'Message Sent !!', 'icon' => 'success', 'message' => 'Message sent']);
-        } catch (Exception $e) {
-            Log::error($e);
-            return response()->json(['status' => false, 'title' => 'Error !!', 'icon' => 'error', 'message' => 'Something went wrong.']);
-        }
-        return redirect()->route('home')->with('status', 'Order Placed!');
-    }
     )->name('whatsapp')->middleware(['signed']);
 
-    Route::get('/shipment/awb/get-resource-markup/{trackingNo}', function ($trackingNo) {
-        if (!\request()->hasValidSignature()) {
-            abort(401);
-        }
-        $fileName = $trackingNo . '-AWB.gif';
-        $remoteFilePath = 'KE-UPS/AWB/' . $fileName;
-        $disk = Storage::disk('azure');
-        if (!$disk->exists($remoteFilePath)) {
-            abort(404);
-        }
-        $remoteUrl = $disk->url($remoteFilePath);
-        //Anchor: convert file to pdf for awb
+    Route::get(
+        '/shipment/awb/get-resource-markup/{trackingNo}',
+        function ($trackingNo) {
+            if (!\request()->hasValidSignature()) {
+                abort(401);
+            }
+            $fileName = $trackingNo . '-AWB.gif';
+            $remoteFilePath = 'KE-UPS/AWB/' . $fileName;
+            $disk = Storage::disk('azure');
+            if (!$disk->exists($remoteFilePath)) {
+                abort(404);
+            }
+            $remoteUrl = $disk->url($remoteFilePath);
+            //Anchor: convert file to pdf for awb
 
-        return Response::make(file_get_contents($remoteUrl), 200, [
-            'Content-Type' => (true) ? 'blob' : 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-        ]);
-    }
+            return Response::make(file_get_contents($remoteUrl), 200, [
+                'Content-Type' => (true) ? 'blob' : 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            ]);
+        }
     )->name('awbAccess')->middleware(['signed']);
 });
 
@@ -478,8 +494,10 @@ Route::post('upload/scans', [ShipmentController::class, 'uploadScans'])
 /**
  * ARAMEX
  */
-Route::group(['prefix' => 'aramex'], function () {
+Route::group(['prefix' => 'aramex', 'middleware'=>['auth']], function () {
     Route::post('validate-address', [AramexController::class, 'validateShipmentAddress'])->name('aramex.validateAddress');
+    Route::get('track', [AramexController::class, 'track'])->name('aramex.track');
+    Route::post('cities', [AramexController::class, 'getCities'])->name('aramex.get_cities');
 });
 
 
@@ -494,7 +512,7 @@ Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
  * TEST ROUTES
  */
 Route::get('/test/{id}', function ($id) {
-abort(404);
+    // abort(404);
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -508,7 +526,7 @@ abort(404);
         'ServiceType' => 'Export',
         'UPSTrackingNo' => $shipment->UPSTrackingNo,
         'TotalPackages' => $shipment->TotalPackages,
-        'TotalChgWeight' => (float) $shipment->TotalChgWeight,
+        'ToalChgWeight' => (float) $shipment->TotalChgWeight,
         'UOMWeight' => $product->UOMWeight,
         'UOMDimensions' => $product->UOMDimensions,
         'ShipToCountry' => $shipTo->Country,
@@ -547,10 +565,10 @@ abort(404);
         'fitwidth' => true,
         'cellfitalign' => '',
         'border' => false,
-        'hpadding' => 'auto',
-        'vpadding' => 'auto',
+        'hpadding' => '5',
+        'vpadding' => '5',
         'fgcolor' => array(0, 0, 0),
-        'bgcolor' => array(247, 249, 250),
+        'bgcolor' => array(),
         'text' => true,
         'font' => 'helvetica',
         'fontsize' => 8,
@@ -559,8 +577,9 @@ abort(404);
 
     // pdf
     $html2pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
-    $html2pdf->SetAutoPageBreak(TRUE, 0);
-    $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
+    // $html2pdf->SetAutoPageBreak(TRUE, 0);
+    // $html2pdf->SetMargins(PDF_MARGIN_LEFT, 20, 25);
+    $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, 80, 25, 0.4, $style, "N"]);
 
     $content = view('docs.cashSale', [
                 'shipment' => $shipment,
@@ -596,7 +615,8 @@ abort(404);
     $receiptFileName = $rcpt . '-Receipt.pdf';
     $invoice_local_path = public_path('invoices/' . $receiptFileName);
 
-    $html2pdf->Output($invoice_local_path, 'F');
+    $html2pdf->Output($invoice_local_path, 'I');
+    dd('here');
     // remote path
     $remote_file_path = 'KE-UPS/Receipt/' . $receiptFileName;
     // check if file exists on azure
@@ -943,20 +963,28 @@ Route::get('shipment_test', function () {
     $account = Auth::user();
     $validated['shipmentID'] = '24C33FC5-BF18-4DFF-BF26-49FCE851A7FA';
 
-    $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-    }
-    )->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-        $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-        $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-    }
-        )->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+    $shipments = FIT_ExpressShipmentInfo::join(
+        'FIT_ExpressPartyDetails AS SF',
+        function ($shipFromJoin) {
+            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         }
-        )->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-        }
+    )->join(
+            'FIT_ExpressPartyDetails AS ST',
+            function ($shipToJoin) {
+                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+            }
+        )->join(
+            'FIT_ExpressPaymentDetails AS PD',
+            function ($paymentDetailsJoin) {
+                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+            }
+        )->join(
+            'FIT_ExpressProductDetails AS PRD',
+            function ($productDetailsJoin) {
+                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+            }
         )
         ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
@@ -1152,11 +1180,15 @@ Route::get('shipment_test', function () {
     try {
         // Set payment information env('SHIPPER_ACCOUNT_NUMBER') ''
         // $account->UPSPassCode,$account->ShippingAccount,$account->UPSAPIID;
-        $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object) array(
-            "AccountNumber" =>
-                $account->userProfile->ShippingAccount
-        )
-        ));
+        $shipment->setPaymentInformation(
+            new PaymentInformation(
+                'prepaid',
+                (object) array(
+                    "AccountNumber" =>
+                    $account->userProfile->ShippingAccount
+                )
+            )
+        );
 
         // decrypt logins
         $upsLoginPassword = Crypt::decryptString(auth()->User()->userProfile->UPSPassCode);
@@ -1845,111 +1877,119 @@ Route::get('/wn', function () {
 });
 
 Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], function () {
-    Route::get('countries', function () {
-        // $data = Aramex::fetchCountries($countryCode);
-        // Or
-        $countries = Aramex::fetchCountries();
+    Route::get(
+        'countries',
+        function () {
+            // $data = Aramex::fetchCountries($countryCode);
+            // Or
+            $countries = Aramex::fetchCountries();
 
-        // $cities = Aramex::fetchCities('AE');
+            // $cities = Aramex::fetchCities('AE');
 
-        // $amman = Aramex::validateAddress([
-        //         'line1' => 'Test', // optional (Passing it is recommended)
-        //         'line2' => 'Test', // optional
-        //         'line3' => 'Test', // optional
-        //         'country_code' => 'JO',
-        //         'postal_code' => '', // optional
-        //         'city' => 'Amman'
-        //     ]);
+            // $amman = Aramex::validateAddress([
+            //         'line1' => 'Test', // optional (Passing it is recommended)
+            //         'line2' => 'Test', // optional
+            //         'line3' => 'Test', // optional
+            //         'country_code' => 'JO',
+            //         'postal_code' => '', // optional
+            //         'city' => 'Amman'
+            //     ]);
 
-        dd(
-            "COUNTRIES",
-            $countries
-            //, "CITIES", $cities,"VALIDATE ADRESS", $amman
-        );
-    }
-    );
-
-    Route::get('calculate-rate', function () {
-        $originAddress = [
-            'line1' => 'Test string',
-            'city' => 'Amman',
-            'country_code' => 'JO'
-        ];
-
-        $destinationAddress = [
-            'line1' => 'Test String',
-            'city' => 'Dubai',
-            'country_code' => 'AE'
-        ];
-
-        $shipmentDetails = [
-            'weight' => 5,
-            // KG
-            'number_of_pieces' => 2,
-            'payment_type' => 'P',
-            // if u don't pass it, it will take the config default value
-            'product_group' => 'EXP',
-            // if u don't pass it, it will take the config default value
-            'product_type' => 'PPX',
-            // if u don't pass it, it will take the config default value
-            'height' => 5.5,
-            // CM
-            'width' => 3,
-            // CM
-            'length' => 2.3 // CM
-        ];
-
-        $shipmentDetails = [
-            'weight' => 5,
-            // KG
-            'number_of_pieces' => 2,
-        ];
-
-        $currency = 'USD';
-        $data = Aramex::calculateRate($originAddress, $destinationAddress, $shipmentDetails, $currency);
-
-        if (!$data->error) {
-            dd($data);
-        } else {
-            dd($data->errors);
+            dd(
+                "COUNTRIES",
+                $countries
+                //, "CITIES", $cities,"VALIDATE ADRESS", $amman
+            );
         }
-    }
     );
 
-    Route::get('create-pickup', function () {
-        $data = Aramex::createPickup([
-            'name' => 'MyName',
-            'cell_phone' => '+123123123',
-            'phone' => '+123123123',
-            'email' => 'myEmail@gmail.com',
-            'city' => 'New York',
-            'country_code' => 'US',
-            'zip_code' => 10001,
-            'line1' => 'The line1 Details',
-            'line2' => 'The line2 Details',
-            'line3' => 'The line2 Details',
-            'pickup_date' => time() + 45000,
-            'ready_time' => time() + 43000,
-            'last_pickup_time' => time() + 45000,
-            'closing_time' => time() + 45000,
-            'status' => 'Ready',
-            'pickup_location' => 'some location',
-            'weight' => 123,
-            'volume' => 1
-        ]);
+    Route::get(
+        'calculate-rate',
+        function () {
+            $originAddress = [
+                'line1' => 'Test string',
+                'city' => 'Amman',
+                'country_code' => 'JO'
+            ];
 
-        // extracting GUID
-        if (!$data->error)
-            $guid = $data->pickupGUID;
-        else
-            dd($dara->errors);
+            $destinationAddress = [
+                'line1' => 'Test String',
+                'city' => 'Dubai',
+                'country_code' => 'AE'
+            ];
 
-    }
+            $shipmentDetails = [
+                'weight' => 5,
+                // KG
+                'number_of_pieces' => 2,
+                'payment_type' => 'P',
+                // if u don't pass it, it will take the config default value
+                'product_group' => 'EXP',
+                // if u don't pass it, it will take the config default value
+                'product_type' => 'PPX',
+                // if u don't pass it, it will take the config default value
+                'height' => 5.5,
+                // CM
+                'width' => 3,
+                // CM
+                'length' => 2.3 // CM
+            ];
+
+            $shipmentDetails = [
+                'weight' => 5,
+                // KG
+                'number_of_pieces' => 2,
+            ];
+
+            $currency = 'USD';
+            $data = Aramex::calculateRate($originAddress, $destinationAddress, $shipmentDetails, $currency);
+
+            if (!$data->error) {
+                dd($data);
+            } else {
+                dd($data->errors);
+            }
+        }
     );
 
-    Route::get('create-shipment', function () {
-        try {
-            $shipme = json_decode('{
+    Route::get(
+        'create-pickup',
+        function () {
+            $data = Aramex::createPickup([
+                'name' => 'MyName',
+                'cell_phone' => '+123123123',
+                'phone' => '+123123123',
+                'email' => 'myEmail@gmail.com',
+                'city' => 'New York',
+                'country_code' => 'US',
+                'zip_code' => 10001,
+                'line1' => 'The line1 Details',
+                'line2' => 'The line2 Details',
+                'line3' => 'The line2 Details',
+                'pickup_date' => time() + 45000,
+                'ready_time' => time() + 43000,
+                'last_pickup_time' => time() + 45000,
+                'closing_time' => time() + 45000,
+                'status' => 'Ready',
+                'pickup_location' => 'some location',
+                'weight' => 123,
+                'volume' => 1
+            ]);
+
+            // extracting GUID
+            if (!$data->error)
+                $guid = $data->pickupGUID;
+            else
+                dd($dara->errors);
+
+        }
+    );
+
+    Route::get(
+        'create-shipment',
+        function () {
+            try {
+                $shipme = json_decode('{
                             "shipper": {
                                 "name": "Emmanuel Amanga",
                                 "email": "nawiz@mailinator.com",
@@ -1990,27 +2030,27 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
                             "shipper_reference": "FEK2300008",
                             "consignee_reference": "ConG-Ref-01"
                         }', true);
-// dd($shipme);
-        $callResponse = Aramex::createShipment($shipme);
+                // dd($shipme);
+                $callResponse = Aramex::createShipment($shipme);
 
 
-        } catch (Exception $ex) {
-            return [false, $ex->getMessage()];
-        }
-        if (!empty($callResponse->error)) {
-            dd($callResponse);
-            $errors = [];
-            foreach ($callResponse->errors as $errorObjectph) {
-                array_push($errors, '<li>' . $errorObject->Code . ':' . $errorObject->Message . '</li>');
+            } catch (Exception $ex) {
+                return [false, $ex->getMessage()];
             }
-            return [false, ($errors)];
-        } else {
-            dd($callResponse, 'no errors');
-            // extract your data here, for example
-            $shipmentId = $callResponse->Shipments->ProcessedShipment->ID;
-            $labelUrl = $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL;
+            if (!empty($callResponse->error)) {
+                dd($callResponse);
+                $errors = [];
+                foreach ($callResponse->errors as $errorObjectph) {
+                    array_push($errors, '<li>' . $errorObject->Code . ':' . $errorObject->Message . '</li>');
+                }
+                return [false, ($errors)];
+            } else {
+                dd($callResponse, 'no errors');
+                // extract your data here, for example
+                $shipmentId = $callResponse->Shipments->ProcessedShipment->ID;
+                $labelUrl = $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL;
 
+            }
         }
-    }
     );
 });

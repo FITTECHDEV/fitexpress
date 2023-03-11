@@ -9,12 +9,15 @@
         </div>
     </div>
     @if ($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
             <ul>
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
         </div>
     @endif
     <div class="row mb-1">
@@ -370,7 +373,7 @@
                                             style="color: red">*</span></label>
                                     {{-- {{dd($countries)}} --}}
                                     <select
-                                        class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror"
+                                        class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror p-1"
                                         name="shipToCountryOrTerritory" id="shipToCountryOrTerritory"
                                         aria-label="Ship From Country or Territory"
                                         @if ($shipmentConfig['ServiceType'] == 'Local') readonly="readonly" disabled @endif>
@@ -558,9 +561,12 @@
                                         <div class="form-group">
                                             <label for="shipToCity">City <span style="color: red"
                                                     id="shipToCityRequired">*</span></label>
-                                            <input type="text" class="form-control form-control-sm" name="shipToCity"
+                                                    <input list="shipToCityList" placeholder="City" class="form-control form-control-sm" name="shipToCity" id="shipToCity">
+                                                    <datalist id="shipToCityList">
+                                                    </datalist>
+                                            {{-- <input type="text" class="form-control form-control-sm" name="shipToCity"
                                                 id="shipToCity" value="{{ old('shipToCity') }}"
-                                                aria-label="Ship To City" placeholder="Ship To City">
+                                                aria-label="Ship To City" placeholder="Ship To City"> --}}
                                             <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                             @error('shipToCity')
                                                 <span class="invalid-feedback">
@@ -990,7 +996,7 @@
                                             </option>
                                         </select>
                                             </div>
-                                            <div class="col-md-6 d-none" id="mpesa_col">
+                                            <div class="col-md-6 d-none" id="mpesa_cold">
                                                 {{-- <!--  Button trigger mpesa-modal --> --}}
                                                 <button type="button" class="btn btn-sm p-0 shadow-md" data-toggle="modal" data-target="#exampleModal" id="open_mpesa_model">
                                                     <img src="{{ asset('images/lipa_na_mpesa_2.png') }}" class="img m-0 border border-success bg-white" alt=""
@@ -1292,7 +1298,6 @@
             $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
             $('#shipToProvinceState').val(searchIndexVal.Province);
             $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
-
             $('#shipToCity').val(searchIndexVal.City);
             $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
             $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/

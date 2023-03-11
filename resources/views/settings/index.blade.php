@@ -102,9 +102,9 @@
                                             </div>
                                             <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
                                                 <div class="custom-control custom-switch">
-                                                    <input type="checkbox" class="custom-control-input" id="isnManager"
+                                                    <input type="checkbox" class="custom-control-input" id="isManager"
                                                         name="isManager">
-                                                    <label class="custom-control-label" for="isnManager">Is Manager</label>
+                                                    <label class="custom-control-label" for="isManager">Is Manager</label>
                                                 </div>
                                             </div>
                                         </div>
@@ -299,9 +299,9 @@
                                     <div class="row text-center">
                                         <div class="col-* col-sm-12 col-md-6 col-lg-6 col-xl-6 col-xxl-6">
                                             <div class="custom-control custom-switch">
-                                                <input type="checkbox" class="custom-control-input" id="createLocalWaybillno"
-                                                    name="createLocalWaybillno">
-                                                <label class="custom-control-label" for="createLocalWaybillno">Create local Waybill No</label>
+                                                <input type="checkbox" class="custom-control-input" id="editLocalWaybillno"
+                                                    name="editLocalWaybillno">
+                                                <label class="custom-control-label" for="editLocalWaybillno">Create local Waybill No</label>
                                             </div>
                                         </div>
                                     </div>
@@ -393,8 +393,9 @@
                 type: 'GET',
                 datatype: 'json',
                 success: function(response) {
-                    /*console.log(response);*/
-                    console.log((response.CreateLocalWaybillNo ?? 'not defined') == true);
+                  console.log(response);
+                      /*console.log(response);
+                    console.log((response.CreateLocalWaybillNo == 1));*/
                     if (response.toString().length > 0) {
                         /*Show the modal*/
                         $('#editModal').modal('show');
@@ -410,12 +411,12 @@
                         $('#editUpsloginid').val(response.UPSLoginID);
                         $('#editUpsapiid').val(response.UPSAPIID);
 
-                        $('#editcancelShipment').prop('checked',  (response.CancelShipment ?? 0));
-                        $('#createLocalWaybillno').prop('checked', (response.CreateLocalWaybillNo ?? 0));
+                        $('#editcancelShipment').prop('checked',  (response.CancelShipment == 1) ? true : false);
+                        $('#editLocalWaybillno').prop('checked', ((response.CreateLocalWaybillNo == 1) ? true : false));
 
-                        $('#editcreateShiment').prop('checked',response.CreateShipment ? true : false);
-                        $('#editisAdmin').prop('checked',response.IsAdmin ? true : false);
-                        $('#editisnManager').prop('checked',response.IsManager ? true : false);
+                        $('#editcreateShiment').prop('checked',(response.CreateShipment == 1) ? true : false);
+                        $('#editisAdmin').prop('checked',(response.IsAdmin == 1) ? true : false);
+                        $('#editisManager').prop('checked',(response.IsManager == 1) ? true : false);
 
                     } else {
                         $('#editModal').modal('hide');
@@ -433,6 +434,7 @@
 
             /*Get form data -- serialize*/
             let data = $('#editForm').serializeArray();
+            console.log(data);
             let id = $('#UpdateUserID').val();
             $.ajax({
                 url: 'settings/' + id,

@@ -181,7 +181,7 @@
                             <table class="table display responsive">
                                 <thead>
                                     <tr>
-                                        <th>City</th>
+                                        <th>Location</th>
                                         <th>Status Description</th>
                                         <th>Date & Time</th>
                                     </tr>
@@ -205,9 +205,9 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="exportManualLabel">Enter Manual Waybill Number</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
-                            </button>
+                            </button> -->
                         </div>
                         <div class="modal-body">
                             <form id="manualWaybillForm">
@@ -217,7 +217,7 @@
                             <div id="waybillError" class="d-none"></div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal" id="close">Close</button>
                             <button type="button" class="btn btn-success" id="proceed">Proceed</button>
                         </div>
                     </div>
@@ -344,7 +344,7 @@
                 ],
                 initComplete: function() {
                     $("#shipmentTable_length").css('width', 'auto');
-                    let create_shipment = `{{ $user->canCreateShipment() }}`;
+                    let create_shipment = `{{ $user->userProfile->canCreateShipment() }}`;
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
                             `<div class="dropdown show float-right ml-2 ml-0">
@@ -352,12 +352,16 @@
                                     <i class="icon-plus"></i>  New
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff"></i> ExportDigital</a>
+                                    <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Digital</a>
+                                    @if(Auth::User()->userProfile->exportManual())
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="#" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff"></i> ExportManual</a>
-                                    <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery"></i> Local</a>
-                                 </div>
+                                    <a class="dropdown-item pt-1" href="#" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
+                                    @endif
+                                    @if(Auth::User()->userProfile->localAWB())
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local</a>
+                                    @endif
+                                    </div>
                             </div>`
                         );
                     }
@@ -372,29 +376,49 @@
                         type: 'GET',
                         datatype: 'json',
                         success: function(response) {
+                            console.log(response);
                             $('.overlay').hide();
                             $('#trackingModal').modal('show');
                             $('#trackingData').empty();
                             $('#trackingNumber').html(response.trackingNumber);
 
-                            if (response.track.length == undefined) {
-                                var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
-                            } else {
-                                $.each(response.track, function(index, value) {
-                                    let city = value.ActivityLocation.Address.City ?? '--';
-                                    let status_description = value.Status.StatusType.Description ?? '--';
-                                    let s_date = value.GMTDate;
-                                    let s_time = value.GMTTime;
+                            if (response.provider == 'Aramex') {
 
-                                    var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
+                                if (response.track.length == undefined || response.track.length == 0 ) {
+                                $('#trackingData').append('No Tracking Information');
+                                }else{
+                                $.each(response.track.Value.TrackingResult, function(index, value) {
+                                    // console.log(value.Value.TrackingResult);
+                                // let city = value.ActivityLocation.Address.City ?? '--';
+                                // let status_description = value.Status.StatusType.Description ?? '--';
+                                // let s_date = value.GMTDate;
+                                // let s_time = value.GMTTime;
 
-                                    $('#trackingData').append('<tr><td>' + city + '</td><td>' + status_description + '</td><td>' + d.toLocaleString() + '</td></tr>');
+                                // var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
+                                    $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + value.UpdateDateTime.toLocaleString() + '</td></tr>');
+
                                 });
                             }
-
-                            if (!response.status) {
-                                $('#trackingData').append(response.message);
                             }
+
+                            // if (response.track.length == undefined) {
+                            //     var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
+                            // } else {
+                            //     $.each(response.track, function(index, value) {
+                            //         let city = value.ActivityLocation.Address.City ?? '--';
+                            //         let status_description = value.Status.StatusType.Description ?? '--';
+                            //         let s_date = value.GMTDate;
+                            //         let s_time = value.GMTTime;
+
+                            //         var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
+
+                            //         $('#trackingData').append('<tr><td>' + city + '</td><td>' + status_description + '</td><td>' + d.toLocaleString() + '</td></tr>');
+                            //     });
+                            // }
+
+                            // if (!response.status) {
+                            //     $('#trackingData').append(response.message);
+                            // }
 
                         },
                         error: function(error) {
@@ -561,7 +585,7 @@
                         data: { 'waybillID' : waybillno},
                         datatype: 'json',
                         success: function(response){
-                            $('#manualWaybillNo').prop('disabled', 'false');
+                            $('#manualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
                                 location.href = '/shipment/create/Export/?waybillno='+waybillno;
@@ -569,10 +593,20 @@
                                 $('#proceed').prop('disable', false);
                                 $('#waybillError').html(response[1]);
                             }
+                        },
+                        error: function(error){
+                            console.log(error);
                         }
                     });
                }
 
+            });
+
+            $('#close').click(function(){
+                $('#manualWaybillForm')[0].reset();
+                $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', false);
+                $('#waybillError').addClass('d-none').html('');
+                $('#proceed').prop('disable', false);
             });
 
         });

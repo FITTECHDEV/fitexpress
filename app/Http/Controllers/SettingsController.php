@@ -187,9 +187,8 @@ class SettingsController extends Controller
             "editcancelShipment" => "",
             "editcreateShiment" => "",
             "UpdateUserID" => "",
-            "createLocalWaybillno" => "",
+            "editLocalWaybillno" => "",
         ]);
-
 
         $updateData = [
             "ClientCode" => $validated['editUpsaccountno'],
@@ -199,7 +198,7 @@ class SettingsController extends Controller
             "CreateShipment" => isset($validated['editcreateShiment']) ? 1 : 0,
             "IsManager" => isset($validated['editisManager']) ? 1 : 0,
             "CancelShipment" => isset($validated['editcancelShipment']) ? 1 : 0,
-            "CreateLocalWaybillno" => isset($validated['createLocalWaybillno']) ? 1 : 0,
+            "CreateLocalWaybillno" => isset($validated['editLocalWaybillno']) ? 1 : 0,
         ];
         // encrypt add ups login id and password
         $updateData['UPSLoginID'] = Crypt::encryptString($validated['editUpsloginid']);

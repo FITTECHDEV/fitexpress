@@ -1,8 +1,14 @@
-<div style="border: 1px solid black">
-    <table  id="" style="">
-        <tr>
+<div style="border: 1px solid black;">
+    <table>
+        <tr style="line-height: 80%;">
+            <td> </td>
+            <td> </td>
+        </tr>
+    </table>
+    <table border="" cellpadding="" id="" style="">
+        <tr style="">
             <td style="">
-                <img src="/images/logo2.png" style="" />
+                <img src="/images/logo2.jpg" height="74" alt="" style="" />
             </td>
             <td>
                 Freight In Time <br>
@@ -11,15 +17,15 @@
                 Nairobi, Kenya <br>
                 fitsales@freight-in-time.com <br>
             </td>
-            <td>
+            <td style="">
                 <tcpdf method="write1DBarcode" params="{{ $barcode }}" />
-                <b>&nbsp;&nbsp;Cash Sale No. #:</b> {{ $data['ReceiptNo'] }}<br>
-                <b>Date: </b>{{ date('M d, Y') }}
+                {{-- <b>&nbsp;&nbsp;Cash Sale No. #:</b> {{ $data['ReceiptNo'] }}<br> --}}
+                <b>Date: </b>{{ date('M d, Y') }} <b>No. #:</b> {{ $data['ReceiptNo'] }}
             </td>
         </tr>
     </table>
-    <h4 style="text-align: center">CASH SALE</h4>
-    <table style="">
+    <h4 style="text-align: center;">CASH SALE</h4>
+    <table style="" cellpadding="3">
         <tr>
             <td>
                 <table border="1" cellpadding="3" style="">
@@ -29,26 +35,23 @@
                         </th>
                     </tr>
                     <tr>
-                        <th>
-                            TrackingNo
-                        </th>
-                        <td>
-                            {{ $data['UPSTrackingNo'] }}
-                        </td>
+                        <th>TrackingNo</th>
+                        <td>{{ $data['UPSTrackingNo'] }}</td>
                     </tr>
                     @if ($data['DocumentType'] != 'ExpSaverL')
-                        <tr>
-                            <th>No of Packages</th>
-                            <td>{{ $data['TotalPackages'] }}</td>
-                        </tr>
-                        <tr>
-                            <th>Weight</th>
-                            <td>{{ number_format($data['TotalChgWeight'], 2) }} {{ $data['UOMWeight'] }}</td>
-                        </tr>
+                    <tr>
+                        <th>No of Packages</th>
+                        <td>{{ $data['TotalPackages'] }}</td>
+                    </tr>
+                    <tr>
+                        <th>Weight</th>
+                        <td>{{ number_format($data['TotalChgWeight'], 2) }} {{ $data['UOMWeight'] }}</td>
+                    </tr>
                     @endif
                     <tr>
                         <th>Destination</th>
-                        <td>{{ ( $data['ServiceType'] == 'Local') ? $data['ShipToProvince'] : $data['ShipToCountry'] }}</td>
+                        <td>{{ ( $data['ServiceType'] == 'Local') ? $data['ShipToProvince'] : $data['ShipToCountry'] }}
+                        </td>
                     </tr>
                 </table>
             </td>
@@ -80,9 +83,9 @@
         </tr>
     </table> <br>
     <div style="text-align: center;">
-        Amount Received from <b>{{ $data['ShipFromAttentionName'] }} </b> For {{ $data['CompanyName'] }}
+        Amount Received from <b>{{ $data['ShipFromAttentionName'] }} </b> For <b>{{ $data['CompanyName'] }}</b>
         of
-        <b>KES {{ number_format($data['NetPayable'], 2) }}/= </b>
+        <b>KES {{ number_format($data['NetPayable'], 2) }}/= </b> <br>
         (<b> In Words
             <?php
             $split = explode('.', $data['NetPayable']);
@@ -96,7 +99,7 @@
     <div style="text-align: center; font-style: italic; font-weight: bold; font-size: 9px; margin-top: 0px;">
         This is computer generated cash sale and does not require any authorized Signature. <br>
     </div>
-    <div style="text-align: left; font-size: 8px; margin: 2px 10px;">
+    <div style="text-align: left; font-size: 8px; margin: 1px 10px;">
         Terms & Conditions <br>
         1. PIN NO: P051124154Q <br>
         2. Payments are due on demand<br>

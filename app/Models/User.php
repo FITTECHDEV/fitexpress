@@ -84,16 +84,6 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasOne(UserProfile::class, 'UserID', 'ID');
     }
 
-    public function canCancelShipment()
-    {
-        return $this->userProfile->CancelShipment ?? 0;
-    }
-
-    public function canCreateShipment()
-    {
-        return $this->userProfile->CreateShipment ?? 0;
-    }
-
     public function bankCharges()
     {
         $bankCharges = CompanySetting::where('CompanyCode', $this->OfficeCode)

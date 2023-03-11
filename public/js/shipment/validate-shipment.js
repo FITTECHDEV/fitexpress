@@ -509,6 +509,12 @@ $(() => {
         $("#paymentTermsTblDisp").text(text);
     });
 
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+
     /*Finish Button*/
     let btnSave = $('<button type="button" data-toggle="tooltip" title="Save For Later"></button>').css('background-color', 'blue').text('Save').addClass('btn btn-info save d-none').on('click', function (e) {
         e.preventDefault();
@@ -590,17 +596,23 @@ $(() => {
 */
     /*get selected shipto country*/
     let shipToCountryOrTerritoryoption = $('#shipToCountryOrTerritory option:selected');
+    let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
+    //  defaults for edit shipment operation
+    setCountryPhoneCode(shipToCountryOrTerritoryoption);
+    setZipcodeValidation(shipToCountryOrTerritoryoption);
+    populateCitites(shipToCountryCode);
+
 
     $('#shipToCountryOrTerritory').on('change', function () {
 
         setCountryPhoneCode($('#shipToCountryOrTerritory option:selected'));
 
         setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
-
         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
-
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
+        populateCitites(shipToCountryCode);
+
         let id = $('#shipToCountryOrTerritory option:selected').attr('id');
 
         $('#destinationCountryTblDisp').text($('#shipToCountryOrTerritory option:selected').text());
@@ -620,9 +632,7 @@ $(() => {
         }
     });
 
-    setCountryPhoneCode(shipToCountryOrTerritoryoption);
 
-    setZipcodeValidation(shipToCountryOrTerritoryoption);
 
     let cc = $('#shipToCountryOrTerritory option:selected').attr('code');
     let sc = $('#shipToCountryOrTerritory option:selected').attr('surcharge_criteria');
@@ -693,6 +703,29 @@ $(() => {
 
 
     }
+
+    function populateCitites(countrycode) {
+        $.ajax({
+            url: '/aramex/cities',
+            type: 'post',
+            data: { "country_code": countrycode },
+            dataType: 'json',
+            success: function (response) {
+                console.log(response);
+                $("#shipToCityList").empty();
+
+                $.each(response, function (key, valueObj) {
+                    $('#shipToCityList').append('<option value="' + valueObj + '">' + valueObj + '</option>')
+
+                });
+            },
+            error: function (err) {
+                console.error(err);
+            }
+        });
+    }
+
+
 
     /*Get all isd and select  one that has been selected on the country*/
     function setCountryPhoneCode(shipToCountryOrTerritoryoption) {
@@ -885,9 +918,9 @@ $(() => {
             'postal_code': $('#shipToPostalZipCode').val(), // optional
             'city': $('#shipToCity').val(),
         };
-        /* console.log(address); */
+        /* console.log(address);*/
         /*  disable the next button */
-        $('#smartwizard').smartWizard("loader", "show");
+        $('.overlay').show();
         $.ajax({
             url: '/aramex/validate-address',
             type: 'POST',
@@ -896,7 +929,7 @@ $(() => {
             dataType: 'json',
             success: function (response) {
                 /* console.log(response); */
-                $('#smartwizard').smartWizard("loader", "hide");
+                $('.overlay').hide();
                 if (response.status == 1) {
                     status = true;
                 } else {
@@ -912,7 +945,7 @@ $(() => {
                 return;
             },
             error: function (err) {
-                $('#smartwizard').smartWizard("loader", "hide");
+                $('.overlay').hide();
                 swal({
                     title: "Error !!",
                     text: "Something is not Quite Right !!",
@@ -1107,6 +1140,7 @@ $(() => {
         }*/
 
         /*Validate Email*/
+
         if (shipFromEmailVal.val() != '' || shipFromEmailVal.val() != undefined) {
             if (!validateEmail(shipFromEmailVal.val())) {
                 validation = false;
@@ -1114,7 +1148,8 @@ $(() => {
             } else {
                 $('#shipFromEmail').removeClass('is-invalid');
             }
-        } else if (shipFromEmailVal.val() == '' || shipFromEmailVal.val() == undefined) {
+        }
+        if (shipFromEmailVal.val() == '' || shipFromEmailVal.val() == undefined) {
             validation = false;
             $('#shipFromEmail').addClass('is-invalid');
         } else {
@@ -1565,7 +1600,6 @@ $(() => {
     });*/
 
     /*ShipTo Country on Change event*/
-    let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');;
     $('#destinationCountryTblDisp').text($('#shipToCountryOrTerritory option:selected').text());
 
     /*find ship from cities in that county (CA, IN, US) and procinces*
@@ -1621,6 +1655,31 @@ $(() => {
         },
     });
 
+   /*  $("#shipToCity").autocomplete({
+        minLength: 2,
+        source: function (request, response) {
+            return $.get("/aramex/cities", {
+                'country_code': shipToCountryCode,
+                "_token": "{{ csrf_token() }}",
+            }, function (data) {
+                response(data);
+            });
+        },
+        select: function (event, ui) {
+
+            $('#shipToCity').val(ui.item.value); display the selected text*
+            $('#shipFromProvinceStateID').val(ui.item.value);
+            $('#shipFromProvinceStateCode').val(ui.item.code);*
+            return false;
+        },
+        focus: function (event, ui) {
+            /*$('#shipFromProvinceState').val(ui.item.label); /* display the selected text*
+            $('#shipFromProvinceStateID').val(ui.item.value);
+            $('#shipFromProvinceStateCode').val(ui.item.code);
+            return false;
+    },
+    });*/
+
     /*validateprovince and city*/
     function toggleStateProvince(element, input) {
         if (element.hasClass('d-none')) {
@@ -1666,9 +1725,9 @@ $(() => {
 
     // if the user account type is accountcustomer then dynamically autocomplete
     if (window.user_account_type == 'AccountCustomer') {
-        $("#shippersAccountNumber").trigger('change');
+        // $("#shippersAccountNumber").trigger('change');
         populateShipper($('#shippersAccountNumber').val());
-        /* console.log('change triggered'); */
+        console.log('change triggered');  /**/
 
     }
 
@@ -1682,8 +1741,9 @@ $(() => {
             },
             dataType: 'json',
             type: 'get',
-            success: function (response) {
-                /* $('#shippersAccountNumber').val(response.Code);
+            success: function (res) {
+                let response = res[0];
+                /*$('#shippersAccountNumber').val(response.Code);*/
                 $('#shipFromName').val(response.Name);
                 $('#shipFromAddressLineOne').val(response.Address_Line1);
                 $('#shipFromAddressLineTwo').val(response.Address_Line2);
@@ -1693,16 +1753,16 @@ $(() => {
                 $('#shipFromProvinceState').val(response.State_Name);
                 $('#shipFromCity').val(response.Address_City);
                 $('#shipFromPostalZipCode').val(response.Address_Pin);
-                /*$('#').val(response.Address_State);
+                /*$('#').val(response.Address_State);*/
                 $('#shipFromCountryOrTerritory').val(response.Country_Name);
                 $('#shipFromCountryCode').val(response.Country_Code);
                 $('#shipFromCountryId').val(response.Address_CountryId);
-                $('#shipFromEmail').val(response.Email);   */
+                $('#shipFromEmail').val(response.Email);
             }
         });
     }
 
-    /*Shipper account change
+    /*Shipper account change*/
     $("#shippersAccountNumber").autocomplete({
         minLength: 2,
         source: function (request, response) {
@@ -1714,7 +1774,7 @@ $(() => {
             });
         },
         select: function (event, ui) {
-            /*play();*
+            /*play();*/
             swal({
                 title: "Are you sure ??",
                 text: "This will clear  shipper's input information",
@@ -1723,7 +1783,7 @@ $(() => {
                 dangerMode: true,
             }).then((allowClear) => {
                 if (allowClear) {
-                    /* Set selection*
+                    /* Set selection*/
                     $('#shippersAccountNumber').val(ui.item.Code);
                     $('#shipFromName').val(ui.item.Name);
                     $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
@@ -1734,7 +1794,7 @@ $(() => {
                     $('#shipFromProvinceState').val(ui.item.State_Name);
                     $('#shipFromCity').val(ui.item.Address_City);
                     $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
-                    /*$('#').val(ui.item.Address_State);*
+                    /*$('#').val(ui.item.Address_State);*/
                     $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
                     $('#shipFromCountryCode').val(ui.item.Country_Code);
                     $('#shipFromCountryId').val(ui.item.Address_CountryId);
@@ -1760,9 +1820,9 @@ $(() => {
     $('#shipFromCountryCode').val(ui.item.Country_Code);
     $('#shipFromCountryId').val(ui.item.Address_CountryId);
     $('#shipFromEmail').val(ui.item.Email);*
-    return false;
+    return false;*/
 },
-});*/
+});
 
 
 

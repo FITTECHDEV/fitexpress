@@ -9,12 +9,15 @@
     </div>
 </div>
 @if ($errors->any())
-<div class="alert alert-danger">
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
     <ul>
         @foreach ($errors->all() as $error)
         <li>{{ $error }}</li>
         @endforeach
     </ul>
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
 </div>
 @endif
 <div class="row mb-1">
@@ -26,7 +29,7 @@
         <h3 class="border border-info rounded">{{ucfirst($shipmentConfig['ServiceType']) }} Shipment</h3>
     </div>
     <div class="col">
-       {{-- @if($user->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
+       {{-- @if($user->userProfile->canCreateShipment() && ($shipment_package->ShipmentStatus == 'Submitted'))
         <a href="{{ route('shipment.create') }}" class="btn btn-primary btn-sm ml-1"><i class="icon-plus"></i>
         New</a>
         @endif --}}
@@ -955,7 +958,7 @@
                                                     'Card') selected @endif>Card</option>
                                             </select>
                                         </div>
-                                        <div class="col-md-6 d-none" id="mpesa_col">
+                                        <div class="col-md-6 d-none" id="mpesa_cold">
                                             {{-- <!--  Button trigger mpesa-modal --> --}}
                                             <button type="button" class="btn btn-sm p-0 shadow-md" data-toggle="modal" data-target="#exampleModal" id="open_mpesa_model">
                                                 <img src="{{ asset('images/lipa_na_mpesa_2.png') }}" class="img m-0 border border-success bg-white" alt=""
