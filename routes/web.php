@@ -493,9 +493,10 @@ Route::post('upload/scans', [ShipmentController::class, 'uploadScans'])
 /**
  * ARAMEX
  */
-Route::group(['prefix' => 'aramex'], function () {
+Route::group(['prefix' => 'aramex', 'middleware'=>['auth']], function () {
     Route::post('validate-address', [AramexController::class, 'validateShipmentAddress'])->name('aramex.validateAddress');
     Route::get('track', [AramexController::class, 'track'])->name('aramex.track');
+    Route::post('cities', [AramexController::class, 'getCities'])->name('aramex.get_cities');
 });
 
 /**

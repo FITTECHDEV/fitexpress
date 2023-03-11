@@ -373,7 +373,7 @@
                                             style="color: red">*</span></label>
                                     {{-- {{dd($countries)}} --}}
                                     <select
-                                        class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror"
+                                        class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror p-1"
                                         name="shipToCountryOrTerritory" id="shipToCountryOrTerritory"
                                         aria-label="Ship From Country or Territory"
                                         @if ($shipmentConfig['ServiceType'] == 'Local') readonly="readonly" disabled @endif>
@@ -561,9 +561,12 @@
                                         <div class="form-group">
                                             <label for="shipToCity">City <span style="color: red"
                                                     id="shipToCityRequired">*</span></label>
-                                            <input type="text" class="form-control form-control-sm" name="shipToCity"
+                                                    <input list="shipToCityList" placeholder="City" class="form-control form-control-sm" name="shipToCity" id="shipToCity">
+                                                    <datalist id="shipToCityList">
+                                                    </datalist>
+                                            {{-- <input type="text" class="form-control form-control-sm" name="shipToCity"
                                                 id="shipToCity" value="{{ old('shipToCity') }}"
-                                                aria-label="Ship To City" placeholder="Ship To City">
+                                                aria-label="Ship To City" placeholder="Ship To City"> --}}
                                             <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                             @error('shipToCity')
                                                 <span class="invalid-feedback">
@@ -1295,7 +1298,6 @@
             $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
             $('#shipToProvinceState').val(searchIndexVal.Province);
             $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
-
             $('#shipToCity').val(searchIndexVal.City);
             $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
             $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
