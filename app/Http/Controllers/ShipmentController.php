@@ -3054,21 +3054,21 @@ class ShipmentController extends Controller
             // }
         } catch (Exception $th) {
             // Log::warning($th);
-            return response()->json([
-                "TransactionReference" => [],
-                "ResponseStatusCode" => "0",
-                "ResponseStatusDescription" => "Failure",
-                "Error" => [
-                    "ErrorSeverity" => "Hard",
-                    "ErrorCode" => "500",
-                    "ErrorDescription" => $th->getMessage()
-                ]
-            ]);
+            // return response()->json([
+            //     "TransactionReference" => [],
+            //     "ResponseStatusCode" => "0",
+            //     "ResponseStatusDescription" => "Failure",
+            //     "Error" => [
+            //         "ErrorSeverity" => "Hard",
+            //         "ErrorCode" => "500",
+            //         "ErrorDescription" => $th->getMessage()
+            //     ]
+            // ]);
         }
 
-        Log::info(json_encode($xml_array_response[0]['Response']));
+        // Log::info(json_encode($xml_array_response[0]['Response']));
 
-        return response()->json($xml_array_response[0]['Response']);
+        // return response()->json($xml_array_response[0]['Response']);
     }
 
     /**
