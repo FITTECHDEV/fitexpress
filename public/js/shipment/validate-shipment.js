@@ -509,6 +509,12 @@ $(() => {
         $("#paymentTermsTblDisp").text(text);
     });
 
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+
     /*Finish Button*/
     let btnSave = $('<button type="button" data-toggle="tooltip" title="Save For Later"></button>').css('background-color', 'blue').text('Save').addClass('btn btn-info save d-none').on('click', function (e) {
         e.preventDefault();
