@@ -384,7 +384,7 @@
 
                             if (response.provider == 'Aramex') {
 
-                                if (response.track.length == undefined || response.track.length == 0 ) {
+                                if (response.track.length == undefined && response.track.length == 0 ) {
                                 $('#trackingData').append('No Tracking Information');
                                 }else{
                                 $.each(response.track.Value.TrackingResult, function(index, value) {
