@@ -344,7 +344,7 @@
                 ],
                 initComplete: function() {
                     $("#shipmentTable_length").css('width', 'auto');
-                    let create_shipment = `{{ $user->canCreateShipment() }}`;
+                    let create_shipment = `{{ $user->userProfile->canCreateShipment() }}`;
                     if (create_shipment == 1) {
                         $("#shipmentTable_filter").append(
                             `<div class="dropdown show float-right ml-2 ml-0">
