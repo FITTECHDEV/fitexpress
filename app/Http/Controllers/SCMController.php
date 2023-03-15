@@ -29,11 +29,11 @@ class SCMController extends Controller
         if (!\request()->hasValidSignature()) {
             abort(401);
         }
-        
+
         $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')->get();
 
-        
-        return view('shipment.dashboard', compact('subDetails'));
+
+        return view('scm.dashboard', compact('subDetails'));
     }
 
     public function generateToken(): array

@@ -70,7 +70,7 @@ Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])-
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
 Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);
 ;
-Route::get('/admin-dashboard', [SCMController::class, 'index'])->name('admin_dashboard')->middleware(['auth', 'signed']);
+Route::get('/scm-dashboard', [SCMController::class, 'index'])->name('scm_dashboard')->middleware(['auth', 'signed']);
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 

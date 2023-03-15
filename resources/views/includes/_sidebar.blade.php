@@ -13,8 +13,8 @@
             </a>
         </li>
         @if (Auth::User()->userProfile->isAdmin())
-        <li class="nav-item {{ \request()->is('/admin-dashboard') ? 'active' : '' }}">
-            <a class="nav-link active" href="{{ URL::signedRoute('admin_dashboard') }}">
+        <li class="nav-item {{ \request()->is('/scm-dashboard') ? 'active' : '' }}">
+            <a class="nav-link active" href="{{ URL::signedRoute('scm_dashboard') }}">
                 <i class="mdi mdi-view-dashboard menu-icon"></i>
                 <span class="menu-title">SCM Intergration</span>
             </a>
