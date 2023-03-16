@@ -86,16 +86,17 @@
     <table class="table table-sm" id="dashboardTable">
         <thead>
             <th>Reference Number</th>
-            <th>File Respond Send</th>
+            {{-- <th>File Respond Send</th>
             <th>File Respond Received</th>
             <th>Charge Respond</th>
             <th>Document Respond</th>
             <th>Submitted On</th>
-            <th>Triggered By</th>
+            <th>Triggered By</th> --}}
             <th>Triggered On</th>
+            <th>Functions</th>
         </thead>
         <tbody>
-            @forelse ($subDetails as $subDetail)
+            {{-- @forelse ($subDetails as $subDetail)
             <tr>
                 <td><a target="__blank" href="/shipment/{{ $subDetail->ExpressShipmentInfoID }}">{{
                         $subDetail->ReferenceNo }}</a></td>
@@ -106,7 +107,6 @@
                 </td>
                 <td>
                     @if (!str_contains($subDetail->FileRespondReceived, 'Success'))
-                    {{-- TODO: show the errors --}}
                     <span><a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="FileRespondReceived"
                             data-toggle="tooltip" title="View">
                             <span class="text-danger">Fail</span>
@@ -137,7 +137,6 @@
                     @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded') ||
                     !str_contains($subDetail->DocumentRespond, 'All Documents Sucessfully Uploaded into
                     SCM...........'))
-                    {{-- {{ substr($subDetail->DocumentRespond, 0, 30) }} --}}
                     <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip"
                         title="View">
                         <span class="text-danger">Fail</span>
@@ -158,7 +157,7 @@
             <tr>
                 <td colspan="5" class="text-center">No Submission Details</td>
             </tr>
-            @endforelse
+            @endforelse --}}
         </tbody>
     </table>
     {{-- error modal --}}
@@ -188,11 +187,72 @@
 @section('scripts')
 <script>
     $(() => {
-            let dashboardTable = $('#dashboardTable').DataTable({
+        let today = new Date();
+        let dd = String(today.getDate()).padStart(2, '0');
+        let mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+        let yyyy = today.getFullYear();
 
+        today = mm + '_' + dd + '_' + yyyy;
+            let dashboardTable = $('#dashboardTable').DataTable({
+                processing: true,
+                // serverSide: true,
+                stateSave: true,
+                scrollX: true,
+                autoWidth: true,
+                bPaginate: true,
+                ajax: '{!! URL::signedRoute('scm_data') !!}',
+                fixedColumns: {
+                    left: 1,
+                    right: 1
+                },
+                buttons: [
+                    {
+                        extend: 'colvis',
+                        text: '<a href="#">Column Visibility</a>',
+                        columns: ':not(.noVis)',
+                        columnText: function(dt, idx, title) {
+                            return title;
+                        },
+                    },
+                    {
+                        text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png" />',
+                        extend: 'excel',
+                        title: 'FIT_EXPRESS_REPORT_' + today,
+                    },
+                ],
+                columns: [
+                    {
+                        data: 'ReferenceNo',
+                        name: 'Reference_Number',
+                    },
+                    {
+                    data: 'TriggeredOn',
+                    name: 'Triggered_On',
+                    },
+                    {
+                        data: 'Functions',
+                        name: 'Functions',
+                        orderable: false,
+                        searchable: false
+                    },
+                ],
+                columnDefs: [{
+                        targets: 1,
+                        className: 'noVis'
+                    },
+                    {
+                        targets: 0,
+                        className: 'noVis'
+                    }
+                ],
+                initComplete: function() {
+
+                }
             });
 
-            searchTable('Fail');
+
+
+            // searchTable('Fail');
 
             $('#success').on('click', function () {
                 searchTable('Success');

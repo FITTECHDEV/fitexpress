@@ -71,6 +71,7 @@ Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'
 Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);
 ;
 Route::get('/scm-dashboard', [SCMController::class, 'index'])->name('scm_dashboard')->middleware(['auth', 'signed']);
+Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_data')->middleware(['auth']);
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 
@@ -1877,14 +1878,15 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
 
             // $cities = Aramex::fetchCities('AE');
 
-            // $amman = Aramex::validateAddress([
-            //         'line1' => 'Test', // optional (Passing it is recommended)
-            //         'line2' => 'Test', // optional
-            //         'line3' => 'Test', // optional
-            //         'country_code' => 'JO',
-            //         'postal_code' => '', // optional
-            //         'city' => 'Amman'
-            //     ]);
+            $amman = Aramex::validateAddress([
+                    'line1' => '', // optional (Passing it is recommended)
+                    'line2' => '', // optional
+                    'line3' => '', // optional
+                    'country_code' => 'NL',
+                    'postal_code' => '4824 AE', // optional
+                    'city' => 'Breda'
+                ]);
+            dd($amman);
 
             dd(
                 "COUNTRIES",

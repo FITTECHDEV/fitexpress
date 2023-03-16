@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FIT_ExpressShipmentInfo;
+use App\Models\FIT_ExpressSubmissionDetail;
 use Illuminate\Http\Request;
 use Datatables;
 use Illuminate\Support\Facades\Auth;
@@ -177,5 +178,97 @@ class DataTablesController extends Controller
             })
             ->rawColumns(['Chg_Weight', 'Shipper', 'Consignee', 'ShipmentNo', 'TrackingNo', 'Service_Type', 'Status', 'Functions'])
             ->make(true);
+    }
+
+    public function scmData()
+    {
+
+        $subDetails = FIT_ExpressSubmissionDetail::select([
+            "Id",
+            "ExpressShipmentInfoID",
+            "FileRespondSend",
+            "FileRespondReceived",
+            "AddChargeRespond",
+            "DocumentRespond",
+            "CreatedBy",
+            "CreatedOn",
+            "LastModifiedBy",
+            "LastModifiedOn as TriggeredOn",
+            "ReferenceNo",
+        ]);
+        // ->orderBy('LastModifiedOn', 'desc');
+        // @forelse ($subDetails as $subDetail)
+        //     <tr>
+        //         <td>
+        //         <td>
+        //             <a target="_blank" href="{{ URL::signedRoute('download-xml', [$subDetail->Id]) }}"
+        //                 class="text-sm">XML File <i class="mdi mdi-download"></i>
+        //             </a>
+        //         </td>
+        //         <td>
+        //             @if (!str_contains($subDetail->FileRespondReceived, 'Success'))
+        //             <span><a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="FileRespondReceived"
+        //                     data-toggle="tooltip" title="View">
+        //                     <span class="text-danger">Fail</span>
+        //                     <i class="mdi mdi-eye"></i>
+        //                 </a></span> &nbsp;
+        //             <small><a href="/scmIntergration/{{ $subDetail->ExpressShipmentInfoID }}"><i class="fa fa-refresh"
+        //                         aria-hidden="true" data-toggle="tooltip" title="Re-Trigger"></i></a></small>
+        //             @else
+        //             Success
+        //             @endif
+        //         </td>
+        //         <td>
+        //             @if (!str_contains($subDetail->AddChargeRespond, 'Revenue & Cost Charges Added
+        //             Sucessfully...........') || !str_contains($subDetail->AddChargeRespond, 'Success'))
+        //             <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond"
+        //                 data-toggle="tooltip" title="View">
+        //                 <span class="text-danger">Fail</span>
+        //                 <i class="mdi mdi-eye"></i>
+        //             </a>
+        //             <small><a href='{{ URL::signedRoute('push-charges', [$subDetail->ExpressShipmentInfoID]) }}'><i
+        //                         class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
+        //                         title="Re-Trigger"></i></a></small>
+        //             @else
+        //             Success
+        //             @endif
+        //         </td>
+        //         <td>
+        //             @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded') ||
+        //             !str_contains($subDetail->DocumentRespond, 'All Documents Sucessfully Uploaded into
+        //             SCM...........'))
+        //             <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip"
+        //                 title="View">
+        //                 <span class="text-danger">Fail</span>
+        //                 <i class="mdi mdi-eye"></i>
+        //             </a>
+        //             <small><a href='{{ URL::signedRoute('push-documents', [$subDetail->ExpressShipmentInfoID]) }}'><i
+        //                         class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
+        //                         title="Re-Trigger"></i></a></small>
+        //             @else
+        //             Success
+        //             @endif
+        //         </td>
+        //         <td>{{ $subDetail->CreatedOn }}</td>
+        //         <td>{{ $subDetail->CreatedBy }}</td>
+        //         <td>{{ $subDetail->LastModifiedOn }}</td>
+        //     </tr>
+        //     @empty
+        //     <tr>
+        //         <td colspan="5" class="text-center">No Submission Details</td>
+        //     </tr>
+        //     @endforelse
+        return Datatables::of($subDetails)
+            ->editColumn('ReferenceNo', function ($row) {
+                $html = '<a target="__blank" href="/shipment/'.$row->ExpressShipmentInfoID.'">'.$row->ReferenceNo.'</a>';
+                return $html;
+            })
+            ->addColumn('Functions', function($row){
+
+            })
+            ->rawColumns(['ReferenceNo', 'Functions'])
+            ->make(true);
+
+
     }
 }

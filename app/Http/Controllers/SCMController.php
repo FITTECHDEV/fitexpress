@@ -30,8 +30,8 @@ class SCMController extends Controller
             abort(401);
         }
 
-        $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')->get();
-
+        $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')->first();
+        // dd($subDetails);
 
         return view('scm.dashboard', compact('subDetails'));
     }
