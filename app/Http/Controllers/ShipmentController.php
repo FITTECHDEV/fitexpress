@@ -328,7 +328,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-
+        dd('You are storing');
         // variable declaration
         $datetime1 = Carbon::now();
         $packageSummary = [];
@@ -2182,10 +2182,13 @@ class ShipmentController extends Controller
 
         //*if shipment status is pending > edit else > show
         $view = '';
+        $copy = false;
         if ($shipment_package->ShipmentStatus == "PendingProcessing") {
             $view = 'shipment.edit-shipment';
+        }else if(\request()->has('copy') && \request()->copy == "true"){
+            $copy = true;
+            $view = 'shipment.edit-shipment';
         } elseif (($shipment_package->ShipmentStatus == "Submitted") || ($shipment_package->ShipmentStatus == "Delivered") || ($shipment_package->ShipmentStatus == "Cancelled")) {
-
             $view = 'shipment.show-shipment';
         } else {
             // dd($shipment_package);
@@ -2228,6 +2231,7 @@ class ShipmentController extends Controller
         return view(
             $view,
             compact(
+                'copy',
                 'localLocations',
                 'user',
                 'shipment_documents',
@@ -2265,6 +2269,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
+        dd('You are updating');
 
         $datetime1 = Carbon::now();
 

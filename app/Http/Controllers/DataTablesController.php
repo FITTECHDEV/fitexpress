@@ -164,10 +164,14 @@ class DataTablesController extends Controller
             ->addColumn('Functions', function ($shipment) {
                 // show icon
                 $html = '<a href="/shipment/' . $shipment->Id . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
+                // copy
+                 $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                    '<a href="shipment/'.$shipment->Id.'/?copy=true" class="text-primary h5" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>' : '';
+
                 // reciept
-                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
-                    '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
-                            <span class="mdi mdi-receipt" title="Receipt"></span></a>' : ' ';
+                // $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                //     '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
+                //             <span class="mdi mdi-receipt" title="Receipt"></span></a>' : ' ';
                 // waybill
                 // $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
                 //     '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" target="_blank">

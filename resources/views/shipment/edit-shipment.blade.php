@@ -36,9 +36,12 @@
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
     </div>
 </div>
-<form id="shipment" role="form" method="POST" action="{{ route('shipment.update',[$shipment_package->Id]) }}" enctype="multipart/form-data">
+<form id="shipment" role="form" method="POST"
+    action="@if($copy)  {{ route('shipment.store') }} @else {{ route('shipment.update',[$shipment_package->Id]) }} @endif">
     @csrf
-    @method('PUT')
+    @if(!$copy)
+        @method('PUT')
+    @endif
     <div id="smartwizard">
         <ul class="nav" style="height:550%;">
             <li class="nav-item" style="height:55px;">
@@ -1022,17 +1025,20 @@
                                 </th>
                                 <td class="mb-0">
                                     <ul class="mb-0"  style="list-style-type: none">
-                                        @forelse ($shipment_documents as $document)
-                                        <li class="">
-                                                {{$document->Name}}
-                                                <a href="/azure/Others/{{basename($document->FilePath)}}"
-                                                target="_blank">
-                                                <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                            </a>
+                                        @if (!$copy)
+                                            @forelse ($shipment_documents as $document)
+                                            <li class="">
+                                                    {{$document->Name}}
+                                                    <a href="/azure/Others/{{basename($document->FilePath)}}"
+                                                    target="_blank">
+                                                    <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                                </a>
 
-                                        </li>
-                                    @empty
-                                    @endforelse
+                                            </li>
+                                            @empty
+                                            @endforelse
+                                        @endif
+
                                     </ul>
                                 </td>
                             </tr>
