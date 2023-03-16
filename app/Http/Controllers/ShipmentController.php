@@ -54,6 +54,7 @@ use TCPDF;
 use Ups\Entity\BillShipper;
 use Ups\Entity\ItemizedPaymentInformation;
 use Ups\Entity\ShipmentCharge;
+use Illuminate\Support\Facades\App;
 
 class ShipmentController extends Controller
 {
@@ -328,7 +329,6 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-        dd('You are storing');
         // variable declaration
         $datetime1 = Carbon::now();
         $packageSummary = [];
@@ -723,12 +723,7 @@ class ShipmentController extends Controller
                 // generate aramex waybill
                 // if ($request->serviceType != "Local") {
                 //     // send to aramex
-
-                $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
-
-                // } else {
-                // $aramex = [true, ''];
-                // }
+                $aramex = (App::environment('PRODUCTION')) ? $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]) : [true, ''];
 
                 if (!$aramex[0]) {
                     Alert::html($aramex[1])->persistent(true, false);
@@ -2269,7 +2264,6 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        dd('You are updating');
 
         $datetime1 = Carbon::now();
 
@@ -2737,12 +2731,7 @@ class ShipmentController extends Controller
                 // generate aramex waybill
                 // if ($request->serviceType != "Local") {
                 //     // send to aramex
-                $aramex = $this->processShipmentAramex($shipment, $creation[2]);
-
-                // } else {
-                // $aramex = [true, ''];
-
-                // }
+                $aramex = (App::environment('PRODUCTION')) ? $this->processShipmentAramex($shipment, $creation[2]) : [true, ''];
 
                 if (!$aramex[0]) {
                     Alert::html(($aramex[1]))->persistent(true, false);
