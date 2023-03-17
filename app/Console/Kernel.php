@@ -30,10 +30,11 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
         if (App::environment() == "PRODUCTION") {
-            $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
-            $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
+            // $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
+            $schedule->command('Shipment:UpdateAramexDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
+            // $schedule->command('Shipment:UpdateUPSDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
         }else{
-            $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
+            // $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
             // $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
         }
 

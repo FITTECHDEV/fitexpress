@@ -3,7 +3,12 @@
 namespace App\Console\Commands;
 
 use App\Models\FIT_ExpressShipmentInfo;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
+use Octw\Aramex\Aramex;
+use DB;
 
 class UpdateAramexDeliveryStatus extends Command
 {
@@ -38,16 +43,37 @@ class UpdateAramexDeliveryStatus extends Command
      */
     public function handle()
     {
-        // todo:: update aramex awb track shipment info
         $submitted_shipments = FIT_ExpressShipmentInfo::where('ShipmentStatus', '=', 'Submitted')
             ->whereNotNull('UPSTrackingNo')
             ->whereNull('DeletedOn')
             ->where('IsActive', 1)
             ->where('IsDeleted', 0)
-            ->select('Id', 'ShipmentStatus', 'UPSTrackingNo')->count();
-            
-            dd($submitted_shipments);
+            ->where('ServiceProviderCode', 'ARA')
+            ->select('Id', 'ShipmentStatus', 'UPSTrackingNo')->get();
 
-        return 0;
+        foreach ($submitted_shipments as $key => $submitted_shipment) {
+            $track = $submitted_shipment->UPSTrackingNo;
+            $data = Aramex::trackShipments(['3869476660']);
+            $tracked = [];
+            if (count((array) $data->TrackingResults) > 0) {
+                $tracked = ((array) $data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY->Value->TrackingResult);
+                foreach ($tracked as $key => $track_ship) {
+                    if ($track_ship->UpdateDescription  == 'Delivered') {
+                        try{
+                          DB::table('FIT_ExpressShipmentInfo')
+                            ->where('Id', $submitted_shipment->Id)
+                            ->update([
+                                'ShipmentStatus' => 'Delivered',
+                                'DeliveredOn' => Carbon::parse($track_ship->UpdateDateTime)->format('Y-m-d H:i:s'),
+                            ]);
+                        }catch(Exception $ex){
+                            Log::alert($ex->getMessage());
+                        }
+
+                    }
+                }
+            }
+        }
+        Log::notice('Updated ' . $submitted_shipments->count() . ' shipments to delivered');
     }
 }
