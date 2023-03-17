@@ -597,6 +597,9 @@ $(() => {
     /*get selected shipto country*/
     let shipToCountryOrTerritoryoption = $('#shipToCountryOrTerritory option:selected');
     let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
+    let ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
+    let ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
+
     //  defaults for edit shipment operation
     setCountryPhoneCode(shipToCountryOrTerritoryoption);
     // setZipcodeValidation(shipToCountryOrTerritoryoption);
@@ -611,6 +614,10 @@ $(() => {
         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
+
+        ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
+        ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
+
         populateCitites(shipToCountryCode);
 
         let id = $('#shipToCountryOrTerritory option:selected').attr('id');
@@ -619,6 +626,9 @@ $(() => {
 
         $('#shipToCountryID').val(id);
         $('#shipToCountryCode').val(shipToCountryCode);
+
+        $("#ServiceProviderID").val(ServiceProviderID);
+        $("#ServiceProviderCode").val(ServiceProviderCode);
 
         if (jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0) {
             /*show the required asteric on province/Status*/

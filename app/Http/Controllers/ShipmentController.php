@@ -432,7 +432,9 @@ class ShipmentController extends Controller
                 "vat" => "",
                 // step four
                 "paymentMethod" => "required",
-                "transactionID" => ""
+                "transactionID" => "",
+                "ServiceProviderID" => "",
+                "ServiceProviderCode" => ""
             ]);
         }
 
@@ -473,6 +475,8 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
             $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
             $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? '';
+             $fitExpressShipmentInfor->ServiceProviderID = $request->ServiceProviderID;
+             $fitExpressShipmentInfor->ServiceProviderCode = $request->ServiceProviderCode;
             $fitExpressShipmentInfor->save();
             // multiple products
             foreach ($packages as $package) {
@@ -2370,7 +2374,9 @@ class ShipmentController extends Controller
                 "vat" => "",
                 // step four
                 "paymentMethod" => "required",
-                "transactionID" => ""
+                "transactionID" => "",
+                "ServiceProviderID"=> "",
+                "ServiceProviderCode"=> ""
             ]);
             // manual validation state and province
             $validator = Validator::make($request->input(), [
@@ -2433,6 +2439,8 @@ class ShipmentController extends Controller
                 'LastModifiedBy' => $full_name,
                 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
                 'SurchargeType' => ($request->surchargeType) ?? '',
+                'ServiceProviderID' => $request->ServiceProviderID,
+                'ServiceProviderCode' => $request->ServiceProviderCode,
             ]);
 
             //*update product details
