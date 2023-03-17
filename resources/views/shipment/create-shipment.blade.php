@@ -1315,8 +1315,8 @@
             $('#shipToCountryId').val(searchIndexVal.CountryID);
             $('#shipToEmail').val(searchIndexVal.ContractEmailID);
 
-            $("#ServiceProviderID").val(searchIndexValServiceProviderID);
-            $("#ServiceProviderCode").val(searchIndexValServiceProviderCode);
+            $("#ServiceProviderID").val(searchIndexVal.ServiceProviderID);
+            $("#ServiceProviderCode").val(searchIndexVal.ServiceProviderCode);
 
             $('#modalBtnClose').trigger('click');
         }
