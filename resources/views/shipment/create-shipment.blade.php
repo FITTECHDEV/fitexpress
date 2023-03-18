@@ -1228,7 +1228,7 @@
 
         /*$('#chargeableWeight').val($('#packageWeight').val());
         $("input:select[name='shipFromProvinceState']")*/
-        packages = ({!! json_encode(isset($product_details) ? $product_details : '' ) !!});
+        packages = ({!! json_encode(isset($product_details) ? $product_details : [] ) !!});
 
         ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
 
