@@ -384,6 +384,8 @@
                                                     id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
                                                     surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                    ServiceProviderCode="{{ $country->ServiceProviderCode}}"
+                                                    ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                     @if ($country->CountCode == 'KE') selected @endif>
                                                     {{ $country->CountryName }}</option>
                                             @else
@@ -1226,7 +1228,8 @@
 
         /*$('#chargeableWeight').val($('#packageWeight').val());
         $("input:select[name='shipFromProvinceState']")*/
-
+        packages = ({!! json_encode($product_details) !!});
+        
         ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
 
         if (ServiceType == 'Local') {
@@ -1296,7 +1299,8 @@
 
         function searchIndex(id) {
             let searchIndexVal = searchResults[id];
-            /**FIXME: clear the input fields*/
+            /**console.log(searchIndexVal);
+            FIXME: clear the input fields*/
             /*fill the input values*/
             $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
             $('#shipToName').val(searchIndexVal.CompanyName);

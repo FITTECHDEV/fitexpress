@@ -401,6 +401,8 @@
                                                 code="{{ $country->CountCode }}"
                                                 isd="{{ $country->ISDCode }}"
                                                 surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                ServiceProviderCode="{{ $country->ServiceProviderCode}}"
+                                                ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                 @if (old('shipToCountryOrTerritory', $ship_to_party_details->Country) == $country->CountryName) selected @endif>
                                                 {{ $country->CountryName }}</option>
                                         @endif

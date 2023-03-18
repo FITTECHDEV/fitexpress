@@ -595,11 +595,12 @@ $(() => {
         $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
 */
     /*get selected shipto country*/
-    let shipToCountryOrTerritoryoption = $('#shipToCountryOrTerritory option:selected');
+    let shipToCountryOrTerritoryoption = $('#shipToCouantryOrTerritory option:selected');
     let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
     let ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
     let ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
-
+    $("#ServiceProviderID").val(ServiceProviderID);
+    $("#ServiceProviderCode").val(ServiceProviderCode);
     //  defaults for edit shipment operation
     setCountryPhoneCode(shipToCountryOrTerritoryoption);
     // setZipcodeValidation(shipToCountryOrTerritoryoption);

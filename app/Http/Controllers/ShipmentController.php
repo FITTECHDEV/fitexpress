@@ -329,6 +329,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+        // dd($request->all());
         // variable declaration
         $datetime1 = Carbon::now();
         $packageSummary = [];
@@ -495,7 +496,7 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->Width = (float) ($package->packageWidth);
                 $fitExpressProductDetails->Height = (float) ($package->packageHeight);
                 $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
-                $fitExpressProductDetails->VolumeWeight = (float) ($package->packageVolumeWeight); //FIXME: change to package volume
+                $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float)$package->volumetricWeight; //FIXME: change to package volume
                 $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
                 $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                 $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
@@ -2268,7 +2269,6 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-
         $datetime1 = Carbon::now();
 
         $packageSummary = [];
@@ -2463,7 +2463,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->Height = (float) ($package->packageHeight);
 
                     $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight = (float) ($package->packageVolumeWeight); //FIXME: change to package volume
+                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight;; //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                     $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
