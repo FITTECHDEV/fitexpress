@@ -595,11 +595,15 @@ $(() => {
         $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
 */
     /*get selected shipto country*/
-    let shipToCountryOrTerritoryoption = $('#shipToCountryOrTerritory option:selected');
+    let shipToCountryOrTerritoryoption = $('#shipToCouantryOrTerritory option:selected');
     let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
+    let ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
+    let ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
+    $("#ServiceProviderID").val(ServiceProviderID);
+    $("#ServiceProviderCode").val(ServiceProviderCode);
     //  defaults for edit shipment operation
     setCountryPhoneCode(shipToCountryOrTerritoryoption);
-    setZipcodeValidation(shipToCountryOrTerritoryoption);
+    // setZipcodeValidation(shipToCountryOrTerritoryoption);
     populateCitites(shipToCountryCode);
 
 
@@ -611,6 +615,10 @@ $(() => {
         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
+
+        ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
+        ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
+
         populateCitites(shipToCountryCode);
 
         let id = $('#shipToCountryOrTerritory option:selected').attr('id');
@@ -619,6 +627,9 @@ $(() => {
 
         $('#shipToCountryID').val(id);
         $('#shipToCountryCode').val(shipToCountryCode);
+
+        $("#ServiceProviderID").val(ServiceProviderID);
+        $("#ServiceProviderCode").val(ServiceProviderCode);
 
         if (jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0) {
             /*show the required asteric on province/Status*/
@@ -837,6 +848,7 @@ $(() => {
 
     /* Initialize the leaveStep event*/
     $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
+        console.log('leaving '+currentStepIndex);
 
         if (((currentStepIndex == 0 && stepDirection === 'forward'))) {
             let validStepOne = validateStepOne();
@@ -851,14 +863,19 @@ $(() => {
             } else {
                 /**TODO: only check surcharge for export*/
                 /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
-
+                // $('#smartwizard').smartWizard("loader", "show");
+                // console.log("status " + getStatus());
                 /* Address validation ARAMEX*/
-               validateAramexAddress();
-                /* console.log(status); */
-                if (!status) {
-                    return false;
-                }
-                $('.save').removeClass('d-none');
+                return validateAramexAddress(function (params) {
+                    if (!params) {
+                        return false;
+                    } else {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        $('.save').removeClass('d-none');
+                        $('#smartwizard').smartWizard("goToStep", 2, true);
+                    }
+                });
             }
         }
         $('.complete').addClass('d-none');
@@ -891,7 +908,6 @@ $(() => {
                             icon: 'warning'
                         });
                     }
-
                     return false;
                 }
             }
@@ -909,7 +925,7 @@ $(() => {
     });
 
     /**aramex address validation */
-    function validateAramexAddress() {
+    function validateAramexAddress(updateStatus) {
         let address = {
             'line1': $('#shipToAddressLineOne').val(), // optional (Passing it is recommended)
             'line2': $('#shipToAddressLineOne').val(), // optional
@@ -924,7 +940,7 @@ $(() => {
         $.ajax({
             url: '/aramex/validate-address',
             type: 'POST',
-            async: false,
+            async: true,
             data: address,
             dataType: 'json',
             success: function (response) {
@@ -932,6 +948,7 @@ $(() => {
                 $('.overlay').hide();
                 if (response.status == 1) {
                     status = true;
+                    updateStatus(true);
                 } else {
                     swal({
                         title: "Error !!",
@@ -941,8 +958,9 @@ $(() => {
                         /*dangerMode: true,*/
                     });
                     status = false;
+                    updateStatus(false);
+                    return false;
                 }
-                return;
             },
             error: function (err) {
                 $('.overlay').hide();
@@ -955,12 +973,20 @@ $(() => {
                 });
                 console.log(err);
                 status = false;
-                return;
+                updateStatus(false);
+                return false;
+
             }
         });
-        return;
+        return status;
     }
 
+    function updateStatus(param) {
+        status = param;
+    }
+    function getStatus() {
+        return status;
+    }
 
     /*Process contract details*/
     function processContract(sc = null) {
@@ -1004,10 +1030,11 @@ $(() => {
             /* 'surchargeType': $('#surchargeType').val(), */
         };
         /* console.log(data); */
+        $('.overlay').show();
         $.ajax({
             url: '/get-ups-contracts',
             type: 'get',
-            async: false,
+            async: true,
             "data": data,
             dataType: 'json',
             success: function (response) {
@@ -1113,6 +1140,8 @@ $(() => {
     $("#smartwizard").on("showStep", function (e, anchorObject, stepIndex, stepDirection) {
         /* hide the loader*/
         $('#smartwizard').smartWizard("loader", "hide");
+        $('.overlay').hide();
+
     });
 
     /*Validate step one*/
@@ -1743,21 +1772,24 @@ $(() => {
             type: 'get',
             success: function (res) {
                 let response = res[0];
-                /*$('#shippersAccountNumber').val(response.Code);*/
-                $('#shipFromName').val(response.Name);
-                $('#shipFromAddressLineOne').val(response.Address_Line1);
-                $('#shipFromAddressLineTwo').val(response.Address_Line2);
-                $('#shipFromAttentionName').val(response.FirstName + ' ' + response.LastName);
-                $('#shipFromPhoneNumber').val(response.PhoneNo);
-                $('#shipFromProvinceStateCode').val(response.State_Code);
-                $('#shipFromProvinceState').val(response.State_Name);
-                $('#shipFromCity').val(response.Address_City);
-                $('#shipFromPostalZipCode').val(response.Address_Pin);
-                /*$('#').val(response.Address_State);*/
-                $('#shipFromCountryOrTerritory').val(response.Country_Name);
-                $('#shipFromCountryCode').val(response.Country_Code);
-                $('#shipFromCountryId').val(response.Address_CountryId);
-                $('#shipFromEmail').val(response.Email);
+                console.log(response);
+                if (response != undefined) {
+                    /*$('#shippersAccountNumber').val(response.Code);*/
+                    $('#shipFromName').val(response.Name);
+                    $('#shipFromAddressLineOne').val(response.Address_Line1);
+                    $('#shipFromAddressLineTwo').val(response.Address_Line2);
+                    $('#shipFromAttentionName').val(response.FirstName + ' ' + response.LastName);
+                    $('#shipFromPhoneNumber').val(response.PhoneNo);
+                    $('#shipFromProvinceStateCode').val(response.State_Code);
+                    $('#shipFromProvinceState').val(response.State_Name);
+                    $('#shipFromCity').val(response.Address_City);
+                    $('#shipFromPostalZipCode').val(response.Address_Pin);
+                    /*$('#').val(response.Address_State);*/
+                    $('#shipFromCountryOrTerritory').val(response.Country_Name);
+                    $('#shipFromCountryCode').val(response.Country_Code);
+                    $('#shipFromCountryId').val(response.Address_CountryId);
+                    $('#shipFromEmail').val(response.Email);
+                }
             }
         });
     }

@@ -1,0 +1,293 @@
+@extends('layouts.app')
+
+@section('title', 'SCM Dashboard')
+
+@section('content')
+<div class=" transparent">
+    <div class="row justify-content-center">
+        <div class="col-md-3   transparent">
+            <div class="">
+                <div class="">
+                    <div class="card card-tale pb-0 bg-warning" id="fail" style="cursor:pointer">
+                        <div class="card-body p-0 text-center">
+                            <p class="mb-1">FAILED</p>
+                            <p>
+                                <span class="fs-30">0</span>
+                                <span class="badge badge-secondary">0%</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <div class="">
+                        <button class="btn btn-sm btn-warning m-1">All</button>
+                        <button class="btn btn-sm btn-warning m-1">File</button>
+                      <button class="btn btn-sm btn-warning">Charge</button>
+                      <button class="btn btn-sm btn-warning m-1">Document</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3   transparent">
+            <div class="">
+                <div class="">
+                    <div class="card card-tale pb-0 bg-success" id="success" style="cursor:pointer">
+                        <div class="card-body p-0 text-center">
+                            <p class="mb-1">SUCCESS</p>
+                            <p>
+                                <span class="fs-30">0</span>
+                                <span class="badge badge-secondary">0%</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <div class="">
+                        <button class="btn btn-sm btn-success m-1">All</button>
+                        <button class="btn btn-sm btn-success m-1">File</button>
+                        <button class="btn btn-sm btn-success">Charge</button>
+                        <button class="btn btn-sm btn-success m-1">Document</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3  transparent">
+          <div class="">
+                <div class="">
+                    <div class="card card-tale pb-0" id="all" style="cursor:pointer">
+                        <div class="card-body p-0 text-center">
+                            <p class="mb-1">TOTAL UPLOADS</p>
+                            <p>
+                                <span class="fs-30">0</span>
+                                <span class="badge badge-secondary">0%</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <div class="">
+                        <button class="btn btn-sm" style="background-color: #7ca0fb">All</button>
+                        <button class="btn btn-sm m-1" style="background-color: #7ca0fb">File</button>
+                        <button class="btn btn-sm" style="background-color: #7ca0fb">Charge</button>
+                        <button class="btn btn-sm m-1" style="background-color: #7ca0fb">Document</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3  transparent">
+        <a href="/scm/re-trigger-all" target="_blank" class="btn btn-sm btn-primary" style="width:100px;">Re-Trigger
+                All</a>
+        <a href="#" target="_blank" class="btn btn-sm btn-danger" style="width:100px;">
+            Clear Filters</a>
+        </div>
+    </div>
+</div>
+<div class="">
+    <table class="table table-sm" id="dashboardTable">
+        <thead>
+            <th>Reference Number</th>
+            {{-- <th>File Respond Send</th>
+            <th>File Respond Received</th>
+            <th>Charge Respond</th>
+            <th>Document Respond</th>
+            <th>Submitted On</th>
+            <th>Triggered By</th> --}}
+            <th>Triggered On</th>
+            <th>Functions</th>
+        </thead>
+        <tbody>
+            {{-- @forelse ($subDetails as $subDetail)
+            <tr>
+                <td><a target="__blank" href="/shipment/{{ $subDetail->ExpressShipmentInfoID }}">{{
+                        $subDetail->ReferenceNo }}</a></td>
+                <td>
+                    <a target="_blank" href="{{ URL::signedRoute('download-xml', [$subDetail->Id]) }}"
+                        class="text-sm">XML File <i class="mdi mdi-download"></i>
+                    </a>
+                </td>
+                <td>
+                    @if (!str_contains($subDetail->FileRespondReceived, 'Success'))
+                    <span><a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="FileRespondReceived"
+                            data-toggle="tooltip" title="View">
+                            <span class="text-danger">Fail</span>
+                            <i class="mdi mdi-eye"></i>
+                        </a></span> &nbsp;
+                    <small><a href="/scmIntergration/{{ $subDetail->ExpressShipmentInfoID }}"><i class="fa fa-refresh"
+                                aria-hidden="true" data-toggle="tooltip" title="Re-Trigger"></i></a></small>
+                    @else
+                    Success
+                    @endif
+                </td>
+                <td>
+                    @if (!str_contains($subDetail->AddChargeRespond, 'Revenue & Cost Charges Added
+                    Sucessfully...........') || !str_contains($subDetail->AddChargeRespond, 'Success'))
+                    <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond"
+                        data-toggle="tooltip" title="View">
+                        <span class="text-danger">Fail</span>
+                        <i class="mdi mdi-eye"></i>
+                    </a>
+                    <small><a href='{{ URL::signedRoute('push-charges', [$subDetail->ExpressShipmentInfoID]) }}'><i
+                                class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
+                                title="Re-Trigger"></i></a></small>
+                    @else
+                    Success
+                    @endif
+                </td>
+                <td>
+                    @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded') ||
+                    !str_contains($subDetail->DocumentRespond, 'All Documents Sucessfully Uploaded into
+                    SCM...........'))
+                    <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip"
+                        title="View">
+                        <span class="text-danger">Fail</span>
+                        <i class="mdi mdi-eye"></i>
+                    </a>
+                    <small><a href='{{ URL::signedRoute('push-documents', [$subDetail->ExpressShipmentInfoID]) }}'><i
+                                class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
+                                title="Re-Trigger"></i></a></small>
+                    @else
+                    Success
+                    @endif
+                </td>
+                <td>{{ $subDetail->CreatedOn }}</td>
+                <td>{{ $subDetail->CreatedBy }}</td>
+                <td>{{ $subDetail->LastModifiedOn }}</td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="5" class="text-center">No Submission Details</td>
+            </tr>
+            @endforelse --}}
+        </tbody>
+    </table>
+    {{-- error modal --}}
+    <div class="modal fade" tabindex="-1" id="errorModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Errors</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="errorValue"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal"><i
+                            class="mdi mdi-close-circle-outline"></i> Close</button>
+                    {{-- <button type="button" class="btn btn-primary">Save changes</button> --}}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+    $(() => {
+        let today = new Date();
+        let dd = String(today.getDate()).padStart(2, '0');
+        let mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+        let yyyy = today.getFullYear();
+
+        today = mm + '_' + dd + '_' + yyyy;
+            let dashboardTable = $('#dashboardTable').DataTable({
+                processing: true,
+                // serverSide: true,
+                stateSave: true,
+                scrollX: true,
+                autoWidth: true,
+                bPaginate: true,
+                ajax: '{!! URL::signedRoute('scm_data') !!}',
+                fixedColumns: {
+                    left: 1,
+                    right: 1
+                },
+                buttons: [
+                    {
+                        extend: 'colvis',
+                        text: '<a href="#">Column Visibility</a>',
+                        columns: ':not(.noVis)',
+                        columnText: function(dt, idx, title) {
+                            return title;
+                        },
+                    },
+                    {
+                        text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png" />',
+                        extend: 'excel',
+                        title: 'FIT_EXPRESS_REPORT_' + today,
+                    },
+                ],
+                columns: [
+                    {
+                        data: 'ReferenceNo',
+                        name: 'Reference_Number',
+                    },
+                    {
+                    data: 'TriggeredOn',
+                    name: 'Triggered_On',
+                    },
+                    {
+                        data: 'Functions',
+                        name: 'Functions',
+                        orderable: false,
+                        searchable: false
+                    },
+                ],
+                columnDefs: [{
+                        targets: 1,
+                        className: 'noVis'
+                    },
+                    {
+                        targets: 0,
+                        className: 'noVis'
+                    }
+                ],
+                initComplete: function() {
+
+                }
+            });
+
+
+
+            // searchTable('Fail');
+
+            $('#success').on('click', function () {
+                searchTable('Success');
+            });
+            $('#fail').on('click', function () {
+                searchTable('Fail');
+            });
+
+            function searchTable(param) {
+                dashboardTable
+                    /*.columns([4])*/
+                    .search(param)
+                    .order([6, 'desc']) /**/
+                    .draw();
+            }
+            /** Errors view*/
+            $(document.body).on('click', "a[id='errors']", function(e){
+                e.preventDefault();
+                let submissionId = $(this).attr('code');
+                let sucmissionCriteria = $(this).attr('criteria');
+                $('.overlay').show();
+                $.ajax({
+                    url: '/submission_errors/'+sucmissionCriteria+'/'+submissionId,
+                    type: 'GET',
+                    success: function(response){
+                        $('#errorModal').modal('show');
+                        $('#errorValue').empty();
+                        $('#errorValue').append(response);
+                    },
+                    error: function(error){
+                        console.log(error);
+                    }
+                });
+                $('.overlay').hide();
+            });
+        });
+</script>
+@endsection

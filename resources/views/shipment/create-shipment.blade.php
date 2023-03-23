@@ -385,6 +385,8 @@
                                                     id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
                                                     surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                    ServiceProviderCode="{{ $country->ServiceProviderCode}}"
+                                                    ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                     @if ($country->CountCode == 'KE') selected @endif>
                                                     {{ $country->CountryName }}</option>
                                             @else
@@ -392,6 +394,8 @@
                                                     id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
                                                     surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                    ServiceProviderCode="{{ $country->ServiceProviderCode}}"
+                                                    ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                     @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
                                                     {{ $country->CountryName }}</option>
                                             @endif
@@ -407,6 +411,12 @@
                                         value="{{ old('shipToCountryID') }}">
                                     <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
                                         value="{{ old('shipToCountryCode') }}">
+
+                                    <input type="hidden" name="ServiceProviderID" id="ServiceProviderID" value="{{ old('ServiceProviderID') }}">
+                                    <input type="hidden" name="ServiceProviderCode" id="ServiceProviderCode" value="{{ old('ServiceProviderCode') }}">
+
+
+
                                     <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
                                     @error('shipToCountryOrTerritory')
                                         <span class="invalid-feedback">
@@ -1219,6 +1229,7 @@
 
         /*$('#chargeableWeight').val($('#packageWeight').val());
         $("input:select[name='shipFromProvinceState']")*/
+        packages = ({!! json_encode(isset($product_details) ? $product_details : [] ) !!});
 
         ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
 
@@ -1233,6 +1244,8 @@
             $("#shipToCountryID").val(shipTo.attr('id'));
             $("#shipToCountryCode").val(shipTo.attr('code'));
 
+            $("#ServiceProviderID").val(shipTo.attr('ServiceProviderID'));
+            $("#ServiceProviderCode").val(shipTo.attr('ServiceProviderCode'));
 
             $(".shipFromProvinceStateLocal").on('change', function() {
                 $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
@@ -1287,7 +1300,8 @@
 
         function searchIndex(id) {
             let searchIndexVal = searchResults[id];
-            /**FIXME: clear the input fields*/
+            /**console.log(searchIndexVal);
+            FIXME: clear the input fields*/
             /*fill the input values*/
             $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
             $('#shipToName').val(searchIndexVal.CompanyName);
@@ -1305,6 +1319,9 @@
             $('#shipToCountryCode').val(searchIndexVal.CountryCode);
             $('#shipToCountryId').val(searchIndexVal.CountryID);
             $('#shipToEmail').val(searchIndexVal.ContractEmailID);
+
+            $("#ServiceProviderID").val(searchIndexVal.ServiceProviderID);
+            $("#ServiceProviderCode").val(searchIndexVal.ServiceProviderCode);
 
             $('#modalBtnClose').trigger('click');
         }
@@ -1408,8 +1425,6 @@
                 'type': 'hidden',
                 'name': 'packageSummary'
             }).val(string_package_summary).appendTo(this);
-
-
         });
 
         /**? get user's bank charges*/

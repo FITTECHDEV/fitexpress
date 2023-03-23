@@ -36,9 +36,12 @@
         <a href="/shipment" class="btn btn-info btn-sm float-right ml-1">Home</a>
     </div>
 </div>
-<form id="shipment" role="form" method="POST" action="{{ route('shipment.update',[$shipment_package->Id]) }}" enctype="multipart/form-data">
+<form id="shipment" role="form" method="POST"
+    action="@if($copy)  {{ route('shipment.store') }} @else {{ route('shipment.update',[$shipment_package->Id]) }} @endif">
     @csrf
-    @method('PUT')
+    @if(!$copy)
+        @method('PUT')
+    @endif
     <div id="smartwizard">
         <ul class="nav" style="height:550%;">
             <li class="nav-item" style="height:55px;">
@@ -390,12 +393,16 @@
                                                 code="{{ $country->CountCode }}"
                                                 isd="{{ $country->ISDCode }}"
                                                 surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                ServiceProviderCode="{{ $country->ServiceProviderCode}}"
+                                                ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                 @if ($country->CountCode == 'KE') selected @endif>{{ $country->CountryName }}</option>
                                         @else
                                             <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
                                                 code="{{ $country->CountCode }}"
                                                 isd="{{ $country->ISDCode }}"
                                                 surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                ServiceProviderCode="{{ $country->ServiceProviderCode}}"
+                                                ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                 @if (old('shipToCountryOrTerritory', $ship_to_party_details->Country) == $country->CountryName) selected @endif>
                                                 {{ $country->CountryName }}</option>
                                         @endif
@@ -410,7 +417,11 @@
                                     value="{{ old('shipToCountryID', $ship_to_party_details->CountryID) }}">
                                 <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
                                     value="{{ old('shipToCountryCode', $ship_to_party_details->CountryCode) }}">
-                                <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
+
+                                    <input type="hidden" name="ServiceProviderID" id="ServiceProviderID" value="{{ old('ServiceProviderID') }}">
+                                    <input type="hidden" name="ServiceProviderCode" id="ServiceProviderCode" value="{{ old('ServiceProviderCode') }}">
+
+                                    <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
                                 @error('shipToCountryOrTerritory')
                                 <span class="invalid-feedback">
                                     <strong>{{ $message }}</strong>
@@ -1022,17 +1033,20 @@
                                 </th>
                                 <td class="mb-0">
                                     <ul class="mb-0"  style="list-style-type: none">
-                                        @forelse ($shipment_documents as $document)
-                                        <li class="">
-                                                {{$document->Name}}
-                                                <a href="/azure/Others/{{basename($document->FilePath)}}"
-                                                target="_blank">
-                                                <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                            </a>
+                                        @if (!$copy)
+                                            @forelse ($shipment_documents as $document)
+                                            <li class="">
+                                                    {{$document->Name}}
+                                                    <a href="/azure/Others/{{basename($document->FilePath)}}"
+                                                    target="_blank">
+                                                    <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                                </a>
 
-                                        </li>
-                                    @empty
-                                    @endforelse
+                                            </li>
+                                            @empty
+                                            @endforelse
+                                        @endif
+
                                     </ul>
                                 </td>
                             </tr>
@@ -1190,6 +1204,9 @@
         $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
         $("#shipToCountryID").val(shipTo.attr('id'));
         $("#shipToCountryCode").val(shipTo.attr('code'));
+
+        $("#ServiceProviderID").val(shipTo.attr('ServiceProviderID'));
+        $("#ServiceProviderCode").val(shipTo.attr('ServiceProviderCode'));
 
 
         $(".shipFromProvinceStateLocal").on('change', function(){

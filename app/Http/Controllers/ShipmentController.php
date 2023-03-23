@@ -54,6 +54,7 @@ use TCPDF;
 use Ups\Entity\BillShipper;
 use Ups\Entity\ItemizedPaymentInformation;
 use Ups\Entity\ShipmentCharge;
+use Illuminate\Support\Facades\App;
 
 class ShipmentController extends Controller
 {
@@ -300,7 +301,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-
+        // dd($request->all());
         // variable declaration
         $datetime1 = Carbon::now();
         $packageSummary = [];
@@ -404,7 +405,9 @@ class ShipmentController extends Controller
                 "vat" => "",
                 // step four
                 "paymentMethod" => "required",
-                "transactionID" => ""
+                "transactionID" => "",
+                "ServiceProviderID" => "",
+                "ServiceProviderCode" => ""
             ]);
         }
 
@@ -446,6 +449,8 @@ class ShipmentController extends Controller
             $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
             $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
             $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? '';
+             $fitExpressShipmentInfor->ServiceProviderID = $request->ServiceProviderID;
+             $fitExpressShipmentInfor->ServiceProviderCode = $request->ServiceProviderCode;
             $fitExpressShipmentInfor->save();
             // multiple products
             foreach ($packages as $package) {
@@ -464,7 +469,7 @@ class ShipmentController extends Controller
                 $fitExpressProductDetails->Width = (float) ($package->packageWidth);
                 $fitExpressProductDetails->Height = (float) ($package->packageHeight);
                 $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
-                $fitExpressProductDetails->VolumeWeight = (float) ($package->packageVolumeWeight); //FIXME: change to package volume
+                $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float)$package->volumetricWeight; //FIXME: change to package volume
                 $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
                 $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                 $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
@@ -696,12 +701,7 @@ class ShipmentController extends Controller
                 // generate aramex waybill
                 // if ($request->serviceType != "Local") {
                 //     // send to aramex
-
-                $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
-
-                // } else {
-                // $aramex = [true, ''];
-                // }
+                $aramex = (App::environment('PRODUCTION')) ? $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]) : [true, ''];
 
                 if (!$aramex[0]) {
                     Alert::html($aramex[1])->persistent(true, false);
@@ -2155,10 +2155,13 @@ class ShipmentController extends Controller
 
         //*if shipment status is pending > edit else > show
         $view = '';
+        $copy = false;
         if ($shipment_package->ShipmentStatus == "PendingProcessing") {
             $view = 'shipment.edit-shipment';
+        }else if(\request()->has('copy') && \request()->copy == "true"){
+            $copy = true;
+            $view = 'shipment.edit-shipment';
         } elseif (($shipment_package->ShipmentStatus == "Submitted") || ($shipment_package->ShipmentStatus == "Delivered") || ($shipment_package->ShipmentStatus == "Cancelled")) {
-
             $view = 'shipment.show-shipment';
         } else {
             // dd($shipment_package);
@@ -2201,6 +2204,7 @@ class ShipmentController extends Controller
         return view(
             $view,
             compact(
+                'copy',
                 'localLocations',
                 'user',
                 'shipment_documents',
@@ -2238,7 +2242,6 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-
         $datetime1 = Carbon::now();
 
         $packageSummary = [];
@@ -2344,7 +2347,9 @@ class ShipmentController extends Controller
                 "vat" => "",
                 // step four
                 "paymentMethod" => "required",
-                "transactionID" => ""
+                "transactionID" => "",
+                "ServiceProviderID"=> "",
+                "ServiceProviderCode"=> ""
             ]);
             // manual validation state and province
             $validator = Validator::make($request->input(), [
@@ -2408,6 +2413,8 @@ class ShipmentController extends Controller
                 'LastModifiedBy' => $full_name,
                 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
                 'SurchargeType' => ($request->surchargeType) ?? '',
+                'ServiceProviderID' => $request->ServiceProviderID,
+                'ServiceProviderCode' => $request->ServiceProviderCode,
             ]);
 
             //*update product details
@@ -2430,7 +2437,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->Height = (float) ($package->packageHeight);
 
                     $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight = (float) ($package->packageVolumeWeight); //FIXME: change to package volume
+                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight;; //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                     $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
@@ -2706,12 +2713,7 @@ class ShipmentController extends Controller
                 // generate aramex waybill
                 // if ($request->serviceType != "Local") {
                 //     // send to aramex
-                $aramex = $this->processShipmentAramex($shipment, $creation[2]);
-
-                // } else {
-                // $aramex = [true, ''];
-
-                // }
+                $aramex = (App::environment('PRODUCTION')) ? $this->processShipmentAramex($shipment, $creation[2]) : [true, ''];
 
                 if (!$aramex[0]) {
                     Alert::html(($aramex[1]))->persistent(true, false);

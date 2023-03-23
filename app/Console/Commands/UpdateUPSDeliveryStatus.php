@@ -9,14 +9,14 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class UpdateShipmentDeliveryStatus extends Command
+class UpdateUPSDeliveryStatus extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'Shipment:StatusUpdate';
+    protected $signature = 'Shipment:UpdateUPSDeliveryStatus';
 
     /**
      * The console command description.
@@ -45,6 +45,8 @@ class UpdateShipmentDeliveryStatus extends Command
         $submitted_shipments = FIT_ExpressShipmentInfo::where('ShipmentStatus', '=', 'Submitted')
             ->whereNotNull('UPSTrackingNo')
             ->whereNull('DeletedOn')
+            ->where('IsActive', 1)
+            ->where('IsDeleted', 0)
             ->select('Id', 'ShipmentStatus', 'UPSTrackingNo')->get();
 
         try {

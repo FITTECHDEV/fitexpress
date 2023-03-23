@@ -15,8 +15,9 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        Commands\SCMPushXML::class,
-        Commands\UpdateShipmentDeliveryStatus::class,
+        // Commands\SCMPushXML::class,
+        // Commands\UpdateUPSDeliveryStatus::class,
+        Commands\UpdateAramexDeliveryStatus::class,
     ];
 
     /**
@@ -30,10 +31,11 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
         if (App::environment() == "PRODUCTION") {
-            $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
-            $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
+            // $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
+            $schedule->command('Shipment:UpdateAramexDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
+            // $schedule->command('Shipment:UpdateUPSDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
         }else{
-            $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
+            // $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
             // $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
         }
 
