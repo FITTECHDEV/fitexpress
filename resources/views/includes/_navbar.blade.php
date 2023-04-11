@@ -28,6 +28,12 @@
                         aria-label="search" aria-describedby="search">
                 </div>
             </li>
+            <li>
+                <span class="alert alert-info">Data Range:
+                    <span class="badge badge-secondary">{{ Carbon\Carbon::now()->subMonths(3)->format('d M Y') }}</span> :
+                    <span class="badge badge-secondary">{{ Carbon\Carbon::now()->format('d M Y') }}</span>
+                </span>
+            </li>
         </ul>
         <ul class="navbar-nav navbar-nav-right">
             {{-- notification --}}

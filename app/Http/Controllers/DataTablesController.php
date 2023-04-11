@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Datatables;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\URL;
 
 class DataTablesController extends Controller
 {
@@ -69,19 +70,17 @@ class DataTablesController extends Controller
                 'PD.AmtPaid AS Amount',
                 'FIT_ExpressShipmentInfo.TotalChgWeight AS Chg_Weight',
                 'FIT_ExpressShipmentInfo.ServiceType AS Service_Type',
+                'FIT_ExpressShipmentInfo.ProcessingStatus AS ProcessingStatus',
                 'CU.FirstName AS FirstName',
                 'CU.LastName AS LastName',
-            ])
-            ->orderBy('LastModifiedOn', 'desc');
-        // ->take(200);
+            ]);
 
-        // dd($shipments->first());
+        $account_type = $user->userProfile->AccountType;
 
-        if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {
-            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->full_name);
+
+        if ($account_type != 'ADMIN') {
+            $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
         }
-
-        $shipments = $shipments->orderBy('FIT_ExpressShipmentInfo.CreatedOn', 'desc')->get();
 
         return Datatables::of($shipments)
             ->editColumn('Shipper', function ($row) {
@@ -100,9 +99,11 @@ class DataTablesController extends Controller
                 $html = ucwords(strtolower($row->Consignee)) . '<br><small>' . $row->ConsigneeContactPhoneNoCode . '' . $row->ConsigneeContactPhoneNo . '</small>';
                 return $html;
             })
-            ->editColumn('ShipmentNo', function ($row) {
-                $html = '<a href="/shipment/' . $row->Id . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
-                // track data-toggle="tooltip" data-placement="top"
+            ->editColumn('ShipmentNo', function ($row)use($user) {
+                $process = (bool) $user->userProfile->canProcessShipment();
+                $url = URL::signedRoute('shipment.show', ['id' => $row->Id, 'process'=>$process]);
+
+                $html = '<a href="'.$url . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
                 $html .= ($row->Service_Type == 'Export' && $row->Status == 'Submitted') ? ' <a href="#" id="' . $row->Id . '" class="track ml-2" ><i class="fa fa-map-marker" title="Track" style="font-size:20px"
                 aria-hidden="true"></i></a>' : '';
 
@@ -112,7 +113,7 @@ class DataTablesController extends Controller
                 $html = $row->TrackingNo;
                 return $html;
             })
-            ->editColumn('Status', function ($row) {
+            ->editColumn('Status', function ($row) use($user) {
                 $html = '';
                 $text_color = '';
                 $icon = '';
@@ -125,7 +126,7 @@ class DataTablesController extends Controller
                         $text_color = 'success';
                         $icon = 'mdi mdi-check-circle-outline';
                         break;
-                    case ('PendingProcessing'):
+                    case ('Pending'):
                         $text_color = 'warning';
                         $icon = 'mdi mdi-information-outline';
                         break;
@@ -138,7 +139,15 @@ class DataTablesController extends Controller
                         break;
                 }
 
-                $html = '<span class="text-' . $text_color . '"><i class="' . $icon . '"></i> ' . $row->Status . '</span>';
+                $text = $row->Status;
+
+                if ($user->userProfile == 'Admin' && $row->ProcessingStatus == 'PendingSubmission') {
+                    $text_color = 'warning';
+                    $text = $row->ProcessingStatus;
+                    $icon = 'mdi mdi-information-outline';
+                }
+
+                $html = '<span class="text-' . $text_color . '"><i class="' . $icon . '"></i> ' . $text . '</span>';
                 $html .= '<br><span class="small text-sm text-muted">' . $row->LastModifiedOn . '</span>';
 
                 return $html;
@@ -161,12 +170,16 @@ class DataTablesController extends Controller
             ->editColumn('Created_By', function ($row) {
                 return $row->FirstName . ' ' . $row->LastName;
             })
-            ->addColumn('Functions', function ($shipment) {
+            ->addColumn('Functions', function ($shipment) use ($user) {
+                $process = (bool) $user->userProfile->canProcessShipment();
+                $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process]);
                 // show icon
-                $html = '<a href="/shipment/' . $shipment->Id . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
+                // $html = '<a href="/shipment/' . $shipment->Id . '?process='.$process.'" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
+                $html = '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
                 // copy
-                 $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
-                    '<a href="shipment/'.$shipment->Id.'/?copy=true" class="text-primary h5" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>' : '';
+                $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy'=>true]);
+                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                    '<a href="'.$url.'" class="text-primary h5" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>' : '';
 
                 // reciept
                 // $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
@@ -264,10 +277,10 @@ class DataTablesController extends Controller
         //     @endforelse
         return Datatables::of($subDetails)
             ->editColumn('ReferenceNo', function ($row) {
-                $html = '<a target="__blank" href="/shipment/'.$row->ExpressShipmentInfoID.'">'.$row->ReferenceNo.'</a>';
+                $html = '<a target="__blank" href="/shipment/' . $row->ExpressShipmentInfoID . '">' . $row->ReferenceNo . '</a>';
                 return $html;
             })
-            ->addColumn('Functions', function($row){
+            ->addColumn('Functions', function ($row) {
 
             })
             ->rawColumns(['ReferenceNo', 'Functions'])

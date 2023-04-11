@@ -55,7 +55,8 @@ Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
 
-Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create']);
+Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create','show']);
+Route::get('shipment/{id}', [App\Http\Controllers\ShipmentController::class, 'show'])->middleware(['signed'])->name('shipment.show');
 Route::get('/shipment/create/{shipmentType}/{waybillNo?}', [App\Http\Controllers\ShipmentController::class, 'create'])
     ->name('shipment.create')->middleware(['auth']);
 
@@ -506,14 +507,28 @@ Route::group(['prefix' => 'aramex', 'middleware'=>['auth']], function () {
  * PROCESSING LINKS
  */
 Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
-    Route::get('/', [ProcessingController::class, 'index'])->name('processing.index');
+    // Route::get('/', [ProcessingController::class, 'index'])->name('processing.index');
 });
 
 /**
  * TEST ROUTES
  */
+Route::get('/download-upload-aramex', function () {
+    abort(404);
+    $download_path = '';
+    $upload_path = '';
+    $resource_url = '';
+
+    $path = "https://ws.aramex.net/ShippingAPI.V2/rpt_cache/2208d92e82fc44879adcba737e41e195.pdf";
+
+    $remoteFilePath = 'KE-UPS/AWB/Aramex-AWB-3869485314.pdf';
+    $disk = Storage::disk('azure')->put($remoteFilePath, file_get_contents($path));
+
+    dd($disk);
+});
+
 Route::get('/test/{id}', function ($id) {
-    // abort(404);
+    abort(404);
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)

@@ -37,6 +37,13 @@
     <form id="shipment" role="form" method="POST" action="{{ route('shipment.store') }}"
         enctype="multipart/form-data">
         @csrf
+
+        @if ($process)
+            <input type="hidden" name="process" value="{{ $process }}">
+            @else
+            <input type="hidden" name="process" value="0">
+        @endif
+
         <div id="smartwizard">
             <ul class="nav" style="height:540%;">
                 <li class="nav-item " style="height:55px;">
@@ -76,7 +83,11 @@
                                             name="shippersAccountNumber" id="shippersAccountNumber"
                                             aria-label="Ship From Name"
                                             value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}"
+                                            @if(Auth::user()->userProfile->AccountType == 'CUSTOMER') disabled @endif
                                             placeholder="Shiper's Account No.">
+                                            @if(Auth::user()->userProfile->AccountType == 'CUSTOMER')
+                                             <input type="hidden" value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}" name="shippersAccountNumber" id="shippersAccountNumber">
+                                            @endif
                                         @error('shippersAccountNumber')
                                             <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
@@ -382,7 +393,8 @@
                                         @forelse ($countries as $country)
                                             @if ($shipmentConfig['ServiceType'] == 'Local')
                                                 <option value="{{ $country->CountryName }}"
-                                                    id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
+                                                    id="{{ $country->CountryID }}"
+                                                    code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
                                                     surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
                                                     ServiceProviderCode="{{ $country->ServiceProviderCode}}"
@@ -972,7 +984,7 @@
                                     <th>Insurance Required</th>
                                     <td id="insuranceRequiredTblDisp"></td>
                                 </tr>
-                            @if((Auth::user()->userprofile->CreateLocalWaybillNo && ($shipmentConfig['ServiceType'] == 'Local')) || isset($shipmentConfig['waybillNo']))
+                                @if((Auth::user()->userprofile->CreateLocalWaybillNo && ($shipmentConfig['ServiceType'] == 'Local')) || isset($shipmentConfig['waybillNo']))
                                 <tr>
                                     <th>Enter Waybill ID</th>
                                     <td>
@@ -987,12 +999,14 @@
                                             <div class="col-sm-12" id="payment_method_col">
                                                 <select name="paymentMethod" id="paymentMethod"
                                             class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                            @if ($user->userProfile->AccountType != 'Agent')
+                                                <option value="" selected disabled></option>
+                                            {{-- @if ($user->userProfile->AccountType != 'FITUSER') --}}
                                                 <option value="Account"
                                                     @if (old('paymentMethod') == 'Account') selected @endif>
                                                     Account
                                                 </option>
-                                            @endif
+                                            {{-- @endif --}}
+
                                             <option value="Cash" @if (old('paymentMethod') == 'Cash') selected @endif>
                                                 Cash
                                             </option>
@@ -1437,7 +1451,9 @@
             choice = $(this).val();
             if (choice == "Card") {
                 processTransactionCharges();
-            } else {
+            } else if (choice == "Account"){
+                $('#transactionID').val($('#accountNoDisp').text());
+            }else{
                 reverseTransactionCharges();
             }
         });

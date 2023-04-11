@@ -95,4 +95,5 @@ class User extends Authenticatable implements JWTSubject
     {
         return FIT_ExpressShipmentInfo::where('CreatedBy', $this->user->LoginID)->count();
     }
+
 }

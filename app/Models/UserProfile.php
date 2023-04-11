@@ -24,8 +24,34 @@ class UserProfile extends Model
 
     public function isAdmin()
     {
-       return $this->IsAdmin;
+       return $this->AccountType == 'ADMIN';
     }
+
+    public function isFITUser()
+    {
+        return $this->AccountType == 'FITUSER';
+    }
+
+    public function isCustomer()
+    {
+        return $this->AccountType == 'CUSTOMER';
+    }
+
+    public function viewServiceProviderAWB()
+    {
+        return !$this->isCustomer();
+    }
+
+    public function localAWB()
+    {
+        return $this->AccountType == 'FITUSER';
+    }
+
+    public function canCreateShipment()
+    {
+        return $this->CreateShipment ?? 0;
+    }
+
 
     //function to check manager
     public function isManager()
@@ -38,10 +64,7 @@ class UserProfile extends Model
         return $this->CreateLocalWaybillNo ?? 0;
     }
 
-     public function localAWB()
-    {
-        return $this->LocalAWB ?? 0;
-    }
+
 
      public function scmIntergration()
     {
@@ -53,14 +76,9 @@ class UserProfile extends Model
         return $this->CancelShipment ?? 0;
     }
 
-     public function canCreateShipment()
+    public function canProcessShipment()
     {
-        return $this->CreateShipment ?? 0;
-    }
-
-    public function viewServiceProviderAWB()
-    {
-        return $this->isManager();
+        return $this->isAdmin();
     }
 
 }

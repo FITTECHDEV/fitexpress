@@ -42,6 +42,7 @@
     @if(!$copy)
         @method('PUT')
     @endif
+    <input type="hidden" name="process" value="{{ old('process', Request::get('process')) }}">
     <div id="smartwizard">
         <ul class="nav" style="height:550%;">
             <li class="nav-item" style="height:55px;">
@@ -115,7 +116,7 @@
                                             {{-- {{  dd($shipment_package) }} --}}
                                         <select name="paymentTerms" class="form-control form-control-sm p-1" id="paymentTerms">
                                             <option value="P/P" @if($shipment_package->PaymentTerms == "P/P") selected @endif>Freight Prepaid</option>
-                                            @if (Auth::user()->userProfile->AccountType == "AccountCustomer")
+                                            @if (Auth::user()->userProfile->AccountType == "CUSTOMER")
                                                 <option value="F/D"@if($shipment_package->PaymentTerms == "F/D") selected @endif>Freight Domicile</option>
                                                 {{-- <option value="P/C"@if($shipment_package->PaymentTerms == "F/C") selected @endif>Freight Collect</option> --}}
                                             @endif
@@ -942,7 +943,7 @@
                                 <th>Insurance Required</th>
                                 <td id="insuranceRequiredTblDisp"></td>
                             </tr>
-                            @if((Auth::user()->userprofile->CreateLocalWaybillNo && (ucfirst($shipmentConfig['ServiceType']) == 'Local')) || isset($shipmentConfig['waybillNo']))
+                            @if((Auth::user()->userprofile->CreateLocalWaybillNo && (ucfirst($shipmentConfig['ServiceType']) == 'Local') || ($shipmentConfig['ServiceType']) == 'ExportManual')) && isset($shipmentConfig['waybillNo']))
                                 <tr>
                                     <th>Enter Waybill ID</th>
                                     <td>
@@ -957,10 +958,11 @@
                                         <div class="col-md-12" id="payment_method_col">
                                             <select name="paymentMethod" id="paymentMethod"
                                                 class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                                @if($user->userProfile->AccountType != 'Agent')
+                                                <option value="" selected disabled></option>
+                                                {{-- @if($user->userProfile->AccountType != 'Agent') --}}
                                                     <option value="Account" @if(old('paymentMethod', $payment_details->PaymentMode)
                                                         == 'Account') selected @endif>Account</option>
-                                                @endif
+                                                {{-- @endif --}}
                                                 <option value="Cash" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
                                                 <option value="Cheque" @if(old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>Cheque</option>
                                                 <option value="M-Pesa" @if(old('paymentMethod', $payment_details->PaymentMode)

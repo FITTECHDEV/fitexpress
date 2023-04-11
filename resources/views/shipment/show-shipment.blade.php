@@ -3,7 +3,6 @@
 @section('title', 'Show Shipment')
 
 @section('content')
-
 <div class="row">
     <div class="col-md-12 text-center">
         <span id="form-errors"></span>
@@ -21,7 +20,7 @@
 <div class="row mb-1">
     <div class="col">
         <span class="text-center">STATUS: <span
-                class="badge badge-{{ $shipment_package->ShipmentStatus == 'Cancelled' ? 'danger' : ($shipment_package->ShipmentStatus == 'PendingProcessing' ? 'warning' : 'success') }}">{{
+                class="badge badge-{{ $shipment_package->ShipmentStatus == 'Cancelled' ? 'danger' : ($shipment_package->ShipmentStatus == 'PendingSubmission' ? 'warning' : 'success') }}">{{
                 strtoupper($shipment_package->ShipmentStatus) }}</span></span>
         {{-- <button class="btn btn-warning btn-sm float-right" id="reset-btn" type="button">Reset Shipment</button>
         --}}
@@ -79,14 +78,14 @@
                     href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i
                         class="mdi mdi-truck-delivery"></i> Local</a>
             </div>
-            </div> --}}
+        </div> --}}
         @endif
         {{-- <button class="btn btn-info btn-sm float-right mr-1" id="reset-btn" type="button">Save Shipment</button>
         --}}
     </div>
     <div class="col">
         @isset($shipment_package->UPSShipmentNo)
-            <b>Shipment NO:</b> {{ $shipment_package->UPSShipmentNo }}
+        <b>Shipment NO:</b> {{ $shipment_package->UPSShipmentNo }}
         @endisset
     </div>
     <div class="col">
@@ -135,7 +134,7 @@
                                 <div class="form-group">
                                     <label for="shippersAccountNumber">{{-- <i class="mdi mdi-credit-card icon-sm"></i>
                                         --}}
-                                        Shiper's  Account No. </label>
+                                        Shiper's Account No. </label>
                                     <input type="text"
                                         class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                         name="shippersAccountNumber" id="shippersAccountNumber"
@@ -790,8 +789,8 @@
                                         @else
                                         <a href="/azure/AWB/{{ $product_details[0]->AWBFileName ?? $shipment_package->UPSTrackingNo.'-AWB.gif'}}"
                                             target="_blank">
-                                            {{ $shipment_package->UPSShipmentNo }} <span class="mdi mdi-download" data-toggle="tooltip"
-                                                title="Preview"></span>
+                                            {{ $shipment_package->UPSShipmentNo }} <span class="mdi mdi-download"
+                                                data-toggle="tooltip" title="Preview"></span>
                                         </a>
                                         @endif
                                         &nbsp;
@@ -860,25 +859,28 @@
                                     $shipment_package->ShipmentStatus === 'Delivered')
 
                                     <a href="/azure/Receipt/{{ $payment_details->ReceiptNo }}-Receipt.pdf"
-                                        target="_blank"> {{ $payment_details->ReceiptNo }} <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                        target="_blank"> {{ $payment_details->ReceiptNo }} <span
+                                            class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                     </a>
                                     @endif
                                 </td>
                             </tr>
-                            {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first() || !$shipment_documents->where('DocumentType', 'Invoice')->first()) --}}
+                            {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first() ||
+                            !$shipment_documents->where('DocumentType', 'Invoice')->first()) --}}
                             <tr>
                                 <th>Invoice | Packing List</th>
                                 <td>
                                     <div class="row">
-                                        {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first()) --}}
-                                        <div class="col-md-3"><a
-                                            target="__blank"
-                                                href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}">Parking List <span
-                                                    class="fa fa-refresh mb-2" title="Generate"></span></a>
-                                           <br>
-                                            <a target="__blank" href="{{ URL::signedRoute('generate.document', ['invoice', $shipment_package->Id]) }}">Invoice <span
-                                                    class="fa fa-refresh" title="Generate"></span></a>
-                                            </div>
+                                        {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first())
+                                        --}}
+                                        <div class="col-md-3"><a target="__blank"
+                                                href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}">Parking
+                                                List <span class="fa fa-refresh mb-2" title="Generate"></span></a>
+                                            <br>
+                                            <a target="__blank"
+                                                href="{{ URL::signedRoute('generate.document', ['invoice', $shipment_package->Id]) }}">Invoice
+                                                <span class="fa fa-refresh" title="Generate"></span></a>
+                                        </div>
                                         {{-- @endif --}}
 
                                         {{-- @if (!$shipment_documents->where('DocumentType', 'Invoice')->first()) --}}
@@ -886,14 +888,17 @@
                                             <div class="">
                                                 <div class="">
                                                     <form id="upload-form" enctype="multipart/form-data">
-                                                        <input type="hidden" name="shipmentID" value="{{ $shipment_package->Id }}">
+                                                        <input type="hidden" name="shipmentID"
+                                                            value="{{ $shipment_package->Id }}">
                                                         <input type="file" name="file" it="file" class="mb-1"> <br>
                                                         <select name="name" id="name" class="">
                                                             <option value="">Type</option>
                                                             <option value="ParkingList">ParkingList</option>
                                                             <option value="Invoice">Invoice</option>
                                                         </select>
-                                                        <button type="submit" name="upload" id="upload" class="btn btn-sm btn-outline-success p-1">Upload File</button>
+                                                        <button type="submit" name="upload" id="upload"
+                                                            class="btn btn-sm btn-outline-success p-1">Upload
+                                                            File</button>
                                                     </form>
                                                 </div>
                                             </div>
@@ -918,19 +923,25 @@
                                         @forelse($shipment_documents as $document)
                                         <li class="">
                                             @if ($document->DocumentType == 'AramexAWB')
-                                                @if (($user->userProfile->viewServiceProviderAWB() == 1))
+                                                @if ($user->userProfile->viewServiceProviderAWB())
                                                     {{ $document->Name }}
-                                                    <a href="{{$document->FilePath}}" target="_blank">
+                                                    {{-- <a href="{{$document->FilePath}}" target="_blank">
+                                                        <span class="mdi mdi-download" data-toggle="tooltip"
+                                                            title="Preview"></span>
+                                                    </a> --}}
+                                                    <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}" target="_blank">
                                                         <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                                    </a>                                                   
-                                                @endif  
+                                                    </a>
+                                                @endif
                                             @else
-                                                {{ $document->Name }}
-                                                <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}" target="_blank">
-                                                    <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                                </a>                                           
+                                            {{ $document->Name }}
+                                            <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
+                                                target="_blank">
+                                                <span class="mdi mdi-download" data-toggle="tooltip"
+                                                    title="Preview"></span>
+                                            </a>
                                             @endif
-                                            
+
 
                                         </li>
                                         @empty
@@ -946,7 +957,8 @@
                     <div class="col col-sm-12 col-md-6">
                         <div class="pricing card-deck flex-column flex-md-row ">
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
+                                <span
+                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
                                     Summary In KES</span>
                                 <div class="card-body pt-0 table-responsive">
                                     <table class="table freight display responsive table-md">

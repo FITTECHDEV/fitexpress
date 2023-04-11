@@ -180,7 +180,7 @@ function packageSummary() {
     $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(3));
     $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue ?? 0.00));
     /*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'*/
-        /* console.log(totalChargeableWeight);*/
+    /* console.log(totalChargeableWeight);*/
     $('#chgWeightTblDisp').text(totalChargeableWeight + ' KG');
 
     /*Add package summary to the packages array for revenue calculation*/
@@ -602,14 +602,14 @@ $(() => {
     $("#ServiceProviderID").val(ServiceProviderID);
     $("#ServiceProviderCode").val(ServiceProviderCode);
     //  defaults for edit shipment operation
-    setCountryPhoneCode(shipToCountryOrTerritoryoption);
+    setCountryPhoneCode(shipToCountryCode);
     // setZipcodeValidation(shipToCountryOrTerritoryoption);
     populateCitites(shipToCountryCode);
 
 
     $('#shipToCountryOrTerritory').on('change', function () {
 
-        setCountryPhoneCode($('#shipToCountryOrTerritory option:selected'));
+        setCountryPhoneCode($('#shipToCountryOrTerritory option:selected').attr('code'));
 
         setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
@@ -739,7 +739,7 @@ $(() => {
 
 
     /*Get all isd and select  one that has been selected on the country*/
-    function setCountryPhoneCode(shipToCountryOrTerritoryoption) {
+    function setCountryPhoneCode(code) {
         /*Append empty option*/
         $('#shipToPhoneNumberCode').append('<option value=""></option>');
         /*Clear the options*/
@@ -749,8 +749,9 @@ $(() => {
             type: 'GET',
             success: function (response) {
                 response.forEach(element => {
+                    console.log(element)
                     /*Selected option*/
-                    let selected = (element.CountCode == shipToCountryOrTerritoryoption.attr('code')) ? 'selected' : '';
+                    let selected = (element.CountCode == code) ? 'selected' : '';
                     /*Append the list to the shipto selecte*/
                     $('#shipToPhoneNumberCode').append('<option value=' + element.ISDCode + ' ' + selected + '>' + element.ISDCode + ' ' + element.CountCode + '</option>');
                 });
@@ -848,7 +849,7 @@ $(() => {
 
     /* Initialize the leaveStep event*/
     $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
-        console.log('leaving '+currentStepIndex);
+        console.log('leaving ' + currentStepIndex);
 
         if (((currentStepIndex == 0 && stepDirection === 'forward'))) {
             let validStepOne = validateStepOne();
@@ -898,7 +899,7 @@ $(() => {
                 let st = $("#serviceType").val();
                 let process_contract = processContract(st);
 
-            if ((packages.length > 0) && process_contract) {
+                if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
                     if ($('#packageType').val() == '02') {
@@ -1684,30 +1685,30 @@ $(() => {
         },
     });
 
-   /*  $("#shipToCity").autocomplete({
-        minLength: 2,
-        source: function (request, response) {
-            return $.get("/aramex/cities", {
-                'country_code': shipToCountryCode,
-                "_token": "{{ csrf_token() }}",
-            }, function (data) {
-                response(data);
-            });
-        },
-        select: function (event, ui) {
+    /*  $("#shipToCity").autocomplete({
+         minLength: 2,
+         source: function (request, response) {
+             return $.get("/aramex/cities", {
+                 'country_code': shipToCountryCode,
+                 "_token": "{{ csrf_token() }}",
+             }, function (data) {
+                 response(data);
+             });
+         },
+         select: function (event, ui) {
 
-            $('#shipToCity').val(ui.item.value); display the selected text*
-            $('#shipFromProvinceStateID').val(ui.item.value);
-            $('#shipFromProvinceStateCode').val(ui.item.code);*
-            return false;
-        },
-        focus: function (event, ui) {
-            /*$('#shipFromProvinceState').val(ui.item.label); /* display the selected text*
-            $('#shipFromProvinceStateID').val(ui.item.value);
-            $('#shipFromProvinceStateCode').val(ui.item.code);
-            return false;
-    },
-    });*/
+             $('#shipToCity').val(ui.item.value); display the selected text*
+             $('#shipFromProvinceStateID').val(ui.item.value);
+             $('#shipFromProvinceStateCode').val(ui.item.code);*
+             return false;
+         },
+         focus: function (event, ui) {
+             /*$('#shipFromProvinceState').val(ui.item.label); /* display the selected text*
+             $('#shipFromProvinceStateID').val(ui.item.value);
+             $('#shipFromProvinceStateCode').val(ui.item.code);
+             return false;
+     },
+     });*/
 
     /*validateprovince and city*/
     function toggleStateProvince(element, input) {
@@ -1753,10 +1754,10 @@ $(() => {
     $('#form-errors').hide();
 
     // if the user account type is accountcustomer then dynamically autocomplete
-    if (window.user_account_type == 'AccountCustomer') {
+    if (window.user_account_type == 'CUSTOMER') {
         // $("#shippersAccountNumber").trigger('change');
         populateShipper($('#shippersAccountNumber').val());
-        console.log('change triggered');  /**/
+         /*console.log('change triggered'); */
 
     }
 
@@ -1847,14 +1848,14 @@ $(() => {
                $('#shipFromProvinceState').val(ui.item.State_Name);
                $('#shipFromCity').val(ui.item.Address_City);
                $('#shipFromPostalZipCode').val(ui.item.Address_Pin);*/
-    /*$('#').val(ui.item.Address_State);
-    $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
-    $('#shipFromCountryCode').val(ui.item.Country_Code);
-    $('#shipFromCountryId').val(ui.item.Address_CountryId);
-    $('#shipFromEmail').val(ui.item.Email);*
-    return false;*/
-},
-});
+            /*$('#').val(ui.item.Address_State);
+            $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+            $('#shipFromCountryCode').val(ui.item.Country_Code);
+            $('#shipFromCountryId').val(ui.item.Address_CountryId);
+            $('#shipFromEmail').val(ui.item.Email);*
+            return false;*/
+        },
+    });
 
 
 

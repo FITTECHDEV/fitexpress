@@ -35,29 +35,13 @@
 @section('content')
 <div class=" transparent">
     <div class="row justify-content-center">
-        {{-- @foreach ($shipments as $shipment)
-        <div class="col-md-{{$shipments->count()/12}} mr-2 mb-3  transparent">
-            <div class="card  p-1" id="{{ $shipment->ShipmentStatus }}"
-                style="cursor:pointer; background-color: {{ ($shipment->ShipmentStatus == 'Cancelled') ? 'red' : (($shipment->ShipmentStatus == 'Submitted') ? '#06CF9C' : (($shipment->ShipmentStatus == 'Delivered') ? 'green' : (($shipment->ShipmentStatus == 'PendingProcessing') ? '#FFD254' :''))) }}">
-                <div class="card-body p-0 text-light">
-                    <p class="mb-1">{{ $shipment->ShipmentStatus }}
-                        <span class="badge badge-secondary">
-                            ({{ number_format(($shipment->StatusCount/$total)*100, 2) }}%)</span>
-                    </p>
-                    <p>
-                        <span class="fs-30">{{ $shipment->StatusCount }}</span>
-                    </p>
-                </div>
-            </div>
-        </div>
-        @endforeach --}}
         <div class="col-md-2 mb-3  transparent">
             <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
                 <div class="card-body p-0">
-                    <p class="mb-1">Pending Processing</p>
+                    <p class="mb-1">Pending Submission</p>
                     <p>
-                        <span class="fs-30">{{ (number_format($shipments['PendingProcessing']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingProcessing']/(($total
+                        <span class="fs-30">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</span>
+                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
                             == 0) ? 1 : $total)) * 100, 2) }}
                             %)</span>
                     </p>
@@ -462,7 +446,7 @@
             shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
             // setTimeout(() => {
-                searchTable('PendingProcessing');
+                searchTable('PendingSubmission');
             // }, 6000);
             /**/
 
@@ -471,7 +455,7 @@
             });
 
             $('#pending').on('click', function() {
-                searchTable('PendingProcessing');
+                searchTable('PendingSubmission');
             });
             $('#submitted').on('click', function() {
                 searchTable('Submitted');

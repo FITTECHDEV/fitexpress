@@ -27,7 +27,7 @@
     }
 
     .card:hover {
-        box-shadow: 0px 0px 10px rgba(0,0,0,0.5);
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
     }
 </style>
 @endsection
@@ -35,29 +35,14 @@
 @section('content')
 <div class=" transparent">
     <div class="row justify-content-center">
-        {{-- @foreach ($shipments as $shipment)
-        <div class="col-md-{{$shipments->count()/12}} mr-2 mb-3  transparent">
-            <div class="card  p-1" id="{{ $shipment->ShipmentStatus }}"
-                style="cursor:pointer; background-color: {{ ($shipment->ShipmentStatus == 'Cancelled') ? 'red' : (($shipment->ShipmentStatus == 'Submitted') ? '#06CF9C' : (($shipment->ShipmentStatus == 'Delivered') ? 'green' : (($shipment->ShipmentStatus == 'PendingProcessing') ? '#FFD254' :''))) }}">
-                <div class="card-body p-0 text-light">
-                    <p class="mb-1">{{ $shipment->ShipmentStatus }}
-                        <span class="badge badge-secondary">
-                            ({{ number_format(($shipment->StatusCount/$total)*100, 2) }}%)</span>
-                    </p>
-                    <p>
-                        <span class="fs-30">{{ $shipment->StatusCount }}</span>
-                    </p>
-                </div>
-            </div>
-        </div>
-        @endforeach --}}
+        @if ($user->userProfile->AccountType != 'ADMIN')
         <div class="col-md-2 mb-3  transparent">
             <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
                 <div class="card-body p-0">
-                    <p class="mb-1">Pending Processing</p>
+                    <p class="mb-1">Pending</p>
                     <p>
-                        <span class="fs-30">{{ (number_format($shipments['PendingProcessing']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingProcessing']/(($total
+                        <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
+                        <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total
                             == 0) ? 1 : $total)) * 100, 2) }}
                             %)</span>
                     </p>
@@ -79,6 +64,38 @@
                 </div>
             </div>
         </div>
+        @else
+        <div class="col-md-2 mb-3  transparent">
+            <div class="card card-tale p-1 bg-warning" id="pendingSubmission" style="cursor:pointer">
+                <div class="card-body p-0">
+                    <p class="mb-1">Pending Submission</p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</span>
+                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
+                            == 0) ? 1 : $total)) * 100, 2) }}
+                            %)</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3  transparent">
+            <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                <div class="card-body p-0 text-light">
+                    <p class="mb-1">Submitted
+                    </p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['Submitted']) -
+                            number_format($shipments['PendingSubmission'])) ?? 0 }}</span>
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
+                            == 0) ? 1 : $total)) *
+                            100, 2) }}
+                            %)</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        @endif
+
         <div class="col-md-2 mb-3  transparent">
             <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
                 <div class="card-body p-0 text-light">
@@ -199,8 +216,8 @@
             </div>
 
             <!-- Modal for Manual Shipment-->
-            <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="exportManualLabel"
-                aria-hidden="true">
+            <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog"
+                aria-labelledby="exportManualLabel" aria-hidden="true">
                 <div class="modal-dialog" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
@@ -212,12 +229,13 @@
                         <div class="modal-body">
                             <form id="manualWaybillForm">
                                 <input type="text" name="manualWaybillNo" id="manualWaybillNo"
-                                class="form-control form-control-sm" placeholder="e.g. KEM23...">
+                                    class="form-control form-control-sm" placeholder="e.g. KEM23...">
                             </form>
                             <div id="waybillError" class="d-none"></div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal" id="close">Close</button>
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                id="close">Close</button>
                             <button type="button" class="btn btn-success" id="proceed">Proceed</button>
                         </div>
                     </div>
@@ -235,6 +253,9 @@
 @section('scripts')
 <script>
     $(function() {
+
+             let user_profile = @json($user->userProfile);
+
             let today = new Date();
             let dd = String(today.getDate()).padStart(2, '0');
             let mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
@@ -355,7 +376,7 @@
                                     <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Digital</a>
                                     @if(Auth::User()->userProfile->exportManual())
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item pt-1" href="#" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
+                                    <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ExportManual']) }}" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
                                     @endif
                                     @if(Auth::User()->userProfile->localAWB())
                                         <div class="dropdown-divider"></div>
@@ -486,7 +507,11 @@
             shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
             // setTimeout(() => {
-                searchTable('PendingProcessing');
+                if (user_profile['AccountType'] != 'ADMIN') {
+                    searchTable('Pending');
+                }else{
+                    searchTable('PendingSubmission');
+                }
             // }, 6000);
             /**/
 
@@ -495,8 +520,14 @@
             });
 
             $('#pending').on('click', function() {
-                searchTable('PendingProcessing');
+                searchTable('Pending');
             });
+
+            $('#pendingSubmission').on('click', function() {
+
+                searchTable('PendingSubmission');
+            });
+
             $('#submitted').on('click', function() {
                 searchTable('Submitted');
             });
@@ -588,7 +619,7 @@
                             $('#manualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/Export/?waybillno='+waybillno;
+                                location.href = '/shipment/create/ExportManual/?waybillno='+waybillno;
                             }else{
                                 $('#proceed').prop('disable', false);
                                 $('#waybillError').html(response[1]);

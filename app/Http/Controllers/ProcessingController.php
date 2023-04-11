@@ -36,15 +36,12 @@ class ProcessingController extends Controller
             $total = $total->where('CreatedBy', $user->full_name);
         }
 
-        // $shipments = FIT_ExpressShipmentInfo::where('isActive', 1)
-        //     ->where('isDeleted', 0)
-        //     ->select('ShipmentStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
-        //     ->groupBy('ShipmentStatus');
-
-        $shipments = FIT_ExpressShipmentInfo::where('isActive', 1)
+         $shipments = FIT_ExpressShipmentInfo::where('isActive', 1)
             ->where('isDeleted', 0)
-            ->select('ProcessingStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
-            ->groupBy('ProcessingStatus');
+            // ->where('OfficeCode', '=', Session::get('SysCountryCode'))
+            ->select('ShipmentStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'))
+            ->groupBy('ShipmentStatus');
+
 
 
         if (!$user->userProfile->IsAdmin || !$user->userProfile->IsManager) {

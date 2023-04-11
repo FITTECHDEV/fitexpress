@@ -13,12 +13,13 @@
             </a>
         </li>
         @if (Auth::User()->userProfile->isAdmin())
-        <li class="nav-item {{ \request()->is('/processing') ? 'active' : '' }}">
+        {{-- <li
+            class="nav-item {{ (\request()->is('/processing') || (Request::get('procesing') == 1)) ? 'active' : '' }}">
             <a class="nav-link active" href="{{ route('processing.index') }}">
                 <i class="fa fa-send-o menu-icon"></i>
                 <span class="menu-title">Processing</span>
             </a>
-        </li>
+        </li> --}}
         <li class="nav-item {{ \request()->is('/scm-dashboard') ? 'active' : '' }}">
             <a class="nav-link active" href="{{ URL::signedRoute('scm_dashboard') }}">
                 <i class="mdi mdi-view-dashboard menu-icon"></i>
@@ -58,7 +59,7 @@
                     </li>
                     <li class="nav-item"><a class="nav-link" href="{{route('shipment.index')}}">All Shipments</a></li>
                     <li class="nav-item"><a class="nav-link"
-                            href="{{route('shipment.index')}}?filter=pending">PendingProcessing</a></li>
+                            href="{{route('shipment.index')}}?filter=pending">PendingSubmission</a></li>
                     <li class="nav-item"><a class="nav-link"
                             href="{{route('shipment.index')}}?filter=submitted">Submitted</a></li>
                 </ul>
