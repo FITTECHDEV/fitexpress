@@ -35,7 +35,7 @@
 @section('content')
 <div class=" transparent">
     <div class="row justify-content-center">
-        @if ($user->userProfile->AccountType != 'ADMIN')
+        @if (!$user->userProfile->canProcessShipment())
         <div class="col-md-2 mb-3  transparent">
             <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
                 <div class="card-body p-0">

@@ -75,10 +75,10 @@ class DataTablesController extends Controller
                 'CU.LastName AS LastName',
             ]);
 
-        $account_type = $user->userProfile->AccountType;
+        $account_type = $user->userProfile->canProcessShipment();
 
 
-        if ($account_type != 'ADMIN') {
+        if (!$account_type) {
             $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
         }
 
@@ -141,7 +141,7 @@ class DataTablesController extends Controller
 
                 $text = $row->Status;
 
-                if ($user->userProfile == 'Admin' && $row->ProcessingStatus == 'PendingSubmission') {
+                if ($user->userProfile->canProcessShipment() && $row->ProcessingStatus == 'PendingSubmission') {
                     $text_color = 'warning';
                     $text = $row->ProcessingStatus;
                     $icon = 'mdi mdi-information-outline';
@@ -178,7 +178,7 @@ class DataTablesController extends Controller
                 $html = '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
                 // copy
                 $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy'=>true]);
-                $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
+                $html .= (($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')) ?
                     '<a href="'.$url.'" class="text-primary h5" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>' : '';
 
                 // reciept

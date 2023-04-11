@@ -78,7 +78,7 @@ class UserProfile extends Model
 
     public function canProcessShipment()
     {
-        return $this->isAdmin();
+        return $this->isAdmin() || $this->isFITUser();
     }
 
 }

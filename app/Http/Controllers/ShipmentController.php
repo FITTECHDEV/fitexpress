@@ -124,13 +124,13 @@ class ShipmentController extends Controller
          * "LocalAWB" => "1"
          * "CreateLocalWaybillNo" => "0"
          */
-        $account_type = $user_profile->AccountType;
+        $account_type = $user_profile->canProcessShipment();
 
         $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.isActive', 1)
             ->where('FIT_ExpressShipmentInfo.isDeleted', 0);
 
-        if ($account_type != 'ADMIN') {
+        if (!$account_type) {
             $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
         }
 
@@ -2212,7 +2212,13 @@ class ShipmentController extends Controller
             Alert::success('Kindly contact Admin.');
             return redirect()->back();
         }
+
         $user = Auth::user();
+
+        if($user->userProfile->canProcessShipment() && $shipment_package->ProcessingStatus == 'PendingSubmission'){
+            $view = 'shipment.edit-shipment';
+        }
+
 
         if (!$user->userProfile->canCreateShipment()) {
             $view = 'shipment.show-shipment';
