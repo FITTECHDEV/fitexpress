@@ -36,7 +36,7 @@
 <div class=" transparent">
     <div class="row justify-content-center">
 
-        @if (!$user->userProfile->canProcessShipment())
+        @if (!$user->can('process-shipment'))
         <div class="col-md-2 mb-3  transparent">
             <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
                 <div class="card-body p-0">
@@ -66,17 +66,24 @@
             </div>
         </div>
         @else
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card card-tale p-1 bg-warning" id="pendingSubmission" style="cursor:pointer">
-                <div class="card-body p-0">
-                    <p class="mb-1">Pending Submission</p>
-                    <p>
-                        <span class="fs-30">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
+        <div class="col-md-2 transparent">
+            <div class="card p-1 bg-warning table-responsive pt-sm-5 pt-md-3 pb-md-3" style="">
+            <table class="text-sm " style="font-size: 14px; color: white">
+                <tr class="">
+                    <td>Pending</td>
+                    <td>{{ (number_format($shipments['Pending']) ?? 0) }}</td>
+                    <td><span id="pending" style="cursor:pointer;" class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total
                             == 0) ? 1 : $total)) * 100, 2) }}
-                            %)</span>
-                    </p>
-                </div>
+                            %)</span></td>
+                </tr>
+                <tr class="">
+                    <td>Pending Sub</td>
+                    <td>{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</td>
+                    <td><span id="pendingSubmission" style="cursor:pointer;" class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
+                        == 0) ? 1 : $total)) * 100, 2) }}
+                        %)</span></td>
+                </tr>
+            </table>
             </div>
         </div>
         <div class="col-md-2 mb-3  transparent">
@@ -114,7 +121,7 @@
         <div class="col-md-2 mb-3  transparent">
             <div class="card bg-secondary p-1" id="pendingCancel" style="cursor:pointer">
                 <div class="card-body p-0">
-                    <p class="mb-1 text-white">Pending Cancellation</p>
+                    <p class="mb-1 text-white">Pending Cancel</p>
                     <p>
                         <span class="fs-30 text-white">{{ (number_format($shipments['PendingCancel']) ?? 0) }}</span>
                         <span class="badge badge-secondary">({{ number_format((($shipments['PendingCancel'] ??

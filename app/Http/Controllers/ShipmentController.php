@@ -2108,6 +2108,7 @@ class ShipmentController extends Controller
      */
     public function show($shipment)
     {
+        // dd('Showing');
 
         $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
             ->whereNull('DeletedOn')->where('PartyType', 'shipFrom')->first();
