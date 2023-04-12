@@ -1,44 +1,53 @@
 <nav class="sidebar sidebar-offcanvas" id="sidebar">
     <ul class="nav">
-        <li class="nav-item {{ \request()->is('/*') ? 'active' : '' }}">
-            <a class="nav-link active" href="{{ route('home') }}">
-                <i class="icon-grid menu-icon"></i>
-                <span class="menu-title">Dashboard</span>
-            </a>
-        </li>
-        <li class="nav-item {{ \request()->is('/calculator') ? 'active' : '' }}">
-            <a class="nav-link active" href="{{ route('calculator') }}">
-                <i class="mdi mdi-calculator menu-icon"></i>
-                <span class="menu-title">Calculator</span>
-            </a>
-        </li>
-        @if (Auth::User()->userProfile->isAdmin())
-        {{-- <li
-            class="nav-item {{ (\request()->is('/processing') || (Request::get('procesing') == 1)) ? 'active' : '' }}">
-            <a class="nav-link active" href="{{ route('processing.index') }}">
-                <i class="fa fa-send-o menu-icon"></i>
-                <span class="menu-title">Processing</span>
-            </a>
-        </li> --}}
-        <li class="nav-item {{ \request()->is('/scm-dashboard') ? 'active' : '' }}">
-            <a class="nav-link active" href="{{ URL::signedRoute('scm_dashboard') }}">
-                <i class="mdi mdi-view-dashboard menu-icon"></i>
-                <span class="menu-title">SCM Intergration</span>
-            </a>
-        </li>
-        <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
-            <a class="nav-link active" href="{{ route('settings.index') }}">
-                <i class="mdi mdi-account-settings menu-icon"></i>
-                <span class="menu-title">Settings</span>
-            </a>
-        </li>
-        <li class="nav-item {{ \request()->is('/logs') ? 'active' : '' }}">
-            <a class="nav-link active" href="{{ url('/log-viewer') }}" target="_blank">
-                <i class="mdi mdi-block-helper menu-icon"></i>
-                <span class="menu-title">Logs</span>
-            </a>
-        </li>
-        @endif
+        
+        @can('view-fit-express-dashboard')
+            <li class="nav-item {{ \request()->is('/*') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ route('home') }}">
+                    <i class="icon-grid menu-icon"></i>
+                    <span class="menu-title">Dashboard</span>
+                </a>
+            </li>
+        @endcan
+
+
+        @can('view-rate-calculator')
+            <li class="nav-item {{ \request()->is('/calculator') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ route('calculator') }}">
+                    <i class="mdi mdi-calculator menu-icon"></i>
+                    <span class="menu-title">Calculator</span>
+                </a>
+            </li>
+        @endcan
+
+
+        @can('view-scm-Intergration')
+            <li class="nav-item {{ \request()->is('/scm-dashboard') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ URL::signedRoute('scm_dashboard') }}">
+                    <i class="mdi mdi-view-dashboard menu-icon"></i>
+                    <span class="menu-title">SCM Intergration</span>
+                </a>
+            </li>
+        @endcan
+
+        @can('add-fit-express-user')
+            <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ route('settings.index') }}">
+                    <i class="mdi mdi-account-settings menu-icon"></i>
+                    <span class="menu-title">Settings</span>
+                </a>
+            </li>
+        @endcan
+
+        @can('view-system-logs')
+            <li class="nav-item {{ \request()->is('/logs') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ url('/log-viewer') }}" target="_blank">
+                    <i class="mdi mdi-block-helper menu-icon"></i>
+                    <span class="menu-title">Logs</span>
+                </a>
+            </li>
+        @endcan
+
 
 
         {{-- <li class="nav-item"> --}}

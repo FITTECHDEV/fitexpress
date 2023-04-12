@@ -83,6 +83,10 @@ class ShipmentController extends Controller
     {
         $user = Auth::user();
 
+        if(!$user->can('view-fit-express-dashboard')){
+            abort(401);
+        }
+
         $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.isActive', 1)
             ->where('FIT_ExpressShipmentInfo.isDeleted', 0);
