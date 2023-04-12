@@ -70,7 +70,7 @@ class ShipmentController extends Controller
 
     public function __construct()
     {
-        $this->middleware(['auth', 'IsActive']);
+        $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
         $this->SysCountryCode = Session::get('SysCountryCode');
     }
 
@@ -82,55 +82,12 @@ class ShipmentController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $user_profile = $user->userProfile;
-        // auth user verification
-        if ($user_profile == '') {
-            Log::info('Unauthorised Access ', [$user->full_name, $user->EmployeeCode]);
-            Alert::warning('Alert', 'UNAUTHORISED !!')->persistent(true, false);
-            Auth::logout();
-            return redirect('/login');
-        }
-        // we have three types of uses
-
-        // 1. CUSTOMER AccountType => CUSTOMER
-        /**
-         * Create's shipment
-         * Gets FIT AWB
-         * Only export Digital
-         *
-         */
-        // 2. Agent  AccountType => FITUSER
-        /**
-         *Create's shipment
-         *Gets FIT AWB
-         *Gets aramex/fedex AWB
-         */
-        // 3. FIT Admin AccountType => ADMIN
-        /**
-         *Create's shipment
-         *Gets FIT AWB
-         *Gets aramex/fedex AWB
-         *Confirms revenue and costs
-         *Pushes to scm
-         */
-
-
-        /**
-         * "IsAdmin" => "0"
-         * "Status" => "1"
-         * "IsManager" => "0"
-         * "CancelShipment" => "0"
-         * "CreateShipment" => "1"
-         * "LocalAWB" => "1"
-         * "CreateLocalWaybillNo" => "0"
-         */
-        $account_type = $user_profile->canProcessShipment();
 
         $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.isActive', 1)
             ->where('FIT_ExpressShipmentInfo.isDeleted', 0);
 
-        if (!$account_type) {
+        if (!$user->can('view-all-shipment')) {
             $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
         }
 

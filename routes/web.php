@@ -50,12 +50,17 @@ use Yajra\DataTables\Facades\DataTables;
 
 Auth::routes(['register' => false]);
 
+Route::get('cache', function () {
+    app()->make(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+    return redirect('/login');
+});
+
 Route::get('/', [App\Http\Controllers\ShipmentController::class, 'index'])->name('home');
 Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->middleware('IsActive');
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
 
-Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create','show']);
+Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create', 'show']);
 Route::get('shipment/{id}', [App\Http\Controllers\ShipmentController::class, 'show'])->middleware(['signed'])->name('shipment.show');
 Route::get('/shipment/create/{shipmentType}/{waybillNo?}', [App\Http\Controllers\ShipmentController::class, 'create'])
     ->name('shipment.create')->middleware(['auth']);
@@ -496,7 +501,7 @@ Route::post('upload/scans', [ShipmentController::class, 'uploadScans'])
 /**
  * ARAMEX
  */
-Route::group(['prefix' => 'aramex', 'middleware'=>['auth']], function () {
+Route::group(['prefix' => 'aramex', 'middleware' => ['auth']], function () {
     Route::post('validate-address', [AramexController::class, 'validateShipmentAddress'])->name('aramex.validateAddress');
     Route::get('track', [AramexController::class, 'track'])->name('aramex.track');
     Route::post('cities', [AramexController::class, 'getCities'])->name('aramex.get_cities');
@@ -598,15 +603,15 @@ Route::get('/test/{id}', function ($id) {
     $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, 80, 25, 0.4, $style, "N"]);
 
     $content = view('docs.cashSale', [
-                'shipment' => $shipment,
-                'shipmentNo' => $shipmentAccNo,
-                'product' => $product,
-                'payment' => $payment,
-                'shipTo' => $shipTo,
-                'shipFrom' => $shipFrom,
-                'data' => $invoiceShipmentData,
-                'barcode' => $params
-            ])->render();
+        'shipment' => $shipment,
+        'shipmentNo' => $shipmentAccNo,
+        'product' => $product,
+        'payment' => $payment,
+        'shipTo' => $shipTo,
+        'shipFrom' => $shipFrom,
+        'data' => $invoiceShipmentData,
+        'barcode' => $params
+    ])->render();
     // set document information
     $html2pdf->SetCreator(PDF_CREATOR);
     $html2pdf->SetAuthor('Freight In Time');
@@ -1903,13 +1908,17 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
             // $cities = Aramex::fetchCities('AE');
 
             $amman = Aramex::validateAddress([
-                    'line1' => '', // optional (Passing it is recommended)
-                    'line2' => '', // optional
-                    'line3' => '', // optional
-                    'country_code' => 'NL',
-                    'postal_code' => '4824 AE', // optional
-                    'city' => 'Breda'
-                ]);
+                'line1' => '',
+                // optional (Passing it is recommended)
+                'line2' => '',
+                // optional
+                'line3' => '',
+                // optional
+                'country_code' => 'NL',
+                'postal_code' => '4824 AE',
+                // optional
+                'city' => 'Breda'
+            ]);
             dd($amman);
 
             dd(

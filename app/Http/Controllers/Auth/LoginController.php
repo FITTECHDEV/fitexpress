@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\OfficeMapping;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use Exception;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -60,6 +62,19 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user)
     {
+        // Authorize
+        try{
+            if(!$user->hasPermissionTo('FIT-Express-Access')){
+                Auth::logout();
+                abort(401);
+            }
+        }catch(Exception $ex){
+            app()->make(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+            Log::warning('Check Permission Error: ' . $ex->getMessage());
+            Auth::logout();
+        }
+
+
         Session::put('SysCountryCode', $user->OfficeCode);
         $UserofficeMappings = OfficeMapping::where('UserID', $user->ID)->get();
         Session::put('UserOfficeMappings', $UserofficeMappings);

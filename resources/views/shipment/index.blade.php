@@ -35,65 +35,66 @@
 @section('content')
 <div class=" transparent">
     <div class="row justify-content-center">
+
         @if (!$user->userProfile->canProcessShipment())
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
-                <div class="card-body p-0">
-                    <p class="mb-1">Pending</p>
-                    <p>
-                        <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total
-                            == 0) ? 1 : $total)) * 100, 2) }}
-                            %)</span>
-                    </p>
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
+                    <div class="card-body p-0">
+                        <p class="mb-1">Pending</p>
+                        <p>
+                            <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
+                            <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total
+                                == 0) ? 1 : $total)) * 100, 2) }}
+                                %)</span>
+                        </p>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
-                <div class="card-body p-0 text-light">
-                    <p class="mb-1">Submitted
-                    </p>
-                    <p>
-                        <span class="fs-30">{{ number_format($shipments['Submitted'])?? 0 }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
-                            == 0) ? 1 : $total)) *
-                            100, 2) }}
-                            %)</span>
-                    </p>
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                    <div class="card-body p-0 text-light">
+                        <p class="mb-1">Submitted
+                        </p>
+                        <p>
+                            <span class="fs-30">{{ number_format($shipments['Submitted'])?? 0 }}</span>
+                            <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
+                                == 0) ? 1 : $total)) *
+                                100, 2) }}
+                                %)</span>
+                        </p>
+                    </div>
                 </div>
             </div>
-        </div>
         @else
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card card-tale p-1 bg-warning" id="pendingSubmission" style="cursor:pointer">
-                <div class="card-body p-0">
-                    <p class="mb-1">Pending Submission</p>
-                    <p>
-                        <span class="fs-30">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
-                            == 0) ? 1 : $total)) * 100, 2) }}
-                            %)</span>
-                    </p>
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card card-tale p-1 bg-warning" id="pendingSubmission" style="cursor:pointer">
+                    <div class="card-body p-0">
+                        <p class="mb-1">Pending Submission</p>
+                        <p>
+                            <span class="fs-30">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</span>
+                            <span class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
+                                == 0) ? 1 : $total)) * 100, 2) }}
+                                %)</span>
+                        </p>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
-                <div class="card-body p-0 text-light">
-                    <p class="mb-1">Submitted
-                    </p>
-                    <p>
-                        <span class="fs-30">{{ (number_format($shipments['Submitted']) -
-                            number_format($shipments['PendingSubmission'])) ?? 0 }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
-                            == 0) ? 1 : $total)) *
-                            100, 2) }}
-                            %)</span>
-                    </p>
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                    <div class="card-body p-0 text-light">
+                        <p class="mb-1">Submitted
+                        </p>
+                        <p>
+                            <span class="fs-30">{{ (number_format($shipments['Submitted']) -
+                                number_format($shipments['PendingSubmission'])) ?? 0 }}</span>
+                            <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
+                                == 0) ? 1 : $total)) *
+                                100, 2) }}
+                                %)</span>
+                        </p>
+                    </div>
                 </div>
             </div>
-        </div>
         @endif
 
         <div class="col-md-2 mb-3  transparent">
