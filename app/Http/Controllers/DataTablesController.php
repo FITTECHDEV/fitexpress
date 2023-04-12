@@ -24,8 +24,6 @@ class DataTablesController extends Controller
 
         $user = Auth::user();
 
-        $threeMonthsAgo = now()->subMonths(3);
-
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
@@ -43,7 +41,7 @@ class DataTablesController extends Controller
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [$threeMonthsAgo, now()])
+            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()])
             ->select([
                 'FIT_ExpressShipmentInfo.Id AS Id',
                 'UPSTrackingNo as TrackingNo',
@@ -75,10 +73,8 @@ class DataTablesController extends Controller
                 'CU.LastName AS LastName',
             ]);
 
-        $account_type = $user->userProfile->canProcessShipment();
 
-
-        if (!$account_type) {
+        if (!$user->can('view-all-shipment')) {
             $shipments = $shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
         }
 
@@ -99,13 +95,24 @@ class DataTablesController extends Controller
                 $html = ucwords(strtolower($row->Consignee)) . '<br><small>' . $row->ConsigneeContactPhoneNoCode . '' . $row->ConsigneeContactPhoneNo . '</small>';
                 return $html;
             })
-            ->editColumn('ShipmentNo', function ($row)use($user) {
-                $process = (bool) $user->userProfile->canProcessShipment();
-                $url = URL::signedRoute('shipment.show', ['id' => $row->Id, 'process'=>$process]);
+            ->editColumn('ShipmentNo', function ($row) use ($user) {
 
-                $html = '<a href="'.$url . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
-                $html .= ($row->Service_Type == 'Export' && $row->Status == 'Submitted') ? ' <a href="#" id="' . $row->Id . '" class="track ml-2" ><i class="fa fa-map-marker" title="Track" style="font-size:20px"
+                $process = $user->can('process-shipment');
+                $url = URL::signedRoute('shipment.show', ['id' => $row->Id, 'process' => $process]);
+
+                $html = '';
+
+
+                if (!$user->can('view-shipment')) {
+                    $html .= $row->ShipmentNo ?? "";
+                } else {
+                    $html .= '<a href="' . $url . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
+                }
+
+                if ($user->can('track-shipment')) {
+                    $html .= ($row->Service_Type == 'Export' && $row->Status == 'Submitted') ? ' <a href="#" id="' . $row->Id . '" class="track ml-2" ><i class="fa fa-map-marker" title="Track" style="font-size:20px"
                 aria-hidden="true"></i></a>' : '';
+                }
 
                 return $html;
             })
@@ -113,7 +120,7 @@ class DataTablesController extends Controller
                 $html = $row->TrackingNo;
                 return $html;
             })
-            ->editColumn('Status', function ($row) use($user) {
+            ->editColumn('Status', function ($row) use ($user) {
                 $html = '';
                 $text_color = '';
                 $icon = '';
@@ -141,7 +148,7 @@ class DataTablesController extends Controller
 
                 $text = $row->Status;
 
-                if ($user->userProfile->canProcessShipment() && $row->ProcessingStatus == 'PendingSubmission') {
+                if ($user->can('process-shipment') && $row->ProcessingStatus == 'PendingSubmission') {
                     $text_color = 'warning';
                     $text = $row->ProcessingStatus;
                     $icon = 'mdi mdi-information-outline';
@@ -171,25 +178,33 @@ class DataTablesController extends Controller
                 return $row->FirstName . ' ' . $row->LastName;
             })
             ->addColumn('Functions', function ($shipment) use ($user) {
-                $process = (bool) $user->userProfile->canProcessShipment();
-                $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process]);
                 // show icon
-                // $html = '<a href="/shipment/' . $shipment->Id . '?process='.$process.'" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
-                $html = '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="Shipment"></span></a>';
+                $process = $user->can('process-shipment');
+                $html = '';
+
+               if ($user->can('view-shipment')) {
+                    $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process]);
+                    $html .= '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="View"></span></a>';
+                }
+
                 // copy
-                $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy'=>true]);
-                $html .= (($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')) ?
-                    '<a href="'.$url.'" class="text-primary h5" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>' : '';
+                if($user->can('copy-shipment') && ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')){
+                    $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy'=>true]);
+                    $html .= '<a href="'.$url.'" class="text-primary h5" title="Copy" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>';
+                }
 
                 // reciept
-                // $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
-                //     '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
-                //             <span class="mdi mdi-receipt" title="Receipt"></span></a>' : ' ';
+                if($user->can('view-shipment-receipt') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')){
+                    $html .= '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
+                            <span class="mdi mdi-receipt" title="Receipt"></span></a>';
+                }
+
                 // waybill
-                // $html .= ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') ?
-                //     '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" target="_blank">
-                //     <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
-                //     </a>' : '';
+                 if($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')){
+                    $html .= '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" title="SP AWB" target="_blank">
+                        <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
+                        </a>';
+                 }
 
                 return $html;
             })

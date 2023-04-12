@@ -89,7 +89,9 @@ class ShipmentController extends Controller
 
         $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.isActive', 1)
-            ->where('FIT_ExpressShipmentInfo.isDeleted', 0);
+            ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
+            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()])
+            ;
 
         if (!$user->can('view-all-shipment')) {
             $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
@@ -122,7 +124,7 @@ class ShipmentController extends Controller
         $waybillNo = \request()->get('waybillno');
         $user = Auth::user();
         // user authorization
-        if (!$user->userProfile->canCreateShipment()) {
+        if (!$user->can('create-shipment')) {
             abort(403);
         }
         // shipment configuration

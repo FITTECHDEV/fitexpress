@@ -37,64 +37,64 @@
     <div class="row justify-content-center">
 
         @if (!$user->userProfile->canProcessShipment())
-            <div class="col-md-2 mb-3  transparent">
-                <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
-                    <div class="card-body p-0">
-                        <p class="mb-1">Pending</p>
-                        <p>
-                            <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
-                            <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total
-                                == 0) ? 1 : $total)) * 100, 2) }}
-                                %)</span>
-                        </p>
-                    </div>
+        <div class="col-md-2 mb-3  transparent">
+            <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
+                <div class="card-body p-0">
+                    <p class="mb-1">Pending</p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
+                        <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total
+                            == 0) ? 1 : $total)) * 100, 2) }}
+                            %)</span>
+                    </p>
                 </div>
             </div>
-            <div class="col-md-2 mb-3  transparent">
-                <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
-                    <div class="card-body p-0 text-light">
-                        <p class="mb-1">Submitted
-                        </p>
-                        <p>
-                            <span class="fs-30">{{ number_format($shipments['Submitted'])?? 0 }}</span>
-                            <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
-                                == 0) ? 1 : $total)) *
-                                100, 2) }}
-                                %)</span>
-                        </p>
-                    </div>
+        </div>
+        <div class="col-md-2 mb-3  transparent">
+            <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                <div class="card-body p-0 text-light">
+                    <p class="mb-1">Submitted
+                    </p>
+                    <p>
+                        <span class="fs-30">{{ number_format($shipments['Submitted'])?? 0 }}</span>
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
+                            == 0) ? 1 : $total)) *
+                            100, 2) }}
+                            %)</span>
+                    </p>
                 </div>
             </div>
+        </div>
         @else
-            <div class="col-md-2 mb-3  transparent">
-                <div class="card card-tale p-1 bg-warning" id="pendingSubmission" style="cursor:pointer">
-                    <div class="card-body p-0">
-                        <p class="mb-1">Pending Submission</p>
-                        <p>
-                            <span class="fs-30">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</span>
-                            <span class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
-                                == 0) ? 1 : $total)) * 100, 2) }}
-                                %)</span>
-                        </p>
-                    </div>
+        <div class="col-md-2 mb-3  transparent">
+            <div class="card card-tale p-1 bg-warning" id="pendingSubmission" style="cursor:pointer">
+                <div class="card-body p-0">
+                    <p class="mb-1">Pending Submission</p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</span>
+                        <span class="badge badge-secondary">({{ number_format(($shipments['PendingSubmission']/(($total
+                            == 0) ? 1 : $total)) * 100, 2) }}
+                            %)</span>
+                    </p>
                 </div>
             </div>
-            <div class="col-md-2 mb-3  transparent">
-                <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
-                    <div class="card-body p-0 text-light">
-                        <p class="mb-1">Submitted
-                        </p>
-                        <p>
-                            <span class="fs-30">{{ (number_format($shipments['Submitted']) -
-                                number_format($shipments['PendingSubmission'])) ?? 0 }}</span>
-                            <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
-                                == 0) ? 1 : $total)) *
-                                100, 2) }}
-                                %)</span>
-                        </p>
-                    </div>
+        </div>
+        <div class="col-md-2 mb-3  transparent">
+            <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                <div class="card-body p-0 text-light">
+                    <p class="mb-1">Submitted
+                    </p>
+                    <p>
+                        <span class="fs-30">{{ (number_format($shipments['Submitted']) -
+                            number_format($shipments['PendingSubmission'])) ?? 0 }}</span>
+                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
+                            == 0) ? 1 : $total)) *
+                            100, 2) }}
+                            %)</span>
+                    </p>
                 </div>
             </div>
+        </div>
         @endif
 
         <div class="col-md-2 mb-3  transparent">
@@ -254,7 +254,6 @@
 @section('scripts')
 <script>
     $(function() {
-
              let user_profile = @json($user->userProfile);
 
             let today = new Date();
@@ -366,20 +365,24 @@
                 ],
                 initComplete: function() {
                     $("#shipmentTable_length").css('width', 'auto');
-                    let create_shipment = `{{ $user->userProfile->canCreateShipment() }}`;
-                    if (create_shipment == 1) {
+                    let create_shipment = `{{ $user->can('create-shipment') }}`;
+                    if (create_shipment) {
                         $("#shipmentTable_filter").append(
                             `<div class="dropdown show float-right ml-2 ml-0">
                                 <a class="btn btn-primary btn-sm dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="icon-plus"></i>  New
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                    <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Digital</a>
-                                    @if(Auth::User()->userProfile->exportManual())
-                                    <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ExportManual']) }}" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
+                                    @if(Auth::User()->can('create-digital-waybill'))
+                                        <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i
+                                            class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Digital</a>
                                     @endif
-                                    @if(Auth::User()->userProfile->localAWB())
+                                    @if(Auth::User()->can('create-manual-waybill'))
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ExportManual']) }}" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
+                                    @endif
+
+                                    @if(Auth::User()->can('create-local-waybill'))
                                         <div class="dropdown-divider"></div>
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local</a>
                                     @endif
