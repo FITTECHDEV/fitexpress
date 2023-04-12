@@ -2108,7 +2108,12 @@ class ShipmentController extends Controller
      */
     public function show($shipment)
     {
-        // dd('Showing');
+        $user = Auth::user();
+
+        // Authorization
+        if(!$user->can('view-shipment')){
+            abort(401);
+        }
 
         $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
             ->whereNull('DeletedOn')->where('PartyType', 'shipFrom')->first();
@@ -2126,8 +2131,7 @@ class ShipmentController extends Controller
             ->first();
 
         $product_details = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)
-            ->select(
-                "Id",
+            ->select("Id",
                 "Description",
                 "PackageType AS packageType",
                 "PackageName AS packageName",
@@ -2146,11 +2150,9 @@ class ShipmentController extends Controller
                 "chgWeight AS chargeableWeight",
                 "PackageTrackingNo",
                 "AWBFilePath",
-                "AWBFileName"
-            )
+                "AWBFileName")
             ->whereNull('DeletedOn')
             ->get();
-
 
 
         if (empty($shipment_package) || empty($ship_from_party_details) || empty($product_details) || empty($payment_details)) {
@@ -2158,6 +2160,7 @@ class ShipmentController extends Controller
             return redirect()->route('home');
         }
 
+        // load all countries into cache
         $countries = Cache::remember('countries', 1440, function () {
             return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
         });
@@ -2165,27 +2168,18 @@ class ShipmentController extends Controller
         //*if shipment status is pending > edit else > show
         $view = '';
         $copy = false;
-        if ($shipment_package->ShipmentStatus == "Pending") {
+
+        if (($shipment_package->ShipmentStatus == "Pending") && $user->can('edit-shipment')) {
             $view = 'shipment.edit-shipment';
-        } else if (\request()->has('copy') && \request()->copy == "1") {
+        } else if ((\request()->has('copy') && \request()->copy == "1") && $user->can('copy-shipment')) {
             $copy = true;
             $view = 'shipment.edit-shipment';
-        } elseif (($shipment_package->ShipmentStatus == "Submitted") || ($shipment_package->ShipmentStatus == "Delivered") || ($shipment_package->ShipmentStatus == "Cancelled")) {
+        }else if (($shipment_package->ShipmentStatus == "Submitted") && ($shipment_package->ProcessingStatus == "PendingSubmission") && $user->can('process-shipment')){
+            $view = 'shipment.edit-shipment';
+        } else if ((($shipment_package->ShipmentStatus == "Submitted") || ($shipment_package->ShipmentStatus == "Delivered") || ($shipment_package->ShipmentStatus == "Cancelled")) && $user->can('view-shipment')) {
             $view = 'shipment.show-shipment';
         } else {
-            Alert::success('Kindly contact Admin.');
-            return redirect()->back();
-        }
-
-        $user = Auth::user();
-
-        if($user->userProfile->canProcessShipment() && $shipment_package->ProcessingStatus == 'PendingSubmission'){
-            $view = 'shipment.edit-shipment';
-        }
-
-
-        if (!$user->userProfile->canCreateShipment()) {
-            $view = 'shipment.show-shipment';
+            abort(401);
         }
 
         $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
