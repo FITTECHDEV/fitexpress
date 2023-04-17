@@ -518,10 +518,11 @@
             shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
             // setTimeout(() => {
-                if (user_profile['AccountType'] != 'ADMIN') {
-                    searchTable('Pending');
-                }else{
+                let process_shipment = `{{ $user->can('process-shipment') }}`;
+                if (process_shipment) {
                     searchTable('PendingSubmission');
+                }else{
+                    searchTable('Pending');
                 }
             // }, 6000);
             /**/

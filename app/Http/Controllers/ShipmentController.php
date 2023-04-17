@@ -83,6 +83,7 @@ class ShipmentController extends Controller
     {
         $user = Auth::user();
 
+
         if(!$user->can('view-fit-express-dashboard')){
             abort(401);
         }
@@ -90,8 +91,7 @@ class ShipmentController extends Controller
         $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.isActive', 1)
             ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
-            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()])
-            ;
+            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
 
         if (!$user->can('view-all-shipment')) {
             $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
@@ -294,6 +294,9 @@ class ShipmentController extends Controller
     public function store(Request $request)
     {
 
+        //  Authorization
+        $authUser = Auth::user();
+
         // variable declaration
         $datetime1 = Carbon::now();
         $packageSummary = [];
@@ -413,8 +416,6 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
         try {
-
-            $authUser = Auth::user();
             DB::beginTransaction();
             //* create shipment
             $fitExpressShipmentInfor = new FIT_ExpressShipmentInfo();
@@ -638,6 +639,12 @@ class ShipmentController extends Controller
             return redirect()->back()->withInput();
         }
 
+        // create shipment authorization
+         if(!$authUser->can('create-shipment')){
+            Alert::info('Shipment Alert !', 'Shipment saved ! Though You do not have permission to create shipment on the system. Contact Admin.');
+            abort(401);
+        }
+
         try {
             if ($request->hasfile('attachmentNames')) {
                 $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
@@ -675,7 +682,6 @@ class ShipmentController extends Controller
             return redirect(URL::signedRoute('shipment.show', [$fitExpressShipmentInfor->Id]));
         }
 
-        $ship = new FIT_ExpressShipmentInfo();
 
         // if the user clicked create > create on scm else save
         if ($request->complete) {
@@ -690,9 +696,9 @@ class ShipmentController extends Controller
 
                 $aramex = [true, ''];
 
-                if (App::environment('PRODUCTION') && ((int) $request->process == 1) && ($request->serviceType != "Local") && ($authUser->userProfile->AccountType != 'CUSTOMER')) {
+                if (App::environment('PRODUCTION') && ((int) $request->process == 1) && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     $aramex = $this->processShipmentAramex($fitExpressShipmentInfor->Id, $creation[2]);
-                } else if ($request->process == 1) {
+                } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $fitExpressShipmentInfor->Id)->update([
                         'UPSTrackingNo' => uniqid(),
                         'ShipmentStatus' => 'Submitted',
@@ -701,6 +707,14 @@ class ShipmentController extends Controller
                         'ZPLFileString' => '{}',
                     ]);
 
+                     $this->processDocument([
+                        'shipmentID' => '06D434F8-F6C7-44B9-95F3-000D93B742DD',
+                        'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                        'description' => 'AramexAWB',
+                        'documentName' => '1Z3WW8660492188167-AWB.gif',
+                        'documentPath' => 'KE-UPS/AWB/1Z3WW8660492188167-AWB.gif',
+                        'user' => $authUser->full_name,
+                    ]);
                 }
 
                 if (!$aramex[0]) {
@@ -738,33 +752,36 @@ class ShipmentController extends Controller
                         return redirect(URL::signedRoute('shipment.show', [$fitExpressShipmentInfor->Id]));
                     }
                     if ($response[0]) {
-                        $shipmentMailData = [
-                            'mailToName' => $request->shipFromAttentionName,
-                            'mailTo' => $request->shipFromEmail,
-                            'shipmentInfo' => [
-                                'shipmentNo' => $creation[2],
-                                'destCountry' => $request->shipToCountryOrTerritory,
-                                'totalPackages' => $packageSummary->totalPackages,
-                                'chgWeight' => (float) $packageSummary->totalChargeableWeight,
-                            ],
-                            'paymentDetails' => [
-                                'amountPaid' => $request->netAmountPayable,
-                                'paymentMode' => $request->paymentMethod,
-                                'transactionNo' => $request->transactionID,
-                                'receiptNo' => $response[1],
-                            ],
-                            'shipToCountry' => $request->shipToCountryOrTerritory,
-                        ];
-                        // Todo: fix mail schedule
-                        $status = $this->sendShipperMail($shipmentMailData, true);
-
+                        $status = false;
+                        if($authUser->can('send-shipper-email')){
+                                $shipmentMailData = [
+                                'mailToName' => $request->shipFromAttentionName,
+                                'mailTo' => $request->shipFromEmail,
+                                'shipmentInfo' => [
+                                    'shipmentNo' => $creation[2],
+                                    'destCountry' => $request->shipToCountryOrTerritory,
+                                    'totalPackages' => $packageSummary->totalPackages,
+                                    'chgWeight' => (float) $packageSummary->totalChargeableWeight,
+                                ],
+                                'paymentDetails' => [
+                                    'amountPaid' => $request->netAmountPayable,
+                                    'paymentMode' => $request->paymentMethod,
+                                    'transactionNo' => $request->transactionID,
+                                    'receiptNo' => $response[1],
+                                ],
+                                'shipToCountry' => $request->shipToCountryOrTerritory,
+                            ];
+                            // Todo: fix mail schedule
+                            $status = $this->sendShipperMail($shipmentMailData, true);
+                        }
                         Log::notice(ucfirst($request->serviceType) . ' Shipment Created in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
+
                         // 1 or 0
                         if ($status) {
-                            Alert::success('Success', 'Shipment Created')->persistent(true, false);
+                            Alert::success('Shipment Created', 'Email was Sent to shipper.')->persistent(true, false);
                             return redirect(URL::signedRoute('shipment.show', [$fitExpressShipmentInfor->Id]));
                         } else {
-                            Alert::info('Email was not Sent to shipper.');
+                            Alert::info('Shipment Created','Email was NOT Sent to shipper.')->persistent(true, false);
                             return redirect(URL::signedRoute('shipment.show', [$fitExpressShipmentInfor->Id]));
                         }
                     }
@@ -780,6 +797,7 @@ class ShipmentController extends Controller
     public function processShipmentAramex($shipmentID, $ref = null)
     {
         $user = Auth::user();
+
         $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
@@ -798,6 +816,7 @@ class ShipmentController extends Controller
             ->where('PRD.IsDeleted', 0)
             ->where('PRD.IsActive', 1)
             ->select([
+                'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
                 'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
@@ -852,14 +871,14 @@ class ShipmentController extends Controller
                 'ProductInsuranceRequired'
             ])->get();
 
-        // dd($shipment, $shipmentPackages);
+        if($shipment->UPSShipmentNo != ""){
+            return [false, 'Shipment Already Submitted To Service Provider',''];
+        }
 
         $phone = $shipment->ShipFromContactPhoneNoCode . '' . $shipment->ShipFromContactPhoneNo;
         $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
-        // $shipment->ShipFromCompanyName
 
         try {
-            // dd($shipment->ShipToPinCode);
             $callResponse = Aramex::createShipment([
                 'shipper' => [
                     'name' => $shipment->ShipFromCompanyName,
@@ -916,11 +935,10 @@ class ShipmentController extends Controller
             }
             return [false, ($errors)];
         } else {
-            // dd($callResponse, 'no errors');
             // extract your data here, for example
             $shipmentId = $callResponse->Shipments->ProcessedShipment->ID;
             $labelUrl = $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL;
-            $document_name = 'Aramex-AWB-' . $shipmentId;
+            $document_name = 'Aramex-AWB-' . $shipmentId.'.pdf';
 
             Log::notice($labelUrl);
 
@@ -1706,6 +1724,7 @@ class ShipmentController extends Controller
             ->where('PRD.IsActive', 1)
             ->select([
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+                'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
                 'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
                 'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
@@ -1790,7 +1809,8 @@ class ShipmentController extends Controller
             'stretchtext' => 4
         );
 
-        $awb_number = ($waybillno == NULL) ? $shipment->localTrackingNo() : $waybillno;
+        $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == ""))  ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
+
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
         <table style="margin-bottom: 0px;">
@@ -2131,7 +2151,7 @@ class ShipmentController extends Controller
             ->first();
 
         $product_details = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)
-            ->select("Id",
+            ->select(["Id",
                 "Description",
                 "PackageType AS packageType",
                 "PackageName AS packageName",
@@ -2150,7 +2170,7 @@ class ShipmentController extends Controller
                 "chgWeight AS chargeableWeight",
                 "PackageTrackingNo",
                 "AWBFilePath",
-                "AWBFileName")
+                "AWBFileName"])
             ->whereNull('DeletedOn')
             ->get();
 
@@ -2249,8 +2269,14 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        $datetime1 = Carbon::now();
         $authUser = Auth::user();
+
+        // Authorization
+        if(!$authUser->can('edit-shipment')){
+            abort(401);
+        }
+
+        $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
 
@@ -2384,7 +2410,7 @@ class ShipmentController extends Controller
             $full_name = $authUser->FirstName . " " . $authUser->LastName;
             DB::beginTransaction();
             //* update shipment
-            $fitExpressShipmentInfor = FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
+            FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                 'OfficeCode' => $authUser->OfficeCode,
                 'OfficeID' => $authUser->OfficeID,
                 'UPSShipmentNo' => $request->waybillno,
@@ -2490,7 +2516,7 @@ class ShipmentController extends Controller
                 }
             }
             //* update party FROM
-            $fitExpressPartyFromDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
+            FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipFrom')->update([
                     'UPSCode' => $request->shippersAccountNumber,
                     'UPSAccountNumber' => $request->shippersAccountNumber,
@@ -2518,7 +2544,7 @@ class ShipmentController extends Controller
                 ]);
 
             //* update party TO
-            $fitExpressPartyToDetails = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
+            FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipTo')->update([
                     'UPSCode' => $request->receiversAccountNumber,
                     'UPSAccountNumber' => $request->receiversAccountNumber,
@@ -2608,6 +2634,7 @@ class ShipmentController extends Controller
             //cost
             $data['ChargeType'] = 'Cost';
             $payment_details = $this->getUpsContracts($data);
+
             // dd('Cost', $data, $payment_details);
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 "FRTAPQty" => $payment_details[0]->Freight_Qty ?? null,
@@ -2641,11 +2668,9 @@ class ShipmentController extends Controller
                 'SURAPBaseExRate' => (float) $payment_details[0]->Ex_Rate,
                 "LastModifiedBy" => $full_name,
             ]);
-
             DB::commit();
         } catch (QueryException $e) {
             Log::warning($e->getMessage());
-
             Alert::warning('Error', explode('.', $e->getMessage())[0])->persistent(false, true);
             DB::rollBack();
             return redirect()->back()->withInput();
@@ -2653,7 +2678,6 @@ class ShipmentController extends Controller
 
         try {
             // if the request has files
-            // $files = [];
             if ($request->hasfile('attachmentNames')) {
                 $input_data = $request->only(['attachmentNames', 'attachmentDescription']);
                 foreach ($input_data['attachmentNames'] as $i => $file) {
@@ -2690,37 +2714,20 @@ class ShipmentController extends Controller
             Alert::warning($e->getMessage())->persistent(true, false);
             return redirect(URL::signedRoute('shipment.show', [$shipment]));
         }
-
-        // $ship = new FIT_ExpressShipmentInfo();
-
         // if the user clicked create > create on scm else save
         if ($request->complete) {
-            // if shipment is local
-            // if ($request->serviceType == "Local") {
-            // create local shipment waybill
-            // $shipinfo = FIT_ExpressShipmentInfo::where('Id', $shipment)->select('UPSShipmentNo')->first();
-            // $creation = [true, '', $shipinfo->UPSShipmentNo];
-            // if($shipinfo->UPSShipmentNo == null ){
+
             $creation = $this->generateFITAWB($shipment, $request->WaybillNo);
-            // }
-            // } else {
-            //     // process shipment ups
-            //     // $creation = $this->processShipmentUPS($shipment);
-            // $creation[0] = true;
-            //     $creation[2] = $ship->localTrackingNo(); // unique number
-            // }
 
             if (!$creation[0]) {
                 Alert::warning($creation[1])->persistent(true, false);
                 return redirect()->back();
             } else {
-                // generate aramex waybill
-                // if ($request->serviceType != "Local") {
-                //     // send to aramex
+
                 $aramex = [true, ''];
-                if (App::environment('PRODUCTION') && ((int) $request->process == 1) && ($request->serviceType != "Local") && ($authUser->userProfile->AccountType != 'CUSTOMER')) {
+                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     $aramex = $this->processShipmentAramex($shipment, $creation[2]);
-                } else {
+                } else if($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
                         'UPSTrackingNo' => uniqid(),
                         'ShipmentStatus' => 'Submitted',
@@ -2728,6 +2735,15 @@ class ShipmentController extends Controller
                         'UPSSubmitDate' => \Carbon\Carbon::now(),
                         'ZPLFileString' => '{}',
                     ]);
+                    $this->processDocument([
+                        'shipmentID' => '06D434F8-F6C7-44B9-95F3-000D93B742DD',
+                        'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                        'description' => 'AramexAWB',
+                        'documentName' => '1Z3WW8660492188167-AWB.gif',
+                        'documentPath' => 'KE-UPS/AWB/1Z3WW8660492188167-AWB.gif',
+                        'user' => $authUser->full_name,
+                    ]);
+
                 }
 
 
@@ -2784,8 +2800,10 @@ class ShipmentController extends Controller
                         ],
                         'shipToCountry' => $request->shipToCountryOrTerritory,
                     ];
-
-                    $status = $this->sendShipperMail($shipmentMailData, true);
+                    $status = false;
+                    if ($authUser->can('send-shipper-email')) {
+                        $status = $this->sendShipperMail($shipmentMailData, true);
+                    }
                     Log::notice(ucfirst($request->serviceType) . ' Shipment Created in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
 
                     if ($status) {
@@ -2815,6 +2833,7 @@ class ShipmentController extends Controller
         // $shipments = ['32437641202'];
 
         $data = Aramex::trackShipments($shipments);
+
         if ($data->HasErrors) {
             $track = [];
             return response()->json([

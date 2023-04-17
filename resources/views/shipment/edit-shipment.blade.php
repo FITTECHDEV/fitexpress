@@ -1035,19 +1035,19 @@
                                 </th>
                                 <td class="mb-0">
                                     <ul class="mb-0"  style="list-style-type: none">
-                                        @if (!$copy)
+                                        {{-- @if (!$copy) --}}
                                             @forelse ($shipment_documents as $document)
-                                            <li class="">
-                                                    {{$document->Name}}
-                                                    <a href="/azure/Others/{{basename($document->FilePath)}}"
-                                                    target="_blank">
-                                                    <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                                </a>
+                                                <li class="">
+                                                        {{$document->Name}}
+                                                        <a href="/azure/Others/{{basename($document->FilePath)}}"
+                                                        target="_blank">
+                                                        <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                                    </a>
 
-                                            </li>
+                                                </li>
                                             @empty
                                             @endforelse
-                                        @endif
+                                        {{-- @endif --}}
 
                                     </ul>
                                 </td>
@@ -1059,9 +1059,6 @@
                                     <div class="input-group hdtuto control-group lst increment" >
                                         <input type="file" name="attachmentNames[]" class="myfrm form-control form-control-sm mr-1">
                                         <input type="text" name="attachmentDescription[]" class="myfrm form-control form-control-sm" placeholder="Description">
-                                        {{-- <div class="input-group-btn">
-
-                                        </div> --}}
                                     </div>
                                     <div id="attachClone"></div>
                                     <div class="clone d-none">
@@ -1227,7 +1224,7 @@
     packageSummary();
     /**? get user's bank charges*/
     let bank_charges = `{{ $user->bankCharges() }}`;
-
+    
     $('#paymentMethod').on('change', function() {
             /*Clear the transaction id val*/
             $('#transactionID').val('');
@@ -1235,6 +1232,8 @@
             choice = $(this).val();
             if (choice == "Card") {
                 processTransactionCharges();
+            }else if(choice == "Account"){
+                $('#transactionID').val($('#shippersAccountNumber').text());
             } else {
                 reverseTransactionCharges();
             }

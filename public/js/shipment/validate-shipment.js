@@ -1757,7 +1757,7 @@ $(() => {
     if (window.user_account_type == 'CUSTOMER') {
         // $("#shippersAccountNumber").trigger('change');
         populateShipper($('#shippersAccountNumber').val());
-         /*console.log('change triggered'); */
+        /*console.log('change triggered'); */
 
     }
 

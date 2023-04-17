@@ -770,16 +770,14 @@
                                 <th>Transaction ID</th>
                                 <td>{{ $payment_details->RefNo }}</td>
                             </tr>
+                            @can('view-shipment-documents')
                             <tr>
                                 <th>Label(s)</th>
                                 <td>
-                                    {{-- onclick='copyText(this)' data-toggle="tooltip" title="Click to copy"--}}
                                     <span>
-                                        @if ($shipment_package->ShipmentStatus === 'Submitted' ||
-                                        $shipment_package->ShipmentStatus === 'Delivered')
+                                        @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                         &nbsp;
-                                        {{-- {{dd( $product_details[0]->PackageTrackingNo)}} --}}
-                                        {{-- if multiple lables else single lable --}}
+
                                         @if ($product_details->count() > 1)
                                         <a href="/azure/AWB/{{ $product_details[0]->PackageTrackingNo }}?&multiple=true"
                                             target="_blank">
@@ -801,14 +799,9 @@
                                                 <i class="mdi mdi-share-variant"></i>
                                             </span>
                                             <div class="dropdown-menu" aria-labelledby="dropdownMenuIconButton3">
-
-                                                {{-- <a id="sendMail"
-                                                    href="/shipment/send-shipper-mail/{{$shipment_package->Id}}">
-                                                </a> --}}
                                                 <a class="dropdown-item" data-toggle="modal" href="#emil">
                                                     <span class="mdi mdi-email-outline"></span> Mail
                                                 </a>
-
                                                 <div class="dropdown-divider"></div>
                                                 <a class="dropdown-item" href="#" id="whatsapp"><span
                                                         class="mdi mdi-whatsapp"></span>
@@ -849,106 +842,120 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        @endif
-                                </td>
-                            </tr>
-                            <tr>
-                                <th>Cash Sale</th>
-                                <td>
-                                    @if ($shipment_package->ShipmentStatus === 'Submitted' ||
-                                    $shipment_package->ShipmentStatus === 'Delivered')
-
-                                    <a href="/azure/Receipt/{{ $payment_details->ReceiptNo }}-Receipt.pdf"
-                                        target="_blank"> {{ $payment_details->ReceiptNo }} <span
-                                            class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                    </a>
                                     @endif
                                 </td>
                             </tr>
-                            {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first() ||
-                            !$shipment_documents->where('DocumentType', 'Invoice')->first()) --}}
-                            <tr>
-                                <th>Invoice | Packing List</th>
-                                <td>
-                                    <div class="row">
-                                        {{-- @if (!$shipment_documents->where('DocumentType', 'ParkingList')->first())
-                                        --}}
-                                        <div class="col-md-3"><a target="__blank"
-                                                href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}">Parking
-                                                List <span class="fa fa-refresh mb-2" title="Generate"></span></a>
-                                            <br>
-                                            <a target="__blank"
-                                                href="{{ URL::signedRoute('generate.document', ['invoice', $shipment_package->Id]) }}">Invoice
-                                                <span class="fa fa-refresh" title="Generate"></span></a>
-                                        </div>
-                                        {{-- @endif --}}
 
-                                        {{-- @if (!$shipment_documents->where('DocumentType', 'Invoice')->first()) --}}
-                                        <div class="col-md-9">
-                                            <div class="">
+                            @can('view-shipment-receipt')
+                                <tr>
+                                    <th>Cash Sale</th>
+                                    <td>
+                                        @if ($shipment_package->ShipmentStatus === 'Submitted' ||
+                                        $shipment_package->ShipmentStatus === 'Delivered')
+
+                                        <a href="/azure/Receipt/{{ $payment_details->ReceiptNo }}-Receipt.pdf"
+                                            target="_blank"> {{ $payment_details->ReceiptNo }} <span
+                                                class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                        </a>
+                                        @endif
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Invoice | Packing List</th>
+                                    <td>
+                                        <div class="row">
+                                            <div class="col-md-3"><a target="__blank"
+                                                    href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}">Parking
+                                                    List <span class="fa fa-refresh mb-2" title="Generate"></span></a>
+                                                <br>
+                                                <a target="__blank"
+                                                    href="{{ URL::signedRoute('generate.document', ['invoice', $shipment_package->Id]) }}">Invoice
+                                                    <span class="fa fa-refresh" title="Generate"></span></a>
+                                            </div>
+                                            <div class="col-md-9">
                                                 <div class="">
-                                                    <form id="upload-form" enctype="multipart/form-data">
-                                                        <input type="hidden" name="shipmentID"
-                                                            value="{{ $shipment_package->Id }}">
-                                                        <input type="file" name="file" it="file" class="mb-1"> <br>
-                                                        <select name="name" id="name" class="">
-                                                            <option value="">Type</option>
-                                                            <option value="ParkingList">ParkingList</option>
-                                                            <option value="Invoice">Invoice</option>
-                                                        </select>
-                                                        <button type="submit" name="upload" id="upload"
-                                                            class="btn btn-sm btn-outline-success p-1">Upload
-                                                            File</button>
-                                                    </form>
+                                                    <div class="">
+                                                        <form id="upload-form" enctype="multipart/form-data">
+                                                            <input type="hidden" name="shipmentID"
+                                                                value="{{ $shipment_package->Id }}">
+                                                            <input type="file" name="file" it="file" class="mb-1"> <br>
+                                                            <select name="name" id="name" class="">
+                                                                <option value="">Type</option>
+                                                                <option value="ParkingList">ParkingList</option>
+                                                                <option value="Invoice">Invoice</option>
+                                                            </select>
+                                                            <button type="submit" name="upload" id="upload"
+                                                                class="btn btn-sm btn-outline-success p-1">Upload
+                                                                File</button>
+                                                        </form>
+                                                    </div>
                                                 </div>
                                             </div>
-
                                         </div>
-                                        {{-- @endif --}}
-                                    </div>
-                                </td>
-                            </tr>
-                            {{-- @endif --}}
+                                    </td>
+                                </tr>
+                            @endcan
 
-                            <tr>
-                                <th class="mb-0">Attachment(s) <br>
-                                    {{-- <small class="muted">
-                                        <a class="addAttachment" type="" style="">
-                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
-                                        </a>
-                                    </small> --}}
-                                </th>
-                                <td class="mb-0">
-                                    <ul class="mb-0 text-left" style="list-style-type: none">
-                                        @forelse($shipment_documents as $document)
-                                        <li class="">
-                                            @if ($document->DocumentType == 'AramexAWB')
-                                                @if ($user->userProfile->viewServiceProviderAWB())
-                                                    {{ $document->Name }}
-                                                    {{-- <a href="{{$document->FilePath}}" target="_blank">
-                                                        <span class="mdi mdi-download" data-toggle="tooltip"
-                                                            title="Preview"></span>
-                                                    </a> --}}
-                                                    <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}" target="_blank">
-                                                        <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                                    </a>
-                                                @endif
-                                            @else
-                                            {{ $document->Name }}
-                                            <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
-                                                target="_blank">
-                                                <span class="mdi mdi-download" data-toggle="tooltip"
-                                                    title="Preview"></span>
+                            @can('view-shipment-attachments')
+                                <tr>
+                                    <th class="mb-0">Attachment(s) <br>
+                                        {{-- <small class="muted">
+                                            <a class="addAttachment" type="" style="">
+                                                <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
                                             </a>
-                                            @endif
+                                        </small> --}}
+                                    </th>
+                                    <td class="mb-0">
+                                        <ul class="mb-0 text-left" style="list-style-type: none">
+                                            @forelse($shipment_documents as $document)
+                                            <li class="">
+                                                @if ($document->DocumentType == 'AramexAWB')
+                                                    @can ('view-sp-waybill')
+                                                        {{ $document->Name }}
+                                                        {{-- <a href="{{$document->FilePath}}" target="_blank">
+                                                            <span class="mdi mdi-download" data-toggle="tooltip"
+                                                                title="Preview"></span>
+                                                        </a> --}}
+                                                        <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
+                                                            target="_blank">
+                                                            <span class="mdi mdi-download" data-toggle="tooltip"
+                                                                title="Preview"></span>
+                                                        </a>
+                                                    @endcan
+                                                @else
+                                                {{ $document->Name }}
+                                                <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
+                                                    target="_blank">
+                                                    <span class="mdi mdi-download" data-toggle="tooltip"
+                                                        title="Preview"></span>
+                                                </a>
+                                                @endif
 
 
-                                        </li>
-                                        @empty
-                                        @endforelse
-                                    </ul>
-                                </td>
-                            </tr>
+                                            </li>
+                                            @empty
+                                            @endforelse
+                                        </ul>
+                                        <div id="attachClone"></div>
+                                        <div class="clone d-none ">
+                                            <div class="hdtuto control-group lst input-group mt-1" style="">
+                                                <input type="file" name="attachmentNames[]"
+                                                    class="myfrm form-control mr-1 form-control-sm">
+                                                <input type="text" name="attachmentDescription[]"
+                                                    class="myfrm form-control form-control-sm" placeholder="Description">
+                                                <div class="input-group-btn">
+                                                    <button class="btn btn-danger btn-sm" type="button" style="">
+                                                        <i class="fldemo fa fa-minus"></i> </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endcan
+
+                            @endcan
+
+
                         </table>
 
                     </div>
@@ -1178,6 +1185,13 @@
                 /*update the cancel shipment options*/
                 $('#cancelReason').append('<option value="'+element.ID+'" code="'+element.Code+'">'+element.Description+'</option>')
             });
+
+            let init = 1;
+            let max_fields = 3;
+            $(".addAttachment").click(function() {
+            var lsthmtl = $(".clone").html();
+            if (init < max_fields) { $("#attachClone").before(lsthmtl); init++; } else { alert('Maximum File Attachment Reached.');
+                } });
 
             /*Cancel Shipment*/
             $('#submitCancelButton').on('click', function () {

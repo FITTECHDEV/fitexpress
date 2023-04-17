@@ -19,10 +19,7 @@ class DataTablesController extends Controller
 
     public function shipmentData()
     {
-        // TODO: dynamic
-        // Session::put('SysCountryCode', 'UPS');
-
-        $user = Auth::user();
+         $user = Auth::user();
 
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
@@ -102,15 +99,14 @@ class DataTablesController extends Controller
 
                 $html = '';
 
-
                 if (!$user->can('view-shipment')) {
                     $html .= $row->ShipmentNo ?? "";
                 } else {
                     $html .= '<a href="' . $url . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
                 }
 
-                if ($user->can('track-shipment')) {
-                    $html .= ($row->Service_Type == 'Export' && $row->Status == 'Submitted') ? ' <a href="#" id="' . $row->Id . '" class="track ml-2" ><i class="fa fa-map-marker" title="Track" style="font-size:20px"
+                if ($user->can('track-shipment') && $row->ProcessingStatus == 'Processed' && $row->Status == 'Submitted') {
+                    $html .= ($row->Service_Type == 'Export') ? ' <a href="#" id="' . $row->Id . '" class="track ml-2" ><i class="fa fa-map-marker" title="Track" style="font-size:20px"
                 aria-hidden="true"></i></a>' : '';
                 }
 
@@ -147,6 +143,7 @@ class DataTablesController extends Controller
                 }
 
                 $text = $row->Status;
+
 
                 if ($user->can('process-shipment') && $row->ProcessingStatus == 'PendingSubmission') {
                     $text_color = 'warning';
@@ -200,7 +197,7 @@ class DataTablesController extends Controller
                 }
 
                 // waybill
-                 if($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')){
+                 if($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && $shipment->ProcessingStatus == 'Submitted'){
                     $html .= '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" title="SP AWB" target="_blank">
                         <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
                         </a>';
