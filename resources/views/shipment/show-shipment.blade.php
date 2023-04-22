@@ -908,7 +908,7 @@
                                     <td class="mb-0">
                                         <ul class="mb-0 text-left" style="list-style-type: none">
                                             @forelse($shipment_documents as $document)
-                                            <li class="">
+                                            <li class="text-wrap">
                                                 @if ($document->DocumentType == 'AramexAWB')
                                                     @can ('view-sp-waybill')
                                                         {{ $document->Name }}
@@ -924,6 +924,7 @@
                                                     @endcan
                                                 @else
                                                 {{ $document->Name }}
+
                                                 <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
                                                     target="_blank">
                                                     <span class="mdi mdi-download" data-toggle="tooltip"
@@ -965,8 +966,7 @@
                         <div class="pricing card-deck flex-column flex-md-row ">
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
                                 <span
-                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In KES</span>
+                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
                                 <div class="card-body pt-0 table-responsive">
                                     <table class="table freight display responsive table-md">
                                         <tr>

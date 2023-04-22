@@ -15,7 +15,7 @@
             <span class="icon-menu"></span>
         </button>
         <ul class="navbar-nav mr-lg-2">
-            <li class="nav-item nav-search d-none d-lg-block">
+            {{-- <li class="nav-item nav-search d-none d-lg-block">
                 <div class="input-group">
                     <div class="input-group-prepend hover-cursor" id="navbar-search-icon">
                         <span class="input-group-text" id="search">
@@ -27,9 +27,9 @@
                         placeholder="Search Tracking No."
                         aria-label="search" aria-describedby="search">
                 </div>
-            </li>
-            <li>
-                <span class="alert alert-info">Data Range:
+            </li> --}}
+            <li class="mr-3">
+                <span class="h4">Data Range:
                     <span class="badge badge-secondary">{{ Carbon\Carbon::now()->subMonths(3)->format('d M Y') }}</span> :
                     <span class="badge badge-secondary">{{ Carbon\Carbon::now()->format('d M Y') }}</span>
                 </span>

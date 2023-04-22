@@ -1018,7 +1018,7 @@ $(() => {
             'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() : $('#shipFromCountryCode').val(),
             'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
             'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
-            'ServiceType': ServiceType,
+            'ServiceType': (ServiceType == "ExportManual") ? 'Export' : ServiceType,
             'WeightinKG': parseFloat(wt),
             'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
             'DeclaredValueCurr': (ServiceType == "Local") ? 'KES' : 'USD',//TODO: always usd

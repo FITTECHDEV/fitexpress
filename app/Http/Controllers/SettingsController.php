@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use PhpParser\Node\Stmt\TryCatch;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class SettingsController extends Controller
 {
@@ -31,8 +32,9 @@ class SettingsController extends Controller
      */
     public function index()
     {
-        if (!Auth::User()->userProfile->isAdmin()) {
-            return redirect('/');
+        if (!Auth::User()->can('add-fit-express-user')) {
+            Alert::warning('Unauthorised', 'You are not authorised to access this Page !!');
+            return redirect()->route('home');
         }
 
         $userProfiles =  User::join('Cust_UserProfile', 'Cust_User.ID', '=', 'Cust_UserProfile.UserID')

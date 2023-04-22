@@ -62,6 +62,7 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user)
     {
+        // dd($user->getPermissionNames());
         // Authorize
         try{
             if(!$user->hasPermissionTo('FIT-Express-Access')){

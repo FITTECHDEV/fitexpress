@@ -1310,7 +1310,7 @@
                 data: {
                     'query': search,
                     'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
-                    'ServiceType': ServiceType,
+                    'ServiceType': (ServiceType == 'ExportManual') ? 'Export' : ServiceType,
                     "_token": "{{ csrf_token() }}",
                 },
                 success: function(response) {

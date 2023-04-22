@@ -234,128 +234,141 @@ Route::group(['middleware' => 'auth'], function () {
 
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 
-    Route::get(
-        '/azure/{subDir}/{fileName}',
-        function ($subDir, $fileName) {
-
+    Route::get('/azure/{subDir}/{fileName}',function ($subDir, $fileName) {
+            // dd($subDir, $fileName);
             $disk = Storage::disk('azure');
 
-            $awb_label_name = $fileName . '-AWB-label(s).pdf';
-            if (\request()->has('multiple') && \request()->multiple) {
+            // $awb_label_name = $fileName . '-AWB-label(s).pdf';
+            // if (\request()->has('multiple') && \request()->multiple) {
 
-                $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
-                $awb_label_remote_url = $disk->url($awb_label_url);
-                if (!$disk->exists($awb_label_url)) {
+            //     $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
+            //     $awb_label_remote_url = $disk->url($awb_label_url);
+            //     if (!$disk->exists($awb_label_url)) {
 
-                    // get file names form packagedetails
-                    // get the shipment info id get its packages with awbfile name
-                    $db_filenames = DB::table('FIT_ExpressShipmentInfo')
-                        ->join('FIT_ExpressProductDetails', 'FIT_ExpressProductDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
-                        ->where('UPSTrackingNo', $fileName)
-                        ->where('FIT_ExpressProductDetails.IsActive', 1)
-                        ->where('FIT_ExpressProductDetails.IsDeleted', 0)
-                        ->whereNull('FIT_ExpressProductDetails.DeletedOn')
-                        ->pluck('AWBFileName');
+            //         // get file names form packagedetails
+            //         // get the shipment info id get its packages with awbfile name
+            //         $db_filenames = DB::table('FIT_ExpressShipmentInfo')
+            //             ->join('FIT_ExpressProductDetails', 'FIT_ExpressProductDetails.ExpressShipmentInfoID', '=', 'FIT_ExpressShipmentInfo.Id')
+            //             ->where('UPSTrackingNo', $fileName)
+            //             ->where('FIT_ExpressProductDetails.IsActive', 1)
+            //             ->where('FIT_ExpressProductDetails.IsDeleted', 0)
+            //             ->whereNull('FIT_ExpressProductDetails.DeletedOn')
+            //             ->pluck('AWBFileName');
 
 
-                    if ($subDir == 'AWB') {
-                        // abort(404);
-                        try {
-                            $pdf = new FPDF('L', 'mm', array(148, 210));
-                            foreach ($db_filenames as $key => $db_filename) {
-                                $url = 'KE-UPS/AWB/' . $db_filename;
-                                $remoteUrl = $disk->url($url);
+            //         if ($subDir == 'AWB') {
+            //             // abort(404);
+            //             try {
+            //                 $pdf = new FPDF('L', 'mm', array(148, 210));
+            //                 foreach ($db_filenames as $key => $db_filename) {
+            //                     $url = 'KE-UPS/AWB/' . $db_filename;
+            //                     $remoteUrl = $disk->url($url);
 
-                                $pdf->AddPage();
-                                $pdf->Image($remoteUrl, 2, 2, 206, 144);
-                            }
-                            //                        dd($db_filenames);
-                            $file_name = explode('.', $db_filenames[0])[0];
-                            $pdf->Output('I', $file_name . '-label(s).pdf');
-                            exit;
-                        } catch (Exception $e) {
-                            Log::warning($e->getMessage());
-                            Alert::warning($e->getMessage());
-                            return redirect()->back();
-                        }
+            //                     $pdf->AddPage();
+            //                     $pdf->Image($remoteUrl, 2, 2, 206, 144);
+            //                 }
+            //                 //                        dd($db_filenames);
+            //                 $file_name = explode('.', $db_filenames[0])[0];
+            //                 $pdf->Output('I', $file_name . '-label(s).pdf');
+            //                 exit;
+            //             } catch (Exception $e) {
+            //                 Log::warning($e->getMessage());
+            //                 Alert::warning($e->getMessage());
+            //                 return redirect()->back();
+            //             }
 
-                        return false;
-                    }
-                } else {
-                    return Response::make(file_get_contents($awb_label_remote_url), 200, [
-                        'Content-Type' => 'application/pdf',
-                        'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-                    ]);
-                }
-                return false;
-            }
+            //             return false;
+            //         }
+            //     } else {
+            //         return Response::make(file_get_contents($awb_label_remote_url), 200, [
+            //             'Content-Type' => 'application/pdf',
+            //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            //         ]);
+            //     }
+            //     return false;
+            // }
 
             $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
 
             if (!$disk->exists($remoteFilePath)) {
-                // TODO: check local dir
-                $local_file_path = public_path($awb_label_name);
-                return Response::make(file_get_contents($local_file_path), 200, [
-                    'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-                ]);
-                // Alert::info('File Not Found !');
-                // return redirect()->back();
+                Alert::info('File Error !','File Not Found On The Server !');
+                return redirect()->back();
             }
 
-            if (in_array('pdf', explode('.', $fileName))) {
+            return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            ]);
 
-                if ($disk->exists($remoteFilePath)) {
-                    return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
-                        'Content-Type' => 'application/pdf',
-                        'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-                    ]);
-                } else {
-
-                    // if it is receipt
-                    if ($subDir == 'Receipt') {
-                        // todo: redirect to it test route with shipment id.
-                        $shipment_id = DB::table('FIT_ExpressShipmentInfo')
-                            ->where('UPSTrackingNo', $fileName)->first();
-                        // Alert::info("Kindly Contact Support. !!");
-                        return redirect()->route('manual.receipt', $shipment_id->Id);
-                    }
-
-                    // upload file
-                    Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
-
-                    return Response::make(file_get_contents($fileName), 200, [
-                        'Content-Type' => 'application/pdf',
-                        'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-                    ]);
-                }
-            }
+            // if (!$disk->exists($remoteFilePath)) {
+            //     // TODO: check local dir
+            //     $local_file_path = public_path($awb_label_name);
+            //     try{
+            //         return Response::make(file_get_contents($local_file_path), 200, [
+            //             'Content-Type' => 'application/pdf',
+            //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            //         ]);
+            //     }catch(Exception $ex){
+            //         Alert::info('File Not Found !');
+            //         return redirect()->back();
+            //     }
 
 
-            $remoteUrl = $disk->url($remoteFilePath);
+            // }
 
-            if ($subDir == 'AWB') {
-                // array(148 , 210)
-                $pdf = new FPDF('L', 'mm', array(148, 210));
-                $pdf->AddPage();
-                $img = file_get_contents($remoteUrl);
-                //793.92 px by  1122.24px
-                // $pdf->Image($remoteUrl, 3, 3,200, 120);
-                $pdf->Image($remoteUrl, 2, 2, 206, 144);
-                $file_name = explode('.', $fileName)[0];
-                $pdf->Output('I', $file_name . '-label(s).pdf');
-                exit;
-                return false;
-            }
+            // if (in_array('pdf', explode('.', $fileName))) {
 
-            if ($subDir != 'Others') {
-                return Response::make(file_get_contents($remoteUrl), 200, [
-                    'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
-                    'Content-Disposition' => 'inline; filename="' . $fileName . '"'
-                ]);
-            }
+            //     if ($disk->exists($remoteFilePath)) {
+            //         return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
+            //             'Content-Type' => 'application/pdf',
+            //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            //         ]);
+            //     } else {
 
-            return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
+            //         // if it is receipt
+            //         if ($subDir == 'Receipt') {
+            //             // todo: redirect to it test route with shipment id.
+            //             $shipment_id = DB::table('FIT_ExpressShipmentInfo')
+            //                 ->where('UPSTrackingNo', $fileName)->first();
+            //             // Alert::info("Kindly Contact Support. !!");
+            //             return redirect()->route('manual.receipt', $shipment_id->Id);
+            //         }
+
+            //         // upload file
+            //         Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
+
+            //         return Response::make(file_get_contents($fileName), 200, [
+            //             'Content-Type' => 'application/pdf',
+            //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            //         ]);
+            //     }
+            // }
+
+
+            // $remoteUrl = $disk->url($remoteFilePath);
+
+            // if ($subDir == 'AWB') {
+            //     // array(148 , 210)
+            //     $pdf = new FPDF('L', 'mm', array(148, 210));
+            //     $pdf->AddPage();
+            //     $img = file_get_contents($remoteUrl);
+            //     //793.92 px by  1122.24px
+            //     // $pdf->Image($remoteUrl, 3, 3,200, 120);
+            //     $pdf->Image($remoteUrl, 2, 2, 206, 144);
+            //     $file_name = explode('.', $fileName)[0];
+            //     $pdf->Output('I', $file_name . '-label(s).pdf');
+            //     exit;
+            //     return false;
+            // }
+
+            // if ($subDir != 'Others') {
+            //     return Response::make(file_get_contents($remoteUrl), 200, [
+            //         'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
+            //         'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            //     ]);
+            // }
+
+            // return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
         }
     );
 
@@ -520,9 +533,6 @@ Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
  */
 Route::get('/download-upload-aramex', function () {
     abort(404);
-    $download_path = '';
-    $upload_path = '';
-    $resource_url = '';
 
     $path = "https://ws.aramex.net/ShippingAPI.V2/rpt_cache/2208d92e82fc44879adcba737e41e195.pdf";
 
@@ -532,7 +542,7 @@ Route::get('/download-upload-aramex', function () {
     dd($disk);
 });
 
-Route::get('/test/{id}', function ($id) {
+Route::get('/cash-sale/{id}', function ($id) {
     abort(404);
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
@@ -1374,7 +1384,7 @@ Route::get('shipment_test', function () {
 });
 
 Route::get('/localreceipt', function () {
-    abort(404);
+    // abort(404);
     $key = 200;
     for ($i = 0; $i < 400; $i++) {
 
@@ -1597,9 +1607,7 @@ Route::get('/localreceipt', function () {
                                 <br>
                                 <br>
                                 <br>
-                                <br>
-                                <hr style="width: 80%">
-                                <br>
+                                <br>&nbsp;&nbsp;'.date('d-m-Y').'<br>
                                 Shipment Date
                             </td>
                         </tr>
@@ -1627,7 +1635,7 @@ Route::get('/localreceipt', function () {
         $local_awb_file_name = $track_receipt_no . '-AWB-label(s).pdf';
         $local_file_path = storage_path('invoices/' . $local_awb_file_name);
         // Close and output PDF document
-        $pdf->Output($local_file_path, 'F');
+        $pdf->Output($local_file_path, 'I');
         // dd($track_receipt_no);
     }
 });

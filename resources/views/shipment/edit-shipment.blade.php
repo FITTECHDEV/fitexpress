@@ -37,7 +37,7 @@
     </div>
 </div>
 <form id="shipment" role="form" method="POST"
-    action="@if($copy)  {{ route('shipment.store') }} @else {{ route('shipment.update',[$shipment_package->Id]) }} @endif">
+    action="@if($copy)  {{ route('shipment.store') }} @else {{ route('shipment.update',[$shipment_package->Id]) }} @endif" enctype="multipart/form-data">
     @csrf
     @if(!$copy)
         @method('PUT')
@@ -1224,7 +1224,7 @@
     packageSummary();
     /**? get user's bank charges*/
     let bank_charges = `{{ $user->bankCharges() }}`;
-    
+
     $('#paymentMethod').on('change', function() {
             /*Clear the transaction id val*/
             $('#transactionID').val('');
