@@ -358,7 +358,7 @@
                                     <input type="text" value="{{ old('receiversAccountNumber') }}"
                                         class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
                                         name="receiversAccountNumber" id="receiversAccountNumber"
-                                        aria-label="Ship From Name" placeholder="UPS Account No" autofocus>
+                                        aria-label="Ship From Name" placeholder="Account No" autofocus>
                                     @error('receiversAccountNumber')
                                     <span class="invalid-feedback">
                                         <strong>{{ $message }}</strong>
