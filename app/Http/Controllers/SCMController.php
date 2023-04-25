@@ -30,8 +30,9 @@ class SCMController extends Controller
             abort(401);
         }
 
-        $subDetails = FIT_ExpressSubmissionDetail::orderBy('LastModifiedOn', 'desc')->first();
-        // dd($subDetails);
+
+        $subDetails = FIT_ExpressSubmissionDetail::whereBetween('CreatedOn', [now()->subMonths(3), now()])
+        ->orderBy('LastModifiedOn', 'desc')->get();
 
         return view('scm.dashboard', compact('subDetails'));
     }
@@ -73,8 +74,7 @@ class SCMController extends Controller
         // generate token
         $token = $this->generateToken();
         // Get data from the DB.
-
-        $booking_data = DB::select('SET NOCOUNT ON;
+                $booking_data = DB::select('SET NOCOUNT ON;
                             Declare @ShipmentID as Uniqueidentifier
 								Exec [dbo].[sp_SCMBookingIntegration]
 							@ShipmentID = ?',
@@ -158,22 +158,29 @@ class SCMController extends Controller
                              </SystemInformation>
                              <ServiceTemplateName>' . $booking_data[0]->ServiceTemplateName . '</ServiceTemplateName>
                          </BasicDetails>
-                         <Parties>
-                             <Party>
-                                 <PartyName>
-                                     <Code>' . $booking_data[0]->NotiFyCode . '</Code>
-                                 </PartyName>
-                                 <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
-                                 <AddressInformation/>
-                             </Party>
-                             <Party>
-                                 <PartyName>
-                                     <Code>' . $booking_data[0]->ForwarderCode . '</Code>
-                                 </PartyName>
-                                 <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
-                                 <AddressInformation/>
-                             </Party>
-                             <Party>
+                         <Parties>';
+                        if(isset($booking_data[0]->NotiFyCode) && !empty($booking_data[0]->NotiFyCode)){
+                        $row_xml .= '<Party>
+                                        <PartyName>
+                                            <Code>' . $booking_data[0]->NotiFyCode . '</Code>
+                                        </PartyName>
+                                        <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
+
+                                        <AddressInformation/>
+                                    </Party>';
+                            }
+
+                            if ($booking_data[0]->ForwarderCode) {
+                                $row_xml .= '<Party>
+                                                <PartyName>
+                                                    <Code>' . $booking_data[0]->ForwarderCode . '</Code>
+                                                </PartyName>
+                                                <PartyType>' . $booking_data[0]->ForwarderpartyType . '</PartyType>
+                                                <AddressInformation/>
+                                                </Party>';
+                            }
+
+                            $row_xml .= '<Party>
                                  <PartyName>
                                      <Code>' . $booking_data[0]->DebtorCode . '</Code>
                                  </PartyName>
@@ -411,6 +418,7 @@ class SCMController extends Controller
 
             $response = curl_exec($curl);
             // dd($response);
+            Log::notice(json_encode($response));
             // check for curl errors
             if (curl_errno($curl)) {
                 $error_msg = curl_error($curl);
@@ -446,7 +454,7 @@ class SCMController extends Controller
                 }
                 $error_response = ['TransactionID' => $xml_array_response['Transaction']['ID'], 'Errors' => $erro];
                 $error_string = json_encode($error_response);
-                // Log::error("XML Push Errors For " . $xml_array_response['Transaction']['ID'] . " " . $error_string);
+                Log::error("XML Push Errors For: " . $xml_array_response['Transaction']['ID'] . " " . $error_string);
                 // $error = '';
 
                 foreach ($erro as $item) {
@@ -458,11 +466,10 @@ class SCMController extends Controller
                 }
                 if ($submission_exists) {
                     // if error contains exists then success
-
                     FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_data[0]->ShipmentID)
                         ->update([
                             "FileRespondSend" => $booking_xml,
-                            "FileRespondReceived" => $error,
+                            "FileRespondReceived" => json_encode($error),
                             "CreatedBy" => 'System',
                             "LastModifiedBy" => 'System',
                             "CreatedOn" => Carbon::now(),
@@ -566,7 +573,7 @@ class SCMController extends Controller
                     ]);
                 }
             }
-            Alert::success('Success', 'SML Push Successful')->persistent(true, false);
+            Alert::success('Success', 'XML Push Completed !!')->persistent(true, false);
             return redirect()->back();
         } else {
             // inform of the failed token generation error

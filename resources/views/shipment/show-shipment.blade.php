@@ -916,7 +916,12 @@
                                                             <span class="mdi mdi-download" data-toggle="tooltip"
                                                                 title="Preview"></span>
                                                         </a> --}}
-                                                        <a href="/azure/{{ explode('/',$document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
+                                                        {{-- if the path contains https then render else --}}
+                                                        @php
+                                                            $path = str_contains($document->FilePath, 'https') ? $document->FilePath : '/azure/'.explode('/',$document->FilePath)[1]."/". basename($document->FilePath);
+                                                        @endphp
+
+                                                        <a href={{ $path }}
                                                             target="_blank">
                                                             <span class="mdi mdi-download" data-toggle="tooltip"
                                                                 title="Preview"></span>

@@ -20,10 +20,10 @@
                 </div>
                 <div class="">
                     <div class="">
-                        <button class="btn btn-sm btn-warning m-1">All</button>
-                        <button class="btn btn-sm btn-warning m-1">File</button>
-                      <button class="btn btn-sm btn-warning">Charge</button>
-                      <button class="btn btn-sm btn-warning m-1">Document</button>
+                        <button onclick="searchTable('Fail')" class="btn btn-sm btn-warning m-1">All</button>
+                        <button onclick="searchTableByCol(2, 'Fail')" class="btn btn-sm btn-warning m-1">File</button>
+                        <button onclick="searchTableByCol(3, 'Fail')" class="btn btn-sm btn-warning">Charge</button>
+                        <button onclick="searchTableByCol(4, 'Fail')" class="btn btn-sm btn-warning m-1">Document</button>
                     </div>
                 </div>
             </div>
@@ -43,10 +43,10 @@
                 </div>
                 <div class="">
                     <div class="">
-                        <button class="btn btn-sm btn-success m-1">All</button>
-                        <button class="btn btn-sm btn-success m-1">File</button>
-                        <button class="btn btn-sm btn-success">Charge</button>
-                        <button class="btn btn-sm btn-success m-1">Document</button>
+                        <button onclick="searchTable('Success')" class="btn btn-sm btn-success m-1">All</button>
+                        <button onclick="searchTableByCol(2, 'Success')" class="btn btn-sm btn-success m-1">File</button>
+                        <button onclick="searchTableByCol(3, 'Success')" class="btn btn-sm btn-success">Charge</button>
+                        <button onclick="searchTableByCol(4, 'Success')" class="btn btn-sm btn-success m-1">Document</button>
                     </div>
                 </div>
             </div>
@@ -56,7 +56,7 @@
                 <div class="">
                     <div class="card card-tale pb-0" id="all" style="cursor:pointer">
                         <div class="card-body p-0 text-center">
-                            <p class="mb-1">TOTAL UPLOADS</p>
+                            <p class="mb-1">All UPLOADS</p>
                             <p>
                                 <span class="fs-30">0</span>
                                 <span class="badge badge-secondary">0%</span>
@@ -64,42 +64,43 @@
                         </div>
                     </div>
                 </div>
-                <div class="">
-                    <div class="">
+                {{-- <div class="d-flex">
+                    <div class="justify-content-between d-inline-block">
                         <button class="btn btn-sm" style="background-color: #7ca0fb">All</button>
                         <button class="btn btn-sm m-1" style="background-color: #7ca0fb">File</button>
                         <button class="btn btn-sm" style="background-color: #7ca0fb">Charge</button>
                         <button class="btn btn-sm m-1" style="background-color: #7ca0fb">Document</button>
                     </div>
-                </div>
+                </div> --}}
             </div>
         </div>
         <div class="col-md-3  transparent">
         <a href="/scm/re-trigger-all" target="_blank" class="btn btn-sm btn-primary" style="width:100px;">Re-Trigger
                 All</a>
-        <a href="#" target="_blank" class="btn btn-sm btn-danger" style="width:100px;">
+        <a href="#" class="btn btn-sm btn-danger" id="clear" style="width:100px;">
             Clear Filters</a>
         </div>
     </div>
 </div>
-<div class="">
-    <table class="table table-sm" id="dashboardTable">
+<div class="table-responsive">
+    <table class="table table-sm w-100" id="dashboardTable">
         <thead>
             <th>Reference Number</th>
-            {{-- <th>File Respond Send</th>
+            <th>File Respond Send</th>
             <th>File Respond Received</th>
             <th>Charge Respond</th>
             <th>Document Respond</th>
             <th>Submitted On</th>
-            <th>Triggered By</th> --}}
+            <th>Triggered By</th>
             <th>Triggered On</th>
-            <th>Functions</th>
         </thead>
         <tbody>
-            {{-- @forelse ($subDetails as $subDetail)
+            @forelse ($subDetails as $subDetail)
             <tr>
-                <td><a target="__blank" href="/shipment/{{ $subDetail->ExpressShipmentInfoID }}">{{
-                        $subDetail->ReferenceNo }}</a></td>
+                <td>
+                    <a target="__blank" href="/shipment/{{ $subDetail->ExpressShipmentInfoID }}">{{
+                        $subDetail->ReferenceNo }}</a>
+                </td>
                 <td>
                     <a target="_blank" href="{{ URL::signedRoute('download-xml', [$subDetail->Id]) }}"
                         class="text-sm">XML File <i class="mdi mdi-download"></i>
@@ -119,8 +120,7 @@
                     @endif
                 </td>
                 <td>
-                    @if (!str_contains($subDetail->AddChargeRespond, 'Revenue & Cost Charges Added
-                    Sucessfully...........') || !str_contains($subDetail->AddChargeRespond, 'Success'))
+                    @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully') || !str_contains($subDetail->AddChargeRespond, 'Success'))
                     <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond"
                         data-toggle="tooltip" title="View">
                         <span class="text-danger">Fail</span>
@@ -157,8 +157,18 @@
             <tr>
                 <td colspan="5" class="text-center">No Submission Details</td>
             </tr>
-            @endforelse --}}
+            @endforelse
         </tbody>
+        <tfoot>
+            <th>Reference</th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+        </tfoot>
     </table>
     {{-- error modal --}}
     <div class="modal fade" tabindex="-1" id="errorModal">
@@ -186,68 +196,87 @@
 
 @section('scripts')
 <script>
+
     $(() => {
+        });
         let today = new Date();
         let dd = String(today.getDate()).padStart(2, '0');
         let mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
         let yyyy = today.getFullYear();
 
         today = mm + '_' + dd + '_' + yyyy;
+
+        $('#dashboardTable tfoot th').each(function () {
+            var title = $(this).text();
+            $(this).html('<input type="text" placeholder="Search ' + title + '" />');
+        });
+
             let dashboardTable = $('#dashboardTable').DataTable({
-                processing: true,
+                // processing: true,
                 // serverSide: true,
                 stateSave: true,
                 scrollX: true,
                 autoWidth: true,
                 bPaginate: true,
-                ajax: '{!! URL::signedRoute('scm_data') !!}',
+                // ajax: '{!! URL::signedRoute('scm_data') !!}',
                 fixedColumns: {
                     left: 1,
                     right: 1
                 },
-                buttons: [
-                    {
-                        extend: 'colvis',
-                        text: '<a href="#">Column Visibility</a>',
-                        columns: ':not(.noVis)',
-                        columnText: function(dt, idx, title) {
-                            return title;
-                        },
-                    },
-                    {
-                        text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png" />',
-                        extend: 'excel',
-                        title: 'FIT_EXPRESS_REPORT_' + today,
-                    },
-                ],
-                columns: [
-                    {
-                        data: 'ReferenceNo',
-                        name: 'Reference_Number',
-                    },
-                    {
-                    data: 'TriggeredOn',
-                    name: 'Triggered_On',
-                    },
-                    {
-                        data: 'Functions',
-                        name: 'Functions',
-                        orderable: false,
-                        searchable: false
-                    },
-                ],
-                columnDefs: [{
-                        targets: 1,
-                        className: 'noVis'
-                    },
-                    {
-                        targets: 0,
-                        className: 'noVis'
-                    }
-                ],
-                initComplete: function() {
+                // buttons: [
+                //     {
+                //         extend: 'colvis',
+                //         text: '<a href="#">Column Visibility</a>',
+                //         columns: ':not(.noVis)',
+                //         columnText: function(dt, idx, title) {
+                //             return title;
+                //         },
+                //     },
+                //     {
+                //         text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png" />',
+                //         extend: 'excel',
+                //         title: 'FIT_EXPRESS_REPORT_' + today,
+                //     },
+                // ],
+                // columns: [
+                //     {
+                //         data: 'ReferenceNo',
+                //         name: 'Reference_Number',
+                //     },
+                //     {
+                //     data: 'TriggeredOn',
+                //     name: 'Triggered_On',
+                //     },
+                //     {
+                //         data: 'Functions',
+                //         name: 'Functions',
+                //         orderable: false,
+                //         searchable: false
+                //     },
+                // ],
+                // columnDefs: [{
+                //         targets: 1,
+                //         className: 'noVis'
+                //     },
+                //     {
+                //         targets: 0,
+                //         className: 'noVis'
+                //     }
+                // ],
+                initComplete: function () {
+                    // Apply the search
+                    this.api()
+                        .columns()
+                        .every(function () {
+                            var that = this;
 
-                }
+                            $('input', this.footer()).on('keyup change clear', function () {
+                            if (that.search() !== this.value) {
+                            that.search(this.value).draw();
+                            }
+                        });
+                    });
+                },
             });
 
 
@@ -257,17 +286,30 @@
             $('#success').on('click', function () {
                 searchTable('Success');
             });
+
             $('#fail').on('click', function () {
                 searchTable('Fail');
             });
 
+            $('#clear').on('click', function () {
+                searchTable("");
+            });
+
             function searchTable(param) {
                 dashboardTable
-                    /*.columns([4])*/
                     .search(param)
-                    .order([6, 'desc']) /**/
+                    .order([6, 'desc'])
                     .draw();
             }
+
+            function searchTableByCol(col, param) {
+                dashboardTable
+                .columns(col)
+                .search(param)
+                .order([6, 'desc'])
+                .draw();
+            }
+
             /** Errors view*/
             $(document.body).on('click', "a[id='errors']", function(e){
                 e.preventDefault();
@@ -288,6 +330,5 @@
                 });
                 $('.overlay').hide();
             });
-        });
 </script>
 @endsection

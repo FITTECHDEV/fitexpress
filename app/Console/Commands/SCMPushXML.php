@@ -57,7 +57,7 @@ class SCMPushXML extends Command
         $this->info('SCM Push XML Started');
 
         $pending_booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');
-       
+
        // dd($pending_booking_shipments);
 
         if (count($pending_booking_shipments) > 0) {
@@ -208,14 +208,19 @@ class SCMPushXML extends Command
                                 </SystemInformation>
                                 <ServiceTemplateName>' . $booking_data[0]->ServiceTemplateName . '</ServiceTemplateName>
                             </BasicDetails>
-                            <Parties>
-                                <Party>
-                                    <PartyName>
-                                        <Code>' . $booking_data[0]->NotiFyCode . '</Code>
-                                    </PartyName>
-                                    <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
-                                    <AddressInformation/>
-                                </Party>';
+                            <Parties>';
+
+                        if(isset($booking_data[0]->NotiFyCode) && !empty($booking_data[0]->NotiFyCode)){
+                            $row_xml .= '<Party>
+                                            <PartyName>
+                                                <Code>' . $booking_data[0]->NotiFyCode . '</Code>
+                                            </PartyName>
+                                            <PartyType>' . $booking_data[0]->NotiFyPartyType . '</PartyType>
+
+                                            <AddressInformation/>
+                                        </Party>';
+                                }
+
                                 if ($booking_data[0]->ForwarderCode) {
                                     $row_xml .= '<Party>
                                                 <PartyName>

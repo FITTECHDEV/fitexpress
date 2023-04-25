@@ -10,12 +10,8 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
-    <link rel="icon" href="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif"
-          sizes="32x32"/>
-    <link rel="icon" href="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif"
-          sizes="192x192"/>
-    <link rel="apple-touch-icon"
-          href="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif"/>
+    <link rel="icon" href="{{ asset('images/logo2.png') }}"/>
+
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
     <link href="{{ asset('css/vertical-layout-light/style.css') }}" rel="stylesheet">

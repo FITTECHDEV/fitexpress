@@ -44,6 +44,7 @@ class UpdateAramexDeliveryStatus extends Command
     public function handle()
     {
         $submitted_shipments = FIT_ExpressShipmentInfo::where('ShipmentStatus', '=', 'Submitted')
+            ->where('ProcessingStatus', '=', 'Processed')
             ->whereNotNull('UPSTrackingNo')
             ->whereNull('DeletedOn')
             ->where('IsActive', 1)
@@ -51,14 +52,18 @@ class UpdateAramexDeliveryStatus extends Command
             ->where('ServiceProviderCode', 'ARA')
             ->select('Id', 'ShipmentStatus', 'UPSTrackingNo')->get();
 
+        $count = 0;
         foreach ($submitted_shipments as $key => $submitted_shipment) {
             $track = $submitted_shipment->UPSTrackingNo;
-            $data = Aramex::trackShipments(['3869476660']);
+            $data = Aramex::trackShipments([$track]);
+            $this->info($track.' => '. count((array) $data->TrackingResults));
             $tracked = [];
             if (count((array) $data->TrackingResults) > 0) {
                 $tracked = ((array) $data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY->Value->TrackingResult);
                 foreach ($tracked as $key => $track_ship) {
-                    if ($track_ship->UpdateDescription  == 'Delivered') {
+                $test = (($track_ship->UpdateDescription == 'Delivered') ? 'true' : 'false');
+
+                    if ($test == 'true') {
                         try{
                           DB::table('FIT_ExpressShipmentInfo')
                             ->where('Id', $submitted_shipment->Id)
@@ -66,6 +71,7 @@ class UpdateAramexDeliveryStatus extends Command
                                 'ShipmentStatus' => 'Delivered',
                                 'DeliveredOn' => Carbon::parse($track_ship->UpdateDateTime)->format('Y-m-d H:i:s'),
                             ]);
+                            $count++;
                         }catch(Exception $ex){
                             Log::alert($ex->getMessage());
                         }
@@ -74,6 +80,6 @@ class UpdateAramexDeliveryStatus extends Command
                 }
             }
         }
-        Log::notice('Updated ' . $submitted_shipments->count() . ' shipments to delivered');
+        Log::notice('Updated ' . $count . ' shipments to delivered');
     }
 }

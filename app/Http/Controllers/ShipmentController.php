@@ -839,7 +839,6 @@ class ShipmentController extends Controller
                 'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
 
                 'ST.CompanyName           AS ShipToCompanyName',
-                'ST.CompanyName           AS ShipToCompanyName',
                 'ST.ShipFromAttentionName AS ShipToAttentionName',
                 'ST.AddressLine1          AS ShipToAddressLine1',
                 'ST.AddressLine2          AS ShipToAddressLine2',
@@ -879,6 +878,7 @@ class ShipmentController extends Controller
         $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
 
         try {
+            // dd($shipment);
             $callResponse = Aramex::createShipment([
                 'shipper' => [
                     'name' => $shipment->ShipFromCompanyName,
@@ -894,6 +894,7 @@ class ShipmentController extends Controller
                 ],
                 'consignee' => [
                     'name' => $shipment->ShipToAttentionName,
+                    'company' => $shipment->ShipToCompanyName,
                     'email' => $shipment->ShipToContractEmailID,
                     'phone' => $phone2,
                     'cell_phone' => $phone2,
@@ -926,6 +927,7 @@ class ShipmentController extends Controller
             ]);
 
         } catch (Exception $ex) {
+            // dd($shipment, $ex);
             return [false, $ex->getMessage()];
         }
         if (!empty($callResponse->error)) {
@@ -2308,9 +2310,9 @@ class ShipmentController extends Controller
             }
         }
 
-        $request->validate([
-            'process' => 'required'
-        ]);
+        // $request->validate([
+        //     'process' => 'required'
+        // ]);
 
         if ($request->complete) {
             $validator = $request->validate([
