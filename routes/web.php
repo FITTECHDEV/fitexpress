@@ -48,6 +48,135 @@ use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Yajra\DataTables\Facades\DataTables;
 
+Route::get('aramex-json', function () {
+    abort(404);
+    $shipmentID = '172B0940-285F-4F41-AD57-CD33A2EB86FA';
+    $shipment = new FIT_ExpressShipmentInfo();
+    $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+    })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+        $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+        $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+    })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+        $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+    })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+        $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+    })->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
+        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+        ->whereNull('PRD.DeletedOn')
+        ->where('PRD.IsDeleted', 0)
+        ->where('PRD.IsActive', 1)
+        ->select([
+            'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
+            'FIT_ExpressShipmentInfo.UPSTrackingNo as UPSTrackingNo',
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+            'FIT_ExpressShipmentInfo.PaymentTerms as PaymentTerms',
+            'FIT_ExpressShipmentInfo.DocumentType as DocumentType',
+
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.ShipFromAttentionName AS ShipFromAttentionName',
+            'SF.AddressLine1          AS ShipFromAddressLine1',
+            'SF.AddressLine2          AS ShipFromAddressLine2',
+            'SF.PinCode               AS ShipFromPinCode',
+            'SF.City                  AS ShipFromCity',
+            'SF.ProvinceCode          AS ShipFromProvinceCode',
+            'SF.CountryCode           AS ShipFromCountryCode',
+            'SF.ContractEmailID       AS ShipFromContractEmailID',
+            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
+            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
+
+            'ST.CompanyName           AS ShipToCompanyName',
+            'ST.ShipFromAttentionName AS ShipToAttentionName',
+            'ST.AddressLine1          AS ShipToAddressLine1',
+            'ST.AddressLine2          AS ShipToAddressLine2',
+            'ST.PinCode               AS ShipToPinCode',
+            'ST.City                  AS ShipToCity',
+            'ST.ProvinceCode          AS ShipToProvinceCode',
+            'ST.CountryCode           AS ShipToCountryCode',
+            'ST.ContractEmailID       AS ShipToContractEmailID',
+            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
+            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+        ])->first();
+
+    $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipmentID)
+        ->where('IsDeleted', 0)
+        ->where('IsActive', 1)
+        ->whereNull('DeletedOn')
+        ->select([
+            'Id',
+            'Length AS Length',
+            'Width AS Width',
+            'Height AS Height',
+            'ChgWeight AS ChgWeight',
+            'Packages AS Packages',
+            'PackageType AS PackageType',
+            'Description AS PackageDescription',
+            'ProductReferenceNo1',
+            'ProductReferenceNo2',
+            'ProductBarcodeIndicator',
+            'ProductInsuranceRequired'
+        ])->get();
+
+    $phone = $shipment->ShipFromContactPhoneNoCode . '' . $shipment->ShipFromContactPhoneNo;
+    $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
+
+    dd(json_encode([
+        'shipper' => [
+            'name' => $shipment->ShipFromCompanyName,
+            'email' => $shipment->ShipFromContractEmailID,
+            'phone' => $phone,
+            'cell_phone' => $phone,
+            'country_code' => $shipment->ShipFromCountryCode,
+            'city' => $shipment->ShipFromCity,
+            'zip_code' => $shipment->ShipFromPinCode,
+            'line1' => $shipment->ShipFromAddressLine1,
+            'line2' => $shipment->ShipFromAddressLine2,
+            'line3' => NULL,
+        ],
+        'consignee' => [
+            'name' => $shipment->ShipToAttentionName,
+            'company' => $shipment->ShipToCompanyName,
+            'email' => $shipment->ShipToContractEmailID,
+            'phone' => $phone2,
+            'cell_phone' => $phone2,
+            'country_code' => $shipment->ShipToCountryCode,
+            'city' => $shipment->ShipToCity,
+            'zip_code' => $shipment->ShipToPinCode,
+            'line1' => $shipment->ShipToAddressLine1,
+            'line2' => $shipment->ShipToAddressLine2,
+            'line3' => NULL,
+        ],
+        'shipping_date_time' => time() + 50000,
+        'due_date' => time() + 60000,
+        'comments' => NULL,
+        'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM' : NULL,
+        'pickup_location' => 'at reception',
+        // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
+        'product_type' => $shipment->getAramexDocumentType($shipment->TotalChgWeight)[0],
+        'customs_value_amount' => $shipment->getAramexDocumentType($shipment->TotalChgWeight)[1],
+        // 'payment_type' => ($shipment->PaymentTerms == 'P/P' ? 'P' : ''), // P/P or F/D
+        'pickup_guid' => NULL,
+        'weight' => $shipment->TotalChgWeight,
+        'number_of_pieces' => $shipment->TotalPackages,
+        'description' => $shipment->GoodsDescription,
+        'reference1' => $shipmentPackages[0]->ProductReferenceNo1,
+        'reference2' => $shipmentPackages[0]->ProductReferenceNo2,
+        'foreign_hawb' => null,
+        'shipper_reference' => $shipment->UPSShipmentNo,
+        'consignee_reference' => null
+
+    ]));
+
+});
+
 Auth::routes(['register' => false]);
 
 Route::get('cache', function () {
@@ -234,7 +363,9 @@ Route::group(['middleware' => 'auth'], function () {
 
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 
-    Route::get('/azure/{subDir}/{fileName}',function ($subDir, $fileName) {
+    Route::get(
+        '/azure/{subDir}/{fileName}',
+        function ($subDir, $fileName) {
             // dd($subDir, $fileName);
             $disk = Storage::disk('azure');
 
@@ -291,7 +422,7 @@ Route::group(['middleware' => 'auth'], function () {
             $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
 
             if (!$disk->exists($remoteFilePath)) {
-                Alert::info('File Error !','File Not Found On The Server !');
+                Alert::info('File Error !', 'File Not Found On The Server !');
                 return redirect()->back();
             }
 
@@ -1385,11 +1516,11 @@ Route::get('shipment_test', function () {
 
 Route::get('/localreceipt', function () {
     // abort(404);
-    $key = 200;
-    for ($i = 0; $i < 400; $i++) {
+    // $key = 200;
+    // for ($i = 0; $i < 400; $i++) {
 
         // abort(404);
-        $shipmentID = 'BB05AB0D-6CD9-49E6-8643-D5BFE49E2328';
+        $shipmentID = '5BC5C90D-7BCF-4B57-97DD-C9B11CBB2507';
 
         $shipment = FIT_ExpressShipmentInfo::join(
             'FIT_ExpressPartyDetails AS SF',
@@ -1423,6 +1554,8 @@ Route::get('/localreceipt', function () {
             ->where('PRD.IsActive', 1)
             ->select([
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+                'FIT_ExpressShipmentInfo.CreatedOn as CreatedOn',
+                'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
                 'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
                 'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
                 'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
@@ -1507,10 +1640,11 @@ Route::get('/localreceipt', function () {
             'stretchtext' => 4
         );
 
-        $track_receipt_no = 'KEM23' . str_pad(++$key, 4, "0", STR_PAD_LEFT);
+        // $track_receipt_no = 'KEM23' . str_pad(++$key, 4, "0", STR_PAD_LEFT);
+        $awb_number = $shipment->UPSShipmentNo;
         // dd($shipment);
-        $params = $pdf->serializeTCPDFtagParameters([$track_receipt_no, "C93", 65, 1, "", "", "", $style, "N"]);
-        $html = '
+        $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
+    $html = '
         <table style="margin-bottom: 0px;">
             <tr>
                 <td><img src="/images/logo2.jpg" height="74" alt="" style="margin-top: 5px"></td>
@@ -1524,55 +1658,67 @@ Route::get('/localreceipt', function () {
                 <td colspan="2" align="center"> To (RECEIVER)</td>
             </tr>
             <tr>
+                <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
+                <td><b>Ref:.</b> ' . $shipment->ShipmentReferenceNo1 . ' </td>
                 <td><b>Account No:.</b> </td>
-                <td><b>Ref:.</b>  </td>
-                <td><b>Account No:.</b> </td>
-                <td><b>Ref:.</b> </td>
+                <td><b>Ref:.</b> ' . $awb_number . '</td>
             </tr>
             <tr>
-                <td><b>Name: </b></td>
-                <td><b>Phone: </b></td>
-                <td><b>Name: </b></td>
-                <td><b>Phone: </b></td>
+                <td><b>Name: </b>' . $shipment->ShipFromAttentionName . '</td>
+                <td><b>Phone: </b>' . $shipment->ShipFromContactPhoneNo . '</td>
+                <td><b>Name: </b>' . $shipment->ShipToAttentionName . '</td>
+                <td><b>Phone: </b>' . $shipment->ShipToContactPhoneNo . '</td>
             </tr>
             <tr>
-                <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br><br><br>
+                <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
+                        ' . $shipment->ShipFromCompanyName . '<br>
+                        ' . $shipment->ShipFromAddressLine1 . '<br> ' . $shipment->ShipFromAddressLine2 . ' ' .
+        $shipment->ShipFromCity . '
                         <br> </span>
                     Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Country: <br>
-                    <span style="font-size: 18px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;">
+                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode .
+        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipFromProvince)) . '
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"></span>
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
 
                 </td>
-                <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br><br><br> <br> </span>
+                <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
+                        ' . $shipment->ShipToCompanyName . '<br>
+                        ' . $shipment->ShipToAddressLine1 . '<br> ' . $shipment->ShipToAddressLine2 . ' ' .
+        $shipment->ShipToCity . '<br> </span>
                     Zip Code:
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     Country: <br>
-                    <span style="font-size: 18px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;">
+                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode .
+        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipToProvince)) . '
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"></span>
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
                 </td>
             </tr>
             <tr>
-                <td colspan="2"><b>Goods Description: </b></td>
+                <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
                 <td width="">
                     <table>
                         <tr border="1">
-                            <td style="border-right: 1px solid black;">Packages: </td>
-                            <td style="">Weight(KGS): </td>
+                            <td style="border-right: 1px solid black;">Packages: ' . $shipment->TotalPackages . '</td>
+                            <td style="">Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
                         </tr>
                     </table>
                 </td>
             </tr>
             <tr>
-                <td colspan="2"><b>Declared Value: </b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b> <input type="checkbox" name="box" value="1"
-                            checked="" readonly="true" /> </td>
+                <td colspan="2"><b>Declared Value: </b>
+                    ' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+            number_format($shipment->DeclaredValue, 2) . '/-') .
+        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
+                        ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
+                            checked="' . ($shipment->IsInsured ? " checked" : "") . '" readonly="true" /> </td>
             <td width=""></td>
         </tr>
         <tr>
@@ -1607,7 +1753,7 @@ Route::get('/localreceipt', function () {
                                 <br>
                                 <br>
                                 <br>
-                                <br>&nbsp;&nbsp;'.date('d-m-Y').'<br>
+                                <br>&nbsp;&nbsp;' . $shipment->CreatedOn->format('d-m-Y') . '<br>
                                 Shipment Date
                             </td>
                         </tr>
@@ -1632,12 +1778,15 @@ Route::get('/localreceipt', function () {
         // output the HTML content
         $pdf->writeHTML($html, true, false, true, false, '');
 
-        $local_awb_file_name = $track_receipt_no . '-AWB-label(s).pdf';
-        $local_file_path = storage_path('invoices/' . $local_awb_file_name);
+        $local_awb_file_name = $awb_number . '-AWB-label(s).pdf';
+        $local_file_path = public_path('invoices/' . $local_awb_file_name);
         // Close and output PDF document
-        $pdf->Output($local_file_path, 'I');
-        // dd($track_receipt_no);
-    }
+        $pdf->Output($local_file_path, 'F');
+        // upload file to azure
+        Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
+        // delete local path
+        File::delete($local_file_path);
+    // }
 });
 
 Route::get('weightNote', function () {

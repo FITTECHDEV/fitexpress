@@ -173,4 +173,18 @@ class FIT_ExpressShipmentInfo extends Model
         return $this->hasOne(User::class, 'CreatedBy', 'LoginID');
     }
 
+
+    public function getAramexDocumentType($packageWeight)
+    {
+
+        if ($packageWeight <= 0.25) {
+            return ['PLX', 0]; //letter
+        } elseif (($packageWeight > 0.25) && ($packageWeight <= 5)) {
+            return ['PDX', 0]; //document
+        } elseif ($packageWeight > 5) {
+            return ['PPX', 1]; // parcel
+        }
+
+    }
+
 }

@@ -778,19 +778,19 @@
                                         @if ($shipment_package->ShipmentStatus === 'Submitted' || $shipment_package->ShipmentStatus === 'Delivered')
                                         &nbsp;
 
-                                        @if ($product_details->count() > 1)
-                                        <a href="/azure/AWB/{{ $product_details[0]->PackageTrackingNo }}?&multiple=true"
-                                            target="_blank">
-                                            Download <span class="mdi mdi-download" data-toggle="tooltip"
-                                                title="Download"></span>
-                                        </a>
-                                        @else
+                                        {{-- @if ($product_details->count() > 1)
+                                            <a href="/azure/AWB/{{ $product_details[0]->PackageTrackingNo }}?&multiple=true"
+                                                target="_blank">
+                                                Download <span class="mdi mdi-download" data-toggle="tooltip"
+                                                    title="Download"></span>
+                                            </a>
+                                        @else --}}
                                         <a href="/azure/AWB/{{ $product_details[0]->AWBFileName ?? $shipment_package->UPSTrackingNo.'-AWB.gif'}}"
                                             target="_blank">
-                                            {{ $shipment_package->UPSShipmentNo }} <span class="mdi mdi-download"
-                                                data-toggle="tooltip" title="Preview"></span>
+                                            {{ $shipment_package->UPSShipmentNo }}
+                                            <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                         </a>
-                                        @endif
+                                        {{-- @endif --}}
                                         &nbsp;
                                         <div class="btn-group dropup">
                                             <span type="button" class="dropdown-toggle dropdown-toggle-split"
