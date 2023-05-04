@@ -351,7 +351,7 @@ class ShipmentController extends Controller
                 "shipFromName" => "required|min:1|max:35|string",
                 "shipFromAttentionName" => "nullable|max:35|string",
                 "shipFromAddressLineOne" => "required|min:1|max:35",
-                "shipFromEmail" => "",
+                "shipFromEmail" => "required",
                 "shipFromAddressLineTwo" => "nullable|max:35",
                 "shipFromPhoneNumber" => "required",
                 "shipFromPhoneNumberCode" => "",
@@ -407,8 +407,7 @@ class ShipmentController extends Controller
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
-                "ServiceProviderID" => "",
-                "ServiceProviderCode" => ""
+
             ]);
         }
 
@@ -416,222 +415,227 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
         try {
-            DB::beginTransaction();
-            //* create shipment
-            $fitExpressShipmentInfor = new FIT_ExpressShipmentInfo();
-            $fitExpressShipmentInfor->Id = Str::uuid();
-            $fitExpressShipmentInfor->OfficeCode = $authUser->OfficeCode;
-            $fitExpressShipmentInfor->OfficeID = $authUser->OfficeID ?? null;
-            $fitExpressShipmentInfor->UPSShipmentNo = $request->WaybillNo; // $request->shippersAccountNumber;
-            $fitExpressShipmentInfor->BillToPartyCode = $request->shippersAccountNumber;
-            $fitExpressShipmentInfor->UPSTrackingNo = null; // no tracking number at this point
-            $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
-            $fitExpressShipmentInfor->PackageType = $request->packageType;
-            $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
-            $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages;
-            $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
-            $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
-            $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
-            $fitExpressShipmentInfor->TotalGrossWeight = (float) $packageSummary->totalPackageWeight;
-            $fitExpressShipmentInfor->TotalVolumeWeight = (float) $packageSummary->totalVolumeWeight;
-            $fitExpressShipmentInfor->TotalVolume = (float) $packageSummary->totalVolume;
-            $fitExpressShipmentInfor->TotalChgWeight = (float) $packageSummary->totalChargeableWeight;
-            $fitExpressShipmentInfor->TotalDeclaredValue = (float) $packageSummary->totalDeclaredValue;
-            $fitExpressShipmentInfor->TotalDeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD';
-            $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;
-            $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
-            $fitExpressShipmentInfor->IsInsured = $packageSummary->isInsured;
-            $fitExpressShipmentInfor->ShipmentStatus = 'Pending';
-            $fitExpressShipmentInfor->ProcessingStatus = 'Pending';
-            $fitExpressShipmentInfor->ServiceType = ($request->serviceType == 'ExportManual') ? 'Export' : $request->serviceType;
-            $fitExpressShipmentInfor->CreatedBy = $authUser->full_name;
-            $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
-            $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
-            $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? null;
-            $fitExpressShipmentInfor->ServiceProviderID = $request->ServiceProviderID;
-            $fitExpressShipmentInfor->ServiceProviderCode = $request->ServiceProviderCode;
-            $fitExpressShipmentInfor->save();
-            // multiple products
-            foreach ($packages as $package) {
-                $fitExpressProductDetails = new FIT_ExpressProductDetail();
-                $fitExpressProductDetails->Id = Str::uuid();
-                $fitExpressProductDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
-                $fitExpressProductDetails->ProductCode = 'general';
-                $fitExpressProductDetails->Description = $package->Description ?? $request->descriptonOfGoods; // From Request
-                $fitExpressProductDetails->PackageType = $package->packageType;
-                $fitExpressProductDetails->PackageName = preg_replace('/\s+/', ' ', $package->packageName);
-                $fitExpressProductDetails->Packages = 1;
-                $fitExpressProductDetails->UOMDimensions = 'CM'; //FIXME: always CM
-                $fitExpressProductDetails->UOMWeight = 'KG'; //FIXME: always KG
-                $fitExpressProductDetails->GrossWeight = (float) ($package->packageWeight); //FIXME: remove
-                $fitExpressProductDetails->Length = (float) ($package->packageLength);
-                $fitExpressProductDetails->Width = (float) ($package->packageWidth);
-                $fitExpressProductDetails->Height = (float) ($package->packageHeight);
-                $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
-                $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight; //FIXME: change to package volume
-                $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
-                $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
-                $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
-                $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
-                $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
-                $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
-                $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
-                $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
-                $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
-                $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
-                $fitExpressProductDetails->CreatedBy = $authUser->full_name;
-                $fitExpressProductDetails->LastModifiedBy = $authUser->full_name;
-                $fitExpressProductDetails->save();
-            }
+            DB::transaction(function () use ($request, $authUser, $packages, $packageSummary) {
 
-            $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
-            $fitExpressPartyFromDetails->Id = Str::uuid();
-            $fitExpressPartyFromDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
-            $fitExpressPartyFromDetails->PartyType = 'shipFrom';
-            $fitExpressPartyFromDetails->UPSCode = $request->shippersAccountNumber;
-            $fitExpressPartyFromDetails->UPSAccountNumber = $request->shippersAccountNumber;
-            $fitExpressPartyFromDetails->UPSID = str::uuid(); //TODO: get the right id
-            $fitExpressPartyFromDetails->CompanyName = $request->shipFromName;
-            $fitExpressPartyFromDetails->VATNumber = $request->shippersVATNo;
-            $fitExpressPartyFromDetails->ShipFromAttentionName = $request->shipFromAttentionName;
-            $fitExpressPartyFromDetails->AddressLine1 = $request->shipFromAddressLineOne;
-            $fitExpressPartyFromDetails->AddressLine2 = $request->shipFromAddressLineTwo;
-            $fitExpressPartyFromDetails->City = $request->shipFromCity;
-            $fitExpressPartyFromDetails->Province = $request->shipFromProvinceState;
-            $fitExpressPartyFromDetails->ProvinceCode = $request->shipFromProvinceStateCode;
-            $fitExpressPartyFromDetails->ProvinceID = $request->shipFromProvinceStateID ?? null;
-            $fitExpressPartyFromDetails->PinCode = $request->shipFromPostalZipCode;
-            $fitExpressPartyFromDetails->Country = $request->shipFromCountryOrTerritory;
-            $fitExpressPartyFromDetails->CountryCode = $request->shipFromCountryCode;
-            $fitExpressPartyFromDetails->CountryID = $request->shipFromCountryId;
-            $fitExpressPartyFromDetails->ContactPerson = $request->shipFromAttentionName;
-            $fitExpressPartyFromDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
-            $fitExpressPartyFromDetails->ContactPhoneNoCode = $request->shipFromPhoneNumberCode;
-            $fitExpressPartyFromDetails->ContractEmailID = $request->shipFromEmail;
-            $fitExpressPartyFromDetails->ReferenceNo = $request->shipFromPhoneNumber;
-            $fitExpressPartyFromDetails->CreatedBy = $authUser->full_name;
-            $fitExpressPartyFromDetails->LastModifiedBy = $authUser->full_name;
-            $fitExpressPartyFromDetails->save();
+                $shipinfoID = Str::uuid();
+                //* create shipment
+                $fitExpressShipmentInfor = new FIT_ExpressShipmentInfo();
+                $fitExpressShipmentInfor->Id = $shipinfoID;
+                $fitExpressShipmentInfor->OfficeCode = $authUser->OfficeCode;
+                $fitExpressShipmentInfor->OfficeID = $authUser->OfficeID ?? null;
+                $fitExpressShipmentInfor->UPSShipmentNo = $request->WaybillNo; // $request->shippersAccountNumber;
+                $fitExpressShipmentInfor->BillToPartyCode = $request->shippersAccountNumber;
+                $fitExpressShipmentInfor->UPSTrackingNo = null; // no tracking number at this point
+                $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
+                $fitExpressShipmentInfor->PackageType = $request->packageType;
+                $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
+                $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages;
+                $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
+                $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
+                $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                $fitExpressShipmentInfor->TotalGrossWeight = (float) $packageSummary->totalPackageWeight;
+                $fitExpressShipmentInfor->TotalVolumeWeight = (float) $packageSummary->totalVolumeWeight;
+                $fitExpressShipmentInfor->TotalVolume = (float) $packageSummary->totalVolume;
+                $fitExpressShipmentInfor->TotalChgWeight = (float) $packageSummary->totalChargeableWeight;
+                $fitExpressShipmentInfor->TotalDeclaredValue = (float) $packageSummary->totalDeclaredValue;
+                $fitExpressShipmentInfor->TotalDeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD';
+                $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;
+                $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
+                $fitExpressShipmentInfor->IsInsured = $packageSummary->isInsured;
+                $fitExpressShipmentInfor->ShipmentStatus = 'Pending';
+                $fitExpressShipmentInfor->ProcessingStatus = 'Pending';
+                $fitExpressShipmentInfor->ServiceType = ($request->serviceType == 'ExportManual') ? 'Export' : $request->serviceType;
+                $fitExpressShipmentInfor->CreatedBy = $authUser->full_name;
+                $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
+                $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
+                $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? null;
+                $fitExpressShipmentInfor->save();
+                // multiple products
+                foreach ($packages as $package) {
+                    $fitExpressProductDetails = new FIT_ExpressProductDetail();
+                    $fitExpressProductDetails->Id = Str::uuid();
+                    $fitExpressProductDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
+                    $fitExpressProductDetails->ProductCode = 'general';
+                    $fitExpressProductDetails->Description = $package->Description ?? $request->descriptonOfGoods; // From Request
+                    $fitExpressProductDetails->PackageType = $package->packageType;
+                    $fitExpressProductDetails->PackageName = preg_replace('/\s+/', ' ', $package->packageName);
+                    $fitExpressProductDetails->Packages = 1;
+                    $fitExpressProductDetails->UOMDimensions = 'CM'; //FIXME: always CM
+                    $fitExpressProductDetails->UOMWeight = 'KG'; //FIXME: always KG
+                    $fitExpressProductDetails->GrossWeight = (float) ($package->packageWeight); //FIXME: remove
+                    $fitExpressProductDetails->Length = (float) ($package->packageLength);
+                    $fitExpressProductDetails->Width = (float) ($package->packageWidth);
+                    $fitExpressProductDetails->Height = (float) ($package->packageHeight);
+                    $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
+                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight; //FIXME: change to package volume
+                    $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
+                    $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
+                    $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
+                    $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
+                    $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
+                    $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
+                    $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
+                    $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
+                    $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
+                    $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
+                    $fitExpressProductDetails->CreatedBy = $authUser->full_name;
+                    $fitExpressProductDetails->LastModifiedBy = $authUser->full_name;
+                    $fitExpressProductDetails->save();
+                }
 
-            //* create party TO
-            $fitExpressPartyToDetails = new FIT_ExpressPartyDetail();
-            $fitExpressPartyToDetails->Id = Str::uuid();
-            $fitExpressPartyToDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
-            $fitExpressPartyToDetails->PartyType = 'shipTo';
-            $fitExpressPartyToDetails->UPSCode = $request->receiversAccountNumber;
-            $fitExpressPartyToDetails->UPSAccountNumber = $request->receiversAccountNumber;
-            $fitExpressPartyToDetails->UPSID = str::uuid(); //TODO: get the right id
-            $fitExpressPartyToDetails->CompanyName = $request->shipToName;
-            $fitExpressPartyToDetails->VATNumber = $request->receiversVATNo;
-            $fitExpressPartyToDetails->ShipFromAttentionName = $request->shipToAttentionName;
-            $fitExpressPartyToDetails->AddressLine1 = $request->shipToAddressLineOne;
-            $fitExpressPartyToDetails->AddressLine2 = $request->shipToAddressLineTwo;
-            $fitExpressPartyToDetails->City = $request->shipToCity;
-            $fitExpressPartyToDetails->Province = $request->shipToProvinceState; //! Need to be passed via request
-            $fitExpressPartyToDetails->ProvinceCode = $request->shipToProvinceStateCode; //! Need to be passed via request
-            $fitExpressPartyToDetails->ProvinceID = $request->shipToProvinceStateID ?? null; //! Need to be passed via request
-            $fitExpressPartyToDetails->PinCode = $request->shipToPostalZipCode;
-            $fitExpressPartyToDetails->Country = $request->shipToCountryOrTerritory;
-            $fitExpressPartyToDetails->CountryCode = $request->shipToCountryCode;
-            $fitExpressPartyToDetails->CountryID = $request->shipToCountryID;
-            $fitExpressPartyToDetails->ContactPerson = $request->shipToAttentionName;
-            $fitExpressPartyToDetails->ContactPhoneNo = $request->shipToPhoneNumber;
-            $fitExpressPartyToDetails->ContactPhoneNoCode = $request->shipToPhoneNumberCode;
-            $fitExpressPartyToDetails->ContractEmailID = $request->shipToEmail;
-            $fitExpressPartyToDetails->ReferenceNo = $request->shipToPhoneNumber;
-            $fitExpressPartyToDetails->CreatedBy = $authUser->full_name;
-            $fitExpressPartyToDetails->LastModifiedBy = $authUser->full_name;
-            $fitExpressPartyToDetails->save();
+                $fitExpressPartyFromDetails = new FIT_ExpressPartyDetail();
+                $fitExpressPartyFromDetails->Id = Str::uuid();
+                $fitExpressPartyFromDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
+                $fitExpressPartyFromDetails->PartyType = 'shipFrom';
+                $fitExpressPartyFromDetails->UPSCode = $request->shippersAccountNumber;
+                $fitExpressPartyFromDetails->UPSAccountNumber = $request->shippersAccountNumber;
+                $fitExpressPartyFromDetails->UPSID = str::uuid(); //TODO: get the right id
+                $fitExpressPartyFromDetails->CompanyName = $request->shipFromName;
+                $fitExpressPartyFromDetails->VATNumber = $request->shippersVATNo;
+                $fitExpressPartyFromDetails->ShipFromAttentionName = $request->shipFromAttentionName;
+                $fitExpressPartyFromDetails->AddressLine1 = $request->shipFromAddressLineOne;
+                $fitExpressPartyFromDetails->AddressLine2 = $request->shipFromAddressLineTwo;
+                $fitExpressPartyFromDetails->City = $request->shipFromCity;
+                $fitExpressPartyFromDetails->Province = $request->shipFromProvinceState;
+                $fitExpressPartyFromDetails->ProvinceCode = $request->shipFromProvinceStateCode;
+                $fitExpressPartyFromDetails->ProvinceID = $request->shipFromProvinceStateID ?? null;
+                $fitExpressPartyFromDetails->PinCode = $request->shipFromPostalZipCode;
+                $fitExpressPartyFromDetails->Country = $request->shipFromCountryOrTerritory;
+                $fitExpressPartyFromDetails->CountryCode = $request->shipFromCountryCode;
+                $fitExpressPartyFromDetails->CountryID = $request->shipFromCountryId;
+                $fitExpressPartyFromDetails->ContactPerson = $request->shipFromAttentionName;
+                $fitExpressPartyFromDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
+                $fitExpressPartyFromDetails->ContactPhoneNoCode = $request->shipFromPhoneNumberCode;
+                $fitExpressPartyFromDetails->ContractEmailID = $request->shipFromEmail;
+                $fitExpressPartyFromDetails->ReferenceNo = $request->shipFromPhoneNumber;
+                $fitExpressPartyFromDetails->CreatedBy = $authUser->full_name;
+                $fitExpressPartyFromDetails->LastModifiedBy = $authUser->full_name;
+                $fitExpressPartyFromDetails->save();
 
-            $data = [];
-            //calculate revenue and cost based on one package then sum it up
-            $data['ClientCode'] = $request->shippersAccountNumber;
-            $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
-            $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
-            $data['ServiceClass'] = $packageSummary->docType[0]; //FIXME: use the totalPackageWeight
-            $data['ServiceType'] = ucfirst($request->serviceType) == 'ExportManual' ? 'Export' : ucfirst($request->serviceType);
-            $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
-            $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue; //FIXME: total package declare val
-            $data['DeclaredValueCurr'] = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: default USD
-            $data['ChargeType'] = 'Revenue';
-            $data['FreightType'] = 'Prepaid';
-            $data['surchargeCheck'] = ($request->surchargeRequired != 'false') ? 1 : 0;
-            $data['surchargeType'] = ($request->surchargeType) ?? '';
-            $data['InsuranceRequired'] = $packageSummary->isInsured;
+                //* create party TO
+                $fitExpressPartyToDetails = new FIT_ExpressPartyDetail();
+                $fitExpressPartyToDetails->Id = Str::uuid();
+                $fitExpressPartyToDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
+                $fitExpressPartyToDetails->PartyType = 'shipTo';
+                $fitExpressPartyToDetails->UPSCode = $request->receiversAccountNumber;
+                $fitExpressPartyToDetails->UPSAccountNumber = $request->receiversAccountNumber;
+                $fitExpressPartyToDetails->UPSID = str::uuid(); //TODO: get the right id
+                $fitExpressPartyToDetails->CompanyName = $request->shipToName;
+                $fitExpressPartyToDetails->VATNumber = $request->receiversVATNo;
+                $fitExpressPartyToDetails->ShipFromAttentionName = $request->shipToAttentionName;
+                $fitExpressPartyToDetails->AddressLine1 = $request->shipToAddressLineOne;
+                $fitExpressPartyToDetails->AddressLine2 = $request->shipToAddressLineTwo;
+                $fitExpressPartyToDetails->City = $request->shipToCity;
+                $fitExpressPartyToDetails->Province = $request->shipToProvinceState; //! Need to be passed via request
+                $fitExpressPartyToDetails->ProvinceCode = $request->shipToProvinceStateCode; //! Need to be passed via request
+                $fitExpressPartyToDetails->ProvinceID = $request->shipToProvinceStateID ?? null; //! Need to be passed via request
+                $fitExpressPartyToDetails->PinCode = $request->shipToPostalZipCode;
+                $fitExpressPartyToDetails->Country = $request->shipToCountryOrTerritory;
+                $fitExpressPartyToDetails->CountryCode = $request->shipToCountryCode;
+                $fitExpressPartyToDetails->CountryID = $request->shipToCountryID;
+                $fitExpressPartyToDetails->ContactPerson = $request->shipToAttentionName;
+                $fitExpressPartyToDetails->ContactPhoneNo = $request->shipToPhoneNumber;
+                $fitExpressPartyToDetails->ContactPhoneNoCode = $request->shipToPhoneNumberCode;
+                $fitExpressPartyToDetails->ContractEmailID = $request->shipToEmail;
+                $fitExpressPartyToDetails->ReferenceNo = $request->shipToPhoneNumber;
+                $fitExpressPartyToDetails->CreatedBy = $authUser->full_name;
+                $fitExpressPartyToDetails->LastModifiedBy = $authUser->full_name;
 
-            // Revenue
-            $payment_details = $this->getUpsContracts($data);
+                $data = [];
+                //calculate revenue and cost based on one package then sum it up
+                $data['ClientCode'] = $request->shippersAccountNumber;
+                $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
+                $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
+                $data['ServiceClass'] = 'ExpSaver'; //FIXME: use the totalPackageWeight
+                $data['ServiceType'] = ucfirst($request->serviceType) == 'ExportManual' ? 'Export' : ucfirst($request->serviceType);
+                $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
+                $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue; //FIXME: total package declare val
+                $data['DeclaredValueCurr'] = 'KES'; //FIXME: default USD
+                $data['ChargeType'] = 'Revenue';
+                $data['FreightType'] = 'Prepaid';
+                $data['surchargeCheck'] = 0;
+                $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
+                $data['InsuranceRequired'] = $packageSummary->isInsured;
+                $data['shipmentID'] = null;
 
-            $new_payment_details = new FIT_ExpressPaymentDetail();
-            $new_payment_details->Id = Str::uuid();
-            $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
-            $new_payment_details->Zone = $payment_details[0]->Zone ?? null;
-            $new_payment_details->FRTQty = (float) $payment_details[0]->Freight_Qty ?? null;
-            $new_payment_details->FRTRate = (float) $payment_details[0]->Freight_Rate ?? null;
-            $new_payment_details->FRTAmt = (float) $payment_details[0]->Freight ?? null;
-            $new_payment_details->FRTDiscountPercentage = null;
-            $new_payment_details->FRTDisAmount = null;
-            $new_payment_details->FRTBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
-            $new_payment_details->FRTBaseAmt = (float) $payment_details[0]->Freight_In_Base ?? null;
-            $new_payment_details->FSCQty = (float) $payment_details[0]->FSC_Qty ?? null;
-            $new_payment_details->FSCRate = (float) $payment_details[0]->FSC_rate ?? null;
-            $new_payment_details->FSCAmt = (float) $payment_details[0]->FSC_Amt ?? null;
-            $new_payment_details->FSCBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
-            $new_payment_details->FSCBaseAmt = (float) $payment_details[0]->FSC_In_Base ?? null;
-            $new_payment_details->INSQty = (float) $payment_details[0]->INS_Qty ?? null;
-            $new_payment_details->INSRate = (float) $payment_details[0]->INS_Rate ?? null;
-            $new_payment_details->INSAmt = (float) $payment_details[0]->InS_Amt ?? null;
-            $new_payment_details->INSBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
-            $new_payment_details->INSBaseAmt = (float) $payment_details[0]->INS_Base_Amt ?? null;
-            $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
-            $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
-            $new_payment_details->RoundoffBase = $request->roundAmnt;
-            $new_payment_details->PaymentMode = $request->paymentMethod;
-            $new_payment_details->VAT = (float) str_replace(',', '', $request->vat) ?? null;
-            $new_payment_details->AmtPaid = (float) $request->totalPayable;
-            $new_payment_details->TransactionCharge = $request->transactionAmount;
-            $new_payment_details->NetPayable = $request->netAmountPayable;
-            $new_payment_details->RefNo = $request->transactionID;
-            // FIXME : add searcharge test
-            $new_payment_details->SURAmt = $payment_details[0]->Surcharge;
-            $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
-            $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
-            $new_payment_details->SURBaseAmt = $payment_details[0]->SurchargeBase;
-            $new_payment_details->SURBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
-            //$new_payment_details->ReceiptNo = $receiptNo;
-            $new_payment_details->PaidOn = \Carbon\Carbon::now();
-            $new_payment_details->CreatedBy = $authUser->full_name;
-            $new_payment_details->save();
+                // Revenue
+                $payment_details = $this->getFITExpressRate($data);
+                $fitExpressShipmentInfor->ServiceProviderID = $payment_details[0]->ServiceProviderID;
+                $fitExpressShipmentInfor->ServiceProviderCode = $payment_details[0]->ServiceProviderCode;
+                $fitExpressPartyToDetails->save();
 
-            //cost
-            $data['ChargeType'] = 'Cost';
-            $payment_details = $this->getUpsContracts($data);
-            FIT_ExpressPaymentDetail::where('Id', $new_payment_details->Id)->update([
-                "FRTAPQty" => (float) $payment_details[0]->Freight_Qty,
-                "FRTAPRate" => (float) $payment_details[0]->Freight_Rate,
-                "FRTAPAmt" => (float) $payment_details[0]->Freight,
-                "FRTAPDiscountPercentage" => null,
-                "FRTAPDisAmount" => null,
-                "FRTAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
-                "FRTAPBaseAmt" => (float) $payment_details[0]->Freight_In_Base,
-                "FSCAPQty" => (float) $payment_details[0]->FSC_Qty,
-                "FSCAPRate" => (float) $payment_details[0]->FSC_rate,
-                "FSCAPAmt" => (float) $payment_details[0]->FSC_Amt,
-                "FSCAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
-                "FSCAPBaseAmt" => (float) $payment_details[0]->FSC_In_Base,
-                "INSAPQty" => (float) $payment_details[0]->INS_Qty,
-                "INSAPRate" => (float) $payment_details[0]->INS_Rate,
-                "INSAPAmt" => (float) $payment_details[0]->InS_Amt,
-                "INSAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
-                "INSAPBaseAmt" => (float) $payment_details[0]->INS_Base_Amt,
-                'SURAPAmt' => $payment_details[0]->Surcharge,
-                'SURAPRate' => $payment_details[0]->SurchargeRate,
-                'SURAPQty' => $payment_details[0]->SurchargeQty,
-                'SURAPBaseAmt' => $payment_details[0]->SurchargeBase,
-                'SURAPBaseExRate' => (float) $payment_details[0]->Ex_Rate,
-                "LastModifiedBy" => $authUser->full_name,
-            ]);
-            DB::commit();
+                $new_payment_details = new FIT_ExpressPaymentDetail();
+                $new_payment_details->Id = Str::uuid();
+                $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
+                $new_payment_details->Zone = $payment_details[0]->Zone ?? null;
+                $new_payment_details->FRTQty = (float) $payment_details[0]->Freight_Qty ?? null;
+                $new_payment_details->FRTRate = (float) $payment_details[0]->Freight_Rate ?? null;
+                $new_payment_details->FRTAmt = (float) $payment_details[0]->Freight ?? null;
+                $new_payment_details->FRTDiscountPercentage = null;
+                $new_payment_details->FRTDisAmount = null;
+                $new_payment_details->FRTBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
+                $new_payment_details->FRTBaseAmt = (float) $payment_details[0]->Freight_In_Base ?? null;
+                $new_payment_details->FSCQty = (float) $payment_details[0]->FSC_Qty ?? null;
+                $new_payment_details->FSCRate = (float) $payment_details[0]->FSC_rate ?? null;
+                $new_payment_details->FSCAmt = (float) $payment_details[0]->FSC_Amt ?? null;
+                $new_payment_details->FSCBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
+                $new_payment_details->FSCBaseAmt = (float) $payment_details[0]->FSC_In_Base ?? null;
+                $new_payment_details->INSQty = (float) $payment_details[0]->INS_Qty ?? null;
+                $new_payment_details->INSRate = (float) $payment_details[0]->INS_Rate ?? null;
+                $new_payment_details->INSAmt = (float) $payment_details[0]->InS_Amt ?? null;
+                $new_payment_details->INSBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
+                $new_payment_details->INSBaseAmt = (float) $payment_details[0]->INS_Base_Amt ?? null;
+                $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
+                $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
+                $new_payment_details->RoundoffBase = $request->roundAmnt;
+                $new_payment_details->PaymentMode = $request->paymentMethod;
+                $new_payment_details->VAT = (float) str_replace(',', '', $request->vat) ?? null;
+                $new_payment_details->AmtPaid = (float) $request->totalPayable;
+                $new_payment_details->TransactionCharge = $request->transactionAmount;
+                $new_payment_details->NetPayable = $request->netAmountPayable;
+                $new_payment_details->RefNo = $request->transactionID;
+                // FIXME : add searcharge test
+                $new_payment_details->SURAmt = $payment_details[0]->Surcharge;
+                $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
+                $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
+                $new_payment_details->SURBaseAmt = $payment_details[0]->SurchargeBase;
+                $new_payment_details->SURBaseExRate = (float) $payment_details[0]->Ex_Rate ?? null;
+                //$new_payment_details->ReceiptNo = $receiptNo;
+                $new_payment_details->PaidOn = \Carbon\Carbon::now();
+                $new_payment_details->CreatedBy = $authUser->full_name;
+                $new_payment_details->save();
+
+                //cost
+                // $data['ChargeType'] = 'Cost';
+                // $data['ServiceClass'] = $packageSummary->docType[0];
+                // $payment_details = $this->getFITExpressRate($data);
+
+                // FIT_ExpressPaymentDetail::where('Id', $new_payment_details->Id)->update([
+                //     "FRTAPQty" => (float) $payment_details[0]->Freight_Qty,
+                //     "FRTAPRate" => (float) $payment_details[0]->Freight_Rate,
+                //     "FRTAPAmt" => (float) $payment_details[0]->Freight,
+                //     "FRTAPDiscountPercentage" => null,
+                //     "FRTAPDisAmount" => null,
+                //     "FRTAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
+                //     "FRTAPBaseAmt" => (float) $payment_details[0]->Freight_In_Base,
+                //     "FSCAPQty" => (float) $payment_details[0]->FSC_Qty,
+                //     "FSCAPRate" => (float) $payment_details[0]->FSC_rate,
+                //     "FSCAPAmt" => (float) $payment_details[0]->FSC_Amt,
+                //     "FSCAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
+                //     "FSCAPBaseAmt" => (float) $payment_details[0]->FSC_In_Base,
+                //     "INSAPQty" => (float) $payment_details[0]->INS_Qty,
+                //     "INSAPRate" => (float) $payment_details[0]->INS_Rate,
+                //     "INSAPAmt" => (float) $payment_details[0]->InS_Amt,
+                //     "INSAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
+                //     "INSAPBaseAmt" => (float) $payment_details[0]->INS_Base_Amt,
+                //     'SURAPAmt' => $payment_details[0]->Surcharge,
+                //     'SURAPRate' => $payment_details[0]->SurchargeRate,
+                //     'SURAPQty' => $payment_details[0]->SurchargeQty,
+                //     'SURAPBaseAmt' => $payment_details[0]->SurchargeBase,
+                //     'SURAPBaseExRate' => (float) $payment_details[0]->Ex_Rate,
+                //     "LastModifiedBy" => $authUser->full_name,
+                // ]);
+            });
         } catch (Exception $e) {
             Log::warning($e->getMessage());
             DB::rollBack();
@@ -994,7 +998,7 @@ class ShipmentController extends Controller
 
     }
 
-    public function getUpsContracts($data = [], $calc = false)
+    public function getFITExpressRate($data = [], $calc = false)
     {
         // dd($data['surchargeCheck'], $data['surchargeType']);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
@@ -1010,6 +1014,8 @@ class ShipmentController extends Controller
             $FreightType = \request()->FreightType;
             $SurchargeCheck = \request()->surchargeCheck;
             $SurchargeType = \request()->surchargeType;
+            $shipmentID = null;
+
         } else {
             $ClientCode = $data['ClientCode'];
             $OriginCountry = $data['OriginCountry'];
@@ -1024,6 +1030,7 @@ class ShipmentController extends Controller
 
             $SurchargeCheck = $data['surchargeCheck'];
             $SurchargeType = $data['surchargeType'];
+            $shipmentID = $data['shipmentID'] ?? null;
         }
         $response = DB::select(
             "SET NOCOUNT ON;
@@ -1033,10 +1040,10 @@ class ShipmentController extends Controller
             @FRTRate as decimal(18,4),
             @FrtQty as decimal(18,2),
             @FRTBase as decimal(18,2),
-                @FSC as decimal(18,2),
-                @FSCRate as decimal(18,4),
-                @FSCQty as decimal(18,2),
-                @FSCBase as decimal(18,2),
+            @FSC as decimal(18,2),
+            @FSCRate as decimal(18,4),
+            @FSCQty as decimal(18,2),
+            @FSCBase as decimal(18,2),
             @INS as decimal(18,2),
             @INSRate as Decimal(18,2),
             @INSQty as decimal(18,2),
@@ -1056,13 +1063,15 @@ class ShipmentController extends Controller
             @ExRate as Decimal(18,8),
             @ChargCurr as char(3),
             @Zone1 as varchar(20),
-                @SUR as decimal(18,2) ,
-                @SURRate as Decimal(18,2),
-                @SURQty as decimal(18,2),
-                @SURBase as decimal(18,2),
-                @SurChargeApp as Bit,
-                @SurChargeType as varchar(5)
-            EXEC [Get_UPSContractRate]
+            @SUR as decimal(18,2) ,
+            @SURRate as Decimal(18,2),
+            @SURQty as decimal(18,2),
+            @SURBase as decimal(18,2),
+            @SurChargeApp as Bit,
+            @SurChargeType as varchar(5),
+            @ServiceProviderCode as Varchar(3) ,
+            @ServiceProviderID as Uniqueidentifier
+                EXEC [Get_FITExpressRate]
             @ClientCode = ?,
             @OriginCountry = ?,
             @DestCountryCode = ?,
@@ -1075,10 +1084,12 @@ class ShipmentController extends Controller
             @FreightType = ?,
             @SurChargeApp = ?,
             @SurChargeType = ?,
+            @ShipmentID = ?,
+
+
             @Status = @Status Output ,
             @Remark = @Remark Output,
             @FRT = @FRT Output,
-
             @FRTRate = @FRTRate Output,
             @FrtQty = @FrtQty Output,
             @FRTBase = @FRTBase Output,
@@ -1086,7 +1097,6 @@ class ShipmentController extends Controller
             @FSCRate = @FSCRate Output,
             @FSCQty = @FSCQty Output,
             @FSCBase = @FSCBase Output,
-
             @INS = @INS Output,
             @INSRate = @INSRate Output,
             @INSQty = @INSQty Output,
@@ -1106,20 +1116,23 @@ class ShipmentController extends Controller
             @ExRate = @ExRate Output,
             @ChargCurr = @ChargCurr Output,
             @Zone1 = @Zone1 Output,
-                @SUR = @SUR Output,
-                @SURRate =@SURRate Output,
-                @SURQty =@SURQty Output,
-                @SURBase =@SURBase Output
+            @SUR = @SUR Output,
+            @SURRate =@SURRate Output,
+            @SURQty =@SURQty Output,
+            @SURBase =@SURBase Output,
+            @ServiceProviderCode=  @ServiceProviderCode  Output,
+            @ServiceProviderID = @ServiceProviderID  Output
+
             Select @Status as 'Status',
             @Remark as 'Status_Remark' ,
             @FRT  as 'Freight',
             @FRTRate  as 'Freight_Rate',
             @FrtQty  as 'Freight_Qty',
             @FRTBase  as 'Freight_In_Base',
-                @FSC  as 'FSC_Amt',
-                @FSCRate  as 'FSC_rate',
-                @FSCQty  as 'FSC_Qty',
-                @FSCBase  as 'FSC_In_Base',
+            @FSC  as 'FSC_Amt',
+            @FSCRate  as 'FSC_rate',
+            @FSCQty  as 'FSC_Qty',
+            @FSCBase  as 'FSC_In_Base',
             @INS  as 'InS_Amt',
             @INSRate  as 'INS_Rate',
             @INSQty  as 'INS_Qty',
@@ -1139,10 +1152,12 @@ class ShipmentController extends Controller
             @ExRate  as 'Ex_Rate',
             @ChargCurr  as 'Chg_Curr',
             @Zone1  as 'Zone',
-                @SUR as Surcharge,
-                @SURRate as SurchargeRate,
-                @SURQty as SurchargeQty,
-                @SURBase as SurchargeBase",
+            @SUR as Surcharge,
+            @SURRate as SurchargeRate,
+            @SURQty as SurchargeQty,
+            @SURBase as SurchargeBase,
+            @ServiceProviderCode as ServiceProviderCode,
+            @ServiceProviderID as ServiceProviderID",
             [
                 $ClientCode,
                 $OriginCountry,
@@ -1155,7 +1170,8 @@ class ShipmentController extends Controller
                 $ChargeType,
                 $FreightType,
                 $SurchargeCheck,
-                $SurchargeType
+                $SurchargeType,
+                $shipmentID
             ]
         );
 
@@ -2378,8 +2394,6 @@ class ShipmentController extends Controller
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
-                "ServiceProviderID" => "",
-                "ServiceProviderCode" => ""
             ]);
             // manual validation state and province
             $validator = Validator::make($request->input(), [
@@ -2441,12 +2455,9 @@ class ShipmentController extends Controller
                 'LastModifiedBy' => $full_name,
                 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
                 'SurchargeType' => ($request->surchargeType) ?? '',
-                'ServiceProviderID' => $request->ServiceProviderID,
-                'ServiceProviderCode' => $request->ServiceProviderCode,
             ]);
 
             //*update product details
-            //TODO: multiple products
             foreach ($packages as $package) {
                 if (empty($package->Id)) {
                     $fitExpressProductDetails = new FIT_ExpressProductDetail();
@@ -2521,7 +2532,6 @@ class ShipmentController extends Controller
                     'UPSCode' => $request->shippersAccountNumber,
                     'UPSAccountNumber' => $request->shippersAccountNumber,
                     'UPSID' => str::uuid(),
-                    //TODO: get the right id
                     'CompanyName' => $request->shipFromName,
                     'VATNumber' => $request->shippersVATNo,
                     'ShipFromAttentionName' => $request->shipFromAttentionName,
@@ -2587,8 +2597,12 @@ class ShipmentController extends Controller
             $data['surchargeType'] = ($request->surchargeType) ?? '';
 
             // Revenue
-            $payment_details = $this->getUpsContracts($data);
-            // dd('Revenue', $data, $payment_details);
+            $payment_details = $this->getFITExpressRate($data);
+
+            FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
+                'ServiceProviderID' => $payment_details[0]->ServiceProviderID,
+                'ServiceProviderCode' => $payment_details[0]->ServiceProviderCode,
+            ]);
 
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 'Zone' => $payment_details[0]->Zone,
@@ -2632,42 +2646,42 @@ class ShipmentController extends Controller
             ]);
 
             //cost
-            $data['ChargeType'] = 'Cost';
-            $payment_details = $this->getUpsContracts($data);
+            // $data['ChargeType'] = 'Cost';
+            // $payment_details = $this->getFITExpressRate($data);
 
             // dd('Cost', $data, $payment_details);
-            FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
-                "FRTAPQty" => $payment_details[0]->Freight_Qty ?? null,
-                "FRTAPRate" => $payment_details[0]->Freight_Rate ?? null,
-                "FRTAPAmt" => $payment_details[0]->Freight ?? null,
-                "FRTAPDiscountPercentage" => null,
-                "FRTAPDisAmount" => null,
-                "FRTAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
-                "FRTAPBaseAmt" => $payment_details[0]->Freight_In_Base ?? null,
+            // FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
+            //     "FRTAPQty" => $payment_details[0]->Freight_Qty ?? null,
+            //     "FRTAPRate" => $payment_details[0]->Freight_Rate ?? null,
+            //     "FRTAPAmt" => $payment_details[0]->Freight ?? null,
+            //     "FRTAPDiscountPercentage" => null,
+            //     "FRTAPDisAmount" => null,
+            //     "FRTAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
+            //     "FRTAPBaseAmt" => $payment_details[0]->Freight_In_Base ?? null,
 
-                "FSCAPQty" => $payment_details[0]->FSC_Qty ?? null,
-                "FSCAPRate" => $payment_details[0]->FSC_rate ?? null,
+            //     "FSCAPQty" => $payment_details[0]->FSC_Qty ?? null,
+            //     "FSCAPRate" => $payment_details[0]->FSC_rate ?? null,
 
-                "FSCAPAmt" => $payment_details[0]->FSC_Amt ?? null,
+            //     "FSCAPAmt" => $payment_details[0]->FSC_Amt ?? null,
 
-                "FSCAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
-                "FSCAPBaseAmt" => $payment_details[0]->FSC_In_Base ?? null,
-                "INSAPQty" => $payment_details[0]->INS_Qty ?? null,
+            //     "FSCAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
+            //     "FSCAPBaseAmt" => $payment_details[0]->FSC_In_Base ?? null,
+            //     "INSAPQty" => $payment_details[0]->INS_Qty ?? null,
 
-                "INSAPRate" => $payment_details[0]->INS_Rate ?? null,
-                // FIXME:
+            //     "INSAPRate" => $payment_details[0]->INS_Rate ?? null,
+            //     // FIXME:
 
-                "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
-                "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
-                "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
-                // FIXME : add searcharge test
-                'SURAPAmt' => $payment_details[0]->Surcharge,
-                'SURAPRate' => $payment_details[0]->SurchargeRate,
-                'SURAPQty' => $payment_details[0]->SurchargeQty,
-                'SURAPBaseAmt' => $payment_details[0]->SurchargeBase,
-                'SURAPBaseExRate' => (float) $payment_details[0]->Ex_Rate,
-                "LastModifiedBy" => $full_name,
-            ]);
+            //     "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
+            //     "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
+            //     "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
+            //     // FIXME : add searcharge test
+            //     'SURAPAmt' => $payment_details[0]->Surcharge,
+            //     'SURAPRate' => $payment_details[0]->SurchargeRate,
+            //     'SURAPQty' => $payment_details[0]->SurchargeQty,
+            //     'SURAPBaseAmt' => $payment_details[0]->SurchargeBase,
+            //     'SURAPBaseExRate' => (float) $payment_details[0]->Ex_Rate,
+            //     "LastModifiedBy" => $full_name,
+            // ]);
             DB::commit();
         } catch (QueryException $e) {
             Log::warning($e->getMessage());
@@ -2725,6 +2739,7 @@ class ShipmentController extends Controller
             } else {
 
                 $aramex = [true, ''];
+
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     $aramex = $this->processShipmentAramex($shipment, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
@@ -2945,7 +2960,7 @@ class ShipmentController extends Controller
         // dd($request_all,$data, $surcharge, $request_all);
         // dd($request_all);
         // process contract
-        $contract = $this->getUpsContracts($request_all, true);
+        $contract = $this->getFITExpressRate($request_all, true);
         $resp_data = (array) $contract->getData();
 
         // dd($request_all,$data, $surcharge, $request_all, $resp_data);

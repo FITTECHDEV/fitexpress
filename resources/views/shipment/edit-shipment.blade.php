@@ -394,16 +394,12 @@
                                                 code="{{ $country->CountCode }}"
                                                 isd="{{ $country->ISDCode }}"
                                                 surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                ServiceProviderCode="{{ $country->ServiceProviderCode}}"
-                                                ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                 @if ($country->CountCode == 'KE') selected @endif>{{ $country->CountryName }}</option>
                                         @else
                                             <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
                                                 code="{{ $country->CountCode }}"
                                                 isd="{{ $country->ISDCode }}"
                                                 surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                ServiceProviderCode="{{ $country->ServiceProviderCode}}"
-                                                ServiceProviderID="{{ $country->ServiceProviderID }}"
                                                 @if (old('shipToCountryOrTerritory', $ship_to_party_details->Country) == $country->CountryName) selected @endif>
                                                 {{ $country->CountryName }}</option>
                                         @endif
@@ -418,9 +414,6 @@
                                     value="{{ old('shipToCountryID', $ship_to_party_details->CountryID) }}">
                                 <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
                                     value="{{ old('shipToCountryCode', $ship_to_party_details->CountryCode) }}">
-
-                                    <input type="hidden" name="ServiceProviderID" id="ServiceProviderID" value="{{ old('ServiceProviderID') }}">
-                                    <input type="hidden" name="ServiceProviderCode" id="ServiceProviderCode" value="{{ old('ServiceProviderCode') }}">
 
                                     <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
                                 @error('shipToCountryOrTerritory')
@@ -1204,8 +1197,6 @@
         $("#shipToCountryID").val(shipTo.attr('id'));
         $("#shipToCountryCode").val(shipTo.attr('code'));
 
-        $("#ServiceProviderID").val(shipTo.attr('ServiceProviderID'));
-        $("#ServiceProviderCode").val(shipTo.attr('ServiceProviderCode'));
 
 
         $(".shipFromProvinceStateLocal").on('change', function(){

@@ -196,7 +196,7 @@ Route::get('/shipment/create/{shipmentType}/{waybillNo?}', [App\Http\Controllers
 
 Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 'deletePackage'])->name('deletePackage');
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
-Route::get('get-ups-contracts', [App\Http\Controllers\ShipmentController::class, 'getUpsContracts'])->name('shipment.getUpsContracts');
+Route::get('get-fitexpress-rates', [App\Http\Controllers\ShipmentController::class, 'getFITExpressRate'])->name('shipment.getFITExpressRate');
 Route::get('/tracking/{shipment_id}', [ShipmentController::class, 'track'])->middleware('auth');
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
@@ -371,11 +371,11 @@ Route::group(['middleware' => 'auth'], function () {
 
             // $awb_label_name = $fileName . '-AWB-label(s).pdf';
             // if (\request()->has('multiple') && \request()->multiple) {
-
+    
             //     $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
             //     $awb_label_remote_url = $disk->url($awb_label_url);
             //     if (!$disk->exists($awb_label_url)) {
-
+    
             //         // get file names form packagedetails
             //         // get the shipment info id get its packages with awbfile name
             //         $db_filenames = DB::table('FIT_ExpressShipmentInfo')
@@ -385,7 +385,7 @@ Route::group(['middleware' => 'auth'], function () {
             //             ->where('FIT_ExpressProductDetails.IsDeleted', 0)
             //             ->whereNull('FIT_ExpressProductDetails.DeletedOn')
             //             ->pluck('AWBFileName');
-
+    
 
             //         if ($subDir == 'AWB') {
             //             // abort(404);
@@ -394,7 +394,7 @@ Route::group(['middleware' => 'auth'], function () {
             //                 foreach ($db_filenames as $key => $db_filename) {
             //                     $url = 'KE-UPS/AWB/' . $db_filename;
             //                     $remoteUrl = $disk->url($url);
-
+    
             //                     $pdf->AddPage();
             //                     $pdf->Image($remoteUrl, 2, 2, 206, 144);
             //                 }
@@ -407,7 +407,7 @@ Route::group(['middleware' => 'auth'], function () {
             //                 Alert::warning($e->getMessage());
             //                 return redirect()->back();
             //             }
-
+    
             //             return false;
             //         }
             //     } else {
@@ -418,7 +418,7 @@ Route::group(['middleware' => 'auth'], function () {
             //     }
             //     return false;
             // }
-
+    
             $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
 
             if (!$disk->exists($remoteFilePath)) {
@@ -443,19 +443,19 @@ Route::group(['middleware' => 'auth'], function () {
             //         Alert::info('File Not Found !');
             //         return redirect()->back();
             //     }
-
+    
 
             // }
-
+    
             // if (in_array('pdf', explode('.', $fileName))) {
-
+    
             //     if ($disk->exists($remoteFilePath)) {
             //         return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
             //             'Content-Type' => 'application/pdf',
             //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
             //         ]);
             //     } else {
-
+    
             //         // if it is receipt
             //         if ($subDir == 'Receipt') {
             //             // todo: redirect to it test route with shipment id.
@@ -464,20 +464,20 @@ Route::group(['middleware' => 'auth'], function () {
             //             // Alert::info("Kindly Contact Support. !!");
             //             return redirect()->route('manual.receipt', $shipment_id->Id);
             //         }
-
+    
             //         // upload file
             //         Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
-
+    
             //         return Response::make(file_get_contents($fileName), 200, [
             //             'Content-Type' => 'application/pdf',
             //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
             //         ]);
             //     }
             // }
-
+    
 
             // $remoteUrl = $disk->url($remoteFilePath);
-
+    
             // if ($subDir == 'AWB') {
             //     // array(148 , 210)
             //     $pdf = new FPDF('L', 'mm', array(148, 210));
@@ -491,14 +491,14 @@ Route::group(['middleware' => 'auth'], function () {
             //     exit;
             //     return false;
             // }
-
+    
             // if ($subDir != 'Others') {
             //     return Response::make(file_get_contents($remoteUrl), 200, [
             //         'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
             //         'Content-Disposition' => 'inline; filename="' . $fileName . '"'
             //     ]);
             // }
-
+    
             // return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
         }
     );
@@ -549,7 +549,7 @@ Route::group(['middleware' => 'auth'], function () {
             }
             $remoteUrl = $disk->url($remoteFilePath);
             //Anchor: convert file to pdf for awb
-
+    
             return Response::make(file_get_contents($remoteUrl), 200, [
                 'Content-Type' => (true) ? 'blob' : 'application/pdf',
                 'Content-Disposition' => 'inline; filename="' . $fileName . '"'
@@ -1519,131 +1519,131 @@ Route::get('/localreceipt', function () {
     // $key = 200;
     // for ($i = 0; $i < 400; $i++) {
 
-        // abort(404);
-        $shipmentID = '5BC5C90D-7BCF-4B57-97DD-C9B11CBB2507';
+    // abort(404);
+    $shipmentID = '5BC5C90D-7BCF-4B57-97DD-C9B11CBB2507';
 
-        $shipment = FIT_ExpressShipmentInfo::join(
-            'FIT_ExpressPartyDetails AS SF',
-            function ($shipFromJoin) {
-                $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-                $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+    $shipment = FIT_ExpressShipmentInfo::join(
+        'FIT_ExpressPartyDetails AS SF',
+        function ($shipFromJoin) {
+            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+        }
+    )->join(
+            'FIT_ExpressPartyDetails AS ST',
+            function ($shipToJoin) {
+                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
             }
         )->join(
-                'FIT_ExpressPartyDetails AS ST',
-                function ($shipToJoin) {
-                    $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                    $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-                }
-            )->join(
-                'FIT_ExpressPaymentDetails AS PD',
-                function ($paymentDetailsJoin) {
-                    $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-                }
-            )->join(
-                'FIT_ExpressProductDetails AS PRD',
-                function ($productDetailsJoin) {
-                    $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-                }
-            )
-            ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
-            ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-            ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
-            ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-            ->whereNull('PRD.DeletedOn')
-            ->where('PRD.IsDeleted', 0)
-            ->where('PRD.IsActive', 1)
-            ->select([
-                'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
-                'FIT_ExpressShipmentInfo.CreatedOn as CreatedOn',
-                'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
-                'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
-                'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
-                'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
-                'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
-                'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
-                'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
-                'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
-                'SF.CompanyName AS ShipFromCompanyName',
-                // 'SF.CompanyName AS ShipFromCompanyName',
-                'SF.ShipFromAttentionName AS ShipFromAttentionName',
-                'SF.AddressLine1 AS ShipFromAddressLine1',
-                'SF.AddressLine2 AS ShipFromAddressLine2',
-                'SF.PinCode AS ShipFromPinCode',
-                'SF.City AS ShipFromCity',
-                'SF.Province AS ShipFromProvince',
-                'SF.ProvinceCode AS ShipFromProvinceCode',
-                'SF.CountryCode AS ShipFromCountryCode',
-                'SF.Country AS ShipFromCountry',
-                'SF.ContractEmailID AS ShipFromContractEmailID',
-                'SF.ContactPhoneNoCode AS ShipFromContactPhoneNoCode',
-                'SF.ContactPhoneNo AS ShipFromContactPhoneNo',
-                'ST.CompanyName AS ShipToCompanyName',
-                // 'ST.CompanyName AS ShipToCompanyName',
-                'ST.ShipFromAttentionName AS ShipToAttentionName',
-                'ST.AddressLine1 AS ShipToAddressLine1',
-                'ST.AddressLine2 AS ShipToAddressLine2',
-                'ST.PinCode AS ShipToPinCode',
-                'ST.City AS ShipToCity',
-                'ST.Province AS ShipToProvince',
-                'ST.ProvinceCode AS ShipToProvinceCode',
-                'ST.Country AS ShipToCountry',
-                'ST.CountryCode AS ShipToCountryCode',
-                'ST.ContractEmailID AS ShipToContractEmailID',
-                'ST.ContactPhoneNoCode AS ShipToContactPhoneNoCode',
-                'ST.ContactPhoneNo AS ShipToContactPhoneNo',
-            ])->first();
+            'FIT_ExpressPaymentDetails AS PD',
+            function ($paymentDetailsJoin) {
+                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+            }
+        )->join(
+            'FIT_ExpressProductDetails AS PRD',
+            function ($productDetailsJoin) {
+                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+            }
+        )
+        ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
+        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+        ->whereNull('PRD.DeletedOn')
+        ->where('PRD.IsDeleted', 0)
+        ->where('PRD.IsActive', 1)
+        ->select([
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+            'FIT_ExpressShipmentInfo.CreatedOn as CreatedOn',
+            'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+            'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
+            'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
+            'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
+            'SF.CompanyName AS ShipFromCompanyName',
+            // 'SF.CompanyName AS ShipFromCompanyName',
+            'SF.ShipFromAttentionName AS ShipFromAttentionName',
+            'SF.AddressLine1 AS ShipFromAddressLine1',
+            'SF.AddressLine2 AS ShipFromAddressLine2',
+            'SF.PinCode AS ShipFromPinCode',
+            'SF.City AS ShipFromCity',
+            'SF.Province AS ShipFromProvince',
+            'SF.ProvinceCode AS ShipFromProvinceCode',
+            'SF.CountryCode AS ShipFromCountryCode',
+            'SF.Country AS ShipFromCountry',
+            'SF.ContractEmailID AS ShipFromContractEmailID',
+            'SF.ContactPhoneNoCode AS ShipFromContactPhoneNoCode',
+            'SF.ContactPhoneNo AS ShipFromContactPhoneNo',
+            'ST.CompanyName AS ShipToCompanyName',
+            // 'ST.CompanyName AS ShipToCompanyName',
+            'ST.ShipFromAttentionName AS ShipToAttentionName',
+            'ST.AddressLine1 AS ShipToAddressLine1',
+            'ST.AddressLine2 AS ShipToAddressLine2',
+            'ST.PinCode AS ShipToPinCode',
+            'ST.City AS ShipToCity',
+            'ST.Province AS ShipToProvince',
+            'ST.ProvinceCode AS ShipToProvinceCode',
+            'ST.Country AS ShipToCountry',
+            'ST.CountryCode AS ShipToCountryCode',
+            'ST.ContractEmailID AS ShipToContractEmailID',
+            'ST.ContactPhoneNoCode AS ShipToContactPhoneNoCode',
+            'ST.ContactPhoneNo AS ShipToContactPhoneNo',
+        ])->first();
 
-        // create new PDF document
-        $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
+    // create new PDF document
+    $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
-        // set document information
-        $pdf->SetCreator(PDF_CREATOR);
-        $pdf->SetAuthor('Freight In Time');
-        $pdf->SetTitle('Shipment AWB');
-        $pdf->SetSubject('Air Waybill');
-        $pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
+    // set document information
+    $pdf->SetCreator(PDF_CREATOR);
+    $pdf->SetAuthor('Freight In Time');
+    $pdf->SetTitle('Shipment AWB');
+    $pdf->SetSubject('Air Waybill');
+    $pdf->SetKeywords('Freight, Shipment, Shipping, AWB, Airwaybill');
 
-        // remove default header/footer
-        $pdf->setPrintHeader(false);
-        $pdf->setPrintFooter(false);
-        $pdf->setFontSubsetting(false);
-        // set default monospaced font
-        // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+    // remove default header/footer
+    $pdf->setPrintHeader(false);
+    $pdf->setPrintFooter(false);
+    $pdf->setFontSubsetting(false);
+    // set default monospaced font
+    // $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 
-        // set margins
-        $pdf->SetMargins(3, 2, 2, false);
+    // set margins
+    $pdf->SetMargins(3, 2, 2, false);
 
-        // set image scale factor
-        $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+    // set image scale factor
+    $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
-        // set font
-        $pdf->SetFont('times', '', 9);
-        $pdf->SetAutoPageBreak(False, 0);
-        // add a page
-        $pdf->AddPage();
+    // set font
+    $pdf->SetFont('times', '', 9);
+    $pdf->SetAutoPageBreak(False, 0);
+    // add a page
+    $pdf->AddPage();
 
-        $style = array(
-            'position' => 'C',
-            'align' => '',
-            'stretch' => true,
-            'fitwidth' => true,
-            'cellfitalign' => '',
-            'border' => false,
-            'hpadding' => 'auto',
-            'vpadding' => 'auto',
-            'fgcolor' => array(0, 0, 0),
-            'bgcolor' => array(),
-            //247, 249, 250
-            'text' => true,
-            'font' => 'helvetica',
-            'fontsize' => 8,
-            'stretchtext' => 4
-        );
+    $style = array(
+        'position' => 'C',
+        'align' => '',
+        'stretch' => true,
+        'fitwidth' => true,
+        'cellfitalign' => '',
+        'border' => false,
+        'hpadding' => 'auto',
+        'vpadding' => 'auto',
+        'fgcolor' => array(0, 0, 0),
+        'bgcolor' => array(),
+        //247, 249, 250
+        'text' => true,
+        'font' => 'helvetica',
+        'fontsize' => 8,
+        'stretchtext' => 4
+    );
 
-        // $track_receipt_no = 'KEM23' . str_pad(++$key, 4, "0", STR_PAD_LEFT);
-        $awb_number = $shipment->UPSShipmentNo;
-        // dd($shipment);
-        $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
+    // $track_receipt_no = 'KEM23' . str_pad(++$key, 4, "0", STR_PAD_LEFT);
+    $awb_number = $shipment->UPSShipmentNo;
+    // dd($shipment);
+    $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
     $html = '
         <table style="margin-bottom: 0px;">
             <tr>
@@ -1775,17 +1775,17 @@ Route::get('/localreceipt', function () {
         </table>';
 
 
-        // output the HTML content
-        $pdf->writeHTML($html, true, false, true, false, '');
+    // output the HTML content
+    $pdf->writeHTML($html, true, false, true, false, '');
 
-        $local_awb_file_name = $awb_number . '-AWB-label(s).pdf';
-        $local_file_path = public_path('invoices/' . $local_awb_file_name);
-        // Close and output PDF document
-        $pdf->Output($local_file_path, 'F');
-        // upload file to azure
-        Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
-        // delete local path
-        File::delete($local_file_path);
+    $local_awb_file_name = $awb_number . '-AWB-label(s).pdf';
+    $local_file_path = public_path('invoices/' . $local_awb_file_name);
+    // Close and output PDF document
+    $pdf->Output($local_file_path, 'F');
+    // upload file to azure
+    Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
+    // delete local path
+    File::delete($local_file_path);
     // }
 });
 
@@ -2063,7 +2063,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
             $countries = Aramex::fetchCountries();
 
             // $cities = Aramex::fetchCities('AE');
-
+    
             $amman = Aramex::validateAddress([
                 'line1' => '',
                 // optional (Passing it is recommended)

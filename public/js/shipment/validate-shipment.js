@@ -597,10 +597,6 @@ $(() => {
     /*get selected shipto country*/
     let shipToCountryOrTerritoryoption = $('#shipToCouantryOrTerritory option:selected');
     let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
-    let ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
-    let ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
-    $("#ServiceProviderID").val(ServiceProviderID);
-    $("#ServiceProviderCode").val(ServiceProviderCode);
     //  defaults for edit shipment operation
     setCountryPhoneCode(shipToCountryCode);
     // setZipcodeValidation(shipToCountryOrTerritoryoption);
@@ -616,8 +612,6 @@ $(() => {
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
 
-        ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
-        ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
 
         populateCitites(shipToCountryCode);
 
@@ -627,9 +621,6 @@ $(() => {
 
         $('#shipToCountryID').val(id);
         $('#shipToCountryCode').val(shipToCountryCode);
-
-        $("#ServiceProviderID").val(ServiceProviderID);
-        $("#ServiceProviderCode").val(ServiceProviderCode);
 
         if (jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0) {
             /*show the required asteric on province/Status*/
@@ -722,7 +713,7 @@ $(() => {
             data: { "country_code": countrycode },
             dataType: 'json',
             success: function (response) {
-                console.log(response);
+                /*console.log(response);*/
                 $("#shipToCityList").empty();
 
                 $.each(response, function (key, valueObj) {
@@ -749,7 +740,7 @@ $(() => {
             type: 'GET',
             success: function (response) {
                 response.forEach(element => {
-                    console.log(element)
+                    /*console.log(element)*/
                     /*Selected option*/
                     let selected = (element.CountCode == code) ? 'selected' : '';
                     /*Append the list to the shipto selecte*/
@@ -849,7 +840,7 @@ $(() => {
 
     /* Initialize the leaveStep event*/
     $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
-        console.log('leaving ' + currentStepIndex);
+        /*console.log('leaving ' + currentStepIndex);*/
 
         if (((currentStepIndex == 0 && stepDirection === 'forward'))) {
             let validStepOne = validateStepOne();
@@ -898,7 +889,7 @@ $(() => {
 
                 let st = $("#serviceType").val();
                 let process_contract = processContract(st);
-
+                /*console.log(process_contract);*/
                 if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
@@ -908,6 +899,8 @@ $(() => {
                             text: 'Kindly check ship from and ship to Information and ensure Packages are added.',
                             icon: 'warning'
                         });
+
+                        // $('#smartWizard').goToStep(3);
                     }
                     return false;
                 }
@@ -1017,7 +1010,8 @@ $(() => {
             'ClientCode': $('#shippersAccountNumber').val(),
             'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() : $('#shipFromCountryCode').val(),
             'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
-            'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
+            // 'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
+            'ServiceClass': 'ExpSaver',
             'ServiceType': (ServiceType == "ExportManual") ? 'Export' : ServiceType,
             'WeightinKG': parseFloat(wt),
             'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
@@ -1033,7 +1027,7 @@ $(() => {
         /* console.log(data); */
         $('.overlay').show();
         $.ajax({
-            url: '/get-ups-contracts',
+            url: '/get-fitexpress-rates',
             type: 'get',
             async: true,
             "data": data,
@@ -1773,7 +1767,7 @@ $(() => {
             type: 'get',
             success: function (res) {
                 let response = res[0];
-                console.log(response);
+                /*console.log(response);*/
                 if (response != undefined) {
                     /*$('#shippersAccountNumber').val(response.Code);*/
                     $('#shipFromName').val(response.Name);
