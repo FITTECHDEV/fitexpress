@@ -1017,9 +1017,9 @@ Route::get('/scm', function () {
                     </UnitRate>
                     <OrderDetails>
                         <ExpiryDate />
-                        <CountryOfManufacturing />
-                        <SKULineNo>' . $data->SKULineNo . '</SKULineNo>
-                        <BatchNo />
+                        <CountryOfManufacturing/>';
+                $row_xml .= (count($booking_data) > 1) ? '<SKULineNo>' . $data->SKULineNo . '-0' . ++$key . '</SKULineNo>' : '<SKULineNo>' . $data->SKULineNo . '</SKULineNo>';
+                $row_xml .= ' <BatchNo/>
                     </OrderDetails>
                 </Product>';
             }
@@ -1515,12 +1515,12 @@ Route::get('shipment_test', function () {
 });
 
 Route::get('/localreceipt', function () {
-    // abort(404);
+    abort(404);
     // $key = 200;
     // for ($i = 0; $i < 400; $i++) {
 
         // abort(404);
-        $shipmentID = '5BC5C90D-7BCF-4B57-97DD-C9B11CBB2507';
+        $shipmentID = 'D61DB4A3-0EBB-4471-85E0-FB1CD4BF230C';
 
         $shipment = FIT_ExpressShipmentInfo::join(
             'FIT_ExpressPartyDetails AS SF',
