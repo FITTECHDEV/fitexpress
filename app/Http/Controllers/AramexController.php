@@ -13,10 +13,10 @@ class AramexController extends Controller
     {
         $data = $request->all();
         try {
-
+//  dd($data);
             $response = Aramex::validateAddress($data);
 
-
+            // dd($response);
             if (property_exists($response, 'error')) {
 
                 return response()->json(['status' => 0, 'message' => $response->errors->Notification->Message], 200);

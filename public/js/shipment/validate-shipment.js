@@ -607,8 +607,8 @@ $(() => {
 
         setCountryPhoneCode($('#shipToCountryOrTerritory option:selected').attr('code'));
 
-        setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
-        /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
+        /*// setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
+         surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
 
@@ -922,13 +922,13 @@ $(() => {
     function validateAramexAddress(updateStatus) {
         let address = {
             'line1': $('#shipToAddressLineOne').val(), // optional (Passing it is recommended)
-            'line2': $('#shipToAddressLineOne').val(), // optional
+            'line2': $('#shipToAddressLineTwo').val(), // optional
             'line3': '', // optional
             'country_code': $('#shipToCountryOrTerritory option:selected').attr('code'),
             'postal_code': $('#shipToPostalZipCode').val(), // optional
             'city': $('#shipToCity').val(),
         };
-        /* console.log(address);*/
+        console.log(address);/**/
         /*  disable the next button */
         $('.overlay').show();
         $.ajax({
@@ -938,7 +938,7 @@ $(() => {
             data: address,
             dataType: 'json',
             success: function (response) {
-                /* console.log(response); */
+                console.log(response); /**/
                 $('.overlay').hide();
                 if (response.status == 1) {
                     status = true;
@@ -1343,19 +1343,19 @@ $(() => {
             /*validation = true;$('#msg_ship_to_postal_code').text('');*/
         }
         /*max min validation*/
-        let minVal = shipToPostalZipCodeVal.prop('min');
-        let maxVal = shipToPostalZipCodeVal.prop('max');
-        let inputCodeVal = shipToPostalZipCodeVal.val().length;
-        if (minVal > 0 || maxVal > 0) {
-            if ((inputCodeVal < minVal) || (inputCodeVal > maxVal)) {
-                validation = false;
-                shipToPostalZipCodeVal.addClass('is-invalid');
-                $('#msg_ship_to_postal_code').html('<small>Min length: ' + minVal + ' Max length: ' + maxVal + '</small>');
-            } else {
-                shipToPostalZipCodeVal.removeClass('is-invalid');
-                $('#msg_ship_to_postal_code').text('');
-            }
-        }
+        // let minVal = shipToPostalZipCodeVal.prop('min');
+        // let maxVal = shipToPostalZipCodeVal.prop('max');
+        // let inputCodeVal = shipToPostalZipCodeVal.val().length;
+        // if (minVal > 0 || maxVal > 0) {
+        //     if ((inputCodeVal < minVal) || (inputCodeVal > maxVal)) {
+        //         validation = false;
+        //         shipToPostalZipCodeVal.addClass('is-invalid');
+        //         $('#msg_ship_to_postal_code').html('<small>Min length: ' + minVal + ' Max length: ' + maxVal + '</small>');
+        //     } else {
+        //         shipToPostalZipCodeVal.removeClass('is-invalid');
+        //         $('#msg_ship_to_postal_code').text('');
+        //     }
+        // }
 
 
         /*Ship to phoneno validation*/

@@ -371,11 +371,11 @@ Route::group(['middleware' => 'auth'], function () {
 
             // $awb_label_name = $fileName . '-AWB-label(s).pdf';
             // if (\request()->has('multiple') && \request()->multiple) {
-    
+
             //     $awb_label_url = 'KE-UPS/AWB/' . $awb_label_name;
             //     $awb_label_remote_url = $disk->url($awb_label_url);
             //     if (!$disk->exists($awb_label_url)) {
-    
+
             //         // get file names form packagedetails
             //         // get the shipment info id get its packages with awbfile name
             //         $db_filenames = DB::table('FIT_ExpressShipmentInfo')
@@ -385,7 +385,7 @@ Route::group(['middleware' => 'auth'], function () {
             //             ->where('FIT_ExpressProductDetails.IsDeleted', 0)
             //             ->whereNull('FIT_ExpressProductDetails.DeletedOn')
             //             ->pluck('AWBFileName');
-    
+
 
             //         if ($subDir == 'AWB') {
             //             // abort(404);
@@ -394,7 +394,7 @@ Route::group(['middleware' => 'auth'], function () {
             //                 foreach ($db_filenames as $key => $db_filename) {
             //                     $url = 'KE-UPS/AWB/' . $db_filename;
             //                     $remoteUrl = $disk->url($url);
-    
+
             //                     $pdf->AddPage();
             //                     $pdf->Image($remoteUrl, 2, 2, 206, 144);
             //                 }
@@ -407,7 +407,7 @@ Route::group(['middleware' => 'auth'], function () {
             //                 Alert::warning($e->getMessage());
             //                 return redirect()->back();
             //             }
-    
+
             //             return false;
             //         }
             //     } else {
@@ -418,7 +418,7 @@ Route::group(['middleware' => 'auth'], function () {
             //     }
             //     return false;
             // }
-    
+
             $remoteFilePath = 'KE-UPS/' . $subDir . '/' . $fileName;
 
             if (!$disk->exists($remoteFilePath)) {
@@ -443,19 +443,19 @@ Route::group(['middleware' => 'auth'], function () {
             //         Alert::info('File Not Found !');
             //         return redirect()->back();
             //     }
-    
+
 
             // }
-    
+
             // if (in_array('pdf', explode('.', $fileName))) {
-    
+
             //     if ($disk->exists($remoteFilePath)) {
             //         return Response::make(file_get_contents($disk->url($remoteFilePath)), 200, [
             //             'Content-Type' => 'application/pdf',
             //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
             //         ]);
             //     } else {
-    
+
             //         // if it is receipt
             //         if ($subDir == 'Receipt') {
             //             // todo: redirect to it test route with shipment id.
@@ -464,20 +464,20 @@ Route::group(['middleware' => 'auth'], function () {
             //             // Alert::info("Kindly Contact Support. !!");
             //             return redirect()->route('manual.receipt', $shipment_id->Id);
             //         }
-    
+
             //         // upload file
             //         Storage::disk('azure')->put($remoteFilePath, file_get_contents($fileName));
-    
+
             //         return Response::make(file_get_contents($fileName), 200, [
             //             'Content-Type' => 'application/pdf',
             //             'Content-Disposition' => 'inline; filename="' . $fileName . '"'
             //         ]);
             //     }
             // }
-    
+
 
             // $remoteUrl = $disk->url($remoteFilePath);
-    
+
             // if ($subDir == 'AWB') {
             //     // array(148 , 210)
             //     $pdf = new FPDF('L', 'mm', array(148, 210));
@@ -491,14 +491,14 @@ Route::group(['middleware' => 'auth'], function () {
             //     exit;
             //     return false;
             // }
-    
+
             // if ($subDir != 'Others') {
             //     return Response::make(file_get_contents($remoteUrl), 200, [
             //         'Content-Type' => ($subDir == 'AWB') ? 'blob' : 'application/pdf',
             //         'Content-Disposition' => 'inline; filename="' . $fileName . '"'
             //     ]);
             // }
-    
+
             // return $disk->download($remoteFilePath, $fileName, ['Content-Type' => 'blob']);
         }
     );
@@ -549,7 +549,7 @@ Route::group(['middleware' => 'auth'], function () {
             }
             $remoteUrl = $disk->url($remoteFilePath);
             //Anchor: convert file to pdf for awb
-    
+
             return Response::make(file_get_contents($remoteUrl), 200, [
                 'Content-Type' => (true) ? 'blob' : 'application/pdf',
                 'Content-Disposition' => 'inline; filename="' . $fileName . '"'
@@ -1017,9 +1017,9 @@ Route::get('/scm', function () {
                     </UnitRate>
                     <OrderDetails>
                         <ExpiryDate />
-                        <CountryOfManufacturing />
-                        <SKULineNo>' . $data->SKULineNo . '</SKULineNo>
-                        <BatchNo />
+                        <CountryOfManufacturing/>';
+                $row_xml .= (count($booking_data) > 1) ? '<SKULineNo>' . $data->SKULineNo . '-0' . ++$key . '</SKULineNo>' : '<SKULineNo>' . $data->SKULineNo . '</SKULineNo>';
+                $row_xml .= ' <BatchNo/>
                     </OrderDetails>
                 </Product>';
             }
@@ -1515,12 +1515,12 @@ Route::get('shipment_test', function () {
 });
 
 Route::get('/localreceipt', function () {
-    // abort(404);
+    abort(404);
     // $key = 200;
     // for ($i = 0; $i < 400; $i++) {
 
-    // abort(404);
-    $shipmentID = '5BC5C90D-7BCF-4B57-97DD-C9B11CBB2507';
+        // abort(404);
+        $shipmentID = 'D61DB4A3-0EBB-4471-85E0-FB1CD4BF230C';
 
     $shipment = FIT_ExpressShipmentInfo::join(
         'FIT_ExpressPartyDetails AS SF',
@@ -2063,7 +2063,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
             $countries = Aramex::fetchCountries();
 
             // $cities = Aramex::fetchCities('AE');
-    
+
             $amman = Aramex::validateAddress([
                 'line1' => '',
                 // optional (Passing it is recommended)
