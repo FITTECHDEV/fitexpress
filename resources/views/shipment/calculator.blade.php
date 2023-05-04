@@ -467,7 +467,8 @@
                 /*$('#shipFromProvinceStateCode').val()*/
                 dest = $('#shipToCountryCode option:selected').val(),
                 /*$('#shipToProvinceStateCode').val()*/
-                docType = $('#documentType option:selected').val(),
+                // docType = $('#documentType option:selected').val(),
+                docType = 'ExpSaver',
                 chgWeight = $('#chargeableWeight').val(),
                 sur = 0,
                 // surchargeType = '',
