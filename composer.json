@@ -16,7 +16,7 @@
         "dompdf/dompdf": "^1.2",
         "fruitcake/laravel-cors": "^2.0",
         "gabrielbull/ups-api": "^2.0",
-        "guzzlehttp/guzzle": "^7.4",
+        "guzzlehttp/guzzle": "^7.5",
         "http-interop/http-factory-guzzle": "^1.2",
         "laravel/framework": "^8.54",
         "laravel/sanctum": "^2.11",

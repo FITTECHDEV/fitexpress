@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fe402576a0a818ee59f0967a4b39ab6b",
+    "content-hash": "0677941db55f56784a364210c3cd1ff2",
     "packages": [
         {
             "name": "academe/laravel-azure-file-storage-driver",

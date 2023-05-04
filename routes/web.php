@@ -7,6 +7,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ProcessingController;
 use App\Mail\ShipmentWeighed;
+use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
@@ -48,134 +49,6 @@ use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Yajra\DataTables\Facades\DataTables;
 
-Route::get('aramex-json', function () {
-    abort(404);
-    $shipmentID = '172B0940-285F-4F41-AD57-CD33A2EB86FA';
-    $shipment = new FIT_ExpressShipmentInfo();
-    $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
-        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
-        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
-    })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
-        $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-        $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-    })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
-        $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-    })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
-        $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-    })->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
-        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
-        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
-        ->whereNull('PRD.DeletedOn')
-        ->where('PRD.IsDeleted', 0)
-        ->where('PRD.IsActive', 1)
-        ->select([
-            'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
-            'FIT_ExpressShipmentInfo.UPSTrackingNo as UPSTrackingNo',
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
-            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
-            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
-            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
-            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
-            'FIT_ExpressShipmentInfo.PaymentTerms as PaymentTerms',
-            'FIT_ExpressShipmentInfo.DocumentType as DocumentType',
-
-            'SF.CompanyName           AS ShipFromCompanyName',
-            'SF.CompanyName           AS ShipFromCompanyName',
-            'SF.ShipFromAttentionName AS ShipFromAttentionName',
-            'SF.AddressLine1          AS ShipFromAddressLine1',
-            'SF.AddressLine2          AS ShipFromAddressLine2',
-            'SF.PinCode               AS ShipFromPinCode',
-            'SF.City                  AS ShipFromCity',
-            'SF.ProvinceCode          AS ShipFromProvinceCode',
-            'SF.CountryCode           AS ShipFromCountryCode',
-            'SF.ContractEmailID       AS ShipFromContractEmailID',
-            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
-            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
-
-            'ST.CompanyName           AS ShipToCompanyName',
-            'ST.ShipFromAttentionName AS ShipToAttentionName',
-            'ST.AddressLine1          AS ShipToAddressLine1',
-            'ST.AddressLine2          AS ShipToAddressLine2',
-            'ST.PinCode               AS ShipToPinCode',
-            'ST.City                  AS ShipToCity',
-            'ST.ProvinceCode          AS ShipToProvinceCode',
-            'ST.CountryCode           AS ShipToCountryCode',
-            'ST.ContractEmailID       AS ShipToContractEmailID',
-            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
-            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
-        ])->first();
-
-    $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipmentID)
-        ->where('IsDeleted', 0)
-        ->where('IsActive', 1)
-        ->whereNull('DeletedOn')
-        ->select([
-            'Id',
-            'Length AS Length',
-            'Width AS Width',
-            'Height AS Height',
-            'ChgWeight AS ChgWeight',
-            'Packages AS Packages',
-            'PackageType AS PackageType',
-            'Description AS PackageDescription',
-            'ProductReferenceNo1',
-            'ProductReferenceNo2',
-            'ProductBarcodeIndicator',
-            'ProductInsuranceRequired'
-        ])->get();
-
-    $phone = $shipment->ShipFromContactPhoneNoCode . '' . $shipment->ShipFromContactPhoneNo;
-    $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
-
-    dd(json_encode([
-        'shipper' => [
-            'name' => $shipment->ShipFromCompanyName,
-            'email' => $shipment->ShipFromContractEmailID,
-            'phone' => $phone,
-            'cell_phone' => $phone,
-            'country_code' => $shipment->ShipFromCountryCode,
-            'city' => $shipment->ShipFromCity,
-            'zip_code' => $shipment->ShipFromPinCode,
-            'line1' => $shipment->ShipFromAddressLine1,
-            'line2' => $shipment->ShipFromAddressLine2,
-            'line3' => NULL,
-        ],
-        'consignee' => [
-            'name' => $shipment->ShipToAttentionName,
-            'company' => $shipment->ShipToCompanyName,
-            'email' => $shipment->ShipToContractEmailID,
-            'phone' => $phone2,
-            'cell_phone' => $phone2,
-            'country_code' => $shipment->ShipToCountryCode,
-            'city' => $shipment->ShipToCity,
-            'zip_code' => $shipment->ShipToPinCode,
-            'line1' => $shipment->ShipToAddressLine1,
-            'line2' => $shipment->ShipToAddressLine2,
-            'line3' => NULL,
-        ],
-        'shipping_date_time' => time() + 50000,
-        'due_date' => time() + 60000,
-        'comments' => NULL,
-        'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM' : NULL,
-        'pickup_location' => 'at reception',
-        // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
-        'product_type' => $shipment->getAramexDocumentType($shipment->TotalChgWeight)[0],
-        'customs_value_amount' => $shipment->getAramexDocumentType($shipment->TotalChgWeight)[1],
-        // 'payment_type' => ($shipment->PaymentTerms == 'P/P' ? 'P' : ''), // P/P or F/D
-        'pickup_guid' => NULL,
-        'weight' => $shipment->TotalChgWeight,
-        'number_of_pieces' => $shipment->TotalPackages,
-        'description' => $shipment->GoodsDescription,
-        'reference1' => $shipmentPackages[0]->ProductReferenceNo1,
-        'reference2' => $shipmentPackages[0]->ProductReferenceNo2,
-        'foreign_hawb' => null,
-        'shipper_reference' => $shipment->UPSShipmentNo,
-        'consignee_reference' => null
-
-    ]));
-
-});
 
 Auth::routes(['register' => false]);
 
@@ -662,6 +535,139 @@ Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
 /**
  * TEST ROUTES
  */
+Route::get('fedex-test', function () {
+    $fedex = new Fedex();
+    dd($fedex->processShipmentFedex());
+});
+Route::get('aramex-json', function () {
+    abort(404);
+    $shipmentID = '172B0940-285F-4F41-AD57-CD33A2EB86FA';
+    $shipment = new FIT_ExpressShipmentInfo();
+    $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+        $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+        $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+    })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+        $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+        $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+    })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+        $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+    })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+        $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+    })->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
+        ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+        ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+        ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+        ->whereNull('PRD.DeletedOn')
+        ->where('PRD.IsDeleted', 0)
+        ->where('PRD.IsActive', 1)
+        ->select([
+            'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
+            'FIT_ExpressShipmentInfo.UPSTrackingNo as UPSTrackingNo',
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+            'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+            'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+            'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+            'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+            'FIT_ExpressShipmentInfo.PaymentTerms as PaymentTerms',
+            'FIT_ExpressShipmentInfo.DocumentType as DocumentType',
+
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.CompanyName           AS ShipFromCompanyName',
+            'SF.ShipFromAttentionName AS ShipFromAttentionName',
+            'SF.AddressLine1          AS ShipFromAddressLine1',
+            'SF.AddressLine2          AS ShipFromAddressLine2',
+            'SF.PinCode               AS ShipFromPinCode',
+            'SF.City                  AS ShipFromCity',
+            'SF.ProvinceCode          AS ShipFromProvinceCode',
+            'SF.CountryCode           AS ShipFromCountryCode',
+            'SF.ContractEmailID       AS ShipFromContractEmailID',
+            'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
+            'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
+
+            'ST.CompanyName           AS ShipToCompanyName',
+            'ST.ShipFromAttentionName AS ShipToAttentionName',
+            'ST.AddressLine1          AS ShipToAddressLine1',
+            'ST.AddressLine2          AS ShipToAddressLine2',
+            'ST.PinCode               AS ShipToPinCode',
+            'ST.City                  AS ShipToCity',
+            'ST.ProvinceCode          AS ShipToProvinceCode',
+            'ST.CountryCode           AS ShipToCountryCode',
+            'ST.ContractEmailID       AS ShipToContractEmailID',
+            'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
+            'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+        ])->first();
+
+    $shipmentPackages = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipmentID)
+        ->where('IsDeleted', 0)
+        ->where('IsActive', 1)
+        ->whereNull('DeletedOn')
+        ->select([
+            'Id',
+            'Length AS Length',
+            'Width AS Width',
+            'Height AS Height',
+            'ChgWeight AS ChgWeight',
+            'Packages AS Packages',
+            'PackageType AS PackageType',
+            'Description AS PackageDescription',
+            'ProductReferenceNo1',
+            'ProductReferenceNo2',
+            'ProductBarcodeIndicator',
+            'ProductInsuranceRequired'
+        ])->get();
+
+    $phone = $shipment->ShipFromContactPhoneNoCode . '' . $shipment->ShipFromContactPhoneNo;
+    $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
+
+    dd(json_encode([
+        'shipper' => [
+            'name' => $shipment->ShipFromCompanyName,
+            'email' => $shipment->ShipFromContractEmailID,
+            'phone' => $phone,
+            'cell_phone' => $phone,
+            'country_code' => $shipment->ShipFromCountryCode,
+            'city' => $shipment->ShipFromCity,
+            'zip_code' => $shipment->ShipFromPinCode,
+            'line1' => $shipment->ShipFromAddressLine1,
+            'line2' => $shipment->ShipFromAddressLine2,
+            'line3' => NULL,
+        ],
+        'consignee' => [
+            'name' => $shipment->ShipToAttentionName,
+            'company' => $shipment->ShipToCompanyName,
+            'email' => $shipment->ShipToContractEmailID,
+            'phone' => $phone2,
+            'cell_phone' => $phone2,
+            'country_code' => $shipment->ShipToCountryCode,
+            'city' => $shipment->ShipToCity,
+            'zip_code' => $shipment->ShipToPinCode,
+            'line1' => $shipment->ShipToAddressLine1,
+            'line2' => $shipment->ShipToAddressLine2,
+            'line3' => NULL,
+        ],
+        'shipping_date_time' => time() + 50000,
+        'due_date' => time() + 60000,
+        'comments' => NULL,
+        'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM' : NULL,
+        'pickup_location' => 'at reception',
+        // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
+        'product_type' => $shipment->getAramexDocumentType($shipment->TotalChgWeight)[0],
+        'customs_value_amount' => $shipment->getAramexDocumentType($shipment->TotalChgWeight)[1],
+        // 'payment_type' => ($shipment->PaymentTerms == 'P/P' ? 'P' : ''), // P/P or F/D
+        'pickup_guid' => NULL,
+        'weight' => $shipment->TotalChgWeight,
+        'number_of_pieces' => $shipment->TotalPackages,
+        'description' => $shipment->GoodsDescription,
+        'reference1' => $shipmentPackages[0]->ProductReferenceNo1,
+        'reference2' => $shipmentPackages[0]->ProductReferenceNo2,
+        'foreign_hawb' => null,
+        'shipper_reference' => $shipment->UPSShipmentNo,
+        'consignee_reference' => null
+
+    ]));
+
+});
+
 Route::get('/download-upload-aramex', function () {
     abort(404);
 
