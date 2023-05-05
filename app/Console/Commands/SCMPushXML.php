@@ -295,7 +295,7 @@ class SCMPushXML extends Command
         foreach ($booking_data as $key => $data) {
             $row_xml .= '<Product>
                                     <Action>' . $data->ProductAction . '</Action>
-                                    <ProductCode>' . $data->ProductCode . '</ProductCode>
+                                    <ProductCode>' . $data->ProductCode .'</ProductCode>
                                     <ProductDescription>' . $data->ProductDescription . '</ProductDescription>
                                     <Quantity>
                                         <Value>' . $data->Package . '</Value>
@@ -319,9 +319,9 @@ class SCMPushXML extends Command
                                     </UnitRate>
                                     <OrderDetails>
                                         <ExpiryDate/>
-                                        <CountryOfManufacturing/>
-                                        <SKULineNo>' . $data->SKULineNo . '</SKULineNo>
-                                        <BatchNo/>
+                                        <CountryOfManufacturing/>';
+                                       $row_xml .= (count($booking_data) > 1 ) ? '<SKULineNo>' . $data->SKULineNo . '-0'.++$key.'</SKULineNo>' : '<SKULineNo>' . $data->SKULineNo . '</SKULineNo>';
+                                       $row_xml .= ' <BatchNo/>
                                     </OrderDetails>
                                 </Product>';
         }

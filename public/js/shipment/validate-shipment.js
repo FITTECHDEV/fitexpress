@@ -597,10 +597,6 @@ $(() => {
     /*get selected shipto country*/
     let shipToCountryOrTerritoryoption = $('#shipToCouantryOrTerritory option:selected');
     let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
-    let ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
-    let ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
-    $("#ServiceProviderID").val(ServiceProviderID);
-    $("#ServiceProviderCode").val(ServiceProviderCode);
     //  defaults for edit shipment operation
     setCountryPhoneCode(shipToCountryCode);
     // setZipcodeValidation(shipToCountryOrTerritoryoption);
@@ -611,13 +607,11 @@ $(() => {
 
         setCountryPhoneCode($('#shipToCountryOrTerritory option:selected').attr('code'));
 
-        setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
-        /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
+        /*// setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
+         surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
         shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
 
-        ServiceProviderID = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderID');
-        ServiceProviderCode = $('#shipToCountryOrTerritory option:selected').attr('ServiceProviderCode');
 
         populateCitites(shipToCountryCode);
 
@@ -627,9 +621,6 @@ $(() => {
 
         $('#shipToCountryID').val(id);
         $('#shipToCountryCode').val(shipToCountryCode);
-
-        $("#ServiceProviderID").val(ServiceProviderID);
-        $("#ServiceProviderCode").val(ServiceProviderCode);
 
         if (jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0) {
             /*show the required asteric on province/Status*/
@@ -722,7 +713,7 @@ $(() => {
             data: { "country_code": countrycode },
             dataType: 'json',
             success: function (response) {
-                console.log(response);
+                /*console.log(response);*/
                 $("#shipToCityList").empty();
 
                 $.each(response, function (key, valueObj) {
@@ -749,7 +740,7 @@ $(() => {
             type: 'GET',
             success: function (response) {
                 response.forEach(element => {
-                    console.log(element)
+                    /*console.log(element)*/
                     /*Selected option*/
                     let selected = (element.CountCode == code) ? 'selected' : '';
                     /*Append the list to the shipto selecte*/
@@ -849,7 +840,7 @@ $(() => {
 
     /* Initialize the leaveStep event*/
     $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
-        console.log('leaving ' + currentStepIndex);
+        /*console.log('leaving ' + currentStepIndex);*/
 
         if (((currentStepIndex == 0 && stepDirection === 'forward'))) {
             let validStepOne = validateStepOne();
@@ -898,7 +889,7 @@ $(() => {
 
                 let st = $("#serviceType").val();
                 let process_contract = processContract(st);
-
+                /*console.log(process_contract);*/
                 if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
@@ -908,6 +899,8 @@ $(() => {
                             text: 'Kindly check ship from and ship to Information and ensure Packages are added.',
                             icon: 'warning'
                         });
+
+                        // $('#smartWizard').goToStep(3);
                     }
                     return false;
                 }
@@ -929,13 +922,13 @@ $(() => {
     function validateAramexAddress(updateStatus) {
         let address = {
             'line1': $('#shipToAddressLineOne').val(), // optional (Passing it is recommended)
-            'line2': $('#shipToAddressLineOne').val(), // optional
+            'line2': $('#shipToAddressLineTwo').val(), // optional
             'line3': '', // optional
             'country_code': $('#shipToCountryOrTerritory option:selected').attr('code'),
             'postal_code': $('#shipToPostalZipCode').val(), // optional
             'city': $('#shipToCity').val(),
         };
-        /* console.log(address);*/
+        console.log(address);/**/
         /*  disable the next button */
         $('.overlay').show();
         $.ajax({
@@ -945,7 +938,7 @@ $(() => {
             data: address,
             dataType: 'json',
             success: function (response) {
-                /* console.log(response); */
+                console.log(response); /**/
                 $('.overlay').hide();
                 if (response.status == 1) {
                     status = true;
@@ -1017,7 +1010,8 @@ $(() => {
             'ClientCode': $('#shippersAccountNumber').val(),
             'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() : $('#shipFromCountryCode').val(),
             'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
-            'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
+            // 'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
+            'ServiceClass': 'ExpSaver',
             'ServiceType': (ServiceType == "ExportManual") ? 'Export' : ServiceType,
             'WeightinKG': parseFloat(wt),
             'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
@@ -1033,7 +1027,7 @@ $(() => {
         /* console.log(data); */
         $('.overlay').show();
         $.ajax({
-            url: '/get-ups-contracts',
+            url: '/get-fitexpress-rates',
             type: 'get',
             async: true,
             "data": data,
@@ -1349,19 +1343,19 @@ $(() => {
             /*validation = true;$('#msg_ship_to_postal_code').text('');*/
         }
         /*max min validation*/
-        let minVal = shipToPostalZipCodeVal.prop('min');
-        let maxVal = shipToPostalZipCodeVal.prop('max');
-        let inputCodeVal = shipToPostalZipCodeVal.val().length;
-        if (minVal > 0 || maxVal > 0) {
-            if ((inputCodeVal < minVal) || (inputCodeVal > maxVal)) {
-                validation = false;
-                shipToPostalZipCodeVal.addClass('is-invalid');
-                $('#msg_ship_to_postal_code').html('<small>Min length: ' + minVal + ' Max length: ' + maxVal + '</small>');
-            } else {
-                shipToPostalZipCodeVal.removeClass('is-invalid');
-                $('#msg_ship_to_postal_code').text('');
-            }
-        }
+        // let minVal = shipToPostalZipCodeVal.prop('min');
+        // let maxVal = shipToPostalZipCodeVal.prop('max');
+        // let inputCodeVal = shipToPostalZipCodeVal.val().length;
+        // if (minVal > 0 || maxVal > 0) {
+        //     if ((inputCodeVal < minVal) || (inputCodeVal > maxVal)) {
+        //         validation = false;
+        //         shipToPostalZipCodeVal.addClass('is-invalid');
+        //         $('#msg_ship_to_postal_code').html('<small>Min length: ' + minVal + ' Max length: ' + maxVal + '</small>');
+        //     } else {
+        //         shipToPostalZipCodeVal.removeClass('is-invalid');
+        //         $('#msg_ship_to_postal_code').text('');
+        //     }
+        // }
 
 
         /*Ship to phoneno validation*/
@@ -1773,7 +1767,7 @@ $(() => {
             type: 'get',
             success: function (res) {
                 let response = res[0];
-                console.log(response);
+                /*console.log(response);*/
                 if (response != undefined) {
                     /*$('#shippersAccountNumber').val(response.Code);*/
                     $('#shipFromName').val(response.Name);
