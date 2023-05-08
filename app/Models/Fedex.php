@@ -177,7 +177,7 @@ class Fedex extends Model
                             "phoneNumber" => $shipmentData->ShipToContactPhoneNoCode . '' . $shipmentData->ShipToContactPhoneNo, # "9018328595"
                             "companyName" => $shipmentData->ShipToCompanyName
                         ],
-                        "deliveryInstructions" => "Contact on delivery"
+                        // "deliveryInstructions" => "Contact on delivery"
                     ]
                 ],
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION", # "CONTACT_FEDEX_TO_SCHEDULE" "DROPOFF_AT_FEDEX_LOCATION" "USE_SCHEDULED_PICKUP"
@@ -258,7 +258,6 @@ class Fedex extends Model
                 "totalPackageCount" => intval($shipmentData->TotalPackages) ?? 1,
                 "requestedPackageLineItems" => $this->createPackagesJson($packageDetails),
             ],
-
             "labelResponseOptions" => "LABEL",
             "accountNumber" => [
                 "value" => config('fedex.shipping_account')
@@ -1090,10 +1089,9 @@ class Fedex extends Model
                 "value" => config('fedex.shipping_account')
             ],
             "labelResponseOptions" => "LABEL",
-            // "shipAction" => "CONFIRM",
+            "shipAction" => "CONFIRM",
             "processingOptionType" => "ALLOW_ASYNCHRONOUS",
-            // "oneLabelAtATime" => true
-
+            "oneLabelAtATime" => true
         ];
 
         // dd($shipmentData, $packageDetails, $shipment);
@@ -1135,7 +1133,7 @@ class Fedex extends Model
 
         $valid_shipment = $this->validateFedexShipment($shipment_data);
 
-        // dd($valid_shipment);
+        dd($valid_shipment);
 
         // if (!$valid_shipment[0]) {
         //     return [false, $valid_shipment[1]];
