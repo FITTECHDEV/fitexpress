@@ -901,8 +901,9 @@ class ShipmentController extends Controller
         $sp = $shipment->ServiceProviderCode;
 
         // dd($sp);
+        $reaponse = [false, 'Shipment Not Pushed To Service Provider', null];
 
-        switch ($sp) {
+        switch ($sp){
             case 'ARA':
                 FIT_ExpressShipmentInfo::where('id', $shipment->id)->update([
                     'UPSTrackingNo' => uniqid(),
@@ -924,16 +925,17 @@ class ShipmentController extends Controller
                 // $this->processShipmentAramex($shipment, $shipmentPackages, $waybillNo);
                 break;
             case 'FED':
-                $this->processShipmentFED($shipment, $shipmentPackages, $waybillNo);
+                return $this->processShipmentFED($shipment, $shipmentPackages, $waybillNo);
                 break;
             case 'UPS':
-                $this->processShipmentUPS($shipment->id);
+                return $this->processShipmentUPS($shipment->id);
                 break;
             default:
+                return [false, 'Shipment Not Pushed To Service Provider', null];
                 break;
         }
 
-        return [true, ''];
+        // return [false, 'Shipment Not Pushed To Service Provider', null];
     }
 
     public function processShipmentFED($shipment, $shipmentPackages, $waybillNo = null)
@@ -950,12 +952,7 @@ class ShipmentController extends Controller
 
         $shipment = $fedex->processShipmentFedex($shipment, $shipmentPackages, $waybillNo);
 
-        if (!$shipment[0]) {
-
-            return [false, $shipment[1], ''];
-        }
-
-        return [true, $shipment[1], ''];
+        return $shipment;
     }
 
     public function processShipmentAramex($shipment, $shipmentPackages, $ref = null)
