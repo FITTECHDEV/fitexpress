@@ -303,6 +303,8 @@ class ShipmentController extends Controller
         $packageSummary = [];
         $packages = [];
 
+        // dd($request, $packageSummary, $packages);
+
         // check and valdate the waybill number
 
         // file vlaidation
@@ -838,6 +840,8 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.PaymentTerms as PaymentTerms',
                 'FIT_ExpressShipmentInfo.DocumentType as DocumentType',
                 'FIT_ExpressShipmentInfo.ServiceProviderCode as ServiceProviderCode',
+                'FIT_ExpressShipmentInfo.TotalDeclaredValue as TotalDeclaredValue',
+                'FIT_ExpressShipmentInfo.TotalDeclaredValueCurr as TotalDeclaredValueCurr',
 
                 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.CompanyName           AS ShipFromCompanyName',
@@ -881,7 +885,12 @@ class ShipmentController extends Controller
                 'ProductReferenceNo1',
                 'ProductReferenceNo2',
                 'ProductBarcodeIndicator',
-                'ProductInsuranceRequired'
+                'ProductInsuranceRequired',
+                'DeclaredValue',
+                'DeclaredValueCurr',
+                'UOMWeight',
+                'UOMDimensions',
+                'PackageTrackingNo'
             ])->get();
 
         if ($shipment->UPSTrackingNo != "") {
@@ -2059,6 +2068,7 @@ class ShipmentController extends Controller
             'AWBFilePath' => 'KE-UPS/AWB/' . $local_awb_file_name,
             'PackageTrackingNo' => $awb_number,
             'AWBFileName' => $local_awb_file_name,
+            'PackageTrackingNo' => $awb_number
         ]);
 
         // process document

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Exception;
+use Faker\Core\Number;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use File;
@@ -34,134 +35,204 @@ class Fedex extends Model
         }
     }
 
+    public function createPackagesJson($packageDetails)
+    {
+        $packages = [];
+        foreach ($packageDetails as $key => $packageObject) {
+            $package = [
+                "sequenceNumber" => ++$key,
+                "subPackagingType" => "PACKAGE",
+                // "customerReferences" => [
+                //     [
+                //         "customerReferenceType" => "INVOICE_NUMBER",
+                //         "value" => ""
+                //     ],
+                //     [
+                //         "customerReferenceType" => "P_O_NUMBER",
+                //         "value" => ""
+                //     ],
+                //     [
+                //         "customerReferenceType" => "CUSTOMER_REFERENCE",
+                //         "value" => ""
+                //     ]
+                // ],
+                "declaredValue" => [
+                    "amount" => floatval($packageObject->DeclaredValue) ?? 0.00,
+                    "currency" => $packageObject->DeclaredValueCurr ?? "USD"
+                ],
+                "weight" => [
+                    "units" => $packageObject->UOMWeight ?? "KG",
+                    "value" => floatval($packageObject->ChgWeight)
+                ],
+                "dimensions" => [
+                    "length" => floatval($packageObject->Length),
+                    "width" => floatval($packageObject->Width),
+                    "height" => floatval($packageObject->Height),
+                    "units" => $packageObject->UOMDimensions ?? "CM"
+                ],
+                "itemDescriptionForClearance" => $packageObject->PackageDescription,
+                // "contentRecord" => [
+                //     [
+                //         "itemNumber" => "2876",
+                //         "receivedQuantity" => 256,
+                //         "description" => "Description",
+                //         "partNumber" => "456"
+                //     ]
+                // ],
+                "itemDescription" => $packageObject->PackageDescription,
+                "trackingNumber" => $packageObject->PackageTrackingNo
+            ];
+            array_push($packages, $package);
+        }
+
+        return $packages;
+    }
+
     public function createShipmentJson($shipmentData, $packageDetails, $waybillNo = null)
     {
 
         $from_address_line_2 = null;
-        if($shipmentData->ShipFromAddressLine2 != null){
+        if ($shipmentData->ShipFromAddressLine2 != null) {
             $from_address_line_2 = $shipmentData->ShipFromAddressLine2;
         }
         $shipment = [
+            "mergeLabelDocOption" => "LABELS_ONLY",
             "requestedShipment" => [
+                "shipDatestamp" => Carbon::now()->format('Y-m-d'),
+                "totalDeclaredValue" => [
+                    "amount" => floatval($shipmentData->TotalDeclaredValue),
+                    "currency" => $shipmentData->TotalDeclaredValueCurr
+                ],
                 "shipper" => [
                     "address" => [
-                        "city" => $shipmentData->ShipFromCity, # "MEMPHIS",
-                        "stateOrProvinceCode" => $shipmentData->ShipFromCountryCode, #"TN",
+                        "streetLines" => [
+                            ucwords($shipmentData->ShipFromAddressLine1), #"ELDAMA PEPONI ROAD",
+                            $from_address_line_2 #"WESTLANDS KENYA"
+                        ],
+                        "city" => ucwords($shipmentData->ShipFromCity), # "MEMPHIS",
+                        "stateOrProvinceCode" => $shipmentData->ShipFromProvinceCode ?? "KE-30", #"TN",
                         "postalCode" => $shipmentData->ShipFromPinCode, # "38116",
                         "countryCode" =>  $shipmentData->ShipFromCountryCode, # "US",
-                        "residential" => false,
-                        "streetLines" => [
-                            $shipmentData->ShipFromAddressLine1, #"ELDAMA PEPONI ROAD",
-                            $from_address_line_2 #"WESTLANDS KENYA"
-                        ]
+                        "residential" => true
                     ],
                     "contact" => [
-                        "personName" => $shipmentData->ShipFromAttentionName, #"SALES ADMIN",
-                        "phoneNumber" => $shipmentData->ShipFromContactPhoneNo , # 9018328595,
+                        "personName" => trim($shipmentData->ShipFromAttentionName), #"SALES ADMIN",
+                        "emailAddress" => $shipmentData->ShipFromContractEmailID,
+                        "phoneExtension" => str_replace("+", "", $shipmentData->ShipFromContactPhoneNoCode),
+                        "phoneNumber" => $shipmentData->ShipFromContactPhoneNoCode . '' . $shipmentData->ShipFromContactPhoneNo, # 9018328595,
                         "companyName" => $shipmentData->ShipFromCompanyName, # "FREIGHT IN TIME"
                     ]
                 ],
                 "recipients" => [
                     [
-                        "contact" => [
-                            "personName" => $shipmentData->ShipToAttentionName, # "MAKENA INDUSTRIES",
-                            "phoneNumber" => $shipmentData->ShipToContactPhoneNo, # "9018328595"
-                        ],
                         "address" => [
                             "streetLines" => [
                                 $shipmentData->ShipToAddressLine1, # "MAKENA LANE 56",
                                 $shipmentData->ShipToAddressLine2 ?? null, # "RECIPIENTADDRESSLINE2",
                                 # "RECIPIENTADDRESSLINE3"
                             ],
-                            "city" => $shipmentData->ShipToCity,# "RECIPIENTCITY",
-                            "stateOrProvinceCode" => $shipmentData->ShipToProvinceCode ?? null, # Data->"",
-                            "postalCode" => $shipmentData->ShipToProvinceCode, # "1000",
+                            "city" => $shipmentData->ShipToCity, # "RECIPIENTCITY",
+                            "stateOrProvinceCode" => $shipmentData->ShipToProvinceCode ?? "MH", # "",
+                            "postalCode" => $shipmentData->ShipToPinCode, # "1000",
                             "countryCode" => $shipmentData->ShipToCountryCode, # "BE",
-                            "residential" => true
-                        ]
+                            "residential" => false
+                        ],
+                        "contact" => [
+                            "personName" => $shipmentData->ShipToAttentionName, # "MAKENA INDUSTRIES",
+                            "emailAddress" => $shipmentData->ShipToContractEmailID,
+                            "phoneExtension" => str_replace("+", "", $shipmentData->ShipToContactPhoneNoCode) ?? "",
+                            "phoneNumber" => $shipmentData->ShipToContactPhoneNoCode . '' . $shipmentData->ShipToContactPhoneNo, # "9018328595"
+                            "companyName" => $shipmentData->ShipToCompanyName
+                        ],
+                        "deliveryInstructions" => "Contact on delivery"
                     ]
                 ],
-                "shipDatestamp" => Carbon::now()->format('Y-m-d'),
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION", # "CONTACT_FEDEX_TO_SCHEDULE" "DROPOFF_AT_FEDEX_LOCATION" "USE_SCHEDULED_PICKUP"
-                "serviceType" => "INTERNATIONAL_PRIORITY", # FEDEX_INTERNATIONAL_PRIORITY_EXPRESS, FEDEX_INTERNATIONAL_PRIORITY, FEDEX_REGIONAL_ECONOMY, FEDEX_REGIONAL_ECONOMY_FREIGHT
+                "serviceType" => "FEDEX_REGIONAL_ECONOMY", # FEDEX_INTERNATIONAL_PRIORITY_EXPRESS, FEDEX_INTERNATIONAL_PRIORITY, FEDEX_REGIONAL_ECONOMY, FEDEX_REGIONAL_ECONOMY_FREIGHT
                 "packagingType" => "YOUR_PACKAGING",
-                "blockInsightVisibility" => false,
+                "totalWeight" => floatval(number_format($shipmentData->TotalChgWeight, 1)),
                 "shippingChargesPayment" => [
                     "paymentType" => "SENDER"
                 ],
-                "customsClearanceDetail" => [
-                    "totalCustomsValue" => [
-                        "amount" => "0",
-                        "currency" => "USD"
-                    ],
-                    "documentContent" => "DOCUMENTS_ONLY",
-                    "dutiesPayment" => [
-                        "paymentType" => "SENDER", # "SENDER" "RECIPIENT" "THIRD_PARTY" "COLLECT"
-                        "payor" => [
-                            "responsibleParty" => [
-                                "accountNumber" => [
-                                    "value" => config('fedex.shipping_account')
-                                ]
-                            ]
-                        ]
-                    ],
-                    "commodities" => [
+                "emailNotificationDetail" => [
+                    "aggregationType" => "PER_SHIPMENT",
+                    "emailNotificationRecipients" => [
                         [
-                            "description" => $shipmentData->GoodsDescription, # "videoCamera",
-                            "harmonizedCode" => "",
-                            "countryOfManufacture" => "",
-                            "numberOfPieces" => $shipmentData->TotalPackages, # "1",
-                            "weight" => [
-                                "value" => $shipmentData->TotalChgWeight, # "20",
-                                "units" => "KG", # "LB"
-                            ],
-                            "quantity" => "", # "1",
-                            "quantityUnits" => "", "PCS",
-                            "unitPrice" => [
-                                "amount" => "",# "100",
-                                "currency" => "", # "USD"
-                            ],
-                            "customsValue" => [
-                                "amount" => "0",# "100",
-                                "currency" => "USD"
+                            "name" => "Fit Express Shipment Notification",
+                            "emailNotificationRecipientType" => "OTHER",
+                            "emailAddress" => "it3@freight-in-time.com",
+                            "notificationFormatType" => "HTML",
+                            "notificationType" => "EMAIL",
+                            "locale" => "en_US",
+                            "notificationEventType" => [
+                                "ON_DELIVERY",
+                                "ON_EXCEPTION",
+                                "ON_SHIPMENT"
                             ]
+                        ]
+                    ],
+                    "personalMessage" => "This is Fedex Shipment Notification intended for Showing shipment delivery exception and on shipment information."
+                ],
+                "customsClearanceDetail" => [
+                    "regulatoryControls" => "NOT_IN_FREE_CIRCULATION",
+                    "commercialInvoice" => [
+                        "commoditites" => [
+                            [
+                                "customsValue" => [
+                                    "amount" => 0.0,
+                                    "currency" => "USD"
+                                ],
+                                "desctiption" => $shipmentData->GoodsDescription
+                            ],
                         ]
                     ]
                 ],
+                "blockInsightVisibility" => false,
                 "labelSpecification" => [
+                    "labelFormatType" => "COMMON2D ",
+                    "labelOrder" => "SHIPPING_LABEL_FIRST",
+                    "printedLabelOrigin" => [
+                        "address" => [
+                            "streetLines" => [
+                                $shipmentData->ShipFromAddressLine1, #"ELDAMA PEPONI ROAD",
+                                $from_address_line_2 #"WESTLANDS KENYA"
+                            ],
+                            "city" => $shipmentData->ShipFromCity, # "MEMPHIS",
+                            // "stateOrProvinceCode" => $shipmentData->ShipFromCountryCode, #"TN",
+                            "postalCode" => $shipmentData->ShipFromPinCode, # "38116",
+                            "countryCode" =>  $shipmentData->ShipFromCountryCode, # "US",
+                            "residential" => false
+                        ],
+                        "contact" => [
+                            "personName" => trim($shipmentData->ShipFromAttentionName), #"SALES ADMIN",
+                            "emailAddress" => $shipmentData->ShipFromContractEmailID,
+                            "phoneExtension" => str_replace("+", "", $shipmentData->ShipFromContactPhoneNoCode),
+                            "phoneNumber" => $shipmentData->ShipFromContactPhoneNoCode . '' . $shipmentData->ShipFromContactPhoneNo, # 9018328595,
+                            "companyName" => $shipmentData->ShipFromCompanyName, # "FREIGHT IN TIME"
+                            // "faxNumber" => ""
+                        ]
+                    ],
+                    "labelStockType" => "PAPER_4X6", # "PAPER_4X6" "PAPER_4X675" "PAPER_4X8" "PAPER_4X9" "PAPER_7X475" "PAPER_85X11_BOTTOM_HALF_LABEL" "PAPER_85X11_TOP_HALF_LABEL" "PAPER_LETTER" "STOCK_4X675_LEADING_DOC_TAB" "STOCK_4X8" "STOCK_4X9_LEADING_DOC_TAB" "STOCK_4X6" "STOCK_4X675_TRAILING_DOC_TAB" "STOCK_4X9_TRAILING_DOC_TAB" "STOCK_4X9" "STOCK_4X85_TRAILING_DOC_TAB" "STOCK_4X105_TRAILING_DOC_TAB"
+                    "labelRotation" => "NONE", # "LEFT" "RIGHT" "UPSIDE_DOWN" "NONE"
                     "imageType" => "PDF", # "ZPLII" "EPL2" "PDF" "PNG"
-                    "labelStockType" => "PAPER_7X475", # "PAPER_4X6" "PAPER_4X675" "PAPER_4X8" "PAPER_4X9" "PAPER_7X475" "PAPER_85X11_BOTTOM_HALF_LABEL" "PAPER_85X11_TOP_HALF_LABEL" "PAPER_LETTER" "STOCK_4X675_LEADING_DOC_TAB" "STOCK_4X8" "STOCK_4X9_LEADING_DOC_TAB" "STOCK_4X6" "STOCK_4X675_TRAILING_DOC_TAB" "STOCK_4X9_TRAILING_DOC_TAB" "STOCK_4X9" "STOCK_4X85_TRAILING_DOC_TAB" "STOCK_4X105_TRAILING_DOC_TAB"
-                    "labelRotation" => "NONE",# "LEFT" "RIGHT" "UPSIDE_DOWN" "NONE"
+                    "labelPrintingOrientation" => "TOP_EDGE_OF_TEXT_FIRST",
+                    "returnedDispositionDetail" => true # email sent with label if true
                 ],
-                "requestedPackageLineItems" => [
-                    [
-                        "physicalPackaging" => "FEDEX_PAK",
-                        "weight" => [
-                            "units" => "LB",
-                            "value" => $shipmentData->TotalChgWeight
-                        ],
-                        "dimensions"=> [
-                            "length" => 100,
-                            "width" => 50,
-                            "height" => 30,
-                            "units" => "CM"
-                        ],
-                        "declaredValue"=> [
-                            "amount"=> 12.45,
-                            "currency"=> "USD"
-                        ],
-                    ]
-                ]
+                "totalPackageCount" => intval($shipmentData->TotalPackages) ?? 1,
+                "requestedPackageLineItems" => $this->createPackagesJson($packageDetails),
             ],
+
+            "labelResponseOptions" => "LABEL",
             "accountNumber" => [
                 "value" => config('fedex.shipping_account')
             ],
-            "labelResponseOptions" => "LABEL",
+            "shipAction" => "CONFIRM",
             "processingOptionType" => "ALLOW_ASYNCHRONOUS",
             "oneLabelAtATime" => true
         ];
 
-        dd($shipmentData, $packageDetails, $shipment);
+        // dd($shipmentData, $packageDetails, $shipment);
+        return $shipment;
     }
 
     public function validateFedexShipment($shipment_data)
@@ -171,9 +242,9 @@ class Fedex extends Model
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->generateToken()[1],
         ])->post(
-                config('fedex.validate_shipment_url'),
-                $shipment_data
-            );
+            config('fedex.validate_shipment_url'),
+            $shipment_data
+        );
         if ($response->successful()) {
             return [
                 (count((array) $response->object()->output) > 0) ? false : true,
@@ -184,6 +255,8 @@ class Fedex extends Model
             return [
                 $response->ok(),
                 $response->object()->errors[0]->code,
+                $response,
+                $response->object(),
                 $shipment_data
             ];
         }
@@ -197,7 +270,7 @@ class Fedex extends Model
 
         $valid_shipment = $this->validateFedexShipment($shipment_data);
 
-        // dd($valid_shipment);
+        dd($valid_shipment);
 
         if (!$valid_shipment[0]) {
             return [false, $valid_shipment[1]];
@@ -206,11 +279,11 @@ class Fedex extends Model
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->generateToken()[1],
         ])->post(
-                config('fedex.shipping_url'),
-                $valid_shipment[2]
-            );
+            config('fedex.shipping_url'),
+            $valid_shipment[3]
+        );
 
-        // dd($shipment->Id);
+        dd($valid_shipment, $response);
 
         if (!isset($response->object()->errors[0]->code)) {
 
@@ -225,11 +298,10 @@ class Fedex extends Model
             $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
 
             try {
-
                 Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
-
             } catch (Exception $ex) {
                 Log::warning($ex->getMessage());
+                dd($ex->getMessage());
             }
 
 
@@ -261,8 +333,6 @@ class Fedex extends Model
         }
 
         return [false, 'Shipment NOT Created !!', null];
-
-
     }
 
     public function processDocument($data)
@@ -281,15 +351,8 @@ class Fedex extends Model
             $expressDocument->CreatedOn = Carbon::now();
             $expressDocument->LastModifiedOn = Carbon::now();
             $expressDocument->save();
-
         } catch (Exception $th) {
             Log::warning($th->getMessage());
         }
     }
-
-
-
-
-
-
 }

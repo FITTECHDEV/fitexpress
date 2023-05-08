@@ -27,6 +27,7 @@ function addPackage() {
 
     if (packageStatus) {
         let identiclePackages = $('#packageQuantity').val();
+        console.log($('#declaredValueForCarriage').val());
         let package = {
             'packageType': $('#packageType').val(),
             'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
@@ -45,6 +46,9 @@ function addPackage() {
             'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val())).toFixed(3),
             'chargeableWeight': parseFloat(parseFloat($('#chargeableWeight').val())).toFixed(3),
         };
+
+        console.log(package);
+
         for (let index = 0; index < identiclePackages; index++) {
             packages.push(package);
         }
