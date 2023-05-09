@@ -902,28 +902,29 @@ class ShipmentController extends Controller
         $sp = $shipment->ServiceProviderCode;
 
         // dd($sp);
-        $reaponse = [false, 'Shipment Not Pushed To Service Provider', null];
 
         switch ($sp) {
             case 'ARA':
-                FIT_ExpressShipmentInfo::where('id', $shipment->id)->update([
-                    'UPSTrackingNo' => uniqid(),
-                    'ShipmentStatus' => 'Submitted',
-                    'ProcessingStatus' => 'Processed',
-                    'UPSSubmitDate' => \Carbon\Carbon::now(),
-                    'ZPLFileString' => '{}',
-                ]);
+                // FIT_ExpressShipmentInfo::where('id', $shipment->id)->update([
+                //     'UPSTrackingNo' => uniqid(),
+                //     'ShipmentStatus' => 'Submitted',
+                //     'ProcessingStatus' => 'Processed',
+                //     'UPSSubmitDate' => \Carbon\Carbon::now(),
+                //     'ZPLFileString' => '{}',
+                // ]);
 
-                $this->processDocument([
-                    'shipmentID' => $shipment->id,
-                    'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
-                    'description' => 'AramexAWB',
-                    'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
-                    'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
-                    'user' => $user->full_name,
-                ]);
-                return [true, 'Shipment Created !!', ''];
-                // $this->processShipmentAramex($shipment, $shipmentPackages, $waybillNo);
+                // $this->processDocument([
+                //     'shipmentID' => $shipment->id,
+                //     'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                //     'description' => 'AramexAWB',
+                //     'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
+                //     'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
+                //     'user' => $user->full_name,
+                // ]);
+
+                return $this->processShipmentAramex($shipment, $shipmentPackages, $waybillNo);
+
+                // return [true, 'Shipment Created !!', ''];
                 break;
             case 'FED':
                 return $this->processShipmentFED($shipment, $shipmentPackages, $waybillNo);
@@ -944,33 +945,25 @@ class ShipmentController extends Controller
 
         $fedex = new Fedex();
 
-        // $validate_shipment = $fedex->validateFedexShipment($shipment);
+        return $fedex->processShipmentFedex($shipment, $shipmentPackages, $waybillNo);
 
-        // if (!$validate_shipment[0]) {
-
-        //     return [false, $validate_shipment[1], ''];
-        // }
-
-        $shipment = $fedex->processShipmentFedex($shipment, $shipmentPackages, $waybillNo);
-
-        return $shipment;
     }
 
     public function processShipmentAramex($shipment, $shipmentPackages, $ref = null)
     {
-
-        if ($shipment->UPSTrackingNo != "") {
+        // dd($shipment, $shipmentPackages);
+        if ($shipment->UPSTrackingNo != "" || !empty($shipment->UPSTrackingNo)) {
             return [false, 'Shipment Already Submitted To Service Provider', ''];
         }
 
         $phone = $shipment->ShipFromContactPhoneNoCode . '' . $shipment->ShipFromContactPhoneNo;
         $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
-
         try {
 
             $callResponse = Aramex::createShipment([
                 'shipper' => [
-                    'name' => $shipment->ShipFromCompanyName,
+                    'name' => $shipment->ShipFromAttentionName,
+                    'company_name' => $shipment->ShipFromCompanyName,
                     'email' => $shipment->ShipFromContractEmailID,
                     'phone' => $phone,
                     'cell_phone' => $phone,
@@ -983,7 +976,7 @@ class ShipmentController extends Controller
                 ],
                 'consignee' => [
                     'name' => $shipment->ShipToAttentionName,
-                    'company' => $shipment->ShipToCompanyName,
+                    'company_name' => $shipment->ShipToCompanyName,
                     'email' => $shipment->ShipToContractEmailID,
                     'phone' => $phone2,
                     'cell_phone' => $phone2,
@@ -1014,10 +1007,12 @@ class ShipmentController extends Controller
                 'consignee_reference' => null
 
             ]);
-        } catch (Exception $ex) {
 
+        } catch (Exception $ex) {
+            // dd($ex->getMessage());
             return [false, $ex->getMessage()];
         }
+
         if (!empty($callResponse->error)) {
             $errors = [];
             foreach ($callResponse->errors as $errorObject) {
@@ -1036,13 +1031,15 @@ class ShipmentController extends Controller
 
                 $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
                 Storage::disk('azure')->put($remoteFilePath, file_get_contents($labelUrl));
+
             } catch (Exception $ex) {
                 Log::warning($ex->getMessage());
+
             }
 
 
             $this->processDocument([
-                'shipmentID' => $shipment->id,
+                'shipmentID' => $shipment->Id,
                 'pkgId' => $shipmentPackages[0]->Id,
                 'description' => 'AramexAWB',
                 'documentName' => $document_name,
@@ -1053,13 +1050,14 @@ class ShipmentController extends Controller
             $call_response = json_encode($callResponse);
 
             // save the shipment response and no
-            FIT_ExpressShipmentInfo::where('id', $shipment->id)->update([
+            FIT_ExpressShipmentInfo::where('id', $shipment->Id)->update([
                 'UPSTrackingNo' => $shipmentId,
                 'ShipmentStatus' => 'Submitted',
                 'ProcessingStatus' => 'Processed',
                 'UPSSubmitDate' => \Carbon\Carbon::now(),
                 'ZPLFileString' => $call_response,
             ]);
+            // dd($call_response);
 
             return [true, 'Shipment Created !!', $shipmentId];
         }
