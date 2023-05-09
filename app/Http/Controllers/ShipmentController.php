@@ -57,6 +57,8 @@ use Ups\Entity\ItemizedPaymentInformation;
 use Ups\Entity\ShipmentCharge;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Http;
+
 
 class ShipmentController extends Controller
 {
@@ -711,7 +713,6 @@ class ShipmentController extends Controller
                 if (true) {
 
                     $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
-
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
                         'UPSTrackingNo' => uniqid(),
@@ -903,7 +904,7 @@ class ShipmentController extends Controller
         // dd($sp);
         $reaponse = [false, 'Shipment Not Pushed To Service Provider', null];
 
-        switch ($sp){
+        switch ($sp) {
             case 'ARA':
                 FIT_ExpressShipmentInfo::where('id', $shipment->id)->update([
                     'UPSTrackingNo' => uniqid(),
@@ -2665,7 +2666,7 @@ class ShipmentController extends Controller
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
             $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
-            $data['ServiceClass'] = 'ExpSaver';#$packageSummary->docType[0];
+            $data['ServiceClass'] = 'ExpSaver'; #$packageSummary->docType[0];
             $data['ServiceType'] = ucfirst($request->serviceType) == 'ExportManual' ? 'Export' : ucfirst($request->serviceType);
             $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue;
@@ -3098,21 +3099,61 @@ class ShipmentController extends Controller
      */
     public function cancelShipment(Request $request)
     {
+
+        // dd($request);
         // check authorization
-        if (!Auth::user()->userProfile->canCancelShipment() && !empty($request->shipmentID)) {
-            Alert::warning('You are unauthorised to cancel shipmets. !!')->persistent(true, false);
-            return redirect()->back();
+        if (!Auth::user()->can('cancel-shipment')) {
+            // Alert::warning('You are unauthorised to cancel shipmets. !!')->persistent(true, false);
+            return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription'=>'UNAUTHORISED']);
         }
-        /**
-         * 1. cancel UPS >
-         *                  true > cancel SCM
-         *                                     true > cancel local
-         *                  false > update Status [pending_cancel_UPS] > send email () > listen to schedular for updates
-         *                                      false > update Status [pending_cancel_SCM]
-         * ups
-         * scm
-         * local -> id
-         */
+
+        if (empty($request->shipmentID)) {
+            Alert::warning('Request In not properly formatted !!')->persistent(true, false);
+            // return redirect()->back();
+            return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => 'REQUEST NOT PROPERLY FORMATTED !!']);
+        }
+
+        if ($request->serviceProviderCode == 'FED') {
+            $cancel_data =
+                [
+                    "accountNumber" => [
+                        "value" => config('fedex.shipping_account')
+                    ],
+                    "emailShipment" => "false",
+                    "senderCountryCode" => $request->senderCountryCode,
+                    "deletionControl" => "DELETE_ALL_PACKAGES",
+                    "trackingNumber" => $request->shipmentIdentificationNumber
+                ];
+                $fedex = new Fedex();
+
+                $token = $fedex->generateToken();
+
+                if(!$token[0]){
+                    // Alert::warning($token[1])->persistent(true, false);
+                    return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $token[1]]);
+                }
+
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $token[1],
+            ])->put(
+                config('fedex.cancel_url'),
+                $cancel_data
+            );
+            if (!$response->ok()) {
+                return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->errors[0]->code]);
+
+            }
+            // dd($response->successful(), $response->ok(), $response->object());
+
+            if(isset($response->object()->output->cancelledShipment)){
+                if(!$response->object()->output->cancelledShipment){
+                    Log::warning($response->json());
+                    return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->output->message]);
+
+                }
+            }
+
+        }
         try {
             $remarks = [];
             // $ship = new \App\Models\Shipment();
@@ -3145,7 +3186,6 @@ class ShipmentController extends Controller
             // Log::info(json_encode($xml_array_response));
 
             // if ($xml_array_response[0]['Response']['ResponseStatusCode'] == 1) {
-            if (true) {
                 //cancell the shipment on scm
                 // todo: test cacelation on SCM
                 $cancel_status = DB::select(
@@ -3165,9 +3205,13 @@ class ShipmentController extends Controller
                 Log::info($cancel_status[0]->Remark);
 
                 // update shipment status to cancelled
-                $this->udpateVoidedShipment($request->shipmentID, "Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
-                Log::info("Shipment Voided locally.");
-            }
+               $void = $this->udpateVoidedShipment($request->shipmentID, "Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
+
+               Log::info("Shipment Voided locally.");
+
+               if($void){
+                return response()->json(['ResponseStatusCode' => 1, 'ResponseStatusDescription' => "Shipment Cancelled Successfully !!"]);
+               }
             // else {
             //     // Update shipment status
             //     $this->udpateVoidedShipment($request->shipmentID, "PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);
@@ -3310,14 +3354,6 @@ class ShipmentController extends Controller
         $cancelCode = null,
         $cancellID = null
     ) {
-        // if($cancel_reason != null && $cancelCode != null && $cancellID != null){
-        //     DB::table('FIT_ExpressShipmentInfo')->where('Id', $shipmentID)
-        //     ->update([
-        //         'CancelReasonID' => $cancellID,
-        //         'CancelReasonCode' => $cancelCode,
-        //         'CancelReason' => $cancel_reason
-        //     ]);
-        // }
         DB::table('FIT_ExpressShipmentInfo')
             ->where('Id', $shipmentID)
             ->update([
@@ -3330,6 +3366,7 @@ class ShipmentController extends Controller
                 'CancelReasonCode' => $cancelCode,
                 'CancelReason' => $cancel_reason
             ]);
+        return true;
     }
 
     public function confirmLocalWaybilID($waybillID = null)

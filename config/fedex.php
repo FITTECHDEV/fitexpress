@@ -7,5 +7,6 @@ return [
     'client_secret' => env('FEDEX_CLIENT_SECRET', '0608065b1e6f4326ab4ee110baabef88'),
     'shipping_account' => env('FEDEX_SHIPPING_ACCOUNT', '740561073'),
     'validate_shipment_url' => env('FEDEX_VALIDATE_SHIPMENT_URL','https://apis-sandbox.fedex.com/ship/v1/shipments/packages/validate'),
-    'shipping_url' => env('FEDEX_SHIPPING_URL', 'https://apis-sandbox.fedex.com/ship/v1/shipments')
+    'shipping_url' => env('FEDEX_SHIPPING_URL', 'https://apis-sandbox.fedex.com/ship/v1/shipments'),
+    'cancel_url' => env('FEDEX_CANCEL_URL', 'https://apis-sandbox.fedex.com/ship/v1/shipments/cancel'),
 ];

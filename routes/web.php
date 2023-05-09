@@ -533,12 +533,19 @@ Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
 });
 
 /**
+ * FEDEX API ROUTES
+ */
+
+//  Route::get('fedex-cancel', )
+
+/**
  * TEST ROUTES
  */
 Route::get('fedex-test', function () {
     $fedex = new Fedex();
     dd($fedex->processShipmentFedex());
 });
+
 Route::get('aramex-json', function () {
     abort(404);
     $shipmentID = '172B0940-285F-4F41-AD57-CD33A2EB86FA';
