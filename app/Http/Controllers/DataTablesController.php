@@ -76,10 +76,10 @@ class DataTablesController extends Controller
         }
 
         return Datatables::of($shipments)
-            ->editColumn('Shipper', function ($row) {
-                $html = ucwords(strtolower($row->Shipper)) . '<br><small>' . $row->ShipperContactPhoneNoCode . '' . $row->ShipperContactPhoneNo . '</small>';
-                return $html;
-            })
+            // ->editColumn('Shipper', function ($row) {
+            //     $html = ucwords(strtolower(trim($row->Shipper))) . '<br><small>' . $row->ShipperContactPhoneNoCode . '' . $row->ShipperContactPhoneNo . '</small>';
+            //     return $html;
+            // })
             ->editColumn('Chg_Weight', function ($row) {
                 $html = number_format($row->Chg_Weight, 2);
                 return $html;
@@ -88,10 +88,10 @@ class DataTablesController extends Controller
                 $html = number_format($row->Amount, 2);
                 return $html;
             })
-            ->editColumn('Consignee', function ($row) {
-                $html = ucwords(strtolower($row->Consignee)) . '<br><small>' . $row->ConsigneeContactPhoneNoCode . '' . $row->ConsigneeContactPhoneNo . '</small>';
-                return $html;
-            })
+            // ->editColumn('Consignee', function ($row) {
+            //     $html = ucwords(strtolower(trim($row->Consignee))) . '<br><small>' . $row->ConsigneeContactPhoneNoCode . '' . $row->ConsigneeContactPhoneNo . '</small>';
+            //     return $html;
+            // })
             ->editColumn('ShipmentNo', function ($row) use ($user) {
 
                 $process = $user->can('process-shipment');

@@ -426,17 +426,14 @@
                                 if (response.track.length == undefined && response.track.length == 0 ) {
                                 $('#trackingData').append('No Tracking Information');
                                 }else{
-                                $.each(response.track.Value.TrackingResult, function(index, value) {
-                                    // console.log(value.Value.TrackingResult);
-                                // let city = value.ActivityLocation.Address.City ?? '--';
-                                // let status_description = value.Status.StatusType.Description ?? '--';
-                                // let s_date = value.GMTDate;
-                                // let s_time = value.GMTTime;
+                               if (Array.isArray(response.track.Value.TrackingResult)) {
+                                    $.each(response.track.Value.TrackingResult, function(index, value) {
+                                        $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + value.UpdateDateTime.toLocaleString() + '</td></tr>');
 
-                                // var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
-                                    $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + value.UpdateDateTime.toLocaleString() + '</td></tr>');
-
-                                });
+                                    });
+                                } else {
+                                    $('#trackingData').append('<tr><td>' + response.track.Value.TrackingResult.UpdateLocation + '</td><td>' + response.track.Value.TrackingResult.UpdateDescription + '</td><td>' + response.track.Value.TrackingResult.UpdateDateTime.toLocaleString() + '</td></tr>');
+                                }
                             }
                             }
 
@@ -662,3 +659,4 @@
         });
 </script>
 @endsection
+
