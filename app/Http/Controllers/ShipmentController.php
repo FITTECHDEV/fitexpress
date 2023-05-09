@@ -764,7 +764,7 @@ class ShipmentController extends Controller
                         $response = $this->generateCashSale($invoiceShipmentData);
                     } catch (Exception $e) {
                         Log::warning($e->getMessage());
-                        
+
                         Alert::info('Info', 'Generating the receipt ' . $e->getMessage())->persistent(true, false);
 
                         return redirect(URL::signedRoute('shipment.show', [$shipinfoID]));
@@ -2823,8 +2823,8 @@ class ShipmentController extends Controller
             } else {
 
                 $process_shipment = [true, ''];
-                // App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))
-                if (true) {
+
+                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     $process_shipment = $this->processShipment($shipment, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
