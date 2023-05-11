@@ -964,7 +964,7 @@ class ShipmentController extends Controller
         $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
         try {
 
-            $callResponse = Aramex::createShipment([
+            $shipment_data = [
                 'shipper' => [
                     'name' => $shipment->ShipFromAttentionName,
                     'company_name' => $shipment->ShipFromCompanyName,
@@ -1010,7 +1010,9 @@ class ShipmentController extends Controller
                 'shipper_reference' => $ref,
                 'consignee_reference' => null
 
-            ]);
+            ];
+
+            $callResponse = Aramex::createShipment($shipment_data);
 
         } catch (Exception $ex) {
             // dd($ex->getMessage());
@@ -1059,6 +1061,7 @@ class ShipmentController extends Controller
                 'ShipmentStatus' => 'Submitted',
                 'ProcessingStatus' => 'Processed',
                 'UPSSubmitDate' => \Carbon\Carbon::now(),
+                'ShipmentDataSent' => json_encode($shipment_data),
                 'ZPLFileString' => $call_response,
             ]);
             // dd($call_response);
@@ -2238,7 +2241,7 @@ class ShipmentController extends Controller
             ->whereNull('DeletedOn')->where('PartyType', 'shipTo')->first();
         $payment_details = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)
             ->whereNull('DeletedOn')->first();
-            
+
         $shipment_documents = FIT_ExpressDocument::where('ExpressShipmentInfoID', $shipment)
             ->whereNotIn('DocumentType', ['Receipt', 'AWB'])
             ->get();

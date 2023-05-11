@@ -355,6 +355,7 @@ class Fedex extends Model
                         'ShipmentStatus' => 'Submitted',
                         'ProcessingStatus' => 'Processed',
                         'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ShipmentDataSent' => json_encode($shipment_data),
                         'ZPLFileString' => $call_response,
                     ]);
                 }
