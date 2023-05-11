@@ -11,6 +11,8 @@ class FIT_ExpressProductDetail extends Model
 
     protected $table = "FIT_ExpressProductDetails";
 
+    protected $key = 'Id';
+
     protected $fillable = [
         'IsActive',
         'IsDeleted'

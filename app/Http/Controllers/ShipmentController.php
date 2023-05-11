@@ -420,6 +420,7 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
+
         try {
             $shipinfoID = Str::uuid();
 
@@ -456,7 +457,6 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
                 $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
                 $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? null;
-
 
                 // multiple products
                 foreach ($packages as $package) {
@@ -2238,9 +2238,11 @@ class ShipmentController extends Controller
             ->whereNull('DeletedOn')->where('PartyType', 'shipTo')->first();
         $payment_details = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)
             ->whereNull('DeletedOn')->first();
+            
         $shipment_documents = FIT_ExpressDocument::where('ExpressShipmentInfoID', $shipment)
             ->whereNotIn('DocumentType', ['Receipt', 'AWB'])
             ->get();
+
         $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipment)
             ->where('IsActive', 1)
             ->where('IsDeleted', 0)
@@ -2541,6 +2543,9 @@ class ShipmentController extends Controller
                 'SurchargeType' => ($request->surchargeType) ?? '',
             ]);
 
+            // delete existing products
+            // FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)->delete();
+
             //*update product details
             foreach ($packages as $package) {
                 if (empty($package->Id)) {
@@ -2609,6 +2614,7 @@ class ShipmentController extends Controller
                     ]);
                 }
             }
+            // dd(FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)->get());
             //* update party FROM
             FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipFrom')->update([
@@ -2824,25 +2830,26 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                //    if(true){
                     $process_shipment = $this->processShipment($shipment, $creation[2]);
-                } else if ($authUser->can('process-shipment')) {
-                    FIT_ExpressShipmentInfo::where('id', $shipment)->update([
-                        'UPSTrackingNo' => uniqid(),
-                        'ShipmentStatus' => 'Submitted',
-                        'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => \Carbon\Carbon::now(),
-                        'ZPLFileString' => '{}',
-                    ]);
-                    $this->processDocument([
-                        'shipmentID' => $shipment,
-                        'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
-                        'description' => 'AramexAWB',
-                        'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
-                        'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
-                        'user' => $authUser->full_name,
-                    ]);
-                }
+                // } else if ($authUser->can('process-shipment')) {
+                //     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
+                //         'UPSTrackingNo' => uniqid(),
+                //         'ShipmentStatus' => 'Submitted',
+                //         'ProcessingStatus' => 'Processed',
+                //         'UPSSubmitDate' => \Carbon\Carbon::now(),
+                //         'ZPLFileString' => '{}',
+                //     ]);
+                //     $this->processDocument([
+                //         'shipmentID' => $shipment,
+                //         'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                //         'description' => 'AramexAWB',
+                //         'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
+                //         'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
+                //         'user' => $authUser->full_name,
+                //     ]);
+                // }
 
 
                 if (!$process_shipment[0]) {

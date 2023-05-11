@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use Exception;
-use Faker\Core\Number;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use File;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File as FacadesFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -37,12 +36,14 @@ class Fedex extends Model
 
     public function createPackagesJson($packageDetails)
     {
+        // dd($packageDetails);
         $packages = [];
         foreach ($packageDetails as $key => $packageObject) {
             $package = [
+                "groupPackageCount" => 1,
                 // "sequenceNumber" => ++$key,
-                "subPackagingType" => "PACKAGE",
-                "physicalPackaging" => 'YOUR_PACKAGING',
+                // "subPackagingType" => "PACKAGE",
+                // "physicalPackaging" => 'YOUR_PACKAGING',
                 // "customerReferences" => [
                 //     [
                 //         "customerReferenceType" => "INVOICE_NUMBER",
@@ -65,12 +66,12 @@ class Fedex extends Model
                     "units" => $packageObject->UOMWeight ?? "KG",
                     "value" => floatval($packageObject->ChgWeight)
                 ],
-                "dimensions" => [
-                    "length" => floatval($packageObject->Length),
-                    "width" => floatval($packageObject->Width),
-                    "height" => floatval($packageObject->Height),
-                    "units" => $packageObject->UOMDimensions ?? "CM"
-                ],
+                // "dimensions" => [
+                //     "length" => floatval($packageObject->Length),
+                //     "width" => floatval($packageObject->Width),
+                //     "height" => floatval($packageObject->Height),
+                //     "units" => $packageObject->UOMDimensions ?? "CM"
+                // ],
                 // "itemDescriptionForClearance" => $packageObject->PackageDescription,
                 // "contentRecord" => [
                 //     [
@@ -81,9 +82,9 @@ class Fedex extends Model
                 //     ]
                 // ],
                 // "itemDescription" => $packageObject->PackageDescription,
-                "trackingNumber" => $packageObject->PackageTrackingNo
+                // "trackingNumber" => $packageObject->PackageTrackingNo
             ];
-            array_push($packages, $package);
+            array_push($packages, (object)$package);
         }
 
         return $packages;
@@ -101,7 +102,7 @@ class Fedex extends Model
                     "countryOfManufacture" => "US",
                     "numberOfPieces" => "1",
                     "weight" => [
-                        "value" => $packageDetail->ChgWeight,
+                        "value" => floatval($packageDetail->ChgWeight),
                         "units" => "KG"
                     ],
                     "quantity" => "1",
@@ -111,7 +112,7 @@ class Fedex extends Model
                         "currency" => "USD"
                     ],
                     "customsValue" => [
-                        "amount" => $packageDetail->DeclaredValue,
+                        "amount" => floatval($packageDetail->DeclaredValue),
                         "currency" => "USD"
                     ]
             ];
@@ -187,7 +188,7 @@ class Fedex extends Model
 
     public function createShipmentJson($shipmentData, $packageDetails, $waybillNo = null)
     {
-        // $shipData = $shipmentData->array();
+        // dd($shipmentData, $packageDetails);
 
         $shipment = [
             "requestedShipment" => [
@@ -197,13 +198,14 @@ class Fedex extends Model
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION",
                 "serviceType" => "INTERNATIONAL_PRIORITY",
                 "packagingType" => "YOUR_PACKAGING",
+                "totalPackageCount" => intval($shipmentData->TotalPackages),
                 "blockInsightVisibility" => false,
                 "shippingChargesPayment" => [
                     "paymentType" => "SENDER"
                 ],
                 "customsClearanceDetail" => [
                     "totalCustomsValue" => [
-                        "amount" => $shipmentData->TotalDeclaredValue,
+                        "amount" => floatval($shipmentData->TotalDeclaredValue),
                         "currency" => "USD"
                     ],
                     "documentContent" => "DOCUMENTS_ONLY",
@@ -217,11 +219,33 @@ class Fedex extends Model
                             ]
                         ]
                     ],
-                    "commodities" => $this->commodityJson($packageDetails)
+                    "commodities" => [
+                        [
+                            "description" => $shipmentData->GoodDescription ?? 'Box',
+                            // "harmonizedCode" => "",
+                            "countryOfManufacture" => "US",
+                            // "numberOfPieces" => intval($shipmentData->TotalPackages),
+                            "weight" => [
+                                "value" => floatval($shipmentData->TotalChgWeight),
+                                "units" => "KG"
+                            ],
+                            "quantity" => intval($shipmentData->TotalPackages),
+                            "quantityUnits" => "PCS",
+                            "unitPrice" => [
+                                "amount" => "1", # TODO : get unit price
+                                "currency" => "USD"
+                            ],
+                            "customsValue" => [
+                                "amount" => floatval($shipmentData->TotalDeclaredValue),
+                                "currency" => "USD"
+                            ]
+                        ]
+                    ]
                 ],
                 "labelSpecification" => [
                     "imageType" => "PDF",
-                    "labelStockType" => "PAPER_4X6"
+                    "labelStockType" => "STOCK_4X6",# PAPER_4X6
+                    "labelPrintingOrientation" => "TOP_EDGE_OF_TEXT_FIRST"
                 ],
                 "requestedPackageLineItems" => $this->createPackagesJson($packageDetails)
             ],
@@ -229,8 +253,8 @@ class Fedex extends Model
                 "value" => config('fedex.shipping_account')
             ],
             "labelResponseOptions" => "LABEL",
-            "processingOptionType" => "ALLOW_ASYNCHRONOUS",
-            "oneLabelAtATime" => true
+            "processingOptionType" => "SYNCHRONOUS_ONLY",# ALLOW_ASYNCHRONOUS
+            // "oneLabelAtATime" => true
         ];
 
         // dd($shipmentData, $packageDetails, $shipment);
@@ -247,6 +271,7 @@ class Fedex extends Model
             config('fedex.validate_shipment_url'),
             $shipment_data
         );
+        // dd($response->object());
         if ($response->successful()) {
             return [
                 (count((array) $response->object()->output) > 0) ? false : true,
@@ -262,76 +287,93 @@ class Fedex extends Model
         }
     }
 
-    public function processShipmentFedex($shipment, $processShipmentFedex, $waybillNo = null)
+    public function processShipmentFedex($shipment, $packageDetails, $waybillNo = null)
     {
-        $shipment_data = $this->createShipmentJson($shipment, $processShipmentFedex, $waybillNo);
+        $shipment_data = $this->createShipmentJson($shipment, $packageDetails, $waybillNo);
 
         // dd($shipment_data);
 
-        $valid_shipment = $this->validateFedexShipment($shipment_data);
+        // $valid_shipment = $this->validateFedexShipment($shipment_data);
 
         // dd($valid_shipment);
 
-        if (!$valid_shipment[0]) {
-            return [false, $valid_shipment[1], null];
-        }
+        // if (!$valid_shipment[0]) {
+        //     return [false, $valid_shipment[1], null];
+        // }
 
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->generateToken()[1],
         ])->post(
             config('fedex.shipping_url'),
-            $valid_shipment[2]
+            $shipment_data
         );
 
-        // dd($valid_shipment, $response->object());
+        // dd($response->object());
+
 
         if (!isset($response->object()->errors[0]->code)) {
 
-            $pkg_tracking_no = $response->object()->output->transactionShipments[0]->pieceResponses[0]->trackingNumber;
-            $label_string = $response->object()->output->transactionShipments[0]->pieceResponses[0]->packageDocuments[0]->encodedLabel;
+            foreach($packageDetails as $key => $package){
 
-            $document_name = $pkg_tracking_no . '-Fedex-AWB.pdf';
-            $local_path = storage_path() . '/labels/' . $document_name;
+                $master_tracking_no = $response->object()->output->transactionShipments[0]->masterTrackingNumber;
+                $pkg_tracking_no = $response->object()->output->transactionShipments[0]->pieceResponses[$key]->trackingNumber;
+                $label_string = $response->object()->output->transactionShipments[0]->pieceResponses[$key]->packageDocuments[0]->encodedLabel;
 
-            file_put_contents($local_path, base64_decode($label_string));
+                $document_name = $pkg_tracking_no . '-Fedex-AWB.pdf';
+                $local_path = storage_path() . '/labels/' . $document_name;
 
-            $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
+                file_put_contents($local_path, base64_decode($label_string));
 
-            try {
-                Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
-            } catch (Exception $ex) {
-                Log::warning($ex->getMessage());
-                // dd($ex->getMessage());
-                return [false, $ex->getMessage(), null];
+                $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
+
+                // dd($pkg_tracking_no, $response->object());
+
+                try {
+                    Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
+                } catch (Exception $ex) {
+                    Log::warning($ex->getMessage());
+                    // dd($ex->getMessage());
+                    return [false, $ex->getMessage(), null];
+                }
+
+
+                $this->processDocument([
+                    'shipmentID' => $shipment->Id,
+                    'pkgId' => $shipment->Id,
+                    'description' => 'FedexAWB',
+                    'documentName' => $document_name,
+                    'documentPath' => $remoteFilePath,
+                    'user' => Auth::user()->full_name,
+                ]);
+
+                $call_response = json_encode($response->json());
+
+                if($key == 0){
+                    // save the shipment response and no
+                    FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
+                        'UPSTrackingNo' => $master_tracking_no,
+                        'ShipmentStatus' => 'Submitted',
+                        'ProcessingStatus' => 'Processed',
+                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ZPLFileString' => $call_response,
+                    ]);
+                }
+
+
+                // update packages
+                DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
+                    'AWBFilePath' => 'KE-UPS/AWB/' . $document_name,
+                    'PackageTrackingNo' => $pkg_tracking_no,
+                    'AWBFileName' => $document_name
+                ]);
+
+                FacadesFile::delete($local_path);
             }
 
 
-            $this->processDocument([
-                'shipmentID' => $shipment->Id,
-                'pkgId' => $shipment->Id,
-                'description' => 'FedexAWB',
-                'documentName' => $document_name,
-                'documentPath' => $remoteFilePath,
-                'user' => Auth::user()->full_name,
-            ]);
-
-            $call_response = json_encode($response->json());
-
-            // save the shipment response and no
-            FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
-                'UPSTrackingNo' => $pkg_tracking_no,
-                'ShipmentStatus' => 'Submitted',
-                'ProcessingStatus' => 'Processed',
-                'UPSSubmitDate' => \Carbon\Carbon::now(),
-                'ZPLFileString' => $call_response,
-            ]);
-
-            // dd($shipment, FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->first());
-
-            FacadesFile::delete($local_path);
-
             return [true, 'Shipment Created !!', $pkg_tracking_no];
         }
+        dd('out', $shipment_data, $response->object());
 
         return [false, 'Shipment NOT Created !!', null];
     }

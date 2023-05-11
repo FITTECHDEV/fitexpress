@@ -788,20 +788,17 @@
                                         @forelse($shipment_documents as $document)
                                         <li class="text-wrap">
                                             @if ($document->DocumentType == 'AramexAWB')
-                                            @can ('view-sp-waybill')
-                                            {{ $document->Name }}
-                                            {{-- <a href="{{$document->FilePath}}" target="_blank">
-                                            <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                            </a> --}}
-                                            {{-- if the path contains https then render else --}}
-                                            @php
-                                            $path = str_contains($document->FilePath, 'https') ? $document->FilePath : '/azure/'.explode('/',$document->FilePath)[1]."/". basename($document->FilePath);
-                                            @endphp
+                                                @can ('view-sp-waybill')
+                                                    {{ $document->Name }}
 
-                                            <a href={{ $path }} target="_blank">
-                                                <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                            </a>
-                                            @endcan
+                                                    @php
+                                                    $path = str_contains($document->FilePath, 'https') ? $document->FilePath : '/azure/'.explode('/',$document->FilePath)[1]."/". basename($document->FilePath);
+                                                    @endphp
+
+                                                    <a href={{ $path }} target="_blank">
+                                                        <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                                    </a>
+                                                @endcan
                                             @else
                                             {{ $document->Name }}
 

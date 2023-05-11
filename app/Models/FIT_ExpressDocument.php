@@ -11,6 +11,8 @@ class FIT_ExpressDocument extends Model
 
     protected $table = 'FIT_ExpressDocument';
 
+    protected $key = 'Id';
+
     protected $guarded = [];
 
     const CREATED_AT = 'CreatedOn';
