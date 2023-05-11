@@ -2833,26 +2833,25 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
-                //    if(true){
+                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     $process_shipment = $this->processShipment($shipment, $creation[2]);
-                // } else if ($authUser->can('process-shipment')) {
-                //     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
-                //         'UPSTrackingNo' => uniqid(),
-                //         'ShipmentStatus' => 'Submitted',
-                //         'ProcessingStatus' => 'Processed',
-                //         'UPSSubmitDate' => \Carbon\Carbon::now(),
-                //         'ZPLFileString' => '{}',
-                //     ]);
-                //     $this->processDocument([
-                //         'shipmentID' => $shipment,
-                //         'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
-                //         'description' => 'AramexAWB',
-                //         'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
-                //         'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
-                //         'user' => $authUser->full_name,
-                //     ]);
-                // }
+                } else if ($authUser->can('process-shipment')) {
+                    FIT_ExpressShipmentInfo::where('id', $shipment)->update([
+                        'UPSTrackingNo' => uniqid(),
+                        'ShipmentStatus' => 'Submitted',
+                        'ProcessingStatus' => 'Processed',
+                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ZPLFileString' => '{}',
+                    ]);
+                    $this->processDocument([
+                        'shipmentID' => $shipment,
+                        'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                        'description' => 'AramexAWB',
+                        'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
+                        'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
+                        'user' => $authUser->full_name,
+                    ]);
+                }
 
 
                 if (!$process_shipment[0]) {
