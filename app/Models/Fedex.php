@@ -221,7 +221,7 @@ class Fedex extends Model
                     ],
                     "commodities" => [
                         [
-                            "description" => $shipmentData->GoodDescription ?? 'Box',
+                            "description" => $shipmentData->GoodsDescription ?? 'Box',
                             // "harmonizedCode" => "",
                             "countryOfManufacture" => "US",
                             // "numberOfPieces" => intval($shipmentData->TotalPackages),
@@ -244,7 +244,7 @@ class Fedex extends Model
                 ],
                 "labelSpecification" => [
                     "imageType" => "PDF",
-                    "labelStockType" => "STOCK_4X6",# PAPER_4X6
+                    "labelStockType" => "PAPER_85X11_TOP_HALF_LABEL",# PAPER_4X6 STOCK_4X6
                     "labelPrintingOrientation" => "TOP_EDGE_OF_TEXT_FIRST"
                 ],
                 "requestedPackageLineItems" => $this->createPackagesJson($packageDetails)
@@ -374,9 +374,9 @@ class Fedex extends Model
 
             return [true, 'Shipment Created !!', $pkg_tracking_no];
         }
-        dd('out', $shipment_data, $response->object());
-
-        return [false, 'Shipment NOT Created !!', null];
+        // dd('out', $shipment_data, $response->object());
+        $msg = isset($response->object()->errors[0]->code) ? ($response->object()->errors[0]->code) : 'Shipment Not Created';
+        return [false, $msg, null];
     }
 
     public function processDocument($data)
