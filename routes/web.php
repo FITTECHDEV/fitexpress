@@ -84,6 +84,10 @@ Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_dat
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 
+Route::get('/bill/{id}', function ($id) {
+    return view('scm.bill');
+})->name('bill');
+
 /**
  * Get SCM Submission Errors
  */

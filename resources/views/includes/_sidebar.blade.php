@@ -1,6 +1,6 @@
 <nav class="sidebar sidebar-offcanvas" id="sidebar">
     <ul class="nav">
-        
+
         @can('view-fit-express-dashboard')
             <li class="nav-item {{ \request()->is('/*') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ route('home') }}">
@@ -25,7 +25,7 @@
             <li class="nav-item {{ \request()->is('/scm-dashboard') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ URL::signedRoute('scm_dashboard') }}">
                     <i class="mdi mdi-view-dashboard menu-icon"></i>
-                    <span class="menu-title">SCM Intergration</span>
+                    <span class="menu-title">Billing</span>
                 </a>
             </li>
         @endcan
