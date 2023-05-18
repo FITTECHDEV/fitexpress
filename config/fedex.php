@@ -9,4 +9,5 @@ return [
     'validate_shipment_url' => env('FEDEX_VALIDATE_SHIPMENT_URL','https://apis-sandbox.fedex.com/ship/v1/shipments/packages/validate'),
     'shipping_url' => env('FEDEX_SHIPPING_URL', 'https://apis-sandbox.fedex.com/ship/v1/shipments'),
     'cancel_url' => env('FEDEX_CANCEL_URL', 'https://apis-sandbox.fedex.com/ship/v1/shipments/cancel'),
+    'tracking_multipiece_url'=> env('FEDEX_TRACKING_MULTIPIECE_URL', 'https://apis-sandbox.fedex.com/ship/v1/shipments/cancel'),
 ];
