@@ -455,8 +455,8 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->ServiceType = ($request->serviceType == 'ExportManual') ? 'Export' : $request->serviceType;
                 $fitExpressShipmentInfor->CreatedBy = $authUser->full_name;
                 $fitExpressShipmentInfor->LastModifiedBy = $authUser->full_name;
-                $fitExpressShipmentInfor->IsSurchargeApplicable = ($request->surchargeRequired == "true") ? 1 : 0;
-                $fitExpressShipmentInfor->SurchargeType = ($request->surchargeType) ?? null;
+                $fitExpressShipmentInfor->IsSurchargeApplicable = 0;
+                $fitExpressShipmentInfor->SurchargeType = 'RAS';
 
                 // multiple products
                 foreach ($packages as $package) {
@@ -2537,8 +2537,9 @@ class ShipmentController extends Controller
                 // 'ShipmentStatus' => 'PendingSubmission',
                 // 'ProcessingStatus' => 'PendingSubmission',
                 'LastModifiedBy' => $full_name,
-                'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
-                'SurchargeType' => ($request->surchargeType) ?? '',
+                // 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
+                'IsSurchargeApplicable' => 0,
+                'SurchargeType' => 'RAS',
             ]);
 
             // delete existing products
