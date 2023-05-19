@@ -2983,7 +2983,7 @@ class ShipmentController extends Controller
                     "associatedType" => "STANDARD_MPS",
                     "masterTrackingNumberInfo" => [
                         "trackingNumberInfo" => [
-                            "trackingNumber" => $tracking_no, # "772140898040" # $tracking_no 772153356083
+                            "trackingNumber" => $tracking_no, #$tracking_no, # "772140898040" # $tracking_no 772153356083 772135314294 772135308510(Delivered)
                         ]
                     ]
                 ];
@@ -3001,67 +3001,48 @@ class ShipmentController extends Controller
 
                 // error response
                 if(isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)){
+                    $title = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code;
+                    $message = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->message;
+                    $status_code = 'warning';
+
+                    // if($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code == 'TRACKING.TRACKINGNUMBER.NOTFOUND'){
+                    //     $title = 'DELIVERED';
+                    //     $message = 'Shipment Delivered Kindly Contact Admin for detailed details.';
+                    //     $status_code = 'info';
+                    // }
+
                     return response()->json([
                         'trackingNumber' => $tracking_no,
                         'track' => [],
                         'status' => false,
+                        'statusCode' => $status_code,
                         'provider' => 'FED',
-                        'title' => $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code,
-                        'message' => $response_obj->output->completeTrackResults[0]->trackResults[0]->error->message,
+                        'title' => $title,
+                        'message' => $message,
                     ]);
                 }
-                // from details
-                // dd(
-                    $label_created_at = $shipment->LastModifiedOn->format('Y-m-d H:i:s');
-                    $master_tracking_no = $response_obj->output->completeTrackResults[0]->trackingNumber;
-
-                    $pkg_tracking_no = $response_obj->output->completeTrackResults[0]->trackResults[0]->trackingNumberInfo->trackingNumber;
-                    $from_city = $response_obj->output->completeTrackResults[0]->trackResults[0]->shipperInformation->address->city;
-                    $from_country_code = $response_obj->output->completeTrackResults[0]->trackResults[0]->shipperInformation->address->countryCode;
-                    $from_country = $response_obj->output->completeTrackResults[0]->trackResults[0]->shipperInformation->address->countryName;
-                // );
 
                 $track = [];
 
 
-                // from for shipment 0
+                // from for shipment
                 $detail = [
-                    "location" => $from_city.' '.$from_country.', '.$from_country_code,
-                    "description" => 'Label Created',
-                    'timestamp' => $label_created_at
+                    "location" => '',
+                    "description" => '',
+                    'timestamp' => ''
                 ];
 
-                array_push($track, (object)$detail);
+                $scan_results = $response_obj->output->completeTrackResults[0]->trackResults[0]->scanEvents;
 
-                // check if shipment contains transit logs (count(date_time_array) > 1 ? 'log' : 'No Log')
-                $date_time_array = $response_obj->output->completeTrackResults[0]->trackResults[0]->dateAndTimes;
-
-                if(count($date_time_array) > 1){
-                    // update scan details
-                    $pkg_desc = $response_obj->output->completeTrackResults[0]->trackResults[0]->latestStatusDetail->description;
-                    $scan_city = $response_obj->output->completeTrackResults[0]->trackResults[0]->latestStatusDetail->scanLocation->city;
-                    $scan_country = $response_obj->output->completeTrackResults[0]->trackResults[0]->latestStatusDetail->scanLocation->countryName;
-                    $scan_country_code = $response_obj->output->completeTrackResults[0]->trackResults[0]->latestStatusDetail->scanLocation->countryCode;
-
-                    $detail['location'] = $scan_city . ' ' . $scan_country . ', ' . $scan_country_code;
-                    $detail['description'] = $pkg_desc;
-                    $detail['timestamp'] = '';
-
-                    array_push($track, (object)$detail);
-                }else{
-                    // update scan details
-                    // $pkg_desc = $response_obj->output->completeTrackResults[0]->trackResults[0]->latestStatusDetail->description;
-                    $pkg_desc_2 = $response_obj->output->completeTrackResults[0]->trackResults[0]->latestStatusDetail->ancillaryDetails[0]->reasonDescription;
-                    // $detail['description'] = $pkg_desc; # says shipment sent to fedx
-                    $detail['description'] = $pkg_desc_2;
-                    // $detail['description'] = 'Shipment Submitted For Transit';
-                    $detail['timestamp'] = Carbon::parse($date_time_array[0]->dateTime)->format('Y-m-d H:i:s');
+                foreach($scan_results as $scan_result){
+                    $detail['location'] = ($scan_result->scanLocation->city ?? "") . ' ' . ($scan_result->scanLocation->countryName  ?? ""). ', ' . ($scan_result->scanLocation->countryCode ?? "");
+                    $detail['description'] = str_replace('FedEx','Service Provider', $scan_result->eventDescription);
+                    $detail['timestamp'] = Carbon::parse($scan_result->date)->format('Y-m-d H:i:s');
 
                     array_push($track, (object)$detail);
                 }
 
-
-                $track = array_reverse($track);
+                // $track = array_reverse($track);
 
                 return response()->json([
                     'trackingNumber' => $tracking_no,
@@ -3071,9 +3052,6 @@ class ShipmentController extends Controller
                     'title' => "TRACKING COMPLETE",
                     'message' => "Track Details Appended",
                 ]);
-
-                // dd($tracking_data, $response->object());
-
 
         }
 

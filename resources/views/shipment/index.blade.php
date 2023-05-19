@@ -442,7 +442,7 @@
                     // }
                     // error response (status false)
                     if (!response.status) {
-                        $('#trackingData').append('<div class="text-warning">'+response.title+'</br>'+response.message+'</div>');
+                        $('#trackingData').append('<div class="text-'+(response.statusCode ?? 'black')+'">'+response.title+'</br>'+response.message+'</div>');
                     }
 
                     // success response (status, true)
