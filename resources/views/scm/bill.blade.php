@@ -18,7 +18,7 @@
                 ORIGIN
             </div>
             <div class="card-body">
-                    <table class="table table-bordered">
+                <table class="table table-bordered">
                     <tr>
                         <th>Country</th>
                         <td>Kenya</td>
@@ -37,7 +37,6 @@
                     </tr>
                 </table>
             </div>
-
         </div>
         <div class="card mb-1">
             <div class="card-header">
@@ -64,46 +63,41 @@
                 </table>
             </div>
         </div>
+        <div class="card mb-1">
+            <div class="card-header">
+                PACKAGE INFORMATION
+            </div>
+            <div class="card-body">
+                <table class="table table-striped table-sm">
+                    <thead>
+                        <th>LENGTH</th>
+                        <th>WIDTH</th>
+                        <th>HEIGHT</th>
+                        <th>VOL</th>
+                        <th>VOL WEIGHT</th>
+                        <th>WEIGHT</th>
+                        <th>CHGWEIGHT</th>
+                        <th>DECLARED VAL</th>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>0.00</td>
+                            <td>0.00</td>
+                            <td>0.00</td>
+                            <td>0.00</td>
+                            <td>0.00</td>
+                            <td>0.00</td>
+                            <td>0.00</td>
+                            <td>0.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
     <div class="col-md-8">
         <div class="card card-body">
             <div class="accordion accordion-flush" id="accordionExample">
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseZero"
-                            aria-expanded="true" aria-controls="collapseZero">
-                            PACKAGE INFORMATION
-                        </button>
-                    </h2>
-                    <div id="collapseZero" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
-                        <div class="accordion-body">
-                            <table class="table table-striped table-sm">
-                                <thead>
-                                    <th>LENGTH</th>
-                                    <th>WIDTH</th>
-                                    <th>HEIGHT</th>
-                                    <th>VOL</th>
-                                    <th>VOL WEIGHT</th>
-                                    <th>WEIGHT</th>
-                                    <th>CHGWEIGHT</th>
-                                    <th>DECLARED VALUE</th>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>0.00</td>
-                                        <td>0.00</td>
-                                        <td>0.00</td>
-                                        <td>0.00</td>
-                                        <td>0.00</td>
-                                        <td>0.00</td>
-                                        <td>0.00</td>
-                                        <td>0.00</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
@@ -111,24 +105,32 @@
                             COST
                         </button>
                     </h2>
-                    <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                    <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
                         <div class="accordion-body">
                             <table class="table table-striped table-sm">
-                                <thead>
-                                    <th>FREIGHT</th>
-                                    <th>FSC</th>
-                                    <th>AREA SURCHARGE</th>
-                                    <th>INSURANCE</th>
-                                    <th>VAT</th>
-                                    <th>TOTAL</th>
-                                </thead>
                                 <tbody>
                                     <tr>
+                                        <th>FREIGHT</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>FSC</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>AREA SURCHARGE</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>INSURANCE</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>VAT</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>TOTAL</th>
                                         <td>0.00</td>
                                     </tr>
                                 </tbody>
@@ -146,21 +148,29 @@
                     <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                         <div class="accordion-body">
                             <table class="table table-striped table-sm">
-                                <thead>
-                                    <th>FREIGHT</th>
-                                    <th>FSC</th>
-                                    <th>AREA SURCHARGE</th>
-                                    <th>INSURANCE</th>
-                                    <th>VAT</th>
-                                    <th>TOTAL</th>
-                                </thead>
                                 <tbody>
                                     <tr>
+                                        <th>FREIGHT</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>FSC</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>AREA SURCHARGE</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>INSURANCE</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>VAT</th>
                                         <td>0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th>TOTAL</th>
                                         <td>0.00</td>
                                     </tr>
                                 </tbody>
@@ -205,7 +215,7 @@
 
 @section('scripts')
 <script>
-$("#buttonId").click(function() {
+    $("#buttonId").click(function() {
     console.log($("#buttonId").text().trim());
     $(".accordion-button").each(function() {
        if($("#buttonId").text().trim() === "Show All") {
@@ -231,7 +241,7 @@ $("#buttonId").click(function() {
         $("#buttonId").html('Hide All <i class="mdi mdi mdi-eye-off"></i>');
     }else{
         // upadte the button to hide all
-            $("#buttonId").html('Show All <i class="mdi mdi mdi-eye"></i>');
+        $("#buttonId").html('Show All <i class="mdi mdi mdi-eye"></i>');
     }
 
 });

@@ -124,7 +124,7 @@
                 <td>{{ $subDetail->CreatedBy }}</td>
                 <td>{{ $subDetail->LastModifiedOn }}</td>
                 <td>
-                    <a class="btn btn" href="{{ route('bill', [$subDetail->Id]) }}">Bill</a>
+                    <a class="btn btn-outline-primary btn-sm" href="{{ route('bill', [$subDetail->Id]) }}">Bill</a>
                 </td>
             </tr>
             @empty
