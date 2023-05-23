@@ -906,6 +906,7 @@ $(() => {
 
                         // $('#smartWizard').goToStep(3);
                     }
+                    $('.overlay').hide();
                     return false;
                 }
             }
