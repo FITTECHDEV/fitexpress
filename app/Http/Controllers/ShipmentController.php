@@ -2939,7 +2939,7 @@ class ShipmentController extends Controller
                 // $shipments = ['32437641202'];
 
                 $data = Aramex::trackShipments([$tracking_no]);
-
+                // dd($data);
                 if ($data->HasErrors) {
                     $track = [];
                     return response()->json([
@@ -3010,6 +3010,8 @@ class ShipmentController extends Controller
                     //     $message = 'Shipment Delivered Kindly Contact Admin for detailed details.';
                     //     $status_code = 'info';
                     // }
+
+                    Log::warning([$response_obj]);
 
                     return response()->json([
                         'trackingNumber' => $tracking_no,

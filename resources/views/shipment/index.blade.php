@@ -222,7 +222,7 @@
 
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <button type="button" class="btn btn-info btn-sm" data-dismiss="modal">
                                 Close
                             </button>
                         </div>
@@ -425,7 +425,7 @@
                     }else{
                     if (Array.isArray(response.track.Value.TrackingResult)) {
                         $.each(response.track.Value.TrackingResult, function(index, value) {
-                            $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + value.UpdateDateTime.toLocaleString() + '</td></tr>');
+                            $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + new Date(value.UpdateDateTime).toLocaleString() + '</td></tr>');
 
                         });
                     } else {
@@ -449,7 +449,7 @@
                      $.each(response.track, function(index, value) {
                         $('#trackingData').append('<tr><td>' + value.location + '</td><td>' + value.description + '</td><td>' + value.timestamp + '</td></tr>');
                     });
-                    console.log(response.track);
+                    // console.log(response.track);
 
 
 
@@ -464,7 +464,7 @@
                         type: 'GET',
                         datatype: 'json',
                         success: function(response) {
-                            console.log(response);
+                            // console.log(response);
                             track(response);
                             // if (response.track.length == undefined) {
                             //     var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
