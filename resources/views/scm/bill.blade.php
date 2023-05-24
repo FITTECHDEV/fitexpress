@@ -13,86 +13,116 @@
 @section('content')
 <div class="row">
     <div class="col-md-4">
-        <div class="card mb-1">
-            <div class="card-header">
-                ORIGIN
+        <div class="accordion" id="leftAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#packageInformation" aria-expanded="false" aria-controls="packageInformation">
+                        PACKAGE INFORMATION
+                    </button>
+                </h2>
+                <div id="packageInformation" class="accordion-collapse collapse show" data-bs-parent="#leftAccordion">
+                    <div class="accordion-body">
+                        <table class="table table-striped table-sm">
+                            <tbody>
+                                <tr>
+                                    <th>LENGTH</th>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>WIDTH</th>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>HEIGHT</th>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>VOL</th>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>VOL WEIGHT</th>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>WEIGHT</th>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>CHGWEIGHT</th>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <th>DECLARED VAL</th>
+                                    <td>0.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <table class="table table-bordered">
-                    <tr>
-                        <th>Country</th>
-                        <td>Kenya</td>
-                    </tr>
-                    <tr>
-                        <th>City</th>
-                        <td>Nairobi</td>
-                    </tr>
-                    <tr>
-                        <th>State/Province</th>
-                        <td>Nairobi</td>
-                    </tr>
-                    <tr>
-                        <th>Postal/Zipcode</th>
-                        <td>00100</td>
-                    </tr>
-                </table>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#origin"
+                        aria-expanded="true" aria-controls="origin">
+                        ORIGIN
+                    </button>
+                </h2>
+                <div id="origin" class="accordion-collapse collapse" data-bs-parent="#leftAccordion">
+                    <div class="accordion-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Country</th>
+                                <td>Kenya</td>
+                            </tr>
+                            <tr>
+                                <th>City</th>
+                                <td>Nairobi</td>
+                            </tr>
+                            <tr>
+                                <th>State/Province</th>
+                                <td>Nairobi</td>
+                            </tr>
+                            <tr>
+                                <th>Postal/Zipcode</th>
+                                <td>00100</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="card mb-1">
-            <div class="card-header">
-                DESTINATION
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#destination" aria-expanded="false" aria-controls="destination">
+                        DESTINATION
+                    </button>
+                </h2>
+                <div id="destination" class="accordion-collapse collapse" data-bs-parent="#leftAccordion">
+                    <div class="accordion-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Country</th>
+                                <td>India</td>
+                            </tr>
+                            <tr>
+                                <th>City</th>
+                                <td>Mimbai</td>
+                            </tr>
+                            <tr>
+                                <th>State/Province</th>
+                                <td>Maharashtra</td>
+                            </tr>
+                            <tr>
+                                <th>Postal/Zipcode</th>
+                                <td>400056</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <table class="table table-bordered">
-                    <tr>
-                        <th>Country</th>
-                        <td>India</td>
-                    </tr>
-                    <tr>
-                        <th>City</th>
-                        <td>Mimbai</td>
-                    </tr>
-                    <tr>
-                        <th>State/Province</th>
-                        <td>Maharashtra</td>
-                    </tr>
-                    <tr>
-                        <th>Postal/Zipcode</th>
-                        <td>400056</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-        <div class="card mb-1">
-            <div class="card-header">
-                PACKAGE INFORMATION
-            </div>
-            <div class="card-body">
-                <table class="table table-striped table-sm">
-                    <thead>
-                        <th>LENGTH</th>
-                        <th>WIDTH</th>
-                        <th>HEIGHT</th>
-                        <th>VOL</th>
-                        <th>VOL WEIGHT</th>
-                        <th>WEIGHT</th>
-                        <th>CHGWEIGHT</th>
-                        <th>DECLARED VAL</th>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>0.00</td>
-                            <td>0.00</td>
-                            <td>0.00</td>
-                            <td>0.00</td>
-                            <td>0.00</td>
-                            <td>0.00</td>
-                            <td>0.00</td>
-                            <td>0.00</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+
         </div>
     </div>
     <div class="col-md-8">
@@ -100,12 +130,12 @@
             <div class="accordion accordion-flush" id="accordionExample">
                 <div class="accordion-item">
                     <h2 class="accordion-header">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                            COST
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            REVENUE
                         </button>
                     </h2>
-                    <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+                    <div id="collapseTwo" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
                         <div class="accordion-body">
                             <table class="table table-striped table-sm">
                                 <tbody>
@@ -140,12 +170,12 @@
                 </div>
                 <div class="accordion-item">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                            REVENUE
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            COST
                         </button>
                     </h2>
-                    <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                    <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                         <div class="accordion-body">
                             <table class="table table-striped table-sm">
                                 <tbody>
@@ -178,6 +208,7 @@
                         </div>
                     </div>
                 </div>
+
                 <br>
                 <table class="table table-sm table-striped w-50 float-end">
                     <tr>

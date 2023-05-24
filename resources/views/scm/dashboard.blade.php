@@ -23,7 +23,7 @@
         <div class="col-md-3   transparent">
             <div class="">
                 <div class="">
-                    <div class="card card-tale pb-0 bg-success" id="success" style="cursor:pointer">
+                    <div class="card card-tale pb-0 bg-primary" id="success" style="cursor:pointer">
                         <div class="card-body p-0 text-center">
                             <p class="mb-1">READY FOR BILLING</p>
                             <p>
@@ -38,9 +38,24 @@
         <div class="col-md-3  transparent">
           <div class="">
                 <div class="">
+                    <div class="card bg-success pb-0" id="all" style="cursor:pointer">
+                        <div class="card-body p-0 text-center text-white">
+                            <p class="mb-1">INVOICED</p>
+                            <p>
+                                <span class="fs-30">0</span>
+                                <span class="badge badge-secondary">0%</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3  transparent">
+            <div class="">
+                <div class="">
                     <div class="card card-tale pb-0" id="all" style="cursor:pointer">
                         <div class="card-body p-0 text-center">
-                            <p class="mb-1">INVOICED</p>
+                            <p class="mb-1">ALL SHIPMENTS</p>
                             <p>
                                 <span class="fs-30">0</span>
                                 <span class="badge badge-secondary">0%</span>

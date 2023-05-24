@@ -898,6 +898,7 @@ $(() => {
                     $('.complete').removeClass('d-none');
                 } else {
                     if ($('#packageType').val() == '02') {
+
                         swal({
                             title: 'Something Is not Right',
                             text: 'Kindly check ship from and ship to Information and ensure Packages are added.',
@@ -906,6 +907,7 @@ $(() => {
 
                         // $('#smartWizard').goToStep(3);
                     }
+                    $('.overlay').hide();
                     return false;
                 }
             }
