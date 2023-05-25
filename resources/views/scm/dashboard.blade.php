@@ -4,7 +4,7 @@
 
 @section('content')
 <div class=" transparent">
-    <div class="row justify-content-center">
+    <div class="row justify-content-center mb-2">
         <div class="col-md-3  transparent">
             <div class="">
                 <div class="">
