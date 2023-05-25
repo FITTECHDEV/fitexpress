@@ -196,7 +196,7 @@ class Fedex extends Model
                 "recipients" => $this->getRecipient($shipmentData),
                 "shipDatestamp" => Carbon::now()->format('Y-m-d'),
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION",
-                "serviceType" => "INTERNATIONAL_PRIORITY",
+                "serviceType" => $shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY",//INTERNATIONAL_PRIORITY
                 "packagingType" => "YOUR_PACKAGING",
                 "totalPackageCount" => intval($shipmentData->TotalPackages),
                 "blockInsightVisibility" => false,
@@ -210,14 +210,14 @@ class Fedex extends Model
                     ],
                     "documentContent" => "DOCUMENTS_ONLY",
                     "dutiesPayment" => [
-                        "paymentType" => "SENDER",
-                        "payor" => [
-                            "responsibleParty" => [
-                                "accountNumber" => [
-                                    "value" => config('fedex.shipping_account')
-                                ]
-                            ]
-                        ]
+                        "paymentType" => "RECIPIENT",
+                        // "payor" => [
+                        //     "responsibleParty" => [
+                        //         "accountNumber" => [
+                        //             "value" => config('fedex.shipping_account')
+                        //         ]
+                        //     ]
+                        // ]
                     ],
                     "commodities" => [
                         [

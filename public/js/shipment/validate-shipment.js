@@ -1038,6 +1038,7 @@ $(() => {
             "data": data,
             dataType: 'json',
             success: function (response) {
+                console.log(response);
                 if (response.Status === 'Failed') {
                     status = false;
                     swal({
@@ -1061,6 +1062,8 @@ $(() => {
 
                         $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
                         $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
+                        // For Fed priority or economy
+                        $('#ServiceLevel').val(response.ShipType);
 
                         $('#paymentZone').val(response.Zone);
                         $('.paymentZoneVal').text(response.Zone);

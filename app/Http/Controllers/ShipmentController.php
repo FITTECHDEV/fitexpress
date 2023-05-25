@@ -412,7 +412,8 @@ class ShipmentController extends Controller
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
-
+                "shipmentType" => "",
+                "ServiceLevel" => ""
             ]);
         }
 
@@ -434,7 +435,8 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->UPSShipmentNo = $request->WaybillNo; // $request->shippersAccountNumber;
                 $fitExpressShipmentInfor->BillToPartyCode = $request->shippersAccountNumber;
                 $fitExpressShipmentInfor->UPSTrackingNo = null; // no tracking number at this point
-                $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
+                // $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
+                $fitExpressShipmentInfor->ServiceLevel = $request->ServiceLevel;
                 $fitExpressShipmentInfor->PackageType = $request->packageType;
                 $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
                 $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages;
@@ -711,8 +713,8 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
-
+                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                    if(true){
                     $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
@@ -846,6 +848,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.ServiceProviderCode as ServiceProviderCode',
                 'FIT_ExpressShipmentInfo.TotalDeclaredValue as TotalDeclaredValue',
                 'FIT_ExpressShipmentInfo.TotalDeclaredValueCurr as TotalDeclaredValueCurr',
+                'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel', // fedex => INTERNATION_PRIORITY OR ECONOMY
 
                 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.CompanyName           AS ShipFromCompanyName',
@@ -1150,7 +1153,8 @@ class ShipmentController extends Controller
             @SurChargeApp as Bit,
             @SurChargeType as varchar(5),
             @ServiceProviderCode as Varchar(3) ,
-            @ServiceProviderID as Uniqueidentifier
+            @ServiceProviderID as Uniqueidentifier,
+            @ShipType as varchar(30)
                 EXEC [Get_FITExpressRate]
             @ClientCode = ?,
             @OriginCountry = ?,
@@ -1201,7 +1205,8 @@ class ShipmentController extends Controller
             @SURQty =@SURQty Output,
             @SURBase =@SURBase Output,
             @ServiceProviderCode=  @ServiceProviderCode  Output,
-            @ServiceProviderID = @ServiceProviderID  Output
+            @ServiceProviderID = @ServiceProviderID  Output,
+            @ShipType = @ShipType  Output
 
             Select @Status as 'Status',
             @Remark as 'Status_Remark' ,
@@ -1237,7 +1242,8 @@ class ShipmentController extends Controller
             @SURQty as SurchargeQty,
             @SURBase as SurchargeBase,
             @ServiceProviderCode as ServiceProviderCode,
-            @ServiceProviderID as ServiceProviderID",
+            @ServiceProviderID as ServiceProviderID,
+            @ShipType as ShipType",
             [
                 $ClientCode,
                 $OriginCountry,
@@ -1267,8 +1273,11 @@ class ShipmentController extends Controller
                 // 'Surcharge' => $response[0]->Surcharge,
                 'SurchargeBase' => $response[0]->SurchargeBase,
                 // 'SurchargeQty' => $response[0]->SurchargeQty,
-
+                'ServiceProviderCode' => $response[0]->ServiceProviderCode,
+                'ServiceProviderID' => $response[0]->ServiceProviderID,
+                'ShipType' => $response[0]->ShipType // PRIORITY or ECONOMY
             ];
+
             return response()->json($ajax_response);
         }
         return $response;
@@ -2477,6 +2486,8 @@ class ShipmentController extends Controller
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
+                "shipmentType" => "",
+                "ServiceLevel" => "",
             ]);
             // manual validation state and province
             $validator = Validator::make($request->input(), [
@@ -2539,7 +2550,8 @@ class ShipmentController extends Controller
                 'LastModifiedBy' => $full_name,
                 // 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
                 'IsSurchargeApplicable' => 0,
-                'SurchargeType' => 'RAS',
+                'SurchargeType' => null, //'RAS',
+                'ServiceLevel' => $request->ServiceLevel
             ]);
 
             // delete existing products
@@ -2684,6 +2696,7 @@ class ShipmentController extends Controller
             $data['surchargeCheck'] = ($request->surchargeRequired == 'false') ? 0 : 1;
             $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
 
+            // dd($data);
             // Revenue
             $payment_details = $this->getFITExpressRate($data);
 
@@ -2829,7 +2842,8 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                if (true) {
                     $process_shipment = $this->processShipment($shipment, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
@@ -3000,7 +3014,7 @@ class ShipmentController extends Controller
                 $response_obj = $response->object();
 
                 // error response
-                if(isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)){
+                if (isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)) {
                     $title = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code;
                     $message = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->message;
                     $status_code = 'warning';
@@ -3036,9 +3050,9 @@ class ShipmentController extends Controller
 
                 $scan_results = $response_obj->output->completeTrackResults[0]->trackResults[0]->scanEvents;
 
-                foreach($scan_results as $scan_result){
-                    $detail['location'] = ($scan_result->scanLocation->city ?? "") . ' ' . ($scan_result->scanLocation->countryName  ?? ""). ', ' . ($scan_result->scanLocation->countryCode ?? "");
-                    $detail['description'] = str_replace('FedEx','Service Provider', $scan_result->eventDescription);
+                foreach ($scan_results as $scan_result) {
+                    $detail['location'] = ($scan_result->scanLocation->city ?? "") . ' ' . ($scan_result->scanLocation->countryName  ?? "") . ', ' . ($scan_result->scanLocation->countryCode ?? "");
+                    $detail['description'] = str_replace('FedEx', 'Service Provider', $scan_result->eventDescription);
                     $detail['timestamp'] = Carbon::parse($scan_result->date)->format('Y-m-d H:i:s');
 
                     array_push($track, (object)$detail);
@@ -3054,7 +3068,6 @@ class ShipmentController extends Controller
                     'title' => "TRACKING COMPLETE",
                     'message' => "Track Details Appended",
                 ]);
-
         }
 
 
