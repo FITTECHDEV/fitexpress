@@ -678,7 +678,8 @@
                                         Download <span class="mdi mdi-download" data-toggle="tooltip" title="Download"></span>
                                         </a>
                                         @else --}}
-                                        <a href="/azure/AWB/{{ $product_details[0]->AWBFileName ?? $shipment_package->UPSTrackingNo.'-AWB.gif'}}" target="_blank">
+                                        {{-- {{ dd($shipment_package)}} --}}
+                                        <a href="/azure/AWB/{{ $shipment_package->UPSShipmentNo.'-AWB-label(s).pdf'}}" target="_blank">
                                             {{ $shipment_package->UPSShipmentNo }}
                                             <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
                                         </a>

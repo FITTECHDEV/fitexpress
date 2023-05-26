@@ -205,20 +205,24 @@
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
-                        <div class="modal-body text-wrap table-responsive table-sm">
-                            <table class="table display responsive">
-                                <thead>
-                                    <tr>
-                                        <th>Location</th>
-                                        <th>Status Description</th>
-                                        <th>Date & Time</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="trackingData"></tbody>
-                            </table>
+                        <div class="modal-body text-wrap ">
+                            <div id="trackingMessage"></div>
+                            <div class="table-responsive table-sm">
+                                <table class="table display responsive">
+                                    <thead>
+                                        <tr>
+                                            <th>Location</th>
+                                            <th>Status Description</th>
+                                            <th>Date & Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="trackingData"></tbody>
+                                </table>
+                            </div>
+
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <button type="button" class="btn btn-info btn-sm" data-dismiss="modal">
                                 Close
                             </button>
                         </div>
@@ -407,6 +411,51 @@
                 }
             });
 
+
+           function track(response){
+                $('.overlay').hide();
+                $('#trackingModal').modal('show');
+                $('#trackingData').empty();
+                $('#trackingNumber').html(response.trackingNumber);
+
+                if (Boolean(response.provider === 'ARA')) {
+                    console.log('hello');
+                    if (response.track.length == undefined && response.track.length == 0 ) {
+                        $('#trackingData').append('No Tracking Information');
+                    }else{
+                    if (Array.isArray(response.track.Value.TrackingResult)) {
+                        $.each(response.track.Value.TrackingResult, function(index, value) {
+                            $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + new Date(value.UpdateDateTime).toLocaleString() + '</td></tr>');
+
+                        });
+                    } else {
+                        $('#trackingData').append('<tr><td>' + response.track.Value.TrackingResult.UpdateLocation + '</td><td>' + response.track.Value.TrackingResult.UpdateDescription + '</td><td>' + response.track.Value.TrackingResult.UpdateDateTime.toLocaleString() + '</td></tr>');
+                    }
+                }
+
+                }
+                if (response.provider == 'FED') {
+                    $('#trackingData').html('');
+                    // empty tract detaisl
+                    // if (response.track.length <= 0) {
+                    //     $('#trackingData').html('<div class="text-info">'+response.title+'</br>'+response.message+'</div>');
+                    // }
+                    // error response (status false)
+                    if (!response.status) {
+                        $('#trackingData').append('<div class="text-'+(response.statusCode ?? 'black')+'">'+response.title+'</br>'+response.message+'</div>');
+                    }
+
+                    // success response (status, true)
+                     $.each(response.track, function(index, value) {
+                        $('#trackingData').append('<tr><td>' + value.location + '</td><td>' + value.description + '</td><td>' + value.timestamp + '</td></tr>');
+                    });
+                    // console.log(response.track);
+
+
+
+                }
+            }
+
             shipmentTable.on('click', '.track', function(){
                 let tracking_number = $(this).attr('id');
                 $('.overlay').show();
@@ -415,28 +464,8 @@
                         type: 'GET',
                         datatype: 'json',
                         success: function(response) {
-                            console.log(response);
-                            $('.overlay').hide();
-                            $('#trackingModal').modal('show');
-                            $('#trackingData').empty();
-                            $('#trackingNumber').html(response.trackingNumber);
-
-                            if (response.provider == 'Aramex') {
-
-                                if (response.track.length == undefined && response.track.length == 0 ) {
-                                $('#trackingData').append('No Tracking Information');
-                                }else{
-                               if (Array.isArray(response.track.Value.TrackingResult)) {
-                                    $.each(response.track.Value.TrackingResult, function(index, value) {
-                                        $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + value.UpdateDateTime.toLocaleString() + '</td></tr>');
-
-                                    });
-                                } else {
-                                    $('#trackingData').append('<tr><td>' + response.track.Value.TrackingResult.UpdateLocation + '</td><td>' + response.track.Value.TrackingResult.UpdateDescription + '</td><td>' + response.track.Value.TrackingResult.UpdateDateTime.toLocaleString() + '</td></tr>');
-                                }
-                            }
-                            }
-
+                            // console.log(response);
+                            track(response);
                             // if (response.track.length == undefined) {
                             //     var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
                             // } else {

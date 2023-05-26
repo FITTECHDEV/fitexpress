@@ -412,7 +412,8 @@ class ShipmentController extends Controller
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
-
+                "shipmentType" => "",
+                "ServiceLevel" => ""
             ]);
         }
 
@@ -434,7 +435,8 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->UPSShipmentNo = $request->WaybillNo; // $request->shippersAccountNumber;
                 $fitExpressShipmentInfor->BillToPartyCode = $request->shippersAccountNumber;
                 $fitExpressShipmentInfor->UPSTrackingNo = null; // no tracking number at this point
-                $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
+                // $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
+                $fitExpressShipmentInfor->ServiceLevel = $request->ServiceLevel;
                 $fitExpressShipmentInfor->PackageType = $request->packageType;
                 $fitExpressShipmentInfor->GoodDescription = $request->descriptonOfGoods;
                 $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages;
@@ -711,10 +713,9 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
-
+                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                    if(true){
                     $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
-
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
                         'UPSTrackingNo' => uniqid(),
@@ -847,6 +848,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.ServiceProviderCode as ServiceProviderCode',
                 'FIT_ExpressShipmentInfo.TotalDeclaredValue as TotalDeclaredValue',
                 'FIT_ExpressShipmentInfo.TotalDeclaredValueCurr as TotalDeclaredValueCurr',
+                'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel', // fedex => INTERNATION_PRIORITY OR ECONOMY
 
                 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.CompanyName           AS ShipFromCompanyName',
@@ -950,7 +952,6 @@ class ShipmentController extends Controller
         $fedex = new Fedex();
 
         return $fedex->processShipmentFedex($shipment, $shipmentPackages, $waybillNo);
-
     }
 
     public function processShipmentAramex($shipment, $shipmentPackages, $ref = null)
@@ -1013,7 +1014,6 @@ class ShipmentController extends Controller
             ];
 
             $callResponse = Aramex::createShipment($shipment_data);
-
         } catch (Exception $ex) {
             // dd($ex->getMessage());
             return [false, $ex->getMessage()];
@@ -1037,10 +1037,8 @@ class ShipmentController extends Controller
 
                 $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
                 Storage::disk('azure')->put($remoteFilePath, file_get_contents($labelUrl));
-
             } catch (Exception $ex) {
                 Log::warning($ex->getMessage());
-
             }
 
 
@@ -1155,7 +1153,8 @@ class ShipmentController extends Controller
             @SurChargeApp as Bit,
             @SurChargeType as varchar(5),
             @ServiceProviderCode as Varchar(3) ,
-            @ServiceProviderID as Uniqueidentifier
+            @ServiceProviderID as Uniqueidentifier,
+            @ShipType as varchar(30)
                 EXEC [Get_FITExpressRate]
             @ClientCode = ?,
             @OriginCountry = ?,
@@ -1206,7 +1205,8 @@ class ShipmentController extends Controller
             @SURQty =@SURQty Output,
             @SURBase =@SURBase Output,
             @ServiceProviderCode=  @ServiceProviderCode  Output,
-            @ServiceProviderID = @ServiceProviderID  Output
+            @ServiceProviderID = @ServiceProviderID  Output,
+            @ShipType = @ShipType  Output
 
             Select @Status as 'Status',
             @Remark as 'Status_Remark' ,
@@ -1242,7 +1242,8 @@ class ShipmentController extends Controller
             @SURQty as SurchargeQty,
             @SURBase as SurchargeBase,
             @ServiceProviderCode as ServiceProviderCode,
-            @ServiceProviderID as ServiceProviderID",
+            @ServiceProviderID as ServiceProviderID,
+            @ShipType as ShipType",
             [
                 $ClientCode,
                 $OriginCountry,
@@ -1272,8 +1273,11 @@ class ShipmentController extends Controller
                 // 'Surcharge' => $response[0]->Surcharge,
                 'SurchargeBase' => $response[0]->SurchargeBase,
                 // 'SurchargeQty' => $response[0]->SurchargeQty,
-
+                'ServiceProviderCode' => $response[0]->ServiceProviderCode,
+                'ServiceProviderID' => $response[0]->ServiceProviderID,
+                'ShipType' => $response[0]->ShipType // PRIORITY or ECONOMY
             ];
+
             return response()->json($ajax_response);
         }
         return $response;
@@ -2482,6 +2486,8 @@ class ShipmentController extends Controller
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
+                "shipmentType" => "",
+                "ServiceLevel" => "",
             ]);
             // manual validation state and province
             $validator = Validator::make($request->input(), [
@@ -2544,7 +2550,8 @@ class ShipmentController extends Controller
                 'LastModifiedBy' => $full_name,
                 // 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
                 'IsSurchargeApplicable' => 0,
-                'SurchargeType' => 'RAS',
+                'SurchargeType' => null, //'RAS',
+                'ServiceLevel' => $request->ServiceLevel
             ]);
 
             // delete existing products
@@ -2689,6 +2696,7 @@ class ShipmentController extends Controller
             $data['surchargeCheck'] = ($request->surchargeRequired == 'false') ? 0 : 1;
             $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
 
+            // dd($data);
             // Revenue
             $payment_details = $this->getFITExpressRate($data);
 
@@ -2834,7 +2842,8 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                if (true) {
                     $process_shipment = $this->processShipment($shipment, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
@@ -2934,37 +2943,133 @@ class ShipmentController extends Controller
     public function track($shipment_id)
     {
         $shipment = FIT_ExpressShipmentInfo::where('Id', $shipment_id)
-            ->pluck('UPSTrackingNo')[0];
+            ->select(['UPSTrackingNo', 'LastModifiedOn', 'ServiceProviderCode'])->first();
 
+        $code = $shipment->ServiceProviderCode;
+        $tracking_no = $shipment->UPSTrackingNo;
 
-        $shipments = [$shipment];
-        // $shipments = ['32437641202'];
+        switch ($code) {
+            case 'ARA':
+                // $shipments = ['32437641202'];
 
-        $data = Aramex::trackShipments($shipments);
+                $data = Aramex::trackShipments([$tracking_no]);
+                // dd($data);
+                if ($data->HasErrors) {
+                    $track = [];
+                    return response()->json([
+                        'trackingNumber' => $shipment,
+                        'track' => $track,
+                        'status' => true,
+                        'provider' => 'ARA',
+                        'message' => 'Tracking Complete'
+                    ]);
+                } else {
+                    if (count((array) $data->TrackingResults) > 0) {
+                        $track = ((array) $data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
+                    } else {
+                        $track = [];
+                    }
+                    return response()->json([
+                        'trackingNumber' => $shipment,
+                        'track' => $track,
+                        'status' => true,
+                        'provider' => 'ARA',
+                        'message' => 'Tracking Complete'
+                    ]);
+                }
+            case 'FED':
+                $fed = new Fedex();
+                $token_response = $fed->generateToken();
 
-        if ($data->HasErrors) {
-            $track = [];
-            return response()->json([
-                'trackingNumber' => $shipment,
-                'track' => $track,
-                'status' => true,
-                'provider' => 'Aramex',
-                'message' => 'Tracking Complete'
-            ]);
-        } else {
-            if (count((array) $data->TrackingResults) > 0) {
-                $track = ((array) $data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
-            } else {
+                if (!$token_response[0]) {
+                    return response()->json([
+                        'trackingNumber' => $tracking_no,
+                        'track' => [],
+                        'status' => false,
+                        'provider' => 'FED',
+                        'message' => $token_response[1]
+                    ]);
+                }
+                // request json
+                $token = $token_response[1];
+                $tracking_data = [
+                    "includeDetailedScans" => true,
+                    "associatedType" => "STANDARD_MPS",
+                    "masterTrackingNumberInfo" => [
+                        "trackingNumberInfo" => [
+                            "trackingNumber" => $tracking_no, #$tracking_no, # "772140898040" # $tracking_no 772153356083 772135314294 772135308510(Delivered)
+                        ]
+                    ]
+                ];
+                // request push
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'X-locale' => 'en_US',
+                    'Content-Type' => 'application/json'
+                ])->post(
+                    config('fedex.tracking_multipiece_url'),
+                    $tracking_data
+                );
+                // response object
+                $response_obj = $response->object();
+
+                // error response
+                if (isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)) {
+                    $title = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code;
+                    $message = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->message;
+                    $status_code = 'warning';
+
+                    // if($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code == 'TRACKING.TRACKINGNUMBER.NOTFOUND'){
+                    //     $title = 'DELIVERED';
+                    //     $message = 'Shipment Delivered Kindly Contact Admin for detailed details.';
+                    //     $status_code = 'info';
+                    // }
+
+                    Log::warning([$response_obj]);
+
+                    return response()->json([
+                        'trackingNumber' => $tracking_no,
+                        'track' => [],
+                        'status' => false,
+                        'statusCode' => $status_code,
+                        'provider' => 'FED',
+                        'title' => $title,
+                        'message' => $message,
+                    ]);
+                }
+
                 $track = [];
-            }
-            return response()->json([
-                'trackingNumber' => $shipment,
-                'track' => $track,
-                'status' => true,
-                'provider' => 'Aramex',
-                'message' => 'Tracking Complete'
-            ]);
+
+
+                // from for shipment
+                $detail = [
+                    "location" => '',
+                    "description" => '',
+                    'timestamp' => ''
+                ];
+
+                $scan_results = $response_obj->output->completeTrackResults[0]->trackResults[0]->scanEvents;
+
+                foreach ($scan_results as $scan_result) {
+                    $detail['location'] = ($scan_result->scanLocation->city ?? "") . ' ' . ($scan_result->scanLocation->countryName  ?? "") . ', ' . ($scan_result->scanLocation->countryCode ?? "");
+                    $detail['description'] = str_replace('FedEx', 'Service Provider', $scan_result->eventDescription);
+                    $detail['timestamp'] = Carbon::parse($scan_result->date)->format('Y-m-d H:i:s');
+
+                    array_push($track, (object)$detail);
+                }
+
+                // $track = array_reverse($track);
+
+                return response()->json([
+                    'trackingNumber' => $tracking_no,
+                    'track' => $track,
+                    'status' => true,
+                    'provider' => 'FED',
+                    'title' => "TRACKING COMPLETE",
+                    'message' => "Track Details Appended",
+                ]);
         }
+
 
         // try {
 
@@ -3116,7 +3221,7 @@ class ShipmentController extends Controller
         // check authorization
         if (!Auth::user()->can('cancel-shipment')) {
             // Alert::warning('You are unauthorised to cancel shipmets. !!')->persistent(true, false);
-            return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription'=>'UNAUTHORISED']);
+            return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => 'UNAUTHORISED']);
         }
 
         if (empty($request->shipmentID)) {
@@ -3136,14 +3241,14 @@ class ShipmentController extends Controller
                     "deletionControl" => "DELETE_ALL_PACKAGES",
                     "trackingNumber" => $request->shipmentIdentificationNumber
                 ];
-                $fedex = new Fedex();
+            $fedex = new Fedex();
 
-                $token = $fedex->generateToken();
+            $token = $fedex->generateToken();
 
-                if(!$token[0]){
-                    // Alert::warning($token[1])->persistent(true, false);
-                    return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $token[1]]);
-                }
+            if (!$token[0]) {
+                // Alert::warning($token[1])->persistent(true, false);
+                return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $token[1]]);
+            }
 
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $token[1],
@@ -3153,18 +3258,15 @@ class ShipmentController extends Controller
             );
             if (!$response->ok()) {
                 return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->errors[0]->code]);
-
             }
             // dd($response->successful(), $response->ok(), $response->object());
 
-            if(isset($response->object()->output->cancelledShipment)){
-                if(!$response->object()->output->cancelledShipment){
+            if (isset($response->object()->output->cancelledShipment)) {
+                if (!$response->object()->output->cancelledShipment) {
                     Log::warning($response->json());
                     return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->output->message]);
-
                 }
             }
-
         }
         try {
             $remarks = [];
@@ -3198,10 +3300,10 @@ class ShipmentController extends Controller
             // Log::info(json_encode($xml_array_response));
 
             // if ($xml_array_response[0]['Response']['ResponseStatusCode'] == 1) {
-                //cancell the shipment on scm
-                // todo: test cacelation on SCM
-                $cancel_status = DB::select(
-                    'SET NOCOUNT ON;
+            //cancell the shipment on scm
+            // todo: test cacelation on SCM
+            $cancel_status = DB::select(
+                'SET NOCOUNT ON;
                         Declare
                         @ShipmentInfoID as Uniqueidentifier,
                         @Status as Varchar(20),
@@ -3211,19 +3313,19 @@ class ShipmentController extends Controller
                         @status=@status OUTPUT,
                         @Remark =@Remark OUTPUT
                         Select @Status as Status, @Remark as Remark',
-                    [$request->shipmentID]
-                );
+                [$request->shipmentID]
+            );
 
-                Log::info($cancel_status[0]->Remark);
+            Log::info($cancel_status[0]->Remark);
 
-                // update shipment status to cancelled
-               $void = $this->udpateVoidedShipment($request->shipmentID, "Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
+            // update shipment status to cancelled
+            $void = $this->udpateVoidedShipment($request->shipmentID, "Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
 
-               Log::info("Shipment Voided locally.");
+            Log::info("Shipment Voided locally.");
 
-               if($void){
+            if ($void) {
                 return response()->json(['ResponseStatusCode' => 1, 'ResponseStatusDescription' => "Shipment Cancelled Successfully !!"]);
-               }
+            }
             // else {
             //     // Update shipment status
             //     $this->udpateVoidedShipment($request->shipmentID, "PendingCancel", $request->cancelReason, $request->cancelCode, $request->cancelID);

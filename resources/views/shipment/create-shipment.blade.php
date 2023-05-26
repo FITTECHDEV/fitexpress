@@ -885,6 +885,7 @@
                             class="form-control form-control-sm" readonly>
                         <input type="hidden" name="shipmentType" id="documentType" class="form-control form-control-sm"
                             readonly>
+                        <input type="hidden" name="ServiceLevel" id="ServiceLevel" class="form-control form-control-sm" readonly>
                         <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
                             class="form-control form-control-sm num_input" readonly='true'>
                         <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
