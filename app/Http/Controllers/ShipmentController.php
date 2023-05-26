@@ -713,8 +713,7 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
-                    if(true){
+                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
@@ -2842,8 +2841,7 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                // if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
-                if (true) {
+                if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     $process_shipment = $this->processShipment($shipment, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
