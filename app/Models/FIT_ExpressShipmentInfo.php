@@ -184,7 +184,33 @@ class FIT_ExpressShipmentInfo extends Model
         } elseif ($packageWeight > 5) {
             return ['PPX', 1]; // parcel
         }
-
     }
 
+    public function GetRate($data)
+    {
+        // [
+        //     '3WW877', 'KE', 'in', 'ExpSaver',
+        //     'Export', 20, 300, 'USD', 'Cost', 'Prepaid'
+        // ]
+        $values = array_values($data);
+        $response = [];
+
+        if($data['chg_type'] == 'Revenue'){
+            return DB::select("Select * from dbo.[Get_FITExpressRateTabular] (?,?,?,?,?,?,?,?,?,?)", $values);
+        }
+
+        switch ($data['provider']) {
+            case 'FED':
+                $response = DB::select("Select * from dbo.[Get_FEDRate] (?,?,?,?,?,?,?,?,?,?)", $values);
+                break;
+            case 'ARA':
+                $response = DB::select("Select * from dbo.[Get_FEDRate] (?,?,?,?,?,?,?,?,?,?)", $values);
+                break;
+            default:
+                $response = [];
+                break;
+        }
+
+        return $response;
+    }
 }

@@ -11,8 +11,12 @@
 @endsection
 
 @section('content')
+{{-- {{ dd($shipmentData)}} --}}
 <div class="row">
     <div class="col-md-4">
+        <div class="card card-body">
+         <a target="__blank" href="{{ URL::SignedRoute('shipment.show', [$shipmentData[0]->Id]) }}" class="h3">{{ $shipmentData[0]->UPSShipmentNo }}</a>
+        </div>
         <div class="accordion" id="leftAccordion">
             <div class="accordion-item">
                 <h2 class="accordion-header">
@@ -26,36 +30,20 @@
                         <table class="table table-striped table-sm">
                             <tbody>
                                 <tr>
-                                    <th>LENGTH</th>
-                                    <td>0.00</td>
+                                    <th>Total GrossWeight</th>
+                                    <td>{{ number_format($shipmentData[0]->TotalGrossWeight, 2) }}</td>
                                 </tr>
                                 <tr>
-                                    <th>WIDTH</th>
-                                    <td>0.00</td>
+                                    <th>Total VolumeWeight</th>
+                                    <td>{{ number_format($shipmentData[0]->TotalVolumeWeight, 2) }}</td>
                                 </tr>
                                 <tr>
-                                    <th>HEIGHT</th>
-                                    <td>0.00</td>
+                                    <th>Total Volume</th>
+                                    <td>{{ number_format($shipmentData[0]->TotalVolume, 2) }}</td>
                                 </tr>
                                 <tr>
-                                    <th>VOL</th>
-                                    <td>0.00</td>
-                                </tr>
-                                <tr>
-                                    <th>VOL WEIGHT</th>
-                                    <td>0.00</td>
-                                </tr>
-                                <tr>
-                                    <th>WEIGHT</th>
-                                    <td>0.00</td>
-                                </tr>
-                                <tr>
-                                    <th>CHGWEIGHT</th>
-                                    <td>0.00</td>
-                                </tr>
-                                <tr>
-                                    <th>DECLARED VAL</th>
-                                    <td>0.00</td>
+                                    <th>Total ChgWeight</th>
+                                    <td>{{ number_format($shipmentData[0]->TotalChgWeight, 2) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -74,19 +62,19 @@
                         <table class="table table-bordered">
                             <tr>
                                 <th>Country</th>
-                                <td>Kenya</td>
+                                <td>{{ $shipmentData[1]->Country}}</td>
                             </tr>
                             <tr>
                                 <th>City</th>
-                                <td>Nairobi</td>
+                                <td>{{ $shipmentData[1]->City}}</td>
                             </tr>
                             <tr>
                                 <th>State/Province</th>
-                                <td>Nairobi</td>
+                                <td>{{ $shipmentData[1]->Province}}</td>
                             </tr>
                             <tr>
                                 <th>Postal/Zipcode</th>
-                                <td>00100</td>
+                                <td>{{ $shipmentData[1]->PinCode}}</td>
                             </tr>
                         </table>
                     </div>
@@ -104,19 +92,19 @@
                         <table class="table table-bordered">
                             <tr>
                                 <th>Country</th>
-                                <td>India</td>
+                                <td>{{ $shipmentData[2]->Country}}</td>
                             </tr>
                             <tr>
                                 <th>City</th>
-                                <td>Mimbai</td>
+                                <td>{{ $shipmentData[2]->City}}</td>
                             </tr>
                             <tr>
                                 <th>State/Province</th>
-                                <td>Maharashtra</td>
+                                <td>{{ $shipmentData[2]->Province}}</td>
                             </tr>
                             <tr>
                                 <th>Postal/Zipcode</th>
-                                <td>400056</td>
+                                <td>{{ $shipmentData[2]->PinCode}}</td>
                             </tr>
                         </table>
                     </div>
@@ -139,29 +127,19 @@
                         <div class="accordion-body">
                             <table class="table table-striped table-sm">
                                 <tbody>
+                                    @php
+                                    $total_revenue = 0;
+                                    @endphp
+                                    @foreach ($revenue as $item)
+                                    @php $total_revenue += $item->BaseAmount; @endphp
                                     <tr>
-                                        <th>FREIGHT</th>
-                                        <td>0.00</td>
+                                        <th>{{ $item->ChargeName }}</th>
+                                        <td class="float-end">{{ number_format($item->BaseAmount, 2) }}</td>
                                     </tr>
+                                    @endforeach
                                     <tr>
-                                        <th>FSC</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>AREA SURCHARGE</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>INSURANCE</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>VAT</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>TOTAL</th>
-                                        <td>0.00</td>
+                                        <th class="text-uppercase">Total Revenue</th>
+                                        <td class="fs-4 float-end">{{ number_format($total_revenue, 2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -179,29 +157,19 @@
                         <div class="accordion-body">
                             <table class="table table-striped table-sm">
                                 <tbody>
+                                    @php
+                                    $total_cost = 0;
+                                    @endphp
+                                    @foreach ($cost as $item)
+                                    @php $total_cost += $item->BaseAmount; @endphp
                                     <tr>
-                                        <th>FREIGHT</th>
-                                        <td>0.00</td>
+                                        <th>{{ $item->ChargeName }}</th>
+                                        <td class="float-end">{{ number_format($item->BaseAmount, 2) }}</td>
                                     </tr>
+                                    @endforeach
                                     <tr>
-                                        <th>FSC</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>AREA SURCHARGE</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>INSURANCE</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>VAT</th>
-                                        <td>0.00</td>
-                                    </tr>
-                                    <tr>
-                                        <th>TOTAL</th>
-                                        <td>0.00</td>
+                                        <th class="text-uppercase">Total Cost</th>
+                                        <td class="fs-4 float-end">{{ number_format($total_cost, 2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -211,28 +179,27 @@
 
                 <br>
                 <table class="table table-sm table-striped w-50 float-end">
-                    <tr>
-                        <th>SUB TOTAL</th>
-                        <td class="float-end">0.00</td>
-                    </tr>
-                    <tr>
-                        <th>TOTAL</th>
-                        <td class="float-end">0.00</td>
-                    </tr>
+                    @php
+                    $return = $total_revenue - $total_cost;
+                    @endphp
                     <tr class="fs-4">
-                        <th>GRAND TOTAL</th>
-                        <td class="float-end fs-4">0.00</td>
+                        <th>{{ $return > 0 ? 'PROFIT' : 'LOSS' }}</th>
+                        <td class="float-end fs-4">{{ $return}}</td>
                     </tr>
                     <tr>
                         <th></th>
-                        <td class="float-end">
+                        <td class="d-none" id="progress">
+                            <img src="{{ asset('images/progress.gif') }}" alt="">
+                        </td>
+                        <td class="float-end" id="buttonsTD">
+                            <input type="hidden" id="billId" value="{{ $shipmentData[0]->Id }}">
                             <button class="btn btn-info btn-sm" id="buttonId">
                                 Show All <i class="mdi mdi-eye"></i>
                             </button>
                             <button class="btn btn-outline-warning btn-sm">
                                 Re-Calculate <i class="mdi mdi-refresh"></i>
                             </button>
-                            <button class="btn btn-outline-success btn-sm">
+                            <button class="btn btn-outline-success btn-sm" id="bill">
                                 Submit <i class="mdi mdi-check-all"></i>
                             </button>
                         </td>
@@ -246,6 +213,66 @@
 
 @section('scripts')
 <script>
+        /**
+         * Exec billing
+        */
+        function bill(id){
+            return  $.ajax({
+                    url: `/push-scm/`+id,
+                    type: 'POST',
+                    data: {
+                        'revenue': @json($revenue),
+                        'cost': @json($cost)
+                    },
+                    dataType: 'json',
+                    async: true,
+                });
+        }
+
+        function toggelProcessing(status){
+            switch (status) {
+                case 'processing':
+                        $('#buttonsTD').addClass('d-none');
+                        $('#progress').removeClass('d-none');
+                    break;
+                case 'failed':
+                        $('#buttonsTD').removeClass('d-none');
+                        $('#progress').addClass('d-none');
+                    break;
+                case 'success':
+                        $('#buttonsTD').addClass('d-none');
+                        $('#progress').addClass('d-none');
+                    break;
+                default:
+                        $('#buttonsTD').removeClass('d-none');
+                        $('#progress').addClass('d-none');
+                    break;
+            }
+        }
+
+        $('#bill').click(function(){
+            let id = $('#billId').val();
+            toggelProcessing('processing')
+            let response = bill(id)
+            response.then(resp =>{
+                console.log(resp);
+                if (resp.status) {
+                    toggelProcessing('success')
+                    // redirect
+                }else{
+                    toggelProcessing('failed')
+                }
+                alert(resp.message)
+                console.log(resp)
+            }).catch(err => {
+                toggelProcessing('failed')
+                console.log(err)
+            })
+        });
+
+
+
+
     $("#buttonId").click(function() {
     console.log($("#buttonId").text().trim());
     $(".accordion-button").each(function() {

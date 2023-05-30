@@ -36,7 +36,7 @@
             </div>
         </div>
         <div class="col-md-3  transparent">
-          <div class="">
+            <div class="">
                 <div class="">
                     <div class="card bg-success pb-0" id="all" style="cursor:pointer">
                         <div class="card-body p-0 text-center text-white">
@@ -75,6 +75,7 @@
             <th>File Respond Received</th>
             <th>Charge Respond</th>
             <th>Document Respond</th>
+            <th>Submission Status</th>
             <th>Submitted On</th>
             <th>Triggered By</th>
             <th>Triggered On</th>
@@ -84,62 +85,94 @@
             @forelse ($subDetails as $subDetail)
             <tr>
                 <td>
-                    <a target="__blank" href="/shipment/{{ $subDetail->ExpressShipmentInfoID }}">{{
+                    <a target="__blank" href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">{{
                         $subDetail->ReferenceNo }}</a>
                 </td>
                 <td>
+                    @isset($subDetail->FileRespondReceived)
                     <a target="_blank" href="{{ URL::signedRoute('download-xml', [$subDetail->Id]) }}"
                         class="text-sm">XML File <i class="mdi mdi-download"></i>
                     </a>
+                    @else
+                        Pending Billing
+                    @endisset
                 </td>
                 <td>
-                    @if (!str_contains($subDetail->FileRespondReceived, 'Success'))
-                    <span><a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="FileRespondReceived"
+                    @isset($subDetail->FileRespondReceived)
+                            @if (!str_contains($subDetail->FileRespondReceived, 'Success'))
+                            <span>
+                                <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="FileRespondReceived"
+                                    data-toggle="tooltip" title="View">
+                                    <span class="text-danger">Fail</span>
+                                    <i class="mdi mdi-eye"></i>
+                                </a>
+                            </span> &nbsp;
+                            <small>
+                                <a href="/scmIntergration/{{ $subDetail->ExpressShipmentInfoID }}">
+                                    <i class="fa fa-refresh" style="font-size: 14px" aria-hidden="true" data-toggle="tooltip" title="Re-Trigger"></i>
+                                </a>
+                            </small>
+                            @else
+                                Success
+                            @endif
+                    @else
+                    Pending Billing
+                    @endisset
+                </td>
+                <td>
+                    @isset($subDetail->AddChargeRespond)
+                        @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully') ||
+                        !str_contains($subDetail->AddChargeRespond, 'Success'))
+                        <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond"
                             data-toggle="tooltip" title="View">
                             <span class="text-danger">Fail</span>
                             <i class="mdi mdi-eye"></i>
-                        </a></span> &nbsp;
-                    <small><a href="/scmIntergration/{{ $subDetail->ExpressShipmentInfoID }}"><i class="fa fa-refresh"
-                                aria-hidden="true" data-toggle="tooltip" title="Re-Trigger"></i></a></small>
+                        </a>
+                        <small>
+                            <a href='{{ URL::signedRoute('push-charges', [$subDetail->ExpressShipmentInfoID]) }}'>
+                                <i class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
+                                    title="Re-Trigger"></i>
+                                </a>
+                        </small>
+                        @else
+                        Success
+                        @endif
                     @else
-                    Success
-                    @endif
+                        Pending Billing
+                    @endisset
+
                 </td>
                 <td>
-                    @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully') || !str_contains($subDetail->AddChargeRespond, 'Success'))
-                    <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond"
-                        data-toggle="tooltip" title="View">
-                        <span class="text-danger">Fail</span>
-                        <i class="mdi mdi-eye"></i>
-                    </a>
-                    <small><a href='{{ URL::signedRoute('push-charges', [$subDetail->ExpressShipmentInfoID]) }}'><i
-                                class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
-                                title="Re-Trigger"></i></a></small>
+                    @isset($subDetail->DocumentRespond)
+                        @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded') ||
+                        !str_contains($subDetail->DocumentRespond, 'All Documents Sucessfully Uploaded into
+                        SCM...........'))
+                        <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip"
+                            title="View">
+                            <span class="text-danger">Fail</span>
+                            <i class="mdi mdi-eye"></i>
+                        </a>
+                        <small>
+                            <a href='{{ URL::signedRoute('push-documents', [$subDetail->ExpressShipmentInfoID]) }}'><i
+                                    class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
+                                    title="Re-Trigger"></i></a>
+                                </small>
+                        @else
+                        Success
+                        @endif
                     @else
-                    Success
-                    @endif
+                        Pending Billing
+                    @endisset
+
                 </td>
-                <td>
-                    @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded') ||
-                    !str_contains($subDetail->DocumentRespond, 'All Documents Sucessfully Uploaded into
-                    SCM...........'))
-                    <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip"
-                        title="View">
-                        <span class="text-danger">Fail</span>
-                        <i class="mdi mdi-eye"></i>
-                    </a>
-                    <small><a href='{{ URL::signedRoute('push-documents', [$subDetail->ExpressShipmentInfoID]) }}'><i
-                                class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
-                                title="Re-Trigger"></i></a></small>
-                    @else
-                    Success
-                    @endif
-                </td>
+                <td>{{ str_replace("_"," ",$subDetail->SubmissionStatus) }}</td>
                 <td>{{ $subDetail->CreatedOn }}</td>
                 <td>{{ $subDetail->CreatedBy }}</td>
                 <td>{{ $subDetail->LastModifiedOn }}</td>
                 <td>
-                    <a class="btn btn-outline-primary btn-sm" href="{{ route('bill', [$subDetail->Id]) }}">Bill</a>
+                    <a class="btn btn-outline-primary btn-sm"
+                    target="__blank"
+                        href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">Bill</a>
                 </td>
             </tr>
             @empty
@@ -148,16 +181,6 @@
             </tr>
             @endforelse
         </tbody>
-        <tfoot>
-            <th>Reference</th>
-            <th></th>
-            <th></th>
-            <th></th>
-            <th></th>
-            <th></th>
-            <th></th>
-            <th></th>
-        </tfoot>
     </table>
     {{-- error modal --}}
     <div class="modal fade" tabindex="-1" id="errorModal">
@@ -185,7 +208,6 @@
 
 @section('scripts')
 <script>
-
     $(() => {
         });
         let today = new Date();
@@ -195,18 +217,19 @@
 
         today = mm + '_' + dd + '_' + yyyy;
 
-        $('#dashboardTable tfoot th').each(function () {
-            var title = $(this).text();
-            $(this).html('<input type="text" placeholder="Search ' + title + '" />');
-        });
+        // $('#dashboardTable tfoot th').each(function () {
+        //     var title = $(this).text();
+        //     $(this).html('<input type="text" placeholder="Search ' + title + '" />');
+        // });
 
             let dashboardTable = $('#dashboardTable').DataTable({
+                "order": [[7, 'asc']],
                 // processing: true,
                 // serverSide: true,
-                stateSave: true,
+                // stateSave: true,
                 scrollX: true,
                 autoWidth: true,
-                bPaginate: true,
+                // bPaginate: true,
                 // ajax: '{!! URL::signedRoute('scm_data') !!}',
                 fixedColumns: {
                     left: 1,
@@ -254,17 +277,17 @@
                 // ],
                 initComplete: function () {
                     // Apply the search
-                    this.api()
-                        .columns()
-                        .every(function () {
-                            var that = this;
+                    // this.api()
+                    //     .columns()
+                    //     .every(function () {
+                    //         var that = this;
 
-                            $('input', this.footer()).on('keyup change clear', function () {
-                            if (that.search() !== this.value) {
-                            that.search(this.value).draw();
-                            }
-                        });
-                    });
+                    //         $('input', this.footer()).on('keyup change clear', function () {
+                    //         if (that.search() !== this.value) {
+                    //         that.search(this.value).draw();
+                    //         }
+                    //     });
+                    // });
                 },
             });
 
@@ -287,7 +310,7 @@
             function searchTable(param) {
                 dashboardTable
                     .search(param)
-                    .order([6, 'desc'])
+                    // .order([7, 'desc'])
                     .draw();
             }
 
@@ -295,7 +318,7 @@
                 dashboardTable
                 .columns(col)
                 .search(param)
-                .order([6, 'desc'])
+                // .order([7, 'desc'])
                 .draw();
             }
 

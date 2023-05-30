@@ -15,6 +15,7 @@ use App\Models\Shipment;
 use App\Models\Surcharge;
 use App\Models\User;
 use App\Models\Fedex;
+use App\Models\FIT_ExpressSubmissionDetail;
 use Aramex;
 use Exception;
 use Illuminate\Database\QueryException;
@@ -304,8 +305,6 @@ class ShipmentController extends Controller
         $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
-
-        // dd($request, $packageSummary, $packages);
 
         // check and valdate the waybill number
 
@@ -738,6 +737,17 @@ class ShipmentController extends Controller
                     Alert::html($process_shipment[1])->persistent(true, false);
                     return redirect(URL::signedRoute('shipment.show', [$shipinfoID]));
                 } else {
+                    // create a submission
+                    FIT_ExpressSubmissionDetail::create([
+                        "Id" => Str::uuid(),
+                        "ExpressShipmentInfoID" => $shipinfoID,
+                        "ReferenceNo" => $creation[2],
+                        "CreatedBy" => $authUser->full_name,
+                        "LastModifiedBy" => $authUser->full_name,
+                        "SubmissionStatus" => 'Pending_Billing',
+                        "CreatedOn" => Carbon::now(),
+                        "LastModifiedOn" => Carbon::now(),
+                    ]);
                     try {
                         // generate invoice
                         $invoiceShipmentData = [
@@ -2417,9 +2427,6 @@ class ShipmentController extends Controller
             }
         }
 
-        // $request->validate([
-        //     'process' => 'required'
-        // ]);
 
         if ($request->complete) {
             $validator = $request->validate([
@@ -2512,7 +2519,7 @@ class ShipmentController extends Controller
 
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-        // dd($packageSummary);
+
 
         try {
             $full_name = $authUser->FirstName . " " . $authUser->LastName;
@@ -2695,7 +2702,6 @@ class ShipmentController extends Controller
             $data['surchargeCheck'] = ($request->surchargeRequired == 'false') ? 0 : 1;
             $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
 
-            // dd($data);
             // Revenue
             $payment_details = $this->getFITExpressRate($data);
 
@@ -2703,9 +2709,6 @@ class ShipmentController extends Controller
                 'ServiceProviderID' => $payment_details[0]->ServiceProviderID,
                 'ServiceProviderCode' => $payment_details[0]->ServiceProviderCode,
             ]);
-
-            // dd($data, $payment_details, FIT_ExpressShipmentInfo::where('Id', $shipment)->first());
-
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 'Zone' => $payment_details[0]->Zone,
                 'FRTQty' => $payment_details[0]->Freight_Qty ?? null,
@@ -2866,6 +2869,14 @@ class ShipmentController extends Controller
                     Alert::html(($process_shipment[1]))->persistent(true, false);
                     return redirect(URL::signedRoute('shipment.show', [$shipment]));
                 } else {
+
+                    // // todo: make an entry to the submission details
+                    FIT_ExpressSubmissionDetail::where("ExpressShipmentInfoID" , $shipment,)
+                        ->update([
+                            "ReferenceNo" => $creation[2],
+                            "LastModifiedBy" => $authUser->full_name,
+                            "LastModifiedOn" => Carbon::now(),
+                        ]);
 
                     try {
                         $invoiceShipmentData = [
