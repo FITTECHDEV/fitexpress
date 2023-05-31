@@ -419,7 +419,6 @@
                 $('#trackingNumber').html(response.trackingNumber);
 
                 if (Boolean(response.provider === 'ARA')) {
-                    console.log('hello');
                     if (response.track.length == undefined && response.track.length == 0 ) {
                         $('#trackingData').append('No Tracking Information');
                     }else{
