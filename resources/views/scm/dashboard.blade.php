@@ -5,10 +5,27 @@
 @section('content')
 <div class=" transparent">
     <div class="row justify-content-center mb-2">
-        <div class="col-md-3  transparent">
+        @foreach ($final_stats as $item)
+            <div class="col-md-3  transparent">
+                <div class="">
+                    <div class="">
+                        <div class="card card-tale pb-0 bg-{{ $item['Color'] }}" id="{{ Str::lower($item['SubmissionStatus']) }}" style="cursor:pointer">
+                            <div class="card-body p-0 text-center">
+                                <p class="mb-1">{{ Str::upper(str_replace('_', ' ', $item['SubmissionStatus'])) }}</p>
+                                <p>
+                                    <span class="fs-30">{{ $item['StatusCount'] }}</span>
+                                    <span class="badge badge-secondary">{{ $item['Percentage'] }}%</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+        {{-- <div class="col-md-3  transparent">
             <div class="">
                 <div class="">
-                    <div class="card card-tale pb-0 bg-warning" id="pbilling" style="cursor:pointer">
+                    <div class="card card-tale pb-0 bg-warning" id="pending_billing" style="cursor:pointer">
                         <div class="card-body p-0 text-center">
                             <p class="mb-1">PENDING BILLING</p>
                             <p>
@@ -23,7 +40,7 @@
         <div class="col-md-3   transparent">
             <div class="">
                 <div class="">
-                    <div class="card card-tale pb-0 bg-primary" id="success" style="cursor:pointer">
+                    <div class="card card-tale pb-0 bg-primary" id="ready_for_billing" style="cursor:pointer">
                         <div class="card-body p-0 text-center">
                             <p class="mb-1">READY FOR BILLING</p>
                             <p>
@@ -38,7 +55,7 @@
         <div class="col-md-3  transparent">
             <div class="">
                 <div class="">
-                    <div class="card bg-success pb-0" id="all" style="cursor:pointer">
+                    <div class="card bg-success pb-0" id="invoiced" style="cursor:pointer">
                         <div class="card-body p-0 text-center text-white">
                             <p class="mb-1">INVOICED</p>
                             <p>
@@ -49,7 +66,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
         <div class="col-md-3  transparent">
             <div class="">
                 <div class="">
@@ -295,15 +312,22 @@
 
             // searchTable('Fail');
 
-            $('#success').on('click', function () {
-                searchTable('Success');
+            $('#ready_for_billing').on('click', function () {
+                // searchTable('Ready For Billing');
+                searchTableByCol(5, 'Ready For Billing');
             });
 
-            $('#fail').on('click', function () {
-                searchTable('Fail');
+            $('#pending_billing').on('click', function () {
+                // searchTable('Pending Billing');
+                searchTableByCol(5, 'Pending Billing');
             });
 
-            $('#clear').on('click', function () {
+            $('#invoiced').on('click', function () {
+            // searchTable('Pending Billing');
+            searchTableByCol(5, 'Invoiced');
+            });
+
+            $('#all').on('click', function () {
                 searchTable("");
             });
 

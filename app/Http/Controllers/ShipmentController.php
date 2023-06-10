@@ -713,7 +713,9 @@ class ShipmentController extends Controller
                 $process_shipment = [true, ''];
 
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                    // todo: pass in the sp
                     $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
+
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
                         'UPSTrackingNo' => uniqid(),
@@ -2870,13 +2872,27 @@ class ShipmentController extends Controller
                     return redirect(URL::signedRoute('shipment.show', [$shipment]));
                 } else {
 
-                    // // todo: make an entry to the submission details
-                    FIT_ExpressSubmissionDetail::where("ExpressShipmentInfoID" , $shipment,)
-                        ->update([
+                    // exists ? update : create
+
+                    $subDetail = FIT_ExpressSubmissionDetail::where("ExpressShipmentInfoID" , $shipment)->exists();
+                    if($subDetail){
+                        FIT_ExpressSubmissionDetail::where("ExpressShipmentInfoID", $shipment)->update([
                             "ReferenceNo" => $creation[2],
                             "LastModifiedBy" => $authUser->full_name,
                             "LastModifiedOn" => Carbon::now(),
                         ]);
+                    }else{
+                        FIT_ExpressSubmissionDetail::create([
+                            "Id" => Str::uuid(),
+                            "ExpressShipmentInfoID" => $shipment,
+                            "ReferenceNo" => $creation[2],
+                            "CreatedBy" => $authUser->full_name,
+                            "LastModifiedBy" => $authUser->full_name,
+                            "SubmissionStatus" => 'Pending_Billing',
+                            "CreatedOn" => Carbon::now(),
+                            "LastModifiedOn" => Carbon::now(),
+                        ]);
+                    }
 
                     try {
                         $invoiceShipmentData = [

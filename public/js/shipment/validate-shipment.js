@@ -1032,7 +1032,7 @@ $(() => {
         };
         /* console.log(data); */
         $('.overlay').show();
-        $.ajax({
+        return $.ajax({
             url: '/get-fitexpress-rates',
             type: 'get',
             async: true,
@@ -1049,6 +1049,7 @@ $(() => {
                         button: "Okay",
                         /*dangerMode: true,*/
                     });
+                    return false;
                 } else {
                     if (response.FSC == null || response.Freight == null || response.VAT == null) {
                         status = false;
@@ -1059,6 +1060,7 @@ $(() => {
                             button: "Okay",
                             /*dangerMode: true,*/
                         });
+                        return false;
                     } else {
 
                         $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
@@ -1132,6 +1134,7 @@ $(() => {
                         } else {
                             reverseTransactionCharges();
                         }
+                        return true;
                     }
                 }
             }

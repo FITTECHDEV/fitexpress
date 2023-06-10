@@ -11,11 +11,11 @@
 @endsection
 
 @section('content')
-{{-- {{ dd($shipmentData)}} --}}
 <div class="row">
     <div class="col-md-4">
         <div class="card card-body">
-         <a target="__blank" href="{{ URL::SignedRoute('shipment.show', [$shipmentData[0]->Id]) }}" class="h3">{{ $shipmentData[0]->UPSShipmentNo }}</a>
+            <a target="__blank" href="{{ URL::SignedRoute('shipment.show', [$shipmentData[0]->Id]) }}" class="h3">{{
+                $shipmentData[0]->UPSShipmentNo }}</a>
         </div>
         <div class="accordion" id="leftAccordion">
             <div class="accordion-item">
@@ -110,8 +110,49 @@
                     </div>
                 </div>
             </div>
-
         </div>
+
+        @if ($shipmentData[3])
+        <div class="card mt-2">
+            <div class="card-header">
+                INTERGRATION REPORT
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm tabel-striped table-condensed table-bordered">
+                    <tr>
+                        <th>
+                            SHIPMENT
+                        </th>
+                        <td>
+                            {{ $shipmentData[3]->FileRespondReceived ?? 'Not Intergrated' }}
+                        </td>
+                        <td>
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>
+                            CHARGES
+                        </th>
+                        <td>
+                            {{ $shipmentData[3]->AddChargeRespond ?? 'Not Intergrated' }}
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th>
+                            DOCUMENTS
+                        </th>
+                        <td>
+                            {{ $shipmentData[3]->DocumentRespond ?? 'Not Intergrated' }}
+                        </td>
+                        <td></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        @endif
+
     </div>
     <div class="col-md-8">
         <div class="card card-body">
@@ -194,13 +235,13 @@
                         <td class="float-end" id="buttonsTD">
                             <input type="hidden" id="billId" value="{{ $shipmentData[0]->Id }}">
                             <button class="btn btn-info btn-sm" id="buttonId">
-                                Show All <i class="mdi mdi-eye"></i>
+                                Show All Sections <i class="mdi mdi-eye"></i>
                             </button>
-                            <button class="btn btn-outline-warning btn-sm">
+                            {{-- <button class="btn btn-outline-warning btn-sm">
                                 Re-Calculate <i class="mdi mdi-refresh"></i>
-                            </button>
+                            </button> --}}
                             <button class="btn btn-outline-success btn-sm" id="bill">
-                                Submit <i class="mdi mdi-check-all"></i>
+                              {{ $shipmentData[3] ? str_contains($shipmentData[3]->FileRespondReceived, 'Success') ? 'Retrigger' : 'Submit' : 'Submit' }} <i class="mdi mdi-check-all"></i>
                             </button>
                         </td>
                     </tr>
@@ -213,7 +254,7 @@
 
 @section('scripts')
 <script>
-        /**
+    /**
          * Exec billing
         */
         function bill(id){
@@ -228,7 +269,7 @@
                     async: true,
                 });
         }
-
+        //   ui formatter
         function toggelProcessing(status){
             switch (status) {
                 case 'processing':
@@ -249,24 +290,51 @@
                     break;
             }
         }
-
+        //  begin the intergration process
         $('#bill').click(function(){
+
             let id = $('#billId').val();
             toggelProcessing('processing')
-            let response = bill(id)
+
+            let response = bill(id);
+
             response.then(resp =>{
+
                 console.log(resp);
+
                 if (resp.status) {
                     toggelProcessing('success')
-                    // redirect
+                    swal({
+                        title: resp.title,
+                        text: resp.message,
+                        icon: "success",
+                        button: "Okay",
+                    }).then(function(){
+                        window.location.reload();
+                    });
+                    // redirect / refresh page
                 }else{
                     toggelProcessing('failed')
+                    swal({
+                        title: resp.title,
+                        text: resp.message,
+                        icon: "warning",
+                        button: "Okay",
+                    }).then(function(){
+                        window.location.reload();
+                    });
                 }
-                alert(resp.message)
-                console.log(resp)
+
+
             }).catch(err => {
                 toggelProcessing('failed')
                 console.log(err)
+                swal({
+                    title: resp.title,
+                    text: resp.message,
+                    icon: "danger",
+                    button: "Okay",
+                });
             })
         });
 
