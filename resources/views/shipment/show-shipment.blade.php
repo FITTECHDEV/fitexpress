@@ -25,7 +25,7 @@
         --}}
         @can('cancel-shipment')
 
-        @if ($shipment_package->ShipmentStatus == 'Delivered')
+        @if ($shipment_package->ProcessingStatus == 'Processed')
         <a href="#" class="btn btn-sm btn-outline-warning  ml-1 float-right" data-toggle="modal" data-target="#cancelShipmentModal">
             <i class="icofont-close"></i> Cancel
         </a>

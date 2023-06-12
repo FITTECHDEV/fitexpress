@@ -1029,7 +1029,7 @@ $(() => {
             'surchargeType': 'DAS',
             /* 'surchargeType': $('#surchargeType').val(), */
         };
-        /* console.log(data); */
+        /**/ console.log(data);
         $('.overlay').show();
         $.ajax({
             url: '/get-fitexpress-rates',
