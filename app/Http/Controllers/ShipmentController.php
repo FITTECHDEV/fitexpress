@@ -6,6 +6,7 @@ use App\Jobs\UploadFileToAzure;
 use App\Mail\LabelGenerated;
 use App\Mail\RequestedQuote;
 use App\Mail\RequestToCancelShipment;
+use App\Models\Cust_ReasonMaster;
 use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
@@ -15,6 +16,8 @@ use App\Models\Shipment;
 use App\Models\Surcharge;
 use App\Models\User;
 use App\Models\Fedex;
+use App\Models\FIT_ExpressServiceProvider;
+use App\Models\FIT_ExpressStatusHistory;
 use App\Models\FIT_ExpressSubmissionDetail;
 use Aramex;
 use Exception;
@@ -173,9 +176,12 @@ class ShipmentController extends Controller
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
+        $serviceProviderList = FIT_ExpressServiceProvider::all();;
+        $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
+
         return view(
             'shipment.create-shipment',
-            compact('process', 'localLocations', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
+            compact('spChangeMaster','serviceProviderList','process', 'localLocations', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
         );
     }
 
@@ -572,9 +578,37 @@ class ShipmentController extends Controller
 
                 // Revenue
                 $payment_details = $this->getFITExpressRate($data);
-                $fitExpressShipmentInfor->ServiceProviderID = $payment_details[0]->ServiceProviderID;
-                $fitExpressShipmentInfor->ServiceProviderCode = $payment_details[0]->ServiceProviderCode;
+
+                $sp_id = $payment_details[0]->ServiceProviderID;
+                $sp_code = $payment_details[0]->ServiceProviderCode;
+
+                if (isset($request->spchangePreferredProviderCode) && ($request->spchangePreferredProviderID != null)) {
+                    //  save the initial sp
+                    FIT_ExpressStatusHistory::create([
+                        'Id' => Str::uuid(),
+                        'ExpressShipmentID' => $shipinfoID,
+                        'Entity' => 'SP_CHANGE',
+                        'PreviousStatus' => $sp_code,
+                        'PreviousStatusID' => $sp_id,
+                        'CurrentStatus' => $request->spchangePreferredProviderCode,
+                        'CurrentStatusID' => $request->spchangePreferredProviderID,
+                        'ReasonID' =>  $request->spChangeReasonId,
+                        'ReasonDescription' =>  $request->spChangeReasonCode,
+                        'ReasonRemark' =>  $request->spChangeReason,
+                        'CreatedBy' =>  $authUser->full_name,
+                        'LastModifiedBy' => $authUser->full_name,
+                    ]);
+
+                    $sp_id = $request->spchangePreferredProviderID;
+                    $sp_code = $request->spchangePreferredProviderCode;
+                }
+
+
+                $fitExpressShipmentInfor->ServiceProviderID = $sp_id;
+                $fitExpressShipmentInfor->ServiceProviderCode = $sp_code;
+
                 $fitExpressShipmentInfor->save();
+
                 // dd($payment_details, $fitExpressPartyToDetails);
                 $new_payment_details = new FIT_ExpressPaymentDetail();
                 $new_payment_details->Id = Str::uuid();
@@ -714,6 +748,7 @@ class ShipmentController extends Controller
 
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     // todo: pass in the sp
+
                     $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
 
                 } else if ($authUser->can('process-shipment')) {
@@ -742,6 +777,10 @@ class ShipmentController extends Controller
                     // create a submission
                     FIT_ExpressSubmissionDetail::create([
                         "Id" => Str::uuid(),
+                        "Shipper" => $request->shipFromName,
+                        "Consignee" => $request->shipToName,
+                        "Destination" => $request->shipToCountryOrTerritory,
+                        "Origin" => $request->shipFromCountryOrTerritory,
                         "ExpressShipmentInfoID" => $shipinfoID,
                         "ReferenceNo" => $creation[2],
                         "CreatedBy" => $authUser->full_name,
@@ -918,6 +957,10 @@ class ShipmentController extends Controller
 
         $sp = $shipment->ServiceProviderCode;
 
+        // if($user->can('change-shipment-service-provider') && $prefered_provider != null){
+        //     $sp =  $prefered_provider;
+        // }
+
         // dd($sp);
 
         switch ($sp) {
@@ -1009,8 +1052,8 @@ class ShipmentController extends Controller
                 'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM' : NULL,
                 'pickup_location' => 'at reception',
                 // 'product_group' => 'DOM', // DOM - Domestic / EXP - Export
-                'product_type' => $this->getAramexDocumentType($shipment->TotalChgWeight)[0],
-                'customs_value_amount' => $this->getAramexDocumentType($shipment->TotalChgWeight)[1],
+                'product_type' => $this->getAramexDocumentType($shipment->DocumentType)[0], //
+                'customs_value_amount' => $this->getAramexDocumentType($shipment->DocumentType)[1],
                 // 'payment_type' => ($shipment->PaymentTerms == 'P/P' ? 'P' : ''), // P/P or F/D
                 'pickup_guid' => NULL,
                 'weight' => $shipment->TotalChgWeight,
@@ -1081,16 +1124,24 @@ class ShipmentController extends Controller
 
 
 
-    public function getAramexDocumentType($packageWeight)
+    public function getAramexDocumentType($documentType)
     {
 
-        if ($packageWeight <= 0.25) {
+        if($documentType == 'ExpSaverL'){
             return ['PLX', 0]; //letter
-        } elseif (($packageWeight > 0.25) && ($packageWeight <= 5)) {
+        }else if($documentType == 'ExpSaverD'){
             return ['PDX', 0]; //document
-        } elseif ($packageWeight > 5) {
+        }else{
             return ['PPX', 1]; // parcel
         }
+
+        // if ($packageWeight <= 0.25) {
+        //     return ['PLX', 0]; //letter
+        // } elseif (($packageWeight > 0.25) && ($packageWeight <= 5)) {
+        //     return ['PDX', 0]; //document
+        // } elseif ($packageWeight > 5) {
+        //     return ['PPX', 1]; // parcel
+        // }
     }
 
     public function getFITExpressRate($data = [], $calc = false)
@@ -2347,9 +2398,13 @@ class ShipmentController extends Controller
                 Declare  @Filter as Varchar(50)
                 Exec sp_LocalLocationList @Filter = ?', ['']);
         });
+        $serviceProviderList = FIT_ExpressServiceProvider::all();;
+        $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
+
         return view(
             $view,
             compact(
+                'spChangeMaster',
                 'copy',
                 'localLocations',
                 'user',
@@ -2363,7 +2418,8 @@ class ShipmentController extends Controller
                 'ship_to_party_details',
                 'ship_from_party_details',
                 'cancelShipmentReasons',
-                'shipmentConfig'
+                'shipmentConfig',
+                'serviceProviderList'
             )
         );
     }
@@ -2388,6 +2444,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
+
         $authUser = Auth::user();
 
         // Authorization
@@ -2707,10 +2764,35 @@ class ShipmentController extends Controller
             // Revenue
             $payment_details = $this->getFITExpressRate($data);
 
+            $sp_id = $payment_details[0]->ServiceProviderID;
+            $sp_code = $payment_details[0]->ServiceProviderCode;
+
+            if(isset($request->spchangePreferredProviderCode) && ($request->spchangePreferredProviderID != null)){
+                //  save the initial sp
+                FIT_ExpressStatusHistory::create([
+                    'Id' => Str::uuid(),
+                    'ExpressShipmentID' => $shipment,
+                    'Entity' => 'SP_CHANGE',
+                    'PreviousStatus' => $sp_code,
+                    'PreviousStatusID' => $sp_id,
+                    'CurrentStatus' => $request->spchangePreferredProviderCode,
+                    'CurrentStatusID' => $request->spchangePreferredProviderID,
+                    'ReasonID' =>  $request->spChangeReasonId,
+                    'ReasonDescription' =>  $request->spChangeReasonCode,
+                    'ReasonRemark' =>  $request->spChangeReason,
+                    'CreatedBy' =>  $authUser->full_name,
+                    'LastModifiedBy' => $authUser->full_name,
+                ]);
+
+                $sp_id = $request->spchangePreferredProviderID;
+                $sp_code = $request->spchangePreferredProviderCode;
+            }
+
             FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
-                'ServiceProviderID' => $payment_details[0]->ServiceProviderID,
-                'ServiceProviderCode' => $payment_details[0]->ServiceProviderCode,
+                'ServiceProviderID' => $sp_id,
+                'ServiceProviderCode' => $sp_code,
             ]);
+
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 'Zone' => $payment_details[0]->Zone,
                 'FRTQty' => $payment_details[0]->Freight_Qty ?? null,
@@ -2847,6 +2929,7 @@ class ShipmentController extends Controller
                 $process_shipment = [true, ''];
 
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+
                     $process_shipment = $this->processShipment($shipment, $creation[2]);
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
@@ -2875,8 +2958,13 @@ class ShipmentController extends Controller
                     // exists ? update : create
 
                     $subDetail = FIT_ExpressSubmissionDetail::where("ExpressShipmentInfoID" , $shipment)->exists();
+
                     if($subDetail){
                         FIT_ExpressSubmissionDetail::where("ExpressShipmentInfoID", $shipment)->update([
+                            "Shipper" => $request->shipFromName,
+                            "Consignee" => $request->shipToName,
+                            "Destination" => $request->shipToCountryOrTerritory,
+                            "Origin" => $request->shipFromCountryOrTerritory,
                             "ReferenceNo" => $creation[2],
                             "LastModifiedBy" => $authUser->full_name,
                             "LastModifiedOn" => Carbon::now(),
@@ -2884,6 +2972,10 @@ class ShipmentController extends Controller
                     }else{
                         FIT_ExpressSubmissionDetail::create([
                             "Id" => Str::uuid(),
+                            "Shipper" => $request->shipFromName,
+                            "Consignee" => $request->shipToName,
+                            "Destination" => $request->shipToCountryOrTerritory,
+                            "Origin" => $request->shipFromCountryOrTerritory,
                             "ExpressShipmentInfoID" => $shipment,
                             "ReferenceNo" => $creation[2],
                             "CreatedBy" => $authUser->full_name,

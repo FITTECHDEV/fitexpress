@@ -31,55 +31,76 @@ class SCMController extends Controller
             abort(401);
         }
 
-        $subDetails = FIT_ExpressSubmissionDetail::whereBetween('CreatedOn', [now()->subMonths(3), now()])
-            ->orderBy('LastModifiedOn', 'desc')->get();
+        $subDetails = FIT_ExpressSubmissionDetail::whereBetween('FIT_ExpressSubmissionDetails.CreatedOn', [now()->subMonths(3), now()])
+                        ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
+                        ->select([
+                            "FIT_ExpressSubmissionDetails.Id AS Id",
+                            "ReferenceNo",
+                            "ExpressShipmentInfoID",
+                            "Shipper",
+                            "Consignee",
+                            "Origin",
+                            "Destination",
+                            "Revenue",
+                            "Cost",
+                            "ReferenceNo",
+                            "FileRespondSend",
+                            "FileRespondReceived",
+                            "AddChargeRespond",
+                            "DocumentRespond",
+                            // "CreatedBy",
+                            // "LastModifiedBy",
+                            // "CreatedOn",
+                            // "LastModifiedOn",
+                        ])
+                        ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')->get();
+
+        // dd($subDetails);
 
 
-        $stats = FIT_ExpressSubmissionDetail::
-            select(DB::raw('Count(*) as StatusCount, SubmissionStatus'))
+        $stats = FIT_ExpressSubmissionDetail::select(DB::raw('Count(*) as StatusCount, SubmissionStatus'))
             ->whereNotNull('SubmissionStatus')
             ->groupBy('SubmissionStatus')
             ->get()->toArray();
 
         $StatusCounts = array_map(function ($stat) {
-            return $stat['StatusCount'];
+            return number_format($stat['StatusCount'], 2);
         }, $stats);
 
         $stats_total = array_sum($StatusCounts);
 
-        $final_stats = [];
+        $final_stats = $this->stats();
         foreach ($stats as $key => $stat) {
-            $stat['Percentage'] = ($stat['StatusCount'] / $stats_total) * 100;
-            $stat['Color'] = $this->getColor($stat['SubmissionStatus']);
-            array_push($final_stats, $stat);
+            $percentage = number_format(($stat['StatusCount'] / $stats_total) * 100, 2);
+            $final_stats[$stat['SubmissionStatus']]['StatusCount'] = $stat['StatusCount'];
+            $final_stats[$stat['SubmissionStatus']]['Percentage'] = $percentage;
         }
-
         // dd($final_stats);
 
         return view('scm.dashboard', compact('subDetails', 'final_stats'));
     }
 
-    public function getColor($status)
+    public function stats()
     {
-        $color = 'secondary';
-        switch ($status) {
-            case 'Pending_Billing':
-                 $color = 'warning';
-                break;
-            case 'Ready_For_Billing':
-                $color = 'primary';
-                break;
-            case 'Invoiced':
-                $color = 'succcess';
-                break;
+        return [
+            "Pending_Billing" => [
+                "StatusCount" => 0,
+                "Percentage" => 0,
+                "Color" => "warning",
+            ],
+            "Ready_For_Billing" => [
+                "StatusCount" => 0,
+                "Percentage" => 0,
+                "Color" => "primary",
+            ],
+            "Invoiced" => [
+                "StatusCount" => 0,
+                "Percentage" => 0,
+                "Color" => "success",
+            ],
 
-            default:
-
-                break;
-        }
-        return $color;
+        ];
     }
-
     public function generateToken(): array
     {
         // config('scm.token_url')
@@ -131,7 +152,7 @@ class SCMController extends Controller
         }
         // Get data from the DB.
         $booking_data = DB::select(
-                        'SET NOCOUNT ON;
+            'SET NOCOUNT ON;
                         Declare @ShipmentID as Uniqueidentifier
                             Exec [dbo].[sp_SCMBookingIntegration]
                         @ShipmentID = ?',
@@ -727,12 +748,29 @@ class SCMController extends Controller
         $data['provider'] = $shipmentData[0]->ServiceProviderCode;
 
         $cost = $fitex->GetRate($data);
+        $cost_total = array_sum(array_map(function ($c) {
+            return  $c->BaseAmount;
+        }, $cost));
 
         $data['chg_type'] = 'Revenue';
 
         $revenue = $fitex->GetRate($data);
 
-        return view('scm.bill', compact(['shipmentData', 'cost', 'revenue']));
+        $revenue_total = array_sum(array_map(function ($c) {
+            return  $c->BaseAmount;
+        }, $revenue));
+        // dd($cost_total, $revenue_total);
+
+
+        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
+            ->update([
+                "Revenue" => $revenue_total,
+                "Cost" => $cost_total,
+                "LastModifiedBy" => Auth::user()->full_name,
+                "LastModifiedOn" => Carbon::now(),
+            ]);
+
+        return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
     }
 
 
@@ -744,7 +782,9 @@ class SCMController extends Controller
                 "Country",
                 "City",
                 "Province",
-                "PinCode"
+                "PinCode",
+                "CompanyName",
+                "UPSCode"
             )
             ->whereNull('DeletedOn')
             ->where('PartyType', 'shipFrom')
@@ -757,7 +797,10 @@ class SCMController extends Controller
                 "Country",
                 "City",
                 "Province",
-                "PinCode"
+                "PinCode",
+                "CompanyName",
+                "UPSCode"
+
             )
             ->whereNull('DeletedOn')->where('PartyType', 'shipTo')->first();
 
@@ -767,10 +810,13 @@ class SCMController extends Controller
                 "Id",
                 "UPSShipmentNo",
                 "ServiceType",
+                'BillTo',
                 "BillToPartyCode",
                 "TotalDeclaredValue",
                 "TotalDeclaredValueCurr",
                 "ServiceProviderCode",
+                "PaymentTermsName",
+                "ServiceLevel",
                 "TotalGrossWeight",
                 "TotalVolumeWeight",
                 "TotalVolume",
@@ -784,6 +830,7 @@ class SCMController extends Controller
 
         $submissionDetails = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $shipment)
             ->select([
+                'Id',
                 // "FileRespondSend",
                 "FileRespondReceived",
                 "AddChargeRespond",

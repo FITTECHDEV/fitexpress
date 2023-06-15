@@ -17,6 +17,12 @@ class FIT_ExpressSubmissionDetail extends Model
     protected $fillable = [
         "Id",
         "ExpressShipmentInfoID",
+        "Shipper",
+        "Consignee",
+        "Origin",
+        "Destination",
+        "Revenue",
+        "Cost",
         "ReferenceNo",
         "FileRespondSend",
         "FileRespondReceived",

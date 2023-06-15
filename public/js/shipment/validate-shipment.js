@@ -944,7 +944,7 @@ $(() => {
             data: address,
             dataType: 'json',
             success: function (response) {
-                console.log(response); /**/
+                /*console.log(response); */
                 $('.overlay').hide();
                 if (response.status == 1) {
                     status = true;
@@ -1039,7 +1039,7 @@ $(() => {
             "data": data,
             dataType: 'json',
             success: function (response) {
-                console.log(response);
+                /*console.log(response);*/
                 if (response.Status === 'Failed') {
                     status = false;
                     swal({
@@ -1127,6 +1127,11 @@ $(() => {
                         $('#declaredValueTblDisp').text(((ServiceType == "Local") ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
 
                         $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
+
+                        $('#selectedsp').each(function (i, v) {
+                            $(this).text(response.ServiceProviderCode)
+                        });
+
                         /*! on load check choice */
                         let choice = $('#paymentMethod').val() == 'Card' ? true : false;
                         if (choice) {

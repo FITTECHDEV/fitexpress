@@ -5,13 +5,13 @@
 @section('content')
 <div class=" transparent">
     <div class="row justify-content-center mb-2">
-        @foreach ($final_stats as $item)
+        @foreach ($final_stats as $key => $item)
             <div class="col-md-3  transparent">
                 <div class="">
                     <div class="">
-                        <div class="card card-tale pb-0 bg-{{ $item['Color'] }}" id="{{ Str::lower($item['SubmissionStatus']) }}" style="cursor:pointer">
+                        <div class="card card-tale pb-0 bg-{{ $item['Color'] }}" id="{{ Str::lower($key) }}" style="cursor:pointer">
                             <div class="card-body p-0 text-center">
-                                <p class="mb-1">{{ Str::upper(str_replace('_', ' ', $item['SubmissionStatus'])) }}</p>
+                                <p class="mb-1">{{ Str::upper(str_replace('_', ' ', $key)) }}</p>
                                 <p>
                                     <span class="fs-30">{{ $item['StatusCount'] }}</span>
                                     <span class="badge badge-secondary">{{ $item['Percentage'] }}%</span>
@@ -74,8 +74,8 @@
                         <div class="card-body p-0 text-center">
                             <p class="mb-1">ALL SHIPMENTS</p>
                             <p>
-                                <span class="fs-30">0</span>
-                                <span class="badge badge-secondary">0%</span>
+                                <span class="fs-30">{{ $subDetails->count() }}</span>
+                                {{-- <span class="badge badge-secondary">0%</span> --}}
                             </p>
                         </div>
                     </div>
@@ -88,6 +88,12 @@
     <table class="table table-sm w-100" id="dashboardTable">
         <thead>
             <th>Reference Number</th>
+            <th>Shipper</th>
+            <th>Consignee</th>
+            <th>Origin</th>
+            <th>Destination</th>
+            <th>Revenue</th>
+            <th>Cost</th>
             <th>File Respond Send</th>
             <th>File Respond Received</th>
             <th>Charge Respond</th>
@@ -101,10 +107,17 @@
         <tbody>
             @forelse ($subDetails as $subDetail)
             <tr>
+
                 <td>
                     <a target="__blank" href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">{{
                         $subDetail->ReferenceNo }}</a>
                 </td>
+                <td>{{ $subDetail->Shipper ?? 'Not Updated' }}</td>
+                <td>{{ $subDetail->Consignee ?? 'Not Updated' }}</td>
+                <td>{{ $subDetail->Origin ?? 'Not Updated' }}</td>
+                <td>{{ $subDetail->Destination ?? 'Not Updated' }}</td>
+                <td>{{ $subDetail->Revenue ?? '0.00' }}</td>
+                <td>{{ $subDetail->Cost ?? '0.00' }}</td>
                 <td>
                     @isset($subDetail->FileRespondReceived)
                     <a target="_blank" href="{{ URL::signedRoute('download-xml', [$subDetail->Id]) }}"
@@ -116,21 +129,23 @@
                 </td>
                 <td>
                     @isset($subDetail->FileRespondReceived)
-                            @if (!str_contains($subDetail->FileRespondReceived, 'Success'))
-                            <span>
+
+                            @if (str_contains($subDetail->FileRespondReceived, 'Success') || str_contains($subDetail->FileRespondReceived, 'Successfully') )
+                            {{-- <span>
                                 <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="FileRespondReceived"
                                     data-toggle="tooltip" title="View">
                                     <span class="text-danger">Fail</span>
                                     <i class="mdi mdi-eye"></i>
                                 </a>
-                            </span> &nbsp;
-                            <small>
+                            </span> &nbsp; --}}
+                            {{-- <small>
                                 <a href="/scmIntergration/{{ $subDetail->ExpressShipmentInfoID }}">
                                     <i class="fa fa-refresh" style="font-size: 14px" aria-hidden="true" data-toggle="tooltip" title="Re-Trigger"></i>
                                 </a>
-                            </small>
+                            </small> --}}
+                            Success
                             @else
-                                Success
+                                Failed
                             @endif
                     @else
                     Pending Billing
@@ -138,9 +153,9 @@
                 </td>
                 <td>
                     @isset($subDetail->AddChargeRespond)
-                        @if (!str_contains($subDetail->AddChargeRespond, 'Sucessfully') ||
-                        !str_contains($subDetail->AddChargeRespond, 'Success'))
-                        <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond"
+                        @if (str_contains($subDetail->AddChargeRespond, 'Sucessfully') ||
+                        str_contains($subDetail->AddChargeRespond, 'Success'))
+                        {{-- <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="AddChargeRespond"
                             data-toggle="tooltip" title="View">
                             <span class="text-danger">Fail</span>
                             <i class="mdi mdi-eye"></i>
@@ -150,9 +165,10 @@
                                 <i class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
                                     title="Re-Trigger"></i>
                                 </a>
-                        </small>
-                        @else
+                        </small> --}}
                         Success
+                        @else
+                            Failed
                         @endif
                     @else
                         Pending Billing
@@ -161,10 +177,8 @@
                 </td>
                 <td>
                     @isset($subDetail->DocumentRespond)
-                        @if (!str_contains($subDetail->DocumentRespond, 'Sucessfully Uploaded') ||
-                        !str_contains($subDetail->DocumentRespond, 'All Documents Sucessfully Uploaded into
-                        SCM...........'))
-                        <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip"
+                        @if (str_contains($subDetail->DocumentRespond, 'Sucessfully') || str_contains($subDetail->DocumentRespond, 'Success'))
+                        {{-- <a href="#" id="errors" code="{{ $subDetail->Id }}" criteria="DocumentRespond" data-toggle="tooltip"
                             title="View">
                             <span class="text-danger">Fail</span>
                             <i class="mdi mdi-eye"></i>
@@ -173,9 +187,10 @@
                             <a href='{{ URL::signedRoute('push-documents', [$subDetail->ExpressShipmentInfoID]) }}'><i
                                     class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
                                     title="Re-Trigger"></i></a>
-                                </small>
+                                </small> --}}
+                                Success
                         @else
-                        Success
+                        Failed
                         @endif
                     @else
                         Pending Billing
