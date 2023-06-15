@@ -84,6 +84,9 @@ Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_dat
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 
+Route::get('/bill/{id}', [SCMController::class, 'bill'])->middleware(['auth', 'web','signed'])->name('bill');
+Route::post('/push-scm/{id}', [SCMController::class, 'pushSCM'])->middleware(['auth', 'web'])->name('push-scm');
+
 /**
  * Get SCM Submission Errors
  */
@@ -91,6 +94,14 @@ Route::get('/submission_errors/{criteria}/{submissionId}', function ($criteria, 
     $response = DB::table('FIT_ExpressSubmissionDetails')->where('Id', $submissionId)->pluck($criteria);
     return $response;
 })->middleware(['auth']);
+
+Route::get('get-reasons-master/{type}', function ($type) {
+
+    $results = DB::select('SELECT * FROM Cust_ReasonMaster WHERE Type = ?', [$type]);
+
+    return $results;
+})->middleware(['auth']);
+
 /**
  * Manually push charges to SCM
  */
@@ -105,7 +116,7 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
         @ShipmentInfoID as Uniqueidentifier,
         @Status as Varchar(30),
         @Remark as Varchar(1000)
-            Exec [dbo].[Sp_AddUPSCharges]
+            Exec [dbo].[Sp_AddFITExpressCharges]
         @ShipmentInfoID = ?,
         @status=@status OUTPUT,
         @Remark =@Remark OUTPUT
@@ -127,7 +138,9 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
             "LastModifiedBy" => Auth::user()->full_name,
             "LastModifiedOn" => Carbon::now(),
         ]);
+
     return redirect()->back();
+
 })->name('push-charges')->middleware(['auth', 'signed']);
 /**
  * Manually push documents to SCM

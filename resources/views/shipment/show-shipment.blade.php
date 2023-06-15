@@ -664,6 +664,14 @@
                                 <th>Transaction ID</th>
                                 <td>{{ $payment_details->RefNo }}</td>
                             </tr>
+                            @can('view-shipment-service-provider')
+                            <tr>
+                                <th>Service Provider</th>
+                                <td>
+                                    {{ $shipment_package->ServiceProviderCode}}
+                                </td>
+                            </tr>
+                            @endcan
                             @can('view-shipment-documents')
                             <tr>
                                 <th>Label(s)</th>

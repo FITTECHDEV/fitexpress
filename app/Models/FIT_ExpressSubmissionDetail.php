@@ -11,9 +11,18 @@ class FIT_ExpressSubmissionDetail extends Model
 
     protected $table = "FIT_ExpressSubmissionDetails";
 
+    protected $key = 'Id';
+    protected $keyType = 'string';
+
     protected $fillable = [
         "Id",
         "ExpressShipmentInfoID",
+        "Shipper",
+        "Consignee",
+        "Origin",
+        "Destination",
+        "Revenue",
+        "Cost",
         "ReferenceNo",
         "FileRespondSend",
         "FileRespondReceived",

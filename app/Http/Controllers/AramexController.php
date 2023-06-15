@@ -28,6 +28,11 @@ class AramexController extends Controller
 
         } catch (Exception $ex) {
             Log::info($ex->getMessage());
+            if(isset($response->HasErrors)){
+                if (!$response->HasErrors) {
+                    return response()->json(['status' => 1, 'message' => 'Valid Address'], 202); // accepted
+                }
+            }
             return response()->json(['status' => 0, 'message' => 'Please check your inputs and try again.'], 400);
         }
     }

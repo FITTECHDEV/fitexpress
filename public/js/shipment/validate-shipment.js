@@ -898,6 +898,7 @@ $(() => {
                     $('.complete').removeClass('d-none');
                 } else {
                     if ($('#packageType').val() == '02') {
+
                         swal({
                             title: 'Something Is not Right',
                             text: 'Kindly check ship from and ship to Information and ensure Packages are added.',
@@ -943,7 +944,7 @@ $(() => {
             data: address,
             dataType: 'json',
             success: function (response) {
-                console.log(response); /**/
+                /*console.log(response); */
                 $('.overlay').hide();
                 if (response.status == 1) {
                     status = true;
@@ -1031,14 +1032,14 @@ $(() => {
         };
         /**/ console.log(data);
         $('.overlay').show();
-        $.ajax({
+        return $.ajax({
             url: '/get-fitexpress-rates',
             type: 'get',
             async: true,
             "data": data,
             dataType: 'json',
             success: function (response) {
-                console.log(response);
+                /*console.log(response);*/
                 if (response.Status === 'Failed') {
                     status = false;
                     swal({
@@ -1048,6 +1049,7 @@ $(() => {
                         button: "Okay",
                         /*dangerMode: true,*/
                     });
+                    return false;
                 } else {
                     if (response.FSC == null || response.Freight == null || response.VAT == null) {
                         status = false;
@@ -1058,6 +1060,7 @@ $(() => {
                             button: "Okay",
                             /*dangerMode: true,*/
                         });
+                        return false;
                     } else {
 
                         $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
@@ -1124,6 +1127,11 @@ $(() => {
                         $('#declaredValueTblDisp').text(((ServiceType == "Local") ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
 
                         $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
+
+                        $('#selectedsp').each(function (i, v) {
+                            $(this).text(response.ServiceProviderCode)
+                        });
+
                         /*! on load check choice */
                         let choice = $('#paymentMethod').val() == 'Card' ? true : false;
                         if (choice) {
@@ -1131,6 +1139,7 @@ $(() => {
                         } else {
                             reverseTransactionCharges();
                         }
+                        return true;
                     }
                 }
             }

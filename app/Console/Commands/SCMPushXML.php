@@ -319,9 +319,9 @@ class SCMPushXML extends Command
                                     </UnitRate>
                                     <OrderDetails>
                                         <ExpiryDate/>
-                                        <CountryOfManufacturing/>';
-                                       $row_xml .= (count($booking_data) > 1 ) ? '<SKULineNo>' . $data->SKULineNo . '-0'.++$key.'</SKULineNo>' : '<SKULineNo>' . $data->SKULineNo . '</SKULineNo>';
-                                       $row_xml .= ' <BatchNo/>
+                                    <CountryOfManufacturing/>';
+                                    $row_xml .= (count($booking_data) > 1 ) ? '<SKULineNo>' . $data->SKULineNo . '-0'.++$key.'</SKULineNo>' : '<SKULineNo>' . $data->SKULineNo . '</SKULineNo>';
+                                    $row_xml .= ' <BatchNo/>
                                     </OrderDetails>
                                 </Product>';
         }

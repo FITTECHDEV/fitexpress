@@ -65,7 +65,7 @@ class FIT_ExpressShipmentInfo extends Model
 
         $y = date('y');
 
-        $pre_ship_code = 'KED' . $y;
+        $pre_ship_code = 'KEO' . $y;
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)
@@ -184,7 +184,33 @@ class FIT_ExpressShipmentInfo extends Model
         } elseif ($packageWeight > 5) {
             return ['PPX', 1]; // parcel
         }
-
     }
 
+    public function GetRate($data)
+    {
+        // [
+        //     '3WW877', 'KE', 'in', 'ExpSaver',
+        //     'Export', 20, 300, 'USD', 'Cost', 'Prepaid'
+        // ]
+        $values = array_values($data);
+        $response = [];
+
+        if($data['chg_type'] == 'Revenue'){
+            return DB::select("Select * from dbo.[Get_FITExpressRateTabular] (?,?,?,?,?,?,?,?,?,?)", $values);
+        }
+
+        switch ($data['provider']) {
+            case 'FED':
+                $response = DB::select("Select * from dbo.[Get_FEDRate] (?,?,?,?,?,?,?,?,?,?)", $values);
+                break;
+            case 'ARA':
+                $response = DB::select("Select * from dbo.[Get_ARARate] (?,?,?,?,?,?,?,?,?,?)", $values);
+                break;
+            default:
+                $response = [];
+                break;
+        }
+
+        return $response;
+    }
 }
