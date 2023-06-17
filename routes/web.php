@@ -549,7 +549,13 @@ Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
  * FEDEX API ROUTES
  */
 
-//  Route::get('fedex-cancel', )
+Route::get('test-mail', function(){
+
+    Mail::raw('This is to confirm that your email sending is working', function ($message) {
+        $message->to('it3@freight-in-time.com')
+            ->subject('Test Confirmed');
+    });
+});
 
 /**
  * TEST ROUTES

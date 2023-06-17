@@ -28,10 +28,13 @@ class FIT_ExpressSubmissionDetail extends Model
         "FileRespondReceived",
         "AddChargeRespond",
         "DocumentRespond",
+        "SubmissionStatus",
         "CreatedBy",
         "LastModifiedBy",
         "CreatedOn",
         "LastModifiedOn",
+        "DeletedOn",
+        "DeletedBy",
     ];
 
     protected $guarded = [];

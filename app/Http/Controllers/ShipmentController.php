@@ -789,6 +789,7 @@ class ShipmentController extends Controller
                         "CreatedOn" => Carbon::now(),
                         "LastModifiedOn" => Carbon::now(),
                     ]);
+
                     try {
                         // generate invoice
                         $invoiceShipmentData = [
@@ -813,6 +814,7 @@ class ShipmentController extends Controller
                         ];
 
                         $response = $this->generateCashSale($invoiceShipmentData);
+
                     } catch (Exception $e) {
                         Log::warning($e->getMessage());
 
@@ -820,6 +822,7 @@ class ShipmentController extends Controller
 
                         return redirect(URL::signedRoute('shipment.show', [$shipinfoID]));
                     }
+
                     if ($response[0]) {
                         $status = false;
                         if ($authUser->can('send-shipper-email')) {
@@ -3065,6 +3068,7 @@ class ShipmentController extends Controller
         $code = $shipment->ServiceProviderCode;
         $tracking_no = $shipment->UPSTrackingNo;
 
+
         switch ($code) {
             case 'ARA':
                 // $shipments = ['32437641202'];
@@ -3347,6 +3351,7 @@ class ShipmentController extends Controller
             return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => 'REQUEST NOT PROPERLY FORMATTED !!']);
         }
 
+
         if ($request->serviceProviderCode == 'FED') {
             $cancel_data =
                 [
@@ -3373,6 +3378,7 @@ class ShipmentController extends Controller
                 config('fedex.cancel_url'),
                 $cancel_data
             );
+
             if (!$response->ok()) {
                 return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->errors[0]->code]);
             }
@@ -3419,21 +3425,21 @@ class ShipmentController extends Controller
             // if ($xml_array_response[0]['Response']['ResponseStatusCode'] == 1) {
             //cancell the shipment on scm
             // todo: test cacelation on SCM
-            $cancel_status = DB::select(
-                'SET NOCOUNT ON;
-                        Declare
-                        @ShipmentInfoID as Uniqueidentifier,
-                        @Status as Varchar(20),
-                        @Remark as Varchar(100)
-                            Exec [dbo].[sp_SCMBookingCancellation]
-                        @ShipmentInfoID = ?,
-                        @status=@status OUTPUT,
-                        @Remark =@Remark OUTPUT
-                        Select @Status as Status, @Remark as Remark',
-                [$request->shipmentID]
-            );
+            // $cancel_status = DB::select(
+            //     'SET NOCOUNT ON;
+            //             Declare
+            //             @ShipmentInfoID as Uniqueidentifier,
+            //             @Status as Varchar(20),
+            //             @Remark as Varchar(100)
+            //                 Exec [dbo].[sp_SCMBookingCancellation]
+            //             @ShipmentInfoID = ?,
+            //             @status=@status OUTPUT,
+            //             @Remark =@Remark OUTPUT
+            //             Select @Status as Status, @Remark as Remark',
+            //     [$request->shipmentID]
+            // );
 
-            Log::info($cancel_status[0]->Remark);
+            // Log::info($cancel_status[0]->Remark);
 
             // update shipment status to cancelled
             $void = $this->udpateVoidedShipment($request->shipmentID, "Cancelled", $request->cancelReason, $request->cancelCode, $request->cancelID);
@@ -3585,6 +3591,7 @@ class ShipmentController extends Controller
         $cancelCode = null,
         $cancellID = null
     ) {
+
         DB::table('FIT_ExpressShipmentInfo')
             ->where('Id', $shipmentID)
             ->update([
@@ -3597,6 +3604,12 @@ class ShipmentController extends Controller
                 'CancelReasonCode' => $cancelCode,
                 'CancelReason' => $cancel_reason
             ]);
+
+        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $shipmentID)->update([
+            'DeletedOn' => Carbon::now()->toDateTimeString(),
+            "DeletedBy" => Auth::user()->full_name,
+        ]);
+
         return true;
     }
 

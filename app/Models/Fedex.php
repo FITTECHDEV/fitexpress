@@ -58,10 +58,10 @@ class Fedex extends Model
                 //         "value" => ""
                 //     ]
                 // ],
-                "declaredValue" => [
-                    "amount" => floatval($packageObject->DeclaredValue) ?? 0.00,
-                    "currency" => $packageObject->DeclaredValueCurr ?? "USD"
-                ],
+                // "declaredValue" => [
+                //     "amount" => floatval($packageObject->DeclaredValue) ?? 0.00,
+                //     "currency" => $packageObject->DeclaredValueCurr ?? "USD"
+                // ],
                 "weight" => [
                     "units" => $packageObject->UOMWeight ?? "KG",
                     "value" => floatval($packageObject->ChgWeight)

@@ -329,21 +329,22 @@
 
             $('#ready_for_billing').on('click', function () {
                 // searchTable('Ready For Billing');
-                searchTableByCol(5, 'Ready For Billing');
+                searchTableByCol(11, 'Ready For Billing');
             });
 
             $('#pending_billing').on('click', function () {
                 // searchTable('Pending Billing');
-                searchTableByCol(5, 'Pending Billing');
+                searchTableByCol(11, 'Pending Billing');
             });
 
             $('#invoiced').on('click', function () {
             // searchTable('Pending Billing');
-            searchTableByCol(5, 'Invoiced');
+            searchTableByCol(11, 'Invoiced');
             });
 
             $('#all').on('click', function () {
-                searchTable("");
+                // searchTable("");
+                searchTableByCol(11,"");
             });
 
             function searchTable(param) {

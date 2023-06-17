@@ -48,11 +48,13 @@ class SCMController extends Controller
                             "FileRespondReceived",
                             "AddChargeRespond",
                             "DocumentRespond",
-                            // "CreatedBy",
-                            // "LastModifiedBy",
-                            // "CreatedOn",
-                            // "LastModifiedOn",
+                            "SubmissionStatus",
+                            "FIT_ExpressSubmissionDetails.CreatedBy as CreatedBy",
+                            "FIT_ExpressSubmissionDetails.LastModifiedBy as LastModifiedBy",
+                            "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
+                            "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
                         ])
+                        ->whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
                         ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')->get();
 
         // dd($subDetails);
@@ -107,8 +109,9 @@ class SCMController extends Controller
 
         $curl = curl_init();
 
+
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://hhtuat.freightintime.com/token',
+            CURLOPT_URL => config('scm.token_url'),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -116,7 +119,7 @@ class SCMController extends Controller
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => 'grant_type=password&username=admin&password=apF!T@2020',
+            CURLOPT_POSTFIELDS => config('scm.auth_string'),
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/json'
             ),
@@ -146,7 +149,7 @@ class SCMController extends Controller
     {
         // generate token
         $token = $this->generateToken();
-
+        // dd($token);
         if (!$token['status']) {
             return ['status' => $token['status'], 'message' => $token['data']['custom'], 'title' => 'Intergration Token'];
         }
@@ -158,7 +161,7 @@ class SCMController extends Controller
                         @ShipmentID = ?',
             [$data]
         );
-        // dd($booking_data);
+        // dd(count($booking_data));
         if (count($booking_data) == null || !isset($data)) {
 
             return ['status' => false, 'message' => 'Shipment Data Not Found.', 'title' => 'Shipment Data'];
@@ -193,12 +196,14 @@ class SCMController extends Controller
             return ['status' => false, 'message' => 'Shipment XML File Validation Error.', 'title' => 'Shipment Data Validation'];
         }
 
+        // dd(config('scm.booking_url'));
+
         /** @var
          * push xml to SCM
          */
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://hhtuat.freightintime.com/api/v1/Booking/ProcessBooking',
+            CURLOPT_URL => config('scm.booking_url'),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -764,6 +769,7 @@ class SCMController extends Controller
 
         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
             ->update([
+                "SubmissionStatus" => 'Ready_For_Billing',
                 "Revenue" => $revenue_total,
                 "Cost" => $cost_total,
                 "LastModifiedBy" => Auth::user()->full_name,
