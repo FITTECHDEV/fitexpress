@@ -105,7 +105,7 @@ class DataTablesController extends Controller
                     $html .= '<a href="' . $url . '"?shipmentType="' . $row->Service_Type . '" >' . $row->ShipmentNo ?? "" . '</a>  ';
                 }
 
-                if ($user->can('track-shipment') && $row->ProcessingStatus == 'Processed' && $row->Status == 'Submitted') {
+                if ($user->can('track-shipment') && $row->ProcessingStatus == 'Processed' && $row->Status == 'Submitted' || $row->Status == 'Delivered') {
                     $html .= ($row->Service_Type == 'Export') ? ' <a href="#" id="' . $row->Id . '" class="track ml-2" ><i class="fa fa-map-marker" title="Track" style="font-size:20px"
                 aria-hidden="true"></i></a>' : '';
                 }

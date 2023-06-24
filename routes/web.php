@@ -549,12 +549,91 @@ Route::group(['prefix' => 'processing', 'middleware' => ['auth']], function () {
  * FEDEX API ROUTES
  */
 
-Route::get('test-mail', function(){
+Route::get('create-submission/{id}', function ($id) {
+    abort(404);
 
-    Mail::raw('This is to confirm that your email sending is working', function ($message) {
-        $message->to('it3@freight-in-time.com')
-            ->subject('Test Confirmed');
-    });
+    $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+        ->select(
+            "CountryCode",
+            "Country",
+            "City",
+            "Province",
+            "PinCode",
+            "CompanyName",
+            "UPSCode"
+        )
+        ->whereNull('DeletedOn')
+        ->where('PartyType', 'shipFrom')
+        ->first();
+
+
+    $ship_to_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
+        ->select(
+            "CountryCode",
+            "Country",
+            "City",
+            "Province",
+            "PinCode",
+            "CompanyName",
+            "UPSCode"
+
+        )
+        ->whereNull('DeletedOn')->where('PartyType', 'shipTo')->first();
+
+
+    $shipment_package = FIT_ExpressShipmentInfo::where('Id', $id)
+        ->select(
+            "Id",
+            "UPSShipmentNo",
+            "ServiceType",
+            'BillTo',
+            "BillToPartyCode",
+            "TotalDeclaredValue",
+            "TotalDeclaredValueCurr",
+            "ServiceProviderCode",
+            "PaymentTermsName",
+            "ServiceLevel",
+            "TotalGrossWeight",
+            "TotalVolumeWeight",
+            "TotalVolume",
+            "TotalChgWeight",
+            "IsInsured"
+        )
+        ->where('IsActive', 1)
+        ->where('IsDeleted', 0)
+        ->whereNull('DeletedOn')
+        ->first();
+
+    // dd([
+    //     "Id" => Str::uuid(),
+    //     "Shipper" => $ship_from_party_details->CompanyName,
+    //     "Consignee" => $ship_to_party_details->CompanyName,
+    //     "Destination" => $ship_to_party_details->Country,
+    //     "Origin" => $ship_from_party_details->Country,
+    //     "ExpressShipmentInfoID" => $id,
+    //     "ReferenceNo" => $shipment_package->UPSShipmentNo,
+    //     "CreatedBy" => Auth::user()->full_name,
+    //     "LastModifiedBy" => Auth::user()->full_name,
+    //     "SubmissionStatus" => 'Pending_Billing',
+    //     "CreatedOn" => Carbon::now(),
+    //     "LastModifiedOn" => Carbon::now(),
+    // ]);
+
+    FIT_ExpressSubmissionDetail::create([
+        "Id" => Str::uuid(),
+        "Shipper" => $ship_from_party_details->CompanyName,
+        "Consignee" => $ship_to_party_details->CompanyName,
+        "Destination" => $ship_to_party_details->Country,
+        "Origin" => $ship_from_party_details->Country,
+        "ExpressShipmentInfoID" => $id,
+        "ReferenceNo" => $shipment_package->UPSShipmentNo,
+        "CreatedBy" => Auth::user()->full_name,
+        "LastModifiedBy" => Auth::user()->full_name,
+        "SubmissionStatus" => 'Pending_Billing',
+        "CreatedOn" => Carbon::now(),
+        "LastModifiedOn" => Carbon::now(),
+    ]);
+    dd('done');
 });
 
 /**

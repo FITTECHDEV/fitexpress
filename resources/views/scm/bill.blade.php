@@ -11,7 +11,7 @@
 <style>
 .accordion-button{
 color: white;
-background-color: #007afe
+background-color: rgb(68, 114, 196)
 }
 </style>
 @endsection
@@ -211,7 +211,7 @@ background-color: #007afe
                                         <i class="mdi mdi-eye"></i>
                                     </a>
                                     <small>
-                                        <a href='{{ URL::signedRoute(' push-documents', [$shipmentData[0]->Id]) }}'><i
+                                        <a href='{{ URL::signedRoute('push-documents', [$shipmentData[0]->Id]) }}'><i
                                                 class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
                                                 title="Re-Trigger"></i></a>
                                     </small>

@@ -54,7 +54,8 @@ class SCMController extends Controller
                             "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
                             "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
                         ])
-                        ->whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
+                        -> whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
+                        ->whereNull('FIT_ExpressSubmissionDetails.DeletedOn')
                         ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')->get();
 
         // dd($subDetails);
@@ -842,6 +843,7 @@ class SCMController extends Controller
                 "AddChargeRespond",
                 "DocumentRespond"
             ])
+            ->whereNull('DeletedOn')
             ->first();
 
         return [
