@@ -493,23 +493,23 @@
 
             $('#shipToCountryCode').on('change', function() {
                 data.DestCountryCode = $('#shipToCountryCode option:selected').val();
-                data.Criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
-                /*get surcharge criteria*/
-                let surcharge_criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
-                if (surcharge_criteria != 'null') {
-                    $('#cityZipCode').attr('placeholder', 'Enter ' + surcharge_criteria);
-                    $('#cityZipCodeLabel').text('Enter ShipTo ' + surcharge_criteria);
-                    $('#cityZipCode').addClass('is-invalid');
-                    $('#cityZipCode').attr('required', true);
-                    data.ZipCode = $('#cityZipCode').val();
+                // data.Criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
+                // /*get surcharge criteria*/
+                // let surcharge_criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
+                // if (surcharge_criteria != 'null') {
+                //     $('#cityZipCode').attr('placeholder', 'Enter ' + surcharge_criteria);
+                //     $('#cityZipCodeLabel').text('Enter ShipTo ' + surcharge_criteria);
+                //     $('#cityZipCode').addClass('is-invalid');
+                //     $('#cityZipCode').attr('required', true);
+                //     data.ZipCode = $('#cityZipCode').val();
 
-                } else {
-                    $('#cityZipCode').attr('placeholder', 'Not Requied');
-                    $('#cityZipCodeLabel').text('ShipTo Zipcode/City');
-                    $('#cityZipCode').removeClass('is-invalid');
-                    $('#cityZipCode').attr('required', false);
+                // } else {
+                //     $('#cityZipCode').attr('placeholder', 'Not Requied');
+                //     $('#cityZipCodeLabel').text('ShipTo Zipcode/City');
+                //     $('#cityZipCode').removeClass('is-invalid');
+                //     $('#cityZipCode').attr('required', false);
 
-                }
+                // }
                 /*check surcharge and update*/
             });
 
@@ -696,10 +696,15 @@
                             });
 
             $('#shareQuote').on('click', function(){
+
                 data.orgCountry = $('#shipFromCountryCode option:selected').text().trim();
                 data.dstCountry = $('#shipToCountryCode option:selected').text().trim();
                 data.totCharge = $('.totalAmntroundTblDisp').text();
-                        Swal.fire({
+
+                if (data.totCharge.length == 0 || data.orgCountry.length == 0 || data.dstCountry.length == 0) {
+                    alert("Click Calculate Before Sending the quote.");
+                }else{
+                    Swal.fire({
                             // icon:'info',
                             title: 'Customer Email Address',
                             input: 'email',
@@ -758,6 +763,8 @@
                         }).catch((err) => {
                                 console.log(err);
                         });
+                }
+
             });
 
             function start() {
