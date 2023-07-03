@@ -54,7 +54,7 @@ class SCMController extends Controller
                 "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
                 "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
             ])
-            ->whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
+            // ->whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
             ->whereNull('FIT_ExpressSubmissionDetails.DeletedOn')
             ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')->get();
 
@@ -492,11 +492,16 @@ class SCMController extends Controller
                                  <Code>' . $booking_data[0]->Consignee . '</Code>
                              </Consignee>
                              <ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
-                             <AccountManagement>
-                                 <SalesPIC>
-                                    <Code>' . $booking_data[0]->SalesPICCode . '</Code>
-                                 </SalesPIC>
-                                 <CustomerServicePIC/>
+                             <AccountManagement>';
+                             if(isset($booking_data[0]->SalesPICCode) && !empty($booking_data[0]->SalesPICCode)){
+                                $row_xml .= ' <SalesPIC>
+                                                        <Code>' . $booking_data[0]->SalesPICCode . '</Code>
+                                                    </SalesPIC>';
+                            }else{
+                                 $row_xml .= ' <SalesPIC/>';
+                            }
+
+                    $row_xml .= ' <CustomerServicePIC/>
                              </AccountManagement>
                              <Movement>
                                  <PlaceOfReceipt>
