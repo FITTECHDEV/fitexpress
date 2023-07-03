@@ -32,31 +32,31 @@ class SCMController extends Controller
         }
 
         $subDetails = FIT_ExpressSubmissionDetail::whereBetween('FIT_ExpressSubmissionDetails.CreatedOn', [now()->subMonths(3), now()])
-                        ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
-                        ->select([
-                            "FIT_ExpressSubmissionDetails.Id AS Id",
-                            "ReferenceNo",
-                            "ExpressShipmentInfoID",
-                            "Shipper",
-                            "Consignee",
-                            "Origin",
-                            "Destination",
-                            "Revenue",
-                            "Cost",
-                            "ReferenceNo",
-                            "FileRespondSend",
-                            "FileRespondReceived",
-                            "AddChargeRespond",
-                            "DocumentRespond",
-                            "SubmissionStatus",
-                            "FIT_ExpressSubmissionDetails.CreatedBy as CreatedBy",
-                            "FIT_ExpressSubmissionDetails.LastModifiedBy as LastModifiedBy",
-                            "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
-                            "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
-                        ])
-                        -> whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
-                        ->whereNull('FIT_ExpressSubmissionDetails.DeletedOn')
-                        ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')->get();
+            ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
+            ->select([
+                "FIT_ExpressSubmissionDetails.Id AS Id",
+                "ReferenceNo",
+                "ExpressShipmentInfoID",
+                "Shipper",
+                "Consignee",
+                "Origin",
+                "Destination",
+                "Revenue",
+                "Cost",
+                "ReferenceNo",
+                "FileRespondSend",
+                "FileRespondReceived",
+                "AddChargeRespond",
+                "DocumentRespond",
+                "SubmissionStatus",
+                "FIT_ExpressSubmissionDetails.CreatedBy as CreatedBy",
+                "FIT_ExpressSubmissionDetails.LastModifiedBy as LastModifiedBy",
+                "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
+                "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
+            ])
+            // ->whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
+            ->whereNull('FIT_ExpressSubmissionDetails.DeletedOn')
+            ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')->get();
 
         // dd($subDetails);
 
@@ -501,11 +501,16 @@ class SCMController extends Controller
                                  <Code>' . $booking_data[0]->Consignee . '</Code>
                              </Consignee>
                              <ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
-                             <AccountManagement>
-                                 <SalesPIC>
-                                    <Code>' . $booking_data[0]->SalesPICCode. '</Code>
-                                 </SalesPIC>
-                                 <CustomerServicePIC/>
+                             <AccountManagement>';
+                             if(isset($booking_data[0]->SalesPICCode) && !empty($booking_data[0]->SalesPICCode)){
+                                $row_xml .= ' <SalesPIC>
+                                                        <Code>' . $booking_data[0]->SalesPICCode . '</Code>
+                                                    </SalesPIC>';
+                            }else{
+                                 $row_xml .= ' <SalesPIC/>';
+                            }
+
+                    $row_xml .= ' <CustomerServicePIC/>
                              </AccountManagement>
                              <Movement>
                                  <PlaceOfReceipt>

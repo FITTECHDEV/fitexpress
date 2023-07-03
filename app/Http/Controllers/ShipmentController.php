@@ -965,6 +965,7 @@ class ShipmentController extends Controller
         // }
 
         // dd($sp);
+        // dd($shipment, $shipmentPackages, $waybillNo);
 
         switch ($sp) {
             case 'ARA':
@@ -984,7 +985,6 @@ class ShipmentController extends Controller
                 //     'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
                 //     'user' => $user->full_name,
                 // ]);
-
                 return $this->processShipmentAramex($shipment, $shipmentPackages, $waybillNo);
 
                 // return [true, 'Shipment Created !!', ''];
