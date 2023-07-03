@@ -564,7 +564,7 @@ class ShipmentController extends Controller
                 $data['ClientCode'] = $request->shippersAccountNumber;
                 $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
                 $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
-                $data['ServiceClass'] = 'ExpSaver'; //FIXME: use the totalPackageWeight
+                $data['ServiceClass'] = $request->serviceClass; //'ExpSaver'; //FIXME: use the totalPackageWeight
                 $data['ServiceType'] = ucfirst($request->serviceType) == 'ExportManual' ? 'Export' : ucfirst($request->serviceType);
                 $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
                 $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue; //FIXME: total package declare val
@@ -2447,7 +2447,6 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-
         $authUser = Auth::user();
 
         // Authorization
@@ -2753,7 +2752,7 @@ class ShipmentController extends Controller
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
             $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
-            $data['ServiceClass'] = 'ExpSaver'; #$packageSummary->docType[0];
+            $data['ServiceClass'] = $request->serviceClass; //'ExpSaver'; #$packageSummary->docType[0];
             $data['ServiceType'] = ucfirst($request->serviceType) == 'ExportManual' ? 'Export' : ucfirst($request->serviceType);
             $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue;

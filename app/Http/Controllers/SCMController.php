@@ -106,13 +106,13 @@ class SCMController extends Controller
     }
     public function generateToken(): array
     {
-        // config('scm.token_url')
+        // dd(config('scm.token_url'), config('scm.auth_string'));
 
         $curl = curl_init();
 
 
         curl_setopt_array($curl, array(
-            CURLOPT_URL => config('scm.token_url'),
+            CURLOPT_URL => 'https://hhtuat.freightintime.com/token',// config('scm.token_url'),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -120,7 +120,7 @@ class SCMController extends Controller
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => config('scm.auth_string'),
+            CURLOPT_POSTFIELDS => 'grant_type=password&username=admin&password=apF!T@2020',//config('scm.auth_string'),
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/json'
             ),
@@ -128,6 +128,8 @@ class SCMController extends Controller
 
 
         $response = curl_exec($curl);
+
+        // dd($response);
 
         if ($response === false) {
             $error = curl_error($curl);
@@ -138,7 +140,7 @@ class SCMController extends Controller
         } else {
             // Process the response
             curl_close($curl);
-
+            Log::notice($response);
             $token = json_decode($response)->access_token;
 
             return ['status' => true, 'data' => ['actual' => $token, 'custom' => 'Token Generated Successfully.']];
@@ -163,8 +165,7 @@ class SCMController extends Controller
             [$data]
         );
         // dd(count($booking_data));
-        if (count($booking_data) == null || !isset($data)) {
-
+        if ($booking_data == null || !isset($data)) {
             return ['status' => false, 'message' => 'Shipment Data Not Found.', 'title' => 'Shipment Data'];
         }
 
@@ -172,6 +173,8 @@ class SCMController extends Controller
 
         // create xml
         $booking_xml_data = $this->bookingXMLData($booking_data);
+
+        // dd($booking_data, $booking_xml_data[1]);
 
         $xml = explode("\n", $booking_xml_data[1]); // xml file
 
@@ -197,14 +200,14 @@ class SCMController extends Controller
             return ['status' => false, 'message' => 'Shipment XML File Validation Error.', 'title' => 'Shipment Data Validation'];
         }
 
-        // dd(config('scm.booking_url'));
+        // dd($booking_xml_data[1], $token['data']['actual']);
 
         /** @var
          * push xml to SCM
          */
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => config('scm.booking_url'),
+            CURLOPT_URL => 'http://hhtuat.freightintime.com/api/v1/Booking/ProcessBooking',//config('scm.booking_url'),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -221,8 +224,11 @@ class SCMController extends Controller
                 "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
             ),
         ));
-
+        // dd($curl);
         $response = curl_exec($curl);
+        // dd(nl2br(curl_getinfo($curl, CURLINFO_HEADER_OUT)));
+
+        dd($response);
 
         // Handle the cURL error
         if ($response === false) {
@@ -231,15 +237,18 @@ class SCMController extends Controller
             // return ['status' => false, 'data' => ['actual' => $errorCode . ": " . $error, 'custom' => 'SCM Access Token Error.']];
             return ['status' => false, 'message' =>  $error, 'title' => $errorCode . ": Intergration Error"];
         }
-
         // Process the response
         curl_close($curl);
 
         $xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
         $json = json_encode($xml);
+        // Log::notice($json);
         $xml_array_response = json_decode($json, TRUE);
-
+        dd('count not here', $xml_array_response);
         //  handle scm response
+        if($xml_array_response == false){
+
+        }
         if (count($xml_array_response) == 1 && in_array('Message', array_keys($xml_array_response))) {
 
             Log::warning(json_encode($xml_array_response['Message']));
@@ -493,7 +502,9 @@ class SCMController extends Controller
                              </Consignee>
                              <ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
                              <AccountManagement>
-                                 <SalesPIC/>
+                                 <SalesPIC>
+                                    <Code>' . $booking_data[0]->SalesPICCode. '</Code>
+                                 </SalesPIC>
                                  <CustomerServicePIC/>
                              </AccountManagement>
                              <Movement>

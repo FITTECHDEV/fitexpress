@@ -597,7 +597,7 @@ $(() => {
     let shipFromCountryOrTerritoryoption = $('#shipFromCountryOrTerritory option:selected');*/
     /*Assign the isd to the code option
         $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
-*/
+    */
     /*get selected shipto country*/
     let shipToCountryOrTerritoryoption = $('#shipToCouantryOrTerritory option:selected');
     let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
@@ -852,28 +852,28 @@ $(() => {
                 return false;
             }
         }
-        if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
-            let validStepTwo = validateStepTwo();
-            if (!validStepTwo) {
-                return false;
-            } else {
-                /**TODO: only check surcharge for export*/
-                /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
-                // $('#smartwizard').smartWizard("loader", "show");
-                // console.log("status " + getStatus());
-                /* Address validation ARAMEX*/
-                return validateAramexAddress(function (params) {
-                    if (!params) {
-                        return false;
-                    } else {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        $('.save').removeClass('d-none');
-                        $('#smartwizard').smartWizard("goToStep", 2, true);
-                    }
-                });
-            }
-        }
+        // if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
+        //     let validStepTwo = validateStepTwo();
+        //     if (!validStepTwo) {
+        //         return false;
+        //     } else {
+        //         /**TODO: only check surcharge for export*/
+        //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
+        //         // $('#smartwizard').smartWizard("loader", "show");
+        //         // console.log("status " + getStatus());
+        //         /* Address validation ARAMEX*/
+        //         return validateAramexAddress(function (params) {
+        //             if (!params) {
+        //                 return false;
+        //             } else {
+        //                 e.preventDefault();
+        //                 e.stopPropagation();
+        //                 $('.save').removeClass('d-none');
+        //                 $('#smartwizard').smartWizard("goToStep", 2, true);
+        //             }
+        //         });
+        //     }
+        // }
         $('.complete').addClass('d-none');
         if (currentStepIndex == 2 && stepDirection === 'forward') {
 
@@ -988,6 +988,9 @@ $(() => {
         return status;
     }
 
+    let data = {};
+    let wt = 0;
+
     /*Process contract details*/
     function processContract(sc = null) {
         let status = true;
@@ -1011,8 +1014,9 @@ $(() => {
         *
         * //TODO: calculate revenue and cost based on one package then sum it up
         */
-        let wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
-        let data = {
+        wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
+        $('#serviceClass').val('ExpSaver');
+        data = {
             'ClientCode': $('#shippersAccountNumber').val(),
             'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() : $('#shipFromCountryCode').val(),
             'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
@@ -1030,15 +1034,39 @@ $(() => {
             'surchargeType': 'DAS',
             /* 'surchargeType': $('#surchargeType').val(), */
         };
+
         /**/ console.log(data);
         $('.overlay').show();
-        return $.ajax({
+
+        return get_fit_express_rates(data);
+
+        return status;
+    }
+
+    console.log('something is coming ');
+
+    $('#serviceClass').on('change', function () {
+
+        let sc = $(this).val();
+
+        data.ServiceClass = sc;
+        $('#smartwizard').smartWizard("loader", "show");
+
+        return get_fit_express_rates(data);
+
+
+    });
+
+    function get_fit_express_rates(data){
+       return  $.ajax({
             url: '/get-fitexpress-rates',
             type: 'get',
             async: true,
             "data": data,
             dataType: 'json',
-            success: function (response) {
+           success: function (response) {
+               $('#smartwizard').smartWizard("loader", "hide");
+
                 /*console.log(response);*/
                 if (response.Status === 'Failed') {
                     status = false;
@@ -1144,9 +1172,9 @@ $(() => {
                 }
             }
         });
-
-        return status;
     }
+
+
 
     /* Initialize the showStep event*/
     $("#smartwizard").on("showStep", function (e, anchorObject, stepIndex, stepDirection) {

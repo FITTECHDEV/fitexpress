@@ -850,6 +850,15 @@
                                 <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
                                 <div class="card-body pt-0 table-responsive">
                                     <table class="table freight display responsive table-md">
+                                        {{-- <tr>
+                                            <th style="font-size:18px">SERVICE TYPE</th>
+                                            <td>
+                                                <select name="serviceType" id="serviceType" class="form-control form-control-sm">
+                                                    <option value="ExpSaver">PRIORITY</option>
+                                                    <option value="ExpSaverEO">ECONOMY</option>
+                                                </select>
+                                            </td>
+                                        </tr> --}}
                                         <tr>
                                             <td class="text-left">FREIGHT</td>
                                             <td>

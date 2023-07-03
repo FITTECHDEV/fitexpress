@@ -1218,6 +1218,15 @@
                                 <div class="card-body pt-0">
                                     <table class="table freight table-md">
                                         <tr>
+                                            <th style="font-size:18px">SERVICE CLASS</th>
+                                            <td>
+                                                <select name="serviceClass" id="serviceClass" class="form-control form-control-sm">
+                                                    <option value="ExpSaver">PRIORITY</option>
+                                                    <option value="ExpSaverEO">ECONOMY</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
                                             <td class="text-left">FREIGHT</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
