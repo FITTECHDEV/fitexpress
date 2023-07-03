@@ -337,6 +337,15 @@
                                     <div id="pricingTable" class="table-responsive">
                                         <table class="table display table-hover table-sm">
                                             <tr>
+                                                <th style="font-size:18px">SERVICE CLASS</th>
+                                                <td>
+                                                    <select name="serviceClass" id="serviceClass" class="form-control form-control-sm">
+                                                        <option value="ExpSaver">PRIORITY</option>
+                                                        <option value="ExpSaverEO">ECONOMY</option>
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                            <tr>
                                                 <th>ACCOUNT</th>
                                                 <td>
                                                     <span
@@ -852,6 +861,24 @@
 
                 return validation;
             }
+
+            $('#serviceClass').on('change', function () {
+
+                let sc = $(this).val();
+                data.ServiceClass = sc;
+                let val = validation();
+                /*console.log(val);*/
+                if (val) {
+                    start();
+
+                    setTimeout(() => {
+                    calculate();
+                    }, 1000);
+
+                }else{
+                    return;
+                }
+            });
 
             /*Process contract details*/
             function calculate(param = null) {
