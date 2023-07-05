@@ -850,21 +850,21 @@
                                 <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
                                 <div class="card-body pt-0 table-responsive">
                                     <table class="table freight display responsive table-md">
-                                        {{-- <tr>
+                                        <tr>
                                             <th style="font-size:18px">SERVICE TYPE</th>
                                             <td>
-                                                <select name="serviceType" id="serviceType" class="form-control form-control-sm">
-                                                    <option value="ExpSaver">PRIORITY</option>
-                                                    <option value="ExpSaverEO">ECONOMY</option>
+                                                <select name="serviceType" id="serviceType" class="form-control form-control-sm disabled">
+                                                    <option value="ExpSaver" @if($shipment_package->DocumentType == "ExpSaver") selected @endif>PRIORITY</option>
+                                                    <option value="ExpSaverEO" @if($shipment_package->DocumentType == "ExpSaverEO") selected @endif>ECONOMY</option>
                                                 </select>
                                             </td>
-                                        </tr> --}}
+                                        </tr>
                                         <tr>
                                             <td class="text-left">FREIGHT</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr">{{
                                                     $payment_details->BillingCurrencyCode }}</span> --}}
-                                                {{-- {{dd($payment_details)}} --}}
+                                                {{-- {{dd($shipment_package)}} --}}
                                                 <span class="float-right">{{ number_format($payment_details->FRTBaseAmt,
                                                     2) }}</span>
                                             </td>
