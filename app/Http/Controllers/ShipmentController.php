@@ -311,7 +311,7 @@ class ShipmentController extends Controller
         $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
-
+        dd($request);
         // check and valdate the waybill number
 
         // file vlaidation
@@ -748,9 +748,12 @@ class ShipmentController extends Controller
 
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     // todo: pass in the sp
+                    if((isset($request->waybillno) && ($request->waybillno != null)) && ($request->has('submitToServiceProvider') && ($request->submitToServiceProvider != null))){
 
-                    $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
+                    }else{
+                        $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
 
+                    }
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
                         'UPSTrackingNo' => uniqid(),
@@ -1234,8 +1237,6 @@ class ShipmentController extends Controller
             @SurChargeApp = ?,
             @SurChargeType = ?,
             @ShipmentID = ?,
-
-
             @Status = @Status Output ,
             @Remark = @Remark Output,
             @FRT = @FRT Output,
@@ -2932,7 +2933,14 @@ class ShipmentController extends Controller
 
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
 
-                    $process_shipment = $this->processShipment($shipment, $creation[2]);
+
+                    if ((isset($request->waybillno) && ($request->waybillno != null)) && ($request->has('submitToServiceProvider') && ($request->submitToServiceProvider != null))) {
+                    } else
+                    {
+                        $process_shipment = $this->processShipment($shipment, $creation[2]);
+
+                    }
+
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
                         'UPSTrackingNo' => uniqid(),

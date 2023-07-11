@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class MobileAuthController extends Controller
 {
@@ -17,6 +18,7 @@ class MobileAuthController extends Controller
      */
     public function login(Request $request)
     {
+        Log::notice("Mobile Login Api hit");
         // return response()->json($request->all());
         $validated = $request->validate([
             'LoginID' => 'required',
@@ -32,7 +34,7 @@ class MobileAuthController extends Controller
             $response['Status'] = TRUE;
             $response['Message'] = 'Login Success !';
             $response['Token'] = $user->APIToken;
-            
+
         }else if($user){
             $response['Status'] = FALSE;
             $response['Message'] = 'Incorrect Username or Password !';
@@ -44,6 +46,8 @@ class MobileAuthController extends Controller
         return response()->json($response);
 
     }
+
+
 
 
 }

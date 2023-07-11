@@ -976,6 +976,13 @@
                                             value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}" name="waybillno">
                                     </td>
                                 </tr>
+                                <tr>
+                                    <th>Submit To Service Provider</th>
+                                    <td>
+                                        <input type="checkbox" class="" id="submitToServiceProvider"
+                                         name="submitToServiceProvider">
+                                    </td>
+                                </tr>
                                 @endif
                             @endcan
                            @can('view-shipment-service-provider')
