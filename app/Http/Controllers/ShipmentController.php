@@ -749,6 +749,13 @@ class ShipmentController extends Controller
                     // todo: pass in the sp
                     if($request->has('submitToServiceProvider')){
                         $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
+                    } else {
+                        FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
+                            'UPSTrackingNo' => "BYPASSED_SP",
+                            'ShipmentStatus' => 'Submitted',
+                            'ProcessingStatus' => 'Processed',
+                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        ]);
                     }
 
                 } else if ($authUser->can('process-shipment')) {
@@ -2446,7 +2453,7 @@ class ShipmentController extends Controller
     public function update(Request $request, $shipment)
     {
         $authUser = Auth::user();
-
+        
         // Authorization
         if (!$authUser->can('edit-shipment')) {
             abort(401);
@@ -2933,7 +2940,15 @@ class ShipmentController extends Controller
 
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipment, $creation[2]);
+                    }else{
+                        FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
+                            'UPSTrackingNo' => "BYPASSED_SP",
+                            'ShipmentStatus' => 'Submitted',
+                            'ProcessingStatus' => 'Processed',
+                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        ]);
                     }
+
 
 
                 } else if ($authUser->can('process-shipment')) {

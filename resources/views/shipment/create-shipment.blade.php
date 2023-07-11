@@ -984,9 +984,9 @@
                                     <input type="checkbox" class="" id="submitToServiceProvider"
                                     name="submitToServiceProvider" checked="true"
                                     @cannot('bypass-sp-submission')
-                                    disabled
-                                    @endcan
-                                    >
+                                    readonly="true"
+                                    onclick="return false;"
+                                    @endcan>
                                 </td>
                             </tr>
                            @can('view-shipment-service-provider')
