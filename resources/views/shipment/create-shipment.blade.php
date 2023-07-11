@@ -978,6 +978,17 @@
                                 </tr>
                                 @endif
                             @endcan
+                            <tr>
+                                <th>Submit To Service Provider</th>
+                                <td>
+                                    <input type="checkbox" class="" id="submitToServiceProvider"
+                                    name="submitToServiceProvider" checked="true"
+                                    @cannot('bypass-sp-submission')
+                                    disabled
+                                    @endcan
+                                    >
+                                </td>
+                            </tr>
                            @can('view-shipment-service-provider')
                             <tr>
                                 <th>Selected Service Provider</th>

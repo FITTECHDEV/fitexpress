@@ -955,6 +955,16 @@
                                 <th>Insurance Required</th>
                                 <td id="insuranceRequiredTblDisp"></td>
                             </tr>
+                            <tr>
+                                <th>Submit To Service Provider</th>
+                                <td>
+                                    <input type="checkbox" class="" id="submitToServiceProvider"
+                                    name="submitToServiceProvider" checked="true"
+                                    @cannot('bypass-sp-submission')
+                                    disabled
+                                    @endcan>
+                                </td>
+                            </tr>
                             @if((Auth::user()->userprofile->CreateLocalWaybillNo &&
                             (ucfirst($shipmentConfig['ServiceType']) == 'Local') || ($shipmentConfig['ServiceType']) ==
                             'ExportManual')) && isset($shipmentConfig['waybillNo']))

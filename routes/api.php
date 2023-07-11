@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\Mobile\Auth\MobileAuthController;
+use App\Http\Controllers\API\Mobile\RatesController;
 use App\Http\Controllers\API\SCMAPIController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,7 +22,8 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
-Route::post('login', [AuthController::class, 'login']);
+Route::post( 'login', [AuthController::class, 'login']);
+
 
 // Route::group(['middleware' => 'api'], function () {
     Route::post('confirm/shipment', [SCMAPIController::class, 'ConfirmShipment']);
@@ -30,6 +32,7 @@ Route::post('login', [AuthController::class, 'login']);
 
 // });
 
-Route::group(['prefix'=>'mobile/auth'], function(){
-    Route::post('login', [MobileAuthController::class, 'login']);
+Route::group(['prefix'=>'mobile'], function(){
+    Route::post('auth/login', [MobileAuthController::class, 'login']);
+    Route::post('get-rates', [RatesController::class, 'getCharges']);
 });

@@ -311,7 +311,6 @@ class ShipmentController extends Controller
         $datetime1 = Carbon::now();
         $packageSummary = [];
         $packages = [];
-
         // check and valdate the waybill number
 
         // file vlaidation
@@ -748,8 +747,9 @@ class ShipmentController extends Controller
 
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
                     // todo: pass in the sp
-
-                    $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
+                    if($request->has('submitToServiceProvider')){
+                        $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
+                    }
 
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
@@ -1234,8 +1234,6 @@ class ShipmentController extends Controller
             @SurChargeApp = ?,
             @SurChargeType = ?,
             @ShipmentID = ?,
-
-
             @Status = @Status Output ,
             @Remark = @Remark Output,
             @FRT = @FRT Output,
@@ -2932,7 +2930,12 @@ class ShipmentController extends Controller
 
                 if (App::environment('PRODUCTION') && ($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
 
-                    $process_shipment = $this->processShipment($shipment, $creation[2]);
+
+                    if ($request->has('submitToServiceProvider')) {
+                        $process_shipment = $this->processShipment($shipment, $creation[2]);
+                    }
+
+
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
                         'UPSTrackingNo' => uniqid(),
