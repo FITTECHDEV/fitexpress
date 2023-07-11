@@ -112,7 +112,7 @@ class SCMController extends Controller
 
 
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://hhtuat.freightintime.com/token',// config('scm.token_url'),
+            CURLOPT_URL => config('scm.token_url'),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -120,7 +120,7 @@ class SCMController extends Controller
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => 'grant_type=password&username=admin&password=apF!T@2020',//config('scm.auth_string'),
+            CURLOPT_POSTFIELDS => config('scm.auth_string'),
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/json'
             ),
@@ -140,7 +140,7 @@ class SCMController extends Controller
         } else {
             // Process the response
             curl_close($curl);
-            Log::notice($response);
+            Log::warning($response);
             $token = json_decode($response)->access_token;
 
             return ['status' => true, 'data' => ['actual' => $token, 'custom' => 'Token Generated Successfully.']];
@@ -207,7 +207,7 @@ class SCMController extends Controller
          */
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'http://hhtuat.freightintime.com/api/v1/Booking/ProcessBooking',//config('scm.booking_url'),
+            CURLOPT_URL => config('scm.booking_url'),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -228,7 +228,7 @@ class SCMController extends Controller
         $response = curl_exec($curl);
         // dd(nl2br(curl_getinfo($curl, CURLINFO_HEADER_OUT)));
 
-        dd($response);
+        // dd($response);
 
         // Handle the cURL error
         if ($response === false) {
@@ -244,7 +244,7 @@ class SCMController extends Controller
         $json = json_encode($xml);
         // Log::notice($json);
         $xml_array_response = json_decode($json, TRUE);
-        dd('count not here', $xml_array_response);
+        // dd('count not here', $xml_array_response);
         //  handle scm response
         if($xml_array_response == false){
 
