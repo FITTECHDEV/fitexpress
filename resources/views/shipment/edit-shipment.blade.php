@@ -958,7 +958,11 @@
                             <tr>
                                 <th>Submit To Service Provider</th>
                                 <td>
-                                    <input type="checkbox" class="" id="submitToServiceProvider" name="submitToServiceProvider" checked="true">
+                                    <input type="checkbox" class="" id="submitToServiceProvider"
+                                    name="submitToServiceProvider" checked="true"
+                                    @cannot('bypass-sp-submission')
+                                    disabled
+                                    @endcan>
                                 </td>
                             </tr>
                             @if((Auth::user()->userprofile->CreateLocalWaybillNo &&
