@@ -32,15 +32,21 @@ class SettingsController extends Controller
      */
     public function index()
     {
+        return view('settings.dashboard');
+    }
+
+    public function usersSettings()
+    {
+
         if (!Auth::User()->can('add-fit-express-user')) {
             Alert::warning('Unauthorised', 'You are not authorised to access this Page !!');
             return redirect()->route('home');
         }
 
         $userProfiles =  User::join('Cust_UserProfile', 'Cust_User.ID', '=', 'Cust_UserProfile.UserID')
-            ->whereNotNull('Cust_UserProfile.UserID')
-            ->orderBy('Cust_User.FirstName')
-            ->paginate(200);
+        ->whereNotNull('Cust_UserProfile.UserID')
+        ->orderBy('Cust_User.FirstName')
+        ->paginate(200);
 
         $users =
             //  Cache::remember('users', 720, function(){
@@ -50,8 +56,14 @@ class SettingsController extends Controller
         // Log::info($users);
         // $users = [];
 
-
         return view('settings.index', compact('userProfiles', 'users'));
+
+
+    }
+
+    public function shipmentRates()
+    {
+        return view('settings.shipmentRates');
     }
 
     /**

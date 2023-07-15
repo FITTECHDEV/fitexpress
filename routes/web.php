@@ -244,7 +244,8 @@ Route::group(['middleware' => 'auth'], function () {
             return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
         }
     );
-
+    Route::get('settings/users', [SettingsController::class, 'usersSettings']);
+    Route::get('settings/rates', [SettingsController::class, 'shipmentRates']);
     Route::resource('settings', SettingsController::class);
 
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);

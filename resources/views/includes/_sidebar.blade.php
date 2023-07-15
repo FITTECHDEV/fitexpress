@@ -33,7 +33,7 @@
         @can('add-fit-express-user')
             <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ route('settings.index') }}">
-                    <i class="mdi mdi-account-settings menu-icon"></i>
+                    <i class="mdi mdi-cogs menu-icon"></i>
                     <span class="menu-title">Settings</span>
                 </a>
             </li>
