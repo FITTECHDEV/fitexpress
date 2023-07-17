@@ -61,7 +61,7 @@
 <div class="container-fluid">
     <div class="row justify-content-center">
         <div class="col-md-3 col-xl-3  p-1 m-0">
-            <div class="card bg-c-blue order-card mb-1">
+            <div class="card bg-c-blue order-card mb-1" id="activeFSCRevenue">
                 <div class="card-block">
                     <h6 class="m-b-20">Active Revenue FSC</h6>
                     <h2 class="text-right"><i class="fa fa-credit-card f-left"></i><span>0</span></h2>
@@ -72,7 +72,7 @@
 
 
         <div class="col-md-3 col-xl-2 p-1 m-0">
-            <div class="card bg-c-green order-card mb-1">
+            <div class="card bg-c-green order-card mb-1" id="activeFSCCost">
                 <div class="card-block">
                     <h6 class="m-b-20">Active Cost FSC</h6>
                     <h2 class="text-right"><i class="fa fa-money f-left"></i><span>0</span></h2>
@@ -132,21 +132,45 @@
 @section('scripts')
 <script>
 $(()=>{
-    $('#ratesTable').DataTable({
+
+    let filter = 'Revenue';
+
+   let ratesTable = $('#ratesTable').DataTable({
         stateSave: true,
-        ajax:`{{ route('getFSCRates') }}`,
+        processing: true,
+        ajax: {
+            url: '/settings/getFSCRates/'+filter,
+            type: 'get',
+        },
         columns:[
-            'RevenueOrCost',
-            'ContractNo',
-            'ContractType',
-            'JobType',
-            'FromDate',
-            'ToDate',
-            'ServiceClass',
-            'FSCRate',
-            'ServiceProvider',
+            {data : 'RevenueOrCost'},
+            {data : 'ContractNo'},
+            {data : 'ContractType'},
+            {data : 'JobType'},
+            {data : 'FromDate'},
+            {data : 'ToDate'},
+            {data : 'ServiceClass'},
+            {data : 'FSCRate'},
+            {data : 'ServiceProvider'},
         ]
     });
+
+    $('#activeFSCCost').click(function(){
+        filter = 'Cost';
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter).load();
+    });
+
+    $('#activeFSCRevenue').click(function(){
+        filter = 'Revenue';
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter).load();
+    });
+
+    $('#activeFSCRevenue').click(function(){
+        filter = 'All';
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter).load();
+    });
+
+
 });
 </script>
 @endsection

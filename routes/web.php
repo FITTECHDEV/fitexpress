@@ -246,6 +246,7 @@ Route::group(['middleware' => 'auth'], function () {
     );
     Route::get('settings/users', [SettingsController::class, 'usersSettings']);
     Route::get('settings/rates', [SettingsController::class, 'shipmentRates']);
+    Route::get('settings/getFSCRates/{filter}', [SettingsController::class, 'getFSCRates'])->name('getFSCRates');
     Route::resource('settings', SettingsController::class);
 
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
