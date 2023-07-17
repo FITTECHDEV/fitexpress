@@ -8,7 +8,8 @@ let totalChargeableWeight = 0,
     totalPackageWeight = 0,
     totalDeclaredValue = 0,
     isInsured = 0,
-    ServiceType = 'Export';
+    ServiceType = 'Export'
+    UserAccount = null;
 
 /**console.log(ServiceType);**/
 /**Count the number of words and prevent further input */

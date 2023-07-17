@@ -1428,7 +1428,7 @@
                 dataType: 'json',
                 data: {
                     'query': search,
-                    'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
+                    'UPSShipFromCode': $('#shippersAccountNumber').val(),
                     'ServiceType': (ServiceType == 'ExportManual') ? 'Export' : ServiceType,
                     "_token": "{{ csrf_token() }}",
                 },
