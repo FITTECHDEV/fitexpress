@@ -1018,10 +1018,10 @@ $(() => {
         $('#serviceClass').val('ExpSaver');
         data = {
             'ClientCode': $('#shippersAccountNumber').val(),
-            'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() : $('#shipFromCountryCode').val(),
+            'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() ?? 'N01' : $('#shipFromCountryCode').val(),
             'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
             // 'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
-            'ServiceClass': 'ExpSaver',
+            'ServiceClass': (ServiceType == "Local") ? 'ExpSaverO' : 'ExpSaver',
             'ServiceType': (ServiceType == "ExportManual") ? 'Export' : ServiceType,
             'WeightinKG': parseFloat(wt),
             'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
@@ -1812,7 +1812,7 @@ $(() => {
             type: 'get',
             success: function (res) {
                 let response = res[0];
-                /*console.log(response);*/
+                /**/console.log(response);
                 if (response != undefined) {
                     /*$('#shippersAccountNumber').val(response.Code);*/
                     $('#shipFromName').val(response.Name);
