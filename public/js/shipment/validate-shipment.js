@@ -10,8 +10,6 @@ let totalChargeableWeight = 0,
     isInsured = 0,
     ServiceType = 'Export',
     UserAccount = null;
-
-
 /**console.log(ServiceType);**/
 /**Count the number of words and prevent further input */
 function countChar(val, count, show = nul) {

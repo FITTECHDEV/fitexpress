@@ -1422,20 +1422,16 @@
             let search = $('#searchCompanyName').val();
             $('#searchModalResults').empty();
             $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
-            console.log(ServiceType);
-            let data = {
-                'query': search,
-                'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
-                'ServiceType': (ServiceType == 'ExportManual') ? 'Export' : ServiceType,
-                "_token": "{{ csrf_token() }}",
-            };
-
-            console.log(data);
             $.ajax({
                 url: '/getCompanyData',
                 type: 'POST',
                 dataType: 'json',
-                data: data,
+                data: {
+                    'query': search,
+                    'UPSShipFromCode': $('#shippersAccountNumber').val(),
+                    'ServiceType': (ServiceType == 'ExportManual') ? 'Export' : ServiceType,
+                    "_token": "{{ csrf_token() }}",
+                },
                 success: function(response) {
                     $('#searchModalResults').empty();
                     searchResults = [];
