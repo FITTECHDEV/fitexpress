@@ -66,6 +66,8 @@ class SettingsController extends Controller
         return view('settings.shipmentRates');
     }
 
+    
+
     /**
      * Show the form for creating a new resource.
      *

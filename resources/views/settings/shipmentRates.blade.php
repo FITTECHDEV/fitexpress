@@ -124,18 +124,6 @@
             <th>Rate</th>
             <th>Action</th>
         </thead>
-        <tbody>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-        </tbody>
     </table>
     </div>
 </div>
@@ -146,7 +134,19 @@
 $(()=>{
     $('#ratesTable').DataTable({
         stateSave: true,
+        ajax:`{{ route('getFSCRates') }}`,
+        columns:[
+            'RevenueOrCost',
+            'ContractNo',
+            'ContractType',
+            'JobType',
+            'FromDate',
+            'ToDate',
+            'ServiceClass',
+            'FSCRate',
+            'ServiceProvider',
+        ]
     });
-})
+});
 </script>
 @endsection
