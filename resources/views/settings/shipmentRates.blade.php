@@ -81,9 +81,9 @@
         </div>
 
         <div class="col-md-3 col-xl-2 p-1 m-0">
-            <div class="card order-card mb-1" style="background-color: #A2CAF8">
+            <div class="card order-card mb-1" style="background-color: #A2CAF8" id="inActiveFSCRevenue">
                 <div class="card-block text-danger">
-                    <h6 class="m-b-20">In Active FSC Rate</h6>
+                    <h6 class="m-b-20">In Active FSC Revenue</h6>
                     <h2 class="text-right"><i class="fa fa-credit-card f-left"></i><span>0</span></h2>
 
                 </div>
@@ -91,16 +91,16 @@
         </div>
 
         <div class="col-md-3 col-xl-2 p-1 m-0">
-            <div class="card order-card mb-1" style="background-color: #90F7E2">
+            <div class="card order-card mb-1" style="background-color: #90F7E2" id="inActiveFSCCost">
                 <div class="card-block text-danger">
-                    <h6 class="m-b-20">In Active Cost FSC</h6>
+                    <h6 class="m-b-20">In Active FSC Cost</h6>
                     <h2 class="text-right"><i class="fa fa-money f-left"></i><span>0</span></h2>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4 col-xl-3 p-1 m-0">
-            <div class="card bg-warning order-card mb-1">
+            <div class="card bg-warning order-card mb-1" id="all">
                 <div class="card-block">
                     <h6 class="m-b-20">All FSC Rates</h6>
                     <h2 class="text-right">
@@ -111,20 +111,23 @@
         </div>
     </div>
     <div class="container-fluid">
-        <table class="table table-bordered table-hover table-sm" id="ratesTable">
-        <thead>
-            <th>Type</th>
-            <th>From</th>
-            <th>To</th>
-            <th>Service</th>
-            <th>Process</th>
-            <th>Service Class</th>
-            <th>Service Provider</th>
-            <th>Origin</th>
-            <th>Rate</th>
-            <th>Action</th>
-        </thead>
-    </table>
+        <div class="">
+                <table class="table table-bordered table-hover table-sm" id="ratesTable">
+                <thead>
+                    <th>Type</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Service</th>
+                    <th>Process</th>
+                    <th>Service Class</th>
+                    <th>Service Provider</th>
+                    <th>Origin</th>
+                    <th>Rate</th>
+                    <th>Action</th>
+                </thead>
+            </table>
+        </div>
+
     </div>
 </div>
 @endsection
@@ -139,7 +142,7 @@ $(()=>{
         stateSave: true,
         processing: true,
         ajax: {
-            url: '/settings/getFSCRates/'+filter,
+            url: '/settings/getFSCRates/'+filter+'/'+1,
             type: 'get',
         },
         columns:[
@@ -155,19 +158,32 @@ $(()=>{
         ]
     });
 
-    $('#activeFSCCost').click(function(){
-        filter = 'Cost';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter).load();
-    });
-
     $('#activeFSCRevenue').click(function(){
         filter = 'Revenue';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter).load();
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+1).load();
     });
 
-    $('#activeFSCRevenue').click(function(){
+    $('#activeFSCCost').click(function(){
+        filter = 'Cost';
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+1).load();
+    });
+
+
+    $('#inActiveFSCRevenue').click(function(){
+        filter = 'Revenue';
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+0).load();
+    });
+
+    $('#inActiveFSCCost').click(function(){
+        filter = 'Cost';
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+0).load();
+    });
+
+
+
+    $('#all').click(function(){
         filter = 'All';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter).load();
+        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+1).load();
     });
 
 
