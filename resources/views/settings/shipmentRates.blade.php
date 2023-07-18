@@ -112,7 +112,7 @@
     </div>
     <div class="container-fluid">
         <div class="">
-                <table class="table table-bordered table-hover table-sm" id="ratesTable">
+                <table class="table table-bordered table-hover table-sm w-100" id="ratesTable">
                 <thead>
                     <th>Type</th>
                     <th>From</th>
@@ -128,6 +128,79 @@
             </table>
         </div>
 
+        <div class="modal fade" id="ratesModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="ratesModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ratesModalLabel">FSC RATE MODAL</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="fscForm">
+                        <div class="row">
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="ServiceAndProcess" class="col-dm">Service & Process</label>
+                                <select name="ServiceAndProcess" id="ServiceAndProcess" class="form-control form-control-sm">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="ContractType" class="col-dm">Contract Type</label>
+                                <select name="ContractType" id="ContractType" class="form-control form-control-sm">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="ServiceClass" class="col-dm">Service Class</label>
+                                <select name="ServiceClass" id="ServiceClass" class="form-control form-control-sm">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="Origin" class="col-dm">Origin</label>
+                                <select name="Origin" id="Origin" class="form-control form-control-sm">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="ServiceProvider" class="col-dm">ServiceProvider</label>
+                                <select name="ServiceProvider" id="ServiceProvider" class="form-control form-control-sm">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="RateInPercentage" class="col-dm">Rate In Percentage</label>
+                                <input type="text" name="RateInPercentage" id="RateInPercentage" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="From" class="col-dm">From</label>
+                                <input type="date" name="From" id="From" class="form-control form-control-sm">
+                            </div>
+                            <div class="form-group col-12 col-md-6 col-lg-6">
+                                <label for="To" class="col-dm">To</label>
+                                <select name="To" id="To" class="form-control form-control-sm">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Save changes</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 @endsection
@@ -155,8 +228,65 @@ $(()=>{
             {data : 'ServiceClass'},
             {data : 'FSCRate'},
             {data : 'ServiceProvider'},
-        ]
+            {
+                data:null,
+                "defaultContent":"<button class='btn btn-sm btn-info'>View/Edit</button>",
+                targets: -1
+            }
+        ],
+        initComplete: function(){
+            $("#ratesTable_filter").append(
+                `<div class="float-right ml-2 ml-0">
+                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#ratesModal" id="newRateButton">
+                        <i class="icon-plus"></i> New Rate
+                    </button>
+                </div>`
+            );
+        }
     });
+
+    $('#ratesModal').on('hidden.bs.modal', function (e) {
+        disableEnableInput(false);
+    })
+
+    ratesTable.on('click', 'button', function (e) {
+
+        let data = ratesTable.row(e.target.closest('tr')).data();
+        let ratesID =  data['ID'];
+
+        //show modal
+        $('#ratesModal').modal('show');
+        // disable modal form inputs
+        disableEnableInput(true);
+        // fetch data
+        fetchRateData(ratesID);
+
+    });
+
+    function disableEnableInput(variant) {
+        $('#ServiceAndProcess').prop("disabled", variant);
+        $('#ContractType').prop("disabled", variant);
+        $('#ServiceClass').prop("disabled", variant);
+        $('#Origin').prop("disabled", variant);
+        $('#From').prop("disabled", variant);
+        // $('#To').prop("disabled", variant);
+        $('#ServiceProvider').prop("disabled", variant);
+        $('#RateInPercentage').prop("disabled", variant);
+    }
+
+    function fetchRateData(ratesID){
+        $.ajax({
+            url: '/rate/'+ratesID,
+            type: 'POST',
+            success: function(response){
+                console.log(response);
+            },
+            error: function(err){
+                console.error(err);
+            }
+        })
+    }
+
 
     $('#activeFSCRevenue').click(function(){
         filter = 'Revenue';
