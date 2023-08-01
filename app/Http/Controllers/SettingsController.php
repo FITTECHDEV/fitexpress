@@ -61,28 +61,6 @@ class SettingsController extends Controller
 
     }
 
-    public function shipmentRates()
-    {
-        return view('settings.shipmentRates');
-    }
-
-    public function getFSCRates($filter = null, $variant = 1)
-    {
-        $rate = DB::select(
-            'SET NOCOUNT ON;
-                Declare @ContractType as VarChar(30),
-                    @Status as bit = 1
-                    Exec [dbo].[sp_FSCRateList]
-                @ContractType = ?,
-                @Status = ?',
-            [$filter, $variant]
-        );
-
-        return response()->json([ 'data' => $rate]);
-    }
-
-
-
     /**
      * Show the form for creating a new resource.
      *

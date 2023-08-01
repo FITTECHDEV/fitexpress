@@ -370,8 +370,8 @@ class SCMController extends Controller
             'SET NOCOUNT ON;
                     Declare
                     @ShipmentInfoID as Uniqueidentifier,
-                    @Status as Varchar(30),
-                    @Remark as Varchar(1000)
+                        @Status as Varchar(30),
+                        @Remark as Varchar(1000)
                         Exec [dbo].[Sp_AddFITExpressCharges]
                     @ShipmentInfoID = ?,
                     @status=@status OUTPUT,

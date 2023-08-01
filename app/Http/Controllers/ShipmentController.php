@@ -2453,7 +2453,7 @@ class ShipmentController extends Controller
     public function update(Request $request, $shipment)
     {
         $authUser = Auth::user();
-        
+
         // Authorization
         if (!$authUser->can('edit-shipment')) {
             abort(401);

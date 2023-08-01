@@ -6,6 +6,7 @@ use App\Http\Controllers\SCMController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ProcessingController;
+use App\Http\Controllers\RateController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -244,9 +245,15 @@ Route::group(['middleware' => 'auth'], function () {
             return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
         }
     );
-    Route::get('settings/users', [SettingsController::class, 'usersSettings']);
-    Route::get('settings/rates', [SettingsController::class, 'shipmentRates']);
-    Route::get('settings/getFSCRates/{filter}/{variant}', [SettingsController::class, 'getFSCRates'])->name('getFSCRates');
+    Route::get('settings/users', [SettingsController::class, 'usersSettings']);// load settings view
+
+    Route::get('rates', [RateController::class, 'index'])->name('rates.index');// load rates view
+    Route::get('/getFSCRates/{filter}/{variant}', [RateController::class, 'getFSCRates'])->name('getFSCRates');
+    Route::post('rate/{rateID}', [RateController::class, 'getRate'])->name('rates.getRate');// load rates view
+    Route::get('rate/get-model-data', [RateController::class, 'modelData'])->name('rates.modelData');
+    Route::post('rate', [RateController::class, 'store'])->name('rates.store');
+    Route::post('get-min-date', [RateController::class, 'getMinDate'])->name('rates.getMinDate');
+
     Route::resource('settings', SettingsController::class);
 
     // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);

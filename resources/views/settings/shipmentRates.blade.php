@@ -111,10 +111,10 @@
         </div>
     </div>
     <div class="container-fluid">
-        <div class="">
+        <div class="table-responsive">
                 <table class="table table-bordered table-hover table-sm w-100" id="ratesTable">
                 <thead>
-                    <th>Type</th>
+                    <th>RevenueOrCost</th>
                     <th>From</th>
                     <th>To</th>
                     <th>Service</th>
@@ -122,7 +122,9 @@
                     <th>Service Class</th>
                     <th>Service Provider</th>
                     <th>Origin</th>
+                    <th>Job Type</th>
                     <th>Rate</th>
+                    <th>Currency</th>
                     <th>Action</th>
                 </thead>
             </table>
@@ -144,6 +146,7 @@
                                 <label for="ServiceAndProcess" class="col-dm">Service & Process</label>
                                 <select name="ServiceAndProcess" id="ServiceAndProcess" class="form-control form-control-sm">
                                     <option value=""></option>
+                                    <option value="d">hi</option>
                                 </select>
                             </div>
                             <div class="form-group col-12 col-md-6 col-lg-6">
@@ -175,9 +178,19 @@
                                 </select>
                             </div>
                             <div class="form-group col-12 col-md-6 col-lg-6">
-                                <label for="RateInPercentage" class="col-dm">Rate In Percentage</label>
-                                <input type="text" name="RateInPercentage" id="RateInPercentage" class="form-control form-control-sm">
-                            </div>
+                                <div class="row">
+                                    <div class="form-group col-12 col-md-6 col-lg-6">
+                                        <label for="FSCRate" class="col-dm">Rate(%)</label>
+                                        <input type="text" name="FSCRate" id="FSCRate" class="form-control form-control-sm">
+                                    </div>
+                                    <div class="form-group col-12 col-md-6 col-lg-6">
+                                        <label for="Currency" class="col-dm">Currency</label>
+                                        <select name="Currency" id="Currency" class="form-control form-control-sm">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
+                              </div>
                         </div>
                         <div class="row">
                             <div class="form-group col-12 col-md-6 col-lg-6">
@@ -186,18 +199,17 @@
                             </div>
                             <div class="form-group col-12 col-md-6 col-lg-6">
                                 <label for="To" class="col-dm">To</label>
-                                <select name="To" id="To" class="form-control form-control-sm">
-                                    <option value=""></option>
-                                </select>
+                                <input type="date" name="To" id="To" class="form-control form-control-sm">
                             </div>
                         </div>
-
+                        <input type="text" class="d-none" name="FSCRowId" id="FSCRowId">
+                        <input type="text" class="d-none" name="serviceProviderID" id="serviceProviderID">
                     </form>
 
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary">Save changes</button>
+                    <button type="button" class="btn btn-primary" id="saveChanges" onclick="return confirm('Any changes made on the form will be saved !!')">Save changes</button>
                 </div>
             </div>
         </div>
@@ -212,48 +224,63 @@ $(()=>{
     let filter = 'Revenue';
 
    let ratesTable = $('#ratesTable').DataTable({
-        stateSave: true,
-        processing: true,
-        ajax: {
-            url: '/settings/getFSCRates/'+filter+'/'+1,
-            type: 'get',
-        },
-        columns:[
-            {data : 'RevenueOrCost'},
-            {data : 'ContractNo'},
-            {data : 'ContractType'},
-            {data : 'JobType'},
-            {data : 'FromDate'},
-            {data : 'ToDate'},
-            {data : 'ServiceClass'},
-            {data : 'FSCRate'},
-            {data : 'ServiceProvider'},
-            {
-                data:null,
-                "defaultContent":"<button class='btn btn-sm btn-info'>View/Edit</button>",
-                targets: -1
+            stateSave: true,
+            processing: true,
+            ajax: {
+                url: '/getFSCRates/'+filter+'/'+1,
+                type: 'get',
+            },
+            columns:[
+                {data : 'RevenueOrCost'}, // Type
+                {data : 'FromDate'}, // From
+                {data : 'ToDate'}, // To
+                {data : 'ContractNo'}, // Service
+                {data : 'ContractType'}, // Process
+                {data : 'ServiceClass'}, // Service Class
+                {data : 'ServiceProvider'},// Service Provider
+                {data : 'OriginLocation'},// Origin
+                {data: 'JobType'}, // Job Type
+                {data : 'FSCRate'}, // Rate
+                {data : 'Currency'}, // Rate
+                {
+                    data:null,
+                    "defaultContent":"<button class='btn btn-sm btn-info' id='viewRate'>View/Edit</button>",
+                    targets: -1
+                }// Actions
+            ],
+            initComplete: function(){
+                $("#ratesTable_filter").append(
+                    `<div class="float-right ml-2 ml-0">
+                        <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#ratesModal" id="newRateButton">
+                            <i class="icon-plus"></i> New Rate
+                        </button>
+                    </div>`
+                );
             }
-        ],
-        initComplete: function(){
-            $("#ratesTable_filter").append(
-                `<div class="float-right ml-2 ml-0">
-                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#ratesModal" id="newRateButton">
-                        <i class="icon-plus"></i> New Rate
-                    </button>
-                </div>`
-            );
+        });
+
+    let modalStateNew = true;
+
+    $('#ratesModal').on('hidden.bs.modal', function (e) {
+        modalStateNew = true;
+        disableEnableInput(false);
+
+    });
+
+
+    $('#ratesModal').on('show.bs.modal', function (e) {
+        // reset input
+        resetModalInputs();
+        if (modalStateNew) {
+            fetchModalData();
         }
     });
 
-    $('#ratesModal').on('hidden.bs.modal', function (e) {
-        disableEnableInput(false);
-    })
-
-    ratesTable.on('click', 'button', function (e) {
+    ratesTable.on('click', '#viewRate', function (e) {
 
         let data = ratesTable.row(e.target.closest('tr')).data();
         let ratesID =  data['ID'];
-
+        modalStateNew = false;
         //show modal
         $('#ratesModal').modal('show');
         // disable modal form inputs
@@ -261,6 +288,92 @@ $(()=>{
         // fetch data
         fetchRateData(ratesID);
 
+    });
+
+    $('#saveChanges').on('click', function(){
+
+        let formData = $('#fscForm').serializeArray();
+
+        let ProcedureType = modalStateNew ? 'Add' : 'Update';
+
+        formData.push({name: 'ProcedureType', value: ProcedureType});
+
+        // let FSCRowId = modalStateNew ? $('#FSCRowId').val() : "";
+        // // row id
+        // formData.push({name: 'FSCRowId', value: FSCRowId});
+
+        //  update service and process
+        // find service and process
+        let sp = formData.findIndex(fd => fd.name = 'ServiceAndProcess');
+        formData[sp].value = $('#ServiceAndProcess option:selected').text();
+
+        if (ProcedureType === 'Update') {
+            let sp = formData.findIndex(fd => fd.name = 'To');
+            formData[sp].value = $('#To').val();
+
+        }
+
+        console.log(formData);
+
+        $.ajax({
+            url: `{{ route('rates.store') }}`,
+            type: 'POST',
+            data: formData,
+            success: function(response){
+
+                if (response[0].Status == 'Failed') {
+                    alert(response[0].Remark);
+                }else{
+                    alert(response[0].Remark);
+                    // reset input
+                    resetModalInputs();
+
+                    // hide input
+                    $('#ratesModal').modal('hide');
+
+                    //  reload table data to fetch new entry
+                    ratesTable.ajax.reload();
+
+                }
+            },
+            error: function(err){
+                console.error(err);
+            }
+        });
+
+    });
+
+    // $('#ServiceClass').on('change', function(){
+    //     let id = $('#ServiceClass option:selected').attr('id');
+    // });
+
+    $('#ServiceProvider').on('change', function(){
+        // set the id
+        let sp_id = $('#ServiceProvider option:selected').attr('id');
+        $('#serviceProviderID').val(sp_id);
+        //  get the max date
+        let code = $('#ServiceProvider option:selected').val();
+        let costorrevenue = $('#ContractType option:selected').val();
+        let jobType = $('#ServiceAndProcess option:selected').val();
+        let serviceAndProcess = $('#ServiceAndProcess option:selected').text();
+
+        $.ajax({
+            url: 'get-min-date',
+            type: 'POST',
+            data: {
+                'costorrevenue': costorrevenue,
+                'jobType': jobType,
+                'code': code,
+                'serviceAndProcess' : serviceAndProcess,
+            },
+            success: function(response){
+                $('#From').attr('min', response.minFromDate);
+                $('#To').attr('min', response.minToDate);
+            },
+            error: function(err){
+                console.error(err);
+            }
+        });
     });
 
     function disableEnableInput(variant) {
@@ -271,49 +384,141 @@ $(()=>{
         $('#From').prop("disabled", variant);
         // $('#To').prop("disabled", variant);
         $('#ServiceProvider').prop("disabled", variant);
-        $('#RateInPercentage').prop("disabled", variant);
+        $('#Currency').prop("disabled", variant);
+        $('#FSCRate').prop("disabled", variant);
     }
 
-    function fetchRateData(ratesID){
+    function fetchRateData(rateID){
+
         $.ajax({
-            url: '/rate/'+ratesID,
+            url: '/rate/'+rateID,
             type: 'POST',
             success: function(response){
                 console.log(response);
+                // service and process
+                $('#ServiceAndProcess').append('<option selected>'+response.rate.ContractNo+'</option>')
+                // contract type sp
+                $('#ContractType').append('<option selected>'+response.rate.ContractType+'</option>')
+                // service class sp
+                $('#ServiceClass').append('<option selected>'+response.rate.ServiceClass+'</option>')
+                // origin sp
+                $('#Origin').append('<option selected>'+response.rate.OriginLocation+'</option>')
+                // service provider sp
+                $('#ServiceProvider').append('<option selected value='+response.rate?.ServiceProviderCode+'>'+response.rate.ServiceProvider+'</option>')
+                // fscrate
+                $('#FSCRate').val(response.rate.FSCRate)
+
+                // console.log(response.currencies);
+                // populate currencies
+                response.currencies.forEach(currency => {
+                    $('#Currency').append('<option value='+currency.CurrencyCode+'>'+currency.CurrencyCode+'</option>')
+                });
+                // currency sp
+                $('#Currency').val(response.rate.Currency)
+                // set min date
+                $('#From').val(response.rate.FromDate);
+                $('#To').val(response.rate.ToDate);
+                // row id
+                $('#FSCRowId').val(response.rate.ID);
+                // service provider id
+                $('#serviceProviderID').val(response.rate?.ServiceProviderID);
+
             },
             error: function(err){
                 console.error(err);
             }
-        })
+        });
     }
 
+    function fetchModalData(){
+        $.ajax({
+            url: '/rate/get-model-data',
+            type: 'GET',
+            success: function(response){
+                console.log(response);
+                let data = response.data;
+                // service and process
+                data.serviceProcesses.forEach(element => {
+                    $('#ServiceAndProcess').append('<option id='+element.ID+' value='+element.ProcessCode+'>'+element.SeriveProcessName+'</option>');
+                });
+
+                // contract type sp
+                 data.contractTypes.forEach(element => {
+                    $('#ContractType').append('<option id='+element+' value='+element+'>'+element+'</option>');
+                });
+                // service class sp
+                data.serviceClasses.forEach(element => {
+                    $('#ServiceClass').append('<option id='+element.Id+' value='+element.Code+'>'+element.Code+'</option>');
+                });
+                // origin sp
+                data.countries.forEach(element => {
+                    $('#Origin').append('<option id='+element.CountryID+' value='+element.CountCode+'>'+element.CountryName+'</option>');
+                });
+                // service provider sp
+                data.serviceProviders.forEach(element => {
+                    $('#ServiceProvider').append('<option id='+element.Id+' value='+element.Code+'>'+element.Name+'</option>');
+                });
+                // rate
+                    // will pick input
+                // currency
+                 data.currencies.forEach(element => {
+                    $('#Currency').append('<option id='+element.CurrencyID+' value='+element.CurrencyCode+'>'+element.CurrencyCode+'</option>');
+                });
+                // set min date
+                $('#From').attr('min', data.From);
+
+            },
+            error: function(err){
+                console.error(err);
+            }
+        });
+    }
+
+    function resetModalInputs() {
+        // service and process
+        $('#ServiceAndProcess').empty().append('<option></option>');        // contract type sp
+        $('#ContractType').empty().append('<option></option>');        // service class sp
+        $('#ServiceClass').empty().append('<option></option>');        // origin sp
+        $('#Origin').empty().append('<option></option>');        // service provider sp
+        $('#ServiceProvider').empty().append('<option></option>');        // fscrate
+        $('#FSCRate').val('')
+        // currency sp
+        $('#Currency').empty().append('<option></option>');
+        // set min date
+        $('#From').val('');
+        // row id
+        $('#FSCRowId').val('');
+        // service provider id
+        $('#serviceProviderID').val('');
+
+    }
 
     $('#activeFSCRevenue').click(function(){
         filter = 'Revenue';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+1).load();
+        ratesTable.ajax.url('/getFSCRates/'+filter+'/'+1).load();
     });
 
     $('#activeFSCCost').click(function(){
         filter = 'Cost';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+1).load();
+        ratesTable.ajax.url('/getFSCRates/'+filter+'/'+1).load();
     });
 
 
     $('#inActiveFSCRevenue').click(function(){
         filter = 'Revenue';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+0).load();
+        ratesTable.ajax.url('/getFSCRates/'+filter+'/'+0).load();
     });
 
     $('#inActiveFSCCost').click(function(){
         filter = 'Cost';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+0).load();
+        ratesTable.ajax.url('/getFSCRates/'+filter+'/'+0).load();
     });
 
 
 
     $('#all').click(function(){
         filter = 'All';
-        ratesTable.ajax.url('/settings/getFSCRates/'+filter+'/'+1).load();
+        ratesTable.ajax.url('/getFSCRates/'+filter+'/'+1).load();
     });
 
 

@@ -978,17 +978,17 @@
                                 </tr>
                                 @endif
                             @endcan
-                            <tr>
-                                <th>Submit To Service Provider</th>
-                                <td>
-                                    <input type="checkbox" class="" id="submitToServiceProvider"
-                                    name="submitToServiceProvider" checked="true"
-                                    @cannot('bypass-sp-submission')
-                                    readonly="true"
-                                    onclick="return false;"
-                                    @endcan>
-                                </td>
-                            </tr>
+                                <tr>
+                                    <th>Submit To Service Provider</th>
+                                    <td>
+                                        <input type="checkbox" class="" id="submitToServiceProvider"
+                                        name="submitToServiceProvider" checked="true"
+                                        @cannot('bypass-sp-submission')
+                                        readonly="true"
+                                        onclick="return false;"
+                                        @endcan>
+                                    </td>
+                                </tr>
                            @can('view-shipment-service-provider')
                             <tr>
                                 <th>Selected Service Provider</th>
@@ -1044,8 +1044,7 @@
                                                                 class="form-control form-control-sm">
                                                                 <option value="" selected disabled>Select New Service Provider</option>
                                                                 @foreach ($spChangeMaster as $change)
-                                                                <option value="{{ $change->ID }}" code="{{ $change->Code }}">{{ $change->Description
-                                                                    }}</option>
+                                                                <option value="{{ $change->ID }}" code="{{ $change->Code }}">{{ $change->Description }}</option>
                                                                 @endforeach
                                                             </select>
                                                             <input type="text" name="spChangeReasonCode" id="spChangeReasonCode" class="d-none">

@@ -32,7 +32,7 @@
 
 
         <div class="col-md-4 col-xl-3">
-            <a href="/settings/rates" class="stretched-link" style="text-decoration: none">
+            <a href="/rates" class="stretched-link" style="text-decoration: none">
             <div class="card bg-c-green order-card">
                 <div class="card-block">
                     <h6 class="m-b-20">RATES SETTINGS</h6>
