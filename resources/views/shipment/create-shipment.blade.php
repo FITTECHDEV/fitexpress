@@ -293,17 +293,17 @@
                                         <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
                                     </label>
                                     @if ($shipmentConfig['ServiceType'] == 'Local')
-                                    <select name="shipFromProvinceState" id="shipFromProvinceState"
-                                        class="form-control form-control-sm shipFromProvinceStateLocal" required>
-                                        <option disabled selected>Select Province</option>
-                                        @foreach ($localLocations as $localLocation)
-                                        <option value="{{ $localLocation->Name }}" pr_id="{{ $localLocation->Id }}"
-                                            code="{{ $localLocation->Code }}"
-                                            @if(old('shipFromProvinceState')==$localLocation->Name) selected @endif>
-                                            {{ ucwords(strtolower($localLocation->Name)) }}
-                                        </option>
-                                        @endforeach
-                                    </select>
+                                        <select name="shipFromProvinceState" id="shipFromProvinceState"
+                                            class="form-control form-control-sm shipFromProvinceStateLocal" required>
+                                            <option value="" disabled selected>Select Province</option>
+                                            @foreach ($localLocations as $localLocation)
+                                            <option value="{{ $localLocation->Name }}" pr_id="{{ $localLocation->Id }}"
+                                                code="{{ $localLocation->Code }}"
+                                                @if(old('shipFromProvinceState')==$localLocation->Name) selected @endif>
+                                                {{ ucwords(strtolower($localLocation->Name)) }}
+                                            </option>
+                                            @endforeach
+                                        </select>
                                     @else
                                     <input type="text" name="shipFromProvinceState" class="form-control form-control-sm
                                                     @error('shipFromProvinceState') is-invalid @enderror"
@@ -1428,7 +1428,7 @@
                 dataType: 'json',
                 data: {
                     'query': search,
-                    'UPSShipFromCode': `{{ Auth::user()->userProfile->ClientCode }}`,
+                    'UPSShipFromCode': $('#shippersAccountNumber').val(),
                     'ServiceType': (ServiceType == 'ExportManual') ? 'Export' : ServiceType,
                     "_token": "{{ csrf_token() }}",
                 },
