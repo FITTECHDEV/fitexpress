@@ -227,7 +227,6 @@ class FIT_ExpressShipmentInfo extends Model
         $DeclaredValueCurr = $data['DeclaredValueCurr'];
         $ChargeType = $data['ChargeType'];
         $FreightType = $data['FreightType'];
-
         $SurchargeCheck = $data['surchargeCheck'];
         $SurchargeType = $data['surchargeType'];
         $shipmentID = $data['shipmentID'] ?? null;

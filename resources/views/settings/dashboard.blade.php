@@ -17,12 +17,12 @@
                             <tr>
                                 <th>Active</th>
                                 <th>InActive</th>
-                                <th>Dormant</th>
+                                <th>Total</th>
                             </tr>
                             <tr>
-                                <td>0</td>
-                                <td>0</td>
-                                <td>0</td>
+                                <td>{{ $fitex_users->where('Status', 1)->count() }}</td>
+                                <td>{{ $fitex_users->where('Status', 0)->count() }}</td>
+                                <td>{{ $fitex_users->count() }}</td>
                             </tr>
                         </table>
                     </div>
@@ -31,7 +31,7 @@
         </div>
 
 
-        <div class="col-md-4 col-xl-3">
+        <div class="col-md-4 col-xl-4">
             <a href="/rates" class="stretched-link" style="text-decoration: none">
             <div class="card bg-c-green order-card">
                 <div class="card-block">

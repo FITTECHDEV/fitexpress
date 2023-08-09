@@ -3,6 +3,7 @@
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\Mobile\Auth\MobileAuthController;
 use App\Http\Controllers\API\Mobile\RatesController;
+use App\Http\Controllers\API\Mobile\AppConfigController;
 use App\Http\Controllers\API\SCMAPIController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -35,4 +36,6 @@ Route::post( 'login', [AuthController::class, 'login']);
 Route::group(['prefix'=>'mobile'], function(){
     Route::post('auth/login', [MobileAuthController::class, 'login']);
     Route::post('get-rates', [RatesController::class, 'getCharges']);
+    Route::post('config', [AppConfigController::class, 'getConfigs']);
+
 });
