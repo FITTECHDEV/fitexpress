@@ -36,9 +36,9 @@ class SettingsController extends Controller
         $fitex_users = Cache::remember('fitex_users', 3600, function(){
             return UserProfile::get();
         });
-
-
         // rates data
+
+        
 
         return view('settings.dashboard', compact('fitex_users'));
     }
