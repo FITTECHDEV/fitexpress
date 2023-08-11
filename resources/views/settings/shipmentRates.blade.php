@@ -64,7 +64,7 @@
             <div class="card bg-c-blue order-card mb-1" id="activeFSCRevenue">
                 <div class="card-block">
                     <h6 class="m-b-20">Active Revenue FSC</h6>
-                    <h2 class="text-right"><i class="fa fa-credit-card f-left"></i><span>0</span></h2>
+                    <h2 class="text-right"><i class="fa fa-credit-card f-left"></i><span>{{ $stats->RevenueActive }}</span></h2>
                     {{-- <p class="m-b-0">Completed Orders<span class="f-right"></span></p> --}}
                 </div>
             </div>
@@ -75,7 +75,7 @@
             <div class="card bg-c-green order-card mb-1" id="activeFSCCost">
                 <div class="card-block">
                     <h6 class="m-b-20">Active Cost FSC</h6>
-                    <h2 class="text-right"><i class="fa fa-money f-left"></i><span>0</span></h2>
+                    <h2 class="text-right"><i class="fa fa-money f-left"></i><span>{{ $stats->CostActive }}</span></h2>
                 </div>
             </div>
         </div>
@@ -84,7 +84,7 @@
             <div class="card order-card mb-1" style="background-color: #A2CAF8" id="inActiveFSCRevenue">
                 <div class="card-block text-danger">
                     <h6 class="m-b-20">In Active FSC Revenue</h6>
-                    <h2 class="text-right"><i class="fa fa-credit-card f-left"></i><span>0</span></h2>
+                    <h2 class="text-right"><i class="fa fa-credit-card f-left"></i><span>{{ $stats->RevenueInActive }}</span></h2>
 
                 </div>
             </div>
@@ -94,7 +94,7 @@
             <div class="card order-card mb-1" style="background-color: #90F7E2" id="inActiveFSCCost">
                 <div class="card-block text-danger">
                     <h6 class="m-b-20">In Active FSC Cost</h6>
-                    <h2 class="text-right"><i class="fa fa-money f-left"></i><span>0</span></h2>
+                    <h2 class="text-right"><i class="fa fa-money f-left"></i><span>{{ $stats->CostInActive }}</span></h2>
                 </div>
             </div>
         </div>
@@ -104,7 +104,7 @@
                 <div class="card-block">
                     <h6 class="m-b-20">All FSC Rates</h6>
                     <h2 class="text-right">
-                        <i class="fa fa-fresh f-left"></i><span>0</span>
+                        <i class="fa fa-fresh f-left"></i><span>{{ $stats->Total }}</span>
                     </h2>
                 </div>
             </div>
@@ -117,12 +117,12 @@
                     <th>RevenueOrCost</th>
                     <th>From</th>
                     <th>To</th>
-                    <th>Service</th>
+                    <th>Service & process</th>
                     <th>Process</th>
                     <th>Service Class</th>
                     <th>Service Provider</th>
                     <th>Origin</th>
-                    <th>Job Type</th>
+                    {{-- <th>Job Type</th> --}}
                     <th>Rate</th>
                     <th>Currency</th>
                     <th>Action</th>
@@ -239,12 +239,12 @@ $(()=>{
                 {data : 'ServiceClass'}, // Service Class
                 {data : 'ServiceProvider'},// Service Provider
                 {data : 'OriginLocation'},// Origin
-                {data: 'JobType'}, // Job Type
+                // {data: 'JobType'}, // Job Type
                 {data : 'FSCRate'}, // Rate
                 {data : 'Currency'}, // Rate
                 {
                     data:null,
-                    "defaultContent":"<button class='btn btn-sm btn-info' id='viewRate'>View/Edit</button>",
+                    "defaultContent":"<button class='btn btn-sm btn-info' id='viewRate'><i class='fa fa-eye'></i> View</button>",
                     targets: -1
                 }// Actions
             ],
@@ -264,6 +264,9 @@ $(()=>{
     $('#ratesModal').on('hidden.bs.modal', function (e) {
         modalStateNew = true;
         disableEnableInput(false);
+        //show rates modal
+        $('#saveChanges').show();
+
 
     });
 
@@ -287,14 +290,99 @@ $(()=>{
         disableEnableInput(true);
         // fetch data
         fetchRateData(ratesID);
+        // hide save change button
+        $('#saveChanges').hide();
 
     });
 
-    $('#saveChanges').on('click', function(){
+    function validFrom() {
+        feedback = false;
+        if($('#ServiceAndProcess').val() == ''){
+            $('#ServiceAndProcess').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#ServiceAndProcess').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#ServiceAndProcess').val() == ''){
+            $('#ServiceAndProcess').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#ServiceAndProcess').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#ContractType').val() == ''){
+            $('#ContractType').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#ContractType').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#ServiceClass').val() == ''){
+            $('#ServiceClass').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#ServiceClass').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#Origin').val() == ''){
+            $('#Origin').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#Origin').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#From').val() == ''){
+            $('#From').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#From').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#To').val() == ''){
+            $('#To').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#To').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#ServiceProvider').val() == ''){
+            $('#ServiceProvider').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#ServiceProvider').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#Currency').val() == ''){
+            $('#Currency').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#Currency').removeClass('is-invalid');
+            feedback = true;
+        }
+        if($('#FSCRate').val() == ''){
+            $('#FSCRate').addClass('is-invalid');
+            feedback = false;
+        }else{
+            $('#FSCRate').removeClass('is-invalid');
+            feedback = true;
+        }
+
+        return feedback;
+    }
+
+    $('#saveChanges').on('click', function(e){
 
         let formData = $('#fscForm').serializeArray();
 
         let ProcedureType = modalStateNew ? 'Add' : 'Update';
+        if (ProcedureType === 'Add') {
+            if(!validFrom()){
+                e.stopPropagation();
+                e.preventDefault();
+                return;
+            }
+        }
 
         formData.push({name: 'ProcedureType', value: ProcedureType});
 
@@ -313,7 +401,7 @@ $(()=>{
 
         }
 
-        console.log(formData);
+        // console.log(formData);
 
         $.ajax({
             url: `{{ route('rates.store') }}`,
@@ -476,20 +564,20 @@ $(()=>{
 
     function resetModalInputs() {
         // service and process
-        $('#ServiceAndProcess').empty().append('<option></option>');        // contract type sp
-        $('#ContractType').empty().append('<option></option>');        // service class sp
-        $('#ServiceClass').empty().append('<option></option>');        // origin sp
-        $('#Origin').empty().append('<option></option>');        // service provider sp
-        $('#ServiceProvider').empty().append('<option></option>');        // fscrate
-        $('#FSCRate').val('')
+        $('#ServiceAndProcess').empty().append('<option></option>').removeClass('is-invalid');        // contract type sp
+        $('#ContractType').empty().append('<option></option>').removeClass('is-invalid');        // service class sp
+        $('#ServiceClass').empty().append('<option></option>').removeClass('is-invalid');        // origin sp
+        $('#Origin').empty().append('<option></option>').removeClass('is-invalid');        // service provider sp
+        $('#ServiceProvider').empty().append('<option></option>').removeClass('is-invalid');        // fscrate
+        $('#FSCRate').val('').removeClass('is-invalid');
         // currency sp
-        $('#Currency').empty().append('<option></option>');
+        $('#Currency').empty().append('<option></option>').removeClass('is-invalid');
         // set min date
-        $('#From').val('');
+        $('#From').val('').removeClass('is-invalid');
         // row id
-        $('#FSCRowId').val('');
+        $('#FSCRowId').val('').removeClass('is-invalid');
         // service provider id
-        $('#serviceProviderID').val('');
+        $('#serviceProviderID').val('').removeClass('is-invalid');
 
     }
 

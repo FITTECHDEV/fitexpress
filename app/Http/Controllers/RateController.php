@@ -16,7 +16,15 @@ class RateController extends Controller
      */
     public function index()
     {
-        return view('settings.shipmentRates');
+        $stats = DB::select("Select
+        Count(Case When  DATEDIFF(DAY,cast(Getdate() as date),Cast(FC.EffectiveTO as Date)) >= 0 and FC.RevenueOrCost = 'Revenue' Then FC.id End) as RevenueActive,
+        Count(Case When  DATEDIFF(DAY,cast(Getdate() as date),Cast(FC.EffectiveTO as Date)) < 0 and FC.RevenueOrCost = 'Revenue' Then FC.id End) as RevenueInActive,
+        Count(Case When  DATEDIFF(DAY,cast(Getdate() as date),Cast(FC.EffectiveTO as Date)) >= 0 and FC.RevenueOrCost = 'Cost' Then FC.id End) as CostActive,
+        Count(Case When  DATEDIFF(DAY,cast(Getdate() as date),Cast(FC.EffectiveTO as Date)) < 0 and FC.RevenueOrCost = 'Cost' Then FC.id End) as CostInActive,
+        Count(Id) as Total from FIT_ExpressContract FC With (Nolock)
+            Where FC.IsEnabled =1 and FC.IsActive =1 and FC.IsDeleted = 0 and FC.ChargeCode = 'FS'")[0];
+
+        return view('settings.shipmentRates', compact('stats'));
     }
 
     public function getRate($rate_id)
@@ -24,7 +32,7 @@ class RateController extends Controller
         $rate = DB::select("Select FC.ID, FC.RevenueOrCost,FC.ContractNo,FC.ContractType,FC.JobType,Cast(FC.EffectiveFrom as date) as FromDate, Cast(FC.EffectiveTo as Date) as ToDate,IsNull(CS.Description,'') as ServiceClass,
         Case When FC.JobType = 'Local' Then Isnull( (Select CL.Name from [OPSUAT].dbo.Cust_Location CL With (Nolock) Where CL.Code = FC.PlaceofReciept),'') Else
         Isnull( (Select CL.Name from [OPSUAT].dbo.Cust_Country CL With (Nolock) Where CL.Code = FC.CountryOrigin),'') End as OriginLocation,
-        Isnull(FC.Rate,0) AS FSCRate,FC.Currency,Isnull(CP.Name,'') as ServiceProvider
+        Isnull(FC.Rate, 0) AS FSCRate,FC.Currency,Isnull(CP.Name,'') as ServiceProvider
         from FIT_ExpressContract FC With (Nolock)
         Left Join [OPSUAT].dbo.Cust_ServiceClass CS With (nolock) on CS.Code = FC.ServiceClass
         Left Join Cust_ServiceProvider CP With (Nolock) on CP.Code = FC.ServiceProviderCode
@@ -39,8 +47,7 @@ class RateController extends Controller
                     @Filter = ?', [auth()->user()->OfficeID, '']);
 
 
-
-        return response()->json(['rate' => $rate[0],'currencies' => $currencies]);
+        return response()->json(['rate' => $rate[0], 'currencies' => $currencies]);
     }
     public function getFSCRates($filter = null, $variant = 1)
     {
@@ -89,7 +96,7 @@ class RateController extends Controller
         // origin sp
         $countries = Cache::rememberForever('countries', function () {
             return DB::select(
-                                'SET NOCOUNT ON;
+                'SET NOCOUNT ON;
                                 DECLARE @Filter AS Varchar(50);
                                 EXEC sp_CountryList @Filter = ?',
                 ['']
@@ -143,27 +150,26 @@ class RateController extends Controller
      */
     public function store(Request $request): \Illuminate\Http\JsonResponse
     {
-        if($request->ProcedureType == 'Update'){
+        if ($request->ProcedureType == 'Update') {
             $dd = [
-                    "ProcedureType" => $request->ProcedureType, // Add / Update
-                    "FSCRowId" => $request->FSCRowId,
-                    "ServiceAndProcess" => "",
-                    "ContractType" => "",
-                    "ServiceClass" => "",
-                    "ServiceProvider" => "", //code
-                    "serviceProviderID" => null,
-                    "From" => "",
-                    "To" => $request->To,
-                    "FSCRate" => $request->FSCRate, // rate
-                    "Currency" => $request->Currency,
-                    // "Origin" => "",
-                ];
+                "ProcedureType" => $request->ProcedureType, // Add / Update
+                "FSCRowId" => $request->FSCRowId,
+                "ServiceAndProcess" => "",
+                "ContractType" => "",
+                "ServiceClass" => "",
+                "ServiceProvider" => "", //code
+                "serviceProviderID" => null,
+                "From" => "",
+                "To" => $request->To,
+                "FSCRate" => $request->FSCRate, // rate
+                "Currency" => $request->Currency,
+                // "Origin" => "",
+            ];
 
             $values = array_values($dd);
-            dd($request , $values);
-
-        }else{
-              // dd($request);
+            dd($request, $values);
+        } else {
+            // dd($request);
             $validated = $request->validate(
                 [
                     "ProcedureType" => "", // Add / Update
