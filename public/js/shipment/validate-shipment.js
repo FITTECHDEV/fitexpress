@@ -1588,7 +1588,7 @@ $(() => {
     /*recalculate on package weight change*/
     $('#packageWeight').on('change', function () {
         pkg_weight = $(this).val();
-        if (pkg_weight > 70) {
+        /*if (pkg_weight > 70) {
             swal({
                 title: "Alert !!",
                 text: "Package Weight Cannot be more than 70KGs",
@@ -1596,7 +1596,7 @@ $(() => {
                 dangerMode: true
             });
             $(this).val(0.0);
-        }
+        }*/
         /* if selected express envelope and weight is greater than 5 alert*/
         let pkgType = $('#packageType option:selected').val();
 

@@ -41,7 +41,7 @@ class Fedex extends Model
         foreach ($packageDetails as $key => $packageObject) {
             $package = [
                 "groupPackageCount" => 1,
-                // "sequenceNumber" => ++$key,
+                "sequenceNumber" => '1',
                 // "subPackagingType" => "PACKAGE",
                 // "physicalPackaging" => 'YOUR_PACKAGING',
                 // "customerReferences" => [
@@ -66,12 +66,12 @@ class Fedex extends Model
                     "units" => $packageObject->UOMWeight ?? "KG",
                     "value" => floatval($packageObject->ChgWeight)
                 ],
-                // "dimensions" => [
-                //     "length" => floatval($packageObject->Length),
-                //     "width" => floatval($packageObject->Width),
-                //     "height" => floatval($packageObject->Height),
-                //     "units" => $packageObject->UOMDimensions ?? "CM"
-                // ],
+                "dimensions" => [
+                    "length" => floatval($packageObject->Length),
+                    "width" => floatval($packageObject->Width),
+                    "height" => floatval($packageObject->Height),
+                    "units" => $packageObject->UOMDimensions ?? "CM"
+                ],
                 // "itemDescriptionForClearance" => $packageObject->PackageDescription,
                 // "contentRecord" => [
                 //     [
@@ -197,9 +197,14 @@ class Fedex extends Model
                 "shipDatestamp" => Carbon::now()->format('Y-m-d'),
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION",
                 "serviceType" => $shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY",//INTERNATIONAL_PRIORITY
-                "packagingType" => "YOUR_PACKAGING",
+                "packagingType" => ($shipmentData->DocumentType == "ExpSaverL") ? "FEDEX_ENVELOPE" : "YOUR_PACKAGING",
                 "totalPackageCount" => intval($shipmentData->TotalPackages),
                 "blockInsightVisibility" => false,
+                // "expressFreightDetail" => [
+                //     "bookingConfirmationNumber" => "123456789",
+                //     "shippersLoadAndCount" => intval($shipmentData->TotalPackages),
+                //     // "packingListEnclosed": true
+                //    ],
                 "shippingChargesPayment" => [
                     "paymentType" => "SENDER"
                 ],
@@ -209,6 +214,7 @@ class Fedex extends Model
                         "currency" => "USD"
                     ],
                     "documentContent" => "DOCUMENTS_ONLY",
+                    "isDocumentOnly" => ($shipmentData->DocumentType == "ExpSaverL") ? true : false,
                     "dutiesPayment" => [
                         "paymentType" => "RECIPIENT",
                         // "payor" => [
@@ -257,7 +263,7 @@ class Fedex extends Model
             // "oneLabelAtATime" => true
         ];
 
-        // dd($shipmentData, $packageDetails, $shipment);
+        // dd($shipmentData, $packageDetails, json_encode($shipment));
         return $shipment;
     }
 
