@@ -214,6 +214,7 @@ class Fedex extends Model
                         "currency" => "USD"
                     ],
                     "documentContent" => "DOCUMENTS_ONLY",
+                    "isDocumentOnly" => ($shipmentData->DocumentType == "ExpSaverL") ? true : false,
                     "dutiesPayment" => [
                         "paymentType" => "RECIPIENT",
                         // "payor" => [
