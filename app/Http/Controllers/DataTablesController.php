@@ -66,6 +66,7 @@ class DataTablesController extends Controller
                 'FIT_ExpressShipmentInfo.TotalChgWeight AS Chg_Weight',
                 'FIT_ExpressShipmentInfo.ServiceType AS Service_Type',
                 'FIT_ExpressShipmentInfo.ProcessingStatus AS ProcessingStatus',
+                'FIT_ExpressShipmentInfo.LastModifiedBy AS LastModified_By',
                 'CU.FirstName AS FirstName',
                 'CU.LastName AS LastName',
             ]);

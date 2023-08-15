@@ -186,6 +186,9 @@
                     <th>Service Type</th>
                     {{-- @if ($user->userProfile->isAdmin()) --}}
                     <th>Created By</th>
+                    {{-- @if (auth()->user()->can('process-shipment')) --}}
+                        <th id="lmb">LastModified By</th>
+                    {{-- @endif --}}
                     {{-- @endif --}}
                     <th>Functions</th>
                 </thead>
@@ -269,8 +272,15 @@
 <script>
     $(function() {
              let user_profile = @json($user->userProfile);
+             let choice = @json(auth()->user()->can('process-shipment') ? true : false);
+                if(!choice){
+                    $('#lmb').hide();
+                }else{
+                    $('#lmb').show();
+                }
 
-            let today = new Date();
+
+             let today = new Date();
             let dd = String(today.getDate()).padStart(2, '0');
             let mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
             let yyyy = today.getFullYear();
@@ -366,6 +376,10 @@
                             name: 'Created_By',
                         },
                         {
+                            data: 'LastModified_By',
+                            name: 'LastModified_By',
+                        },
+                        {
                             data: 'Functions',
                             name: 'Functions',
                             orderable: false,
@@ -379,6 +393,10 @@
                     {
                         targets: 0,
                         className: 'noVis'
+                    },
+                    {
+                        targets: 14,
+                        visible: choice
                     }
                 ],
                 initComplete: function() {

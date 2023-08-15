@@ -1907,6 +1907,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
                 'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
                 'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
+                'FIT_ExpressShipmentInfo.ServiceLevel as SL',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 // 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.ShipFromAttentionName AS ShipFromAttentionName',
@@ -2002,7 +2003,7 @@ class ShipmentController extends Controller
             </tr>
             <tr>
                 <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
-                <td><b>Ref:.</b> ' . $shipment->ShipmentReferenceNo1 . ' </td>
+                <td><b>Ref:.</b> ' . $shipment->SpCode . ' </td>
                 <td><b>Account No:.</b> </td>
                 <td><b>Ref:.</b> ' . $awb_number . '</td>
             </tr>
