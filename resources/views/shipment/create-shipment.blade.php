@@ -573,7 +573,7 @@
                                     <div class="form-group">
                                         <label for="shipToCity">City <span style="color: red"
                                                 id="shipToCityRequired">*</span></label>
-                                        <input list="shipToCityList" placeholder="City"
+                                        <input list="shipToCityList" placeholder="City" value="{{old('shipToCity')}}"
                                             class="form-control form-control-sm" name="shipToCity" id="shipToCity">
                                         <datalist id="shipToCityList">
                                         </datalist>
@@ -677,10 +677,9 @@
                                                 <div class="col-md-4">
                                                     <label for="packageType">Package Type<span
                                                             style="color: red">*</span></label>
-                                                    <select
-                                                        class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
+                                                    <select class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
                                                         name="packageType" id="packageType">
-                                                        Document Type
+                                                        <option value="" selected disabled>Select Package Type</option>
                                                         <option value="02" @if (old('packageType')=='02' ) selected
                                                             @endif>
                                                             My Packaging
@@ -1024,14 +1023,12 @@
                                                     <form action="" id="changeSpForm">
                                                         <h5>Current: <span id="showsp"></span></h5>
                                                         <div class="form-group">
-                                                            <label for="prefferedprovider">Select Preffered Service
-                                                                Provider </label>
+                                                            <label for="prefferedprovider">Select Preffered Service Provider </label>
                                                             <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode"
                                                                 class="form-control form-control-sm">
                                                                 <option value="" selected disabled>Select Preferred Service Provider</option>
                                                                 @foreach ($serviceProviderList as $provider)
-                                                                <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name
-                                                                    }}</option>
+                                                                <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
                                                                 @endforeach
                                                             </select>
                                                             <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID"
@@ -1235,10 +1232,11 @@
                                         <tr>
                                             <th style="font-size:18px">SERVICE CLASS</th>
                                             <td>
-                                                <select name="serviceClass" id="serviceClass" class="form-control form-control-sm">
-                                                    <option value="ExpSaver">PRIORITY</option>
-                                                    <option value="ExpSaverEO">ECONOMY</option>
+                                                <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm">
+                                                    <option value="PRIORITY">PRIORITY</option> {{---ExpSaver---}}
+                                                    <option value="ECONOMY">ECONOMY</option> {{---ExpSaverEO ---}}
                                                 </select>
+                                                <input type="hidden" name="serviceClass" id="serviceClass">
                                             </td>
                                         </tr>
                                         <tr>
@@ -1547,7 +1545,7 @@
                     $('#packageLength').val('0.00').attr('readonly', 'true');
                     $('#packageWidth').val('0.00').attr('readonly', 'true');
                     $('#packageHeight').val('0.00').attr('readonly', 'true');
-                    $('#packageWeight').val('0.00');
+                    $('#packageWeight').val('0.50');
                     $('#volumetricWeight').val('0.000');
                     $('#chargeableWeight').val('0.00');
                     $('#declaredValueForCarriage').val('0.00');

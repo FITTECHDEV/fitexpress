@@ -853,9 +853,12 @@
                                         <tr>
                                             <th style="font-size:18px">SERVICE TYPE</th>
                                             <td>
-                                                <select name="serviceType" id="serviceType" class="form-control form-control-sm disabled">
-                                                    <option value="ExpSaver" @if($shipment_package->DocumentType == "ExpSaver") selected @endif>PRIORITY</option>
-                                                    <option value="ExpSaverEO" @if($shipment_package->DocumentType == "ExpSaverEO") selected @endif>ECONOMY</option>
+                                                @php
+                                                $sl = in_array('PRIORITY',explode('_',$shipment_package->ServiceLevel)) ? 'PRIORITY' : 'ECONOMY';
+                                                @endphp
+                                                <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled">
+                                                    <option value="PRIORITY" @if($sl == "PRIORITY") selected @endif>PRIORITY</option>
+                                                    <option value="ECONOMY" @if($sl == "ECONOMY") selected @endif>ECONOMY</option>
                                                 </select>
                                             </td>
                                         </tr>

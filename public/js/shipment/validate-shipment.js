@@ -893,6 +893,7 @@ $(() => {
 
                 let st = $("#serviceType").val();
                 let process_contract = processContract(st);
+
                 /*console.log(process_contract);*/
                 if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
@@ -1015,13 +1016,16 @@ $(() => {
         * //TODO: calculate revenue and cost based on one package then sum it up
         */
         wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
-        $('#serviceClass').val('ExpSaver');
+        let ser_clas = getServiceClass('PRIORITY');
+        console.log(ser_clas);
+        $('#serviceClass').val(ser_clas);
+
         data = {
             'ClientCode': $('#shippersAccountNumber').val(),
             'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() ?? 'N01' : $('#shipFromCountryCode').val(),
             'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
             // 'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
-            'ServiceClass': (ServiceType == "Local") ? 'ExpSaverO' : 'ExpSaver',
+            'ServiceClass': (ServiceType == "Local") ? 'ExpSaverO' : ser_clas,
             'ServiceType': (ServiceType == "ExportManual") ? 'Export' : ServiceType,
             'WeightinKG': parseFloat(wt),
             'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
@@ -1043,13 +1047,16 @@ $(() => {
         return status;
     }
 
-    console.log('something is coming ');
+    $('#serviceClassToggle').on('change', function () {
 
-    $('#serviceClass').on('change', function () {
+        let sct = $(this).val();
 
-        let sc = $(this).val();
+        let sc =  getServiceClass(sct);
+        console.log(sc);
+        $('#serviceClass').val(sc);
 
         data.ServiceClass = sc;
+
         $('#smartwizard').smartWizard("loader", "show");
 
         return get_fit_express_rates(data);
@@ -1057,15 +1064,40 @@ $(() => {
 
     });
 
-    function get_fit_express_rates(data){
-       return  $.ajax({
+    function getServiceClass(prio_eco) {
+
+        let sc = null;
+
+       let pt = $('#packageType').val();
+
+        if (pt == '01' && prio_eco == 'PRIORITY') {// letter & priority
+            sc = 'ExpSaverL';
+        }
+
+        if (pt == '01' && prio_eco == 'ECONOMY') { // letter & ecnonomy
+            sc = 'ExpSaveLEO';
+        }
+
+        if (pt == '02' && prio_eco == 'PRIORITY') {// non-document & priority
+            sc = 'ExpSaver';
+        }
+
+        if (pt == '02' && prio_eco == 'ECONOMY') { // non-document & ecnonomy
+            sc = 'ExpSaverEO';
+        }
+
+        return sc;
+    }
+
+    function get_fit_express_rates(data) {
+        return $.ajax({
             url: '/get-fitexpress-rates',
             type: 'get',
             async: true,
             "data": data,
             dataType: 'json',
-           success: function (response) {
-               $('#smartwizard').smartWizard("loader", "hide");
+            success: function (response) {
+                $('#smartwizard').smartWizard("loader", "hide");
 
                 /*console.log(response);*/
                 if (response.Status === 'Failed') {
@@ -1422,7 +1454,7 @@ $(() => {
     function validateStepThree(step = null) {
         let validation = true;
 
-        let packageTypeVal = $('#packageType option:selected');
+        let packageTypeVal = $('#packageType option:selected'); // 02 -> my packaging | 01 - letter
         let packageWeightVal = $('#packageWeight');
         let packageQuantitytVal = $('#packageQuantity');
         let declaredValueForCarriageVal = $('#declaredValueForCarriage');
@@ -1432,11 +1464,22 @@ $(() => {
         let packageWidth = $('#packageWidth');
         let packageHeight = $('#packageHeight');
 
+        /* package quantity */
+        if (packageTypeVal.val().length == 0 || packageTypeVal.val() == '') {
+            validation = false;
+            $('#packageType').addClass('is-invalid');
+            /*$('#msg_package_type').text('This Field is Required.');*/
+        } else {
+            $('#packageType').removeClass('is-invalid');
+            /*$('#msg_package_type').text('');*/
+        }
+
         /* package length */
         if (packageHeight.val() <= 0 && (packageTypeVal == '02')) {
             validation = false;
             packageHeight.addClass('is-invalid');
-            /*$('#msg_package_type').text('This Field is Required.');*/
+            /*$('#msg_package_type').text( p -,mkio9
+                "}}}"'This Field is Required.');*/
         } else {
             packageHeight.removeClass('is-invalid');
             /*$('#msg_package_type').text('');*/
@@ -1812,7 +1855,7 @@ $(() => {
             type: 'get',
             success: function (res) {
                 let response = res[0];
-                /**/console.log(response);
+                /*console.log(response);*/
                 if (response != undefined) {
                     /*$('#shippersAccountNumber').val(response.Code);*/
                     $('#shipFromName').val(response.Name);

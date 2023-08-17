@@ -187,7 +187,7 @@
                     {{-- @if ($user->userProfile->isAdmin()) --}}
                     <th>Created By</th>
                     {{-- @if (auth()->user()->can('process-shipment')) --}}
-                        <th id="lmb">LastModified By</th>
+                        <th id="lmb">Submitted By</th>
                     {{-- @endif --}}
                     {{-- @endif --}}
                     <th>Functions</th>

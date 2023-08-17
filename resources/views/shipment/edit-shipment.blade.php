@@ -668,7 +668,7 @@
                                                     <select
                                                         class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
                                                         name="packageType" id="packageType">
-                                                        Document Type
+                                                        <option value="" selected disabled>Select Package Type</option>
                                                         <option value="02" @if ($shipment_package->PackageType == '02')
                                                             selected @else disabled @endif>My
                                                             Packaging
@@ -1231,9 +1231,12 @@
                                         <tr>
                                             <th style="font-size:18px">SERVICE CLASS</th>
                                             <td>
-                                                <select name="serviceClass" id="serviceClass" class="form-control form-control-sm">
-                                                    <option value="ExpSaver">PRIORITY</option>
-                                                    <option value="ExpSaverEO">ECONOMY</option>
+                                                @php
+                                                $sl = in_array('PRIORITY',explode('_',$shipment_package->ServiceLevel)) ? 'PRIORITY' : 'ECONOMY';
+                                                @endphp
+                                                <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled">
+                                                    <option value="PRIORITY" @if($sl == "PRIORITY") selected @endif>PRIORITY</option>
+                                                    <option value="ECONOMY" @if($sl == "ECONOMY") selected @endif>ECONOMY</option>
                                                 </select>
                                             </td>
                                         </tr>

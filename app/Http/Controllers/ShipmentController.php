@@ -303,6 +303,12 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+        /**
+         * serviceClass -> ExpSaver = Non-Document + Priority | FED - INTERNATIONAL_PRIORITY
+         * serviceClass -> ExpSaverEO = Non-Document + Economy | FED - INTERNATIONAL_ECONOMY
+         * serviceClass -> ExpSaverL = Letter + Priority
+         * serviceClass -> ExpSaverLEO = Letter + Economy
+         */
 
         //  Authorization
         $authUser = Auth::user();
@@ -1907,7 +1913,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
                 'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
                 'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
-                'FIT_ExpressShipmentInfo.ServiceLevel as SL',
+                'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 // 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.ShipFromAttentionName AS ShipFromAttentionName',
@@ -1984,6 +1990,9 @@ class ShipmentController extends Controller
             'fontsize' => 8,
             'stretchtext' => 4
         );
+        $sl_arr = explode('_',$shipment->ServiceLevel);
+        $service_class = in_array('ECONOMY', $sl_arr) ? 'ECONOMY' : 'PRIORITY';
+        // dd($shipment, $service_class);
 
         $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
 
@@ -2003,7 +2012,7 @@ class ShipmentController extends Controller
             </tr>
             <tr>
                 <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
-                <td><b>Ref:.</b> ' . $shipment->SpCode . ' </td>
+                <td><b>Service Type: </b> ' . $service_class. ' </td>
                 <td><b>Account No:.</b> </td>
                 <td><b>Ref:.</b> ' . $awb_number . '</td>
             </tr>
