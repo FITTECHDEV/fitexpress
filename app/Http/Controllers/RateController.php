@@ -30,11 +30,11 @@ class RateController extends Controller
     public function getRate($rate_id)
     {
         $rate = DB::select("Select FC.ID, FC.RevenueOrCost,FC.ContractNo,FC.ContractType,FC.JobType,Cast(FC.EffectiveFrom as date) as FromDate, Cast(FC.EffectiveTo as Date) as ToDate,IsNull(CS.Description,'') as ServiceClass,
-        Case When FC.JobType = 'Local' Then Isnull( (Select CL.Name from [OPSUAT].dbo.Cust_Location CL With (Nolock) Where CL.Code = FC.PlaceofReciept),'') Else
-        Isnull( (Select CL.Name from [OPSUAT].dbo.Cust_Country CL With (Nolock) Where CL.Code = FC.CountryOrigin),'') End as OriginLocation,
+        Case When FC.JobType = 'Local' Then Isnull( (Select CL.Name from [FITSCM].dbo.Cust_Location CL With (Nolock) Where CL.Code = FC.PlaceofReciept),'') Else
+        Isnull( (Select CL.Name from [FITSCM].dbo.Cust_Country CL With (Nolock) Where CL.Code = FC.CountryOrigin),'') End as OriginLocation,
         Isnull(FC.Rate, 0) AS FSCRate,FC.Currency,Isnull(CP.Name,'') as ServiceProvider
         from FIT_ExpressContract FC With (Nolock)
-        Left Join [OPSUAT].dbo.Cust_ServiceClass CS With (nolock) on CS.Code = FC.ServiceClass
+        Left Join [FITSCM].dbo.Cust_ServiceClass CS With (nolock) on CS.Code = FC.ServiceClass
         Left Join Cust_ServiceProvider CP With (Nolock) on CP.Code = FC.ServiceProviderCode
         Where FC.IsEnabled =1 and FC.IsActive =1 and FC.IsDeleted = 0 and FC.ChargeCode = 'FS' and FC.ID = ?", [$rate_id]);
 
