@@ -13,12 +13,15 @@
     <link rel="stylesheet" href="{{ asset('css/vertical-layout-light/style.css') }}">
     {{--
     <link rel="shortcut icon" href="{{ asset('images/favicon.png') }}" /> --}}
-    <script>
-        function onSubmit(token) {
-            document.getElementById("login-form").submit();
-        }
-    </script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @if(app('env') != containsStringIgnoringCase('local'))
+        <script>
+            function onSubmit(token) {
+                document.getElementById("login-form").submit();
+            }
+        </script>
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
+
 
 </head>
 
