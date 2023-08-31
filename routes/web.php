@@ -794,7 +794,7 @@ Route::get('/download-upload-aramex', function () {
 });
 
 Route::get('/cash-sale/{id}', function ($id) {
-    abort(404);
+    // abort(404);
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)
@@ -808,7 +808,7 @@ Route::get('/cash-sale/{id}', function ($id) {
         'ServiceType' => 'Export',
         'UPSTrackingNo' => $shipment->UPSTrackingNo,
         'TotalPackages' => $shipment->TotalPackages,
-        'ToalChgWeight' => (float) $shipment->TotalChgWeight,
+        'TotalChgWeight' => (float) $shipment->TotalChgWeight,
         'UOMWeight' => $product->UOMWeight,
         'UOMDimensions' => $product->UOMDimensions,
         'ShipToCountry' => $shipTo->Country,
@@ -823,6 +823,7 @@ Route::get('/cash-sale/{id}', function ($id) {
         'Width' => (float) $product->PackageWidth,
         'Height' => (float) $product->PackageHeight,
     ];
+    // dd($invoiceShipmentData );
 
     $rcpt = '';
     // update the receipt no columnt
@@ -896,9 +897,8 @@ Route::get('/cash-sale/{id}', function ($id) {
 
     $receiptFileName = $rcpt . '-Receipt.pdf';
     $invoice_local_path = public_path('invoices/' . $receiptFileName);
-
-    $html2pdf->Output($invoice_local_path, 'I');
-    dd('here');
+    $html2pdf->Output($invoice_local_path, 'F');
+    // dd('here');
     // remote path
     $remote_file_path = 'KE-UPS/Receipt/' . $receiptFileName;
     // check if file exists on azure

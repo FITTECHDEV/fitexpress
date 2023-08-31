@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // dd(\DB::connection()->getPdo());
         //
         URL::forceRootUrl(Config::get('app.url'));
         // And this if you wanna handle https URL scheme
