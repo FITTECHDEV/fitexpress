@@ -256,7 +256,7 @@ Route::group(['middleware' => 'auth'], function () {
 
     Route::resource('settings', SettingsController::class);
 
-    // Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
+//     Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 
     Route::get(
         '/azure/{subDir}/{fileName}',

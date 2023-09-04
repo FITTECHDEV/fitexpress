@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ asset('css/vertical-layout-light/style.css') }}">
     {{--
     <link rel="shortcut icon" href="{{ asset('images/favicon.png') }}" /> --}}
-    @if(app('env') != containsStringIgnoringCase('local'))
+    @if(app('env') != 'LOCAL')
         <script>
             function onSubmit(token) {
                 document.getElementById("login-form").submit();

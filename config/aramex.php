@@ -17,8 +17,7 @@ return [
 	 *		For Development => 'TEST'
 	 *  	For Staging => 'LIVE'
 	 */
-	// 'ENV' => 'TEST',
-    'ENV' => 'LIVE',
+    'ENV' => env('ARAMEX_ENV', 'TEST'),
 
 
 
@@ -29,53 +28,32 @@ return [
 	 *  take a lot of time tracing the error to find that the error is from the account itself.
 	 */
 	// 'TEST' => [
-	// 	'AccountNumber'		 	=> '102331',
-	// 	'UserName'			 	=> 'testingapi@aramex.com',
-	// 	'Password'			 	=> 'R123456789$r',
-	// 	'AccountPin'		 	=> '321321',
-	// 	'AccountEntity'		 	=> 'LON',
-	// 	'AccountCountryCode'	=> 'GB',
-	// 	'Version'			 	=> 'v1'
+
 	// ],
 	'TEST' => [
-		// 'AccountNumber'		 	=> '75443',
-		// 'UserName'			 	=> 'amay@freight-in-time.com',
-		// 'Password'			 	=> 'Freight@FIT@2023',
-		// 'AccountPin'		 	=> '432432',
-		// 'AccountEntity'		 	=> 'NBO',
-		// 'AccountCountryCode'	=> 'KE',
-		// 'Version'			 	=> '1.0',
-
-        'AccountCountryCode' => 'JO',
-        'AccountEntity' => 'AMM',
-        'AccountNumber' => '20016',
-        'AccountPin' => '331421',
-        'UserName' => 'testingapi@aramex.com',
-        'Password' => 'R123456789$r',
-        'Version' => 'v1.0',
-        'Source' => NULL
+        'AccountCountryCode' => env('ACCOUNTCOUNTRYCODE','JO'),
+        'AccountEntity' => env('ACCOUNTENTITY','AMM'),
+        'AccountNumber' => env('ACCOUNTNUMBER','20016'),
+        'AccountPin' => env('ACCOUNTPIN','331421'),
+        'UserName' => env('USERNAME','testingapi@aramex.com'),
+        'Password' => env('PASSWORD','R123456789$r'),
+        'Version' => env('VERSION','v1.0'),
+        'Source' => env('SOURCE',NULL),
 	],
 
 	/**  					Client Information
 	 *	Live Credentials
 	 */
 	'LIVE' => [
-		// 'AccountNumber'		 	=> '',
-		// 'UserName'			 	=> '',
-		// 'Password'			 	=> '',
-		// 'AccountPin'		 	=> '',
-		// 'AccountEntity'		 	=> '',
-		// 'AccountCountryCode'	=> '',
-		// 'Version'			 	=> '',
 
-		'AccountCountryCode' => 'KE',
-		'AccountEntity' => 'NBO',
-		'AccountNumber' => '75443',
-		'AccountPin' => '432432',
-		'UserName' => 'amay@freight-in-time.com',
-		'Password' => 'Fre!ght@F!T#2023',
-		'Version' => 'v1.0',
-		'Source' => NULL
+		'AccountCountryCode' => env('ACCOUNTCOUNTRYCODE','KE'),
+		'AccountEntity' => env('ACCOUNTENTITY','NBO'),
+		'AccountNumber' => env('ACCOUNTNUMBER','75443'),
+		'AccountPin' => env('ACCOUNTPIN','432432'),
+		'UserName' => env('USERNAME','amay@freight-in-time.com'),
+		'Password' => env('PASSWORD','Freight@FIT@2023'),
+		'Version' => env('VERSION','v1.0'),
+		'Source' => env('SOURCE',NULL)
 	],
 
 	'CompanyName' => 'Freight In Time Group',
