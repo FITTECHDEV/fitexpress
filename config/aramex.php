@@ -60,14 +60,6 @@ return [
 	 *	Live Credentials
 	 */
 	'LIVE' => [
-		// 'AccountNumber'		 	=> '',
-		// 'UserName'			 	=> '',
-		// 'Password'			 	=> '',
-		// 'AccountPin'		 	=> '',
-		// 'AccountEntity'		 	=> '',
-		// 'AccountCountryCode'	=> '',
-		// 'Version'			 	=> '',
-
 		'AccountCountryCode' => 'KE',
 		'AccountEntity' => 'NBO',
 		'AccountNumber' => '75443',
