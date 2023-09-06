@@ -794,7 +794,7 @@ Route::get('/download-upload-aramex', function () {
 });
 
 Route::get('/cash-sale/{id}', function ($id) {
-    abort(404);
+    // abort(404);
     $shipment = FIT_ExpressShipmentInfo::where('Id', $id)->first();
     $product = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $id)->first();
     $shipTo = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $id)

@@ -16,7 +16,7 @@ class AramexController extends Controller
         // return response()->json(['status' => 1, 'message' => 'Valid Address'], 202); // accepted
 
         try {
-//  dd($data);
+ // dd($data);
             $response = Aramex::validateAddress($data);
 
             // dd($response);
