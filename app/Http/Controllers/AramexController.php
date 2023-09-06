@@ -64,8 +64,10 @@ class AramexController extends Controller
         if (\request()->ajax()) {
             $country_code = \request()->country_code;
         }
+
         // if request is empty
         $cities = Aramex::fetchCities($country_code);
+        // dd($cities);
         if (isset($cities->error)) {
             return response()->json([str_replace('-',':',trim($cities->errors->Notification->Message))], 200);
         } else if (count($cities->Cities->string) > 0) {

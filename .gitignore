@@ -5,7 +5,6 @@
 /public/documents
 /public/labels
 /storage/*.key
-/vendor
 .env
 .env.backup
 .phpunit.result.cache

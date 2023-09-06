@@ -1238,6 +1238,8 @@
                                                     <option value="PRIORITY" @if($sl == "PRIORITY") selected @endif>PRIORITY</option>
                                                     <option value="ECONOMY" @if($sl == "ECONOMY") selected @endif>ECONOMY</option>
                                                 </select>
+                                                <input type="hidden" name="serviceClass" id="serviceClass">
+                                                
                                             </td>
                                         </tr>
                                         <tr>

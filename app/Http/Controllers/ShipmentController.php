@@ -562,8 +562,6 @@ class ShipmentController extends Controller
                 $fitExpressPartyToDetails->LastModifiedBy = $authUser->full_name;
                 $fitExpressPartyToDetails->save();
 
-
-
                 $data = [];
                 //calculate revenue and cost based on one package then sum it up
                 $data['ClientCode'] = $request->shippersAccountNumber;
@@ -978,7 +976,7 @@ class ShipmentController extends Controller
         // }
 
         // dd($sp);
-        // dd($shipment, $shipmentPackages, $waybillNo);
+        // dd($sp, $shipment, $shipmentPackages, $waybillNo);
 
         switch ($sp) {
             case 'ARA':
@@ -1082,13 +1080,13 @@ class ShipmentController extends Controller
                 'consignee_reference' => null
 
             ];
-
+// dd($shipment_data);
             $callResponse = Aramex::createShipment($shipment_data);
         } catch (Exception $ex) {
-            // dd($ex->getMessage());
+            // dd($ex->getMessage(), $shipment_data, $callResponse);
             return [false, $ex->getMessage()];
         }
-
+        // dd($callResponse);
         if (!empty($callResponse->error)) {
             $errors = [];
             foreach ($callResponse->errors as $errorObject) {
@@ -1162,7 +1160,7 @@ class ShipmentController extends Controller
 
     public function getFITExpressRate($data = [], $calc = false)
     {
-
+        // dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
@@ -2462,6 +2460,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
+        // dd($request->all(),$shipment);
         $authUser = Auth::user();
 
         // Authorization
@@ -2762,6 +2761,8 @@ class ShipmentController extends Controller
                     'ReferenceNo' => $request->shipToPhoneNumber,
                     'LastModifiedBy' => $full_name,
                 ]);
+                // dd($request->serviceClass, $request->all());
+
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
@@ -2783,6 +2784,8 @@ class ShipmentController extends Controller
 
             $sp_id = $payment_details[0]->ServiceProviderID;
             $sp_code = $payment_details[0]->ServiceProviderCode;
+
+            // dd($payment_details);
 
             if(isset($request->spchangePreferredProviderCode) && ($request->spchangePreferredProviderID != null)){
                 //  save the initial sp
