@@ -88,6 +88,7 @@ class ShipmentController extends Controller
      */
     public function index()
     {
+
         $user = Auth::user();
 
 
@@ -2764,7 +2765,7 @@ class ShipmentController extends Controller
                     'LastModifiedBy' => $full_name,
                 ]);
                 // dd($request->serviceClass, $request->all());
-                
+
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;

@@ -2174,13 +2174,15 @@ Route::get('/wn', function () {
     }
 });
 
-Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], function () {
+Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
     Route::get(
         'countries',
         function () {
             // $data = Aramex::fetchCountries($countryCode);
             // Or
             $countries = Aramex::fetchCountries();
+
+            dd($countries);
 
             // $cities = Aramex::fetchCities('AE');
 
@@ -2209,6 +2211,8 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
     Route::get(
         'calculate-rate',
         function () {
+
+//            dd(phpinfo());
             $originAddress = [
                 'line1' => 'Test string',
                 'city' => 'Amman',
@@ -2245,6 +2249,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['auth', 'web']], funct
             ];
 
             $currency = 'USD';
+
             $data = Aramex::calculateRate($originAddress, $destinationAddress, $shipmentDetails, $currency);
 
             if (!$data->error) {
