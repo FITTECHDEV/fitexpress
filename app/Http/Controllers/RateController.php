@@ -77,8 +77,19 @@ class RateController extends Controller
         return response()->json(['minFromDate' => $df, 'minToDate' => $dt]);
     }
 
-    public function modelData()
+    public function modelData(Request $request)
     {
+        if ($request->has('filter') && $request->filter != 'null'){
+
+            $serviceType = $request->filter;
+
+            $serviceProviders = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
+
+            return response()->json([
+                'serviceProviders' => $serviceProviders,
+            ]);
+
+        }
         // service and process sp
         $serviceProcesses = DB::table('sys_ServiceProcess')->get();
         // contract type sp

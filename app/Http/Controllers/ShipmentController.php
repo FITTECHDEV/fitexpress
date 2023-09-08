@@ -977,6 +977,7 @@ class ShipmentController extends Controller
         // }
 
         // dd($sp);
+        // $sp = 'FED';
         // dd($sp, $shipment, $shipmentPackages, $waybillNo);
 
         switch ($sp) {
@@ -1036,7 +1037,7 @@ class ShipmentController extends Controller
 
             $shipment_data = [
                 'shipper' => [
-                    'name' => $shipment->ShipFromAttentionName,
+                    'name' => trim($shipment->ShipFromAttentionName),
                     'company_name' => $shipment->ShipFromCompanyName,
                     'email' => $shipment->ShipFromContractEmailID,
                     'phone' => $phone,
@@ -1049,12 +1050,12 @@ class ShipmentController extends Controller
                     'line3' => NULL,
                 ],
                 'consignee' => [
-                    'name' => $shipment->ShipToAttentionName,
+                    'name' => trim($shipment->ShipToAttentionName),
                     'company_name' => $shipment->ShipToCompanyName,
                     'email' => $shipment->ShipToContractEmailID,
                     'phone' => $phone2,
                     'cell_phone' => $phone2,
-                    'country_code' => $shipment->ShipToCountryCode == 'GB' ? 'UNITED KINGDOM' : $shipment->ShipToCountryCode,
+                    'country_code' => $shipment->ShipToCountryCode == 'GB' ? 'UK' : $shipment->ShipToCountryCode,
                     'city' => $shipment->ShipToCity,
                     'zip_code' => $shipment->ShipToPinCode,
                     'line1' => $shipment->ShipToAddressLine1,
@@ -1081,7 +1082,7 @@ class ShipmentController extends Controller
                 'consignee_reference' => null
             ];
 
-// dd(json_encode($shipment_data,TRUE));
+// dd(($shipment_data));
 
             $callResponse = Aramex::createShipment($shipment_data);
 
@@ -2765,7 +2766,6 @@ class ShipmentController extends Controller
                     'LastModifiedBy' => $full_name,
                 ]);
                 // dd($request->serviceClass, $request->all());
-
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;

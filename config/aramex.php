@@ -45,7 +45,6 @@ return [
 	 *	Live Credentials
 	 */
 	'LIVE' => [
-
 		'AccountCountryCode' => env('ACCOUNTCOUNTRYCODE','KE'),
 		'AccountEntity' => env('ACCOUNTENTITY','NBO'),
 		'AccountNumber' => env('ACCOUNTNUMBER','75443'),
