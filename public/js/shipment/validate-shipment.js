@@ -602,9 +602,11 @@ $(() => {
     let shipToCountryOrTerritoryoption = $('#shipToCouantryOrTerritory option:selected');
     let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
     //  defaults for edit shipment operation
-    setCountryPhoneCode(shipToCountryCode);
+    if (shipToCountryCode !== undefined){
+        setCountryPhoneCode(shipToCountryCode);
+    }
     // setZipcodeValidation(shipToCountryOrTerritoryoption);
-    populateCitites(shipToCountryCode);
+    // populateCitites(shipToCountryCode);
 
 
     $('#shipToCountryOrTerritory').on('change', function () {
@@ -1017,7 +1019,6 @@ $(() => {
         */
         wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
         let ser_clas = getServiceClass('PRIORITY');
-        console.log(ser_clas);
         $('#serviceClass').val(ser_clas);
 
         data = {
@@ -1060,7 +1061,10 @@ $(() => {
         $('#smartwizard').smartWizard("loader", "show");
 
         return get_fit_express_rates(data);
-
+        // let rate_results = get_fit_express_rates(data);
+        // if (!rate_results) {
+        //     $('#serviceClassToggle').reset();
+        // }
 
     });
 
