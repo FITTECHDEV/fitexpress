@@ -31,27 +31,26 @@ return [
 
 	// ],
 	'TEST' => [
-        'AccountCountryCode' => env('ACCOUNTCOUNTRYCODE','JO'),
-        'AccountEntity' => env('ACCOUNTENTITY','AMM'),
         'AccountNumber' => env('ACCOUNTNUMBER','20016'),
-        'AccountPin' => env('ACCOUNTPIN','331421'),
-        'UserName' => env('USERNAME','testingapi@aramex.com'),
-        'Password' => env('PASSWORD','R123456789$r'),
-        'Version' => env('VERSION','v1.0'),
-        'Source' => env('SOURCE',NULL),
+        'UserName' => env('ARAMEX_USERNAME','testingapi@aramex.com'),
+        'Password' => env('ARAMEX_PASSWORD','R123456789$r'),
+        'AccountPin' => env('ARAMEX_ACCOUNTPIN','331421'),
+        'AccountEntity' => env('ACCOUNTENTITY','AMM'),
+        'AccountCountryCode' => env('ACCOUNTCOUNTRYCODE','JO'),
+        'Version' => env('ARAMEX_VERSION','v1.0')
 	],
 
 	/**  					Client Information
 	 *	Live Credentials
 	 */
 	'LIVE' => [
-		'AccountCountryCode' => env('ACCOUNTCOUNTRYCODE','KE'),
-		'AccountEntity' => env('ACCOUNTENTITY','NBO'),
-		'AccountNumber' => env('ACCOUNTNUMBER','75443'),
-		'AccountPin' => env('ACCOUNTPIN','432432'),
-		'UserName' => env('USERNAME','amay@freight-in-time.com'),
-		'Password' => env('PASSWORD','Freight@FIT@2023'),
-		'Version' => env('VERSION','v1.0'),
+        'AccountNumber' => env('ACCOUNTNUMBER','20016'),
+        'UserName' => env('ARAMEX_USERNAME','testingapi@aramex.com'),
+        'Password' => env('ARAMEX_PASSWORD','R123456789$r'),
+        'AccountPin' => env('ARAMEX_ACCOUNTPIN','331421'),
+        'AccountEntity' => env('ACCOUNTENTITY','AMM'),
+        'AccountCountryCode' => env('ACCOUNTCOUNTRYCODE','JO'),
+        'Version' => env('ARAMEX_VERSION','v1.0'),
 		'Source' => env('SOURCE',NULL)
 	],
 
