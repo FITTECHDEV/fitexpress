@@ -229,7 +229,7 @@ class Fedex extends Model
                         [
                             "description" => $shipmentData->GoodsDescription ?? 'Box',
                             // "harmonizedCode" => "",
-                            "countryOfManufacture" => "US",
+                            "countryOfManufacture" => "KE",
                             // "numberOfPieces" => intval($shipmentData->TotalPackages),
                             "weight" => [
                                 "value" => floatval($shipmentData->TotalChgWeight),
@@ -297,25 +297,12 @@ class Fedex extends Model
     {
         $shipment_data = $this->createShipmentJson($shipment, $packageDetails, $waybillNo);
 
-        // dd($shipment_data);
-
-        // $valid_shipment = $this->validateFedexShipment($shipment_data);
-
-        // dd($valid_shipment);
-
-        // if (!$valid_shipment[0]) {
-        //     return [false, $valid_shipment[1], null];
-        // }
-
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->generateToken()[1],
         ])->post(
             config('fedex.shipping_url'),
             $shipment_data
         );
-
-        // dd($response->object());
-
 
         if (!isset($response->object()->errors[0]->code)) {
 
@@ -332,16 +319,12 @@ class Fedex extends Model
 
                 $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
 
-                // dd($pkg_tracking_no, $response->object());
-
                 try {
                     Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
                 } catch (Exception $ex) {
                     Log::warning($ex->getMessage());
-                    // dd($ex->getMessage());
                     return [false, $ex->getMessage(), null];
                 }
-
 
                 $this->processDocument([
                     'shipmentID' => $shipment->Id,
@@ -366,7 +349,6 @@ class Fedex extends Model
                     ]);
                 }
 
-
                 // update packages
                 DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
                     'AWBFilePath' => 'KE-UPS/AWB/' . $document_name,
@@ -380,7 +362,6 @@ class Fedex extends Model
 
             return [true, 'Shipment Created !!', $pkg_tracking_no];
         }
-        // dd('out', $shipment_data, $response->object());
         $msg = isset($response->object()->errors[0]->code) ? ($response->object()->errors[0]->code) : 'Shipment Not Created';
         return [false, $msg, null];
     }
