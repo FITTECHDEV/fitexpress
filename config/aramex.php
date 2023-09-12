@@ -54,7 +54,7 @@ return [
 		'Source' => env('SOURCE',NULL)
 	],
 
-	'CompanyName' => 'Freight In Time Group',
+	'company_name' => 'Freight In Time Group',
 
 	/**						Business Attributes
 	 *  Usually there are attributes that never change in the projects (specially
