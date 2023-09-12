@@ -1547,7 +1547,7 @@
                     $('#packageHeight').val('0.00').attr('readonly', 'true');
                     $('#packageWeight').val('0.50');
                     $('#volumetricWeight').val('0.000');
-                    $('#chargeableWeight').val('0.00');
+                    $('#chargeableWeight').val('0.50');
                     $('#declaredValueForCarriage').val('0.00');
                     $('#chgWeightTblDisp').text('0.0 KGS');
                 } else {
