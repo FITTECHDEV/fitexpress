@@ -2045,11 +2045,35 @@ class ShipmentController extends Controller
         //     $sp =  $prefered_provider;
         // }
 
-//         dd($sp, $shipment, $shipmentPackages, $waybillNo);
+        // dd($sp, $shipment, $shipmentPackages, $waybillNo);
 
         switch ($sp) {
             case 'ARA':
+
+                if (config('aramex.ENV') == 'TEST'){
+                    FIT_ExpressShipmentInfo::where('id', $shipment->Id)->update([
+                        'UPSTrackingNo' => uniqid(),
+                        'ShipmentStatus' => 'Submitted',
+                        'ProcessingStatus' => 'Processed',
+                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ZPLFileString' => '{}',
+                    ]);
+
+                    $this->processDocument([
+                        'shipmentID' => $shipment->Id,
+                        'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                        'description' => 'AramexAWB',
+                        'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
+                        'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
+                        'user' => Auth::user()->full_name,
+                    ]);
+
+                    return [true, 'Test Shipment Created !!', $shipment->Id];
+
+                }
+
                 return $this->processShipmentAramex($shipment, $shipmentPackages, $waybillNo);
+
                 break;
             case 'FED':
                 return $this->processShipmentFED($shipment, $shipmentPackages, $waybillNo);
