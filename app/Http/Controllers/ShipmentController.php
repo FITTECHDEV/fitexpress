@@ -209,11 +209,14 @@ class ShipmentController extends Controller
         // validate for creation
         if ($request->complete) {
 
-            if ((isset($request->waybillno) || $request->waybillno != '') && $request->serviceType == 'Local') {
-                $request->validate([
-                    'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
-                ]);
-            }
+//            if ((isset($request->waybillno) || $request->waybillno != '') && $request->serviceType == 'Local') {
+//                $request->validate([
+//                    'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
+//                ]);
+//            }
+            $request->validate([
+                'waybillno' => 'sometimes|unique:FIT_ExpressShipmentInfo,UPSShipmentNo|required_if:serviceType,Local',
+            ]);
 
             $request->validate([
                 // step one
