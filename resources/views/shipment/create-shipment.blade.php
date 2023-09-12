@@ -715,7 +715,7 @@
                                                                 class="form-control form-control-sm  text-right"
                                                                 value="{{ old('packageWeight') }}" {{--
                                                                 onchange="if((this.value < 0.50)){this.value = 0.50}"
-                                                                --}} placeholder="Package Weight" name="packageWeight"
+                                                                --}} placeholder="0.00" name="packageWeight"
                                                                 id="packageWeight">
                                                             <span id="msg_package_weight"
                                                                 class="text-danger text-sm"></span>
@@ -728,7 +728,7 @@
                                                     <label for="length">Length (CM)</label>
                                                     <input type="text"
                                                         class="form-control form-control-sm   @error('packageLength') is-invalid @enderror num_input"
-                                                        placeholder="Length" name="packageLength" id="packageLength"
+                                                        placeholder="0.00" name="packageLength" id="packageLength"
                                                         value="{{ old('packageLength') }}">
                                                     <span id="msg_package_length" class="text-danger text-sm"></span>
                                                 </div>
@@ -736,7 +736,7 @@
                                                     <label for="width">Width (CM)</label>
                                                     <input type="text"
                                                         class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
-                                                        placeholder="Width" min="1.00" value="{{ old('packageWidth') }}"
+                                                        placeholder="0.00" min="1.00" value="{{ old('packageWidth') }}"
                                                         name="packageWidth" id="packageWidth">
                                                     <span id="msg_package_width" class="text-danger text-sm"></span>
                                                 </div>
@@ -744,7 +744,7 @@
                                                     <label for="height">Height (CM)</label>
                                                     <input type="text"
                                                         class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
-                                                        placeholder="Height" name="packageHeight" id="packageHeight"
+                                                        placeholder="0.00" name="packageHeight" id="packageHeight"
                                                         min="1.00" value="{{ old('packageHeight') }}">
                                                     <span id="msg_package_height" class="text-danger text-sm"></span>
                                                 </div>
