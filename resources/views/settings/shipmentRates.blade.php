@@ -415,9 +415,19 @@
                             success: function(response){
 
                                 if (response[0].Status == 'Failed') {
-                                    alert(response[0].Remark);
+                                    swal({
+                                        title: response[0].Status,
+                                        text: response[0].Remark,
+                                        icon: "warning",
+                                        button: "Ok",
+                                    });
                                 }else{
-                                    alert(response[0].Remark);
+                                    swal({
+                                        title: response[0].Status,
+                                        text: response[0].Remark,
+                                        icon: "success",
+                                        button: "Ok",
+                                    });
                                     // reset input
                                     resetModalInputs();
 
