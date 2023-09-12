@@ -27,24 +27,23 @@ function addPackage() {
 
     if (packageStatus) {
         let identiclePackages = $('#packageQuantity').val();
-        console.log($('#declaredValueForCarriage').val());
         let package = {
-            'packageType': $('#packageType').val(),
+            'packageType': $('#packageType').val() || '', // Provide a default value (empty string) if NaN
             'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
-            'packageWeight': parseFloat(parseFloat($('#packageWeight').val())).toFixed(2),
-            'packageLength': parseFloat(parseFloat($('#packageLength').val())).toFixed(2),
-            'packageWidth': parseFloat(parseFloat($('#packageWidth').val())).toFixed(2),
-            'packageHeight': parseFloat(parseFloat($('#packageHeight').val())).toFixed(2),
-            'packageVolume': parseFloat(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2),
-            'packageVolumeWeight': parseFloat(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2) / 5000,
+            'packageWeight': parseFloat(parseFloat($('#packageWeight').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
+            'packageLength': parseFloat(parseFloat($('#packageLength').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
+            'packageWidth': parseFloat(parseFloat($('#packageWidth').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
+            'packageHeight': parseFloat(parseFloat($('#packageHeight').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
+            'packageVolume': parseFloat(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
+            'packageVolumeWeight': parseFloat(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val()) || 0).toFixed(2) / 5000, // Provide a default value (0) if NaN
             'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
             'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
-            'declaredValueForCarriage': parseFloat(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
+            'declaredValueForCarriage': parseFloat(parseFloat($('#declaredValueForCarriage').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
             'declaredValueForCarriageCurr': (ServiceType == "Local") ? 'KES' : 'USD',
-            'referenceOne': $('#referenceOne').val(),
-            'referenceTwo': $('#referenceTwo').val(),
-            'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val())).toFixed(3),
-            'chargeableWeight': parseFloat(parseFloat($('#chargeableWeight').val())).toFixed(3),
+            'referenceOne': $('#referenceOne').val() || '', // Provide a default value (empty string) if NaN
+            'referenceTwo': $('#referenceTwo').val() || '', // Provide a default value (empty string) if NaN
+            'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
+            'chargeableWeight': parseFloat(parseFloat($('#chargeableWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
         };
 
         console.log(package);
@@ -854,6 +853,7 @@ $(() => {
                 return false;
             }
         }
+        // SHIP-TO VALIDATION
         // if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
         //     let validStepTwo = validateStepTwo();
         //     if (!validStepTwo) {
@@ -876,7 +876,11 @@ $(() => {
         //         });
         //     }
         // }
+
+        // SHOW THE COMPLETE BUTTON
         $('.complete').addClass('d-none');
+
+        // PACKAGE INFORMATION VALIDATION
         if (currentStepIndex == 2 && stepDirection === 'forward') {
 
             $('.save').removeClass('d-none');
@@ -886,6 +890,7 @@ $(() => {
                 return false;
             } else {
                 /*If package weight, legnth, width and height is not 0*/
+                console.log($('#packageLength').val(),$('#packageWidth').val(),$('#packageHeight').val(), $('#packageWeight').val())
                 if ($('#packageLength').val() > 0 || $('#packageWidth').val() > 0 || $('#packageHeight').val() > 0 || $('#packageWeight').val() > 0) {
                     let confirmed = confirm('Confirm All Packages are updated. !! Only added/updated packages will be processed. Do you wish to proceed ?');
                     if (!confirmed) {
@@ -893,10 +898,11 @@ $(() => {
                     }
                 }
 
-                let st = $("#serviceType").val();
-                let process_contract = processContract(st);
+                // let st = $("#serviceType").val();
+                // console.log(st)// export / local
+                let process_contract = processContract();
 
-                /*console.log(process_contract);*/
+                /**/console.log(process_contract);
                 if ((packages.length > 0) && process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
@@ -995,7 +1001,7 @@ $(() => {
     let wt = 0;
 
     /*Process contract details*/
-    function processContract(sc = null) {
+    function processContract() {
         let status = true;
         /* Get Scm rates and charges*/
 
@@ -1003,7 +1009,7 @@ $(() => {
         let curr = '';
         if (isInsured) {
             val = totalDeclaredValue.totalDeclaredValue;
-            curr = (ServiceType == "Local") ? 'KES' : 'USD';
+            curr = (ServiceType === "Local") ? 'KES' : 'USD';
         }
         /*If the package is empty add*/
         if (packages.length == 0 && $('#packageType').val() == '01') {
@@ -1013,12 +1019,10 @@ $(() => {
             }
         }
 
-        /* Get Scm rates and charges
-        *
-        * //TODO: calculate revenue and cost based on one package then sum it up
-        */
         wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
-        let ser_clas = getServiceClass('PRIORITY');
+        let prio_eco = $('#serviceClassToggle option:selected').val();
+        let ser_clas = getServiceClass(prio_eco);
+
         $('#serviceClass').val(ser_clas);
 
         data = {
@@ -1048,22 +1052,29 @@ $(() => {
         return status;
     }
 
+
     $('#serviceClassToggle').on('change', function () {
 
         let sct = $(this).val();
 
-        let sc =  getServiceClass(sct);
-        console.log(sc);
-        $('#serviceClass').val(sc);
+        let svc =  getServiceClass(sct);
 
-        data.ServiceClass = sc;
+        console.log(svc);
+
+        $('#serviceClass').val(svc);
+
+        data.ServiceClass = svc;
 
         $('#smartwizard').smartWizard("loader", "show");
 
         return get_fit_express_rates(data);
-        // let rate_results = get_fit_express_rates(data);
         // if (!rate_results) {
-        //     $('#serviceClassToggle').reset();
+        //     $('#serviceClassToggle').val(svc_old);
+        //     $('#serviceClass').val(svc_old);
+        //     data.ServiceClass = svc_old;
+        // }else{
+        //     svc_old = sct;
+        //     svc = sct;
         // }
 
     });
@@ -1094,6 +1105,7 @@ $(() => {
     }
 
     function get_fit_express_rates(data) {
+        // TODO: Implement loading capabilities on the payment table
         return $.ajax({
             url: '/get-fitexpress-rates',
             type: 'get',
