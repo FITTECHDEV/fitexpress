@@ -1114,7 +1114,6 @@ $(() => {
             dataType: 'json',
             success: function (response) {
                 $('#smartwizard').smartWizard("loader", "hide");
-
                 /*console.log(response);*/
                 if (response.Status === 'Failed') {
                     status = false;
@@ -1229,7 +1228,6 @@ $(() => {
         /* hide the loader*/
         $('#smartwizard').smartWizard("loader", "hide");
         $('.overlay').hide();
-
     });
 
     /*Validate step one*/
@@ -1290,6 +1288,11 @@ $(() => {
             shipFromAddressLineOneVal.addClass('is-invalid');
             /*$('#msg_ship_from_address_line_one').text('This Field is Required.');*/
         } else {
+            if (shipFromAddressLineOneVal.val().length > 35){
+                validation = false;
+                shipFromAddressLineOneVal.addClass('is-invalid');
+                notice("Alert", "Ship From Address Should not be more than 35 characters.", "warning");
+            }
             shipFromAddressLineOneVal.removeClass('is-invalid');
             /*validation = true;
             $('#msg_ship_from_address_line_one').text('');*/
@@ -1347,6 +1350,15 @@ $(() => {
         return validation;
     }
 
+    function notice(title,message, type) {
+       return swal({
+            title: title || 'Alert',
+            text: message || "Something Isn't Right",
+            icon: type || "warning",
+            dangerMode: (type == "warning") ? true : false,
+        })
+    }
+
     /*Validate step two */
     function validateStepTwo(step = null) {
         /*Variable declaration*/
@@ -1389,6 +1401,11 @@ $(() => {
         } else {
 
             shipToAddressLineOneVal.removeClass('is-invalid');
+            if (shipToAddressLineOneVal.val().length > 35){
+                validation = false;
+                shipToAddressLineOneVal.addClass('is-invalid');
+                notice("Alert", "Ship To Address Should not be more than 35 characters.", "warning");
+            }
             /*validation = true;$('#msg_ship_to_address_line_one').text('');*/
         }
 
