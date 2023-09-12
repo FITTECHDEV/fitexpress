@@ -220,6 +220,8 @@
         @section('scripts')
             <script>
                 $(()=>{
+                    $('#From').attr('readonly', true);
+                    $('#To').attr('readonly', true);
 
                     let filter = 'Revenue';
 
@@ -447,6 +449,10 @@
                     });
 
                     $('#ServiceAndProcess').on('change', function(){
+
+                        $('#From').attr('readonly', true);
+                        $('#To').attr('readonly', true);
+
                         let proc = $('#ServiceAndProcess option:selected').val();
                         fetchModalData(proc).then(function (data) {
 
@@ -459,8 +465,6 @@
                             console.log(err)
                         })
                     });
-
-
 
                     $('#ServiceProvider').on('change', function(){
                         // set the id
@@ -482,8 +486,22 @@
                                 'serviceAndProcess' : serviceAndProcess,
                             },
                             success: function(response){
-                                $('#From').attr('min', response.minFromDate);
-                                $('#To').attr('min', response.minToDate);
+                                if (response.status === "Sucess"){
+                                    $('#From').val(response.fromDate);
+                                    $('#To').val(response.toDate);
+
+                                    if (response.fromDate == null || response.toDate == null){
+                                        $('#From').removeAttr('readonly');
+                                        $('#To').removeAttr('readonly');
+                                    }
+                                }else{
+                                    swal({
+                                        title: response.Status,
+                                        text: response.Remark,
+                                        icon: "warning",
+                                        button: "Ok",
+                                    });
+                                }
                             },
                             error: function(err){
                                 console.error(err);
@@ -581,7 +599,7 @@
                             $('#Currency').append('<option id='+element.CurrencyID+' value='+element.CurrencyCode+'>'+element.CurrencyCode+'</option>');
                         });
                         // set min date
-                        $('#From').attr('min', data.From);
+                        // $('#From').attr('min', data.From);
                     }
 
                     function resetModalInputs() {
