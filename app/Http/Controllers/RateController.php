@@ -41,6 +41,7 @@ class RateController extends Controller
 
         return response()->json(['rate' => $rate[0], 'currencies' => $currencies]);
     }
+
     public function getFSCRates($filter = null, $variant = 1)
     {
         $rate = DB::select(
@@ -56,6 +57,7 @@ class RateController extends Controller
 
         return response()->json(['data' => $rate]);
     }
+
     public function getMinDate(Request $request)
     {
 
@@ -63,23 +65,42 @@ class RateController extends Controller
         $serviceAndProcess = trim($request->serviceAndProcess);
         $code = $request->code;
 
-        $date = DB::select("Select Max(FC.EffectiveTo) + 1 as minDate
-        from FIT_ExpressContract FC With (Nolock)
-        Where FC.ChargeCode = 'FS' and
-        FC.RevenueOrCost = ?
-        and FC.ServiceType + ' ' + FC.JobType = ?
-        and FC.ServiceProviderCode = ?", [$costorrevenue, $serviceAndProcess, $code]);
+//        $date = DB::select("Select Max(FC.EffectiveTo) + 1 as minDate
+//        from FIT_ExpressContract FC With (Nolock)
+//        Where FC.ChargeCode = 'FS' and
+//        FC.RevenueOrCost = ?
+//        and FC.ServiceType + ' ' + FC.JobType = ?
+//        and FC.ServiceProviderCode = ?", [$costorrevenue, $serviceAndProcess, $code]);
 
-        // dd($costorrevenue, $serviceAndProcess, $code, $date[0]->minDate);
-        $df = Carbon::parse($date[0]->minDate)->format('Y-m-d');
-        $dt = Carbon::parse($date[0]->minDate)->addDay()->format('Y-m-d');
+        // todo: to replace with sp
 
-        return response()->json(['minFromDate' => $df, 'minToDate' => $dt]);
+        $date = DB::select('SET NOCOUNT ON;
+                                Declare
+                                @RevenueORCost as varchar(10),
+                                @ServiceRequest as Varchar(20),
+                                @ServiceProviderCode as Varchar(10),
+                                @Status as varchar(10) ,
+                                @Remark as Varchar(100) ,
+                                @FromDate as Date ,
+                                @ToDate as Date
+                                 Exec dbo.sp_GetFromandToDate
+                                @RevenueORCost = ?,
+                                @ServiceRequest = ?,
+                                @ServiceProviderCode = ?,
+								@Status = @Status Output,
+								@Remark = @Remark Output,
+								@FromDate =@FromDate Output,
+								@ToDate =@ToDate output
+								Select @Status as Status, @Remark as Remark, @FromDate as FromDate, @ToDate  as ToDate ',
+            [$costorrevenue, $serviceAndProcess, $code]);
+
+        $res = $date[0];
+        return response()->json(['status' => $res->Status, 'remarks' => $res->Remark, 'fromDate' => $res->FromDate, 'toDate' => $res->ToDate]);
     }
 
     public function modelData(Request $request)
     {
-        if ($request->has('filter') && $request->filter != 'null'){
+        if ($request->has('filter') && $request->filter != 'null') {
 
             $serviceType = $request->filter;
 
@@ -148,7 +169,7 @@ class RateController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request): \Illuminate\Http\JsonResponse
@@ -194,9 +215,6 @@ class RateController extends Controller
         }
 
 
-
-
-
         $response = DB::select("SET NOCOUNT ON;
                 Declare
                 @ProcedureType as Varchar(10),
@@ -234,7 +252,7 @@ class RateController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function show($id)
@@ -245,7 +263,7 @@ class RateController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function edit($id)
@@ -256,8 +274,8 @@ class RateController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param \Illuminate\Http\Request $request
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
@@ -268,7 +286,7 @@ class RateController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)
