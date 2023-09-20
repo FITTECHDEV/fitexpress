@@ -64,6 +64,7 @@ class RateController extends Controller
         $costorrevenue = $request->costorrevenue;
         $serviceAndProcess = trim($request->serviceAndProcess);
         $code = $request->code;
+        $ServiceClass = $request->ServiceClass;
 
 //        $date = DB::select("Select Max(FC.EffectiveTo) + 1 as minDate
 //        from FIT_ExpressContract FC With (Nolock)
@@ -79,6 +80,7 @@ class RateController extends Controller
                                 @RevenueORCost as varchar(10),
                                 @ServiceRequest as Varchar(20),
                                 @ServiceProviderCode as Varchar(10),
+                                @ServiceClass as Varchar(10),
                                 @Status as varchar(10) ,
                                 @Remark as Varchar(100) ,
                                 @FromDate as Date ,
@@ -87,12 +89,13 @@ class RateController extends Controller
                                 @RevenueORCost = ?,
                                 @ServiceRequest = ?,
                                 @ServiceProviderCode = ?,
+                                @ServiceClass = ?,
 								@Status = @Status Output,
 								@Remark = @Remark Output,
 								@FromDate =@FromDate Output,
 								@ToDate =@ToDate output
 								Select @Status as Status, @Remark as Remark, @FromDate as FromDate, @ToDate  as ToDate ',
-            [$costorrevenue, $serviceAndProcess, $code]);
+            [$costorrevenue, $serviceAndProcess, $code, $ServiceClass]);
 
         $res = $date[0];
         return response()->json(['status' => $res->Status, 'remarks' => $res->Remark, 'fromDate' => $res->FromDate, 'toDate' => $res->ToDate]);

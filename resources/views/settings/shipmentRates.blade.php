@@ -475,6 +475,7 @@
                         let costorrevenue = $('#ContractType option:selected').val();
                         let jobType = $('#ServiceAndProcess option:selected').val();
                         let serviceAndProcess = $('#ServiceAndProcess option:selected').text();
+                        let ServiceClass = $('#ServiceClass option:selected').val();
 
                         $.ajax({
                             url: 'get-min-date',
@@ -484,6 +485,7 @@
                                 'jobType': jobType,
                                 'code': code,
                                 'serviceAndProcess' : serviceAndProcess,
+                                'ServiceClass' : ServiceClass
                             },
                             success: function(response){
                                 if (response.status === "Sucess"){
@@ -496,8 +498,8 @@
                                     }
                                 }else{
                                     swal({
-                                        title: response.Status,
-                                        text: response.Remark,
+                                        title: response.status,
+                                        text: response.remarks,
                                         icon: "warning",
                                         button: "Ok",
                                     });
