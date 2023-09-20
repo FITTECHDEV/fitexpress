@@ -66,14 +66,7 @@ class RateController extends Controller
         $code = $request->code;
         $ServiceClass = $request->ServiceClass;
 
-//        $date = DB::select("Select Max(FC.EffectiveTo) + 1 as minDate
-//        from FIT_ExpressContract FC With (Nolock)
-//        Where FC.ChargeCode = 'FS' and
-//        FC.RevenueOrCost = ?
-//        and FC.ServiceType + ' ' + FC.JobType = ?
-//        and FC.ServiceProviderCode = ?", [$costorrevenue, $serviceAndProcess, $code]);
-
-        // todo: to replace with sp
+//        dd($costorrevenue, $serviceAndProcess, $code, $ServiceClass);
 
         $date = DB::select('SET NOCOUNT ON;
                                 Declare
@@ -81,9 +74,9 @@ class RateController extends Controller
                                 @ServiceRequest as Varchar(20),
                                 @ServiceProviderCode as Varchar(10),
                                 @ServiceClass as Varchar(10),
-                                @Status as varchar(10) ,
-                                @Remark as Varchar(100) ,
-                                @FromDate as Date ,
+                                @Status as varchar(10),
+                                @Remark as Varchar(100),
+                                @FromDate as Date,
                                 @ToDate as Date
                                  Exec dbo.sp_GetFromandToDate
                                 @RevenueORCost = ?,
