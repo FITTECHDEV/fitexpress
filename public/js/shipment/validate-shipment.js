@@ -1016,6 +1016,7 @@ $(() => {
         }
         /*If the package is empty add*/
         let attr = $('#packageWeight').attr('required');
+        let check = typeof attr !== 'undefined' && attr !== false;
 
         if ($('#packageType').val() == '01' && check) {
             status = addPackage();
