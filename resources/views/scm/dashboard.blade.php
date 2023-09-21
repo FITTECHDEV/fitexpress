@@ -204,7 +204,7 @@
                 <td>
                     <a class="btn btn-outline-primary btn-sm"
                     target="__blank"
-                        href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">Bill</a>
+                        href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">View</a>
                 </td>
             </tr>
             @empty
