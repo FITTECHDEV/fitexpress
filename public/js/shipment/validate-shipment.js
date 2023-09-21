@@ -10,6 +10,7 @@ let totalChargeableWeight = 0,
     isInsured = 0,
     ServiceType = 'Export',
     UserAccount = null;
+
 /**console.log(ServiceType);**/
 /**Count the number of words and prevent further input */
 function countChar(val, count, show = nul) {
@@ -903,7 +904,9 @@ $(() => {
                 let process_contract = processContract();
 
                 /**/console.log(process_contract);
-                if ((packages.length > 0) && process_contract) {
+                // let attr = $('#packageWeight').attr('required');
+                // let check = typeof attr !== 'undefined' && attr !== false;
+                if (process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
                     if ($('#packageType').val() == '02') {
@@ -943,7 +946,7 @@ $(() => {
             'postal_code': $('#shipToPostalZipCode').val(), // optional
             'city': $('#shipToCity').val(),
         };
-        console.log(address);/**/
+        /**/
         /*  disable the next button */
         $('.overlay').show();
         $.ajax({
@@ -980,7 +983,7 @@ $(() => {
                     button: "Okay",
                     /*dangerMode: true,*/
                 });
-                console.log(err);
+                console.error(err);
                 status = false;
                 updateStatus(false);
                 return false;
@@ -1012,7 +1015,9 @@ $(() => {
             curr = (ServiceType === "Local") ? 'KES' : 'USD';
         }
         /*If the package is empty add*/
-        if (packages.length == 0 && $('#packageType').val() == '01') {
+        let attr = $('#packageWeight').attr('required');
+
+        if ($('#packageType').val() == '01' && check) {
             status = addPackage();
             if (!status) {
                 return false;
@@ -1044,12 +1049,10 @@ $(() => {
             /* 'surchargeType': $('#surchargeType').val(), */
         };
 
-        /**/ console.log(data);
+        /* console.log(data);*/
         $('.overlay').show();
 
         return get_fit_express_rates(data);
-
-        return status;
     }
 
 
@@ -1137,7 +1140,9 @@ $(() => {
                         });
                         return false;
                     } else {
+                        status = true;
 
+                        console.log('should be going next')
                         $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
                         $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
                         // For Fed priority or economy
@@ -1207,18 +1212,25 @@ $(() => {
                             $(this).text(response.ServiceProviderCode)
                         });
 
-                        /*! on load check choice */
+                        /*! on load check choice
                         let choice = $('#paymentMethod').val() == 'Card' ? true : false;
                         if (choice) {
                             processTransactionCharges();
                         } else {
                             reverseTransactionCharges();
-                        }
+                        }*/
                         return true;
                     }
                 }
+            },
+            error: function(err){
+                status = false;
+
+                console.log(err);
             }
         });
+
+        return status;
     }
 
 
@@ -1545,8 +1557,9 @@ $(() => {
             packageQuantitytVal.removeClass('is-invalid');
             /*$('#msg_package_type').text('');*/
         }
+        console.log(totalChargeableWeight)
         /* package weight */
-        if (packageWeightVal.val().length <= 0 && (packageTypeVal == '02')) {
+        if (packageWeightVal.val().length <= 0 && (packageTypeVal == '02') && totalChargeableWeight < 0) {
             validation = false;
             packageWeightVal.addClass('is-invalid');
             /*$('#msg_package_type').text('This Field is Required.');*/

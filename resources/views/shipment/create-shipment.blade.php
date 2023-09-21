@@ -8,6 +8,7 @@
         <span id="form-errors"></span>
     </div>
 </div>
+
 @if ($errors->any())
 <div class="alert alert-warning alert-dismissible fade show" role="alert">
     <ul>
@@ -22,6 +23,7 @@
 @endif
 <div class="row mb-1">
     <div class="col">
+
         <span class="text-center">All Fields with <span style="color: red">*</span> Are Required</span>
     </div>
     <div class="col text-center">
@@ -716,7 +718,7 @@
                                                                 value="{{ old('packageWeight') }}" {{--
                                                                 onchange="if((this.value < 0.50)){this.value = 0.50}"
                                                                 --}} placeholder="0.00" name="packageWeight"
-                                                                id="packageWeight">
+                                                                id="packageWeight" required>
                                                             <span id="msg_package_weight"
                                                                 class="text-danger text-sm"></span>
                                                         </div>
@@ -1356,6 +1358,23 @@
 <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
 <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
 <script>
+    var oldPackages = {!! json_encode(old('packages') ?? []) !!};
+    var oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
+
+    if(oldPackages.length > 0){
+        packages = JSON.parse(oldPackages);
+        let pkg_sum = JSON.parse(oldPackageSummary);
+        // totalChargeableWeight = pkg_sum[0].totalChargeableWeight;
+        // disable require
+        $('#packageWeight').removeAttr('required')
+        createPackageUI(packages);
+        packageSummary();
+    }else{
+        $('#packageWeight').attr('required', true)
+
+    }
+
+
 
     $('#reset').click(function(){
         $('#spchangePreferredProviderCode').prop("selectedIndex", 0);
@@ -1370,7 +1389,7 @@
         $('#showsp').text($('#selectedsp').text());
         // loop through the options remove the one that is current
         $("#spchangePreferredProviderCode option").each(function(i){
-            console.log($(this).val(), $('#selectedsp').text());
+
             if ($(this).val() == $('#selectedsp').text()) {
             $("#spchangePreferredProviderCode option[value='"+$(this).val()+"']").remove();
         }
@@ -1449,7 +1468,7 @@
                     }
                 },
                 error: function(error) {
-                    console.log(error);
+                    console.error(error);
                 }
             });
         });
@@ -1568,8 +1587,9 @@
 
         /*Append packages*/
         $('form').on('submit', function() {
-            let stringPackages = JSON.stringify(packages);
-            let string_package_summary = JSON.stringify(package_summary);
+            let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
+            let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) : oldPackageSummary;
+
             $("<input>").attr({
                 'type': 'hidden',
                 'name': 'packages'
@@ -1585,10 +1605,10 @@
         let bank_charges = `{{ $user->bankCharges() }}`;
 
 
-        $('#paymentMethod').on('change', function() {
-            /*Clear the transaction id val*/
-            $('#transactionID').val('');
-            /*Get the transaction more choice*/
+    /* $('#paymentMethod').on('change', function() {
+         Clear the transaction id val
+            $('#transactionID').val('');*/
+            /*Get the transaction more choice
             choice = $(this).val();
 
             if(choice == "Card") {
@@ -1598,7 +1618,7 @@
             }else{
                 reverseTransactionCharges();
             }
-        });
+        });*/
 
 
         let init = 1;

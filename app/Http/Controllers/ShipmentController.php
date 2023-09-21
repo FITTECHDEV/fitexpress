@@ -220,7 +220,7 @@ class ShipmentController extends Controller
 
             $request->validate([
                 // step one
-                "shippersAccountNumber" => "required",
+                "shippersAccountNumber" => "required|min:233",
                 "shippersVATNo" => "",
                 "shipFromName" => "required|min:1|max:35|string",
                 "shipFromAttentionName" => "nullable|max:35|string",
@@ -282,7 +282,9 @@ class ShipmentController extends Controller
                 "paymentMethod" => "required",
                 "transactionID" => "",
                 "shipmentType" => "",
-                "ServiceLevel" => ""
+                "ServiceLevel" => "",
+                "packages" => "",
+                "packageSummary" => ""
             ]);
         }
 
@@ -943,6 +945,8 @@ class ShipmentController extends Controller
      */
     public function create($serviceType)
     {
+
+//session()->forget('packages');
 
         $waybillNo = \request()->get('waybillno');
         $user = Auth::user();
