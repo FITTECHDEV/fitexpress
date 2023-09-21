@@ -202,9 +202,10 @@
                 <td>{{ $subDetail->CreatedBy }}</td>
                 <td>{{ $subDetail->LastModifiedOn }}</td>
                 <td>
-                    <a class="btn btn-outline-primary btn-sm"
+                    <a class="mr-2"
                     target="__blank"
-                        href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">View</a>
+                        href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}"><i class="fa fa-eye"></i></a>
+                    <a href="/#"><i class="fa fa-download"></i></a>
                 </td>
             </tr>
             @empty
