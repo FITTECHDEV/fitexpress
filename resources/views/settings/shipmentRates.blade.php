@@ -463,10 +463,24 @@
                             });
                         }).catch(function (err) {
                             console.log(err)
-                        })
+                        });
+                        // get min max date
+                        getMinMaxDate();
+                    });
+
+                    $('#ContractType').on('change', function(){
+                        getMinMaxDate();
                     });
 
                     $('#ServiceProvider').on('change', function(){
+                       getMinMaxDate();
+                    });
+
+                    $('#ServiceClass').on('change', function(){
+                        getMinMaxDate();
+                    });
+
+                    function getMinMaxDate() {
                         // set the id
                         let sp_id = $('#ServiceProvider option:selected').attr('id');
                         $('#serviceProviderID').val(sp_id);
@@ -476,40 +490,55 @@
                         let jobType = $('#ServiceAndProcess option:selected').val();
                         let serviceAndProcess = $('#ServiceAndProcess option:selected').text();
                         let ServiceClass = $('#ServiceClass option:selected').val();
+                        // validate all not null
 
-                        $.ajax({
-                            url: 'get-min-date',
-                            type: 'POST',
-                            data: {
-                                'costorrevenue': costorrevenue,
-                                'jobType': jobType,
-                                'code': code,
-                                'serviceAndProcess' : serviceAndProcess,
-                                'ServiceClass' : ServiceClass
-                            },
-                            success: function(response){
-                                if (response.status === "Sucess"){
-                                    $('#From').val(response.fromDate);
-                                    $('#To').val(response.toDate);
+                        let data = {
+                            'costorrevenue': costorrevenue,
+                            'jobType': jobType,
+                            'code': code,
+                            'serviceAndProcess' : serviceAndProcess,
+                            'ServiceClass' : ServiceClass
+                        };
 
-                                    if (response.fromDate == null || response.toDate == null){
-                                        $('#From').removeAttr('readonly');
-                                        $('#To').removeAttr('readonly');
+
+                        if (data.costorrevenue != null && data.costorrevenue.trim() !== '' &&
+                            data.jobType != null && data.jobType.trim() !== '' &&
+                            data.code != null && data.code.trim() !== '' &&
+                            data.serviceAndProcess != null && data.serviceAndProcess.trim() !== '' &&
+                            data.ServiceClass != null && data.ServiceClass.trim() !== '') {
+                            $.ajax({
+                                url: 'get-min-date',
+                                type: 'POST',
+                                data: data,
+                                success: function(response){
+                                    if (response.status === "Sucess"){
+                                        $('#From').val(response.fromDate);
+                                        $('#To').val(response.toDate);
+
+                                        if (response.fromDate == null || response.toDate == null){
+                                            $('#From').removeAttr('readonly');
+                                            $('#To').removeAttr('readonly');
+                                        }else{
+                                            $('#From').attr('readonly', true);
+                                            $('#To').attr('readonly', true);
+                                        }
+                                    }else{
+                                        swal({
+                                            title: response.status,
+                                            text: response.remarks,
+                                            icon: "warning",
+                                            button: "Ok",
+                                        });
                                     }
-                                }else{
-                                    swal({
-                                        title: response.status,
-                                        text: response.remarks,
-                                        icon: "warning",
-                                        button: "Ok",
-                                    });
+                                },
+                                error: function(err){
+                                    console.error(err);
                                 }
-                            },
-                            error: function(err){
-                                console.error(err);
-                            }
-                        });
-                    });
+                            });
+                        }
+
+
+                    }
 
                     function disableEnableInput(variant) {
                         $('#ServiceAndProcess').prop("disabled", variant);
