@@ -47,8 +47,6 @@ function addPackage() {
             'chargeableWeight': parseFloat(parseFloat($('#chargeableWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
         };
 
-        console.log(package);
-
         for (let index = 0; index < identiclePackages; index++) {
             packages.push(package);
         }
@@ -351,6 +349,12 @@ function validatePackge() {
         }*/
 
     }
+
+    if (package_type == null || package_type == ''){
+        isValid = false;
+        $('#packageType').addClass('is-invalid');
+    }
+
     if (!isValid) {
         swal({
             title: 'Form Error !',

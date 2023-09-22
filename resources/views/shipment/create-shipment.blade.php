@@ -1644,17 +1644,18 @@
                     $('#chargeableWeight').val('0.50');
                     $('#declaredValueForCarriage').val('0.00');
                     $('#chgWeightTblDisp').text('0.0 KGS');
-                } else {
+                }
+                else {
                     $('#addPackage').show();
-                    $('#packageQuantity').val('1').removeAttr('readonly');
-                    $('#packageLength').val('0.00').removeAttr('readonly');
-                    $('#packageWidth').val('0.00').removeAttr('readonly');
-                    $('#packageHeight').val('0.00').removeAttr('readonly');
-                    $('#packageWeight').val('0.00');
-                    $('#volumetricWeight').val('0.000');
-                    $('#chargeableWeight').val('0.00');
-                    $('#declaredValueForCarriage').val('0.00');
-                    $('#chgWeightTblDisp').text('0.0 KGS');
+                    $('#packageQuantity').removeAttr('readonly');
+                    $('#packageLength').removeAttr('readonly');
+                    $('#packageWidth').removeAttr('readonly');
+                    $('#packageHeight').removeAttr('readonly');
+                    // $('#packageWeight').val('0.00');
+                    // $('#volumetricWeight').val('0.000');
+                    // $('#chargeableWeight').val('0.00');
+                    // $('#declaredValueForCarriage').val('0.00');
+                    // $('#chgWeightTblDisp').text('0.0 KGS');
                 }
             }
 
