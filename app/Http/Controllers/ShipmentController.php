@@ -995,7 +995,10 @@ class ShipmentController extends Controller
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
-        $serviceProviderList = FIT_ExpressServiceProvider::all();;
+//        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
+        $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
+
+
         $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
 
         return view(
@@ -3053,7 +3056,9 @@ class ShipmentController extends Controller
                 Declare  @Filter as Varchar(50)
                 Exec sp_LocalLocationList @Filter = ?', ['']);
         });
-        $serviceProviderList = FIT_ExpressServiceProvider::all();;
+//        $serviceProviderList = FIT_ExpressServiceProvider::all();
+        $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $shipment_package->ServiceType]);
+
         $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
 
         return view(
