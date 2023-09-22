@@ -1143,7 +1143,6 @@ $(() => {
                     } else {
                         status = true;
 
-                        console.log('should be going next')
                         $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
                         $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
                         // For Fed priority or economy

@@ -978,85 +978,92 @@
                                 </td>
                             </tr>
                             @endif
+                            <tr>
+                                <th>Service Class</th>
+                                <td>
+                                    @php
+                                        $sl = in_array('PRIORITY',explode('_',$shipment_package->ServiceLevel)) ? 'PRIORITY' : 'ECONOMY';
+                                    @endphp
+                                    <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled">
+                                        <option value="PRIORITY" @if($sl == "PRIORITY") selected @endif>PRIORITY</option>
+                                        <option value="ECONOMY" @if($sl == "ECONOMY") selected @endif>ECONOMY</option>
+                                    </select>
+                                    <input type="hidden" name="serviceClass" id="serviceClass">
+                                </td>
+                            </tr>
                             @can('view-shipment-service-provider')
                             <tr>
                                 <th>Selected Service Provider</th>
                                 <td>
                                     <span id="selectedsp"></span>
-                                </td>
-                            </tr>
-                            @endcan
+                                    @can('change-shipment-service-provider')
+                                        <!-- Button trigger modal -->
+                                        <button type="button" class="btn btn-outline-warning btn-sm pull-right" id="sp_change"
+                                                data-toggle="modal" data-target="#exampleModal2">
+                                            Change Service Provider
+                                        </button>
+                                        <!-- Modal -->
+                                        <div class="modal fade" id="exampleModal2" tabindex="-1" data-backdrop="static"
+                                             aria-labelledby="exampleModalLabel2" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="exampleModalLabel">Change Service Provider</h5>
+                                                        <button type="button" class="close" data-dismiss="modal"
+                                                                aria-label="Close">
+                                                            <span aria-hidden="true">&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <form action="" id="changeSpForm">
+                                                            <h5>Current: <span id="showsp"></span></h5>
+                                                            <div class="form-group">
+                                                                <label for="prefferedprovider">Select Preffered Service
+                                                                    Provider </label>
+                                                                <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode"
+                                                                        class="form-control form-control-sm">
+                                                                    <option value="" selected disabled>Select Preferred Service Provider</option>
+                                                                    @foreach ($serviceProviderList as $provider)
+                                                                        <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                                <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
+                                                            </div>
 
-                            @can('change-shipment-service-provider')
-                            <tr>
-                                <th>Change Service Provider</th>
-                                <td>
-
-                                    <!-- Button trigger modal -->
-                                    <button type="button" class="btn btn-outline-warning btn-sm" id="sp_change"
-                                        data-toggle="modal" data-target="#exampleModal2">
-                                        Change Service Provider
-                                    </button>
-                                    <!-- Modal -->
-                                    <div class="modal fade" id="exampleModal2" tabindex="-1" data-backdrop="static"
-                                        aria-labelledby="exampleModalLabel2" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title" id="exampleModalLabel">Change Service
-                                                        Provider</h5>
-                                                    <button type="button" class="close" data-dismiss="modal"
-                                                        aria-label="Close">
-                                                        <span aria-hidden="true">&times;</span>
-                                                    </button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <form action="" id="changeSpForm">
-                                                        <h5>Current: <span id="showsp"></span></h5>
-                                                        <div class="form-group">
-                                                            <label for="prefferedprovider">Select Preffered Service
-                                                                Provider </label>
-                                                            <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode"
-                                                                class="form-control form-control-sm">
-                                                                <option value="" selected disabled>Select Preferred Service Provider</option>
-                                                                @foreach ($serviceProviderList as $provider)
-                                                                    <option value="{{ $provider->Code }}" code="{{ $provider->Id }}"  >{{ $provider->Name }}</option>
-                                                                @endforeach
-                                                            </select>
-                                                            <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
-                                                        </div>
-
-                                                        <div class="form-group">
-                                                            <label for="spChangeReasonId">Reason</label>
-                                                            <select name="spChangeReasonId" id="spChangeReasonId"
-                                                                class="form-control form-control-sm">
-                                                                <option value="" selected disabled>Select New Service Provider</option>
-                                                                @foreach ($spChangeMaster as $change)
-                                                                    <option value="{{ $change->ID }}" code="{{ $change->Description }}" >{{ $change->Description }}</option>
-                                                                @endforeach
-                                                            </select>
-                                                            <input type="text" name="spChangeReasonCode" id="spChangeReasonCode" class="d-none">
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label for="spChangeReason">Change Reason</label>
-                                                            <textarea name="spChangeReason" id="spChangeReason"
-                                                                class="form-control form-control-sm"></textarea>
-                                                        </div>
-                                                    </form>
+                                                            <div class="form-group">
+                                                                <label for="spChangeReasonId">Reason</label>
+                                                                <select name="spChangeReasonId" id="spChangeReasonId"
+                                                                        class="form-control form-control-sm">
+                                                                    <option value="" selected disabled>Select New Service Provider</option>
+                                                                    @foreach ($spChangeMaster as $change)
+                                                                        <option value="{{ $change->ID }}" code="{{ $change->Description }}" >{{ $change->Description }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                                <input type="text" name="spChangeReasonCode" id="spChangeReasonCode" class="d-none">
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="spChangeReason">Change Reason</label>
+                                                                <textarea name="spChangeReason" id="spChangeReason"
+                                                                          class="form-control form-control-sm"></textarea>
+                                                            </div>
+                                                        </form>
 
 
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" id="reset" class="btn btn-primary">Reset</button>
-                                                    <button type="button" class="btn btn-success" data-dismiss="modal">Save</button>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" id="reset" class="btn btn-primary">Reset</button>
+                                                        <button type="button" class="btn btn-success" data-dismiss="modal">Save</button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
 
+                                    @endcan
                                 </td>
                             </tr>
                             @endcan
+
+
                             <tr>
                                 <th>Payment Method</th>
                                 <td>
@@ -1229,20 +1236,6 @@
                                 <div class="card-body pt-0">
                                     <table class="table freight table-md">
                                         <tr>
-                                            <th style="font-size:18px">SERVICE CLASS</th>
-                                            <td>
-                                                @php
-                                                $sl = in_array('PRIORITY',explode('_',$shipment_package->ServiceLevel)) ? 'PRIORITY' : 'ECONOMY';
-                                                @endphp
-                                                <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled">
-                                                    <option value="PRIORITY" @if($sl == "PRIORITY") selected @endif>PRIORITY</option>
-                                                    <option value="ECONOMY" @if($sl == "ECONOMY") selected @endif>ECONOMY</option>
-                                                </select>
-                                                <input type="hidden" name="serviceClass" id="serviceClass">
-                                                
-                                            </td>
-                                        </tr>
-                                        <tr>
                                             <td class="text-left">FREIGHT</td>
                                             <td>
                                                 {{-- <span class="text-muted float-left bilcurr"></span> --}}
@@ -1371,7 +1364,9 @@
     });
 
     $('#spchangePreferredProviderCode').change(function(){
-        $('#spchangePreferredProviderID').val($('#spchangePreferredProviderCode option:selected').attr('code'));
+        let code = $('#spchangePreferredProviderCode option:selected').attr('code');
+        $('#spchangePreferredProviderID').val(code);
+        $('#selectedsp').text($(this).val());
     });
 
     $('#spChangeReasonId').change(function(){
