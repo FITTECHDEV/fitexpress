@@ -855,11 +855,12 @@ $(() => {
             }
         }
         // SHIP-TO VALIDATION
-        // if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
-        //     let validStepTwo = validateStepTwo();
-        //     if (!validStepTwo) {
-        //         return false;
-        //     } else {
+        if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
+            let validStepTwo = validateStepTwo();
+            if (!validStepTwo) {
+                return false;
+            }
+        //     else {
         //         /**TODO: only check surcharge for export*/
         //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
         //         // $('#smartwizard').smartWizard("loader", "show");
@@ -876,7 +877,7 @@ $(() => {
         //             }
         //         });
         //     }
-        // }
+        }
 
         // SHOW THE COMPLETE BUTTON
         $('.complete').addClass('d-none');
