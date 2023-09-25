@@ -10,7 +10,6 @@ use App\Models\FIT_ExpressDocument;
 use App\Models\FIT_ExpressPartyDetail;
 use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
-use App\Models\FIT_ExpressServiceProvider;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressStatusHistory;
 use App\Models\FIT_ExpressSubmissionDetail;
@@ -22,7 +21,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -611,7 +609,7 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                if (($request->serviceType != "Local" || $request->serviceType != "LocalD") && ($authUser->can('process-shipment'))) {
                     // todo: pass in the sp
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
@@ -625,28 +623,28 @@ class ShipmentController extends Controller
                         ]);
                     }
 
+                } else if ($authUser->can('process-shipment')) {
+                    FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
+                        'UPSTrackingNo' => uniqid(),
+                        'ShipmentStatus' => 'Submitted',
+                        'ProcessingStatus' => 'Processed',
+                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ZPLFileString' => '{}',
+                    ]);
+                    if (($request->serviceType != "Local" || $request->serviceType != "LocalD")) {
+                        $this->processDocument([
+                            'shipmentID' => $shipinfoID,
+                            'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                            'description' => 'AramexAWB',
+                            'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
+                            'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
+                            'user' => $authUser->full_name,
+                        ]);
+                    }
                 }
-//                else if ($authUser->can('process-shipment')) {
-//                    FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
-//                        'UPSTrackingNo' => uniqid(),
-//                        'ShipmentStatus' => 'Submitted',
-//                        'ProcessingStatus' => 'Processed',
-//                        'UPSSubmitDate' => \Carbon\Carbon::now(),
-//                        'ZPLFileString' => '{}',
-//                    ]);
-//
-//                    $this->processDocument([
-//                        'shipmentID' => $shipinfoID,
-//                        'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
-//                        'description' => 'AramexAWB',
-//                        'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
-//                        'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
-//                        'user' => $authUser->full_name,
-//                    ]);
-//                }
 
                 if (!$process_shipment[0]) {
-                    Alert::info("Be Informed !!",$process_shipment[1])->persistent(true, false);
+                    Alert::info("Be Informed !!", $process_shipment[1])->persistent(true, false);
                     return redirect(URL::signedRoute('shipment.show', [$shipinfoID]));
                 } else {
                     // create a submission
@@ -1821,7 +1819,7 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (($request->serviceType != "Local") && ($authUser->can('process-shipment'))) {
+                if (($request->serviceType != "Local" || $request->serviceType != "LocalD") && ($authUser->can('process-shipment'))) {
 
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipment, $creation[2]);
@@ -1842,19 +1840,22 @@ class ShipmentController extends Controller
                         'UPSSubmitDate' => \Carbon\Carbon::now(),
                         'ZPLFileString' => '{}',
                     ]);
-                    $this->processDocument([
-                        'shipmentID' => $shipment,
-                        'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
-                        'description' => 'AramexAWB',
-                        'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
-                        'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
-                        'user' => $authUser->full_name,
-                    ]);
+                    if (($request->serviceType != "Local" || $request->serviceType != "LocalD")) {
+                        $this->processDocument([
+                            'shipmentID' => $shipment,
+                            'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                            'description' => 'AramexAWB',
+                            'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
+                            'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
+                            'user' => $authUser->full_name,
+                        ]);
+                    }
+
                 }
 
 
                 if (!$process_shipment[0]) {
-                    Alert::info("Be Informed !!",($process_shipment[1]))->persistent(true, false);
+                    Alert::info("Be Informed !!", ($process_shipment[1]))->persistent(true, false);
                     return redirect(URL::signedRoute('shipment.show', [$shipment]));
                 } else {
 
@@ -2062,7 +2063,7 @@ class ShipmentController extends Controller
         switch ($sp) {
             case 'ARA':
 
-                if (config('aramex.ENV') == 'TEST'){
+                if (config('aramex.ENV') == 'TEST') {
                     FIT_ExpressShipmentInfo::where('id', $shipment->Id)->update([
                         'UPSTrackingNo' => uniqid(),
                         'ShipmentStatus' => 'Submitted',
@@ -2099,6 +2100,34 @@ class ShipmentController extends Controller
         }
 
         // return [false, 'Shipment Not Pushed To Service Provider', null];
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
+    public function processDocument($data): bool
+    {
+        try {
+
+            // create a new file record
+            $expressDocument = new FIT_ExpressDocument();
+            $expressDocument->Id = Str::uuid();
+            $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
+            $expressDocument->ExpressProductDetailsId = $data['pkgId'] ?? $data['shipmentID']; //TODO: add package id
+            $expressDocument->DocumentType = $data['description'];
+            $expressDocument->Name = $data['documentName'];
+            $expressDocument->FilePath = $data['documentPath'];
+            $expressDocument->CreatedBy = $data['user'];
+            $expressDocument->LastModifiedBy = $data['user'];
+            $expressDocument->CreatedOn = Carbon::now();
+            $expressDocument->LastModifiedOn = Carbon::now();
+            $expressDocument->save();
+        } catch (Exception $th) {
+            Log::warning($th->getMessage());
+        }
+
+        return true;
     }
 
     public function processShipmentAramex($shipment, $shipmentPackages, $ref = null)
@@ -2229,34 +2258,6 @@ class ShipmentController extends Controller
         } else {
             return ['PPX', 1]; // parcel
         }
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    public function processDocument($data): bool
-    {
-        try {
-
-            // create a new file record
-            $expressDocument = new FIT_ExpressDocument();
-            $expressDocument->Id = Str::uuid();
-            $expressDocument->ExpressShipmentInfoID = $data['shipmentID']; //TODO: add package id
-            $expressDocument->ExpressProductDetailsId = $data['pkgId'] ?? $data['shipmentID']; //TODO: add package id
-            $expressDocument->DocumentType = $data['description'];
-            $expressDocument->Name = $data['documentName'];
-            $expressDocument->FilePath = $data['documentPath'];
-            $expressDocument->CreatedBy = $data['user'];
-            $expressDocument->LastModifiedBy = $data['user'];
-            $expressDocument->CreatedOn = Carbon::now();
-            $expressDocument->LastModifiedOn = Carbon::now();
-            $expressDocument->save();
-        } catch (Exception $th) {
-            Log::warning($th->getMessage());
-        }
-
-        return true;
     }
 
     /**
