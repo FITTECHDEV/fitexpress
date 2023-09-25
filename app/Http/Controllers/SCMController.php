@@ -781,17 +781,22 @@ class SCMController extends Controller
         $revenue_total = array_sum(array_map(function ($c) {
             return  $c->BaseAmount;
         }, $revenue));
-        // dd($cost_total, $revenue_total);
 
+         $bill_Data = [
+             "SubmissionStatus" => 'Ready_For_Billing',
+             "Revenue" => $revenue_total,
+             "Cost" => $cost_total,
+             "LastModifiedBy" => Auth::user()->full_name,
+             "LastModifiedOn" => Carbon::now(),
+         ];
+
+         if(empty($bill_Data['cost']) && empty($bill_Data['Revenue'])){
+             Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: '.$shipmentData[0]->ServiceProviderCode);
+             return redirect()->back();
+         }
 
         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
-            ->update([
-                "SubmissionStatus" => 'Ready_For_Billing',
-                "Revenue" => $revenue_total,
-                "Cost" => $cost_total,
-                "LastModifiedBy" => Auth::user()->full_name,
-                "LastModifiedOn" => Carbon::now(),
-            ]);
+            ->update($bill_Data);
 
         return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
     }

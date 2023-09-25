@@ -17,6 +17,7 @@ background-color: rgb(68, 114, 196)
 @endsection
 
 @section('content')
+    
 <div class="row">
     <div class="col-md-4">
         <div class="card card-body text-center">

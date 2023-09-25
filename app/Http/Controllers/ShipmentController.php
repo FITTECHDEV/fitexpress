@@ -1334,7 +1334,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        // dd($request->all(),$shipment);
+//         dd($request->all(),$shipment);
         $authUser = Auth::user();
 
         // Authorization
@@ -1641,7 +1641,7 @@ class ShipmentController extends Controller
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
             $data['DestCountryCode'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
-            $data['ServiceClass'] = $request->serviceClass; //'ExpSaver'; #$packageSummary->docType[0];
+            $data['ServiceClass'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'ExpSaverO' : $request->serviceClass; //
             $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue;
@@ -1658,7 +1658,7 @@ class ShipmentController extends Controller
             $sp_id = $payment_details[0]->ServiceProviderID;
             $sp_code = $payment_details[0]->ServiceProviderCode;
 
-            // dd($payment_details);
+//             dd($data, $payment_details);
 
             if (isset($request->spchangePreferredProviderCode) && ($request->spchangePreferredProviderID != null)) {
                 //  save the initial sp

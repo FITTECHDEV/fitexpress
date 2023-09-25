@@ -982,10 +982,19 @@
                                     @php
                                         $sl = in_array('PRIORITY',explode('_',$shipment_package->ServiceLevel)) ? 'PRIORITY' : 'ECONOMY';
                                     @endphp
-                                    <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled">
-                                        <option value="PRIORITY" @if($sl == "PRIORITY") selected @endif>PRIORITY</option>
-                                        <option value="ECONOMY" @if($sl == "ECONOMY") selected @endif>ECONOMY</option>
-                                    </select>
+
+                                    @if($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
+                                        <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled" readonly="true">
+                                            <option value="ECONOMY" selected>ECONOMY</option>
+                                        </select>
+                                    @else
+                                        <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled">
+                                            <option value="PRIORITY" @if($sl == "PRIORITY") selected @endif>PRIORITY</option>
+                                            <option value="ECONOMY" @if($sl == "ECONOMY") selected @endif>ECONOMY</option>
+                                        </select>
+                                    @endif
+
+
                                     <input type="hidden" name="serviceClass" id="serviceClass">
                                 </td>
                             </tr>

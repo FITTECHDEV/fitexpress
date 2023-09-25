@@ -1045,11 +1045,19 @@
                                 <tr>
                                     <th>Service Class</th>
                                     <td>
-                                        <select name="serviceClassToggle" id="serviceClassToggle"
-                                                class="form-control form-control-sm">
-                                            <option value="PRIORITY">PRIORITY</option> {{---ExpSaver---}}
-                                            <option value="ECONOMY">ECONOMY</option> {{---ExpSaverEO ---}}
-                                        </select>
+                                        @if($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
+                                            <select name="serviceClassToggle" id="serviceClassToggle"
+                                                    class="form-control form-control-sm" readonly="true">
+                                                <option value="ECONOMY" selected>ECONOMY</option> {{---ExpSaverEO ---}}
+                                            </select>
+                                        @else
+                                            <select name="serviceClassToggle" id="serviceClassToggle"
+                                                    class="form-control form-control-sm">
+                                                <option value="PRIORITY">PRIORITY</option> {{---ExpSaver---}}
+                                                <option value="ECONOMY">ECONOMY</option> {{---ExpSaverEO ---}}
+                                            </select>
+                                        @endif
+
                                         <input type="hidden" name="serviceClass" id="serviceClass">
                                     </td>
                                 </tr>
