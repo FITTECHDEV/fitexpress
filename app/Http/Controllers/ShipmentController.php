@@ -138,6 +138,7 @@ class ShipmentController extends Controller
 
             return $cities;
         }
+        return [];
     }
 
     public function getDocumentType($packageWeight)
