@@ -296,7 +296,7 @@
                                         value="{{ old('shipFromProvinceState', $ship_from_party_details->Province) }}"
                                         name="shipFromProvinceState" id="shipFromProvinceState"
                                         placeholder="Ship From Province"> --}}
-                                    @if ($shipmentConfig['ServiceType'] == 'Local')
+                                    @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                     <select name="shipFromProvinceState" id="shipFromProvinceState"
                                         class="form-control form-control-sm shipFromProvinceStateLocal" required>
                                         <option disabled selected>Select Province</option>
@@ -390,11 +390,11 @@
                                         style="color: red">*</span></label>
                                 {{-- {{dd($ship_to_party_details)}} --}}
                                 <select class="custom-select form-control-sm" name="shipToCountryOrTerritory"
-                                    id="shipToCountryOrTerritory" @if ($shipmentConfig['ServiceType']=='Local' )
+                                    id="shipToCountryOrTerritory" @if ($shipmentConfig['ServiceType']=='Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                     readonly="readonly" disabled @endif>
                                     <option value="" selected disabled>Select Country or Territory</option>
                                     @forelse ($countries as $country)
-                                    @if ($shipmentConfig['ServiceType'] == 'Local')
+                                    @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                     <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
                                         code="{{ $country->CountCode }}" isd="{{ $country->ISDCode }}"
                                         surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}" @if ($country-> CountCode == 'KE') selected @endif>{{ $country->CountryName }}</option>
@@ -408,7 +408,7 @@
                                     <option value="" disabled>No Country Data</option>
                                     @endforelse
                                 </select>
-                                @if ($shipmentConfig['ServiceType'] == 'Local')
+                                @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                 <input type="hidden" name="shipToCountryOrTerritory"
                                     id="shipToCountryOrTerritoryHidden">
                                 @endif
@@ -557,7 +557,7 @@
                                         value="{{ old('shipToProvinceState', $ship_to_party_details->Province) }}"
                                         name="shipToProvinceState" id="shipToProvinceState"
                                         placeholder="Province/State"> --}}
-                                    @if ($shipmentConfig['ServiceType'] == 'Local')
+                                    @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                     <select name="shipToProvinceState" id="shipToProvinceState"
                                         class="form-control shipToProvinceState" required>
                                         <option disabled selected>Select Province</option>
@@ -742,7 +742,7 @@
                                             <div class="row">
                                                 <div class="col col-md-4 ">
                                                     <label for="" style="font-size: 14px" class="pb-0 mb-0">Declared
-                                                        Value{{ $shipmentConfig['ServiceType'] == 'Local' ? '(KES)':
+                                                        Value{{ ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD') ? '(KES)':
                                                         '(USD)'}}<span style="color: red" data-toggle="tooltip"
                                                             title="Value of Goods">*</span></label>
                                                     <label for="" style="font-size: 10px;"
@@ -762,7 +762,7 @@
                                                     @enderror
                                                 </div>
                                                 <input type="hidden" name="declaredValueForCarriageCurr"
-                                                    value="{{$shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD'}}">
+                                                    value="{{($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD') ? 'KES' : 'USD'}}">
                                                 <div class="col-md-4">
                                                     <div class="form-group">
                                                         <label for="referenceOne" style="font-size: 14px"
@@ -966,9 +966,7 @@
                                     @endcan>
                                 </td>
                             </tr>
-                            @if((Auth::user()->userprofile->CreateLocalWaybillNo &&
-                            (ucfirst($shipmentConfig['ServiceType']) == 'Local') || ($shipmentConfig['ServiceType']) ==
-                            'ExportManual')) && isset($shipmentConfig['waybillNo']))
+                            @if((Auth::user()->userprofile->CreateLocalWaybillNo && (ucfirst($shipmentConfig['ServiceType']) == 'Local') || ($shipmentConfig['ServiceType']) == 'ExportManual')) && isset($shipmentConfig['waybillNo']))
                             <tr>
                                 <th>Enter Waybill ID</th>
                                 <td>
@@ -1377,7 +1375,7 @@
 
     ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
 
-    if (ServiceType == 'Local') {
+    if (ServiceType == 'Local' || ServiceType == 'LocalD') {
         /*rename shipto select to shipToCountryOrTerritoryLocal*/
         $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
 

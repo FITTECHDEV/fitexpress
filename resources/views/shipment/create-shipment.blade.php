@@ -301,7 +301,7 @@
                                             <i style="color: red" class="d-none"
                                                id="shipFromProvinceStateRequired">*</i>
                                         </label>
-                                        @if ($shipmentConfig['ServiceType'] == 'Local')
+                                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                             <select name="shipFromProvinceState" id="shipFromProvinceState"
                                                     class="form-control form-control-sm shipFromProvinceStateLocal"
                                                     required>
@@ -403,11 +403,11 @@
                                         class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror p-1"
                                         name="shipToCountryOrTerritory" id="shipToCountryOrTerritory"
                                         aria-label="Ship From Country or Territory"
-                                        @if($shipmentConfig['ServiceType']=='Local' ) readonly="readonly"
+                                        @if($shipmentConfig['ServiceType']=='Local' || $shipmentConfig['ServiceType'] == 'LocalD') readonly="readonly"
                                         disabled @endif>
                                         <option value="" selected disabled>Select Country or Territory</option>
                                         @forelse ($countries as $country)
-                                            @if ($shipmentConfig['ServiceType'] == 'Local')
+                                            @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                                 <option value="{{ $country->CountryName }}"
                                                         id="{{ $country->CountryID }}"
                                                         code="{{ $country->CountCode }}" isd="{{ $country->ISDCode }}"
@@ -427,7 +427,7 @@
                                             <option value="" disabled>No Country Data</option>
                                         @endforelse
                                     </select>
-                                    @if ($shipmentConfig['ServiceType'] == 'Local')
+                                    @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                         <input type="hidden" name="shipToCountryOrTerritory"
                                                id="shipToCountryOrTerritoryHidden">
                                     @endif
@@ -617,7 +617,7 @@
                                         <label for="shipToProvinceState">Province / State <span style="color: red"
                                                                                                 class="d-none"
                                                                                                 id="shipToProvinceStateRequired">*</span></label>
-                                        @if ($shipmentConfig['ServiceType'] == 'Local')
+                                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                             <select name="shipToProvinceState" id="shipToProvinceState"
                                                     class="form-control shipToProvinceState" required>
                                                 <option disabled selected>Select Province</option>
@@ -790,7 +790,7 @@
                                                 <div class="row">
                                                     <div class="col col-md-4 ">
                                                         <label for="" style="font-size: 14px" class="pb-0 mb-0">Declared
-                                                            Value{{ $shipmentConfig['ServiceType'] == 'Local' ? '(KES)' :
+                                                            Value{{ ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD') ? '(KES)' :
                                                         '(USD)' }}<span style="color: red" data-toggle="tooltip"
                                                                         title="Value of Goods">*</span></label>
                                                         <label for="" style="font-size: 10px;"
@@ -811,7 +811,7 @@
                                                         @enderror
                                                     </div>
                                                     <input type="hidden" name="declaredValueForCarriageCurr"
-                                                           value="{{ $shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD' }}">
+                                                           value="{{ ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD') ? 'KES' : 'USD' }}">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
                                                             <label for="referenceOne" style="font-size: 14px"
@@ -1485,7 +1485,7 @@
 
         ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
 
-        if (ServiceType == 'Local') {
+        if (ServiceType == 'Local' || ServiceType == 'LocalD') {
             /*rename shipto select to shipToCountryOrTerritoryLocal*/
             $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
 
@@ -1520,7 +1520,7 @@
                 data: {
                     'query': search,
                     'UPSShipFromCode': $('#shippersAccountNumber').val(),
-                    'ServiceType': (ServiceType == 'ExportManual') ? 'Export' : ServiceType,
+                    'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export' ) ? 'Export' : 'Local',
                     "_token": "{{ csrf_token() }}",
                 },
                 success: function (response) {

@@ -420,7 +420,8 @@
 
                                     @if(Auth::User()->can('create-local-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local</a>
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Manual</a>
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
                                     </div>
                             </div>`

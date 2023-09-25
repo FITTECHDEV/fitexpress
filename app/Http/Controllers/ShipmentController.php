@@ -427,10 +427,10 @@ class ShipmentController extends Controller
                 $data = [];
                 //calculate revenue and cost based on one package then sum it up
                 $data['ClientCode'] = $request->shippersAccountNumber;
-                $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
-                $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
+                $data['OriginCountry'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
+                $data['DestCountryCode'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
                 $data['ServiceClass'] = $request->serviceClass; //'ExpSaver'; //FIXME: use the totalPackageWeight
-                $data['ServiceType'] = ucfirst($request->serviceType) == 'ExportManual' ? 'Export' : ucfirst($request->serviceType);
+                $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
                 $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
                 $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue; //FIXME: total package declare val
                 $data['DeclaredValueCurr'] = 'KES'; //FIXME: default USD
@@ -646,7 +646,7 @@ class ShipmentController extends Controller
 //                }
 
                 if (!$process_shipment[0]) {
-                    Alert::html($process_shipment[1])->persistent(true, false);
+                    Alert::info("Be Informed !!",$process_shipment[1])->persistent(true, false);
                     return redirect(URL::signedRoute('shipment.show', [$shipinfoID]));
                 } else {
                     // create a submission
@@ -669,7 +669,7 @@ class ShipmentController extends Controller
                         // generate invoice
                         $invoiceShipmentData = [
                             'shipmentID' => $shipinfoID,
-                            'ServiceType' => $request->serviceType == 'ExportManual' ? 'Export' : $request->serviceType,
+                            'ServiceType' => ($request->serviceType == 'ExportManual' || $request->serviceType == 'Export') ? 'Export' : 'Local',
                             'UPSTrackingNo' => $creation[2],
                             'TotalPackages' => $packageSummary->totalPackages,
                             'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
@@ -979,6 +979,7 @@ class ShipmentController extends Controller
         // get all local locations
         $localLocations = [];
         if ($serviceType != 'Export') {
+            $serviceType = 'Local';
             $localLocations = Cache::remember('localLocations', 1440, function () {
                 return DB::select('SET NOCOUNT ON;
                 Declare  @Filter as Varchar(50)
@@ -1533,7 +1534,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float)($package->packageVolumeWeight) : (float)$package->volumetricWeight;; //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
-                    $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
+                    $fitExpressProductDetails->DeclaredValueCurr = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD'; //FIXME: Get from request
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
@@ -1566,7 +1567,7 @@ class ShipmentController extends Controller
                         'VolumeWeight' => (float)($package->volumetricWeight),
                         'ChgWeight' => (float)($package->chargeableWeight),
                         'DeclaredValue' => (float)($package->declaredValueForCarriage),
-                        'DeclaredValueCurr' => ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD',
+                        'DeclaredValueCurr' => (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD',
                         //FIXME: Get from request
                         'ProductBarcodeIndicator' => $package->barcodeIndicator,
                         'ProductInsuranceRequired' => $package->isInsured,
@@ -1638,13 +1639,13 @@ class ShipmentController extends Controller
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
-            $data['OriginCountry'] = ucfirst($request->serviceType) == 'Local' ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
-            $data['DestCountryCode'] = ucfirst($request->serviceType) == 'Local' ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
+            $data['OriginCountry'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
+            $data['DestCountryCode'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
             $data['ServiceClass'] = $request->serviceClass; //'ExpSaver'; #$packageSummary->docType[0];
-            $data['ServiceType'] = ucfirst($request->serviceType) == 'ExportManual' ? 'Export' : ucfirst($request->serviceType);
+            $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
             $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue;
-            $data['DeclaredValueCurr'] = 'KES';
+            $data['DeclaredValueCurr'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD';
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
@@ -1853,7 +1854,7 @@ class ShipmentController extends Controller
 
 
                 if (!$process_shipment[0]) {
-                    Alert::html(($process_shipment[1]))->persistent(true, false);
+                    Alert::info("Be Informed !!",($process_shipment[1]))->persistent(true, false);
                     return redirect(URL::signedRoute('shipment.show', [$shipment]));
                 } else {
 
@@ -1891,7 +1892,7 @@ class ShipmentController extends Controller
                     try {
                         $invoiceShipmentData = [
                             'shipmentID' => $shipment,
-                            'ServiceType' => $request->serviceType == 'ExportManual' ? 'Export' : $request->serviceType,
+                            'ServiceType' => ($request->serviceType == 'ExportManual' || $request->serviceType == 'Export') ? 'Export' : 'Local',
                             'UPSTrackingNo' => $creation[2],
                             'TotalPackages' => $packageSummary->totalPackages,
                             'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
@@ -2093,7 +2094,7 @@ class ShipmentController extends Controller
                 return $this->processShipmentUPS($shipment->id);
                 break;
             default:
-                return [false, 'Shipment Not Pushed To Service Provider.', null];
+                return [false, 'Service Provider Not Found.', null];
                 break;
         }
 

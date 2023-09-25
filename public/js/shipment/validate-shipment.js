@@ -40,7 +40,7 @@ function addPackage() {
             'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
             'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
             'declaredValueForCarriage': parseFloat(parseFloat($('#declaredValueForCarriage').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'declaredValueForCarriageCurr': (ServiceType == "Local") ? 'KES' : 'USD',
+            'declaredValueForCarriageCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',
             'referenceOne': $('#referenceOne').val() || '', // Provide a default value (empty string) if NaN
             'referenceTwo': $('#referenceTwo').val() || '', // Provide a default value (empty string) if NaN
             'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
@@ -88,7 +88,7 @@ function updatePackage(pkg_array_id) {
             'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
             'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
             'declaredValueForCarriage': Number(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
-            'declaredValueForCarriageCurr': (ServiceType == "Local") ? 'KES' : 'USD',
+            'declaredValueForCarriageCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',
             'referenceOne': $('#referenceOne').val(),
             'referenceTwo': $('#referenceTwo').val(),
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
@@ -195,7 +195,7 @@ function packageSummary() {
         'totalVolume': totalVolume,
         'totalDeclaredValue': totalDeclaredValue,
         'isInsured': isInsured > 0 ? 1 : 0,
-        'docType': (ServiceType == "Local") ? ['ExpSavero', ''] : getDocumentType(totalChargeableWeight),
+        'docType': (ServiceType.startsWith('Local')) ? ['ExpSavero', ''] : getDocumentType(totalChargeableWeight),
     });
 
 }
@@ -236,7 +236,7 @@ function deletePackage(pkg_id) {
                         }
                     },
                     error: function (error) {
-                        console.log(error);
+                        console.error(error);
                     }
 
                 });
@@ -574,7 +574,7 @@ $(() => {
             /*Confirm upload*/
             swal({
                 title: "Confirm !!",
-                text: (ServiceType == "Local") ? "Create Local Shipment ?" : "On Confirm the shipment will be submitted and no Charges will be allowed.",
+                text: (ServiceType.startsWith('Local')) ? "Create Local Shipment ?" : "On Confirm the shipment will be submitted and no Charges will be allowed.",
                 icon: "info",
                 buttons: [true, 'Confirm'],
                 dangerMode: false,
@@ -667,7 +667,7 @@ $(() => {
                 $('#shipToPostalZipCode').prop('max', response.maxLength);
             },
             error: function (error) {
-                console.log(error);
+                console.error(error);
             }
         })
     }
@@ -706,7 +706,7 @@ $(() => {
                         }
                     },
                     error: function (error) {
-                        console.log(error);
+                        console.error(error);
                     }
                 });
             }
@@ -895,8 +895,8 @@ $(() => {
             if (!validStepThree) {
                 return false;
             } else {
-                /*If package weight, legnth, width and height is not 0*/
-                console.log($('#packageLength').val(),$('#packageWidth').val(),$('#packageHeight').val(), $('#packageWeight').val())
+                /*If package weight, legnth, width and height is not 0
+                console.log($('#packageLength').val(),$('#packageWidth').val(),$('#packageHeight').val(), $('#packageWeight').val())*/
                 if ($('#packageLength').val() > 0 || $('#packageWidth').val() > 0 || $('#packageHeight').val() > 0 || $('#packageWeight').val() > 0) {
                     let confirmed = confirm('Confirm All Packages are updated. !! Only added/updated packages will be processed. Do you wish to proceed ?');
                     if (!confirmed) {
@@ -908,7 +908,7 @@ $(() => {
                 // console.log(st)// export / local
                 let process_contract = processContract();
 
-                /**/console.log(process_contract);
+                /*console.log(process_contract);*/
                 // let attr = $('#packageWeight').attr('required');
                 // let check = typeof attr !== 'undefined' && attr !== false;
                 if (process_contract) {
@@ -1017,7 +1017,7 @@ $(() => {
         let curr = '';
         if (isInsured) {
             val = totalDeclaredValue.totalDeclaredValue;
-            curr = (ServiceType === "Local") ? 'KES' : 'USD';
+            curr = (ServiceType === "Local" || erviceType === "LocalD") ? 'KES' : 'USD';
         }
         /*If the package is empty add*/
         let attr = $('#packageWeight').attr('required');
@@ -1038,14 +1038,14 @@ $(() => {
 
         data = {
             'ClientCode': $('#shippersAccountNumber').val(),
-            'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() ?? 'N01' : $('#shipFromCountryCode').val(),
-            'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
-            // 'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
-            'ServiceClass': (ServiceType == "Local") ? 'ExpSaverO' : ser_clas,
-            'ServiceType': (ServiceType == "ExportManual") ? 'Export' : ServiceType,
+            'OriginCountry': ServiceType.startsWith('Local') ? $('#shipFromProvinceStateCode').val() ?? 'N01' : $('#shipFromCountryCode').val(),
+            'DestCountryCode': ServiceType.startsWith('Local') ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
+            // 'ServiceClass': (ServiceType.startsWith('Local')) ? 'ExpSavero' : getDocumentType(wt)[0],
+            'ServiceClass': ServiceType.startsWith('Local') ? 'ExpSaverO' : ser_clas,
+            'ServiceType': ServiceType.startsWith("Export") ? 'Export' : 'Local',
             'WeightinKG': parseFloat(wt),
             'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
-            'DeclaredValueCurr': (ServiceType == "Local") ? 'KES' : 'USD',//TODO: always usd
+            'DeclaredValueCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',//TODO: always usd
             'ChargeType': 'Revenue',
             'FreightType': 'Prepaid',
             'InsuranceRequired': isInsured,
@@ -1068,7 +1068,7 @@ $(() => {
 
         let svc =  getServiceClass(sct);
 
-        console.log(svc);
+        /*console.log(svc);*/
 
         $('#serviceClass').val(svc);
 
@@ -1209,7 +1209,7 @@ $(() => {
 
                         $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
 
-                        $('#declaredValueTblDisp').text(((ServiceType == "Local") ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
+                        $('#declaredValueTblDisp').text(((ServiceType.startsWith('Local')) ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
 
                         $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
 
@@ -1231,7 +1231,7 @@ $(() => {
             error: function(err){
                 status = false;
 
-                console.log(err);
+                console.error(err);
             }
         });
 
@@ -1562,7 +1562,7 @@ $(() => {
             packageQuantitytVal.removeClass('is-invalid');
             /*$('#msg_package_type').text('');*/
         }
-        console.log(totalChargeableWeight)
+        /*console.log(totalChargeableWeight)*/
         /* package weight */
         if (packageWeightVal.val().length <= 0 && (packageTypeVal == '02') && totalChargeableWeight < 0) {
             validation = false;
