@@ -609,7 +609,7 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (($request->serviceType != "Local" || $request->serviceType != "LocalD") && ($authUser->can('process-shipment'))) {
+                if ($request->serviceType != "Local" && $request->serviceType != "LocalD" && ($authUser->can('process-shipment'))) {
                     // todo: pass in the sp
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
@@ -631,7 +631,7 @@ class ShipmentController extends Controller
                         'UPSSubmitDate' => \Carbon\Carbon::now(),
                         'ZPLFileString' => '{}',
                     ]);
-                    if (($request->serviceType != "Local" || $request->serviceType != "LocalD")) {
+                    if (($request->serviceType != "Local" && $request->serviceType != "LocalD")) {
                         $this->processDocument([
                             'shipmentID' => $shipinfoID,
                             'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
@@ -1819,7 +1819,7 @@ class ShipmentController extends Controller
 
                 $process_shipment = [true, ''];
 
-                if (($request->serviceType != "Local" || $request->serviceType != "LocalD") && ($authUser->can('process-shipment'))) {
+                if ($request->serviceType != "Local" && $request->serviceType != "LocalD" && ($authUser->can('process-shipment'))) {
 
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipment, $creation[2]);
@@ -1840,7 +1840,7 @@ class ShipmentController extends Controller
                         'UPSSubmitDate' => \Carbon\Carbon::now(),
                         'ZPLFileString' => '{}',
                     ]);
-                    if (($request->serviceType != "Local" || $request->serviceType != "LocalD")) {
+                    if (($request->serviceType != "Local" && $request->serviceType != "LocalD")) {
                         $this->processDocument([
                             'shipmentID' => $shipment,
                             'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
@@ -2163,7 +2163,8 @@ class ShipmentController extends Controller
                     'email' => $shipment->ShipToContractEmailID,
                     'phone' => $phone2,
                     'cell_phone' => $phone2,
-                    'country_code' => $shipment->ShipToCountryCode == 'GB' ? 'UK' : $shipment->ShipToCountryCode,
+//                    'country_code' => $shipment->ShipToCountryCode == 'GB' ? 'UK' : $shipment->ShipToCountryCode,
+                    'country_code' => $shipment->ShipToCountryCode,
                     'city' => $shipment->ShipToCity,
                     'zip_code' => $shipment->ShipToPinCode,
                     'line1' => $shipment->ShipToAddressLine1,
