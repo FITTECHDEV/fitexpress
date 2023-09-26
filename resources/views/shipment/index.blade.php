@@ -734,7 +734,7 @@
                     $('#manualLocalWaybillNo').addClass('is-invalid');
                     $('#localWaybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>');
                 }else{
-                    $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
+                    $('#manualLocalWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
                     $('#localWaybillError').removeClass('d-none').html('Validating ...');
                     $('#proceed').prop('disable', true);
 
@@ -744,13 +744,14 @@
                         data: { 'waybillID' : waybillno},
                         datatype: 'json',
                         success: function(response){
-                            $('#manualWaybillNo').prop('disabled', false);
+                            console.log(response)
+                            $('#manualLocalWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
                                 location.href = '/shipment/create/Local/?waybillno='+waybillno;
                             }else{
-                                $('#proceed').prop('disable', false);
-                                $('#waybillError').html(response[1]);
+                                $('#proceedLocal').prop('disable', false);
+                                $('#localWaybillError').html(response[1]);
                             }
                         },
                         error: function(error){
