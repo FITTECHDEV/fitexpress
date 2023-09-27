@@ -668,6 +668,7 @@ class ShipmentController extends Controller
                         $invoiceShipmentData = [
                             'shipmentID' => $shipinfoID,
                             'ServiceType' => ($request->serviceType == 'ExportManual' || $request->serviceType == 'Export') ? 'Export' : 'Local',
+                            'ServiceClass' => (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'Economy' : $request->serviceClass,
                             'UPSTrackingNo' => $creation[2],
                             'TotalPackages' => $packageSummary->totalPackages,
                             'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
@@ -1066,6 +1067,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
                 'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
                 'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel',
+                'FIT_ExpressShipmentInfo.ServiceType as ServiceType',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 // 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.ShipFromAttentionName AS ShipFromAttentionName',
@@ -1095,7 +1097,7 @@ class ShipmentController extends Controller
                 'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
                 'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
             ])->first();
-
+//dd($shipment);
         // create new PDF document
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -1147,7 +1149,7 @@ class ShipmentController extends Controller
         // dd($shipment, $service_class);
 
         $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
-
+        $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
         <table style="margin-bottom: 0px;">
@@ -1164,7 +1166,7 @@ class ShipmentController extends Controller
             </tr>
             <tr>
                 <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
-                <td><b>Service Type: </b> ' . $service_class . ' </td>
+                <td><b>Service: </b> '. $service_type .' | '. $service_class . ' </td>
                 <td><b>Account No:.</b> </td>
                 <td><b>Ref:.</b> ' . $awb_number . '</td>
             </tr>
@@ -1894,6 +1896,7 @@ class ShipmentController extends Controller
                         $invoiceShipmentData = [
                             'shipmentID' => $shipment,
                             'ServiceType' => ($request->serviceType == 'ExportManual' || $request->serviceType == 'Export') ? 'Export' : 'Local',
+                            'ServiceClass' => (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'Economy' : $request->serviceClass,
                             'UPSTrackingNo' => $creation[2],
                             'TotalPackages' => $packageSummary->totalPackages,
                             'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
@@ -2739,6 +2742,7 @@ class ShipmentController extends Controller
 
 
         $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])->first();
+//        dd($invoiceShipmentData, $payment);
         $receipt_no = ($payment->ReceiptNo == '') ? $payment->generateReceiptNo() : $payment->ReceiptNo;
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
 
@@ -2747,14 +2751,13 @@ class ShipmentController extends Controller
         // $html2pdf->setFontSubsetting(false);
         // $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, "", "", "", $style, "N"]);
         $params = $html2pdf->serializeTCPDFtagParameters([$invoiceShipmentData['ReceiptNo'], "C93", 65, 1, 80, 25, 0.4, $style, "N"]);
-
-        // pdf view
-        $content = view('docs.cashSale', [
+        $dt = [
             'barcode' => $params,
             'data' => $invoiceShipmentData,
             'payment' => $payment
-        ])->render();
-
+        ];
+        // pdf view
+        $content = view('docs.cashSale', $dt)->render();
         $receiptFileName = $invoiceShipmentData['ReceiptNo'] . '-Receipt.pdf';
 
         $invoice_local_path = public_path('invoices/' . $receiptFileName);

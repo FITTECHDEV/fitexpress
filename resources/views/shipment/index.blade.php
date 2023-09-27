@@ -721,7 +721,7 @@
 
             $('#proceedLocal').click(function(){
                 const waybillno = $('#manualLocalWaybillNo').val();
-                const regex = /^KLM\d*$/;
+                const regex = /^KED\d*$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {
