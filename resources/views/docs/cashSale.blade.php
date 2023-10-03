@@ -64,7 +64,7 @@
                     </tr>
                     <tr class="">
                         <th>Shipment Service</th>
-                        <td style="text-align: left">{{ $data['ServiceType'] }}</td>
+                        <td style="text-align: left">{{ $data['ServiceType'] }} | {{ $data['ServiceClass'] }}</td>
                     </tr>
                     <tr class="">
                         <th>Payment Mode</th>

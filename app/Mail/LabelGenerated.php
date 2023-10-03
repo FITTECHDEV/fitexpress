@@ -35,6 +35,8 @@ class LabelGenerated extends Mailable
                 'attentionName' => $this->shipmentEmailDetails['mailToName'],
                 'shipmentInfo' => $this->shipmentEmailDetails['shipmentInfo'],
                 'paymentDetails' => $this->shipmentEmailDetails['paymentDetails'],
+                "ServiceType" => $this->shipmentEmailDetails["ServiceType"],
+                "ServiceClass" => $this->shipmentEmailDetails["ServiceClass"],
             ]);
         foreach ($this->shipmentEmailDetails['mailToAttachment'] as $attachment) {
             $message->attach($attachment);

@@ -206,6 +206,7 @@
                                 <div class="row">
                                     <div class="form-group col-12 col-md-6 col-lg-6">
                                         <label for="From" class="col-dm">From</label>
+                                        <label for="From" class="col-dm">From</label>
                                         <input type="date" name="From" id="From" class="form-control form-control-sm">
                                     </div>
                                     <div class="form-group col-12 col-md-6 col-lg-6">
