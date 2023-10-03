@@ -972,7 +972,7 @@
                                 <td>
                                     <input type="text" class="form-control form-control-sm"
                                         value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}" id="waybillno"
-                                        name="waybillno">
+                                        name="waybillno" readonly="true">
                                 </td>
                             </tr>
                             @endif

@@ -270,7 +270,7 @@
                         <div class="modal-body">
                             <form id="manualLocalWaybillForm">
                                 <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
-                                       class="form-control form-control-sm" placeholder="e.g. KLM23...">
+                                       class="form-control form-control-sm" placeholder="e.g. KEM23...">
                             </form>
                             <div id="localWaybillError" class="d-none"></div>
                         </div>
@@ -678,7 +678,7 @@
                     });
                 });
             });*/
-
+            // local manual
             $('#proceed').click(function(){
                let waybillno = $('#manualWaybillNo').val();
                 const regex = /^KEM\d*$/;
@@ -720,7 +720,7 @@
                }
 
             });
-
+            // local manual
             $('#proceedLocal').click(function(){
                 const waybillno = $('#manualLocalWaybillNo').val();
                 const regex = /^KED\d*$/;

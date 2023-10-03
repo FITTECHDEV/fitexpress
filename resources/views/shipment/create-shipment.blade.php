@@ -1025,7 +1025,7 @@
                                             <td>
                                                 <input type="text" class="form-control form-control-sm" id="waybillno"
                                                        value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
-                                                       name="waybillno">
+                                                       name="waybillno" readonly="true">
                                             </td>
                                         </tr>
                                     @endif

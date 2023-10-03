@@ -32,9 +32,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use RealRashid\SweetAlert\Facades\Alert;
 use Swift_TransportException;
 use TCPDF;
@@ -425,9 +423,9 @@ class ShipmentController extends Controller
                 $data = [];
                 //calculate revenue and cost based on one package then sum it up
                 $data['ClientCode'] = $request->shippersAccountNumber;
-                $data['OriginCountry'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
-                $data['DestCountryCode'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
-                $data['ServiceClass'] = $request->serviceClass; //'ExpSaver'; //FIXME: use the totalPackageWeight
+                $data['OriginCountry'] = str_starts_with($request->serviceType, 'Local') ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
+                $data['DestCountryCode'] = str_starts_with($request->serviceType, 'Local') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
+                $data['ServiceClass'] = str_starts_with($request->serviceType, 'Local') ? 'ExpSaverO' : request->serviceClass; //'ExpSaver'; //FIXME: use the totalPackageWeight
                 $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
                 $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
                 $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue; //FIXME: total package declare val
@@ -441,11 +439,10 @@ class ShipmentController extends Controller
 
                 // Revenue
                 $payment_details = $this->getFITExpressRate($data);
-
                 $sp_id = $payment_details[0]->ServiceProviderID;
                 $sp_code = $payment_details[0]->ServiceProviderCode;
 
-                if (isset($request->spchangePreferredProviderCode) && ($request->spchangePreferredProviderID != null)) {
+                if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
                     //  save the initial sp
                     FIT_ExpressStatusHistory::create([
                         'Id' => Str::uuid(),
@@ -472,7 +469,6 @@ class ShipmentController extends Controller
 
                 $fitExpressShipmentInfor->save();
 
-                // dd($payment_details, $fitExpressPartyToDetails);
                 $new_payment_details = new FIT_ExpressPaymentDetail();
                 $new_payment_details->Id = Str::uuid();
                 $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
@@ -1331,7 +1327,7 @@ class ShipmentController extends Controller
      * Update the specified resource in storage.
      *
      * @param Request $request
-     * @param Shipment $shipment
+     * @param $shipment
      * @return Response
      */
     public function update(Request $request, $shipment)
@@ -1447,25 +1443,25 @@ class ShipmentController extends Controller
                 "ServiceLevel" => "",
             ]);
             // manual validation state and province
-            $validator = Validator::make($request->input(), [
-                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
-                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
-                }),
-                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
-                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-                }),
-                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-                }),
-                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-                }),
-            ]);
-            if ($validator->fails()) {
-                return redirect()->back()
-                    ->withErrors($validator)
-                    ->withInput();
-            }
+//            $validator = Validator::make($request->input(), [
+//                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
+//                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
+//                }),
+//                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
+//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+//                }),
+//                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+//                }),
+//                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+//                }),
+//            ]);
+//            if ($validator->fails()) {
+//                return redirect()->back()
+//                    ->withErrors($validator)
+//                    ->withInput();
+//            }
         }
 
         $packageSummary = json_decode($request->packageSummary)[0];
@@ -1660,9 +1656,8 @@ class ShipmentController extends Controller
             $sp_id = $payment_details[0]->ServiceProviderID;
             $sp_code = $payment_details[0]->ServiceProviderCode;
 
-//             dd($data, $payment_details);
 
-            if (isset($request->spchangePreferredProviderCode) && ($request->spchangePreferredProviderID != null)) {
+            if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
                 //  save the initial sp
                 FIT_ExpressStatusHistory::create([
                     'Id' => Str::uuid(),
@@ -1687,6 +1682,7 @@ class ShipmentController extends Controller
                 'ServiceProviderID' => $sp_id,
                 'ServiceProviderCode' => $sp_code,
             ]);
+
 
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
                 'Zone' => $payment_details[0]->Zone,

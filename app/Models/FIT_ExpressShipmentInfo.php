@@ -3,12 +3,10 @@
 namespace App\Models;
 
 use App\Scopes\SysCountryCodeScope;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Session;
 
 /**
  * @method static select(string $string)
@@ -21,16 +19,18 @@ class FIT_ExpressShipmentInfo extends Model
 
     //    protected $primaryKey = 'Id';
 
-    protected $fillable = [
-        'UPSShipmentNo',
-        'UPSTrackingNo',
-        'Filename',
-        'ShipmentStatus',
-        'ShipmentStatus',
-        'IsDeleted',
-        'IsActive',
-        'CreatedBy',
-    ];
+//    protected $fillable = [
+//        'UPSShipmentNo',
+//        'UPSTrackingNo',
+//        'Filename',
+//        'ShipmentStatus',
+//        'ShipmentStatus',
+//        'IsDeleted',
+//        'IsActive',
+//        'CreatedBy',
+//        'ServiceProviderID',
+//        'ServiceProviderCode'
+//    ];
 
     protected $guarded = [];
 
@@ -162,7 +162,7 @@ class FIT_ExpressShipmentInfo extends Model
         }
         // dd($output);
         $output = array_map(function ($arr) {
-            return (int) $arr;
+            return (int)$arr;
         }, $output);
 
         return $output;
@@ -364,8 +364,8 @@ class FIT_ExpressShipmentInfo extends Model
                 $DestCountryCode,
                 $ServiceClass,
                 $ServiceType,
-                (float) $WeightinKG,
-                (float) $DeclaredValue,
+                (float)$WeightinKG,
+                (float)$DeclaredValue,
                 $DeclaredValueCurr,
                 $ChargeType,
                 $FreightType,
