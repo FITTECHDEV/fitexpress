@@ -207,7 +207,7 @@ class FIT_ExpressShipmentInfo extends Model
                 $response = DB::select("Select * from dbo.[Get_ARARate] (?,?,?,?,?,?,?,?,?,?)", $values);
                 break;
             default:
-                $response = [];
+                $response = DB::select("Select * from dbo.[Get_NATRate] (?,?,?,?,?,?,?,?,?,?)", $values);;
                 break;
         }
 

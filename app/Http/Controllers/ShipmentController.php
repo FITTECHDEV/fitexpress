@@ -703,6 +703,8 @@ class ShipmentController extends Controller
                             $shipmentMailData = [
                                 'mailToName' => $request->shipFromAttentionName,
                                 'mailTo' => $request->shipFromEmail,
+                                'ServiceType' => $invoiceShipmentData['ServiceType'],
+                                'ServiceClass' => $invoiceShipmentData['ServiceClass'],
                                 'shipmentInfo' => [
                                     'shipmentNo' => $creation[2],
                                     'destCountry' => $request->shipToCountryOrTerritory,
@@ -717,7 +719,7 @@ class ShipmentController extends Controller
                                 ],
                                 'shipToCountry' => $request->shipToCountryOrTerritory,
                             ];
-
+//                            dd($shipmentMailData);
                             // Todo: fix mail schedule
                             $status = $this->sendShipperMail($shipmentMailData, true);
 
@@ -1166,7 +1168,7 @@ class ShipmentController extends Controller
             </tr>
             <tr>
                 <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
-                <td><b>Service: </b> '. $service_type .' | '. $service_class . ' </td>
+                <td><b>Service: </b> ' . $service_type . ' | ' . $service_class . ' </td>
                 <td><b>Account No:.</b> </td>
                 <td><b>Ref:.</b> ' . $awb_number . '</td>
             </tr>
@@ -1926,6 +1928,8 @@ class ShipmentController extends Controller
                     $shipmentMailData = [
                         'mailToName' => $request->shipFromAttentionName,
                         'mailTo' => $request->shipFromEmail,
+                        'ServiceType' => $invoiceShipmentData['ServiceType'],
+                        'ServiceClass' => $invoiceShipmentData['ServiceClass'],
                         'shipmentInfo' => [
                             'shipmentNo' => $creation[2],
                             'destCountry' => $request->shipToCountryOrTerritory,
@@ -2854,6 +2858,9 @@ class ShipmentController extends Controller
             }
             //Log::info(('Azure Label Path Obtained.'));
             $data['mailToAttachment'] = [$invoice_path, $label_path];
+            $data['ServiceType'] = $shipmentMailData['ServiceType'];
+            $data['ServiceClass'] = $shipmentMailData['ServiceClass'];
+//            dd($shipmentMailData, $data);
         } else {
             $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipmentMailData)
                 ->whereNull('DeletedOn')
@@ -2906,6 +2913,7 @@ class ShipmentController extends Controller
 
             $data['shipToCountry'] = $shipToPartyDetails->Country;
         }
+
         try {
             if (\request()->ajax()) {
                 $ajax_request = \request()->emailAddresses;
@@ -2920,6 +2928,7 @@ class ShipmentController extends Controller
                 }
                 // send emails to respective recipients
                 try {
+//                    dd("later ", $data);
                     Mail::to($valid_emails)->later(now()->addMinutes(10), new LabelGenerated($data));
                 } catch (Swift_TransportException $e) {
                     Log::warning($e->getMessage());
@@ -2927,7 +2936,7 @@ class ShipmentController extends Controller
                     return false;
                 }
             } else {
-
+//                dd("data",$data);
                 Mail::to($data['mailTo'])->send(new LabelGenerated($data));
                 //Log::info('Email Sent.');
             }

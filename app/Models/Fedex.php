@@ -196,15 +196,15 @@ class Fedex extends Model
                 "recipients" => $this->getRecipient($shipmentData),
                 "shipDatestamp" => Carbon::now()->format('Y-m-d'),
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION",
-                "serviceType" => $shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY",//INTERNATIONAL_PRIORITY
+                "serviceType" => "INTERNATIONAL_ECONOMY_FREIGHT", //$shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY",//INTERNATIONAL_PRIORITY
                 "packagingType" => ($shipmentData->DocumentType == "ExpSaverL") ? "FEDEX_ENVELOPE" : "YOUR_PACKAGING",
                 "totalPackageCount" => intval($shipmentData->TotalPackages),
                 "blockInsightVisibility" => false,
-                // "expressFreightDetail" => [
-                //     "bookingConfirmationNumber" => "123456789",
-                //     "shippersLoadAndCount" => intval($shipmentData->TotalPackages),
-                //     // "packingListEnclosed": true
-                //    ],
+                 "expressFreightDetail" => [
+                     "bookingConfirmationNumber" => "123456789",
+                     "shippersLoadAndCount" => intval($shipmentData->TotalPackages),
+                     // "packingListEnclosed": true
+                    ],
                 "shippingChargesPayment" => [
                     "paymentType" => "SENDER"
                 ],
@@ -263,7 +263,7 @@ class Fedex extends Model
             // "oneLabelAtATime" => true
         ];
 
-        // dd($shipmentData, $packageDetails, json_encode($shipment));
+//         dd($shipmentData, $packageDetails, json_encode($shipment));
         return $shipment;
     }
 

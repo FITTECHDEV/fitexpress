@@ -438,11 +438,13 @@
                                         <div class="dropdown-divider"></div>
                                         <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ExportManual']) }}" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
                                     @endif
-
-                                    @if(Auth::User()->can('create-local-waybill'))
+                                    @if(Auth::User()->can('create-local-manual-waybill'))
                                         <div class="dropdown-divider"></div>
                                         {{-- TODO: permission for local M--}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}" data-toggle="modal" data-target="#localManual"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Manual</a>
+                                    @endif
+                                    @if(Auth::User()->can('create-local-digital-waybill'))
+                                        <div class="dropdown-divider"></div>
                                         {{-- TODO: permission for local D--}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
