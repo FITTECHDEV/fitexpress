@@ -238,7 +238,7 @@ class Fedex extends Model
                             "quantity" => intval($shipmentData->TotalPackages),
                             "quantityUnits" => "PCS",
                             "unitPrice" => [
-                                "amount" => "1", # TODO : get unit price
+                                "amount" => 0, # TODO : get unit price
                                 "currency" => "USD"
                             ],
                             "customsValue" => [
