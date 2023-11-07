@@ -38,14 +38,11 @@ class SettingsController extends Controller
         });
         // rates data
 
-        
-
         return view('settings.dashboard', compact('fitex_users'));
     }
 
     public function usersSettings()
     {
-
         if (!Auth::User()->can('add-fit-express-user')) {
             Alert::warning('Unauthorised', 'You are not authorised to access this Page !!');
             return redirect()->route('home');
@@ -63,7 +60,6 @@ class SettingsController extends Controller
         // });
         // Log::info($users);
         // $users = [];
-
         return view('settings.index', compact('userProfiles', 'users'));
 
 

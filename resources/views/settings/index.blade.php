@@ -158,8 +158,8 @@
                     <th>Ful Name</th>
                     <th>Email</th>
                     <th>Account Type</th>
-                    <th>Login ID</th>
-                    <th>API TOKEN</th>
+                    {{-- <th>Login ID</th>
+                    <th>API TOKEN</th> --}}
                     <th>Status</th>
                     <th>Options</th>
                 </thead>
@@ -169,8 +169,8 @@
                     <td>{{ $userProfile->full_name }}</td>
                     <td>{{ $userProfile->Email }}</td>
                     <td>{{ $userProfile->userProfile->AccountType ?? '' }}</td>
-                    <td>{{ Crypt::decryptString($userProfile->UPSLoginID) ?? 'is-invalid' }}</td>
-                    <td>{{ Crypt::decryptString($userProfile->UPSAPIID) ?? 'is-invalid' }}</td>
+                    {{-- <td>{{ Crypt::decryptString($userProfile->UPSLoginID) ?? 'is-invalid' }}</td> --}}
+                    {{-- <td>{{ Crypt::decryptString($userProfile->UPSAPIID) ?? 'is-invalid' }}</td> --}}
                     {{-- <td>{{ Crypt::decryptString($userProfile->UPSPassCode) ?? 'is-invalid'}}</td> --}}
                     <td>{{ $userProfile->userProfile->Status ? 'Active' : 'InActive' }}</td>
                     <td>
