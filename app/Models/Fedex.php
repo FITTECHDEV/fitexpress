@@ -37,11 +37,13 @@ class Fedex extends Model
     public function createPackagesJson($packageDetails)
     {
         // dd($packageDetails);
+        $sequenceNumber = 1;
         $packages = [];
         foreach ($packageDetails as $key => $packageObject) {
             $package = [
                 "groupPackageCount" => 1,
-                "sequenceNumber" => '1',
+                // "sequenceNumber" => '1',
+                "sequenceNumber" => $sequenceNumber,
                 // "subPackagingType" => "PACKAGE",
                 // "physicalPackaging" => 'YOUR_PACKAGING',
                 // "customerReferences" => [
@@ -85,6 +87,9 @@ class Fedex extends Model
                 // "trackingNumber" => $packageObject->PackageTrackingNo
             ];
             array_push($packages, (object)$package);
+
+            // Increment the sequence number for the next package
+            $sequenceNumber++;
         }
 
         return $packages;
@@ -196,7 +201,8 @@ class Fedex extends Model
                 "recipients" => $this->getRecipient($shipmentData),
                 "shipDatestamp" => Carbon::now()->format('Y-m-d'),
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION",
-                "serviceType" => "INTERNATIONAL_ECONOMY_FREIGHT", //$shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY",//INTERNATIONAL_PRIORITY
+                "serviceType" => $shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY",//INTERNATIONAL_PRIORITY // "INTERNATIONAL_ECONOMY_FREIGHT"
+                // "serviceType" => "INTERNATIONAL_ECONOMY_FREIGHT",//INTERNATIONAL_PRIORITY // "INTERNATIONAL_ECONOMY_FREIGHT"
                 "packagingType" => ($shipmentData->DocumentType == "ExpSaverL") ? "FEDEX_ENVELOPE" : "YOUR_PACKAGING",
                 "totalPackageCount" => intval($shipmentData->TotalPackages),
                 "blockInsightVisibility" => false,
@@ -263,7 +269,7 @@ class Fedex extends Model
             // "oneLabelAtATime" => true
         ];
 
-//         dd($shipmentData, $packageDetails, json_encode($shipment));
+        // dd($shipmentData, $packageDetails, json_encode($shipment));
         return $shipment;
     }
 

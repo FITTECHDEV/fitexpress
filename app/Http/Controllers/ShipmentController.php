@@ -2196,6 +2196,8 @@ class ShipmentController extends Controller
 
             $callResponse = Aramex::createShipment($shipment_data);
 
+            // dd($shipment_data, $callResponse);
+
         } catch (Exception $ex) {
 
             return [false, $ex->getMessage()];
@@ -3163,11 +3165,11 @@ class ShipmentController extends Controller
                 $tracking_data = [
                     "includeDetailedScans" => true,
                     "associatedType" => "STANDARD_MPS",
-                    "masterTrackingNumberInfo" => [
+                    // "trackingNumberInfo" => [
                         "trackingNumberInfo" => [
                             "trackingNumber" => $tracking_no, #$tracking_no, # "772140898040" # $tracking_no 772153356083 772135314294 772135308510(Delivered)
                         ]
-                    ]
+                    // ]
                 ];
                 // request push
                 $response = Http::withHeaders([
@@ -3180,7 +3182,7 @@ class ShipmentController extends Controller
                 );
                 // response object
                 $response_obj = $response->object();
-
+                    dd($tracking_data,$response_obj);
                 // error response
                 if (isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)) {
                     $title = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code;
