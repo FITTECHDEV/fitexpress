@@ -1430,7 +1430,6 @@ class ShipmentController extends Controller
                 "paymentTerms" => "",
                 "paymentTermsName" => "",
                 "packageWeight" => "",
-                "uomWeight" => "",
                 "referenceOne" => "",
                 "volumetricWeight" => "",
                 "chargeableWeight" => "",
