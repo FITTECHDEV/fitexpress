@@ -2179,7 +2179,7 @@ class ShipmentController extends Controller
                 Storage::disk('azure')->put($remoteFilePath, file_get_contents($labelUrl));
             } catch (Exception $ex) {
                 Log::warning($ex->getMessage());
-//                return [false, $ex->getMessage()];
+        //                return [false, $ex->getMessage()];
             }
 
             $this->processDocument([
