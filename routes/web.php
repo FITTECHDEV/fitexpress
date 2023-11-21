@@ -78,6 +78,11 @@ Route::get('/tracking/{shipment_id}', [ShipmentController::class, 'track'])->mid
 Route::get('/viewer', function () {
 	return view('viewer');
 });
+
+Route::get('/tester', function () {
+	return view('tester');
+});
+
 Route::any('/handler', [HandlerController::class, 'process']);
 
 Route::get('/designer', function () {
