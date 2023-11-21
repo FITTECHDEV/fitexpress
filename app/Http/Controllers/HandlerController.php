@@ -32,58 +32,33 @@ class HandlerController extends BaseController
 
     public function onPrepareVariables(StiVariablesEventArgs $args): StiResult
     {
+        // You can change the values of the variables used in the report.
+        // The new values will be passed to the report generator.
+        /*
+        $args->variables['VariableString']->value = 'Value from Server-Side';
+        $args->variables['VariableDateTime']->value = '2020-01-31 22:00:00';
+
+        $args->variables['VariableStringRange']->value->from = 'Aaa';
+        $args->variables['VariableStringRange']->value->to = 'Zzz';
+
+        $args->variables['VariableStringList']->value[0] = 'Test';
+        $args->variables['VariableStringList']->value = ['1', '2', '2'];
+
+        $args->variables['NewVariable'] = ['value' => 'New Value'];
+        */
 
         // Values for 'Variables.mrt' report template.
         if (count($args->variables) > 0) {
-            $args->variables['FirstName']->value = $user->FirstName;
-            $args->variables['LastName']->value = $user->LastName;
-            $args->variables['Email']->value = $user->Email;
-            $args->variables['Role']->value = $user->Role;
+            $args->variables['Name']->value = 'Maria';
+            $args->variables['Surname']->value = 'Anders';
+            $args->variables['Email']->value = 'm.anders@stimulsoft.com';
+            $args->variables['Address']->value = 'Obere Str. 57, Berlin';
+            $args->variables['Sex']->value = false;
+            $args->variables['BirthDay']->value = '1982-03-20 00:00:00';
         }
 
         return StiResult::success();
-    }
-
-    public function onBeginProcessData(StiDataEventArgs $args): StiResult
-    {
-        // You can change the connection string.
-        /*
-        if ($args->connection == 'MyConnectionName')
-            $args->connectionString = 'Server=localhost;Database=test;uid=root;password=******;';
-        */
-
-        // You can change the SQL query.
-        /*
-        if ($args->dataSource == 'MyDataSource')
-            $args->queryString = 'SELECT * FROM MyTable';
-        */
-
-        // You can change the SQL query parameters with the required values.
-        // For example: SELECT * FROM @Parameter1 WHERE Id = @Parameter2 AND Date > @Parameter3
-        /*
-        if ($args->dataSource == 'MyDataSourceWithParams') {
-            $args->parameters['Parameter1']->value = 'TableName';
-            $args->parameters['Parameter2']->value = 10;
-            $args->parameters['Parameter3']->value = '2019-01-20';
-        }
-        */
-
-        // Values for 'SimpleListSQLParameters.mrt' report template.
-        if ($args->dataSource == 'Cust_User') {
-            $args->parameters['Country']->value = "Germany";
-        }
-        
-
-        // You can send a successful result.
-        return StiResult::success();
-
-
-        // You can send an informational message.
-        return StiResult::success('We have managed to render using stimulsoft');
-
-        // You can send an error message.
-        return StiResult::error('Something has gone wrong with our render');
-    }
+    }    
 
     public function onEndProcessData(StiDataEventArgs $args): StiResult
     {

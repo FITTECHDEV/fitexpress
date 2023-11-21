@@ -80,6 +80,10 @@ Route::get('/viewer', function () {
 });
 Route::any('/handler', [HandlerController::class, 'process']);
 
+Route::get('/designer', function () {
+    return view('designer');
+});
+
 
 
 // send mail
