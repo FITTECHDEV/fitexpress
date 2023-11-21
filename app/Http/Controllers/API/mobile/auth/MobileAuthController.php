@@ -34,6 +34,7 @@ class MobileAuthController extends Controller
             $response['Status'] = TRUE;
             $response['Message'] = 'Login Success !';
             $response['Token'] = $user->APIToken;
+            $response['Token'] = $user->APIToken;
 
         }else if($user){
             $response['Status'] = FALSE;

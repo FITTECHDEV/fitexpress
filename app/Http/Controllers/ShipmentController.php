@@ -2674,7 +2674,7 @@ class ShipmentController extends Controller
             $query = $accountNo;
         }
 
-        $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_UPSClientList] @Filter = ?", [$query]);
+        $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_UPSClientList] @Office = ?,@Filter = ?", [$user->OfficeID, $query]);
         $response = [];
         if (count($results) > 0) {
             foreach ($results as $res) {
