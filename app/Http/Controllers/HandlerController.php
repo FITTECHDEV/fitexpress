@@ -29,6 +29,7 @@ class HandlerController extends BaseController
         $handler->process();
     }
 
+
     public function onPrepareVariables(StiVariablesEventArgs $args): StiResult
     {
 
