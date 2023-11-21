@@ -72,6 +72,15 @@ Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
 Route::get('get-fitexpress-rates', [App\Http\Controllers\ShipmentController::class, 'getFITExpressRate'])->name('shipment.getFITExpressRate');
 Route::get('/tracking/{shipment_id}', [ShipmentController::class, 'track'])->middleware('auth');
+
+//Stimulsoft Links
+Route::get('/viewer', function () {
+	return view('viewer');
+});
+Route::any('/handler', [HandlerController::class, 'process']);
+
+
+
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
 
