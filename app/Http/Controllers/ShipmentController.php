@@ -1476,8 +1476,8 @@ class ShipmentController extends Controller
                 'OfficeCode' => $authUser->OfficeCode,
                 'OfficeID' => $authUser->OfficeID,
                 // 'UPSShipmentNo' => $request->waybillno,
-                // $request->shippersAccountNumber,
-                'BillToPartyCode' => $request->shippersAccountNumber,
+                // $request->,
+                //'BillToPartyCode' => $request->, **This code is incomplete Check it Later
                 'UPSTrackingNo' => null,
                 'ServiceLevel' => $request->packageType,
                 'PackageType' => $request->packageType,
@@ -1633,7 +1633,7 @@ class ShipmentController extends Controller
                     'ReferenceNo' => $request->shipToPhoneNumber,
                     'LastModifiedBy' => $full_name,
                 ]);
-            // dd($request->serviceClass, $request->all());
+            //dd($request->serviceClass, $request->all());
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
@@ -2689,6 +2689,8 @@ class ShipmentController extends Controller
         } else {
             $query = $accountNo;
         }
+
+        $user = Auth::user();
 
         $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_UPSClientList] @Office = ?,@Filter = ?", [$user->OfficeID, $query]);
         $response = [];
