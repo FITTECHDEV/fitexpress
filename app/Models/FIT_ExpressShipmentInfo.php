@@ -71,17 +71,14 @@ class FIT_ExpressShipmentInfo extends Model
         
 
         switch ($officeInitial) {
-            case 'KE':
-                $pre_ship_code = 'KEO' . $y;
+            case 'FETZ':
+                $pre_ship_code = 'TZO' . $y;
                 break;
             case 'UPS':
                 $pre_ship_code = 'KEO' . $y;
                 break;
-            case 'FETZ':
-                $pre_ship_code = 'TZO' . $y;
-                break;
             default:
-                $pre_ship_code = 'KEO' . $y;
+                $pre_ship_code = $pre_ship_code . 'O' . $y;
                 break;
         }
 
