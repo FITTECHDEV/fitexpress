@@ -36,6 +36,11 @@ Dear {{ $attentionName ?? 'Hi ' }},
             <td>{{number_format($shipmentInfo['chgWeight'], 2)}}</td>
         </tr>
         <tr>
+            <td>Service </td>
+            <td style="padding-right:10px;">:</td>
+            <td>{{ $ServiceType ?? ''}} | {{ $ServiceClass ?? ''}}</td>
+        </tr>
+        <tr>
             <th colspan="3" style="text-align: left;">Payment Details</th>
         </tr>
             <tr>

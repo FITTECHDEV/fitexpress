@@ -10,6 +10,7 @@ let totalChargeableWeight = 0,
     isInsured = 0,
     ServiceType = 'Export',
     UserAccount = null;
+
 /**console.log(ServiceType);**/
 /**Count the number of words and prevent further input */
 function countChar(val, count, show = nul) {
@@ -39,14 +40,12 @@ function addPackage() {
             'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
             'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
             'declaredValueForCarriage': parseFloat(parseFloat($('#declaredValueForCarriage').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'declaredValueForCarriageCurr': (ServiceType == "Local") ? 'KES' : 'USD',
+            'declaredValueForCarriageCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',
             'referenceOne': $('#referenceOne').val() || '', // Provide a default value (empty string) if NaN
             'referenceTwo': $('#referenceTwo').val() || '', // Provide a default value (empty string) if NaN
             'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
             'chargeableWeight': parseFloat(parseFloat($('#chargeableWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
         };
-
-        console.log(package);
 
         for (let index = 0; index < identiclePackages; index++) {
             packages.push(package);
@@ -89,7 +88,7 @@ function updatePackage(pkg_array_id) {
             'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
             'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
             'declaredValueForCarriage': Number(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
-            'declaredValueForCarriageCurr': (ServiceType == "Local") ? 'KES' : 'USD',
+            'declaredValueForCarriageCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',
             'referenceOne': $('#referenceOne').val(),
             'referenceTwo': $('#referenceTwo').val(),
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
@@ -196,7 +195,7 @@ function packageSummary() {
         'totalVolume': totalVolume,
         'totalDeclaredValue': totalDeclaredValue,
         'isInsured': isInsured > 0 ? 1 : 0,
-        'docType': (ServiceType == "Local") ? ['ExpSavero', ''] : getDocumentType(totalChargeableWeight),
+        'docType': (ServiceType.startsWith('Local')) ? ['ExpSavero', ''] : getDocumentType(totalChargeableWeight),
     });
 
 }
@@ -237,7 +236,7 @@ function deletePackage(pkg_id) {
                         }
                     },
                     error: function (error) {
-                        console.log(error);
+                        console.error(error);
                     }
 
                 });
@@ -350,6 +349,12 @@ function validatePackge() {
         }*/
 
     }
+
+    if (package_type == null || package_type == ''){
+        isValid = false;
+        $('#packageType').addClass('is-invalid');
+    }
+
     if (!isValid) {
         swal({
             title: 'Form Error !',
@@ -569,7 +574,7 @@ $(() => {
             /*Confirm upload*/
             swal({
                 title: "Confirm !!",
-                text: (ServiceType == "Local") ? "Create Local Shipment ?" : "On Confirm the shipment will be submitted and no Charges will be allowed.",
+                text: (ServiceType.startsWith('Local')) ? "Create Local Shipment ?" : "On Confirm the shipment will be submitted and no Charges will be allowed.",
                 icon: "info",
                 buttons: [true, 'Confirm'],
                 dangerMode: false,
@@ -662,7 +667,7 @@ $(() => {
                 $('#shipToPostalZipCode').prop('max', response.maxLength);
             },
             error: function (error) {
-                console.log(error);
+                console.error(error);
             }
         })
     }
@@ -701,7 +706,7 @@ $(() => {
                         }
                     },
                     error: function (error) {
-                        console.log(error);
+                        console.error(error);
                     }
                 });
             }
@@ -854,11 +859,12 @@ $(() => {
             }
         }
         // SHIP-TO VALIDATION
-        // if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
-        //     let validStepTwo = validateStepTwo();
-        //     if (!validStepTwo) {
-        //         return false;
-        //     } else {
+        if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
+            let validStepTwo = validateStepTwo();
+            if (!validStepTwo) {
+                return false;
+            }
+        //     else {
         //         /**TODO: only check surcharge for export*/
         //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
         //         // $('#smartwizard').smartWizard("loader", "show");
@@ -875,7 +881,7 @@ $(() => {
         //             }
         //         });
         //     }
-        // }
+        }
 
         // SHOW THE COMPLETE BUTTON
         $('.complete').addClass('d-none');
@@ -889,8 +895,8 @@ $(() => {
             if (!validStepThree) {
                 return false;
             } else {
-                /*If package weight, legnth, width and height is not 0*/
-                console.log($('#packageLength').val(),$('#packageWidth').val(),$('#packageHeight').val(), $('#packageWeight').val())
+                /*If package weight, legnth, width and height is not 0
+                console.log($('#packageLength').val(),$('#packageWidth').val(),$('#packageHeight').val(), $('#packageWeight').val())*/
                 if ($('#packageLength').val() > 0 || $('#packageWidth').val() > 0 || $('#packageHeight').val() > 0 || $('#packageWeight').val() > 0) {
                     let confirmed = confirm('Confirm All Packages are updated. !! Only added/updated packages will be processed. Do you wish to proceed ?');
                     if (!confirmed) {
@@ -902,8 +908,10 @@ $(() => {
                 // console.log(st)// export / local
                 let process_contract = processContract();
 
-                /**/console.log(process_contract);
-                if ((packages.length > 0) && process_contract) {
+                /*console.log(process_contract);*/
+                // let attr = $('#packageWeight').attr('required');
+                // let check = typeof attr !== 'undefined' && attr !== false;
+                if (process_contract) {
                     $('.complete').removeClass('d-none');
                 } else {
                     if ($('#packageType').val() == '02') {
@@ -943,7 +951,7 @@ $(() => {
             'postal_code': $('#shipToPostalZipCode').val(), // optional
             'city': $('#shipToCity').val(),
         };
-        console.log(address);/**/
+        /**/
         /*  disable the next button */
         $('.overlay').show();
         $.ajax({
@@ -980,7 +988,7 @@ $(() => {
                     button: "Okay",
                     /*dangerMode: true,*/
                 });
-                console.log(err);
+                console.error(err);
                 status = false;
                 updateStatus(false);
                 return false;
@@ -1009,10 +1017,13 @@ $(() => {
         let curr = '';
         if (isInsured) {
             val = totalDeclaredValue.totalDeclaredValue;
-            curr = (ServiceType === "Local") ? 'KES' : 'USD';
+            curr = (ServiceType === "Local" || erviceType === "LocalD") ? 'KES' : 'USD';
         }
         /*If the package is empty add*/
-        if (packages.length == 0 && $('#packageType').val() == '01') {
+        let attr = $('#packageWeight').attr('required');
+        let check = typeof attr !== 'undefined' && attr !== false;
+
+        if ($('#packageType').val() == '01' && check) {
             status = addPackage();
             if (!status) {
                 return false;
@@ -1027,14 +1038,14 @@ $(() => {
 
         data = {
             'ClientCode': $('#shippersAccountNumber').val(),
-            'OriginCountry': (ServiceType == "Local") ? $('#shipFromProvinceStateCode').val() ?? 'N01' : $('#shipFromCountryCode').val(),
-            'DestCountryCode': (ServiceType == "Local") ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
-            // 'ServiceClass': (ServiceType == "Local") ? 'ExpSavero' : getDocumentType(wt)[0],
-            'ServiceClass': (ServiceType == "Local") ? 'ExpSaverO' : ser_clas,
-            'ServiceType': (ServiceType == "ExportManual") ? 'Export' : ServiceType,
+            'OriginCountry': ServiceType.startsWith('Local') ? $('#shipFromProvinceStateCode').val() ?? 'N01' : $('#shipFromCountryCode').val(),
+            'DestCountryCode': ServiceType.startsWith('Local') ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
+            // 'ServiceClass': (ServiceType.startsWith('Local')) ? 'ExpSavero' : getDocumentType(wt)[0],
+            'ServiceClass': ServiceType.startsWith('Local') ? 'ExpSaverO' : ser_clas,
+            'ServiceType': ServiceType.startsWith("Export") ? 'Export' : 'Local',
             'WeightinKG': parseFloat(wt),
             'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
-            'DeclaredValueCurr': (ServiceType == "Local") ? 'KES' : 'USD',//TODO: always usd
+            'DeclaredValueCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',//TODO: always usd
             'ChargeType': 'Revenue',
             'FreightType': 'Prepaid',
             'InsuranceRequired': isInsured,
@@ -1044,12 +1055,10 @@ $(() => {
             /* 'surchargeType': $('#surchargeType').val(), */
         };
 
-        /**/ console.log(data);
+        /* console.log(data);*/
         $('.overlay').show();
 
         return get_fit_express_rates(data);
-
-        return status;
     }
 
 
@@ -1059,7 +1068,7 @@ $(() => {
 
         let svc =  getServiceClass(sct);
 
-        console.log(svc);
+        /*console.log(svc);*/
 
         $('#serviceClass').val(svc);
 
@@ -1137,6 +1146,7 @@ $(() => {
                         });
                         return false;
                     } else {
+                        status = true;
 
                         $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
                         $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
@@ -1199,7 +1209,7 @@ $(() => {
 
                         $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
 
-                        $('#declaredValueTblDisp').text(((ServiceType == "Local") ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
+                        $('#declaredValueTblDisp').text(((ServiceType.startsWith('Local')) ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
 
                         $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
 
@@ -1207,7 +1217,7 @@ $(() => {
                             $(this).text(response.ServiceProviderCode)
                         });
 
-                        /*! on load check choice */
+                        /*! on load check choice*/
                         let choice = $('#paymentMethod').val() == 'Card' ? true : false;
                         if (choice) {
                             processTransactionCharges();
@@ -1217,8 +1227,15 @@ $(() => {
                         return true;
                     }
                 }
+            },
+            error: function(err){
+                status = false;
+
+                console.error(err);
             }
         });
+
+        return status;
     }
 
 
@@ -1545,8 +1562,9 @@ $(() => {
             packageQuantitytVal.removeClass('is-invalid');
             /*$('#msg_package_type').text('');*/
         }
+        /*console.log(totalChargeableWeight)*/
         /* package weight */
-        if (packageWeightVal.val().length <= 0 && (packageTypeVal == '02')) {
+        if (packageWeightVal.val().length <= 0 && (packageTypeVal == '02') && totalChargeableWeight < 0) {
             validation = false;
             packageWeightVal.addClass('is-invalid');
             /*$('#msg_package_type').text('This Field is Required.');*/

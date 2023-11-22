@@ -17,6 +17,7 @@ background-color: rgb(68, 114, 196)
 @endsection
 
 @section('content')
+
 <div class="row">
     <div class="col-md-4">
         <div class="card card-body text-center">
@@ -327,8 +328,8 @@ background-color: rgb(68, 114, 196)
                                 class="text-bold" style="color:red">LOSS</span>' !!}
                         </th>
                         <td class="fs-4 float-end ">
-                            {!! $return > 0 ? '<span class="text-bold" style="color: green">'.abs(number_format(($return/(($cost_total <= 0) ? 1 : $cost_total))*100, 2)).'%</span>' :
-                            '<span class="text-bold" style="color: red">'.abs(number_format(($return/(($cost_total <= 0) ? 1 : $cost_total))*100, 2)).'%</span>' !!}
+                            {!! $return > 0 ? '<span class="text-bold" style="color: green">'.abs((double)number_format(($return/(($cost_total <= 0) ? 1 : $cost_total))*100, 2)).'%</span>' :
+                            '<span class="text-bold" style="color: red">'.abs((double)number_format(($return/(($cost_total <= 0) ? 1 : $cost_total))*100, 2)).'%</span>' !!}
 
                         </td>
                         <td class="float-end fs-4 pr-4">

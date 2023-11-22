@@ -749,7 +749,7 @@ class SCMController extends Controller
 
         $shipmentData = $this->shipmentData($ship_id);
 
-        // dD($shipmentData[1]);
+//         dD($shipmentData);
         if (!$shipmentData[0]) {
             Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
             return redirect()->back();
@@ -758,8 +758,8 @@ class SCMController extends Controller
         $data['billcode'] = $shipmentData[0]->BillToPartyCode;
         $data['org_code'] = $shipmentData[1]->CountryCode;
         $data['dest_code'] = $shipmentData[2]->CountryCode;
-        $data['doc_type'] = 'ExpSaver';
-        $data['service_type'] = $shipmentData[0]->ServiceType;
+        $data['doc_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local'))  ? 'ExpSaverO': 'ExpSaver';
+        $data['service_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'Local' : $shipmentData[0]->ServiceType;
         $data['tot_chg'] = $shipmentData[0]->TotalChgWeight;
         // dd($shipmentData);
         $data['tot_decl_val'] = ($shipmentData[0]->IsInsured == 0) ? 0 :  $shipmentData[0]->TotalDeclaredValue;
@@ -768,8 +768,9 @@ class SCMController extends Controller
         $data['chg_type'] = 'Cost';
         $data['payment_terms'] = 'Prepaid';
         $data['provider'] = $shipmentData[0]->ServiceProviderCode;
-
+//        dd($data);
         $cost = $fitex->GetRate($data);
+
         $cost_total = array_sum(array_map(function ($c) {
             return  $c->BaseAmount;
         }, $cost));
@@ -781,17 +782,24 @@ class SCMController extends Controller
         $revenue_total = array_sum(array_map(function ($c) {
             return  $c->BaseAmount;
         }, $revenue));
-        // dd($cost_total, $revenue_total);
 
+         $bill_Data = [
+             "SubmissionStatus" => 'Ready_For_Billing',
+             "Revenue" => (double)number_format($revenue_total, 2),
+             "Cost" => (double)number_format($cost_total, 2),
+             "LastModifiedBy" => Auth::user()->full_name,
+             "LastModifiedOn" => Carbon::now(),
+         ];
+
+//         dd($bill_Data);
+
+         if(empty($bill_Data['cost']) && empty($bill_Data['Revenue'])){
+             Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: '.$shipmentData[0]->ServiceProviderCode);
+             return redirect()->back();
+         }
 
         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
-            ->update([
-                "SubmissionStatus" => 'Ready_For_Billing',
-                "Revenue" => $revenue_total,
-                "Cost" => $cost_total,
-                "LastModifiedBy" => Auth::user()->full_name,
-                "LastModifiedOn" => Carbon::now(),
-            ]);
+            ->update($bill_Data);
 
         return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
     }
@@ -799,57 +807,88 @@ class SCMController extends Controller
 
     public function shipmentData($shipment)
     {
-        $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
-            ->select(
-                "CountryCode",
-                "Country",
-                "City",
-                "Province",
-                "PinCode",
-                "CompanyName",
-                "UPSCode"
-            )
-            ->whereNull('DeletedOn')
-            ->where('PartyType', 'shipFrom')
-            ->first();
-
-
-        $ship_to_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
-            ->select(
-                "CountryCode",
-                "Country",
-                "City",
-                "Province",
-                "PinCode",
-                "CompanyName",
-                "UPSCode"
-
-            )
-            ->whereNull('DeletedOn')->where('PartyType', 'shipTo')->first();
-
 
         $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipment)
-            ->select(
-                "Id",
-                "UPSShipmentNo",
-                "ServiceType",
-                'BillTo',
-                "BillToPartyCode",
-                "TotalDeclaredValue",
-                "TotalDeclaredValueCurr",
-                "ServiceProviderCode",
-                "PaymentTermsName",
-                "ServiceLevel",
-                "TotalGrossWeight",
-                "TotalVolumeWeight",
-                "TotalVolume",
-                "TotalChgWeight",
-                "IsInsured"
+        ->select(
+            "Id",
+            "UPSShipmentNo",
+            "ServiceType",
+            'BillTo',
+            "BillToPartyCode",
+            "TotalDeclaredValue",
+            "TotalDeclaredValueCurr",
+            "ServiceProviderCode",
+            "PaymentTermsName",
+            "ServiceLevel",
+            "TotalGrossWeight",
+            "TotalVolumeWeight",
+            "TotalVolume",
+            "TotalChgWeight",
+            "IsInsured"
+        )
+        ->where('IsActive', 1)
+        ->where('IsDeleted', 0)
+        ->whereNull('DeletedOn')
+        ->first();
+
+        $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
+            if (str_starts_with($shipment_package['ServiceType'], 'Local')){
+                $ship_from_party_details = $ship_from_party_details->select(
+                        "ProvinceCode as CountryCode",
+                        "Country",
+                        "City",
+                        "Province",
+                        "PinCode",
+                        "CompanyName",
+                        "UPSCode"
+                    )
+                        ->whereNull('DeletedOn')
+                        ->where('PartyType', 'shipFrom')
+                        ->first();
+            }else{
+                $ship_from_party_details = $ship_from_party_details->select(
+                    "CountryCode",
+                    "Country",
+                    "City",
+                    "Province",
+                    "PinCode",
+                    "CompanyName",
+                    "UPSCode"
+                )
+                    ->whereNull('DeletedOn')
+                    ->where('PartyType', 'shipFrom')
+                    ->first();
+            }
+
+        $ship_to_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
+
+        if (str_starts_with($shipment_package['ServiceType'], 'Local')){
+            $ship_to_party_details = $ship_to_party_details->select(
+                "ProvinceCode as CountryCode",
+                "Country",
+                "City",
+                "Province",
+                "PinCode",
+                "CompanyName",
+                "UPSCode"
             )
-            ->where('IsActive', 1)
-            ->where('IsDeleted', 0)
-            ->whereNull('DeletedOn')
-            ->first();
+                ->whereNull('DeletedOn')
+                ->where('PartyType', 'shipTo')
+                ->first();
+        }else{
+            $ship_to_party_details = $ship_to_party_details->select(
+                "CountryCode",
+                "Country",
+                "City",
+                "Province",
+                "PinCode",
+                "CompanyName",
+                "UPSCode"
+            )
+                ->whereNull('DeletedOn')
+                ->where('PartyType', 'shipTo')
+                ->first();
+        }
 
         $submissionDetails = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $shipment)
             ->select([
@@ -881,20 +920,25 @@ class SCMController extends Controller
 
         // save cost
         $ship_exists = FIT_ExpressChargeSheet::where('ExpressShipmentInfoID', $shipment_id)->exists();
-
+        // dd($ship_exists,$costs,$revenues);
 
         if (!$ship_exists) {
             // create new cost records
-            foreach ($costs as $key => $cost) {
-                $cost['ExpressShipmentInfoID'] = $shipment_id;
-                $this->save_update_cost_revenue($cost, 'cost');
-            }
+            if (!empty($cost)) {
+                foreach ($costs as $key => $cost) {
+                    $cost['ExpressShipmentInfoID'] = $shipment_id;
+                    $this->save_update_cost_revenue($cost, 'cost');
+                }
+            }            
 
             // create new revenue records
-            foreach ($revenues as $key => $revenue) {
-                $revenue['ExpressShipmentInfoID'] = $shipment_id;
-                $this->save_update_cost_revenue($revenue, 'revenue');
+            if (!empty($revenues)) {
+               foreach ($revenues as $key => $revenue) {
+                    $revenue['ExpressShipmentInfoID'] = $shipment_id;
+                    $this->save_update_cost_revenue($revenue, 'revenue');
+                }
             }
+            
         }
 
         // update shipment to ready for billing

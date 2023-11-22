@@ -233,13 +233,13 @@
                 </div>
             </div>
 
-            <!-- Modal for Manual Shipment-->
+            <!-- Modal for export Manual Shipment-->
             <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog"
                 aria-labelledby="exportManualLabel" aria-hidden="true">
                 <div class="modal-dialog" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="exportManualLabel">Enter Manual Waybill Number</h5>
+                            <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                             <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                             </button> -->
@@ -259,7 +259,28 @@
                     </div>
                 </div>
             </div>
-
+            <!-- Modal for local Manual Shipment-->
+            <div class="modal fade" id="localManual" tabindex="-1" data-backdrop="static" role="dialog"
+                 aria-labelledby="localManualLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="localManualLabel">Enter Local Manual Waybill Number</h5>
+                        </div>
+                        <div class="modal-body">
+                            <form id="manualLocalWaybillForm">
+                                <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
+                                       class="form-control form-control-sm" placeholder="e.g. KEM23...">
+                            </form>
+                            <div id="localWaybillError" class="d-none"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal" id="close">Close</button>
+                            <button type="button" class="btn btn-success" id="proceedLocal">Proceed</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
@@ -417,10 +438,15 @@
                                         <div class="dropdown-divider"></div>
                                         <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ExportManual']) }}" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
                                     @endif
-
-                                    @if(Auth::User()->can('create-local-waybill'))
+                                    @if(Auth::User()->can('create-local-manual-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local</a>
+                                        {{-- TODO: permission for local M--}}
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}" data-toggle="modal" data-target="#localManual"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Manual</a>
+                                    @endif
+                                    @if(Auth::User()->can('create-local-digital-waybill'))
+                                        <div class="dropdown-divider"></div>
+                                        {{-- TODO: permission for local D--}}
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
                                     </div>
                             </div>`
@@ -652,7 +678,7 @@
                     });
                 });
             });*/
-
+            // local manual
             $('#proceed').click(function(){
                let waybillno = $('#manualWaybillNo').val();
                 const regex = /^KEM\d*$/;
@@ -694,6 +720,49 @@
                }
 
             });
+            // local manual
+            $('#proceedLocal').click(function(){
+                const waybillno = $('#manualLocalWaybillNo').val();
+                const regex = /^KED\d*$/;
+                let testMatch = regex.test(waybillno);
+
+                if (waybillno == '' || waybillno == undefined) {
+                    $('#manualLocalWaybillNo').addClass('is-invalid');
+                    $('#localWaybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Waybill Number is required</span>');
+                }else if(waybillno.length < 8){
+                    $('#manualLocalWaybillNo').addClass('is-invalid');
+                    $('#localWaybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>');
+                }else if(!testMatch){
+                    $('#manualLocalWaybillNo').addClass('is-invalid');
+                    $('#localWaybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>');
+                }else{
+                    $('#manualLocalWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
+                    $('#localWaybillError').removeClass('d-none').html('Validating ...');
+                    $('#proceed').prop('disable', true);
+
+                    $.ajax({
+                        url: `{{ route('validate.manualWaybill') }}`,
+                        type: 'POST',
+                        data: { 'waybillID' : waybillno},
+                        datatype: 'json',
+                        success: function(response){
+                            console.log(response)
+                            $('#manualLocalWaybillNo').prop('disabled', false);
+
+                            if (response[0]) {
+                                location.href = '/shipment/create/Local/?waybillno='+waybillno;
+                            }else{
+                                $('#proceedLocal').prop('disable', false);
+                                $('#localWaybillError').html(response[1]);
+                            }
+                        },
+                        error: function(error){
+                            console.log(error);
+                        }
+                    });
+                }
+
+        });
 
             $('#close').click(function(){
                 $('#manualWaybillForm')[0].reset();
