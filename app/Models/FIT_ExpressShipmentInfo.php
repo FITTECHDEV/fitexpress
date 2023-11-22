@@ -61,11 +61,33 @@ class FIT_ExpressShipmentInfo extends Model
 
     public function localTrackingNo()
     {
-        $officeInitial = Auth::user()->OfficeCode[0];
-
+        
         $y = date('y');
 
-        $pre_ship_code = 'KEO' . $y;
+        $user = Auth::user();
+
+        $officeInitial = $user->OfficeCode;
+
+        $objects = $request->getObjects();
+
+        switch ($officeInitial) {
+            case 'KE':
+                $pre_ship_code = 'KEO' . $y;
+                break;
+            case 'UPS':
+                $pre_ship_code = 'KEO' . $y;
+                break;
+            case 'FETZ':
+                $pre_ship_code = 'TZO' . $y;
+                break;
+            default:
+                $pre_ship_code = 'KEO' . $y;
+                break;
+        }
+
+        // $user->OfficeCode;
+
+        
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)
