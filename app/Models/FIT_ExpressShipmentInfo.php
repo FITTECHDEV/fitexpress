@@ -68,7 +68,7 @@ class FIT_ExpressShipmentInfo extends Model
 
         $officeInitial = $user->OfficeCode;
 
-        $objects = $request->getObjects();
+        
 
         switch ($officeInitial) {
             case 'KE':
