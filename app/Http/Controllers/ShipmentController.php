@@ -137,16 +137,17 @@ class ShipmentController extends Controller
         return [];
     }
 
-    public function getDocumentType($packageWeight)
-    {
-        if ($packageWeight <= 0.5) {
-            return 'ExpSaverL'; //letter
-        } elseif (($packageWeight > 0.5) && ($packageWeight <= 5)) {
-            return 'ExpSaverD'; //document
-        } elseif ($packageWeight > 5) {
-            return 'ExpSaver';
-        }
-    }
+    // public function getDocumentType($packageWeight)
+    // {
+    //     // if ($packageWeight <= 0.5) {
+    //     //     return 'ExpSaverL'; //letter
+    //     // } elseif (($packageWeight > 0.5) && ($packageWeight <= 5)) {
+    //     //     return 'ExpSaverD'; //document
+    //     // } elseif ($packageWeight > 5) {
+    //     //     return 'ExpSaver';
+    //     // }
+            
+    // }
 
     /**
      * Store a newly created resource in storage.
@@ -311,6 +312,7 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
                 $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
                 $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                //dd($fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]);
                 $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight;
                 $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight;
                 $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume;
@@ -737,9 +739,21 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
+
     public function getFITExpressRate($data = [], $calc = false)
     {
-        // dd($data);
+       //$Package68Plus = 0;
+
+        // foreach ($packageDetails as $package) {
+        //     $weight = floatval($package['ChgWeight']);
+        //     if ($weight > 68) {
+        //         $Package68Plus = 1;
+        //         break;  // No need to continue checking once we find one package with weight > 68
+        //     }
+        // }
+    
+        //dd($Package68Plus);       
+        //dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
@@ -753,6 +767,7 @@ class ShipmentController extends Controller
             $FreightType = \request()->FreightType;
             $SurchargeCheck = \request()->surchargeCheck;
             $SurchargeType = \request()->surchargeType;
+          //  $Package68Plus = 0;
             $shipmentID = null;
         } else {
             $ClientCode = $data['ClientCode'];
@@ -768,6 +783,7 @@ class ShipmentController extends Controller
 
             $SurchargeCheck = $data['surchargeCheck'];
             $SurchargeType = $data['surchargeType'];
+          //  $Package68Plus = 0;
             $shipmentID = $data['shipmentID'] ?? null;
         }
         $response = DB::select(
@@ -910,6 +926,7 @@ class ShipmentController extends Controller
                 $FreightType,
                 $SurchargeCheck,
                 $SurchargeType,
+               // $Package68Plus,
                 $shipmentID
             ]
         );
@@ -944,10 +961,11 @@ class ShipmentController extends Controller
     public function create($serviceType)
     {
 
-//session()->forget('packages');
+        //session()->forget('packages');
 
         $waybillNo = \request()->get('waybillno');
         $user = Auth::user();
+
         // user authorization
         if (!$user->can('create-shipment')) {
             abort(403);
@@ -963,6 +981,7 @@ class ShipmentController extends Controller
         $SCMOfficeID = DB::table('Cust_office')
             ->where('ID', $user->OfficeID)
             ->pluck('SCMOfficeID');
+
 
         // get all countires
 
@@ -994,16 +1013,19 @@ class ShipmentController extends Controller
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
-//        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
+        //        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
         $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
 
 
         $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
 
+
+        //dd($waybillNo);
         return view(
             'shipment.create-shipment',
             compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
         );
+
     }
 
     public function getCurrencyList($var = null)
