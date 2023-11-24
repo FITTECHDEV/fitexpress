@@ -146,7 +146,7 @@ class ShipmentController extends Controller
     //     // } elseif ($packageWeight > 5) {
     //     //     return 'ExpSaver';
     //     // }
-            
+
     // }
 
     /**
@@ -332,6 +332,12 @@ class ShipmentController extends Controller
 
                 // multiple products
                 foreach ($packages as $package) {
+                    // dd((float)($package->chargeableWeight));
+                    // Check if chargeable weight is more than 68
+                    if ((float)($package->chargeableWeight) > 68) {
+                        $fitExpressShipmentInfor->ServiceLevel = 'INTERNATIONAL_ECONOMY_FREIGHT';
+                    }
+
                     $fitExpressProductDetails = new FIT_ExpressProductDetail();
                     $fitExpressProductDetails->Id = Str::uuid();
                     $fitExpressProductDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
@@ -751,8 +757,8 @@ class ShipmentController extends Controller
         //         break;  // No need to continue checking once we find one package with weight > 68
         //     }
         // }
-    
-        //dd($Package68Plus);       
+
+        //dd($Package68Plus);
         //dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
