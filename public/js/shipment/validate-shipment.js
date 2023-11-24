@@ -1895,7 +1895,7 @@ $(() => {
     }
 
     function populateShipper(params) {
-        /* console.log(params); */
+        //console.log(params);
         $.ajax({
             url: "/getShipper",
             data: {

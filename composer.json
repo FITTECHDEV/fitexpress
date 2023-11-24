@@ -32,6 +32,7 @@
         "spatie/laravel-permission": "^5.10",
         "spipu/html2pdf": "^5.2",
         "steffjenl/laravel-azure-blob-storage": "^1.0",
+        "stimulsoft/reports-php": "^2023.4",
         "tremby/laravel-git-version": "^1.2",
         "twilio/sdk": "^6.36",
         "tymon/jwt-auth": "^1.0",

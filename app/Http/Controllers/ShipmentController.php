@@ -1476,8 +1476,8 @@ class ShipmentController extends Controller
                 'OfficeCode' => $authUser->OfficeCode,
                 'OfficeID' => $authUser->OfficeID,
                 // 'UPSShipmentNo' => $request->waybillno,
-                // $request->shippersAccountNumber,
-                'BillToPartyCode' => $request->shippersAccountNumber,
+                // $request->,
+                //'BillToPartyCode' => $request->, **This code is incomplete Check it Later
                 'UPSTrackingNo' => null,
                 'ServiceLevel' => $request->packageType,
                 'PackageType' => $request->packageType,
@@ -1633,7 +1633,7 @@ class ShipmentController extends Controller
                     'ReferenceNo' => $request->shipToPhoneNumber,
                     'LastModifiedBy' => $full_name,
                 ]);
-            // dd($request->serviceClass, $request->all());
+            //dd($request->serviceClass, $request->all());
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
@@ -2223,7 +2223,7 @@ class ShipmentController extends Controller
                 Storage::disk('azure')->put($remoteFilePath, file_get_contents($labelUrl));
             } catch (Exception $ex) {
                 Log::warning($ex->getMessage());
-//                return [false, $ex->getMessage()];
+        //                return [false, $ex->getMessage()];
             }
 
             $this->processDocument([
