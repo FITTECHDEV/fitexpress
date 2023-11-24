@@ -195,9 +195,11 @@ function packageSummary() {
         'totalVolume': totalVolume,
         'totalDeclaredValue': totalDeclaredValue,
         'isInsured': isInsured > 0 ? 1 : 0,
-        'docType': (ServiceType.startsWith('Local')) ? ['ExpSavero', ''] : getDocumentType(totalChargeableWeight),
+        // By Amay - 23-11-2023 replace getDocumentType --> getServiceClass
+        'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getDocumentType(totalChargeableWeight), 
+        //'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
     });
-
+    console.log(package_summary);
 }
 
 /**
@@ -473,17 +475,41 @@ function reverseTransactionCharges() {
  */
 function getDocumentType(pkgWeight) {
     let packageType = $('#packageType option:selected').val();
+    let prio_eco = $('#serviceClassToggle option:selected').val();
 
+    // console.log( 'Inside getDocumentType ' + prio_eco);
+    // console.log('Inside getDocumentType ' + packageType);
+    // if ((packageType == '02')) {
+    //     return ['ExpSaver', 'Non-Document'];
+    // }
 
-    if ((packageType == '02')) {
+    // if ((pkgWeight <= 0.5) && (packageType == '01')) {
+    //     return ['ExpSaverL', 'Letter']; /*letter*/
+    // } else if ((packageType == '01') && ((pkgWeight > 0.5) && (pkgWeight <= 5))) {
+    //     return ['ExpSaverD', 'Document']; /*document*/
+    // }
+
+    if (packageType == '01' && prio_eco == 'PRIORITY') {// letter & priority
+        //sc = 'ExpSaverL';
+        return ['ExpSaverL', 'Letter'];
+    }
+
+    if (packageType == '01' && prio_eco == 'ECONOMY') { // letter & ecnonomy
+        //sc = 'ExpSaveLEO';
+        return ['ExpSaveLEO', 'Letter'];
+    }
+
+    if (packageType == '02' && prio_eco == 'PRIORITY') {// non-document & priority
+        //sc = 'ExpSaver';
         return ['ExpSaver', 'Non-Document'];
     }
 
-    if ((pkgWeight <= 0.5) && (packageType == '01')) {
-        return ['ExpSaverL', 'Letter']; /*letter*/
-    } else if ((packageType == '01') && ((pkgWeight > 0.5) && (pkgWeight <= 5))) {
-        return ['ExpSaverD', 'Document']; /*document*/
+    if (packageType == '02' && prio_eco == 'ECONOMY') { // non-document & ecnonomy
+        //sc = 'ExpSaverEO';
+        return ['ExpSaverEO', 'Non-Document'];
     }
+    
+    //return sc;
 }
 
 
@@ -850,7 +876,7 @@ $(() => {
 
     /* Initialize the leaveStep event*/
     $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
-        /*console.log('leaving ' + currentStepIndex);*/
+        console.log('leaving ' + currentStepIndex);
 
         if (((currentStepIndex == 0 && stepDirection === 'forward'))) {
             let validStepOne = validateStepOne();
@@ -1068,14 +1094,15 @@ $(() => {
 
         let svc =  getServiceClass(sct);
 
-        /*console.log(svc);*/
+        console.log(svc);
 
         $('#serviceClass').val(svc);
 
         data.ServiceClass = svc;
 
         $('#smartwizard').smartWizard("loader", "show");
-
+        
+        packageSummary();
         return get_fit_express_rates(data);
         // if (!rate_results) {
         //     $('#serviceClassToggle').val(svc_old);
@@ -1893,9 +1920,12 @@ $(() => {
         /*console.log('change triggered'); */
 
     }
+    else {
+        populateShipper($('#shippersAccountNumber').val());
+    }
 
     function populateShipper(params) {
-        //console.log(params);
+        // console.log(params);
         $.ajax({
             url: "/getShipper",
             data: {
