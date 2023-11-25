@@ -290,7 +290,7 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
 
-
+        // dd($packages);
         try {
             $shipinfoID = Str::uuid();
 
@@ -334,7 +334,7 @@ class ShipmentController extends Controller
                 foreach ($packages as $package) {
                     // dd((float)($package->chargeableWeight));
                     // Check if chargeable weight is more than 68
-                    if ((float)($package->chargeableWeight) > 68) {
+                    if ((float)($package->packageWeight) > 68) {
                         $fitExpressShipmentInfor->ServiceLevel = 'INTERNATIONAL_ECONOMY_FREIGHT';
                     }
 
