@@ -944,7 +944,7 @@ class ShipmentController extends Controller
     public function create($serviceType)
     {
 
-//session()->forget('packages');
+        //session()->forget('packages');
 
         $waybillNo = \request()->get('waybillno');
         $user = Auth::user();
@@ -992,9 +992,11 @@ class ShipmentController extends Controller
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
+        dd($currencies);
+
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
-//        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
+        //        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
         $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
 
 
@@ -3049,6 +3051,7 @@ class ShipmentController extends Controller
         $SCMOfficeID = DB::table('Cust_office')->where('ID', $user->OfficeID)->pluck('SCMOfficeID');
         $shipperCountry = DB::select('SET NOCOUNT ON; Declare  @OfficeID as Varchar(50)
                         Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
+
 
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
         $cancelShipmentReasons = [];

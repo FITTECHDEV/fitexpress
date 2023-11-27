@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8af0cf9a2ff1a03f99b807bc477d1265",
+    "content-hash": "036ece5b9f2f875126b42c26eba542ce",
     "packages": [
         {
             "name": "academe/laravel-azure-file-storage-driver",
@@ -6256,16 +6256,16 @@
         },
         {
             "name": "stimulsoft/reports-php",
-            "version": "2023.4.3",
+            "version": "2023.4.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/stimulsoft/Stimulsoft.Reports.PHP.git",
-                "reference": "aa0ba7e731bcebe715cc8b2f1fbf26f1b0758f74"
+                "reference": "08c0abf3905ad6aa60042eca08dfee10c3785131"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/stimulsoft/Stimulsoft.Reports.PHP/zipball/aa0ba7e731bcebe715cc8b2f1fbf26f1b0758f74",
-                "reference": "aa0ba7e731bcebe715cc8b2f1fbf26f1b0758f74",
+                "url": "https://api.github.com/repos/stimulsoft/Stimulsoft.Reports.PHP/zipball/08c0abf3905ad6aa60042eca08dfee10c3785131",
+                "reference": "08c0abf3905ad6aa60042eca08dfee10c3785131",
                 "shasum": ""
             },
             "require": {
@@ -6319,9 +6319,9 @@
             ],
             "support": {
                 "issues": "https://github.com/stimulsoft/Stimulsoft.Reports.PHP/issues",
-                "source": "https://github.com/stimulsoft/Stimulsoft.Reports.PHP/tree/2023.4.3"
+                "source": "https://github.com/stimulsoft/Stimulsoft.Reports.PHP/tree/2023.4.4"
             },
-            "time": "2023-11-08T07:59:47+00:00"
+            "time": "2023-11-23T10:03:35+00:00"
         },
         {
             "name": "swiftmailer/swiftmailer",
