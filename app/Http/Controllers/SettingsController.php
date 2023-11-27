@@ -175,8 +175,8 @@ class SettingsController extends Controller
                 "CreateLocalWaybillNo"
             )->first()->toArray();
 
-        $fitexpressUser['UPSLoginID'] = Crypt::decryptString($fitexpressUser['UPSLoginID']);
-        $fitexpressUser['UPSAPIID'] = Crypt::decryptString($fitexpressUser['UPSAPIID']);
+        // $fitexpressUser['UPSLoginID'] = Crypt::decryptString($fitexpressUser['UPSLoginID']);
+        // $fitexpressUser['UPSAPIID'] = Crypt::decryptString($fitexpressUser['UPSAPIID']);
 
         return ($fitexpressUser);
     }

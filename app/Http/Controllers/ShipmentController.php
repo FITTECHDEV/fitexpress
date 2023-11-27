@@ -330,6 +330,12 @@ class ShipmentController extends Controller
 
                 // multiple products
                 foreach ($packages as $package) {
+
+                    // Check if chargeable weight is more than 68
+                    if ((float)($package->chargeableWeight) > 68) {
+                        $fitExpressShipmentInfor->ServiceLevel = 'INTERNATIONAL_ECONOMY_FREIGHT';
+                    }
+                    
                     $fitExpressProductDetails = new FIT_ExpressProductDetail();
                     $fitExpressProductDetails->Id = Str::uuid();
                     $fitExpressProductDetails->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
