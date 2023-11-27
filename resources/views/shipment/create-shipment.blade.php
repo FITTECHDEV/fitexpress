@@ -1314,7 +1314,7 @@
                                 <div class="card card-pricing popular shadow text-center px-3 mb-4">
                                 <span
                                     class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In TZS</span>
+                                    Summary In KES</span>
                                     <div class="card-body pt-0 table-responsive">
                                         <table class="table freight table-md display responsive">
                                             <tr>
