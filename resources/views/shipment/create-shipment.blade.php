@@ -1352,11 +1352,7 @@
                                                 <th>SUB TOTAL</th>
                                                 <td>
                                                     {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                    <span class="float-right font-weight-bold subTotalTblDisp"> 
-                                                    @foreach($currencies as $currency)
-                                                    [ {{ $currency->CurrencyCode }} ]
-                                                    @endforeach
-                                                    </span>
+                                                    <span class="float-right font-weight-bold subTotalTblDisp"> </span>
                                                 </td>
                                             </tr>
                                             <tr>
@@ -1391,7 +1387,12 @@
                                             <tr style="font-size:18px">
                                                 <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
                                                 <td style="font-size:18px">
-                                                    <b>KES</b> <span
+                                                    <b>
+                                                    @foreach($currencies as $currency)
+                                                    [ {{ $currency->CurrencyCode }} ]
+                                                    @endforeach
+                                                    </b>
+                                                    <span
                                                         class="float-right font-weight-bold totalAmntroundTblDisp"></span>
                                                 </td>
                                             </tr>
