@@ -67,7 +67,7 @@ class RateController extends Controller
         $code = $request->code;
         $ServiceClass = $request->ServiceClass;
 
-        //dd($costorrevenue, $serviceAndProcess, $code, $ServiceClass);
+    //        dd($costorrevenue, $serviceAndProcess, $code, $ServiceClass);
 
         $date = DB::select('SET NOCOUNT ON;
                                 Declare
@@ -128,10 +128,21 @@ class RateController extends Controller
         $serviceProviders = DB::table('Cust_ServiceProvider')->get();
 
         // currency sp
-        $currencies = DB::select('
+        $currencies = DB::select('SET NOCOUNT ON;
                 Declare
-                @OfficeID as Uniqueidentifier = Null,
-                @OfficeID = ?,', [auth()->user()->OfficeID, '']);
+                @OfficeID as Uniqueidentifier,
+                @Filter as Varchar(50)
+                    Exec [dbo].[sp_CurrencyList]
+                @OfficeID = ?,
+                @Filter = ?', [auth()->user()->OfficeID, '']);
+
+        $currency = DB::select('SET NOCOUNT ON;
+                Declare
+                @OfficeID as Uniqueidentifier = Null
+                @Filter as Varchar(50)
+                    Exec [dbo].[sp_BaseOfficeCurrency]
+                @OfficeID = ?,
+                @Filter = ?', [auth()->user()->OfficeID, '']);
 
         // From date query
         $fromdate = Carbon::now()->format('Y-m-d');
