@@ -131,8 +131,6 @@ class RateController extends Controller
         $currencies = DB::select('SET NOCOUNT ON;
                 Declare
                 @OfficeID as Uniqueidentifier,
-                @Filter as Varchar(50)
-                    Exec [dbo].[sp_CurrencyList]
                 @OfficeID = ?,
                 @Filter = ?', [auth()->user()->OfficeID, '']);
 
