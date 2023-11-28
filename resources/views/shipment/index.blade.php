@@ -110,7 +110,7 @@
         <div class="col-md-2 mb-3  transparent">
             <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
                 <div class="card-body p-0 text-light">
-                    <p class="mb-1">Delivereds</p>
+                    <p class="mb-1">Deliveredsss</p>
                     <p>
                         <span class="fs-30">{{ (number_format($shipments['Delivered']) ?? 0) }}</span>
                         <span class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0)/(($total
