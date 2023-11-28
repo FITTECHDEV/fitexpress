@@ -1318,7 +1318,8 @@
                                     </span> 
                                     <span>
                                         @foreach($currencies as $currency)
-                                        [{{ $currency->CurrencyCode[0] }}]
+                                        [{{ $currency->CurrencyCode }}]
+                                        <!-- <option value="{{$currency->id}}">{{$currency->CurrencyCode}}</option> -->
                                         @endforeach
                                     </span>
                                     <div class="card-body pt-0 table-responsive">
