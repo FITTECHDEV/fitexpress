@@ -768,6 +768,7 @@ class ShipmentController extends Controller
 
 
     //Possible fix for any country at any given time
+
     public function getMyCurrency($data = []){
         $OriginCountry = \request()->OriginCountry;
 
@@ -1048,7 +1049,7 @@ class ShipmentController extends Controller
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        //dd($currencies);
+        dd($currencies);
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 

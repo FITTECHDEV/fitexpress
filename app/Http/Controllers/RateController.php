@@ -67,7 +67,7 @@ class RateController extends Controller
         $code = $request->code;
         $ServiceClass = $request->ServiceClass;
 
-//        dd($costorrevenue, $serviceAndProcess, $code, $ServiceClass);
+        //dd($costorrevenue, $serviceAndProcess, $code, $ServiceClass);
 
         $date = DB::select('SET NOCOUNT ON;
                                 Declare
