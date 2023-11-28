@@ -737,12 +737,41 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
-    public function getCurrency($country){
-        $country = DB::table('Cust_User')->pluck('country');
+    // public function getCurrency($country){
+    //     $country = DB::table('Cust_User')->pluck('country');
 
-        //Based on country most likely to create an export using FitExpress
-        //Can be replaced by mapping the user's office code and the country's currency
-        switch ($country) {
+    //     //Based on country most likely to create an export using FitExpress
+    //     //Can be replaced by mapping the user's office code and the country's currency
+    //     switch ($country) {
+    //         case 'Tanzania':
+    //             $currency = 'TZS';
+    //             break;
+    //         case 'Uganda':
+    //             $currency = 'UGX';
+    //             break;
+    //         case ('Rwanda'):
+    //             $currency = 'RWF';
+    //             break;
+    //         case 'Djiibouti':
+    //             $currency = 'DJF';
+    //             break;
+    //         case 'Ethopia':
+    //             $currency = 'ETB';
+    //             break;
+    //         default:
+    //             $currency = 'KES';
+    //             break;
+    //     }
+    //     //Converting the total into the local currency.
+    //     //It will only affect what is displayed to the user
+    // }
+
+
+    //Possible fix for any country at any given time
+    public function getMyCurrency($data = []){
+        $OriginCountry = \request()->OriginCountry;
+
+        switch ($OriginCountry) {
             case 'Tanzania':
                 $currency = 'TZS';
                 break;
@@ -762,15 +791,7 @@ class ShipmentController extends Controller
                 $currency = 'KES';
                 break;
         }
-        //Converting the total into the local currency.
-        //It will only affect what is displayed to the user
     }
-
-
-    //Possible fix for any country at any given time
-    // public function getCurrency($data = []){
-    //     $OriginCountry = \request()->OriginCountry;
-    // }
 
     public function getFITExpressRate($data = [], $calc = false)
     {
