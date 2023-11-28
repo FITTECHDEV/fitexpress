@@ -1315,12 +1315,10 @@
                                     <span
                                         class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
                                         Summary In 
-                                    </span> 
-                                    <span>
                                         @foreach($currencies as $currency)
                                         [{{ $currency->CurrencyCode }}]
                                         @endforeach
-                                    </span>
+                                    </span> 
                                     <div class="card-body pt-0 table-responsive">
                                         <table class="table freight table-md display responsive">
                                             <tr>
