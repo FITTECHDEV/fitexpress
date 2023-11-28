@@ -1153,7 +1153,7 @@ class ShipmentController extends Controller
                 'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
                 'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
             ])->first();
-//dd($shipment);
+        //dd($shipment);
         // create new PDF document
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -1390,7 +1390,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-//         dd($request->all(),$shipment);
+        //         dd($request->all(),$shipment);
         $authUser = Auth::user();
 
         // Authorization
@@ -1501,25 +1501,25 @@ class ShipmentController extends Controller
                 "ServiceLevel" => "",
             ]);
             // manual validation state and province
-//            $validator = Validator::make($request->input(), [
-//                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
-//                }),
-//                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-//                }),
-//                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-//                }),
-//                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-//                }),
-//            ]);
-//            if ($validator->fails()) {
-//                return redirect()->back()
-//                    ->withErrors($validator)
-//                    ->withInput();
-//            }
+        //            $validator = Validator::make($request->input(), [
+        //                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
+        //                }),
+        //                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+        //                }),
+        //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+        //                }),
+        //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+        //                }),
+        //            ]);
+        //            if ($validator->fails()) {
+        //                return redirect()->back()
+        //                    ->withErrors($validator)
+        //                    ->withInput();
+        //            }
         }
 
         $packageSummary = json_decode($request->packageSummary)[0];
