@@ -1314,7 +1314,12 @@
                                 <div class="card card-pricing popular shadow text-center px-3 mb-4">
                                 <span
                                     class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In KES</span>
+                                    Summary In </span> 
+                                    <span>
+                                        @foreach($currencies as $currency)
+                                        {{ $currency->CurrencyCode }}
+                                        @endforeach
+                                    </span>
                                     <div class="card-body pt-0 table-responsive">
                                         <table class="table freight table-md display responsive">
                                             <tr>
@@ -1687,6 +1692,9 @@
 
         /**? get user's bank charges*/
         let bank_charges = `{{ $user->bankCharges() }}`;
+
+
+
 
 
         /* $('#paymentMethod').on('change', function() {
