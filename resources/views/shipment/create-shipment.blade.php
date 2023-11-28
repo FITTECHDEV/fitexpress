@@ -101,7 +101,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="">
-                                        <label for="shippersVATNo">Shipp V.A.T No.</label>
+                                        <label for="shippersVATNo">Shipper's V.A.T No.</label>
                                         <input type="text" class="form-control form-control-sm "
                                                value="{{ old('shippersVATNo') }}" name="shippersVATNo"
                                                id="shippersVATNo"

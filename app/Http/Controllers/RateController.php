@@ -42,6 +42,7 @@ class RateController extends Controller
         return response()->json(['rate' => $rate[0], 'currencies' => $currencies]);
     }
 
+
     public function getFSCRates($filter = null, $variant = 1)
     {
         $rate = DB::select(
