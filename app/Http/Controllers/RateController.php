@@ -128,11 +128,10 @@ class RateController extends Controller
         $serviceProviders = DB::table('Cust_ServiceProvider')->get();
 
         // currency sp
-        $currencies = DB::select('SET NOCOUNT ON;
+        $currencies = DB::select('
                 Declare
-                @OfficeID as Uniqueidentifier,
-                @OfficeID = ?,
-                @Filter = ?', [auth()->user()->OfficeID, '']);
+                @OfficeID as Uniqueidentifier = Null,
+                @OfficeID = ?,', [auth()->user()->OfficeID, '']);
 
         // From date query
         $fromdate = Carbon::now()->format('Y-m-d');
