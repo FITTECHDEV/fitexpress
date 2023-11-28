@@ -1312,12 +1312,13 @@
                         <div class="col-md-6">
                             <div class="pricing card-deck flex-column flex-md-row mb-3">
                                 <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                <span
-                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In </span> 
+                                    <span
+                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
+                                        Summary In 
+                                    </span> 
                                     <span>
                                         @foreach($currencies as $currency)
-                                        {{ $currency->CurrencyCode }}
+                                        [{{ $currency->CurrencyCode }}]
                                         @endforeach
                                     </span>
                                     <div class="card-body pt-0 table-responsive">
