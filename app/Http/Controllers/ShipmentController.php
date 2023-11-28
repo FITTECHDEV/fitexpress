@@ -1051,7 +1051,9 @@ class ShipmentController extends Controller
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        dd($shipperCountry, $currencies);
+        $currency = $this->getSingleCurrency($SCMOfficeID[0]);
+
+        //dd($shipperCountry, $currencies);
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
@@ -1063,7 +1065,7 @@ class ShipmentController extends Controller
 
         return view(
             'shipment.create-shipment',
-            compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
+            compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'currency', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
         );
     }
 
@@ -1076,8 +1078,6 @@ class ShipmentController extends Controller
             $query = $var;
         }
 
-        // dd($var);
-
         //validate empty
         if (!empty($query)) {
             $response = DB::select('SET NOCOUNT ON;
@@ -1085,6 +1085,31 @@ class ShipmentController extends Controller
                 @OfficeID as Uniqueidentifier,
                 @Filter as Varchar(50)
                     Exec [dbo].[sp_CurrencyList]
+                @OfficeID = ?,
+                @Filter = ?', [$query, '']);
+        } else {
+            $response = [];
+        }
+
+        return $response;
+    }
+
+    public function getSingleCurrency($var = null)
+    {
+        $query = '';
+        if (\request()->ajax()) {
+            $query = \request()['query'];
+        } else {
+            $query = $var;
+        }
+
+        //validate empty
+        if (!empty($query)) {
+            $response = DB::select('SET NOCOUNT ON;
+                Declare
+                @OfficeID as Uniqueidentifier,
+                @Filter as Varchar(50)
+                    Exec [dbo].[sp_BaseOfficeCurrency]
                 @OfficeID = ?,
                 @Filter = ?', [$query, '']);
         } else {
