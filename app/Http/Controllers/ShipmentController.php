@@ -1046,12 +1046,12 @@ class ShipmentController extends Controller
                 Declare  @OfficeID as Varchar(50)
                 Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
 
-        //dd($shipperCountry);
+        dd($shipperCountry);
 
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        //dd($currencies);
+        dd($currencies);
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
