@@ -138,7 +138,7 @@
         <div class="col-md-2 mb-3  transparent">
             <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
                 <div class="card-body p-0">
-                    <p class="mb-1">Cancelleds </p>
+                    <p class="mb-1">Cancelled </p>
                     <p>
                         <span class="fs-30">{{ (number_format($shipments['Cancelled']) ?? 0) }}</span>
                         <span class="badge badge-secondary">({{ number_format((($shipments['Cancelled'] ?? 0)/(($total
