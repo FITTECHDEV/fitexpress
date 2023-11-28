@@ -1107,7 +1107,7 @@ class ShipmentController extends Controller
         if (!empty($query)) {
             $response = DB::select('SET NOCOUNT ON;
                 Declare
-                @OfficeID as Uniqueidentifier,
+                @OfficeID as Uniqueidentifier = Null
                 @Filter as Varchar(50)
                     Exec [dbo].[sp_BaseOfficeCurrency]
                 @OfficeID = ?,
