@@ -737,63 +737,7 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
-    // public function getCurrency($country){
-    //     $country = DB::table('Cust_User')->pluck('country');
-
-    //     //Based on country most likely to create an export using FitExpress
-    //     //Can be replaced by mapping the user's office code and the country's currency
-    //     switch ($country) {
-    //         case 'Tanzania':
-    //             $currency = 'TZS';
-    //             break;
-    //         case 'Uganda':
-    //             $currency = 'UGX';
-    //             break;
-    //         case ('Rwanda'):
-    //             $currency = 'RWF';
-    //             break;
-    //         case 'Djiibouti':
-    //             $currency = 'DJF';
-    //             break;
-    //         case 'Ethopia':
-    //             $currency = 'ETB';
-    //             break;
-    //         default:
-    //             $currency = 'KES';
-    //             break;
-    //     }
-    //     //Converting the total into the local currency.
-    //     //It will only affect what is displayed to the user
-    // }
-
-
-    //Possible fix for any country at any given time
-
-    public function getMyCurrency($data = []){
-        $OriginCountry = \request()->OriginCountry;
-
-        switch ($OriginCountry) {
-            case 'Tanzania':
-                $currency = 'TZS';
-                break;
-            case 'Uganda':
-                $currency = 'UGX';
-                break;
-            case ('Rwanda'):
-                $currency = 'RWF';
-                break;
-            case 'Djiibouti':
-                $currency = 'DJF';
-                break;
-            case 'Ethopia':
-                $currency = 'ETB';
-                break;
-            default:
-                $currency = 'KES';
-                break;
-        }
-    }
-
+    
     public function getFITExpressRate($data = [], $calc = false)
     {
         //dd($data);
@@ -1051,7 +995,10 @@ class ShipmentController extends Controller
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        $currency = $this->getSingleCurrency($SCMOfficeID[0]);
+        //$currency = $this->getSingleCurrency($SCMOfficeID[0]);
+
+        $currency = DB::select('Exec sp_BaseOfficeCurrency, Declare @OfficeID as Uniqueidentifier = Null');
+        //$currency = DB::select('exec sp_BaseOfficeCurrency("@OfficeID"), Declare @OfficeID as Uniqueidentifier = Null');
 
         //dd($shipperCountry, $currencies);
 
@@ -1094,30 +1041,25 @@ class ShipmentController extends Controller
         return $response;
     }
 
-    public function getSingleCurrency($var = null)
-    {
-        $query = '';
-        if (\request()->ajax()) {
-            $query = \request()['query'];
-        } else {
-            $query = $var;
-        }
+    // public function getSingleCurrency($value = null)
+    // {
+    //     $query = '';
+    //     if (\request()->ajax()) {
+    //         $query = \request()['query'];
+    //     } else {
+    //         $query = $value;
+    //     }
 
-        //validate empty
-        if (!empty($query)) {
-            $response = DB::select('SET NOCOUNT ON;
-                Declare
-                @OfficeID as Uniqueidentifier = Null
-                @Filter as Varchar(50)
-                    Exec [dbo].[sp_BaseOfficeCurrency]
-                @OfficeID = ?,
-                @Filter = ?', [$query, '']);
-        } else {
-            $response = [];
-        }
+    //     if (!empty($query)) {
+    //         $response = DB::select('Exec sp_BaseOfficeCurrency, Declare @OfficeID as Uniqueidentifier = Null', [$query, '']);
+    //     } else {
+    //         $response = [];
+    //     }
 
-        return $response;
-    }
+    //     return $response;
+    // }
+
+
 
     public function generateFITAWB($shipmentID, $waybillno)
     {
