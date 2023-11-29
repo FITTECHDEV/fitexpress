@@ -1316,7 +1316,7 @@
                                         class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
                                         Summary In 
                                         @foreach($currency as $curr)
-                                        [ {{ $curr->CurrencyCode }} ]
+                                        {{ $curr->BaseCurrencyCode }}
                                         @endforeach
                                     </span> 
                                     <div class="card-body pt-0 table-responsive">
@@ -1388,9 +1388,9 @@
                                                 <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
                                                 <td style="font-size:18px">
                                                     <b>
-                                                    @foreach($currency as $curr)
-                                                    [ {{ $curr->CurrencyCode }} ]
-                                                    @endforeach
+                                                        @foreach($currency as $curr)
+                                                        {{ $curr->BaseCurrencyCode }}
+                                                        @endforeach
                                                     </b>
                                                     <span
                                                         class="float-right font-weight-bold totalAmntroundTblDisp"></span>

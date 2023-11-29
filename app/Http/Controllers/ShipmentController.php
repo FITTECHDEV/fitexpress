@@ -995,10 +995,10 @@ class ShipmentController extends Controller
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
 
-        //$currency = $this->getSingleCurrency($SCMOfficeID[0]);
 
-        $currency = DB::select('Exec sp_BaseOfficeCurrency, Declare @OfficeID as Uniqueidentifier = Null');
-        //$currency = DB::select('exec sp_BaseOfficeCurrency("@OfficeID"), Declare @OfficeID as Uniqueidentifier = Null');
+        $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
+
+        //dd($currency);
 
         //dd($shipperCountry, $currencies);
 
@@ -1040,25 +1040,6 @@ class ShipmentController extends Controller
 
         return $response;
     }
-
-    // public function getSingleCurrency($value = null)
-    // {
-    //     $query = '';
-    //     if (\request()->ajax()) {
-    //         $query = \request()['query'];
-    //     } else {
-    //         $query = $value;
-    //     }
-
-    //     if (!empty($query)) {
-    //         $response = DB::select('Exec sp_BaseOfficeCurrency, Declare @OfficeID as Uniqueidentifier = Null', [$query, '']);
-    //     } else {
-    //         $response = [];
-    //     }
-
-    //     return $response;
-    // }
-
 
 
     public function generateFITAWB($shipmentID, $waybillno)
