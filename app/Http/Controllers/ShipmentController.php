@@ -747,18 +747,8 @@ class ShipmentController extends Controller
 
     public function getFITExpressRate($data = [], $calc = false)
     {
-       //$Package68Plus = 0;
-
-        // foreach ($packageDetails as $package) {
-        //     $weight = floatval($package['ChgWeight']);
-        //     if ($weight > 68) {
-        //         $Package68Plus = 1;
-        //         break;  // No need to continue checking once we find one package with weight > 68
-        //     }
-        // }
-
-        //dd($Package68Plus);
-        //dd($data);
+        $user = Auth::user();
+      
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
@@ -772,8 +762,8 @@ class ShipmentController extends Controller
             $FreightType = \request()->FreightType;
             $SurchargeCheck = \request()->surchargeCheck;
             $SurchargeType = \request()->surchargeType;
-          //  $Package68Plus = 0;
             $shipmentID = null;
+            $OfficeID = $user->OfficeID;
         } else {
             $ClientCode = $data['ClientCode'];
             $OriginCountry = $data['OriginCountry'];
@@ -788,9 +778,10 @@ class ShipmentController extends Controller
 
             $SurchargeCheck = $data['surchargeCheck'];
             $SurchargeType = $data['surchargeType'];
-          //  $Package68Plus = 0;
             $shipmentID = $data['shipmentID'] ?? null;
+            $OfficeID = $user->OfficeID;
         }
+       
         $response = DB::select(
             "SET NOCOUNT ON;
             Declare @Status as Varchar(30),
@@ -845,6 +836,7 @@ class ShipmentController extends Controller
             @SurChargeApp = ?,
             @SurChargeType = ?,
             @ShipmentID = ?,
+            @OfficeID = ?,
             @Status = @Status Output ,
             @Remark = @Remark Output,
             @FRT = @FRT Output,
@@ -931,11 +923,10 @@ class ShipmentController extends Controller
                 $FreightType,
                 $SurchargeCheck,
                 $SurchargeType,
-               // $Package68Plus,
-                $shipmentID
+                $shipmentID,
+                $OfficeID 
             ]
         );
-
         if (\request()->method() == 'GET') {
             $ajax_response = [
                 'Status' => $response[0]->Status,
@@ -952,7 +943,6 @@ class ShipmentController extends Controller
                 'ServiceProviderID' => $response[0]->ServiceProviderID,
                 'ShipType' => $response[0]->ShipType // PRIORITY or ECONOMY
             ];
-
             return response()->json($ajax_response);
         }
         return $response;
