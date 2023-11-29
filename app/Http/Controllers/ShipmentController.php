@@ -1296,6 +1296,7 @@ class ShipmentController extends Controller
         $local_file_path = storage_path() . '/invoices/' . $local_awb_file_name;
         // Close and output PDF document
         $pdf->Output($local_file_path, 'F');
+//Hard Coded Kenyan KES
         // upload file to azure
         Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
         // delete local path
@@ -1311,6 +1312,7 @@ class ShipmentController extends Controller
 
         ]);
 
+//Hard Coded Kenyan KES
         // update packages
         DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipmentID)->update([
             'AWBFilePath' => 'KE-UPS/AWB/' . $local_awb_file_name,
@@ -2755,7 +2757,7 @@ class ShipmentController extends Controller
 
 
         $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])->first();
-//        dd($invoiceShipmentData, $payment);
+        dd($invoiceShipmentData, $payment);
         $receipt_no = ($payment->ReceiptNo == '') ? $payment->generateReceiptNo() : $payment->ReceiptNo;
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
 
