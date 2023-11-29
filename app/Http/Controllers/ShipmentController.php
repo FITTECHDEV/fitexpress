@@ -63,10 +63,19 @@ class ShipmentController extends Controller
     protected $upsLoginPassword;
     protected $upsApiID;
 
+    // Fetch the Skynet API base URL from the .env file
+    private $apiBaseUrl;
+
+    // Fetch the Skynet API key from the .env file
+    private $apiKey;
+
     public function __construct()
     {
         $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
         $this->SysCountryCode = Session::get('SysCountryCode');
+
+        $this->apiBaseUrl = env('SKYNET_BASE_URL');
+        $this->apiKey = env('SKYNET_API_KEY');
     }
 
     /**
@@ -747,17 +756,7 @@ class ShipmentController extends Controller
 
     public function getFITExpressRate($data = [], $calc = false)
     {
-       //$Package68Plus = 0;
 
-        // foreach ($packageDetails as $package) {
-        //     $weight = floatval($package['ChgWeight']);
-        //     if ($weight > 68) {
-        //         $Package68Plus = 1;
-        //         break;  // No need to continue checking once we find one package with weight > 68
-        //     }
-        // }
-
-        //dd($Package68Plus);
         //dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
@@ -772,7 +771,7 @@ class ShipmentController extends Controller
             $FreightType = \request()->FreightType;
             $SurchargeCheck = \request()->surchargeCheck;
             $SurchargeType = \request()->surchargeType;
-          //  $Package68Plus = 0;
+
             $shipmentID = null;
         } else {
             $ClientCode = $data['ClientCode'];
@@ -785,10 +784,8 @@ class ShipmentController extends Controller
             $DeclaredValueCurr = $data['DeclaredValueCurr'];
             $ChargeType = $data['ChargeType'];
             $FreightType = $data['FreightType'];
-
             $SurchargeCheck = $data['surchargeCheck'];
             $SurchargeType = $data['surchargeType'];
-          //  $Package68Plus = 0;
             $shipmentID = $data['shipmentID'] ?? null;
         }
         $response = DB::select(
@@ -931,7 +928,6 @@ class ShipmentController extends Controller
                 $FreightType,
                 $SurchargeCheck,
                 $SurchargeType,
-               // $Package68Plus,
                 $shipmentID
             ]
         );
@@ -2124,6 +2120,9 @@ class ShipmentController extends Controller
             case 'UPS':
                 return $this->processShipmentUPS($shipment->id);
                 break;
+            case 'SKY':
+                return $this->processShipmentSKYNet($shipment);
+                break;
             default:
                 return [false, 'Service Provider Not Found.', null];
                 break;
@@ -2306,6 +2305,82 @@ class ShipmentController extends Controller
 
         return $fedex->processShipmentFedex($shipment, $shipmentPackages, $waybillNo);
     }
+
+    //SKYNET Function
+    public function processShipmentSKYNet($shipment){
+
+
+        // Step 2: Execute SKYNET stored procedure to get JSON payload
+        // $jsonPayload = $this->executeSKYNETStoredProcedure($shipment->Id);
+        $shipmentId = $shipment->Id;
+        $result = $this->executeSKYNETStoredProcedure($shipmentId);
+
+
+        // Check for failure in the stored procedure execution
+        if ($result['status'] === 'Failed') {
+            return [false, 'Failed to retrieve SKYNET payload', $shipment->Id];
+        }
+
+        // Extract the JSON payload from the stored procedure result
+        $jsonPayload = $result['jsonQuery'];
+        dd($jsonPayload);
+        // Step 4: Make HTTP request to SKYNET API
+
+         // Make a POST request to the Skynet API with the retrieved payload
+         $endpoint = '/shipments';
+         $apiUrl = $this->apiBaseUrl . $endpoint;
+
+        $headers = [
+            'Content-Type' => 'application/json',
+            'Authorization' => 'Bearer ' . $this->apiKey,
+        ];
+
+
+        $response = Http::withHeaders($headers)->post($apiUrl, $jsonPayload, true);
+
+        // Check for HTTP request success
+        if ($response->successful()) {
+            $responseData = $response->json();
+
+            // Check for success or failure in SKYNET API response
+            if (isset($responseData['success']) && $responseData['success']) {
+                return [true, 'Shipment processed successfully', $shipment->Id];
+            } else {
+                return [false, 'Failed to process shipment. SKYNET API response: ' . json_encode($responseData), $shipment->Id];
+            }
+        } else {
+            return [false, 'Failed to make HTTP request to SKYNET API', $shipment->Id];
+        }
+
+
+    }
+
+    private function executeSKYNETStoredProcedure($shipmentId)
+    {
+        $result = DB::select('
+            DECLARE @return_value int,
+                    @Status varchar(10),
+                    @Remark varchar(100),
+                    @JsonQuery nvarchar(max)
+
+            EXEC @return_value = [FITSYSUAT].[dbo].[sp_SkyNetShipmentJson]
+                @ShipmentID = ?,
+                @Status = @Status OUTPUT,
+                @Remark = @Remark OUTPUT,
+                @JsonQuery = @JsonQuery OUTPUT
+
+            SELECT @Status as Status, @Remark as Remark, @JsonQuery as JsonQuery, @return_value as ReturnValue
+        ', [$shipmentId]);
+
+        // The result will contain the output parameters
+        $status = $result[0]->Status;
+        $remark = $result[0]->Remark;
+        $jsonQuery = $result[0]->JsonQuery;
+        $returnValue = $result[0]->ReturnValue;
+
+        return response()->json(['status' => $status, 'remark' => $remark, 'jsonQuery' => $jsonQuery, 'returnValue' => $returnValue], 200);
+    }
+
 
     public function processShipmentUPS($shipment = null)
     {

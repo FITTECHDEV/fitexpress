@@ -471,7 +471,7 @@
             console.log(data);
             let id = $('#UpdateUserID').val();
             $.ajax({
-                url: 'settings/' + id,
+                url: id,
                 type: 'POST',
                 datatype: 'json',
                 "data": data,
