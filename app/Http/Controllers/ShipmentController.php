@@ -2355,8 +2355,23 @@ class ShipmentController extends Controller
                 $labelUrl = $responseData[0]['LabelURL'];
 
                 $labelContent = Http::get($labelUrl)->body();
-                // dd($labelContent);
+
+                $document_name = $shipmentNumber . '-SKYnet-AWB.pdf';
+                $local_path = storage_path() . '/labels/' . $document_name;
+
+                file_put_contents($local_path, $labelContent);
+
+                $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
+
+                try {
+                    Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
+                } catch (Exception $ex) {
+                    Log::warning($ex->getMessage());
+                    return [false, $ex->getMessage(), null];
+                }
+
                 
+
                 return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
             } else {
                 // Unexpected response format
