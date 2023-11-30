@@ -196,7 +196,7 @@ function packageSummary() {
         'totalDeclaredValue': totalDeclaredValue,
         'isInsured': isInsured > 0 ? 1 : 0,
         // By Amay - 23-11-2023 replace getDocumentType --> getServiceClass
-        'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getDocumentType(totalChargeableWeight), 
+        'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getDocumentType(totalChargeableWeight),
         //'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
     });
     console.log(package_summary);
@@ -477,18 +477,6 @@ function getDocumentType(pkgWeight) {
     let packageType = $('#packageType option:selected').val();
     let prio_eco = $('#serviceClassToggle option:selected').val();
 
-    // console.log( 'Inside getDocumentType ' + prio_eco);
-    // console.log('Inside getDocumentType ' + packageType);
-    // if ((packageType == '02')) {
-    //     return ['ExpSaver', 'Non-Document'];
-    // }
-
-    // if ((pkgWeight <= 0.5) && (packageType == '01')) {
-    //     return ['ExpSaverL', 'Letter']; /*letter*/
-    // } else if ((packageType == '01') && ((pkgWeight > 0.5) && (pkgWeight <= 5))) {
-    //     return ['ExpSaverD', 'Document']; /*document*/
-    // }
-
     if (packageType == '01' && prio_eco == 'PRIORITY') {// letter & priority
         //sc = 'ExpSaverL';
         return ['ExpSaverL', 'Letter'];
@@ -508,8 +496,7 @@ function getDocumentType(pkgWeight) {
         //sc = 'ExpSaverEO';
         return ['ExpSaverEO', 'Non-Document'];
     }
-    
-    //return sc;
+
 }
 
 
@@ -1101,7 +1088,7 @@ $(() => {
         data.ServiceClass = svc;
 
         $('#smartwizard').smartWizard("loader", "show");
-        
+
         packageSummary();
         return get_fit_express_rates(data);
         // if (!rate_results) {

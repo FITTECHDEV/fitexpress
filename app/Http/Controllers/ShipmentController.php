@@ -76,6 +76,8 @@ class ShipmentController extends Controller
 
         $this->apiBaseUrl = env('SKYNET_BASE_URL');
         $this->apiKey = env('SKYNET_API_KEY');
+
+        // dd($this->apiBaseUrl, $this->apiKey);
     }
 
     /**
@@ -771,7 +773,6 @@ class ShipmentController extends Controller
             $FreightType = \request()->FreightType;
             $SurchargeCheck = \request()->surchargeCheck;
             $SurchargeType = \request()->surchargeType;
-          //  $Package68Plus = 0;
             $shipmentID = null;
             $OfficeID = $user->OfficeID;
         } else {
@@ -785,6 +786,7 @@ class ShipmentController extends Controller
             $DeclaredValueCurr = $data['DeclaredValueCurr'];
             $ChargeType = $data['ChargeType'];
             $FreightType = $data['FreightType'];
+
             $SurchargeCheck = $data['surchargeCheck'];
             $SurchargeType = $data['surchargeType'];
             $shipmentID = $data['shipmentID'] ?? null;
@@ -932,8 +934,8 @@ class ShipmentController extends Controller
                 $FreightType,
                 $SurchargeCheck,
                 $SurchargeType,
-               // $Package68Plus,
-                $shipmentID
+                $shipmentID,
+                $OfficeID
             ]
         );
         if (\request()->method() == 'GET') {
@@ -2314,7 +2316,6 @@ class ShipmentController extends Controller
 
 
         // Step 2: Execute SKYNET stored procedure to get JSON payload
-        // $jsonPayload = $this->executeSKYNETStoredProcedure($shipment->Id);
         $shipmentId = $shipment->Id;
         $result = $this->executeSKYNETStoredProcedure($shipmentId);
 
@@ -2326,35 +2327,45 @@ class ShipmentController extends Controller
 
         // Extract the JSON payload from the stored procedure result
         $jsonPayload = $result['jsonQuery'];
-        dd($jsonPayload);
-        // Step 4: Make HTTP request to SKYNET API
+
+        // Decode the JSON string to convert it into an array
+        $dataArray = json_decode($jsonPayload, true);
+
 
          // Make a POST request to the Skynet API with the retrieved payload
          $endpoint = '/shipments';
          $apiUrl = $this->apiBaseUrl . $endpoint;
 
-        $headers = [
+         $headers = [
             'Content-Type' => 'application/json',
-            'Authorization' => 'Bearer ' . $this->apiKey,
+            'Token' => $this->apiKey,
         ];
 
 
-        $response = Http::withHeaders($headers)->post($apiUrl, $jsonPayload, true);
-
+        $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
+        // dd($response->body());
         // Check for HTTP request success
         if ($response->successful()) {
             $responseData = $response->json();
 
-            // Check for success or failure in SKYNET API response
-            if (isset($responseData['success']) && $responseData['success']) {
-                return [true, 'Shipment processed successfully', $shipment->Id];
+            // Check for success in SKYNET API response
+            if (isset($responseData[0]['ShipmentNumber']) && !empty($responseData[0]['ShipmentNumber'])) {
+                // Shipment processed successfully
+                $shipmentNumber = $responseData[0]['ShipmentNumber'];
+                $labelUrl = $responseData[0]['LabelURL'];
+
+                $labelContent = Http::get($labelUrl)->body();
+                // dd($labelContent);
+                
+                return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
             } else {
-                return [false, 'Failed to process shipment. SKYNET API response: ' . json_encode($responseData), $shipment->Id];
+                // Unexpected response format
+                return [false, 'Unexpected response format. SKYNET API response: ' . json_encode($responseData), $shipment->Id];
             }
         } else {
+            // Failed HTTP request
             return [false, 'Failed to make HTTP request to SKYNET API', $shipment->Id];
         }
-
 
     }
 
@@ -2381,7 +2392,7 @@ class ShipmentController extends Controller
         $jsonQuery = $result[0]->JsonQuery;
         $returnValue = $result[0]->ReturnValue;
 
-        return response()->json(['status' => $status, 'remark' => $remark, 'jsonQuery' => $jsonQuery, 'returnValue' => $returnValue], 200);
+        return ['status' => $status, 'remark' => $remark, 'jsonQuery' => $jsonQuery, 'returnValue' => $returnValue];
     }
 
 
