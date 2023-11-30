@@ -2311,7 +2311,7 @@ class ShipmentController extends Controller
         return $fedex->processShipmentFedex($shipment, $shipmentPackages, $waybillNo);
     }
 
-    //SKYNET Function
+    // Function to Submit Shipment to SKYNET
     public function processShipmentSKYNet($shipment){
 
 
@@ -2343,7 +2343,7 @@ class ShipmentController extends Controller
 
 
         $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
-        // dd($response->body());
+
         // Check for HTTP request success
         if ($response->successful()) {
             $responseData = $response->json();
@@ -2370,7 +2370,38 @@ class ShipmentController extends Controller
                     return [false, $ex->getMessage(), null];
                 }
 
-                
+
+                $this->processDocument([
+                    'shipmentID' => $shipment->Id,
+                    'pkgId' => $shipment->Id,
+                    'description' => 'SkyNetAWB',
+                    'documentName' => $document_name,
+                    'documentPath' => $remoteFilePath,
+                    'user' => Auth::user()->full_name,
+                ]);
+
+                $call_response = json_encode($responseData);
+
+                if(isset($responseData[0]['ShipmentNumber']) && !empty($responseData[0]['ShipmentNumber'])){
+                    // save the shipment response and no
+                    FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
+                        'UPSTrackingNo' => $shipmentNumber,
+                        'ShipmentStatus' => 'Submitted',
+                        'ProcessingStatus' => 'Processed',
+                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ShipmentDataSent' => json_encode($jsonPayload),
+                        'ZPLFileString' => $call_response,
+                    ]);
+                }
+
+                // update packages
+                DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
+                    'AWBFilePath' => 'KE-UPS/AWB/' . $document_name,
+                    'PackageTrackingNo' => $shipmentNumber,
+                    'AWBFileName' => $document_name
+                ]);
+
+                FacadesFile::delete($local_path);
 
                 return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
             } else {
@@ -2384,6 +2415,7 @@ class ShipmentController extends Controller
 
     }
 
+    //SKYNET Stored Procedure
     private function executeSKYNETStoredProcedure($shipmentId)
     {
         $result = DB::select('
