@@ -51,6 +51,7 @@ use Ups\Entity\ShipmentTotalWeight;
 use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
+use Illuminate\Support\Facades\File as FacadesFile;
 
 
 class ShipmentController extends Controller
