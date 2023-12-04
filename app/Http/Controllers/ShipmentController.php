@@ -2919,7 +2919,7 @@ class ShipmentController extends Controller
 
 
         $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])->first();
-        dd($invoiceShipmentData, $payment);
+        // dd($invoiceShipmentData, $payment);
         $receipt_no = ($payment->ReceiptNo == '') ? $payment->generateReceiptNo() : $payment->ReceiptNo;
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
 
@@ -3358,7 +3358,7 @@ class ShipmentController extends Controller
                 );
                 // response object
                 $response_obj = $response->object();
-                    dd($tracking_data,$response_obj);
+                    // dd($tracking_data,$response_obj);
                 // error response
                 if (isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)) {
                     $title = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code;
