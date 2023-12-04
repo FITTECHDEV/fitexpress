@@ -61,6 +61,8 @@ Route::get('cache', function () {
 
 Route::get('/', [App\Http\Controllers\ShipmentController::class, 'index'])->name('home');
 Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->middleware('IsActive');
+Route::get('/pdf-viewer', [App\Http\Controllers\ShipmentController::class, 'generateAWBPDF']);
+Route::get('/pdf-download', [App\Http\Controllers\ShipmentController::class, 'downloadAWBPDF'])->name('downloadpdf');
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
 
@@ -103,6 +105,7 @@ Route::get('/scm-dashboard', [SCMController::class, 'index'])->name('scm_dashboa
 Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_data')->middleware(['auth']);
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
+
 
 Route::get('/bill/{id}', [SCMController::class, 'bill'])->middleware(['auth', 'web','signed'])->name('bill');
 Route::post('/push-scm/{id}', [SCMController::class, 'pushSCM'])->middleware(['auth', 'web'])->name('push-scm');
@@ -421,6 +424,8 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('/cancel/shipment', [ShipmentController::class, 'cancelShipment']);
 
     Route::post('/confirm/manual/waybillid', [ShipmentController::class, 'confirmLocalWaybilID'])->name('validate.manualWaybill');
+
+    
 
     Route::post(
         '/whatsapp',
