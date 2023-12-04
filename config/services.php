@@ -36,5 +36,11 @@ return [
         'whatsapp_from' => env('TWILIO_WHATSAPP_FROM')
     ],
 
+    'skynet' => [
+        'base_url' => env('SKYNET_BASE_URL'),
+        'api_key' => env('SKYNET_API_KEY'),
+    ],
+
+
 
 ];
