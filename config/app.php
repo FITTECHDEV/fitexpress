@@ -163,7 +163,7 @@ return [
         Illuminate\Translation\TranslationServiceProvider::class,
         Illuminate\Validation\ValidationServiceProvider::class,
         Illuminate\View\ViewServiceProvider::class,
-        Stimulsoft\Laravel\StiServiceProvider::class,
+        // Stimulsoft\Laravel\StiServiceProvider::class,
 
         /*
          * Package Service Providers...
