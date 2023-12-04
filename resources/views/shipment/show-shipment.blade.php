@@ -847,7 +847,12 @@
                     <div class="col col-sm-12 col-md-6">
                         <div class="pricing card-deck flex-column flex-md-row ">
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary In KES</span>
+                                <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">
+                                    Payment Summary In
+                                        @foreach($currency as $curr)
+                                        {{ $curr->BaseCurrencyCode }}
+                                        @endforeach
+                                </span>
                                 <div class="card-body pt-0 table-responsive">
                                     <table class="table freight display responsive table-md">
                                         <tr>
@@ -949,8 +954,10 @@
                                             <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
                                             <td style="font-size:18px" class="float-right font-weight-bold">
                                                 {{-- <span class="float-right font-weight-bold totalAmntroundTblDisp"
-                                                    style="font-size:18px"> --}}
-                                                KES
+                                                    style="font-size:18px"> --}} 
+                                                @foreach($currency as $curr)
+                                                {{ $curr->BaseCurrencyCode }}
+                                                @endforeach
                                                 <?php
                                                 //   echo  ($payment_details->RoundoffBase,2) + number_format($payment_details->AmtPaid,2);
                                                 echo number_format((float)$payment_details->NetPayable, 2);

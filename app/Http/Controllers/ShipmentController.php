@@ -758,8 +758,7 @@ class ShipmentController extends Controller
 
     public function getFITExpressRate($data = [], $calc = false)
     {
-        $user = Auth::user();
-
+        //dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
@@ -1180,140 +1179,94 @@ class ShipmentController extends Controller
         );
         $sl_arr = explode('_', $shipment->ServiceLevel);
         $service_class = in_array('ECONOMY', $sl_arr) ? 'ECONOMY' : 'PRIORITY';
-        // dd($shipment, $service_class);
+        //dd($shipment, $service_class);
 
         $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
         $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
-        <table style="margin-bottom: 0px;">
-            <tr>
-                <td><img src="/images/logo2.jpg" height="74" alt="" style="margin-top: 5px"></td>
-                <td></td>
-                <td style="text-align:center"><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
-            </tr>
-        </table>
-        <table border="1" cellspacing="0" cellpadding="2">
-            <tr bgcolor="#cccccc">
-                <td colspan="2" align="center"> FROM (SHIPPER)</td>
-                <td colspan="2" align="center"> To (RECEIVER)</td>
-            </tr>
-            <tr>
-                <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
-                <td><b>Service: </b> ' . $service_type . ' | ' . $service_class . ' </td>
-                <td><b>Account No:.</b> </td>
-                <td><b>Ref:.</b> ' . $awb_number . '</td>
-            </tr>
-            <tr>
-                <td><b>Name: </b>' . $shipment->ShipFromAttentionName . '</td>
-                <td><b>Phone: </b>' . $shipment->ShipFromContactPhoneNo . '</td>
-                <td><b>Name: </b>' . $shipment->ShipToAttentionName . '</td>
-                <td><b>Phone: </b>' . $shipment->ShipToContactPhoneNo . '</td>
-            </tr>
-            <tr>
-                <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
-                        ' . $shipment->ShipFromCompanyName . '<br>
-                        ' . $shipment->ShipFromAddressLine1 . '<br> ' . $shipment->ShipFromAddressLine2 . ' ' .
-            $shipment->ShipFromCity . '
-                        <br> </span>
-                    Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Country: <br>
-                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipFromProvince)) . '
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
 
-                </td>
-                <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
-                        ' . $shipment->ShipToCompanyName . '<br>
-                        ' . $shipment->ShipToAddressLine1 . '<br> ' . $shipment->ShipToAddressLine2 . ' ' .
-            $shipment->ShipToCity . '<br> </span>
-                    Zip Code:
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Country: <br>
-                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipToProvince)) . '
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
-                </td>
-            </tr>
+        <table style="font-size:10px;padding-top: 2px;padding-left: 2px; margin: 2px;  height: 80px;">
             <tr>
-                <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
-                <td width="">
-                    <table>
-                        <tr border="1">
-                            <td style="border-right: 1px solid black;">Packages: ' . $shipment->TotalPackages . '</td>
-                            <td style="">Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2"><b>Declared Value: </b>
-                    ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
-                number_format($shipment->DeclaredValue, 2) . '/-') .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
-                        ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
-                            checked="' . ($shipment->IsInsured ? " checked" : "") . '" readonly="true" /> </td>
-            <td width=""></td>
-        </tr>
-        <tr>
-            <th colspan="2" bgcolor="#cccccc" align="center"> Sender\' s Authorization and Signature</th>
-                <th colspan="" bgcolor="#cccccc" align="center"> Terms & Conditions</th>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <table cellspacing="0" cellpadding="">
-                        <tr>
-                            <td colspan="2" align="" style="font-size: 8px;">
-                                I/We agree to Freight In Time\'s Standard Terms and Conditions that apply to this shipment.<br>
-                                I/We understand that Freight In Time does not transport cash or dengerous goods.<br>
-                                I/We authorize Freight In Time to act as forwading agent for export control and customs purposes.
-                            </td>
-                        </tr>
+                <td>
+                    <table style="margin-right: 100px;">
                         <tr>
                             <td>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <hr style="width: 80%">
-                                <br>
-                                Signature
-                            </td>
-                            <td>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>&nbsp;&nbsp;' . date('d-m-Y') . '<br>
-                                Shipment Date
+                                <img src="/images/logo2.jpg" alt="" style="padding-top: 10px">
                             </td>
                         </tr>
                     </table>
                 </td>
                 <td>
-                    1. PIN NO: P051124154Q <br>
-                    2. Payments are due on demand <br>
-                    3. Without prejudice all overdue accounts will attract an interest of<br> 2% P.M. from the date of
-                    default until the account is fully settled. <br>
-                    4. All transactions accepted without obligation and are subject to our<br> standard trading
-                    conditions (Available on request). <br>
-                    5. Invoice / Receipt disputes must be communicated, in writing,<br> within (14) days of receipt.
-                    <br>
-                    6. E. & O. E. <br>
-                    7.Detailed T&C is available on request.
+                    <table style="margin-right: 30px; width: 280px; text-align: right;">
+                        <tr>
+                            <td>
+                                <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
+                                Track your shipment online on <br>
+                                www.freight In Time.com <br>
+                            </td>
+                            <td>
+                                <table style="border: 1px solid black; margin-right: 2px; width: 60px; text-align: center;">
+                                    <tr>
+                                        <td>
+                                            <table style="border-bottom: 1px solid black; margin: 0px;  width: 50px;">
+                                                <tr>
+                                                    <td>
+                                                        <h6>ORG. STN </h6>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <table style="margin: 0px;">
+                                                <tr>
+                                                    <td>
+                                                        <h6>DATA</h6>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td>
+                                <table style="border: 1px solid black; margin-right: 2px; width: 60px;  text-align: center;">
+                                    <tr>
+                                        <td>
+                                            <table style="border-bottom: 1px solid black; margin: 0px;  width: 50px;">
+                                                <tr>
+                                                    <td>
+                                                        <h6>ORG. STN </h6>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <table style="margin: 0px;">
+                                                <tr>
+                                                    <td>
+                                                        <h6>DATA</h6>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    <table style="margin-left: 20px; width: 60px; text-align: center;">
+                        <tr>
+                            <td>
+                                <h3> BarCode Test</h3>
+                            </td>
+                        </tr>
+                    </table>
                 </td>
             </tr>
-        </table>';
+        </table>
+
+        ';
+
+
 
         // <img src="/images/ups/LOGO_S.gif" alt="">
         // output the HTML content
@@ -1323,7 +1276,7 @@ class ShipmentController extends Controller
         $local_file_path = storage_path() . '/invoices/' . $local_awb_file_name;
         // Close and output PDF document
         $pdf->Output($local_file_path, 'F');
-//Hard Coded Kenyan KES
+        //Hard Coded Kenyan KES
         // upload file to azure
         Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
         // delete local path
@@ -1339,7 +1292,6 @@ class ShipmentController extends Controller
 
         ]);
 
-//Hard Coded Kenyan KES
         // update packages
         DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipmentID)->update([
             'AWBFilePath' => 'KE-UPS/AWB/' . $local_awb_file_name,
@@ -1360,6 +1312,85 @@ class ShipmentController extends Controller
 
         return [true, 'FIT AWB Created', $awb_number];
     }
+
+
+    public function generateAWBPDF($shipmentID=null){
+        //$pdf = PDFNew::loadview('shipment.shipment-pdf');
+        //return $pdf->download('report.pdf');
+        $shipment = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
+            $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
+            $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
+        })->join('FIT_ExpressPartyDetails AS ST', function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        })->join('FIT_ExpressPaymentDetails AS PD', function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        })->join('FIT_ExpressProductDetails AS PRD', function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        })
+            ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
+            ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+            ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
+            ->where('FIT_ExpressShipmentInfo.IsActive', 1)
+            ->whereNull('PRD.DeletedOn')
+            ->where('PRD.IsDeleted', 0)
+            ->where('PRD.IsActive', 1)
+            ->select([
+                'FIT_ExpressShipmentInfo.ShipmentReferenceNo1 as ShipmentReferenceNo1',
+                'FIT_ExpressShipmentInfo.UPSShipmentNo as UPSShipmentNo',
+                'FIT_ExpressShipmentInfo.ShipmentReferenceNo2 as ShipmentReferenceNo2',
+                'FIT_ExpressShipmentInfo.GoodDescription as GoodsDescription',
+                'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
+                'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
+                'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
+                'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
+                'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
+                'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel',
+                'FIT_ExpressShipmentInfo.ServiceType as ServiceType',
+                'SF.CompanyName           AS ShipFromCompanyName',
+                // 'SF.CompanyName           AS ShipFromCompanyName',
+                'SF.ShipFromAttentionName AS ShipFromAttentionName',
+                'SF.AddressLine1          AS ShipFromAddressLine1',
+                'SF.AddressLine2          AS ShipFromAddressLine2',
+                'SF.PinCode               AS ShipFromPinCode',
+                'SF.City                  AS ShipFromCity',
+                'SF.Province          AS ShipFromProvince',
+                'SF.ProvinceCode          AS ShipFromProvinceCode',
+                'SF.CountryCode           AS ShipFromCountryCode',
+                'SF.Country           AS ShipFromCountry',
+                'SF.ContractEmailID       AS ShipFromContractEmailID',
+                'SF.ContactPhoneNoCode    AS ShipFromContactPhoneNoCode',
+                'SF.ContactPhoneNo        AS ShipFromContactPhoneNo',
+                'ST.CompanyName           AS ShipToCompanyName',
+                // 'ST.CompanyName           AS ShipToCompanyName',
+                'ST.ShipFromAttentionName AS ShipToAttentionName',
+                'ST.AddressLine1          AS ShipToAddressLine1',
+                'ST.AddressLine2          AS ShipToAddressLine2',
+                'ST.PinCode               AS ShipToPinCode',
+                'ST.City                  AS ShipToCity',
+                'ST.Province          AS ShipToProvince',
+                'ST.ProvinceCode          AS ShipToProvinceCode',
+                'ST.Country           AS ShipToCountry',
+                'ST.CountryCode           AS ShipToCountryCode',
+                'ST.ContractEmailID       AS ShipToContractEmailID',
+                'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
+                'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+            ])->first();
+
+            $attentionName = $shipment->ShipFromAttentionName; 
+        return view('shipment.shipment-pdf', compact('attentionName'));
+    }
+
+    public function downloadAWBPDF(){
+
+        $pdf = PDFNew::loadview('shipment.shipment-pdf')->setPaper('a5', 'landscape');
+        return Pdf::loadFile(public_path().'/shipment.shipment-pdf')->save('/path-to/my_stored_file.pdf')->stream('download.pdf');
+        return $pdf->download('report.pdf');
+        //return view('shipment.shipment-pdf');
+    }
+
+
+
 
     /**
      * Update the specified resource in storage.
@@ -3225,6 +3256,7 @@ class ShipmentController extends Controller
 
 
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
+        $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
         $cancelShipmentReasons = [];
         if ($view == 'shipment.show-shipment') {
             $cancelShipmentReasons = DB::table('Cust_ReasonMaster')
@@ -3246,7 +3278,7 @@ class ShipmentController extends Controller
                 Declare  @Filter as Varchar(50)
                 Exec sp_LocalLocationList @Filter = ?', ['']);
         });
-//        $serviceProviderList = FIT_ExpressServiceProvider::all();
+        //        $serviceProviderList = FIT_ExpressServiceProvider::all();
         $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $shipment_package->ServiceType]);
 
         $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
@@ -3261,6 +3293,7 @@ class ShipmentController extends Controller
                 'shipment_documents',
                 'shipperCountry',
                 'currencies',
+                'currency',
                 'countries',
                 'shipment_package',
                 'payment_details',
