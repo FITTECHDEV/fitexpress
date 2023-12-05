@@ -1900,36 +1900,137 @@ class ShipmentController extends Controller
                 <td>
                     <table>
                         <th>
-                            FiT Express Conditions of Carriage: Terms and Conditions
+                            FiT Express Conditions of Carriage: Terms and Conditions <br>
                         </th>
                         <tr>
                             <td>
-                                When procuring FiT Express’s services, you, as “Customer”, agree, on your behalf and on behalf of the receiver of the Shipment (“Consignee”)
-                                and any third party with an interest in the Shipment that the terms and conditions under this agreement will apply. <br>
+                                1. When procuring FiT Express’s services, you, as “Customer”, agree, on your behalf and on behalf of the receiver of the Shipment (“Consignee”)
+                                    and any third party with an interest in the Shipment that the terms and conditions under this agreement will apply. <br>
 
-                                $npsb 1. “Shipment” means all documents or parcels that travel under one waybill and which may be carried by any means FiT Express chooses,
-                                including air, road or any other carrier.<br>
+                                    &nbsp; 1. “Shipment” means all documents or parcels that travel under one waybill and which may be carried by any means FiT Express chooses,
+                                    including air, road or any other carrier.<br>
 
-                                2. A “waybill” will include any Shipment identifier or document produced by FiT Express or Customer automated systems such as a label,
-                                barcode, waybill or consignment note as well as any electronic version thereof. Customer understands and agrees that a Shipment will be
-                                subject to the Conditions of Carriage appearing on the face and the reverse sides of the waybill. <br>
+                                    &nbsp; 2. A “waybill” will include any Shipment identifier or document produced by FiT Express or Customer automated systems such as a label,
+                                    barcode, waybill or consignment note as well as any electronic version thereof. Customer understands and agrees that a Shipment will be
+                                    subject to the Conditions of Carriage appearing on the face and the reverse sides of the waybill. <br>
 
-                                3. “FiT Express” means all operating divisions and subsidiary under the FiT Group<br>
+                                    &nbsp; 3. “FiT Express” means all operating divisions and subsidiary under the FiT Group<br>
+
+                                    &nbsp; 4. FiT Express reserves the right to refuse any documents or parcels from any person, firm, or company at its own discretion. <br>
+
+                                    &nbsp; 5. FiT Express reserves the right to transport the Shipment by any route and procedure and by successive carriers and according to its own
+                                        handling, storage and transportation methods. <br>
+
+                                2. <b>Prohibited Shipments </b>
+
+                                    &nbsp; Customer undertakes to ensure that a Shipment handled by FiT Express will not contain: (a) anything that cannot be transported safely or
+                                    legally; (b) anything that is prohibited by any law, regulation, or statute; (c) bullion, currency, dangerous/hazardous shipment, combustible
+                                    materials, drugs/narcotics, and will at all names comply with FiT Express’s Dangerous Goods policy[1]; (d) negotiable instruments in bearer
+                                    form like bearer cheques/drafts, money orders, promissory notes, bearer bonds, bearer share certificates, stamps, open tickets, uncashed
+                                    travelers` cheques, credit cards, or SIM cards (but not including gift cards); (e) contrary to the customs and practices of the destination country. <br>
+
+                                3. Inspection <br>
+
+                                    &nbsp; FiT Express reserves the right, but not the obligation, to open and inspect a Shipment without notice for safety, security, customs or other
+                                    regulatory reasons.<br>
+
+                                4. Packaging <br>
+
+                                    &nbsp; The packaging of the Shipment is Customer’s sole responsibility, including the placing of the goods or documents in any container which may
+                                    be supplied to Customer by FiT Express.FiT Express does not accept any responsibility for loss or damage to Shipment arising from inadequate
+                                    or inappropriate packaging.FiT Express will not be liable for delay in delivery resulting from Customer’s failure to comply with its obligations
+                                    in this respect. <br>
+
+                                5. Customs <br>
+                                    &nbsp; FiT Express may perform the following ativities on behalf of Customer and/or Consignee in order to provide the services:
+                                    1. Complete any document, amend product or service codes, and pay any duties or taxes required under applicable laws and regulations
+                                    (“Customs Duties”), and <br>
+                                    2. Act as Customer’s forwarding agent for customs and export control purposes and as Consignee solely for the purpose of designating a
+                                    customs broker to perform customs clearance and entry. Customer will provide FiT Express with all necessary documentation and fulfill
+                                    all procedural requirements to expedite clearance of the Shipments as may be required by FiT Express. Customer will declare to FiT Express
+                                    the contents and actual value of each Shipment before such Shipments are collected by FiT Express. Customer will be solely liable for any
+                                    mis-declaration of the Shipment. <br>
+                                6. Limitation of Liability <br>
+                                    &nbsp;Subject to Clauses 2 and 6 hereof: <br>
+                                    &nbsp; 1. FiT Express will be responsible for Customer’s shipment only while it is within FiT Express’s custody and control.FiT Express will not be
+                                    liable for loss or damage of a Shipment while Shipment is out of FiT Express’s custody or control.FiT Express’S LIABILITY IS IN ANY EVENT
+                                    LIMITED TO ONE HUNDRED DOLLARS (US$100) or its equivalent per Shipment unless a higher value is declared on the waybill at the time
+                                    of tender and an additional charge is paid for, as assessed and determined by FiT Express, for each One Hundred Dollars (US$100) or fraction
+                                    thereof, by which the insured value designated by Customer on the waybill exceeds One Hundred Dollars (US$100) per Shipment. <br>
+                                    &nbsp; 2. Notwithstanding the foregoing, should Customer, at the time of tender, declare a higher value than One Hundred Dollars (US$100.00) on
+                                    the waybill, FiT Express’s liability will in any event be limited to the lower of the insured value or the amount of any loss or damage actually
+                                    sustained by Customer. <br>
+                                    &nbsp; 3. The actual value of a Shipment will be ascertained by reference to its replacement, reconstitution or reconstruction value at the time and
+                                    place of shipment, whichever is less, without reference to its commercial utility to Customer or to other items of consequential loss. <br>
+                                    &nbsp; 4. NOTWITHSTANDING ANY OF THE FOREGOING, THE MAXIMUM INSURED VALUE ON ANY SHIPMENT ACCEPTED BY FiT Express IS TEN
+                                    THOUSAND DOLLARS (US$10,000.00) AND IN NO EVENT WILL THE LIABILITY OF FiT Express EXCEED THAT AMOUNT. <br>
+                                    &nbsp; 5. In no event will FiT Express be liable for any type of consequential or special or indirect or incidental damages or other indirect loss, however
+                                    arising, whether or not FiT Express had knowledge that such damage might be incurred, including but not limited to loss of income, profit,
+                                    interest, utility or loss of market. <br>
+                                    &nbsp; 6. Customer will be liable for all losses, damages and expenses arising as a result of its failure to comply with its obligations under this
+                                    agreement as a result of its negligence. <br>
                             </td>
                         </tr>
                     </table>
                 </td>
+                // Second Column
                 <td>
                     7. Liabilities Not Assumed <br>
-                    1. FiT Express will be not liable for any loss, damage, delay, misdelivery, nondelivery not caused by its own negligence, or for any loss, damage,
-                    delay, misdelivery or non-delivery caused by: (a) the act, default or omission of Customer or Consignee or any third party who claims an
-                    interest in the shipment; (b) the nature of the Shipment or any defect, characteristic, or inherent vice thereof; (c) violation by Customer or
-                    Consignee of any term or condition stated herein including, but not limited to, improper or insufficient packing, securing, marking or
-                    addressing, misdescribing the contents of the Shipment or failure to observe any of the rules relating to shipments not acceptable for
-                    transportation, whether such rules are now or hereafter promulgated by FiT Express; (d) Force Majeure; (e) acts or omissions of any postal
-                    service, forwarder, or any other entity to whom a Shipment is tendered by FiT Express for transportation, regardless of whether Customer
-                    requested or had knowledge of such third party delivery requirement; (f) electrical or magnetic injury, erasure, or other such damage to
-                    electronic or photographic images or recordings in any form; or (g)damage due to insects or vermin. <br>
+                        &nbsp; 1. FiT Express will be not liable for any loss, damage, delay, misdelivery, nondelivery not caused by its own negligence, or for any loss, damage,
+                        delay, misdelivery or non-delivery caused by: (a) the act, default or omission of Customer or Consignee or any third party who claims an
+                        interest in the shipment; (b) the nature of the Shipment or any defect, characteristic, or inherent vice thereof; (c) violation by Customer or
+                        Consignee of any term or condition stated herein including, but not limited to, improper or insufficient packing, securing, marking or
+                        addressing, misdescribing the contents of the Shipment or failure to observe any of the rules relating to shipments not acceptable for
+                        transportation, whether such rules are now or hereafter promulgated by FiT Express; (d) Force Majeure; (e) acts or omissions of any postal
+                        service, forwarder, or any other entity to whom a Shipment is tendered by FiT Express for transportation, regardless of whether Customer
+                        requested or had knowledge of such third party delivery requirement; (f) electrical or magnetic injury, erasure, or other such damage to
+                        electronic or photographic images or recordings in any form; or (g)damage due to insects or vermin. <br>
+
+                    8. Customer’s Warranties and Indemnities <br>
+                        &nbsp; Customer will indemnify and hold harmless FiT Express for any loss or damage arising out of Customer’s failure to comply with the following
+                        warranties and representations: (a) all information provided by Customer is complete and accurate; (b) the Shipment is acceptable for transport;
+                        (c) the Shipment was prepared in secure premises by reliable persons and was protected against unauthorized interference during preparation,
+                        storage and any transportation to FiT Express; (d) Customer has complied with all applicable customs, import, export, data protection laws,
+                        sanctions, embargos and other laws and regulations; and (e) Customer has obtained all necessary consents in relation to personal data provided
+                        to FiT Express including Consignee’s data as may be required for transport, customs clearance and delivery, such as e-mail address and mobile
+                        phone number. <br>
+                    9. Fees<br>
+                        &nbsp;1. All rates are in USD Dollars excluding all applicable duties, whether customs duties or otherwise, and do not include government ees, taxes
+                        and VAT.<br>
+                        &nbsp; 2. The rates are calculated according to the higher of gross or volumetric weight per piece and any piece may be remeasured or reweighed by
+                        FiT Express for confirmation of the rate calculation.<br>
+                        &nbsp; 3. Customer will pay or reimburse FiT Express for all Shipment or other charges due, or Customs Duties or import VAT owed for services
+                        provided by FiT Express or incurred by FiT Express on Customer’s or Consignee’s behalf. Payment of Customs Duties may be requested prior
+                        to delivery. All payments by Customer will be made free and clear of, and without reduction for, any withholding tax.<br>
+                        &nbsp; 4. FiT Express will not be liable for any penalties imposed or loss or damage incurred due to Customer’s documents or goods being impounded
+                        by customs or similar authorities and Customer hereby indemnifies FiT Express against such penalty or loss under clause 7. <br>
+                        &nbsp; 5. Customer will report any disputes on the invoices submitied by FiT Express within seven (7) days from the time the invoice is received by
+                        Customer, atier which the invoice is deemed accepted by Customer.<br>
+                    10. Claims<br>
+                        &nbsp;Any claim against FiT Express must be submitied in writing within thirty (30) days of the date of acceptance of Shipment by FiT Express.
+                        Claims can be raised by sending an email directly to Customer Service Team: l.adika@fitexpress.africa Notwithstanding any of the foregoing,
+                        no claim for loss or damage will be entertained until all transportation charges have been paid.<br>
+                    11. Data Protection<br>
+                        &nbsp; Where Customer is an individual (i.e., a natural person), FiT Express will act as a controller of any personal data provided by thecustomer to
+                        FiT Express for the purpose of allowing the services to be provided. FiT Express will process those personal data under the terms of FiT Express’s
+                        Privacy Policy. Where Customer is a company, or otherwise not an individual, process personal data provided by Customer in accordance with
+                        the Data Processing Agreement <br>
+                    12. Force Majeure <br>
+                        &nbsp; If FiT Express is prevented from carrying out its obligations under this agreement by reason of force majeure event (including without limitations
+                        any act of God, riots, strikes or lock-out, wars, government issued orders or directives, pandemics, epidemics, and similar events beyond the
+                        reasonable control of FiT Express), then FiT Express will be temporarily relieved of its obligations, including delays in providing the Services, for
+                        the period of time that the force majeure event persists. <br>
+                    13. Returns <br>
+                        &nbsp; 1. In the event that a Shipment remains in FiT Express’s possession for more than 21 days, FiT Express reserves the right to return the Shipment
+                        to the Customer at an extra charge to be paid by the Customer.
+                        &nbsp; 2. In the event the Customer is in default of this agreement and/or fails to accept delivery of returned Shipment, FiT Express will have the right
+                        to dispose of such Shipment at FiT Express’s discretion, without the need to take any further legal action, or obtain a court order or a
+                        judgement in that regard. Customer indemnifies and holds FiT Express harmless from and against any third party, including official authorities,
+                        claims, liabilities, tax, penalties, or obligations of any nature whatsoever that may arise out of or in connection with disposing of such Shipment. <br>
+                    14. Governing Law / Jurisdiction <br>
+                        &nbsp; Any dispute arising under or in any way connected with this agreement will be subject, for the benefit of FiT Express, to the non-exclusive
+                        jurisdiction of the courts of, and governed by the law of the country of origin of the Shipment and Customer irrevocably submits to such
+                        jurisdiction, unless contrary to applicable law. <br>
                 </td>
             </tr>
         </table>
