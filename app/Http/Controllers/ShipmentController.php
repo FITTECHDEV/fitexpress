@@ -758,6 +758,7 @@ class ShipmentController extends Controller
 
     public function getFITExpressRate($data = [], $calc = false)
     {
+        $user = Auth::user();
         //dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
@@ -1184,70 +1185,38 @@ class ShipmentController extends Controller
         $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
         $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
-        $html = '
 
-        <table style="font-size:10px;padding-top: 2px;padding-left: 2px; margin: 2px;  height: 80px;">
+        $html = '
+        <table style="font-size:10px; padding-bottom:5px">
             <tr>
-                <td>
-                    <table style="margin-right: 100px;">
+                <td style="padding-right: 75px;">
+                    <img src="/images/logo2.jpg" alt="" style="width: 100px; height:45px">
+                </td>
+                <td style="text-align: right;">
+                    <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
+                    Track your shipment online on <br>
+                    www.freight In Time.com <br>
+                </td>
+                <td style="border: 1px solid black; width: 60px; height: 50px;">
+                    <table style="width: 60px;">
+                        <th style="border-bottom: 1px solid black; background-color:#7992cc; text-align: center;">
+                            <span style="color:#ffffff;">ORG. STN</span>
+                        </th>
                         <tr>
                             <td>
-                                <img src="/images/logo2.jpg" alt="" style="padding-top: 10px">
+                                Dummy Data
                             </td>
                         </tr>
                     </table>
                 </td>
-                <td>
-                    <table style="margin-right: 30px; width: 280px; text-align: right;">
+                <td style="border: 1px solid black; width: 60px; height: 50px;">
+                    <table style="width: 60px;">
+                        <th style="border-bottom: 1px solid black; background-color:#7992cc; text-align: center;">
+                            <span style="color:#ffffff;">DEST. STN</span>
+                        </th>
                         <tr>
                             <td>
-                                <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
-                                Track your shipment online on <br>
-                                www.freight In Time.com <br>
-                            </td>
-                            <td>
-                                <table style="border: 1px solid black; margin-right: 2px; width: 60px; text-align: center;">
-                                    <tr>
-                                        <td>
-                                            <table style="border-bottom: 1px solid black; margin: 0px;  width: 50px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>ORG. STN </h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                            <table style="margin: 0px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>DATA</h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                            <td>
-                                <table style="border: 1px solid black; margin-right: 2px; width: 60px;  text-align: center;">
-                                    <tr>
-                                        <td>
-                                            <table style="border-bottom: 1px solid black; margin: 0px;  width: 50px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>ORG. STN </h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                            <table style="margin: 0px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>DATA</h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
+                                Dummy Data
                             </td>
                         </tr>
                     </table>
@@ -1263,7 +1232,707 @@ class ShipmentController extends Controller
                 </td>
             </tr>
         </table>
+        ';
+        $html .=
+        '
+        <table style="font-size:7px; margin: 2px; width:100%">
+            <tr>
+                <td style="width: 175px;">
+                    <table>
+                        <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                            <span style="color:#ffffff;"> 1. FROM (SENDER) </span>
+                        </th>
+                        <tr>
+                            <td>
+                                <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                    <tr>
+                                        <td>
+                                            Senders Account Number: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Senders Ref: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Contact Person: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Phone: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            ID/Passport No.: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Company: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Street Address: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Senders Account No.: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            City: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Province/State: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
 
+                    <table>
+                        <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                            <span style="color:#ffffff;"> 2. TO (RECEIVER) </span>
+                        </th>
+                        <tr>
+                            <td>
+                                <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                    <tr>
+                                        <td>
+                                            Receivers Account Number: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Receivers Ref: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Consignee: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Phone: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Company: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Tax ID: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Street Address: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            City: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Province/State: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Country: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Postal/Zip Code: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table>
+                        <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                            <span style="color:#ffffff;">3. SENDERS SIGNATURE AND AUTHORIZATION</span>
+                        </th>
+                        <tr>
+                            <table style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                <tr>
+                                    <td>
+                                        <span style="font-size:8px;">/We agree that FiT Express’ standard Conditions of Carriage apply to this shipment and limit FiT Express’ liability. The Warsaw convention may also apply (see reverse)<br> </span>
+                                        <span style="font-size:8px;">/We understand that FiT Express does not transport cash or dangerous goods (see reverse). <br> </span>
+
+                                        <table>
+                                            <tr>
+                                                <td style = "padding-right: 20px; font-size:8px;">
+                                                    Senders signature required: <span>Dummy Signature</span>
+                                                </td>
+                                                <td style = "padding-right: 20px; font-size:8px;">
+                                                    Date: <span>Dummy Date</span>
+                                                </td>
+                                                <td style = "padding-right: 20px; font-size:8px;">
+                                                    Time: <span>Dummy Time</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table>
+                                            <tr>
+                                                <td style = "padding-right: 20px; font-size:8px;">
+                                                    Received by FitExpress: <span>Dummy Signature</span>
+                                                </td>
+                                                <td style = "padding-right: 20px; font-size:8px;">
+                                                    Date: <span>Dummy Date</span>
+                                                </td>
+                                                <td style = "padding-right: 20px; font-size:8px;">
+                                                    Time: <span>Dummy Time</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </tr>
+                    </table>
+
+                    <table  style="width:100%;">
+                        <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                            <span style="color:#ffffff;"> 4. SHIPMENT INFORMATION </span>
+                        </th>
+                        <tr>
+                            <td>
+                                <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                    <tr>
+                                        <td>
+                                            Total Packages: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Dimensions: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Total Weight: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Chargeable Weight: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Description: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Ref 1: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                        <td>
+                                            Ref 2: <span style="color:#ff000000;">Dummy Data</span> 
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td style="width:175px;">
+                    <table>
+                        <tr>
+                            <td>
+                                <table  style="width:100%;">
+                                    <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                                        <span style="color:#ffffff;"> 5. PACKAGING </span>
+                                    </th>
+                                    <tr>
+                                        <td>
+                                            <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                                <tr>
+                                                    <td>
+                                                        Tick the appropriate box
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Letter
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Document
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Non-Document
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td>
+                                <table  style="width:100%;">
+                                    <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                                        <span style="color:#ffffff;"> 6. SERVICES </span>
+                                    </th>
+                                    <tr>
+                                        <td>
+                                            <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                                <tr>
+                                                    <td>
+                                                        Tick the appropriate box
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Priority
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Economy
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                    <table>
+                        <tr>
+                            <td>
+                                <table  style="width:100%;">
+                                    <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                                        <span style="color:#ffffff;"> 7. TRANSPORTATION CHARGES </span>
+                                    </th>
+                                    <tr>
+                                        <td>
+                                            <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                                <tr>
+                                                    <td>
+                                                        Default to sender if not noted
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Bill transport charges to
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Sender
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Receiver
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td>
+                                <table  style="width:100%;">
+                                    <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                                        <span style="color:#ffffff;"> 8. DUTIES AND TAXES </span>
+                                    </th>
+                                    <tr>
+                                        <td>
+                                            <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                                <tr>
+                                                    <td>
+                                                        Default to sender if not noted
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Bill Duty and Tax charges to:
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Sender
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Receiver
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                    <table  style="width:100%;">
+                        <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                            <span style="color:#ffffff;"> 9. PAYMENT INSURANCE </span>
+                        </th>
+                        <tr>
+                            <td>
+                                <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td>
+                                                        <b>Mode of Payment</b>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Cash
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Card
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Mobile Money
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Cheque
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Amount Paid: <span style="color:#ff000000;">Dummy Data</span> 
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Transaction ID: <span style="color:#ff000000;">Dummy Data</span> 
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td>
+                                                        <b>Insurance</b>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Coverage is available upon sender’s written request and payment therefore. <br>
+                                                        Do you want Insurance Coverage?<br>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table">
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                Yes
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                .
+                                                                            </td>
+                                                                            <td>
+                                                                                No
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Declared Value in USD  <span style="color:#ff000000;">Dummy Data</span> 
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                    <table  style="width:100%;">
+                        <th style="background-color:#7992cc; height:3%; text-align: left; padding: left 5px;">
+                            <span style="color:#ffffff;"> 10. RECEIVERS SIGNATURE </span>
+                        </th>
+                        <tr>
+                            <td>
+                                <table style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;" >
+                                    <tr>
+                                        <td>
+                                            Received shipment in good order and condition.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <table>
+                                            <tr>
+                                                <td>
+                                                    Receivers signature required: <span>Sign</span>
+                                                </td>
+                                                <td>
+                                                    <table>
+                                                        <tr>
+                                                            <td>
+                                                                Date: <span>Date</span>
+                                                            </td>
+                                                            <td>
+                                                                Time: <span>Time</span>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </tr>
+                                    <tr>
+                                        <td> Name: <span>name input</span></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        ';
+
+        $html .=
+        '
+        <table>
+            <tr>
+                <td>
+                    <table>
+                        <th>
+                            FiT Express Conditions of Carriage: Terms and Conditions
+                        </th>
+                        <tr>
+                            <td>
+                                When procuring FiT Express’s services, you, as “Customer”, agree, on your behalf and on behalf of the receiver of the Shipment (“Consignee”)
+                                and any third party with an interest in the Shipment that the terms and conditions under this agreement will apply. <br>
+
+                                $npsb 1. “Shipment” means all documents or parcels that travel under one waybill and which may be carried by any means FiT Express chooses,
+                                including air, road or any other carrier.<br>
+
+                                2. A “waybill” will include any Shipment identifier or document produced by FiT Express or Customer automated systems such as a label,
+                                barcode, waybill or consignment note as well as any electronic version thereof. Customer understands and agrees that a Shipment will be
+                                subject to the Conditions of Carriage appearing on the face and the reverse sides of the waybill. <br>
+
+                                3. “FiT Express” means all operating divisions and subsidiary under the FiT Group<br>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    7. Liabilities Not Assumed <br>
+                    1. FiT Express will be not liable for any loss, damage, delay, misdelivery, nondelivery not caused by its own negligence, or for any loss, damage,
+                    delay, misdelivery or non-delivery caused by: (a) the act, default or omission of Customer or Consignee or any third party who claims an
+                    interest in the shipment; (b) the nature of the Shipment or any defect, characteristic, or inherent vice thereof; (c) violation by Customer or
+                    Consignee of any term or condition stated herein including, but not limited to, improper or insufficient packing, securing, marking or
+                    addressing, misdescribing the contents of the Shipment or failure to observe any of the rules relating to shipments not acceptable for
+                    transportation, whether such rules are now or hereafter promulgated by FiT Express; (d) Force Majeure; (e) acts or omissions of any postal
+                    service, forwarder, or any other entity to whom a Shipment is tendered by FiT Express for transportation, regardless of whether Customer
+                    requested or had knowledge of such third party delivery requirement; (f) electrical or magnetic injury, erasure, or other such damage to
+                    electronic or photographic images or recordings in any form; or (g)damage due to insects or vermin. <br>
+                </td>
+            </tr>
+        </table>
         ';
 
 
