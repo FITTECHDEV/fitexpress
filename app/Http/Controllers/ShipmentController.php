@@ -1187,80 +1187,131 @@ class ShipmentController extends Controller
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
 
-        <table style="font-size:10px;padding-top: 2px;padding-left: 2px; margin: 2px;  height: 80px;">
+        <table style="margin-bottom: 0px;">
             <tr>
-                <td>
-                    <table style="margin-right: 100px;">
+                <td><img src="/images/logo2.jpg" height="74" alt="" style="margin-top: 5px"></td>
+                <td></td>
+                <td style="text-align:center"><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
+            </tr>
+        </table>
+        <table border="1" cellspacing="0" cellpadding="2">
+            <tr bgcolor="#cccccc">
+                <td colspan="2" align="center"> FROM (SHIPPER)</td>
+                <td colspan="2" align="center"> To (RECEIVER)</td>
+            </tr>
+            <tr>
+                <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
+                <td><b>Service: </b> ' . $service_type . ' | ' . $service_class . ' </td>
+                <td><b>Account No:.</b> </td>
+                <td><b>Ref:.</b> ' . $awb_number . '</td>
+            </tr>
+            <tr>
+                <td><b>Name: </b>' . $shipment->ShipFromAttentionName . '</td>
+                <td><b>Phone: </b>' . $shipment->ShipFromContactPhoneNo . '</td>
+                <td><b>Name: </b>' . $shipment->ShipToAttentionName . '</td>
+                <td><b>Phone: </b>' . $shipment->ShipToContactPhoneNo . '</td>
+            </tr>
+            <tr>
+                <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
+                        ' . $shipment->ShipFromCompanyName . '<br>
+                        ' . $shipment->ShipFromAddressLine1 . '<br> ' . $shipment->ShipFromAddressLine2 . ' ' .
+            $shipment->ShipFromCity . '
+                        <br> </span>
+                    Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Country: <br>
+                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode .
+            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipFromProvince)) . '
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
+
+                </td>
+                <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
+                        ' . $shipment->ShipToCompanyName . '<br>
+                        ' . $shipment->ShipToAddressLine1 . '<br> ' . $shipment->ShipToAddressLine2 . ' ' .
+            $shipment->ShipToCity . '<br> </span>
+                    Zip Code:
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    Country: <br>
+                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode .
+            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipToProvince)) . '
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
+                <td width="">
+                    <table>
+                        <tr border="1">
+                            <td style="border-right: 1px solid black;">Packages: ' . $shipment->TotalPackages . '</td>
+                            <td style="">Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2"><b>Declared Value: </b>
+                    ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+                number_format($shipment->DeclaredValue, 2) . '/-') .
+            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
+                        ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
+                            checked="' . ($shipment->IsInsured ? " checked" : "") . '" readonly="true" /> </td>
+            <td width=""></td>
+        </tr>
+        <tr>
+            <th colspan="2" bgcolor="#cccccc" align="center"> Sender\' s Authorization and Signature</th>
+                <th colspan="" bgcolor="#cccccc" align="center"> Terms & Conditions</th>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <table cellspacing="0" cellpadding="">
+                        <tr>
+                            <td colspan="2" align="" style="font-size: 8px;">
+                                I/We agree to Freight In Time\'s Standard Terms and Conditions that apply to this shipment.<br>
+                                I/We understand that Freight In Time does not transport cash or dengerous goods.<br>
+                                I/We authorize Freight In Time to act as forwading agent for export control and customs purposes.
+                            </td>
+                        </tr>
                         <tr>
                             <td>
-                                <img src="/images/logo2.jpg" alt="" style="padding-top: 10px">
+                                <br>
+                                <br>
+                                <br>
+                                <br>
+                                <br>
+                                <br>
+                                <hr style="width: 80%">
+                                <br>
+                                Signature
+                            </td>
+                            <td>
+                                <br>
+                                <br>
+                                <br>
+                                <br>
+                                <br>
+                                <br>&nbsp;&nbsp;' . date('d-m-Y') . '<br>
+                                Shipment Date
                             </td>
                         </tr>
                     </table>
                 </td>
                 <td>
-                    <table style="margin-right: 30px; width: 280px; text-align: right;">
-                        <tr>
-                            <td>
-                                <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
-                                Track your shipment online on <br>
-                                www.freight In Time.com <br>
-                            </td>
-                            <td>
-                                <table style="border: 1px solid black; margin-right: 2px; width: 60px; text-align: center;">
-                                    <tr>
-                                        <td>
-                                            <table style="border-bottom: 1px solid black; margin: 0px;  width: 50px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>ORG. STN </h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                            <table style="margin: 0px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>DATA</h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                            <td>
-                                <table style="border: 1px solid black; margin-right: 2px; width: 60px;  text-align: center;">
-                                    <tr>
-                                        <td>
-                                            <table style="border-bottom: 1px solid black; margin: 0px;  width: 50px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>ORG. STN </h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                            <table style="margin: 0px;">
-                                                <tr>
-                                                    <td>
-                                                        <h6>DATA</h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-                <td>
-                    <table style="margin-left: 20px; width: 60px; text-align: center;">
-                        <tr>
-                            <td>
-                                <h3> BarCode Test</h3>
-                            </td>
-                        </tr>
-                    </table>
+                    1. PIN NO: P051124154Q <br>
+                    2. Payments are due on demand <br>
+                    3. Without prejudice all overdue accounts will attract an interest of<br> 2% P.M. from the date of
+                    default until the account is fully settled. <br>
+                    4. All transactions accepted without obligation and are subject to our<br> standard trading
+                    conditions (Available on request). <br>
+                    5. Invoice / Receipt disputes must be communicated, in writing,<br> within (14) days of receipt.
+                    <br>
+                    6. E. & O. E. <br>
+                    7.Detailed T&C is available on request.
                 </td>
             </tr>
         </table>
