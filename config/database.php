@@ -86,9 +86,9 @@ return [
             'database' => env('DB_DATABASE', 'FITSYSUAT'),
             'username' => env('DB_USERNAME', null),
             'password' => env('DB_PASSWORD', null),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
+            // 'charset' => 'utf8',
+            // 'prefix' => '',
+            // 'prefix_indexes' => true,
         ],
 
     ],

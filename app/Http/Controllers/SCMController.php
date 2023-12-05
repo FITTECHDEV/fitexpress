@@ -920,20 +920,25 @@ class SCMController extends Controller
 
         // save cost
         $ship_exists = FIT_ExpressChargeSheet::where('ExpressShipmentInfoID', $shipment_id)->exists();
-
+        // dd($ship_exists,$costs,$revenues);
 
         if (!$ship_exists) {
             // create new cost records
-            foreach ($costs as $key => $cost) {
-                $cost['ExpressShipmentInfoID'] = $shipment_id;
-                $this->save_update_cost_revenue($cost, 'cost');
-            }
+            if (!empty($cost)) {
+                foreach ($costs as $key => $cost) {
+                    $cost['ExpressShipmentInfoID'] = $shipment_id;
+                    $this->save_update_cost_revenue($cost, 'cost');
+                }
+            }            
 
             // create new revenue records
-            foreach ($revenues as $key => $revenue) {
-                $revenue['ExpressShipmentInfoID'] = $shipment_id;
-                $this->save_update_cost_revenue($revenue, 'revenue');
+            if (!empty($revenues)) {
+               foreach ($revenues as $key => $revenue) {
+                    $revenue['ExpressShipmentInfoID'] = $shipment_id;
+                    $this->save_update_cost_revenue($revenue, 'revenue');
+                }
             }
+            
         }
 
         // update shipment to ready for billing

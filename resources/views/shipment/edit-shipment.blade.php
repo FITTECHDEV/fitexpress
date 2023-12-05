@@ -1239,7 +1239,11 @@
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
                                 <span
                                     class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In KES</span>
+                                    Summary In 
+                                        @foreach($currency as $curr)
+                                        {{ $curr->BaseCurrencyCode }}
+                                        @endforeach
+                                </span>
                                 <div class="card-body pt-0">
                                     <table class="table freight table-md">
                                         <tr>
@@ -1305,7 +1309,11 @@
                                         <tr>
                                             <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
                                             <td style="font-size:18px">
-                                                <b>KES</b> <span
+                                                <b>
+                                                    @foreach($currency as $curr)
+                                                    {{ $curr->BaseCurrencyCode }}
+                                                    @endforeach
+                                                </b> <span
                                                     class="float-right font-weight-bold totalAmntroundTblDisp"></span>
                                             </td>
                                         </tr>
