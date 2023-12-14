@@ -173,8 +173,9 @@ class SettingsController extends Controller
                 "CreateLocalWaybillNo"
             )->first()->toArray();
 
-        $fitexpressUser['UPSLoginID'] = ($fitexpressUser['UPSLoginID']);
-        $fitexpressUser['UPSAPIID'] = ($fitexpressUser['UPSAPIID']);
+
+        $fitexpressUser['UPSLoginID'] = $fitexpressUser['UPSLoginID'];
+        $fitexpressUser['UPSAPIID'] = $fitexpressUser['UPSAPIID'];
 
         return ($fitexpressUser);
     }
@@ -216,8 +217,10 @@ class SettingsController extends Controller
             "CreateLocalWaybillno" => isset($validated['editLocalWaybillno']) ? 1 : 0,
         ];
         // encrypt add ups login id and password
-        $updateData['UPSLoginID'] = ($validated['editUpsloginid']);
-        $updateData['UPSAPIID'] = ($validated['editUpsapiid']);
+
+        $updateData['UPSLoginID'] = $validated['editUpsloginid'];
+        $updateData['UPSAPIID'] = $validated['editUpsapiid'];
+
 
         // update password
         if (!empty($validated['editUpsloginpassword'])) {
