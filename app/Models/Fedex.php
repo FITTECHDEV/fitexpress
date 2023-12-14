@@ -195,6 +195,7 @@ class Fedex extends Model
     {
         // dd($shipmentData, $packageDetails);
 
+
         $serviceType = $shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY";
 
         // Check if any package has a weight greater than 68

@@ -27,6 +27,7 @@ return [
     |
     */
 
+
     'env' => env('APP_ENV', 'PRODUCTION'),
 
     /*
@@ -163,6 +164,7 @@ return [
         Illuminate\Translation\TranslationServiceProvider::class,
         Illuminate\Validation\ValidationServiceProvider::class,
         Illuminate\View\ViewServiceProvider::class,
+        Barryvdh\DomPDF\ServiceProvider::class,
 
         /*
          * Package Service Providers...
@@ -247,6 +249,7 @@ return [
 
         // 'PDF' => 'Barryvdh\DomPDF\Facade\Pdf',
         'PDF' => Barryvdh\Snappy\Facades\SnappyPdf::class,
+        'PDFNew' => Barryvdh\DomPDF\Facade::class,
         'SnappyImage' => Barryvdh\Snappy\Facades\SnappyImage::class,
         'Zip' => ZanySoft\Zip\ZipFacade::class,
 

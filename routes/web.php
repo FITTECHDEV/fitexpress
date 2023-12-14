@@ -2352,7 +2352,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
             if (!$data->error)
                 $guid = $data->pickupGUID;
             else
-                dd($dara->errors);
+                dd($data->errors);
 
         }
     );

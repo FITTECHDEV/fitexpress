@@ -35,6 +35,7 @@ Route::post( 'login', [AuthController::class, 'login']);
 
 Route::group(['prefix'=>'mobile'], function(){
     Route::post('auth/login', [MobileAuthController::class, 'login']);
+    Route::post('auth/register', [MobileAuthController::class,'register']);
     Route::post('get-rates', [RatesController::class, 'getCharges']);
     Route::post('config', [AppConfigController::class, 'getConfigs']);
 

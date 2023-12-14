@@ -133,7 +133,7 @@ class SCMPushXML extends Command
             [$booking_shipment->ShipmentID]
         );
 
-        // dd($booking_data);
+        dd($booking_data);
 
         if (count($booking_data) < 1) {
             return;
