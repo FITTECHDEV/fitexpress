@@ -344,6 +344,7 @@ class ShipmentController extends Controller
 
                 // multiple products
                 foreach ($packages as $package) {
+
                     // Check if chargeable weight is more than 68
                     if ((float)($package->chargeableWeight) > 68) {
                         $fitExpressShipmentInfor->ServiceLevel = 'INTERNATIONAL_ECONOMY_FREIGHT';
@@ -1473,7 +1474,6 @@ class ShipmentController extends Controller
                 "paymentTerms" => "",
                 "paymentTermsName" => "",
                 "packageWeight" => "",
-                "uomWeight" => "",
                 "referenceOne" => "",
                 "volumetricWeight" => "",
                 "chargeableWeight" => "",
