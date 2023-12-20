@@ -70,6 +70,9 @@ class ShipmentController extends Controller
     // Fetch the Skynet API key from the .env file
     private $apiKey;
 
+    //Emirates
+    private $apiBaseUrlEmirates;
+
     public function __construct()
     {
         $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
@@ -79,6 +82,10 @@ class ShipmentController extends Controller
         $this->apiKey = env('SKYNET_API_KEY');
 
         // dd($this->apiBaseUrl, $this->apiKey);
+
+        $this->apiBaseUrlEmirates = env('EMIRATES_BASE_URL');
+
+        // dd($this->apiBaseUrlEmirates);
     }
 
     /**
@@ -2129,6 +2136,9 @@ class ShipmentController extends Controller
             case 'SKY':
                 return $this->processShipmentSKYNet($shipment);
                 break;
+            case 'EKP':
+                return $this->processShipmentEmirates($shipment);
+                break;
             default:
                 return [false, 'Service Provider Not Found.', null];
                 break;
@@ -2416,6 +2426,104 @@ class ShipmentController extends Controller
 
     }
 
+    public function processShipmentEmirates($shipment){
+        $shipmentId = $shipment->Id;
+        $result = $this->executeEmiratesStoredProcedure($shipmentId);
+
+
+        // Check for failure in the stored procedure execution
+        if ($result['status'] === 'Failed') {
+            return [false, 'Failed to retrieve Emirate payload', $shipment->Id];
+        }
+
+        // Extract the JSON payload from the stored procedure result
+        $jsonPayload = $result['jsonQuery'];
+        // Decode the JSON string to convert it into an array
+        $dataArray = json_decode($jsonPayload, true);
+
+         // Make a POST request to the Emirates API with the retrieved payload
+         $endpoint = '/api/Shipments/create';
+         $apiUrl = $this->apiBaseUrlEmirates . $endpoint;
+
+         $headers = [
+            'Content-Type' => 'application/json',
+            'Token' => '',
+        ];
+
+        $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
+
+        // Check for HTTP request success
+        if ($response->successful()) {
+            $responseData = $response->json();
+
+            // Check for success in Emirates API response
+            if (isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])) {
+                // Shipment processed successfully
+                $shipmentNumber = $responseData['awbNumber'];
+               
+                $labelUrl = $responseData['labelUrl'];
+
+                $labelContent = Http::get($labelUrl)->body();
+
+                $document_name = $shipmentNumber . '-Emirates-AWB.pdf';
+                $local_path = storage_path() . '/labels/' . $document_name;
+
+                file_put_contents($local_path, $labelContent);
+
+                $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
+
+                try {
+                    Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
+                } catch (Exception $ex) {
+                    Log::warning($ex->getMessage());
+                    return [false, $ex->getMessage(), null];
+                }
+
+
+                $this->processDocument([
+                    'shipmentID' => $shipment->Id,
+                    'pkgId' => $shipment->Id,
+                    'description' => 'EmiratesAWB',
+                    'documentName' => $document_name,
+                    'documentPath' => $remoteFilePath,
+                    'user' => Auth::user()->full_name,
+                ]);
+
+                $call_response = json_encode($responseData);
+
+                if(isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])){
+                    // save the shipment response and no
+                    FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
+                        'UPSTrackingNo' => $shipmentNumber,
+                        'ShipmentStatus' => 'Submitted',
+                        'ProcessingStatus' => 'Processed',
+                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ShipmentDataSent' => json_encode($jsonPayload),
+                        'ZPLFileString' => $call_response,
+                    ]);
+                }
+
+                // update packages
+                DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
+                    'AWBFilePath' => 'KE-UPS/AWB/' . $document_name,
+                    'PackageTrackingNo' => $shipmentNumber,
+                    'AWBFileName' => $document_name
+                ]);
+
+                FacadesFile::delete($local_path);
+
+                return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
+            } else {
+                // Unexpected response format
+                return [false, 'Unexpected response format. Emirates API response: ' . json_encode($responseData), $shipment->Id];
+            }
+        } else {
+            // Failed HTTP request
+            return [false, 'Failed to make HTTP request to Emirates API', $shipment->Id];
+        }
+
+    }
+
     //SKYNET Stored Procedure
     private function executeSKYNETStoredProcedure($shipmentId)
     {
@@ -2426,6 +2534,7 @@ class ShipmentController extends Controller
                     @JsonQuery nvarchar(max)
 
             EXEC @return_value = [FITSYSUAT].[dbo].[sp_SkyNetShipmentJson]
+
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
                 @Remark = @Remark OUTPUT,
@@ -2443,7 +2552,31 @@ class ShipmentController extends Controller
         return ['status' => $status, 'remark' => $remark, 'jsonQuery' => $jsonQuery, 'returnValue' => $returnValue];
     }
 
+    //Emirates post Stored Procedure
+    private function executeEmiratesStoredProcedure($shipmentId){
+        $result = DB::select('
+            DECLARE @return_value int,
+                    @Status varchar(10),
+                    @Remark varchar(100),
+                    @JsonQuery nvarchar(max)
 
+            EXEC @return_value = [FITSYSUAT].[dbo].[sp_EmiratesPostShipmentJson]
+                @ShipmentID = ?,
+                @Status = @Status OUTPUT,
+                @Remark = @Remark OUTPUT,
+                @JsonQuery = @JsonQuery OUTPUT
+
+            SELECT @Status as Status, @Remark as Remark, @JsonQuery as JsonQuery, @return_value as ReturnValue
+        ', [$shipmentId]);
+
+        // The result will contain the output parameters
+        $status = $result[0]->Status;
+        $remark = $result[0]->Remark;
+        $jsonQuery = $result[0]->JsonQuery;
+        $returnValue = $result[0]->ReturnValue;
+
+        return ['status' => $status, 'remark' => $remark, 'jsonQuery' => $jsonQuery, 'returnValue' => $returnValue];
+    }
     public function processShipmentUPS($shipment = null)
     {
         $account = Auth::user();
