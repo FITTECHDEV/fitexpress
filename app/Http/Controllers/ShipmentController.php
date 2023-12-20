@@ -1210,7 +1210,7 @@ class ShipmentController extends Controller
                 <td style="width: 130px; text-align: right;">
                     <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
                     Track your shipment online on <br>
-                    www.freight In Time.com <br>
+                    www.freightintime.com <br>
                 </td>
                 <td style="width: 90px;">
                     <table style="height:6%">
