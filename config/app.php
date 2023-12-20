@@ -164,11 +164,7 @@ return [
         Illuminate\Translation\TranslationServiceProvider::class,
         Illuminate\Validation\ValidationServiceProvider::class,
         Illuminate\View\ViewServiceProvider::class,
-<<<<<<< HEAD
         // Stimulsoft\Laravel\StiServiceProvider::class,
-=======
-        Barryvdh\DomPDF\ServiceProvider::class,
->>>>>>> 6171caf2eb92b2fce169c714f922f4c1c85c7ec1
 
         /*
          * Package Service Providers...
