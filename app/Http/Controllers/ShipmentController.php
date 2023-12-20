@@ -1138,6 +1138,11 @@ class ShipmentController extends Controller
                 'ST.ContractEmailID       AS ShipToContractEmailID',
                 'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
                 'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+
+                'PD.PaymentMode                 AS PaymentMode',
+                'PD.NetPayable                  AS NetPayable',
+                'PD.RefNo                   AS RefNo',
+                'FIT_ExpressShipmentInfo.DocumentType   AS DocumentType',
             ])->first();
         //dd($shipment);
         // create new PDF document
@@ -1193,138 +1198,732 @@ class ShipmentController extends Controller
         $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
         $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
+
         $html = '
-
-        <table style="margin-bottom: 0px;">
+        <table style="font-size:10px; padding-bottom:5px; padding-top:10px; width:100%;">
             <tr>
-                <td><img src="/images/logo2.jpg" height="74" alt="" style="margin-top: 5px"></td>
-                <td></td>
-                <td style="text-align:center"><tcpdf method="write1DBarcode" params="' . $params . '" /></td>
-            </tr>
-        </table>
-        <table border="1" cellspacing="0" cellpadding="2">
-            <tr bgcolor="#cccccc">
-                <td colspan="2" align="center"> FROM (SHIPPER)</td>
-                <td colspan="2" align="center"> To (RECEIVER)</td>
-            </tr>
-            <tr>
-                <td><b>Account No:.</b> ' . $shipment->BillParty . '</td>
-                <td><b>Service: </b> ' . $service_type . ' | ' . $service_class . ' </td>
-                <td><b>Account No:.</b> </td>
-                <td><b>Ref:.</b> ' . $awb_number . '</td>
-            </tr>
-            <tr>
-                <td><b>Name: </b>' . $shipment->ShipFromAttentionName . '</td>
-                <td><b>Phone: </b>' . $shipment->ShipFromContactPhoneNo . '</td>
-                <td><b>Name: </b>' . $shipment->ShipToAttentionName . '</td>
-                <td><b>Phone: </b>' . $shipment->ShipToContactPhoneNo . '</td>
-            </tr>
-            <tr>
-                <td colspan="2"><span style="font-size: 12px;"><b>Company Name And Address: </b><br>
-                        ' . $shipment->ShipFromCompanyName . '<br>
-                        ' . $shipment->ShipFromAddressLine1 . '<br> ' . $shipment->ShipFromAddressLine2 . ' ' .
-            $shipment->ShipFromCity . '
-                        <br> </span>
-                    Zip Code: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Country: <br>
-                    <span style="font-size: 18px;">' . $shipment->ShipFromPinCode .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipFromProvince)) . '
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . $shipment->ShipFromCountry . '</span>
-
-                </td>
-                <td colspan="2"> <span style="font-size: 12px;"><b>Company Name And Address:</b><br>
-                        ' . $shipment->ShipToCompanyName . '<br>
-                        ' . $shipment->ShipToAddressLine1 . '<br> ' . $shipment->ShipToAddressLine2 . ' ' .
-            $shipment->ShipToCity . '<br> </span>
-                    Zip Code:
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Province: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    Country: <br>
-                    <span style="font-size: 18px;"> ' . $shipment->ShipToPinCode .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . ucwords(strtolower($shipment->ShipToProvince)) . '
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    </span><span style="font-size: 18px;"> ' . $shipment->ShipToCountry . '</span>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2"><b>Goods Description: </b> ' . $shipment->GoodsDescription . '</td>
-                <td width="">
-                    <table>
-                        <tr border="1">
-                            <td style="border-right: 1px solid black;">Packages: ' . $shipment->TotalPackages . '</td>
-                            <td style="">Weight(KGS): ' . number_format($shipment->TotalChgWeight, 2) . '</td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2"><b>Declared Value: </b>
-                    ' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
-                number_format($shipment->DeclaredValue, 2) . '/-') .
-            '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
-                        ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
-                            checked="' . ($shipment->IsInsured ? " checked" : "") . '" readonly="true" /> </td>
-            <td width=""></td>
-        </tr>
-        <tr>
-            <th colspan="2" bgcolor="#cccccc" align="center"> Sender\' s Authorization and Signature</th>
-                <th colspan="" bgcolor="#cccccc" align="center"> Terms & Conditions</th>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <table cellspacing="0" cellpadding="">
-                        <tr>
-                            <td colspan="2" align="" style="font-size: 8px;">
-                                I/We agree to Freight In Time\'s Standard Terms and Conditions that apply to this shipment.<br>
-                                I/We understand that Freight In Time does not transport cash or dengerous goods.<br>
-                                I/We authorize Freight In Time to act as forwading agent for export control and customs purposes.
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <hr style="width: 80%">
-                                <br>
-                                Signature
-                            </td>
-                            <td>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>
-                                <br>&nbsp;&nbsp;' . date('d-m-Y') . '<br>
-                                Shipment Date
-                            </td>
-                        </tr>
-                    </table>
-                </td>
                 <td>
-                    1. PIN NO: P051124154Q <br>
-                    2. Payments are due on demand <br>
-                    3. Without prejudice all overdue accounts will attract an interest of<br> 2% P.M. from the date of
-                    default until the account is fully settled. <br>
-                    4. All transactions accepted without obligation and are subject to our<br> standard trading
-                    conditions (Available on request). <br>
-                    5. Invoice / Receipt disputes must be communicated, in writing,<br> within (14) days of receipt.
-                    <br>
-                    6. E. & O. E. <br>
-                    7.Detailed T&C is available on request.
+                    <img src="/images/logo2.jpg" alt="" style="width: 80px; height:65px;">
+                </td>
+                <td style="width: 70px;">
+                </td>
+                <td style="width: 130px; text-align: right;">
+                    <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
+                    Track your shipment online on <br>
+                    www.freight In Time.com <br>
+                </td>
+                <td style="width: 90px;">
+                    <table style="height:6%">
+                        <tr>
+                            <td style="background-color:#7992cc; text-align: center;">
+                                <span style="color:#000000;">ORG. STN</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-size:24px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black;">
+                            ' . $shipment->ShipFromCountryCode . '
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td style="width: 90px;">
+                    <table>
+                        <tr>
+                            <td style="background-color:#7992cc; text-align: center;">
+                                <span style="color:#000000;">DEST. STN</span>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td  style="text-align: center; font-size:24px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black;">
+                                ' . $shipment->ShipToCountryCode . '
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td style="width: 50px;">
+                </td>
+                <td style="padding-left:100px; width: 200px;">
+                    <tcpdf method="write1DBarcode" params="' . $params . '" />
                 </td>
             </tr>
         </table>
-
+        &nbsp;
         ';
+
+        $html .=
+        '
+        <table style="font-size:10px; padding-bottom:10px;">
+            <tr>
+                <td style="font-size:12px;">
+                    <table>
+                        <tr>
+                            <td>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; text-align: left;">
+                                                        <span style="color:#000000; font-size:11px;"> 1. FROM (SENDER) </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Acc No.: <span style="color:#606060;">' . $shipment->BillParty . '</span> </td>
+                                                                <td>Ref: <span style="color:#606060;"></span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Contact Person: <span style="color:#606060;">' . $shipment->ShipFromAttentionName . '</span> </td>
+                                                                <td>Phone: <span style="color:#606060;">' . $shipment->ShipFromContactPhoneNo . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>ID/Passport No.: <span style="color:#606060;">' . $shipment->ShipFromContractEmailID . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Company: <span style="color:#606060;">' . $shipment->ShipFromCompanyName . '</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="color:#606060;">' . $shipment->ShipFromAddressLine1 . '</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="color:#606060;">' . $shipment->ShipFromAddressLine2 . '</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>City: <span style="color:#606060;">' . $shipment->ShipFromCity . '</span> </td>
+                                                                <td>Province: <span style="color:#606060;">' . ucwords(strtolower($shipment->ShipFromProvince)) . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;  padding-bottom: 5px;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Country: <span style="color:#606060;">' . $shipment->ShipFromCountry . '</span> </td>
+                                                                <td>Postal: <span style="color:#606060;">' . $shipment->ShipFromPinCode . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                &nbsp;
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; text-align: left;">
+                                                        <span style="color:#000000; font-size:11px;"> 2. TO (RECEIVER) </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Acc No.: <span style="color:#606060;">' . $awb_number . '</span> </td>
+                                                                <td>Ref: <span style="color:#606060;"></span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Consignee: <span style="color:#606060;">' . $shipment->ShipToAttentionName . '</span> </td>
+                                                                <td>Phone: <span style="color:#606060;">' . $shipment->ShipToContactPhoneNo . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Tax ID: <span style="color:#606060;"></span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Company: <span style="color:#606060;">' . $shipment->ShipToCompanyName . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="color:#606060;">' . $shipment->ShipToAddressLine1 . '</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="color:#606060;">' . $shipment->ShipToAddressLine2 . '</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>City: <span style="color:#606060;">' . $shipment->ShipToCity . '</span> </td>
+                                                                <td>Province: <span style="color:#606060;">' . ucwords(strtolower($shipment->ShipToProvince)) . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; padding-bottom: 5px;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Country: <span style="color:#606060;">' . $shipment->ShipToCountry . '</span> </td>
+                                                                <td>Postal: <span style="color:#606060;">' . $shipment->ShipToPinCode . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                &nbsp;
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:11px;">3. SENDERS SIGNATURE AND AUTHORIZATION</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <span style="font-size:8px;">/We agree that FiT Express’ standard Conditions of Carriage apply to this shipment and limit FiT Express’ liability. The Warsaw convention may also apply (see reverse)<br> </span>
+                                                                    <span style="font-size:8px;">/We understand that FiT Express does not transport cash or dangerous goods (see reverse). </span>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="font-size:10px;">Senders signature: </span></td>
+                                                                <td><span style="font-size:8px;">&nbsp; &nbsp; &nbsp; &nbsp;Date:</span></td>
+                                                                <td><span style="font-size:8px;">&nbsp; &nbsp;Time:</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="font-size:10px;"> FitExpress signature:</span></td>
+                                                                <td><span style="font-size:8px;">&nbsp; &nbsp; &nbsp; &nbsp;Date:</span></td>
+                                                                <td><span style="font-size:8px;">&nbsp; &nbsp; Time:</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                &nbsp;
+                            </td>
+                        </tr>
+                        
+                    </table>
+                </td>
+                <td style="font-size:12px;">
+                    <table>
+                        <tr>
+                            <td>
+                                <table style="padding-bottom:5px;">
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:12px;"> 4. SHIPMENT INFORMATION </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Total Packages: <span style="color:#606060;">' . $shipment->TotalPackages . '</span></td>
+                                                                <td>Dimensions: <span style="color:#606060;"></span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Total Weight: <span style="color:#606060;">' . number_format($shipment->TotalChgWeight, 2) . '</span></td>
+                                                                <td>Chargeable Weight: <span style="color:#606060;">' . number_format($shipment->TotalChgWeight, 2) . '</span> </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Description: <span style="color:#606060;">' . $shipment->GoodsDescription . '</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; padding-bottom:5px;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Ref 1: <span style="color:#606060;">' . $shipment->ShipmentReferenceNo1 . '</span></td>
+                                                                <td>Ref 2: <span style="color:#606060;">' . $shipment->ShipmentReferenceNo2 . '</span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <table style="padding-bottom:5px;">
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:10px;"> 5. PACKAGING </span>
+                                                    </td>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:10px;"> 6. SERVICES </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaverL' || $shipment->DocumentType == 'ExpSaverLEO'? "checked" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Letter </span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaver'? "" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Document </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "checked") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Priority </span>
+                                                                            </td>
+                                                                            
+                                                                            <td>
+                                                                                
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaver'||$shipment->DocumentType == 'ExpSaverEO'? "checked" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Non-Document </span>
+                                                                            </td>
+                                                                            <td>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "checked" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Economy </span>
+                                                                            </td>
+                                                                            <td>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <table style="padding-bottom:5px;">
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:10px;"> 7. TRANSPORTATION CHARGES </span>
+                                                    </td>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:10px;"> 8. DUTIES AND TAXES </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <span style="font-size:7px;">
+                                                                        Transport charges to: (Default Sender)
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <span style="font-size:7px;">
+                                                                        Duty and Tax charges to: (Default Sender)
+                                                                    </span>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->TotalPackages >= '1'? "checked" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Sender </span>
+                                                                            </td>
+                                                                            <td>
+                                                                            
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->TotalPackages >= '1'? "checked" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Sender </span>
+                                                                            </td>
+                                                                            <td>
+                                                                            
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Receiver </span>
+                                                                            </td>
+                                                                            <td>
+                                                                            
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "") . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Receiver </span>
+                                                                            </td>
+                                                                        
+                                                                            <td>
+                                                                            
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <table style="padding-bottom:5px;">
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:10px;"> 9. PAYMENT INSURANCE </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <span style="font-size:8px;"><b>Mode of Payment</b></span>
+                                                                </td>
+                                                                <td>
+                                                                    <span style="font-size:8px;"><b>Insurance</b></span>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Cash' ? 'checked': '') . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Cash </span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Card' ? 'checked': '') . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Card </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'M-Pesa' ? 'checked': '') . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Mobile Money </span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Account' ? 'checked': '') . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Cheque </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td> <span style="font-size:8px;"> Insurance Coverage is available upon senders written request and payment therefore. </span> </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><span style="font-size:8px;">Do you want Insurance Coverage?</span></td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <span style="font-size:8px;"> 
+                                                                        Amount Paid: <b>' . $shipment->NetPayable . '</b>
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? 'checked': '') . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">Yes </span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? '': 'checked') . '" readonly="true" />
+                                                                                &nbsp; <span style="font-size:8px;">No </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td>
+                                                                    <span style="font-size:8px;">
+                                                                        Transaction ID (If Appl.)
+                                                                    </span>
+                                                                    <span style="font-size:8px;">
+                                                                        <b>' . $shipment->RefNo . '</b>
+                                                                    </span>
+                                                                </td>
+                                                                <td><span style="font-size:8px;">
+                                                                    Declared Value in US$ <span> <b>' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+                                                                    number_format($shipment->DeclaredValue, 2) . '/-') .' </b> </span>
+                                                                </span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>
+                                <table style="padding-bottom:5px;">
+                                    <tr>
+                                        <td>
+                                            <table>
+                                                <tr>
+                                                    <td style="background-color:#7992cc; height:4%; text-align: left;">
+                                                        <span style="color:#000000; font-size:10px;"> 10. RECEIVERS SIGNATURE </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="font-size:10px;">Senders signature: </span></td>
+                                                                <td><span style="font-size:10px;">&nbsp; &nbsp; &nbsp; Date: </span></td>
+                                                                <td><span style="font-size:10px;">Time: </span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                        <table>
+                                                            <tr>
+                                                                <td><span style="font-size:10px;">Name: </span></td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        '
+        ;
+
+        
 
 
 

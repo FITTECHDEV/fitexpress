@@ -25,6 +25,7 @@
         "laravel/ui": "^3.3",
         "laravolt/avatar": "^4.1",
         "meilisearch/meilisearch-php": "^0.23.2",
+        "milon/barcode": "^10.0",
         "octw/aramex": "^1.2",
         "picqer/php-barcode-generator": "^2.2",
         "realrashid/sweet-alert": "^4.1",
