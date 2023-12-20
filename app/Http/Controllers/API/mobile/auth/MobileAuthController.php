@@ -48,7 +48,4 @@ class MobileAuthController extends Controller
 
     }
 
-
-
-
 }

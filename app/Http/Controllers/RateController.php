@@ -42,6 +42,7 @@ class RateController extends Controller
         return response()->json(['rate' => $rate[0], 'currencies' => $currencies]);
     }
 
+
     public function getFSCRates($filter = null, $variant = 1)
     {
         $rate = DB::select(
@@ -66,7 +67,7 @@ class RateController extends Controller
         $code = $request->code;
         $ServiceClass = $request->ServiceClass;
 
-//        dd($costorrevenue, $serviceAndProcess, $code, $ServiceClass);
+    //        dd($costorrevenue, $serviceAndProcess, $code, $ServiceClass);
 
         $date = DB::select('SET NOCOUNT ON;
                                 Declare
@@ -132,6 +133,14 @@ class RateController extends Controller
                 @OfficeID as Uniqueidentifier,
                 @Filter as Varchar(50)
                     Exec [dbo].[sp_CurrencyList]
+                @OfficeID = ?,
+                @Filter = ?', [auth()->user()->OfficeID, '']);
+
+        $currency = DB::select('SET NOCOUNT ON;
+                Declare
+                @OfficeID as Uniqueidentifier = Null
+                @Filter as Varchar(50)
+                    Exec [dbo].[sp_BaseOfficeCurrency]
                 @OfficeID = ?,
                 @Filter = ?', [auth()->user()->OfficeID, '']);
 

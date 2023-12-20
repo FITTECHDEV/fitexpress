@@ -726,7 +726,6 @@ $(() => {
         }
         $('#smartwizard').smartWizard("loader", "hide");
 
-
     }
 
     function populateCitites(countrycode) {
@@ -1030,7 +1029,7 @@ $(() => {
         let curr = '';
         if (isInsured) {
             val = totalDeclaredValue.totalDeclaredValue;
-            curr = (ServiceType === "Local" || erviceType === "LocalD") ? 'KES' : 'USD';
+            curr = (ServiceType === "Local" || ServiceType === "LocalD") ? 'KES' : 'USD';
         }
         /*If the package is empty add*/
         let attr = $('#packageWeight').attr('required');

@@ -351,6 +351,7 @@ class ShipmentController extends Controller
 
                 // multiple products
                 foreach ($packages as $package) {
+
                     // Check if chargeable weight is more than 68
                     if ((float)($package->chargeableWeight) > 68) {
                         $fitExpressShipmentInfor->ServiceLevel = 'INTERNATIONAL_ECONOMY_FREIGHT';
@@ -763,11 +764,10 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
-
     public function getFITExpressRate($data = [], $calc = false)
     {
         $user = Auth::user();
-
+        //dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;
@@ -1022,8 +1022,17 @@ class ShipmentController extends Controller
                 Declare  @OfficeID as Varchar(50)
                 Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
 
+        //dd($shipperCountry);
+
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
+
+
+        $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
+
+        //dd($currency);
+
+        //dd($shipperCountry, $currencies);
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
@@ -1037,7 +1046,7 @@ class ShipmentController extends Controller
         //dd($waybillNo);
         return view(
             'shipment.create-shipment',
-            compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
+            compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'currency', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
         );
 
     }
@@ -1050,8 +1059,6 @@ class ShipmentController extends Controller
         } else {
             $query = $var;
         }
-
-        // dd($var);
 
         //validate empty
         if (!empty($query)) {
@@ -1068,6 +1075,7 @@ class ShipmentController extends Controller
 
         return $response;
     }
+
 
     public function generateFITAWB($shipmentID, $waybillno)
     {
@@ -1131,7 +1139,7 @@ class ShipmentController extends Controller
                 'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
                 'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
             ])->first();
-//dd($shipment);
+        //dd($shipment);
         // create new PDF document
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -1180,12 +1188,13 @@ class ShipmentController extends Controller
         );
         $sl_arr = explode('_', $shipment->ServiceLevel);
         $service_class = in_array('ECONOMY', $sl_arr) ? 'ECONOMY' : 'PRIORITY';
-        // dd($shipment, $service_class);
+        //dd($shipment, $service_class);
 
         $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
         $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
         $html = '
+
         <table style="margin-bottom: 0px;">
             <tr>
                 <td><img src="/images/logo2.jpg" height="74" alt="" style="margin-top: 5px"></td>
@@ -1313,7 +1322,11 @@ class ShipmentController extends Controller
                     7.Detailed T&C is available on request.
                 </td>
             </tr>
-        </table>';
+        </table>
+
+        ';
+
+
 
         // <img src="/images/ups/LOGO_S.gif" alt="">
         // output the HTML content
@@ -1323,6 +1336,7 @@ class ShipmentController extends Controller
         $local_file_path = storage_path() . '/invoices/' . $local_awb_file_name;
         // Close and output PDF document
         $pdf->Output($local_file_path, 'F');
+        //Hard Coded Kenyan KES
         // upload file to azure
         Storage::disk('azure')->put('KE-UPS/AWB/' . $local_awb_file_name, file_get_contents($local_file_path));
         // delete local path
@@ -1359,6 +1373,7 @@ class ShipmentController extends Controller
         return [true, 'FIT AWB Created', $awb_number];
     }
 
+
     /**
      * Update the specified resource in storage.
      *
@@ -1368,7 +1383,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-//         dd($request->all(),$shipment);
+        //         dd($request->all(),$shipment);
         $authUser = Auth::user();
 
         // Authorization
@@ -1466,7 +1481,6 @@ class ShipmentController extends Controller
                 "paymentTerms" => "",
                 "paymentTermsName" => "",
                 "packageWeight" => "",
-                "uomWeight" => "",
                 "referenceOne" => "",
                 "volumetricWeight" => "",
                 "chargeableWeight" => "",
@@ -1479,25 +1493,25 @@ class ShipmentController extends Controller
                 "ServiceLevel" => "",
             ]);
             // manual validation state and province
-//            $validator = Validator::make($request->input(), [
-//                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
-//                }),
-//                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-//                }),
-//                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-//                }),
-//                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-//                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-//                }),
-//            ]);
-//            if ($validator->fails()) {
-//                return redirect()->back()
-//                    ->withErrors($validator)
-//                    ->withInput();
-//            }
+        //            $validator = Validator::make($request->input(), [
+        //                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
+        //                }),
+        //                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+        //                }),
+        //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+        //                }),
+        //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+        //                }),
+        //            ]);
+        //            if ($validator->fails()) {
+        //                return redirect()->back()
+        //                    ->withErrors($validator)
+        //                    ->withInput();
+        //            }
         }
 
         $packageSummary = json_decode($request->packageSummary)[0];
@@ -3043,7 +3057,7 @@ class ShipmentController extends Controller
 
 
         $payment = FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $invoiceShipmentData['shipmentID'])->first();
-//        dd($invoiceShipmentData, $payment);
+        // dd($invoiceShipmentData, $payment);
         $receipt_no = ($payment->ReceiptNo == '') ? $payment->generateReceiptNo() : $payment->ReceiptNo;
         $invoiceShipmentData['ReceiptNo'] = $receipt_no;
 
@@ -3347,7 +3361,9 @@ class ShipmentController extends Controller
         $shipperCountry = DB::select('SET NOCOUNT ON; Declare  @OfficeID as Varchar(50)
                         Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
 
+
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
+        $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
         $cancelShipmentReasons = [];
         if ($view == 'shipment.show-shipment') {
             $cancelShipmentReasons = DB::table('Cust_ReasonMaster')
@@ -3369,7 +3385,7 @@ class ShipmentController extends Controller
                 Declare  @Filter as Varchar(50)
                 Exec sp_LocalLocationList @Filter = ?', ['']);
         });
-//        $serviceProviderList = FIT_ExpressServiceProvider::all();
+        //        $serviceProviderList = FIT_ExpressServiceProvider::all();
         $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $shipment_package->ServiceType]);
 
         $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
@@ -3384,6 +3400,7 @@ class ShipmentController extends Controller
                 'shipment_documents',
                 'shipperCountry',
                 'currencies',
+                'currency',
                 'countries',
                 'shipment_package',
                 'payment_details',
@@ -3481,7 +3498,7 @@ class ShipmentController extends Controller
                 );
                 // response object
                 $response_obj = $response->object();
-                    dd($tracking_data,$response_obj);
+                    // dd($tracking_data,$response_obj);
                 // error response
                 if (isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)) {
                     $title = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code;

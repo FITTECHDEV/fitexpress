@@ -7,7 +7,6 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ProcessingController;
 use App\Http\Controllers\RateController;
-use App\Http\Controllers\HandlerController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -73,24 +72,6 @@ Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
 Route::get('get-fitexpress-rates', [App\Http\Controllers\ShipmentController::class, 'getFITExpressRate'])->name('shipment.getFITExpressRate');
 Route::get('/tracking/{shipment_id}', [ShipmentController::class, 'track'])->middleware('auth');
-
-//Stimulsoft Links
-Route::get('/viewer', function () {
-	return view('viewer');
-});
-
-Route::get('/tester', function () {
-	return view('tester');
-});
-
-Route::any('/handler', [HandlerController::class, 'process']);
-
-Route::get('/designer', function () {
-    return view('designer');
-});
-
-
-
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);
 
@@ -2371,7 +2352,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
             if (!$data->error)
                 $guid = $data->pickupGUID;
             else
-                dd($dara->errors);
+                dd($data->errors);
 
         }
     );

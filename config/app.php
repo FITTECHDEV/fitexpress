@@ -27,7 +27,8 @@ return [
     |
     */
 
-    'env' => env('APP_ENV', 'Testing'),
+
+    'env' => env('APP_ENV', 'PRODUCTION'),
 
     /*
     |--------------------------------------------------------------------------
@@ -163,7 +164,11 @@ return [
         Illuminate\Translation\TranslationServiceProvider::class,
         Illuminate\Validation\ValidationServiceProvider::class,
         Illuminate\View\ViewServiceProvider::class,
+<<<<<<< HEAD
         // Stimulsoft\Laravel\StiServiceProvider::class,
+=======
+        Barryvdh\DomPDF\ServiceProvider::class,
+>>>>>>> 6171caf2eb92b2fce169c714f922f4c1c85c7ec1
 
         /*
          * Package Service Providers...
@@ -248,6 +253,7 @@ return [
 
         // 'PDF' => 'Barryvdh\DomPDF\Facade\Pdf',
         'PDF' => Barryvdh\Snappy\Facades\SnappyPdf::class,
+        'PDFNew' => Barryvdh\DomPDF\Facade::class,
         'SnappyImage' => Barryvdh\Snappy\Facades\SnappyImage::class,
         'Zip' => ZanySoft\Zip\ZipFacade::class,
 
