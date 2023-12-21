@@ -1235,7 +1235,7 @@ class ShipmentController extends Controller
                 </td>
                 <td style="width: 30px;">
                 </td>
-                <td style="padding-left:100px; width: 220px;">
+                <td style="padding-left:100px; width: 230px;">
                     <tcpdf method="write1DBarcode" params="' . $params . '" />
                 </td>
             </tr>
@@ -1474,10 +1474,10 @@ class ShipmentController extends Controller
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="width: 60%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                    <td style="width: 60%; border-left: 1px solid black;  border-bottom: 1px solid black;">
                                                         <span style="font-size:10px;">FitExpress signature: </span>
                                                     </td>
-                                                    <td style="width: 20%; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                    <td style="width: 20%; border-bottom: 1px solid black;">
                                                         <span style="font-size:8px;">Date:</span>
                                                     </td>
                                                     <td style="width: 20%; border-right: 1px solid black; border-bottom: 1px solid black;">
