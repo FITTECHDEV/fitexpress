@@ -1197,7 +1197,7 @@ class ShipmentController extends Controller
 
         $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
         $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
-        $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, "", "", "", $style, "N"]);
+        $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, '', '', '', $style, "N"]);
 
         $html = '
         <table style="font-size:10px; padding-bottom:5px; padding-top:10px; width:100%;">
@@ -1205,9 +1205,9 @@ class ShipmentController extends Controller
                 <td>
                     <img src="/images/logo2.jpg" alt="" style="width: 80px; height:65px;">
                 </td>
-                <td style="width: 70px;">
+                <td style="width: 65px;">
                 </td>
-                <td style="width: 130px; text-align: right;">
+                <td style="width: 135px; text-align: right;">
                     <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
                     Track your shipment online on <br>
                     www.freightintime.com <br>
@@ -1241,9 +1241,9 @@ class ShipmentController extends Controller
                         </tr>
                     </table>
                 </td>
-                <td style="width: 50px;">
+                <td style="width: 30px;">
                 </td>
-                <td style="padding-left:100px; width: 200px;">
+                <td style="padding-left:100px; width: 230px;">
                     <tcpdf method="write1DBarcode" params="' . $params . '" />
                 </td>
             </tr>
@@ -1471,25 +1471,25 @@ class ShipmentController extends Controller
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
-                                                        <table>
-                                                            <tr>
-                                                                <td><span style="font-size:10px;">Senders signature: </span></td>
-                                                                <td><span style="font-size:8px;">&nbsp; &nbsp; &nbsp; &nbsp;Date:</span></td>
-                                                                <td><span style="font-size:8px;">&nbsp; &nbsp;Time:</span></td>
-                                                            </tr>
-                                                        </table>
+                                                    <td style="width: 60%; border-left: 1px solid black;">
+                                                        <span style="font-size:10px;">Senders signature: </span>
+                                                    </td>
+                                                    <td style="width: 20%;">
+                                                        <span style="font-size:8px;">Date:</span>
+                                                    </td>
+                                                    <td style="width: 20%; border-right: 1px solid black;">
+                                                        <span style="font-size:8px;">Time:</span>
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
-                                                        <table>
-                                                            <tr>
-                                                                <td><span style="font-size:10px;"> FitExpress signature:</span></td>
-                                                                <td><span style="font-size:8px;">&nbsp; &nbsp; &nbsp; &nbsp;Date:</span></td>
-                                                                <td><span style="font-size:8px;">&nbsp; &nbsp; Time:</span></td>
-                                                            </tr>
-                                                        </table>
+                                                    <td style="width: 60%; border-left: 1px solid black;  border-bottom: 1px solid black;">
+                                                        <span style="font-size:10px;">FitExpress signature: </span>
+                                                    </td>
+                                                    <td style="width: 20%; border-bottom: 1px solid black;">
+                                                        <span style="font-size:8px;">Date:</span>
+                                                    </td>
+                                                    <td style="width: 20%; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                        <span style="font-size:8px;">Time:</span>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -1830,8 +1830,9 @@ class ShipmentController extends Controller
                                                         <table>
                                                             <tr>
                                                                 <td>
-                                                                    <span style="font-size:8px;"> 
-                                                                        Amount Paid: <b>' . $shipment->NetPayable . '</b>
+                                                                    Amount Paid:
+                                                                    <span style="font: size 10px;"> 
+                                                                         <b>' . number_format($shipment->NetPayable) . '</b>
                                                                     </span>
                                                                 </td>
                                                                 <td>
@@ -1860,14 +1861,19 @@ class ShipmentController extends Controller
                                                                     <span style="font-size:8px;">
                                                                         Transaction ID (If Appl.)
                                                                     </span>
-                                                                    <span style="font-size:8px;">
+                                                                    <span style="font-size:10px;">
                                                                         <b>' . $shipment->RefNo . '</b>
                                                                     </span>
                                                                 </td>
-                                                                <td><span style="font-size:8px;">
-                                                                    Declared Value in US$ <span> <b>' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
-                                                                    number_format($shipment->DeclaredValue, 2) . '/-') .' </b> </span>
-                                                                </span></td>
+                                                                <td>
+                                                                    <span style="font-size:8px;">
+                                                                        Declared Value in US$:
+                                                                    </span>
+                                                                    <span style="font-size:10px;">
+                                                                        <b>' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+                                                                        number_format($shipment->DeclaredValue, 2) . '/-') .' </b>
+                                                                    </span>
+                                                                </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1891,23 +1897,19 @@ class ShipmentController extends Controller
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
-                                                        <table>
-                                                            <tr>
-                                                                <td><span style="font-size:10px;">Senders signature: </span></td>
-                                                                <td><span style="font-size:10px;">&nbsp; &nbsp; &nbsp; Date: </span></td>
-                                                                <td><span style="font-size:10px;">Time: </span></td>
-                                                            </tr>
-                                                        </table>
+                                                    <td style="width: 75%; border-left: 1px solid black;">
+                                                        <span style="font-size:10px;">Receivers signature: </span>
+                                                    </td>
+                                                    <td style="width: 25%; border-right: 1px solid black;">
+                                                        <span style="font-size:8px;">Date:</span>
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
-                                                        <table>
-                                                            <tr>
-                                                                <td><span style="font-size:10px;">Name: </span></td>
-                                                            </tr>
-                                                        </table>
+                                                    <td style="width: 75%; border-left: 1px solid black; border-bottom: 1px solid black;">
+                                                        <span style="font-size:10px;">Name: </span>
+                                                    </td>
+                                                    <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                        <span style="font-size:8px;">Time:</span>
                                                     </td>
                                                 </tr>
                                             </table>
