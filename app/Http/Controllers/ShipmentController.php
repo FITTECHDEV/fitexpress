@@ -1834,6 +1834,9 @@ class ShipmentController extends Controller
                                                                     <span style="font: size 10px;"> 
                                                                          <b>' . number_format($shipment->NetPayable) . '</b>
                                                                     </span>
+                                                                    <span style="font-size:10px;">
+                                                                        <b>KES</b>
+                                                                    </span>
                                                                 </td>
                                                                 <td>
                                                                     <table>
@@ -1861,7 +1864,7 @@ class ShipmentController extends Controller
                                                                     <span style="font-size:8px;">
                                                                         Transaction ID (If Appl.)
                                                                     </span>
-                                                                    <span style="font-size:10px;">
+                                                                    <span style="font-size:8px;">
                                                                         <b>' . $shipment->RefNo . '</b>
                                                                     </span>
                                                                 </td>
