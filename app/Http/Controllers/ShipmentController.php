@@ -1142,6 +1142,8 @@ class ShipmentController extends Controller
                 'ST.ContractEmailID       AS ShipToContractEmailID',
                 'ST.ContactPhoneNoCode    AS ShipToContactPhoneNoCode',
                 'ST.ContactPhoneNo        AS ShipToContactPhoneNo',
+                'ST.UPSAccountNumber        AS ShipToUpsAccountNumber',
+                'ST.VATNumber               AS VATNumber',
 
                 'PD.PaymentMode                 AS PaymentMode',
                 'PD.NetPayable                  AS NetPayable',
@@ -1204,7 +1206,7 @@ class ShipmentController extends Controller
         $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, '', '', '', $style, "N"]);
 
         $html = '
-        <table style="font-size:10px; padding-bottom:5px; padding-top:10px; width:100%;">
+        <table style="font-size:10px; padding-top:10px; width:100%;">
             <tr>
                 <td>
                     <img src="/images/logo2.jpg" alt="" style="width: 80px; height:65px;">
@@ -1371,7 +1373,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Acc No.: <span style="color:#606060;">' . $awb_number . '</span> </td>
+                                                                <td>Acc No.: <span style="color:#606060;">' . $shipment->ShipToUpsAccountNumber . '</span> </td>
                                                                 <td>Ref: <span style="color:#606060;"></span> </td>
                                                             </tr>
                                                         </table>
@@ -1391,7 +1393,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Tax ID: <span style="color:#606060;"></span> </td>
+                                                                <td>Tax ID: <span style="color:#606060;">' . $shipment->VATNumber . '</span> </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1865,17 +1867,13 @@ class ShipmentController extends Controller
                                                         <table>
                                                             <tr>
                                                                 <td>
-                                                                    <span style="font-size:8px;">
-                                                                        Transaction ID (If Appl.)
-                                                                    </span>
+                                                                    <span style="font-size:8px;">Transaction ID:</span>
                                                                     <span style="font-size:8px;">
                                                                         <b>' . $shipment->RefNo . '</b>
                                                                     </span>
                                                                 </td>
                                                                 <td>
-                                                                    <span style="font-size:8px;">
-                                                                        Declared Value in US$:
-                                                                    </span>
+                                                                    <span style="font-size:8px;">Declared Value in US$:</span>
                                                                     <span style="font-size:10px;">
                                                                         <b>' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
                                                                         number_format($shipment->DeclaredValue, 2) . '/-') .' </b>
