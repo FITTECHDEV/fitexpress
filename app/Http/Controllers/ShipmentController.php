@@ -2439,7 +2439,7 @@ class ShipmentController extends Controller
                     @Remark varchar(100),
                     @JsonQuery nvarchar(max)
 
-            EXEC @return_value = [FITSYSUAT].[dbo].[sp_SkyNetShipmentJson]
+            EXEC @return_value = [FITSYS].[dbo].[sp_SkyNetShipmentJson]
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
                 @Remark = @Remark OUTPUT,
