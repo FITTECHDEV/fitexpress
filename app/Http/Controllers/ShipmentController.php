@@ -1836,12 +1836,10 @@ class ShipmentController extends Controller
                                                         <table>
                                                             <tr>
                                                                 <td>
-                                                                    Amount Paid:
-                                                                    <span style="font: size 10px;">
-                                                                         <b>' . number_format($shipment->NetPayable) . '</b>
-                                                                    </span>
+                                                                    <span style="font-size:8px;">Amt Paid:</span>
                                                                     <span style="font-size:10px;">
-                                                                        <b>KES</b>
+                                                                         <b>' . ((number_format((float)$shipment->NetPayable, 2) <= 0) ? 'N/A ' : 'KES ' .
+                                                                        number_format($shipment->NetPayable, 2) . '/-') .' </b>
                                                                     </span>
                                                                 </td>
                                                                 <td>
