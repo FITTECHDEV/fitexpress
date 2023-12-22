@@ -73,6 +73,9 @@ class ShipmentController extends Controller
     //Emirates
     private $apiBaseUrlEmirates;
 
+    //Fetch Emirates API KEY from the .env file
+    private $emirateApiKey;
+
     public function __construct()
     {
         $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
@@ -84,8 +87,9 @@ class ShipmentController extends Controller
         // dd($this->apiBaseUrl, $this->apiKey);
 
         $this->apiBaseUrlEmirates = env('EMIRATES_BASE_URL');
+        $this->emirateApiKey = env('EMIRATES_API_kEY');
 
-        // dd($this->apiBaseUrlEmirates);
+        // dd($this->apiBaseUrlEmirates,$this->emirateApiKey );
     }
 
     /**
@@ -1233,7 +1237,7 @@ class ShipmentController extends Controller
                                 <span style="color:#000000;">DEST. STN</span>
                             </td>
                         </tr>
-                        
+
                         <tr>
                             <td  style="text-align: center; font-size:24px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black;">
                                 ' . $shipment->ShipToCountryCode . '
@@ -1351,7 +1355,7 @@ class ShipmentController extends Controller
                                 &nbsp;
                             </td>
                         </tr>
-                        
+
                         <tr>
                             <td>
                                 <table>
@@ -1446,7 +1450,7 @@ class ShipmentController extends Controller
                                 &nbsp;
                             </td>
                         </tr>
-                        
+
                         <tr>
                             <td>
                                 <table>
@@ -1499,7 +1503,7 @@ class ShipmentController extends Controller
                                 &nbsp;
                             </td>
                         </tr>
-                        
+
                     </table>
                 </td>
                 <td style="font-size:12px;">
@@ -1600,9 +1604,9 @@ class ShipmentController extends Controller
                                                                                 <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "checked") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Priority </span>
                                                                             </td>
-                                                                            
+
                                                                             <td>
-                                                                                
+
                                                                             </td>
                                                                         </tr>
                                                                     </table>
@@ -1694,7 +1698,7 @@ class ShipmentController extends Controller
                                                                                 &nbsp; <span style="font-size:8px;">Sender </span>
                                                                             </td>
                                                                             <td>
-                                                                            
+
                                                                             </td>
                                                                         </tr>
                                                                     </table>
@@ -1707,7 +1711,7 @@ class ShipmentController extends Controller
                                                                                 &nbsp; <span style="font-size:8px;">Sender </span>
                                                                             </td>
                                                                             <td>
-                                                                            
+
                                                                             </td>
                                                                         </tr>
                                                                     </table>
@@ -1728,7 +1732,7 @@ class ShipmentController extends Controller
                                                                                 &nbsp; <span style="font-size:8px;">Receiver </span>
                                                                             </td>
                                                                             <td>
-                                                                            
+
                                                                             </td>
                                                                         </tr>
                                                                     </table>
@@ -1740,9 +1744,9 @@ class ShipmentController extends Controller
                                                                                 <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Receiver </span>
                                                                             </td>
-                                                                        
+
                                                                             <td>
-                                                                            
+
                                                                             </td>
                                                                         </tr>
                                                                     </table>
@@ -1757,7 +1761,7 @@ class ShipmentController extends Controller
                                 </table>
                             </td>
                         </tr>
-                    
+
                         <tr>
                             <td>
                                 <table style="padding-bottom:5px;">
@@ -1831,7 +1835,7 @@ class ShipmentController extends Controller
                                                             <tr>
                                                                 <td>
                                                                     Amount Paid:
-                                                                    <span style="font: size 10px;"> 
+                                                                    <span style="font: size 10px;">
                                                                          <b>' . number_format($shipment->NetPayable) . '</b>
                                                                     </span>
                                                                     <span style="font-size:10px;">
@@ -1887,7 +1891,7 @@ class ShipmentController extends Controller
                                 </table>
                             </td>
                         </tr>
-                        
+
                         <tr>
                             <td>
                                 <table style="padding-bottom:5px;">
@@ -1928,7 +1932,7 @@ class ShipmentController extends Controller
         '
         ;
 
-        
+
 
 
 
@@ -3065,7 +3069,7 @@ class ShipmentController extends Controller
 
          $headers = [
             'Content-Type' => 'application/json',
-            'Token' => '',
+            'Token' => $this->emirateApiKey,
         ];
 
         $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
@@ -3078,7 +3082,7 @@ class ShipmentController extends Controller
             if (isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])) {
                 // Shipment processed successfully
                 $shipmentNumber = $responseData['awbNumber'];
-               
+
                 $labelUrl = $responseData['labelUrl'];
 
                 $labelContent = Http::get($labelUrl)->body();
