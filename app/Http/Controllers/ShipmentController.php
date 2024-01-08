@@ -3151,7 +3151,7 @@ class ShipmentController extends Controller
                     @Remark varchar(100),
                     @JsonQuery nvarchar(max)
 
-            EXEC @return_value = [FITSYSUAT].[dbo].[sp_SkyNetShipmentJson]
+            EXEC @return_value = [FITSYS].[dbo].[sp_SkyNetShipmentJson]
 
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
@@ -3178,7 +3178,7 @@ class ShipmentController extends Controller
                     @Remark varchar(100),
                     @JsonQuery nvarchar(max)
 
-            EXEC @return_value = [FITSYSUAT].[dbo].[sp_EmiratesPostShipmentJson]
+            EXEC @return_value = [FITSYS].[dbo].[sp_EmiratesPostShipmentJson]
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
                 @Remark = @Remark OUTPUT,
@@ -4070,7 +4070,7 @@ class ShipmentController extends Controller
             case 'FED':
                 $fed = new Fedex();
                 $token_response = $fed->generateToken();
-
+                
                 if (!$token_response[0]) {
                     return response()->json([
                         'trackingNumber' => $tracking_no,
@@ -4085,11 +4085,13 @@ class ShipmentController extends Controller
                 $tracking_data = [
                     "includeDetailedScans" => true,
                     "associatedType" => "STANDARD_MPS",
-                    // "trackingNumberInfo" => [
-                        "trackingNumberInfo" => [
-                            "trackingNumber" => $tracking_no, #$tracking_no, # "772140898040" # $tracking_no 772153356083 772135314294 772135308510(Delivered)
+                   
+                    "masterTrackingNumberInfo"=> [
+                        "trackingNumberInfo"=> [
+                          "trackingNumber"=> $tracking_no,
                         ]
-                    // ]
+                    ],
+                    
                 ];
                 // request push
                 $response = Http::withHeaders([

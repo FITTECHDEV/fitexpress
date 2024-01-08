@@ -633,9 +633,9 @@
                             $('#Origin').append('<option id=' + element.CountryID + ' value=' + element.CountCode + '>' + element.CountryName + '</option>');
                         });
                         // service provider sp
-                        // data.serviceProviders.forEach(element => {
-                        //     $('#ServiceProvider').append('<option id='+element.Id+' value='+element.Code+'>'+element.Name+'</option>');
-                        // });
+                        data.serviceProviders.forEach(element => {
+                            $('#ServiceProvider').append('<option id='+element.Id+' value='+element.Code+'>'+element.Name+'</option>');
+                        });
                         // rate
                         // will pick input
                         // currency

@@ -20,13 +20,12 @@ class Fedex extends Model
 
     public function generateToken(): array
     {
-
+ 
         $response = Http::asForm()->post(config('fedex.token_url'), [
             "grant_type" => "client_credentials",
             "client_id" => config('fedex.client_id'),
             "client_secret" => config('fedex.client_secret'),
-        ]);
-
+        ]);         
         if ($response->successful()) {
             return [$response->ok(), $response->object()->access_token];
         } else {
