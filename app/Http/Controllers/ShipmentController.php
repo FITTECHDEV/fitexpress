@@ -4050,6 +4050,8 @@ class ShipmentController extends Controller
                 } else {
                     if (count((array)$data->TrackingResults) > 0) {
                         $track = ((array)$data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
+                         // Store $track in the cache
+                         Cache::put('aramex_track_results', $track , now()->addMinutes(60));
                     } else {
                         $track = [];
                     }
