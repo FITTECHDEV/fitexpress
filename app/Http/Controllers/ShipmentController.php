@@ -230,11 +230,11 @@ class ShipmentController extends Controller
         // validate for creation
         if ($request->complete) {
 
-//            if ((isset($request->waybillno) || $request->waybillno != '') && $request->serviceType == 'Local') {
-//                $request->validate([
-//                    'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
-//                ]);
-//            }
+            //            if ((isset($request->waybillno) || $request->waybillno != '') && $request->serviceType == 'Local') {
+            //                $request->validate([
+            //                    'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
+            //                ]);
+            //            }
             $request->validate([
                 'waybillno' => 'sometimes|unique:FIT_ExpressShipmentInfo,UPSShipmentNo|required_if:serviceType,Local',
             ]);
@@ -649,7 +649,6 @@ class ShipmentController extends Controller
                             'UPSSubmitDate' => \Carbon\Carbon::now(),
                         ]);
                     }
-
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
                         'UPSTrackingNo' => uniqid(),
@@ -715,7 +714,6 @@ class ShipmentController extends Controller
                         ];
 
                         $response = $this->generateCashSale($invoiceShipmentData);
-
                     } catch (Exception $e) {
                         Log::warning($e->getMessage());
 
@@ -746,7 +744,7 @@ class ShipmentController extends Controller
                                 ],
                                 'shipToCountry' => $request->shipToCountryOrTerritory,
                             ];
-//                            dd($shipmentMailData);
+                            //                            dd($shipmentMailData);
                             // Todo: fix mail schedule
                             $status = $this->sendShipperMail($shipmentMailData, true);
 
@@ -1052,7 +1050,6 @@ class ShipmentController extends Controller
             'shipment.create-shipment',
             compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'currency', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
         );
-
     }
 
     public function getCurrencyList($var = null)
@@ -1258,7 +1255,7 @@ class ShipmentController extends Controller
         ';
 
         $html .=
-        '
+            '
         <table style="font-size:10px; padding-bottom:10px;">
             <tr>
                 <td style="font-size:12px;">
@@ -1589,11 +1586,11 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaverL' || $shipment->DocumentType == 'ExpSaverLEO'? "checked" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaverL' || $shipment->DocumentType == 'ExpSaverLEO' ? "checked" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Letter </span>
                                                                             </td>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaver'? "" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaver' ? "" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Document </span>
                                                                             </td>
                                                                         </tr>
@@ -1603,7 +1600,7 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "checked") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY' ? "" : "checked") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Priority </span>
                                                                             </td>
 
@@ -1625,7 +1622,7 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaver'||$shipment->DocumentType == 'ExpSaverEO'? "checked" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->DocumentType == 'ExpSaver' || $shipment->DocumentType == 'ExpSaverEO' ? "checked" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Non-Document </span>
                                                                             </td>
                                                                             <td>
@@ -1637,7 +1634,7 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "checked" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY' ? "checked" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Economy </span>
                                                                             </td>
                                                                             <td>
@@ -1696,7 +1693,7 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->TotalPackages >= '1'? "checked" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->TotalPackages >= '1' ? "checked" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Sender </span>
                                                                             </td>
                                                                             <td>
@@ -1709,7 +1706,7 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->TotalPackages >= '1'? "checked" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->TotalPackages >= '1' ? "checked" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Sender </span>
                                                                             </td>
                                                                             <td>
@@ -1730,7 +1727,7 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY' ? "" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Receiver </span>
                                                                             </td>
                                                                             <td>
@@ -1743,7 +1740,7 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY'? "" : "") . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($service_class == 'ECONOMY' ? "" : "") . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Receiver </span>
                                                                             </td>
 
@@ -1797,21 +1794,21 @@ class ShipmentController extends Controller
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Cash' ? 'checked': '') . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Cash' ? 'checked' : '') . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Cash </span>
                                                                             </td>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Card' ? 'checked': '') . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Card' ? 'checked' : '') . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Card </span>
                                                                             </td>
                                                                         </tr>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'M-Pesa' ? 'checked': '') . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'M-Pesa' ? 'checked' : '') . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Mobile Money </span>
                                                                             </td>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Account' ? 'checked': '') . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->PaymentMode == 'Account' ? 'checked' : '') . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Cheque </span>
                                                                             </td>
                                                                         </tr>
@@ -1839,18 +1836,18 @@ class ShipmentController extends Controller
                                                                     <span style="font-size:8px;">Amt Paid:</span>
                                                                     <span style="font-size:10px;">
                                                                          <b>' . ((number_format((float)$shipment->NetPayable, 2) <= 0) ? 'N/A ' : 'KES ' .
-                                                                        number_format($shipment->NetPayable, 2) . '/-') .' </b>
+                number_format($shipment->NetPayable, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
                                                                 <td>
                                                                     <table>
                                                                         <tr>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? 'checked': '') . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? 'checked' : '') . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">Yes </span>
                                                                             </td>
                                                                             <td>
-                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? '': 'checked') . '" readonly="true" />
+                                                                                <input type="checkbox" name="box" value="1" checked="' . ($shipment->IsInsured ? '' : 'checked') . '" readonly="true" />
                                                                                 &nbsp; <span style="font-size:8px;">No </span>
                                                                             </td>
                                                                         </tr>
@@ -1874,7 +1871,7 @@ class ShipmentController extends Controller
                                                                     <span style="font-size:8px;">Declared Value in US$:</span>
                                                                     <span style="font-size:10px;">
                                                                         <b>' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
-                                                                        number_format($shipment->DeclaredValue, 2) . '/-') .' </b>
+                number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
                                                             </tr>
@@ -1925,8 +1922,7 @@ class ShipmentController extends Controller
                 </td>
             </tr>
         </table>
-        '
-        ;
+        ';
 
 
 
@@ -2097,25 +2093,25 @@ class ShipmentController extends Controller
                 "ServiceLevel" => "",
             ]);
             // manual validation state and province
-        //            $validator = Validator::make($request->input(), [
-        //                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
-        //                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
-        //                }),
-        //                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
-        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-        //                }),
-        //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-        //                }),
-        //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-        //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-        //                }),
-        //            ]);
-        //            if ($validator->fails()) {
-        //                return redirect()->back()
-        //                    ->withErrors($validator)
-        //                    ->withInput();
-        //            }
+            //            $validator = Validator::make($request->input(), [
+            //                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
+            //                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
+            //                }),
+            //                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
+            //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+            //                }),
+            //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+            //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+            //                }),
+            //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
+            //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
+            //                }),
+            //            ]);
+            //            if ($validator->fails()) {
+            //                return redirect()->back()
+            //                    ->withErrors($validator)
+            //                    ->withInput();
+            //            }
         }
 
         $packageSummary = json_decode($request->packageSummary)[0];
@@ -2485,7 +2481,6 @@ class ShipmentController extends Controller
                             'UPSSubmitDate' => \Carbon\Carbon::now(),
                         ]);
                     }
-
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipment)->update([
                         'UPSTrackingNo' => uniqid(),
@@ -2504,7 +2499,6 @@ class ShipmentController extends Controller
                             'user' => $authUser->full_name,
                         ]);
                     }
-
                 }
 
 
@@ -2739,7 +2733,6 @@ class ShipmentController extends Controller
                     ]);
 
                     return [true, 'Test Shipment Created !!', $shipment->Id];
-
                 }
 
                 return $this->processShipmentAramex($shipment, $shipmentPackages, $waybillNo);
@@ -2826,7 +2819,7 @@ class ShipmentController extends Controller
                     'email' => $shipment->ShipToContractEmailID,
                     'phone' => $phone2,
                     'cell_phone' => $phone2,
-//                    'country_code' => $shipment->ShipToCountryCode == 'GB' ? 'UK' : $shipment->ShipToCountryCode,
+                    //                    'country_code' => $shipment->ShipToCountryCode == 'GB' ? 'UK' : $shipment->ShipToCountryCode,
                     'country_code' => $shipment->ShipToCountryCode,
                     'city' => $shipment->ShipToCity,
                     'zip_code' => $shipment->ShipToPinCode,
@@ -2883,7 +2876,7 @@ class ShipmentController extends Controller
                 Storage::disk('azure')->put($remoteFilePath, file_get_contents($labelUrl));
             } catch (Exception $ex) {
                 Log::warning($ex->getMessage());
-        //                return [false, $ex->getMessage()];
+                //                return [false, $ex->getMessage()];
             }
 
             $this->processDocument([
@@ -2941,7 +2934,8 @@ class ShipmentController extends Controller
     }
 
     // Function to Submit Shipment to SKYNET
-    public function processShipmentSKYNet($shipment){
+    public function processShipmentSKYNet($shipment)
+    {
 
 
         // Step 2: Execute SKYNET stored procedure to get JSON payload
@@ -2961,11 +2955,11 @@ class ShipmentController extends Controller
         $dataArray = json_decode($jsonPayload, true);
 
 
-         // Make a POST request to the Skynet API with the retrieved payload
-         $endpoint = '/shipments';
-         $apiUrl = $this->apiBaseUrl . $endpoint;
+        // Make a POST request to the Skynet API with the retrieved payload
+        $endpoint = '/shipments';
+        $apiUrl = $this->apiBaseUrl . $endpoint;
 
-         $headers = [
+        $headers = [
             'Content-Type' => 'application/json',
             'Token' => $this->apiKey,
         ];
@@ -3011,7 +3005,7 @@ class ShipmentController extends Controller
 
                 $call_response = json_encode($responseData);
 
-                if(isset($responseData[0]['ShipmentNumber']) && !empty($responseData[0]['ShipmentNumber'])){
+                if (isset($responseData[0]['ShipmentNumber']) && !empty($responseData[0]['ShipmentNumber'])) {
                     // save the shipment response and no
                     FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
                         'UPSTrackingNo' => $shipmentNumber,
@@ -3041,10 +3035,10 @@ class ShipmentController extends Controller
             // Failed HTTP request
             return [false, 'Failed to make HTTP request to SKYNET API', $shipment->Id];
         }
-
     }
 
-    public function processShipmentEmirates($shipment){
+    public function processShipmentEmirates($shipment)
+    {
         $shipmentId = $shipment->Id;
         $result = $this->executeEmiratesStoredProcedure($shipmentId);
 
@@ -3059,11 +3053,11 @@ class ShipmentController extends Controller
         // Decode the JSON string to convert it into an array
         $dataArray = json_decode($jsonPayload, true);
 
-         // Make a POST request to the Emirates API with the retrieved payload
-         $endpoint = '/api/Shipments/create';
-         $apiUrl = $this->apiBaseUrlEmirates . $endpoint;
+        // Make a POST request to the Emirates API with the retrieved payload
+        $endpoint = '/api/Shipments/create';
+        $apiUrl = $this->apiBaseUrlEmirates . $endpoint;
 
-         $headers = [
+        $headers = [
             'Content-Type' => 'application/json',
             'Token' => $this->emirateApiKey,
         ];
@@ -3109,7 +3103,7 @@ class ShipmentController extends Controller
 
                 $call_response = json_encode($responseData);
 
-                if(isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])){
+                if (isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])) {
                     // save the shipment response and no
                     FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
                         'UPSTrackingNo' => $shipmentNumber,
@@ -3139,7 +3133,6 @@ class ShipmentController extends Controller
             // Failed HTTP request
             return [false, 'Failed to make HTTP request to Emirates API', $shipment->Id];
         }
-
     }
 
     //SKYNET Stored Procedure
@@ -3151,7 +3144,7 @@ class ShipmentController extends Controller
                     @Remark varchar(100),
                     @JsonQuery nvarchar(max)
 
-            EXEC @return_value = [FITSYSUAT].[dbo].[sp_SkyNetShipmentJson]
+            EXEC @return_value = [FITSYS].[dbo].[sp_SkyNetShipmentJson]
 
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
@@ -3171,14 +3164,15 @@ class ShipmentController extends Controller
     }
 
     //Emirates post Stored Procedure
-    private function executeEmiratesStoredProcedure($shipmentId){
+    private function executeEmiratesStoredProcedure($shipmentId)
+    {
         $result = DB::select('
             DECLARE @return_value int,
                     @Status varchar(10),
                     @Remark varchar(100),
                     @JsonQuery nvarchar(max)
 
-            EXEC @return_value = [FITSYSUAT].[dbo].[sp_EmiratesPostShipmentJson]
+            EXEC @return_value = [FITSYS].[dbo].[sp_EmiratesPostShipmentJson]
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
                 @Remark = @Remark OUTPUT,
@@ -3775,7 +3769,7 @@ class ShipmentController extends Controller
             $data['mailToAttachment'] = [$invoice_path, $label_path];
             $data['ServiceType'] = $shipmentMailData['ServiceType'];
             $data['ServiceClass'] = $shipmentMailData['ServiceClass'];
-//            dd($shipmentMailData, $data);
+            //            dd($shipmentMailData, $data);
         } else {
             $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipmentMailData)
                 ->whereNull('DeletedOn')
@@ -3843,7 +3837,7 @@ class ShipmentController extends Controller
                 }
                 // send emails to respective recipients
                 try {
-//                    dd("later ", $data);
+                    //                    dd("later ", $data);
                     Mail::to($valid_emails)->later(now()->addMinutes(10), new LabelGenerated($data));
                 } catch (Swift_TransportException $e) {
                     Log::warning($e->getMessage());
@@ -3851,7 +3845,7 @@ class ShipmentController extends Controller
                     return false;
                 }
             } else {
-//                dd("data",$data);
+                //                dd("data",$data);
                 Mail::to($data['mailTo'])->send(new LabelGenerated($data));
                 //Log::info('Email Sent.');
             }
@@ -4056,6 +4050,8 @@ class ShipmentController extends Controller
                 } else {
                     if (count((array)$data->TrackingResults) > 0) {
                         $track = ((array)$data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
+                         // Store $track in the cache
+                         Cache::put('aramex_track_results', $track , now()->addMinutes(60));
                     } else {
                         $track = [];
                     }
@@ -4085,11 +4081,13 @@ class ShipmentController extends Controller
                 $tracking_data = [
                     "includeDetailedScans" => true,
                     "associatedType" => "STANDARD_MPS",
-                    // "trackingNumberInfo" => [
+
+                    "masterTrackingNumberInfo" => [
                         "trackingNumberInfo" => [
-                            "trackingNumber" => $tracking_no, #$tracking_no, # "772140898040" # $tracking_no 772153356083 772135314294 772135308510(Delivered)
+                            "trackingNumber" => $tracking_no,
                         ]
-                    // ]
+                    ],
+
                 ];
                 // request push
                 $response = Http::withHeaders([
@@ -4102,7 +4100,7 @@ class ShipmentController extends Controller
                 );
                 // response object
                 $response_obj = $response->object();
-                    // dd($tracking_data,$response_obj);
+                // dd($tracking_data,$response_obj);
                 // error response
                 if (isset($response_obj->output->completeTrackResults[0]->trackResults[0]->error->code)) {
                     $title = $response_obj->output->completeTrackResults[0]->trackResults[0]->error->code;
@@ -4139,6 +4137,9 @@ class ShipmentController extends Controller
                 ];
 
                 $scan_results = $response_obj->output->completeTrackResults[0]->trackResults[0]->scanEvents;
+                // dd($scan_results);
+                // Store $scan_results in the cache
+                Cache::put('fedex_scan_results', $scan_results, now()->addMinutes(60));
 
                 foreach ($scan_results as $scan_result) {
                     $detail['location'] = ($scan_result->scanLocation->city ?? "") . ' ' . ($scan_result->scanLocation->countryName ?? "") . ', ' . ($scan_result->scanLocation->countryCode ?? "");
@@ -4149,7 +4150,7 @@ class ShipmentController extends Controller
                 }
 
                 // $track = array_reverse($track);
-
+                // dd($track);
                 return response()->json([
                     'trackingNumber' => $tracking_no,
                     'track' => $track,
@@ -4466,8 +4467,7 @@ class ShipmentController extends Controller
         $cancel_reason = null,
         $cancelCode = null,
         $cancellID = null
-    )
-    {
+    ) {
 
         DB::table('FIT_ExpressShipmentInfo')
             ->where('Id', $shipmentID)

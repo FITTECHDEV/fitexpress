@@ -1408,8 +1408,8 @@
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
     <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
     <script>
-        var oldPackages = {!! json_encode(old('packages') ?? []) !!};
-        var oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
+        let oldPackages = {!! json_encode(old('packages') ?? []) !!};
+        let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
 
         if (oldPackages.length > 0) {
             packages = JSON.parse(oldPackages);

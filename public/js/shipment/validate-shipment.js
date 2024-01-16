@@ -1088,7 +1088,7 @@ $(() => {
 
         $('#smartwizard').smartWizard("loader", "show");
 
-        packageSummary();
+        // packageSummary();
         return get_fit_express_rates(data);
         // if (!rate_results) {
         //     $('#serviceClassToggle').val(svc_old);

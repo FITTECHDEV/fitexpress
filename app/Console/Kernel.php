@@ -18,6 +18,7 @@ class Kernel extends ConsoleKernel
         // Commands\SCMPushXML::class,
         // Commands\UpdateUPSDeliveryStatus::class,
         Commands\UpdateAramexDeliveryStatus::class,
+        Commands\TrackShipments::class,
     ];
 
     /**
@@ -34,9 +35,11 @@ class Kernel extends ConsoleKernel
             // $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
             $schedule->command('Shipment:UpdateAramexDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
             // $schedule->command('Shipment:UpdateUPSDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
+            $schedule->command('track:shipments')->everyThreeHours()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
         }else{
             // $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
             // $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
+            $schedule->command('track:shipments')->everyThreeHours()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
         }
 
     }
