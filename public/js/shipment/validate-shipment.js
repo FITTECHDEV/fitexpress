@@ -1088,7 +1088,7 @@ $(() => {
 
         $('#smartwizard').smartWizard("loader", "show");
 
-        packageSummary();
+        // packageSummary();
         return get_fit_express_rates(data);
         // if (!rate_results) {
         //     $('#serviceClassToggle').val(svc_old);
@@ -1899,16 +1899,17 @@ $(() => {
     /*Form Submission*/
     $('#form-errors').hide();
 
+
     // if the user account type is accountcustomer then dynamically autocomplete
-    if (window.user_account_type == 'CUSTOMER') {
+    // if (window.user_account_type == 'CUSTOMER') {
         // $("#shippersAccountNumber").trigger('change');
-        populateShipper($('#shippersAccountNumber').val());
+    populateShipper($('#shippersAccountNumber').val());
         /*console.log('change triggered'); */
 
-    }
-    else {
-        populateShipper($('#shippersAccountNumber').val());
-    }
+    // }
+    // else {
+    //     populateShipper($('#shippersAccountNumber').val());
+    // }
 
     function populateShipper(params) {
         // console.log(params);

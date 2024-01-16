@@ -136,13 +136,13 @@ class RateController extends Controller
                 @OfficeID = ?,
                 @Filter = ?', [auth()->user()->OfficeID, '']);
 
-        $currency = DB::select('SET NOCOUNT ON;
-                Declare
-                @OfficeID as Uniqueidentifier = Null
-                @Filter as Varchar(50)
-                    Exec [dbo].[sp_BaseOfficeCurrency]
-                @OfficeID = ?,
-                @Filter = ?', [auth()->user()->OfficeID, '']);
+        // $currency = DB::select('SET NOCOUNT ON;
+        //         Declare
+        //         @OfficeID as Uniqueidentifier = Null
+        //         @Filter as Varchar(50)
+        //             Exec [dbo].[sp_BaseOfficeCurrency]
+        //         @OfficeID = ?,
+        //         @Filter = ?', [auth()->user()->OfficeID, '']);
 
         // From date query
         $fromdate = Carbon::now()->format('Y-m-d');
