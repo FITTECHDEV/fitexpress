@@ -4179,7 +4179,10 @@ class ShipmentController extends Controller
                     $data = $response->json();
                     // Extracting only the TrackingDetail array from the response
                     $trackingDetails = $data['TrackingDetail'];
-
+                    
+                    //Store Sky Track Details in the Cache
+                    Cache::put('sky_track_results', $trackingDetails, now()->addMinutes(60));
+                    
                     return response()->json([
                         'trackingNumber' => $tracking_no,
                         'track' => $trackingDetails,
