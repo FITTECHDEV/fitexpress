@@ -3,305 +3,305 @@
 @section('title', 'Dashboard')
 
 @section('styles')
-<style>
-    .modal-lg {
-        max-width: 80% !important;
-    }
+    <style>
+        .modal-lg {
+            max-width: 80% !important;
+        }
 
-    .btn-secondary {
-        color: #212529;
-        background-color: #f5f6f724;
-        border: 0;
-    }
+        .btn-secondary {
+            color: #212529;
+            background-color: #f5f6f724;
+            border: 0;
+        }
 
-    .btn-secondary:hover {
-        background-color: #f5f6f724;
-    }
+        .btn-secondary:hover {
+            background-color: #f5f6f724;
+        }
 
-    .btn-secondary a {
-        text-decoration: none;
-    }
+        .btn-secondary a {
+            text-decoration: none;
+        }
 
-    select[name='shipmentTable_length'] {
-        /* padding:0; */
-    }
+        select[name='shipmentTable_length'] {
+            /* padding:0; */
+        }
 
-    .card:hover {
-        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
-    }
-</style>
+        .card:hover {
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+        }
+    </style>
 @endsection
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        @if (!$user->can('process-shipment'))
-            <div class="col-md-2 mb-3  transparent">
-                <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
-                    <div class="card-body p-0">
-                        <p class="mb-1">Pending</p>
-                        <p>
-                            <span class="fs-30">{{ (number_format($shipments['Pending']) ?? 0) }}</span>
-                            <span class="badge badge-secondary">({{ number_format(($shipments['Pending']/(($total
-                                == 0) ? 1 : $total)) * 100, 2) }}
-                                %)</span>
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-2 mb-3  transparent">
-                <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
-                    <div class="card-body p-0 text-light">
-                        <p class="mb-1">Submitted
-                        </p>
-                        <p>
-                            <span class="fs-30">{{ number_format($shipments['Submitted'])?? 0 }}</span>
-                            <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
-                                == 0) ? 1 : $total)) *
-                                100, 2) }}
-                                %)</span>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        @else
-        <div class="col-md-2 transparent p-0">
-            <div class="card table-responsive bg-warning p-1 mb-2" style="" id="pending">
-                <div class="d-flex flex-row justify-content-between">
-                    <div class="col-*">Pending</div>
-                    <div class="col-*">{{ (number_format($shipments['Pending']) ?? 0) }}</div>
-                    <div class="col-*">
-                        <span style="cursor:pointer;" class="badge badge-secondary">({{
-                                number_format(($shipments['Pending']/(($total
-                                == 0) ? 1 : $total)) * 100, 2) }}
-                                %)</span></div>
-                </div>
-            </div>
-            <div class="card bg-primary text-white p-1" style="" id="pendingSubmission">
-                <div class="d-flex flex-row justify-content-between">
-                    <div class="col-*">Pending Sub</div>
-                    <div class="col-*">{{ (number_format($shipments['PendingSubmission']) ?? 0) }}</div>
-                    <div class="col-*">
-                        <span style="cursor:pointer;" class="badge badge-secondary">
-                            ({{ number_format(($shipments['PendingSubmission']/(($total == 0) ? 1 : $total)) * 100, 2) }} %)
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
-                <div class="card-body p-0 text-light">
-                    <p class="mb-1">Submitted
-                    </p>
-                    <p>
-                        <span class="fs-30">{{ (number_format($shipments['Submitted']) -
-                            number_format($shipments['PendingSubmission'])) ?? 0 }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0)/(($total
-                            == 0) ? 1 : $total)) *
-                            100, 2) }}
-                            %)</span>
-                    </p>
-                </div>
-            </div>
-        </div>
-        @endif
-
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
-                <div class="card-body p-0 text-light">
-                    <p class="mb-1">Delivered</p>
-                    <p>
-                        <span class="fs-30">{{ (number_format($shipments['Delivered']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0)/(($total
-                            == 0) ? 1 : $total)) *
-                            100, 2) }}
-                            %)</span>
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card bg-secondary p-1" id="pendingCancel" style="cursor:pointer">
-                <div class="card-body p-0">
-                    <p class="mb-1 text-white">Pending Cancel</p>
-                    <p>
-                        <span class="fs-30 text-white">{{ (number_format($shipments['PendingCancel']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['PendingCancel'] ??
-                            0)/(($total == 0) ? 1
-                            : $total)) * 100, 2) }}
-                            %)</span>
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
-                <div class="card-body p-0">
-                    <p class="mb-1">Cancelled </p>
-                    <p>
-                        <span class="fs-30">{{ (number_format($shipments['Cancelled']) ?? 0) }}</span>
-                        <span class="badge badge-secondary">({{ number_format((($shipments['Cancelled'] ?? 0)/(($total
-                            == 0) ? 1 : $total)) * 100, 2) }}
-                            %)</span>
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2 mb-3  transparent">
-            <div class="card card-tale p-1" id="all" style="cursor:pointer">
-                <div class="card-body p-0">
-                    <p class="mb-1">All Shipment</p>
-                    <p>
-                        <span class="fs-30">{{ number_format($total) }}</span>
-                    </p>
-
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<div id="export-shipments"></div>
-<div class="" id="pills-tabContent">
-    <div>
-        <div class="table-responsive">
-            <table class="table table-sm table-hover table-striped table-condensed" id="shipmentTable">
-                <thead>
-                    <th>ShipmentNo</th>
-                    <th>TrackingNo</th>
-                    {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
-                    <th>Shipper</th>
-                    {{-- @endif --}}
-                    <th>Consignee</th>
-                    <th>Chg Weight</th>
-                    {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
-                    <th>From</th>
-                    {{-- @endif --}}
-                    <th>To</th>
-                    <th>ReceiptNo</th>
-                    <th>Mode Of Pay</th>
-                    <th>Transaction ID</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Service Type</th>
-                    {{-- @if ($user->userProfile->isAdmin()) --}}
-                    <th>Created By</th>
-                    {{-- @if (auth()->user()->can('process-shipment')) --}}
-                        <th id="lmb">Submitted By</th>
-                    {{-- @endif --}}
-                    {{-- @endif --}}
-                    <th>Functions</th>
-                </thead>
-                <tbody></tbody>
-            </table>
-
-            <!-- Modal -->
-            <div class="modal fade" id="trackingModal" tabindex="-1" aria-labelledby="exampleModalLabel"
-                aria-hidden="true">
-                <div class="modal-dialog modal-lg" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header" style="word-break: break-all;">
-                            <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment :
-                                <span id="trackingNumber"></span>
-                            </h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+    <div class="container-fluid">
+        <div class="row">
+            @if (!$user->can('process-shipment'))
+                <div class="col-md-2 mb-3  transparent">
+                    <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
+                        <div class="card-body p-0">
+                            <p class="mb-1">Pending</p>
+                            <p>
+                                <span class="fs-30">{{ number_format($shipments['Pending']) ?? 0 }}</span>
+                                <span
+                                    class="badge badge-secondary">({{ number_format(($shipments['Pending'] / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                    %)</span>
+                            </p>
                         </div>
-                        <div class="modal-body text-wrap ">
-                            <div id="trackingMessage"></div>
-                            <div class="table-responsive table-sm">
-                                <table class="table display responsive">
-                                    <thead>
-                                        <tr>
-                                            <th>Location</th>
-                                            <th>Status Description</th>
-                                            <th>Date & Time</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="trackingData"></tbody>
-                                </table>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3  transparent">
+                    <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                        <div class="card-body p-0 text-light">
+                            <p class="mb-1">Submitted
+                            </p>
+                            <p>
+                                <span class="fs-30">{{ number_format($shipments['Submitted']) ?? 0 }}</span>
+                                <span
+                                    class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                    %)</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <div class="col-md-2 transparent p-0">
+                    <div class="card table-responsive bg-warning p-1 mb-2" style="" id="pending">
+                        <div class="d-flex flex-row justify-content-between">
+                            <div class="col-*">Pending</div>
+                            <div class="col-*">{{ number_format($shipments['Pending']) ?? 0 }}</div>
+                            <div class="col-*">
+                                <span style="cursor:pointer;"
+                                    class="badge badge-secondary">({{ number_format(($shipments['Pending'] / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                    %)</span>
                             </div>
-
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-info btn-sm" data-dismiss="modal">
-                                Close
-                            </button>
+                    </div>
+                    <div class="card bg-primary text-white p-1" style="" id="pendingSubmission">
+                        <div class="d-flex flex-row justify-content-between">
+                            <div class="col-*">Pending Sub</div>
+                            <div class="col-*">{{ number_format($shipments['PendingSubmission']) ?? 0 }}</div>
+                            <div class="col-*">
+                                <span style="cursor:pointer;" class="badge badge-secondary">
+                                    ({{ number_format(($shipments['PendingSubmission'] / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                    %)
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Modal for export Manual Shipment-->
-            <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog"
-                aria-labelledby="exportManualLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
-                            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button> -->
-                        </div>
-                        <div class="modal-body">
-                            <form id="manualWaybillForm">
-                                <input type="text" name="manualWaybillNo" id="manualWaybillNo"
-                                    class="form-control form-control-sm" placeholder="e.g. KEM23...">
-                            </form>
-                            <div id="waybillError" class="d-none"></div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal"
-                                id="close">Close</button>
-                            <button type="button" class="btn btn-success" id="proceed">Proceed</button>
+                <div class="col-md-2 mb-3  transparent">
+                    <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                        <div class="card-body p-0 text-light">
+                            <p class="mb-1">Submitted
+                            </p>
+                            <p>
+                                <span
+                                    class="fs-30">{{ number_format($shipments['Submitted']) - number_format($shipments['PendingSubmission']) ?? 0 }}</span>
+                                <span
+                                    class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                    %)</span>
+                            </p>
                         </div>
                     </div>
                 </div>
+            @endif
+
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
+                    <div class="card-body p-0 text-light">
+                        <p class="mb-1">Delivered</p>
+                        <p>
+                            <span class="fs-30">{{ number_format($shipments['Delivered']) ?? 0 }}</span>
+                            <span
+                                class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                %)</span>
+                        </p>
+                    </div>
+                </div>
             </div>
-            <!-- Modal for local Manual Shipment-->
-            <div class="modal fade" id="localManual" tabindex="-1" data-backdrop="static" role="dialog"
-                 aria-labelledby="localManualLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="localManualLabel">Enter Local Manual Waybill Number</h5>
-                        </div>
-                        <div class="modal-body">
-                            <form id="manualLocalWaybillForm">
-                                <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
-                                       class="form-control form-control-sm" placeholder="e.g. KEM23...">
-                            </form>
-                            <div id="localWaybillError" class="d-none"></div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal" id="close">Close</button>
-                            <button type="button" class="btn btn-success" id="proceedLocal">Proceed</button>
-                        </div>
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card bg-secondary p-1" id="pendingCancel" style="cursor:pointer">
+                    <div class="card-body p-0">
+                        <p class="mb-1 text-white">Pending Cancel</p>
+                        <p>
+                            <span class="fs-30 text-white">{{ number_format($shipments['PendingCancel']) ?? 0 }}</span>
+                            <span
+                                class="badge badge-secondary">({{ number_format((($shipments['PendingCancel'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                %)</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
+                    <div class="card-body p-0">
+                        <p class="mb-1">Cancelled </p>
+                        <p>
+                            <span class="fs-30">{{ number_format($shipments['Cancelled']) ?? 0 }}</span>
+                            <span
+                                class="badge badge-secondary">({{ number_format((($shipments['Cancelled'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
+                                %)</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 mb-3  transparent">
+                <div class="card card-tale p-1" id="all" style="cursor:pointer">
+                    <div class="card-body p-0">
+                        <p class="mb-1">All Shipment</p>
+                        <p>
+                            <span class="fs-30">{{ number_format($total) }}</span>
+                        </p>
+
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
-    <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
-</div>
-</div>
+    <div id="export-shipments"></div>
+    <div class="" id="pills-tabContent">
+        <div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover table-striped table-condensed" id="shipmentTable">
+                    <thead>
+                        <th>ShipmentNo</th>
+                        <th>TrackingNo</th>
+                        {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
+                        <th>Shipper</th>
+                        {{-- @endif --}}
+                        <th>Consignee</th>
+                        <th>Chg Weight</th>
+                        {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
+                        <th>From</th>
+                        {{-- @endif --}}
+                        <th>To</th>
+                        <th>ReceiptNo</th>
+                        <th>Mode Of Pay</th>
+                        <th>Transaction ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Service Type</th>
+                        {{-- @if ($user->userProfile->isAdmin()) --}}
+                        <th>Created By</th>
+                        {{-- @if (auth()->user()->can('process-shipment')) --}}
+                        <th id="lmb">Submitted By</th>
+                        {{-- @endif --}}
+                        {{-- @endif --}}
+                        <th>Functions</th>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <!-- Modal -->
+                <div class="modal fade" id="trackingModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header" style="word-break: break-all;">
+                                <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment :
+                                    <span id="trackingNumber"></span>
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body text-wrap ">
+                                <div id="trackingMessage"></div>
+                                <div class="table-responsive table-sm">
+                                    <table class="table display responsive">
+                                        <thead>
+                                            <tr>
+                                                <th>Location</th>
+                                                <th>Status Description</th>
+                                                <th>Date & Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="trackingData"></tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-info btn-sm" data-dismiss="modal">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal for export Manual Shipment-->
+                <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog"
+                    aria-labelledby="exportManualLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
+                                <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button> -->
+                            </div>
+                            <div class="modal-body">
+                                <form id="manualWaybillForm">
+                                    <input type="text" name="manualWaybillNo" id="manualWaybillNo"
+                                        class="form-control form-control-sm" placeholder="e.g. KEM23...">
+                                </form>
+                                <div id="waybillError" class="d-none"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                    id="close">Close</button>
+                                <button type="button" class="btn btn-success" id="proceed">Proceed</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal for local Manual Shipment-->
+                <div class="modal fade" id="localManual" tabindex="-1" data-backdrop="static" role="dialog"
+                    aria-labelledby="localManualLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="localManualLabel">Enter Local Manual Waybill Number</h5>
+                            </div>
+                            <div class="modal-body">
+                                <form id="manualLocalWaybillForm">
+                                    <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
+                                        class="form-control form-control-sm" placeholder="e.g. KEM23...">
+                                </form>
+                                <div id="localWaybillError" class="d-none"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                    id="close">Close</button>
+                                <button type="button" class="btn btn-success" id="proceedLocal">Proceed</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
+        <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
+    </div>
+    </div>
 @endsection
 
 @section('scripts')
-<script>
-    $(function() {
-             let user_profile = @json($user->userProfile);
-             let choice = @json(auth()->user()->can('process-shipment') ? true : false);
-                if(!choice){
-                    $('#lmb').hide();
-                }else{
-                    $('#lmb').show();
-                }
+    <script>
+        $(function() {
+            let user_profile = @json($user->userProfile);
+            let choice = @json(auth()->user()->can('process-shipment')
+                    ? true
+                    : false);
+            if (!choice) {
+                $('#lmb').hide();
+            } else {
+                $('#lmb').show();
+            }
 
 
-             let today = new Date();
+            let today = new Date();
             let dd = String(today.getDate()).padStart(2, '0');
             let mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
             let yyyy = today.getFullYear();
@@ -309,7 +309,11 @@
             today = mm + '_' + dd + '_' + yyyy;
 
             let shipmentTable = $('#shipmentTable').DataTable({
-                "order": [[ 0, 'desc' ], [ 7, 'desc' ], [ 11, 'desc' ]],
+                "order": [
+                    [0, 'desc'],
+                    [7, 'desc'],
+                    [11, 'desc']
+                ],
                 processing: true,
                 // serverSide: true,
                 stateSave: true,
@@ -317,7 +321,7 @@
                 autoWidth: true,
                 bPaginate: true,
                 ajax: '{!! route('shipmentTable.data') !!}',
-                fixedColumns:   {
+                fixedColumns: {
                     left: 1,
                     right: 1
                 },
@@ -339,74 +343,73 @@
                         title: 'FIT_EXPRESS_REPORT_' + today,
                     },
                 ],
-                columns: [
-                        {
-                            data: 'ShipmentNo',
-                            name: 'ShipmentNo',
-                        },
-                        {
-                            data: 'TrackingNo',
-                            name: 'TrackingNo',
-                        },
-                        {
-                            data: 'Shipper',
-                            name: 'Shipper',
-                        },
-                        {
-                            data: 'Consignee',
-                            name: 'Consignee',
-                        },
-                        {
-                            data: 'Chg_Weight',
-                            name: 'Chg_Weight',
-                        },
-                        {
-                            data: 'From',
-                            name: 'From',
-                        },
-                        {
-                            data: 'To',
-                            name: 'To',
-                        },
-                        {
-                            data: 'ReceiptNo',
-                            name: 'ReceiptNo',
-                        },
-                        {
-                            data: 'Mode_Of_Pay',
-                            name: 'Mode_Of_Pay',
-                        },
-                        {
-                            data: 'Transaction_ID',
-                            name: 'Transaction_ID',
-                        },
-                        {
-                            data: 'Amount',
-                            name: 'Amount',
-                        },
-                        {
-                            data: 'Status',
-                            name: 'Status',
-                        },
-                        {
-                            data: 'Service_Type',
-                            name: 'Service_Type',
-                        },
-                        {
-                            data: 'Created_By',
-                            name: 'Created_By',
-                        },
-                        {
-                            data: 'LastModified_By',
-                            name: 'LastModified_By',
-                        },
-                        {
-                            data: 'Functions',
-                            name: 'Functions',
-                            orderable: false,
-                            searchable: false
-                        },
-                     ],
+                columns: [{
+                        data: 'ShipmentNo',
+                        name: 'ShipmentNo',
+                    },
+                    {
+                        data: 'TrackingNo',
+                        name: 'TrackingNo',
+                    },
+                    {
+                        data: 'Shipper',
+                        name: 'Shipper',
+                    },
+                    {
+                        data: 'Consignee',
+                        name: 'Consignee',
+                    },
+                    {
+                        data: 'Chg_Weight',
+                        name: 'Chg_Weight',
+                    },
+                    {
+                        data: 'From',
+                        name: 'From',
+                    },
+                    {
+                        data: 'To',
+                        name: 'To',
+                    },
+                    {
+                        data: 'ReceiptNo',
+                        name: 'ReceiptNo',
+                    },
+                    {
+                        data: 'Mode_Of_Pay',
+                        name: 'Mode_Of_Pay',
+                    },
+                    {
+                        data: 'Transaction_ID',
+                        name: 'Transaction_ID',
+                    },
+                    {
+                        data: 'Amount',
+                        name: 'Amount',
+                    },
+                    {
+                        data: 'Status',
+                        name: 'Status',
+                    },
+                    {
+                        data: 'Service_Type',
+                        name: 'Service_Type',
+                    },
+                    {
+                        data: 'Created_By',
+                        name: 'Created_By',
+                    },
+                    {
+                        data: 'LastModified_By',
+                        name: 'LastModified_By',
+                    },
+                    {
+                        data: 'Functions',
+                        name: 'Functions',
+                        orderable: false,
+                        searchable: false
+                    },
+                ],
                 columnDefs: [{
                         targets: 1,
                         className: 'noVis'
@@ -430,22 +433,22 @@
                                     <i class="icon-plus"></i>  New
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                    @if(Auth::User()->can('create-digital-waybill'))
+                                    @if (Auth::User()->can('create-digital-waybill'))
                                         <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Export']) }}"><i
                                             class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Digital</a>
                                     @endif
-                                    @if(Auth::User()->can('create-manual-waybill'))
+                                    @if (Auth::User()->can('create-manual-waybill'))
                                         <div class="dropdown-divider"></div>
                                         <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ExportManual']) }}" data-toggle="modal" data-target="#exportManual"><i class="mdi mdi-airplane-takeoff" style="font-size: 18px; padding-right: 10px;"></i> Export Manual</a>
                                     @endif
-                                    @if(Auth::User()->can('create-local-manual-waybill'))
+                                    @if (Auth::User()->can('create-local-manual-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        {{-- TODO: permission for local M--}}
+                                        {{-- TODO: permission for local M --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}" data-toggle="modal" data-target="#localManual"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Manual</a>
                                     @endif
-                                    @if(Auth::User()->can('create-local-digital-waybill'))
+                                    @if (Auth::User()->can('create-local-digital-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        {{-- TODO: permission for local D--}}
+                                        {{-- TODO: permission for local D --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
                                     </div>
@@ -456,25 +459,30 @@
             });
 
 
-           function track(response){
+            function track(response) {
                 $('.overlay').hide();
                 $('#trackingModal').modal('show');
                 $('#trackingData').empty();
                 $('#trackingNumber').html(response.trackingNumber);
 
                 if (Boolean(response.provider === 'ARA')) {
-                    if (response.track.length == undefined && response.track.length == 0 ) {
+                    if (response.track.length == undefined && response.track.length == 0) {
                         $('#trackingData').append('No Tracking Information');
-                    }else{
-                    if (Array.isArray(response.track.Value.TrackingResult)) {
-                        $.each(response.track.Value.TrackingResult, function(index, value) {
-                            $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' + value.UpdateDescription + '</td><td>' + new Date(value.UpdateDateTime).toLocaleString() + '</td></tr>');
-
-                        });
                     } else {
-                        $('#trackingData').append('<tr><td>' + response.track.Value.TrackingResult.UpdateLocation + '</td><td>' + response.track.Value.TrackingResult.UpdateDescription + '</td><td>' + response.track.Value.TrackingResult.UpdateDateTime.toLocaleString() + '</td></tr>');
+                        if (Array.isArray(response.track.Value.TrackingResult)) {
+                            $.each(response.track.Value.TrackingResult, function(index, value) {
+                                $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' +
+                                    value.UpdateDescription + '</td><td>' + new Date(value
+                                        .UpdateDateTime).toLocaleString() + '</td></tr>');
+
+                            });
+                        } else {
+                            $('#trackingData').append('<tr><td>' + response.track.Value.TrackingResult
+                                .UpdateLocation + '</td><td>' + response.track.Value.TrackingResult
+                                .UpdateDescription + '</td><td>' + response.track.Value.TrackingResult
+                                .UpdateDateTime.toLocaleString() + '</td></tr>');
+                        }
                     }
-                }
 
                 }
                 if (response.provider == 'FED') {
@@ -485,67 +493,87 @@
                     // }
                     // error response (status false)
                     if (!response.status) {
-                        $('#trackingData').append('<div class="text-'+(response.statusCode ?? 'black')+'">'+response.title+'</br>'+response.message+'</div>');
+                        $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
+                            response.title + '</br>' + response.message + '</div>');
                     }
 
                     // success response (status, true)
-                     $.each(response.track, function(index, value) {
-                        $('#trackingData').append('<tr><td>' + value.location + '</td><td>' + value.description + '</td><td>' + value.timestamp + '</td></tr>');
+                    $.each(response.track, function(index, value) {
+                        $('#trackingData').append('<tr><td>' + value.location + '</td><td>' + value
+                            .description + '</td><td>' + value.timestamp + '</td></tr>');
                     });
                     // console.log(response.track);
 
 
 
                 }
+                if (response.provider == "SKY") {
+                    $('#trackingData').html('');
+
+                    console.log("SKYNET Response" + response.track);
+                    if (!response.status) {
+                        $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
+                            response.title + '</br>' + response.message + '</div>');
+                    }
+
+                    //Success response
+                    $.each(response.track, function(index, value) {
+                        $('#trackingData').append('<tr><td>' + value.TrackingLocation + '</td><td>' + value
+                            .TrackingEventName + '</td><td>' + value.TrackingDate + '</td></tr>');
+                    });
+
+
+                }
             }
 
-            shipmentTable.on('click', '.track', function(){
+            shipmentTable.on('click', '.track', function() {
                 let tracking_number = $(this).attr('id');
                 $('.overlay').show();
                 $.ajax({
-                        url: '/tracking/' + tracking_number,
-                        type: 'GET',
-                        datatype: 'json',
-                        success: function(response) {
-                            // console.log(response);
-                            track(response);
-                            // if (response.track.length == undefined) {
-                            //     var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
-                            // } else {
-                            //     $.each(response.track, function(index, value) {
-                            //         let city = value.ActivityLocation.Address.City ?? '--';
-                            //         let status_description = value.Status.StatusType.Description ?? '--';
-                            //         let s_date = value.GMTDate;
-                            //         let s_time = value.GMTTime;
+                    url: '/tracking/' + tracking_number,
+                    type: 'GET',
+                    datatype: 'json',
+                    success: function(response) {
+                        // console.log(response);
+                        track(response);
+                        // if (response.track.length == undefined) {
+                        //     var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
+                        // } else {
+                        //     $.each(response.track, function(index, value) {
+                        //         let city = value.ActivityLocation.Address.City ?? '--';
+                        //         let status_description = value.Status.StatusType.Description ?? '--';
+                        //         let s_date = value.GMTDate;
+                        //         let s_time = value.GMTTime;
 
-                            //         var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
+                        //         var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
 
-                            //         $('#trackingData').append('<tr><td>' + city + '</td><td>' + status_description + '</td><td>' + d.toLocaleString() + '</td></tr>');
-                            //     });
-                            // }
+                        //         $('#trackingData').append('<tr><td>' + city + '</td><td>' + status_description + '</td><td>' + d.toLocaleString() + '</td></tr>');
+                        //     });
+                        // }
 
-                            // if (!response.status) {
-                            //     $('#trackingData').append(response.message);
-                            // }
+                        // if (!response.status) {
+                        //     $('#trackingData').append(response.message);
+                        // }
 
-                        },
-                        error: function(error) {
-                            console.log(error);
-                        }
-                    });
+                    },
+                    error: function(error) {
+                        console.log(error);
+                    }
+                });
             });
 
 
             function convertTZ(date, tzString) {
-                return new Date((typeof date === "string" ? new Date(date) : date).toLocaleString("en-US", {timeZone: tzString}));
+                return new Date((typeof date === "string" ? new Date(date) : date).toLocaleString("en-US", {
+                    timeZone: tzString
+                }));
             }
 
             /**Export file name */
             let export_filename = 'Search-' + today;
             /* Configure Export Buttons*/
             new $.fn.dataTable.Buttons(shipmentTable, {
-                buttons: [
-                    {
+                buttons: [{
                         extend: 'colvis',
                         text: '<a href="#">Column Visibility</a>',
                         columns: ':not(.noVis)',
@@ -559,18 +587,18 @@
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_' + today,
                     },
-                     /*{
-                         text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
-                         extend: 'copy',
-                         className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-copy ttip'
-                     },
-                     {
-                         text: '<i class="fa fa-lg fa-file-text-o"  title="CSV"></i>',
-                         extend: 'csv',
-                         className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-csv ttip',
-                         title: export_filename,
-                         extension: '.csv'
-                     },*/
+                    /*{
+                        text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
+                        extend: 'copy',
+                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-copy ttip'
+                    },
+                    {
+                        text: '<i class="fa fa-lg fa-file-text-o"  title="CSV"></i>',
+                        extend: 'csv',
+                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-csv ttip',
+                        title: export_filename,
+                        extension: '.csv'
+                    },*/
                     /*{
                         text: '<i class="fa fa-lg fa-file-excel-o"  title="Excel"></i>',
                         extend: 'excel',
@@ -594,12 +622,12 @@
             shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
             // setTimeout(() => {
-                let process_shipment = `{{ $user->can('process-shipment') }}`;
-                if (process_shipment) {
-                    searchTable('PendingSubmission');
-                }else{
-                    searchTable('Pending');
-                }
+            let process_shipment = `{{ $user->can('process-shipment') }}`;
+            if (process_shipment) {
+                searchTable('PendingSubmission');
+            } else {
+                searchTable('Pending');
+            }
             // }, 6000);
             /**/
 
@@ -628,8 +656,9 @@
             $('#pendingCancel').on('click', function() {
                 searchTable('PendingCancel');
             });
+
             function searchTable(param) {
-                shipmentTable.column(11).search(param,true, true, true)
+                shipmentTable.column(11).search(param, true, true, true)
                     .draw();
             }
 
@@ -679,21 +708,27 @@
                 });
             });*/
             // local manual
-            $('#proceed').click(function(){
-               let waybillno = $('#manualWaybillNo').val();
+            $('#proceed').click(function() {
+                let waybillno = $('#manualWaybillNo').val();
                 const regex = /^KEM\d*$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {
                     $('#manualWaybillNo').addClass('is-invalid');
-                    $('#waybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Waybill Number is required</span>');
-               }else if(waybillno.length < 8){
+                    $('#waybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Waybill Number is required</span>'
+                    );
+                } else if (waybillno.length < 8) {
                     $('#manualWaybillNo').addClass('is-invalid');
-                    $('#waybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>');
-               }else if(!testMatch){
+                    $('#waybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>'
+                    );
+                } else if (!testMatch) {
                     $('#manualWaybillNo').addClass('is-invalid');
-                    $('#waybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>');
-               }else{
+                    $('#waybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>'
+                    );
+                } else {
                     $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
                     $('#waybillError').removeClass('d-none').html('Validating ...');
                     $('#proceed').prop('disable', true);
@@ -701,41 +736,50 @@
                     $.ajax({
                         url: `{{ route('validate.manualWaybill') }}`,
                         type: 'POST',
-                        data: { 'waybillID' : waybillno},
+                        data: {
+                            'waybillID': waybillno
+                        },
                         datatype: 'json',
-                        success: function(response){
+                        success: function(response) {
                             $('#manualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/ExportManual/?waybillno='+waybillno;
-                            }else{
+                                location.href = '/shipment/create/ExportManual/?waybillno=' +
+                                    waybillno;
+                            } else {
                                 $('#proceed').prop('disable', false);
                                 $('#waybillError').html(response[1]);
                             }
                         },
-                        error: function(error){
+                        error: function(error) {
                             console.log(error);
                         }
                     });
-               }
+                }
 
             });
             // local manual
-            $('#proceedLocal').click(function(){
+            $('#proceedLocal').click(function() {
                 const waybillno = $('#manualLocalWaybillNo').val();
                 const regex = /^KED\d*$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {
                     $('#manualLocalWaybillNo').addClass('is-invalid');
-                    $('#localWaybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Waybill Number is required</span>');
-                }else if(waybillno.length < 8){
+                    $('#localWaybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Waybill Number is required</span>'
+                    );
+                } else if (waybillno.length < 8) {
                     $('#manualLocalWaybillNo').addClass('is-invalid');
-                    $('#localWaybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>');
-                }else if(!testMatch){
+                    $('#localWaybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>'
+                    );
+                } else if (!testMatch) {
                     $('#manualLocalWaybillNo').addClass('is-invalid');
-                    $('#localWaybillError').removeClass('d-none').html('<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>');
-                }else{
+                    $('#localWaybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>'
+                    );
+                } else {
                     $('#manualLocalWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
                     $('#localWaybillError').removeClass('d-none').html('Validating ...');
                     $('#proceed').prop('disable', true);
@@ -743,28 +787,31 @@
                     $.ajax({
                         url: `{{ route('validate.manualWaybill') }}`,
                         type: 'POST',
-                        data: { 'waybillID' : waybillno},
+                        data: {
+                            'waybillID': waybillno
+                        },
                         datatype: 'json',
-                        success: function(response){
+                        success: function(response) {
                             console.log(response)
                             $('#manualLocalWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/Local/?waybillno='+waybillno;
-                            }else{
+                                location.href = '/shipment/create/Local/?waybillno=' +
+                                    waybillno;
+                            } else {
                                 $('#proceedLocal').prop('disable', false);
                                 $('#localWaybillError').html(response[1]);
                             }
                         },
-                        error: function(error){
+                        error: function(error) {
                             console.log(error);
                         }
                     });
                 }
 
-        });
+            });
 
-            $('#close').click(function(){
+            $('#close').click(function() {
                 $('#manualWaybillForm')[0].reset();
                 $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', false);
                 $('#waybillError').addClass('d-none').html('');
@@ -772,6 +819,5 @@
             });
 
         });
-</script>
+    </script>
 @endsection
-

@@ -4050,8 +4050,8 @@ class ShipmentController extends Controller
                 } else {
                     if (count((array)$data->TrackingResults) > 0) {
                         $track = ((array)$data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
-                         // Store $track in the cache
-                         Cache::put('aramex_track_results', $track , now()->addMinutes(60));
+                        // Store $track in the cache
+                        Cache::put('aramex_track_results', $track, now()->addMinutes(60));
                     } else {
                         $track = [];
                     }
@@ -4159,6 +4159,41 @@ class ShipmentController extends Controller
                     'title' => "TRACKING COMPLETE",
                     'message' => "Track Details Appended",
                 ]);
+
+            case 'SKY':
+
+                // Make a Get request to the Skynet API with the reference Number
+                $endpoint = '/tracks';
+                $apiUrl = $this->apiBaseUrl . $endpoint;
+
+                $headers = [
+                    'Content-Type' => 'application/json',
+                    'Token' => $this->apiKey,
+                ];
+
+
+                $response = Http::withHeaders($headers)->get($apiUrl, ['ReferenceNumber' => $tracking_no]);
+
+                if ($response->successful()) {
+                    // Successful request
+                    $data = $response->json();
+                    // Extracting only the TrackingDetail array from the response
+                    $trackingDetails = $data['TrackingDetail'];
+
+                    return response()->json([
+                        'trackingNumber' => $tracking_no,
+                        'track' => $trackingDetails,
+                        'status' => true,
+                        'provider' => 'SKY',
+                        'title' => "TRACKING COMPLETE",
+                        'message' => "Track Details Appended",
+                    ]);
+                } else {
+                    // Error handling
+                    $statusCode = $response->status();
+                    $errorResponse = $response->json();
+                    return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
+                }
         }
 
 
