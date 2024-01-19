@@ -4181,8 +4181,8 @@ class ShipmentController extends Controller
                     $trackingDetails = $data['TrackingDetail'];
                     
                     //Store Sky Track Details in the Cache
-                    Cache::put('sky_track_results', $trackingDetails, now()->addMinutes(60));
-                    
+                    Cache::put('skynet_track_results', $trackingDetails, now()->addMinutes(60));
+
                     return response()->json([
                         'trackingNumber' => $tracking_no,
                         'track' => $trackingDetails,
