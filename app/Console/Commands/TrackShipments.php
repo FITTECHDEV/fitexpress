@@ -12,8 +12,8 @@ use Illuminate\Support\Carbon;
 
 class TrackShipments extends Command
 {
-    protected $signature = 'track:shipments';
-    protected $description = 'Track shipments and update the tracking table';
+    protected $signature = 'track:fedex-shipments';
+    protected $description = 'Track Fedex shipments and update the tracking table';
 
     public function __construct()
     {
