@@ -73,7 +73,7 @@ class SkyNetShipment extends Command
                             'UPSTrackingNo' => $shipment->UPSTrackingNo,
                             'TrackDatetime' => "",
                             'TrackTimeZone' => "",
-                            'Comments' => json_encode($trackResults),
+                            'Comments' => json_encode($trackResult),
                             'Address' => "",
                             'CountryName' =>  "",
                             'CountryCode' =>  "",
