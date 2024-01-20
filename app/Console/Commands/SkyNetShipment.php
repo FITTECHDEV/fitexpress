@@ -48,7 +48,7 @@ class SkyNetShipment extends Command
         $shipments = FIT_ExpressShipmentInfo::where('ShipmentStatus', 'Submitted')
             ->whereNotNull('UPSTrackingNo')
             ->whereNotNull('UPSShipmentNo')
-            ->where('ServiceProviderCode', 'FED')
+            ->where('ServiceProviderCode', 'SKY')
             ->get();
 
 
@@ -73,7 +73,7 @@ class SkyNetShipment extends Command
                             'UPSTrackingNo' => $shipment->UPSTrackingNo,
                             'TrackDatetime' => "",
                             'TrackTimeZone' => "",
-                            'Comments' => json_encode($trackResults),
+                            'Comments' => json_encode($trackResult),
                             'Address' => "",
                             'CountryName' =>  "",
                             'CountryCode' =>  "",
