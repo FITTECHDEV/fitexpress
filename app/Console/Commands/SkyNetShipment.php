@@ -48,7 +48,7 @@ class SkyNetShipment extends Command
         $shipments = FIT_ExpressShipmentInfo::where('ShipmentStatus', 'Submitted')
             ->whereNotNull('UPSTrackingNo')
             ->whereNotNull('UPSShipmentNo')
-            ->where('ServiceProviderCode', 'FED')
+            ->where('ServiceProviderCode', 'SKY')
             ->get();
 
 
