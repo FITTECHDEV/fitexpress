@@ -5,6 +5,7 @@ use App\Http\Controllers\API\Mobile\Auth\MobileAuthController;
 use App\Http\Controllers\API\Mobile\RatesController;
 use App\Http\Controllers\API\Mobile\AppConfigController;
 use App\Http\Controllers\API\SCMAPIController;
+use App\Http\Controllers\TrackingDataController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -40,3 +41,7 @@ Route::group(['prefix'=>'mobile'], function(){
     Route::post('config', [AppConfigController::class, 'getConfigs']);
 
 });
+
+// Route::get('/tracking-data', [TrackingDataController::class, 'getDataByTrackingOrShipmentNo']);
+
+Route::get('/tracking-data/{trackingOrShipmentNo}', [TrackingDataController::class, 'getDataByTrackingOrShipmentNo']);
