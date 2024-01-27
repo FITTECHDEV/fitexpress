@@ -50,7 +50,9 @@ use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Yajra\DataTables\Facades\DataTables;
 
-
+Route::get('/trackShipment', function () {
+    return view('wordpress'); 
+});
 Auth::routes(['register' => false]);
 
 Route::get('cache', function () {
