@@ -77,6 +77,7 @@ class SkyNetShipment extends Command
                             'Address' => "",
                             'CountryName' =>  "",
                             'CountryCode' =>  "",
+                            'ServiceProvider' => $shipment->ServiceProviderCode,
                             'UpdatedOn' => now(),
                         ]
                     );
