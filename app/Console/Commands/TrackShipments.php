@@ -22,7 +22,7 @@ class TrackShipments extends Command
 
     public function handle()
     {
-     
+
         // Fetch shipments that meet specific conditions
         $shipments = FIT_ExpressShipmentInfo::where('ShipmentStatus', 'Submitted')
             ->whereNotNull('UPSTrackingNo')
@@ -45,11 +45,10 @@ class TrackShipments extends Command
                 foreach ($scanResults as $scanResult) {
                     // Update the FIT_ExpressTracking table
                     FIT_ExpressTracking::updateOrCreate(
-                        ['ExpressShipmentID' => $shipment->Id],
+                        ['ExpressShipmentID' => $shipment->Id, 'UPSTrackingNo' => $shipment->UPSTrackingNo],
                         [
                             'Id' => Str::uuid(),
                             'UPSShipmentNo' => $shipment->UPSShipmentNo,
-                            'UPSTrackingNo' => $shipment->UPSTrackingNo,
                             'TrackDatetime' => is_string($scanResult->date)
                                 ? Carbon::parse($scanResult->date)->format('Y-m-d H:i:s')
                                 : $scanResult->date->format('Y-m-d H:i:s'),

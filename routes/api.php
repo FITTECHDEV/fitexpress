@@ -45,3 +45,5 @@ Route::group(['prefix'=>'mobile'], function(){
 // Route::get('/tracking-data', [TrackingDataController::class, 'getDataByTrackingOrShipmentNo']);
 
 Route::get('/tracking-data/{trackingOrShipmentNo}', [TrackingDataController::class, 'getDataByTrackingOrShipmentNo']);
+
+Route::post('/shipment-tracking', [TrackingDataController::class, 'getResults']);
