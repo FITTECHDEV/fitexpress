@@ -63,6 +63,7 @@ class TrackShipments extends Command
                             ),
                             'CountryName' => $scanResult->scanLocation->countryName ?? "",
                             'CountryCode' => $scanResult->scanLocation->countryCode ?? "",
+                            'ServiceProvider' => $shipment->ServiceProviderCode,
                             'UpdatedOn' => now(),
                         ]
                     );
