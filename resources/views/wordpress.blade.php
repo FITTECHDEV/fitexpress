@@ -296,8 +296,10 @@
                 if (xhr.status === 200) {
                     // Parse JSON response
                     let data = JSON.parse(xhr.responseText);
-                    console.log(data);
-
+                    
+                    //Check the Service Provider
+                    let serviceProvider = data.results[0].Seq;
+                    
                     // Check if the result contains an error message
                     if (data.results.length > 0 && data.results[0].Milestone.includes('Failed')) {
                         // Extract the error message and display it to the user
@@ -330,10 +332,15 @@
                         };
                         return; // Exit the function
                     }
-                    // Call the function to populate the table with the retrieved data
-                    // aramexData(data.results);
-                    fedexData(data.results);
-                    // skyNetData(data.results);
+                   
+                    // Call the appropriate function based on the service provider
+                    if (serviceProvider === 'FED') {
+                        fedexData(data.results);
+                    } else if (serviceProvider === 'ARA') {
+                        aramexData(data.results);
+                    } else if (serviceProvider === 'SKY') {
+                        skyNetData(data.results);
+                    }
 
                     // Make the tracking data table visible after data is loaded
                     document.getElementById('trackingDataTable').style.display = 'table';
