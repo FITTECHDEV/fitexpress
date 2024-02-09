@@ -72,5 +72,6 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'IsActive' =>  \App\Http\Middleware\ActiveUser::class,
+        'cors' => \Fruitcake\Cors\HandleCors::class,
     ];
 }
