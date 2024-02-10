@@ -14,7 +14,7 @@
         "barryvdh/laravel-snappy": "^1.0",
         "codedge/laravel-fpdf": "^1.8",
         "dompdf/dompdf": "^1.2",
-        "fruitcake/laravel-cors": "^2.0",
+        "fruitcake/laravel-cors": "^3.0",
         "gabrielbull/ups-api": "^2.0",
         "guzzlehttp/guzzle": "^7.5",
         "http-interop/http-factory-guzzle": "^1.2",
