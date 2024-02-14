@@ -48,6 +48,6 @@ Route::get('/tracking-data/{trackingOrShipmentNo}', [TrackingDataController::cla
 
 // Route::post('/shipment-tracking', [TrackingDataController::class, 'getResults']);
 
-Route::middleware('cors')->group(function () {
+Route::middleware(['cors'])->group(function () {
     Route::post('/shipment-tracking', [TrackingDataController::class, 'getResults']);
 });

@@ -284,7 +284,7 @@
         let xhr = new XMLHttpRequest();
 
         // Set up the POST request to the Laravel API
-        xhr.open('POST', 'http://localhost:8000/api/shipment-tracking', true);
+        xhr.open('POST', 'https://fitexpress.freightintime.com/api/shipment-tracking', true);
         xhr.setRequestHeader('Content-Type', 'application/json');
 
         // Set up the event listener for the state change
