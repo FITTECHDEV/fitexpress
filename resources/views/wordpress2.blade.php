@@ -1,22 +1,6 @@
 <div class="container">
-
-    <label for="track_type">Select Track Type:</label>
-    <div class="select-dropdown">
-        <select name="track_type" id="trackType">
-            <option value="AWB">AWB</option>
-            <option value="Booking No">Booking No</option>
-            <option value="Job No">Job No</option>
-            <option value="Shipment No">Shipment No</option>
-            <option value="HAWB/HBL">HAWB/HBL</option>
-            <option value="Fit Express - Shipment No">Fit Express - Shipment No</option>
-            <option value="Fit Express - Tracking No">Fit Express - Tracking No</option>
-            <option value="MAWB/MBL">MAWB/MBL</option>
-            <option value="PO No">PO No</option>
-        </select>
-    </div>
-
     <label for="trackingNumber">Enter Tracking ID:</label>
-    <input type="text" id="trackingNumber" name="trackingNumber">
+    <input type="text" id="trackingNumber" name="trackingNumber" style="padding: 1em; border: 1px solid #ccc; border-radius: 3px; width:30em">
     <button onclick="fetchTrackingData()">Track</button>
     <div id="spinner" class="loader"></div>
 </div>
@@ -61,7 +45,7 @@
     }
 
     input {
-        padding: 1em;
+        padding: 2em;
         border: 1px solid #ccc;
         border-radius: 3px;
         width: 100%;
@@ -177,57 +161,10 @@
             text-overflow: ellipsis;
         }
     }
-
-    .select-dropdown,
-    .select-dropdown * {
-        margin: 0;
-        padding: 0;
-        position: relative;
-        box-sizing: border-box;
-    }
-
-    .select-dropdown {
-        position: relative;
-        background-color: #E6E6E6;
-        border-radius: 4px;
-        margin-right: 1em;
-    }
-
-    .select-dropdown select {
-        font-size: 1rem;
-        font-weight: normal;
-        max-width: 100%;
-        padding: 8px 24px 8px 10px;
-        border: none;
-        background-color: transparent;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-    }
-
-    .select-dropdown select:active,
-    .select-dropdown select:focus {
-        outline: none;
-        box-shadow: none;
-    }
-
-    .select-dropdown:after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        right: 8px;
-        width: 0;
-        height: 0;
-        margin-top: -2px;
-        border-top: 5px solid #aaa;
-        border-right: 5px solid transparent;
-        border-left: 5px solid transparent;
-    }
 </style>
 
 
 <script>
-    
     function fetchTrackingData() {
         // Get the tracking number from the input field
         let trackingNumber = document.getElementById('trackingNumber').value;
@@ -239,7 +176,7 @@
         let xhr = new XMLHttpRequest();
 
         // Set up the GET request to the Laravel API
-        xhr.open('GET', 'http://localhost:8000/api/tracking-data/' + trackingNumber, true);
+        xhr.open('GET', 'https://fitexpress.freightintime.com/api/tracking-data/' + trackingNumber, true);
 
         // Set up the event listener for the state change
         xhr.onreadystatechange = function() {
@@ -257,7 +194,7 @@
 
                     // Call the appropriate function based on the service provider
                     if (serviceProvider === 'FED') {
-                        fedexData(data);
+                        populateTable(data);
                     } else if (serviceProvider === 'ARA') {
                         aramexData(data);
                     } else if (serviceProvider === 'SKY') {
@@ -278,7 +215,8 @@
     }
 
 
-    function fedexData(data) {
+
+    function populateTable(data) {
         let tableBody = document.getElementById('trackingDataTable').getElementsByTagName('tbody')[0];
         tableBody.innerHTML = ''; // Clear existing data
 
