@@ -2747,7 +2747,7 @@ class ShipmentController extends Controller
             case 'SKY':
                 return $this->processShipmentSKYNet($shipment);
                 break;
-            case 'EKP':
+            case 'EMX':
                 return $this->processShipmentEmirates($shipment);
                 break;
             default:
