@@ -1,3 +1,126 @@
+<header id="header-menu" class="mark-light menu-opened fixed-layout align-right is_fullwidth mark-logo-light"
+    data-fixed-menu="1" style="background:transparent">
+    <div id="header-bg">
+        <div id="main-menu">
+
+
+            <div class="main-menu-container col-md-12 col-td">
+                <div class="col-table">
+
+                    <div class="col-td logo-container">
+                        <a href="https://freightintime.com/" class="zlogo main-logo">
+                            <div class="logo-holder">
+                                <img alt="Freight In Time"
+                                    data-srcset="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif 1x, https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif 2x"
+                                    data-src="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif"
+                                    class="starting-logo dark-version preload-me lazyloaded"
+                                    src="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif"
+                                    srcset="https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif 1x, https://freightintime.com/wp-content/uploads/2019/04/freight-in-time-logo-Edit.gif 2x">
+                            </div>
+                        </a>
+                    </div>
+                    <button id="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+                    <ul id="menu-main-menu" class="sf-menu rdy-menu col-td sf-js-enabled sf-arrows"
+                        style="touch-action: pan-y;">
+                        <li id="nav-menu-item-10394"
+                            class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home current-menu-item page_item page-item-7778 current_page_item menu-depth-0 active">
+                            <a href="https://freightintime.com/" class=" current "><span><i class="fa fa-home"
+                                        style="font-size:22px;"></i></span></a>
+                        </li>
+                        <li id="nav-menu-item-10393"
+                            class="menu-item menu-item-type-post_type menu-item-object-page wide megamenu mega-auto-width menu-depth-0 ">
+                            <a href="https://freightintime.com/about-us/" class=""><span>About Us</span></a>
+                        </li>
+                        <li id="nav-menu-item-10463"
+                            class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-depth-0 has_sub">
+                            <a href="https://freightintime.com/services/" class="sf-with-ul"><span>Services</span></a>
+                            <ul class="sub-menu" style="display: none;">
+                                <li id="nav-menu-item-10514"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-depth-1 sub">
+                                    <a href="https://freightintime.com/services/freight-management/"
+                                        class="sf-with-ul"><span>Freight Management</span></a>
+                                    <ul class="sub-menu" style="display: none;">
+                                        <li id="nav-menu-item-10583"
+                                            class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-2 ">
+                                            <a href="https://freightintime.com/services/freight-management/air-freight-and-charter-services/"
+                                                class=""><span>Air Freight and Charter Services</span></a>
+                                        </li>
+                                        <li id="nav-menu-item-10582"
+                                            class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-2 ">
+                                            <a href="https://freightintime.com/services/freight-management/sea-freight/"
+                                                class=""><span>Sea Freight</span></a>
+                                        </li>
+                                        <li id="nav-menu-item-10581"
+                                            class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-2 ">
+                                            <a href="https://freightintime.com/services/freight-management/regional-cross-border-air-and-road-freight/"
+                                                class=""><span>Regional Cross Border <br>Air and Road
+                                                    Freight</span></a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <li id="nav-menu-item-10513"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-1 "><a
+                                        href="https://freightintime.com/services/project-logistics/"
+                                        class=""><span>Project Logistics</span></a></li>
+                                <li id="nav-menu-item-10509"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-1 "><a
+                                        href="https://freightintime.com/services/customs-brokerage/"
+                                        class=""><span>Customs Brokerage</span></a></li>
+                                <li id="nav-menu-item-10511"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-1 "><a
+                                        href="https://freightintime.com/services/warehouse-logistics/"
+                                        class=""><span>Warehousing &amp; Distribution</span></a></li>
+                                <li id="nav-menu-item-10508"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-1 "><a
+                                        href="https://freightintime.com/services/express-courier/"
+                                        class=""><span>Express Courier/E-Commerce</span></a></li>
+                                <li id="nav-menu-item-10829"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-1 "><a
+                                        href="https://freightintime.com/services/spare-part-logistics-importer-on-record/"
+                                        class=""><span>Spare parts Logistics/IOR</span></a></li>
+                            </ul>
+                        </li>
+                        <li id="nav-menu-item-10405"
+                            class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-0 "><a
+                                href="https://freightintime.com/sectors/" class=""><span>Verticals</span></a>
+                        </li>
+                        <li id="nav-menu-item-10880"
+                            class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-depth-0 has_sub">
+                            <a href="https://freightintime.com/contact-locations/"
+                                class="sf-with-ul"><span>Coverage</span></a>
+                            <ul class="sub-menu" style="display: none;">
+                                <li id="nav-menu-item-10761"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-1 "><a
+                                        href="https://freightintime.com/contact-locations/" class=""><span>Our
+                                            Locations</span></a></li>
+                                <li id="nav-menu-item-10685"
+                                    class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-1 "><a
+                                        href="https://freightintime.com/partners-associations/"
+                                        class=""><span>Partners / Associations</span></a></li>
+                            </ul>
+                        </li>
+                        <li id="nav-menu-item-10660"
+                            class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-0 "><a
+                                href="https://freightintime.com/news-csr/" class=""><span>MEDIA</span></a></li>
+                        <li id="nav-menu-item-10639"
+                            class="menu-item menu-item-type-post_type menu-item-object-page menu-depth-0 "><a
+                                href="https://freightintime.com/contact-us/" class=""><span>Contact
+                                    Us</span></a></li>
+
+                        <li id="nav-menu-item-11200"
+                            class="menu-item menu-item-type-custom menu-item-object-custom menu-depth-0 "><a
+                                href="https://fitexpress.freightintime.com/track" class=""><span><span
+                                        style="color:#b52123"><i class="fa fa-truck"
+                                            style="font-size:18px;"></i>&nbsp;Track</span></span></a></li>
+                    </ul>
+
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</header>
 <div class="container">
 
     <label for="track_type">Select Track Type:</label>
@@ -43,12 +166,14 @@
     </table>
 </div>
 
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
 
 <style>
     body {
-        font-size: 16px;
+        padding:0;
+        margin:0;
     }
-
     .container {
         margin: 0 auto;
         padding: 2em;
@@ -63,8 +188,8 @@
 
 
     label {
-        margin-right: 10px;
-        font-size: 1.5em;
+        margin-right: .7em;
+        font-size: 1.2em;
     }
 
     input {
@@ -266,10 +391,111 @@
         text-decoration: none;
         cursor: pointer;
     }
+
+
+
+    /* Header Styles */
+    #header-menu {
+        background-color: #ffffff;
+        box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .col-table {
+        display: flex;
+        justify-content: space-between;
+        padding: 1em;
+        align-items: center;
+        font-family: 'Open Sans', sans-serif;
+        font-size: .7em;
+        font-weight: 400;
+        flex-wrap: wrap;
+    }
+
+    #header-menu .logo-container {
+        margin-bottom: 1em;
+    }
+
+    #header-menu .sf-menu {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    #header-menu .sf-menu li {
+        margin-right: 20px;
+        margin-bottom: 10px;
+    }
+
+    #header-menu .sf-menu li:last-child {
+        margin-right: 0;
+    }
+
+    #header-menu .sf-menu li a {
+        color: #333333;
+        text-decoration: none;
+        padding: 10px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    #header-menu .sf-menu li a:hover {
+        background-color: #f0f0f0;
+    }
+
+    #menu-toggle {
+        display: none;
+        /* Hide the menu toggle button by default */
+    }
+
+    /* Media Query for Mobile Devices */
+    @media (max-width: 768px) {
+        .col-table {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .sf-menu {
+            display: none;
+            /* Hide the menu by default on smaller screens */
+        }
+
+        .menu-opened {
+            padding-top: 60px;
+            /* Adjust padding to accommodate the fixed header */
+        }
+
+        #menu-toggle {
+            display: block;
+            /* Display the menu toggle button */
+            font-size: 1.5em;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin: 1em;
+            /* Add some margin for spacing */
+        }
+
+        #main-menu.open {
+            display: block;
+            /* Display the menu when the toggle button is clicked */
+        }
+    }
 </style>
 
 
 <script>
+    // JavaScript for toggling the menu
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuToggle = document.getElementById('menu-toggle');
+        const mainMenu = document.getElementById('main-menu');
+
+        menuToggle.addEventListener('click', function() {
+            mainMenu.classList.toggle('open'); // Toggle the 'open' class on the menu
+        });
+    });
+
     function fetchTrackingInfo() {
         // Get the tracking number and track type from the input fields
         let trackType = document.getElementById('trackType').value;
@@ -279,12 +505,13 @@
         tableBody.innerHTML = '';
         // Show the spinner loader
         document.getElementById('spinner').style.display = 'block';
-        
+
         // Create XMLHttpRequest object
         let xhr = new XMLHttpRequest();
 
         // Set up the POST request to the Laravel API
-        xhr.open('GET', 'https://fitexpress.freightintime.com/api/shipment-tracking/' + trackType + '/' + trackingNumber, true);
+        xhr.open('GET', 'https://fitexpress.freightintime.com/api/shipment-tracking/' + trackType + '/' +
+            trackingNumber, true);
         xhr.setRequestHeader('Content-Type', 'application/json');
 
         // Set up the event listener for the state change
@@ -296,10 +523,10 @@
                 if (xhr.status === 200) {
                     // Parse JSON response
                     let data = JSON.parse(xhr.responseText);
-                    
+
                     //Check the Service Provider
                     let serviceProvider = data.results[0].Seq;
-                    
+
                     // Check if the result contains an error message
                     if (data.results.length > 0 && data.results[0].Milestone.includes('Failed')) {
                         // Extract the error message and display it to the user
@@ -332,7 +559,7 @@
                         };
                         return; // Exit the function
                     }
-                   
+
                     // Call the appropriate function based on the service provider
                     if (serviceProvider === 'FED') {
                         fedexData(data.results);
@@ -453,5 +680,4 @@
         let cellStatusDescription = row.insertCell(2);
         cellStatusDescription.innerHTML = statusDescription;
     }
-
 </script>
