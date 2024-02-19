@@ -19,7 +19,7 @@
                             </div>
                         </a>
                     </div>
-                    <button id="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+
                     <ul id="menu-main-menu" class="sf-menu rdy-menu col-td sf-js-enabled sf-arrows"
                         style="touch-action: pan-y;">
                         <li id="nav-menu-item-10394"
@@ -166,14 +166,170 @@
     </table>
 </div>
 
+<footer id="colophon" class="site-footer" data-pad-columns="3" data-phone-columns="1">
+
+
+
+    <div class="footer-wrapper " style="">
+
+        <div class="site-footer-area container">
+            <div class="row f-row">
+                <div class="col auto-clear col-md-4 f-column  col-sm-4 col-xs-12">
+                    <div id="text-2" class="widget widget_text">
+                        <div class="widget-title">Newsletter Subscribe</div>
+                        <div class="textwidget">
+                            <p>Subscribe to our newsletter and we will inform you about our new projects and promotions.
+                            </p>
+                        </div>
+                    </div>
+                    <div id="mc4wp_form_widget-3" class="widget widget_mc4wp_form_widget">
+                        <script>
+                            (function() {
+                                window.mc4wp = window.mc4wp || {
+                                    listeners: [],
+                                    forms: {
+                                        on: function(evt, cb) {
+                                            window.mc4wp.listeners.push({
+                                                event: evt,
+                                                callback: cb
+                                            });
+                                        }
+                                    }
+                                }
+                            })();
+                        </script>
+                        <!-- Mailchimp for WordPress v4.8.3 - https://wordpress.org/plugins/mailchimp-for-wp/ -->
+                        <form id="mc4wp-form-1" class="mc4wp-form mc4wp-form-5016" method="post" data-id="5016"
+                            data-name="Subscribe">
+                            <div class="mc4wp-form-fields">
+                                <p>
+
+                                    <input type="email" name="EMAIL" placeholder="Your email address"
+                                        required="">
+                                </p>
+
+                                <p>
+                                    <input type="submit" value="Sign up">
+                                </p>
+                            </div>
+                            <label style="display: none !important;">Leave this field empty if you're human:
+                                <input type="text" name="_mc4wp_honeypot" value="" tabindex="-1"
+                                    autocomplete="off"></label><input type="hidden" name="_mc4wp_timestamp"
+                                value="1708342005"><input type="hidden" name="_mc4wp_form_id" value="5016"><input
+                                type="hidden" name="_mc4wp_form_element_id" value="mc4wp-form-1">
+                            <div class="mc4wp-response"></div>
+                        </form><!-- / Mailchimp for WordPress Plugin -->
+                    </div>
+                </div>
+                <div class="col auto-clear col-md-41 f-column  col-sm-4 col-xs-12">
+                    <div id="text-3" class="widget widget_text">
+                        <div class="widget-title">Quick Links</div>
+                        <div class="textwidget">
+                            <p><a href="https://freightintime.com/about-us/"><i class="fa fa-chevron-right"></i> About
+                                    Us</a><br>
+                                <a href="https://freightintime.com/sectors/"><i class="fa fa-chevron-right"></i>
+                                    Verticals</a><br>
+                                <a href="https://freightintime.com/news-csr/"><i class="fa fa-chevron-right"></i>
+                                    News/CSR</a><br>
+                                <a href="https://freightintime.com/partners-associations/"><i
+                                        class="fa fa-chevron-right"></i> Partners &amp; Associations</a><br>
+                                <i class="fa fa-chevron-right"></i> <a
+                                    href="https://freightintime.com/contact-locations/">Our Locations</a><br>
+                                <a href="https://freightintime.com/careers/"><i class="fa fa-chevron-right"></i>
+                                    Careers</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col auto-clear col-md-41 f-column  col-sm-4 col-xs-12">
+                    <div id="text-6" class="widget widget_text">
+                        <div class="widget-title">Services</div>
+                        <div class="textwidget">
+                            <p><a href="https://freightintime.com/services/freight-management/"><i
+                                        class="fa fa-chevron-right"></i> Freight-Management</a><br>
+                                <a href="https://freightintime.com/services/project-logistics/"><i
+                                        class="fa fa-chevron-right"></i> Project Logistics</a><br>
+                                <a href="https://freightintime.com/services/customs-brokerage/"><i
+                                        class="fa fa-chevron-right"></i> Customs Brokerage</a><br>
+                                <a href="https://freightintime.com/services/warehouse-logistics/"><i
+                                        class="fa fa-chevron-right"></i> Warehousing &amp; Distribution</a><br>
+                                <a href="https://freightintime.com/services/express-courier/"><i
+                                        class="fa fa-chevron-right"></i> Express Courier/E-Commerce</a><br>
+                                <a href="https://freightintime.com/spare-part-logistics-importer-on-record/"><i
+                                        class="fa fa-chevron-right"></i> Spare Part Logistics/IOR</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col auto-clear col-md-41 f-column  col-sm-4 col-xs-12">
+                    <div id="text-4" class="widget widget_text">
+                        <div class="widget-title">Contact Us</div>
+                        <div class="textwidget">
+                            <p>Freight In Time<br>
+                                FIT Building<br>
+                                JKIA, Second Freight Lane Nairobi, Kenya<br>
+                                +254 20 6827248/9<br>
+                                +254 720 860086<br>
+                                <a href="mailto:fitsales@freight-in-time.com">fitsales@freight-in-time.com</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div id="bottom-bar" data-mobile-align="left" data-mobile="xs">
+
+        <div class="site-footer-bar-area container">
+            <div class="row">
+                <div class="bottom-bar-wrapper col-xs-12">
+                    <div class="bottom-bar-social-top">
+                        <div class="bottom-bar-social">
+                            <div class="brand-hover"><a href="https://www.facebook.com/freightintimegroup"
+                                    target="_blank" class="social_media social_media_facebook"><i
+                                        class="fa fa-facebook"></i></a><a href="https://twitter.com/_freightintime"
+                                    target="_blank" class="social_media social_media_twitter"><i
+                                        class="fa fa-twitter"></i></a><a
+                                    href="http://www.linkedin.com/in/freightintimegroup-4a164815a" target="_blank"
+                                    class="social_media social_media_linkedin"><i class="fa fa-linkedin"></i></a><a
+                                    href="https://www.instagram.com/freightintimegroup/" target="_blank"
+                                    class="social_media social_media_instagram"><i class="fa fa-instagram"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-table copyright" style="height:60px">
+
+
+                        <div class="col-td col1 left center">
+                            <div class="elem">
+                                <p>© 2021 Freight. All Rights Reserved.</p>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</footer>
+
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 
 
 <style>
     body {
-        padding:0;
-        margin:0;
+        padding: 0;
+        margin: 0;
     }
+
     .container {
         margin: 0 auto;
         padding: 2em;
@@ -181,8 +337,10 @@
         max-width: 100%;
         box-sizing: border-box;
         display: flex;
+        /* flex-wrap: wrap; */
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
+        align-content: space-between;
         text-align: center;
     }
 
@@ -398,6 +556,8 @@
     #header-menu {
         background-color: #ffffff;
         box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+        padding-right: 1em;
+        padding-left: 1em;
     }
 
     .col-table {
@@ -444,58 +604,182 @@
         background-color: #f0f0f0;
     }
 
-    #menu-toggle {
-        display: none;
-        /* Hide the menu toggle button by default */
+    /* General styles for footer */
+    .site-footer {
+        background-color: #191857;
+        /* Background color */
+        padding: 30px 0;
+        /* Adjust padding as needed */
+        font-family: Arial, sans-serif;
+        /* Font family */
     }
 
-    /* Media Query for Mobile Devices */
-    @media (max-width: 768px) {
-        .col-table {
+    .site-footer .container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .site-footer .widget {
+        margin-bottom: 20px;
+        /* Add space between widgets */
+    }
+
+    /* Styles for columns */
+    .site-footer .col {
+        flex: 1;
+        /* Set width of columns */
+        text-align: left;
+        padding: .5em;
+    }
+
+    /* Styles for widget titles */
+    .widget-title {
+        font-size: 18px;
+        /* Adjust font size */
+        font-weight: bold;
+        /* Add bold font weight */
+        margin-bottom: 10px;
+        /* Add space below title */
+        color: #fff
+    }
+
+    /* Styles for newsletter form */
+    .mc4wp-form-fields {
+        margin-bottom: 20px;
+        /* Add space below form */
+        display: flex;
+    }
+
+    .mc4wp-form-fields p {
+        margin-bottom: 10px;
+        /* Add space between form fields */
+    }
+
+    .mc4wp-form-fields input[type="email"] {
+        width: 100%;
+        /* Set input width to 100% */
+        padding: 10px;
+        /* Add padding to input */
+        border: 1px solid #ccc;
+        /* Add border to input */
+        border-radius: 3px;
+        /* Add border radius to input */
+    }
+
+    .mc4wp-form-fields input[type="submit"] {
+        width: 100%;
+        /* Set button width to 100% */
+        padding: 10px;
+        /* Add padding to button */
+        background-color: #006db7;
+        /* Button background color */
+        color: #fff;
+        /* Button text color */
+        border: none;
+        /* Remove button border */
+        border-radius: 3px;
+        /* Add border radius to button */
+        cursor: pointer;
+        /* Change cursor to pointer on hover */
+    }
+
+    .mc4wp-form-fields input[type="submit"]:hover {
+        background-color: #005ea6;
+        /* Change background color on hover */
+    }
+
+    /* Styles for quick links */
+    .widget_text a {
+        display: block;
+        /* Convert links to block elements */
+        margin-bottom: 5px;
+        /* Add space between links */
+        text-decoration: none;
+        /* Remove underline from links */
+        color: #333;
+        /* Link text color */
+    }
+
+    .widget_text a:hover {
+        color: #fff;
+        /* Change link color on hover */
+    }
+
+    /* Styles for contact information */
+    .textwidget p {
+        margin-bottom: 10px;
+        /* Add space between paragraphs */
+        font-size: 14px;
+        /* Adjust font size */
+        color: #fff;
+    }
+
+    .textwidget p:last-child {
+        margin-bottom: 0;
+        /* Remove bottom margin from last paragraph */
+    }
+
+    .textwidget a {
+        color: #b6b2b2;
+        /* Link text color */
+    }
+
+    .textwidget a:hover {
+        text-decoration: underline;
+        /* Underline links on hover */
+    }
+
+    /* Styles for social media icons */
+    .bottom-bar-social-top {
+        margin-bottom: 20px;
+        /* Add space below social media icons */
+    }
+
+    .social_media {
+        font-size: 20px;
+        /* Adjust font size */
+        margin-right: 10px;
+        /* Add space between icons */
+        color: #006db7;
+        /* Icon color */
+    }
+
+    .social_media:hover {
+        color: #005ea6;
+        /* Change icon color on hover */
+    }
+
+    /* Styles for copyright */
+    .bottom-bar-wrapper {
+        color: #fff
+    }
+
+    .f-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Responsive styles */
+    @media screen and (max-width: 768px) {
+        .site-footer .col {
+            flex: 1 1 100%;
+            /* Set columns to full width on smaller screens */
+        }
+
+        .bottom-bar-wrapper {
             flex-direction: column;
+            /* Stack items vertically on smaller screens */
             align-items: flex-start;
-        }
-
-        .sf-menu {
-            display: none;
-            /* Hide the menu by default on smaller screens */
-        }
-
-        .menu-opened {
-            padding-top: 60px;
-            /* Adjust padding to accommodate the fixed header */
-        }
-
-        #menu-toggle {
-            display: block;
-            /* Display the menu toggle button */
-            font-size: 1.5em;
-            background: none;
-            border: none;
-            cursor: pointer;
-            margin: 1em;
-            /* Add some margin for spacing */
-        }
-
-        #main-menu.open {
-            display: block;
-            /* Display the menu when the toggle button is clicked */
+            /* Align items to start on smaller screens */
         }
     }
+
 </style>
 
 
 <script>
-    // JavaScript for toggling the menu
-    document.addEventListener('DOMContentLoaded', function() {
-        const menuToggle = document.getElementById('menu-toggle');
-        const mainMenu = document.getElementById('main-menu');
-
-        menuToggle.addEventListener('click', function() {
-            mainMenu.classList.toggle('open'); // Toggle the 'open' class on the menu
-        });
-    });
-
     function fetchTrackingInfo() {
         // Get the tracking number and track type from the input fields
         let trackType = document.getElementById('trackType').value;
