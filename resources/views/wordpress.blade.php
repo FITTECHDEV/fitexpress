@@ -849,11 +849,16 @@
 
                     // Call the appropriate function based on the service provider
                     if (serviceProvider === 'FED') {
+
                         fedexData(data.results);
                     } else if (serviceProvider === 'ARA') {
                         aramexData(data.results);
                     } else if (serviceProvider === 'SKY') {
                         skyNetData(data.results);
+                    } else {
+                        let headers = ['Seq', 'Milestone', 'Ets'];
+                        // Display the response in a table
+                        displayTrackingData(data.results, headers);
                     }
 
                     // Make the tracking data table visible after data is loaded
@@ -966,5 +971,39 @@
 
         let cellStatusDescription = row.insertCell(2);
         cellStatusDescription.innerHTML = statusDescription;
+    }
+
+   
+    // Function to display tracking data in a table with dynamic headers
+    function displayTrackingData(results, headers) {
+        let table = document.getElementById('trackingDataTable');
+        let tableBody = table.getElementsByTagName('tbody')[0];
+        let tableHead = table.getElementsByTagName('thead')[0];
+
+        // Clear previous data and headers
+        tableBody.innerHTML = '';
+        tableHead.innerHTML = '';
+
+        // Create header row
+        let headerRow = tableHead.insertRow(0);
+
+        // Populate header cells with provided headers
+        headers.forEach((headerText, index) => {
+            let th = document.createElement('th');
+            th.textContent = headerText;
+            headerRow.appendChild(th);
+        });
+
+        // Loop through the results array and create table rows
+        results.forEach((result, index) => {
+            let row = tableBody.insertRow(index);
+            headers.forEach((header, columnIndex) => {
+                let cell = row.insertCell(columnIndex);
+                cell.textContent = result[header] || 'N/A';
+            });
+        });
+
+        // Make the tracking data table visible after data is loaded
+        table.style.display = 'table';
     }
 </script>
