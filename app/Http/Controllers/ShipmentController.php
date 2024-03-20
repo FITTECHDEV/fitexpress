@@ -3144,7 +3144,7 @@ class ShipmentController extends Controller
                     @Remark varchar(100),
                     @JsonQuery nvarchar(max)
 
-            EXEC @return_value = [FITSYS].[dbo].[sp_SkyNetShipmentJson]
+            EXEC @return_value = [dbo].[sp_SkyNetShipmentJson]
 
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
@@ -3172,7 +3172,7 @@ class ShipmentController extends Controller
                     @Remark varchar(100),
                     @JsonQuery nvarchar(max)
 
-            EXEC @return_value = [FITSYS].[dbo].[sp_EmiratesPostShipmentJson]
+            EXEC @return_value = [dbo].[sp_EmiratesPostShipmentJson]
                 @ShipmentID = ?,
                 @Status = @Status OUTPUT,
                 @Remark = @Remark OUTPUT,
@@ -4179,7 +4179,7 @@ class ShipmentController extends Controller
                     $data = $response->json();
                     // Extracting only the TrackingDetail array from the response
                     $trackingDetails = $data['TrackingDetail'];
-                    
+
                     //Store Sky Track Details in the Cache
                     Cache::put('skynet_track_results', $trackingDetails, now()->addMinutes(60));
 

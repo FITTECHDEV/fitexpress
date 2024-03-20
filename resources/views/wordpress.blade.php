@@ -279,12 +279,12 @@
         tableBody.innerHTML = '';
         // Show the spinner loader
         document.getElementById('spinner').style.display = 'block';
-        
+
         // Create XMLHttpRequest object
         let xhr = new XMLHttpRequest();
 
         // Set up the POST request to the Laravel API
-        xhr.open('POST', 'http://localhost:8000/api/shipment-tracking', true);
+        xhr.open('POST', 'https://fitexpressuat.freightintime.com/api/shipment-tracking', true);
         xhr.setRequestHeader('Content-Type', 'application/json');
 
         // Set up the event listener for the state change
@@ -296,10 +296,10 @@
                 if (xhr.status === 200) {
                     // Parse JSON response
                     let data = JSON.parse(xhr.responseText);
-                    
+
                     //Check the Service Provider
                     let serviceProvider = data.results[0].Seq;
-                    
+
                     // Check if the result contains an error message
                     if (data.results.length > 0 && data.results[0].Milestone.includes('Failed')) {
                         // Extract the error message and display it to the user
@@ -332,7 +332,7 @@
                         };
                         return; // Exit the function
                     }
-                   
+
                     // Call the appropriate function based on the service provider
                     if (serviceProvider === 'FED') {
                         fedexData(data.results);
