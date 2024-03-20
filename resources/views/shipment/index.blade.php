@@ -524,6 +524,21 @@
 
 
                 }
+                if(response.provider == "EMX") {
+                    $('#trackingData').html('');
+                    console.log("Emirates Response" + response.track);
+
+                    if (!response.status) {
+                        $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
+                            response.title + '</br>' + response.message + '</div>');
+                    }
+
+                    //Success response
+                    $.each(response.track, function(index, value) {
+                        $('#trackingData').append('<tr><td>' + value.location + '</td><td>' + value
+                            .status + '</td><td>' + value.timeStamp + '</td></tr>');
+                    });
+                }
             }
 
             shipmentTable.on('click', '.track', function() {
