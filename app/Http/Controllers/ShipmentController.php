@@ -3776,7 +3776,7 @@ class ShipmentController extends Controller
                 $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB.gif');
             }
             //Log::info(('Azure Label Path Obtained.'));
-            $data['mailToAttachment'] = [$invoice_path, $label_path];
+            $data['mailToAttachment'] = [$label_path];
             $data['ServiceType'] = $shipmentMailData['ServiceType'];
             $data['ServiceClass'] = $shipmentMailData['ServiceClass'];
             //            dd($shipmentMailData, $data);
@@ -3815,7 +3815,7 @@ class ShipmentController extends Controller
                 $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB.gif');
             }
 
-            $data['mailToAttachment'] = [$invoice_path, $label_path];
+            $data['mailToAttachment'] = [$label_path];
             $data['shipmentInfo'] = [
                 'shipmentNo' => $shipment_package->UPSTrackingNo,
                 'destCountry' => $shipToPartyDetails->Country,
