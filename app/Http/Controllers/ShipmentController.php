@@ -3045,7 +3045,6 @@ class ShipmentController extends Controller
         $shipmentId = $shipment->Id;
         $result = $this->executeEmiratesStoredProcedure($shipmentId);
 
-
         // Check for failure in the stored procedure execution
         if ($result['status'] === 'Failed') {
             return [false, 'Failed to retrieve Emirate payload', $shipment->Id];
@@ -3066,7 +3065,7 @@ class ShipmentController extends Controller
         ];
 
         $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
-
+        // dd($response);
         // Check for HTTP request success
         if ($response->successful()) {
             $responseData = $response->json();
@@ -3138,10 +3137,18 @@ class ShipmentController extends Controller
                 return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
             }
 
-        } else {
+        }  else {
+            $responseData = $response->json();
             // Failed HTTP request
-            $errorMessage = 'Failed to make HTTP request to Emirates API: ' . $response->status();
-            return [false, $errorMessage, $shipment->Id];
+            // Check if the error detail exists in the response
+            if (isset($responseData['detail'])) {
+                // Return error message array with detail as an array
+                return [false, 'Emirates error ' . $responseData['detail']];
+            } else {
+                // If detail doesn't exist, use default error message
+                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
+                return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
+            }
         }
     }
 
@@ -4248,7 +4255,7 @@ class ShipmentController extends Controller
 
                 return response()->json([
                     'trackingNumber' => $tracking_no,
-                    'track' => $processedEvents,
+                    'track' => $events,
                     'status' => true,
                     'provider' => 'EMX',
                     'title' => "TRACKING COMPLETE",
