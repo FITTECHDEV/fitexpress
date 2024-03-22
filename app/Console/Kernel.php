@@ -40,12 +40,14 @@ class Kernel extends ConsoleKernel
             $schedule->command('track:skynet-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
             $schedule->command('track:fedex-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
             $schedule->command('track:aramex-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
+            $schedule->command('track:emirates-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
         }else{
             // $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
             // $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
             $schedule->command('track:skynet-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
             $schedule->command('track:fedex-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
             $schedule->command('track:aramex-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
+            $schedule->command('track:emirates-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
         }
 
     }
