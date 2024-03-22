@@ -4214,60 +4214,38 @@ class ShipmentController extends Controller
                     $errorResponse = $response->json();
                     return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
                 }
-            case 'EMX':
-               // Make a Get request to the Skynet API with the reference Number
-               $endpoint = '/api/Tracking';
-               $apiUrl = $this->trackBaseUrlEmirates . $endpoint;
+                case 'EMX':
+                    // Make a GET request to the Skynet API with the reference Number
+                    $endpoint = '/api/Tracking';
+                    $apiUrl = $this->trackBaseUrlEmirates . $endpoint;
 
-               $headers = [
-                'Content-Type' => 'application/json',
+                    $headers = [
+                        'Content-Type' => 'application/json',
+                    ];
 
-                ];
+                    $response = Http::withHeaders($headers)->get($apiUrl, ['awbNumber' => $tracking_no]);
 
-               $response = Http::withHeaders($headers)->get($apiUrl, ['awbNumber' => $tracking_no]);
+                    if ($response->successful()) {
+                        // Successful request
+                        $data = $response->json();
 
+                        // Extract events
+                        $events = $data[0]['events'];
 
-               if ($response->successful()) {
-                // Successful request
-                $data = $response->json();
-                $processedEvents = [];
-
-                foreach ($data as $item) {
-                    $trackingNumber = $item['trackingNumber'];
-                    echo "Tracking Number: $trackingNumber\n";
-
-                    // Extract Events
-                    $events = $item['events'];
-                    foreach ($events as $event) {
-                        $timeStamp = $event['timeStamp'];
-                        $status = $event['status']['descriptionEn'];
-                        $location = isset($event['locationEn']) ? $event['locationEn'] : '';
-                        echo "Event Timestamp: $timeStamp, Status: $status, Location: $location\n";
-
-                        // Collect event data
-                        $processedEvents[] = [
-                            'timeStamp' => $timeStamp,
-                            'status' => $status,
-                            'location' => $location
-                        ];
+                        return response()->json([
+                            'trackingNumber' => $tracking_no,
+                            'track' => $events,
+                            'status' => true,
+                            'provider' => 'EMX',
+                            'title' => "TRACKING COMPLETE",
+                            'message' => "Track Details Appended",
+                        ]);
+                    } else {
+                        // Error handling
+                        $statusCode = $response->status();
+                        $errorResponse = $response->json();
+                        return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
                     }
-                }
-
-                return response()->json([
-                    'trackingNumber' => $tracking_no,
-                    'track' => $events,
-                    'status' => true,
-                    'provider' => 'EMX',
-                    'title' => "TRACKING COMPLETE",
-                    'message' => "Track Details Appended",
-                ]);
-            } else {
-                // Error handling
-                $statusCode = $response->status();
-                $errorResponse = $response->json();
-                return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
-            }
-
         }
 
 
