@@ -4232,7 +4232,7 @@ class ShipmentController extends Controller
                         // Extract events
                         $events = $data[0]['events'];
 
-                        Cache::put('emirates_track_events', $trackingDetails, now()->addMinutes(60));
+                        Cache::put('emirates_track_events', $events, now()->addMinutes(60));
 
                         return response()->json([
                             'trackingNumber' => $tracking_no,
