@@ -72,6 +72,7 @@ class ShipmentController extends Controller
 
     //Emirates
     private $apiBaseUrlEmirates;
+    private $trackBaseUrlEmirates;
 
     //Fetch Emirates API KEY from the .env file
     private $emirateApiKey;
@@ -88,8 +89,10 @@ class ShipmentController extends Controller
 
         $this->apiBaseUrlEmirates = env('EMIRATES_BASE_URL');
         $this->emirateApiKey = env('EMIRATES_API_kEY');
+        $this->trackBaseUrlEmirates = env('EMIRATES_TRACk_URL');
 
         // dd($this->apiBaseUrlEmirates,$this->emirateApiKey );
+
     }
 
     /**
@@ -2747,7 +2750,7 @@ class ShipmentController extends Controller
             case 'SKY':
                 return $this->processShipmentSKYNet($shipment);
                 break;
-            case 'EKP':
+            case 'EMX':
                 return $this->processShipmentEmirates($shipment);
                 break;
             default:
@@ -3042,7 +3045,6 @@ class ShipmentController extends Controller
         $shipmentId = $shipment->Id;
         $result = $this->executeEmiratesStoredProcedure($shipmentId);
 
-
         // Check for failure in the stored procedure execution
         if ($result['status'] === 'Failed') {
             return [false, 'Failed to retrieve Emirate payload', $shipment->Id];
@@ -3063,7 +3065,7 @@ class ShipmentController extends Controller
         ];
 
         $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
-
+        // dd($response);
         // Check for HTTP request success
         if ($response->successful()) {
             $responseData = $response->json();
@@ -3114,7 +3116,6 @@ class ShipmentController extends Controller
                         'ZPLFileString' => $call_response,
                     ]);
                 }
-
                 // update packages
                 DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
                     'AWBFilePath' => 'KE-UPS/AWB/' . $document_name,
@@ -3125,13 +3126,29 @@ class ShipmentController extends Controller
                 FacadesFile::delete($local_path);
 
                 return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
-            } else {
-                // Unexpected response format
-                return [false, 'Unexpected response format. Emirates API response: ' . json_encode($responseData), $shipment->Id];
             }
-        } else {
+            else {
+                // Handle case where API response indicates failure
+                if (isset($responseData['detail']) && $responseData['detail'] === 'Product Code Not Matched!') {
+                    $errorMessage = $responseData['detail'];
+                } else {
+                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
+                }
+                return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
+            }
+
+        }  else {
+            $responseData = $response->json();
             // Failed HTTP request
-            return [false, 'Failed to make HTTP request to Emirates API', $shipment->Id];
+            // Check if the error detail exists in the response
+            if (isset($responseData['detail'])) {
+                // Return error message array with detail as an array
+                return [false, 'Emirates error ' . $responseData['detail']];
+            } else {
+                // If detail doesn't exist, use default error message
+                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
+                return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
+            }
         }
     }
 
@@ -3766,7 +3783,7 @@ class ShipmentController extends Controller
                 $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipmentMailData['shipmentInfo']['shipmentNo'] . '-AWB.gif');
             }
             //Log::info(('Azure Label Path Obtained.'));
-            $data['mailToAttachment'] = [$invoice_path, $label_path];
+            $data['mailToAttachment'] = [$label_path];
             $data['ServiceType'] = $shipmentMailData['ServiceType'];
             $data['ServiceClass'] = $shipmentMailData['ServiceClass'];
             //            dd($shipmentMailData, $data);
@@ -3805,7 +3822,7 @@ class ShipmentController extends Controller
                 $label_path = Storage::disk('azure')->url('KE-UPS/AWB/' . $shipment_package->UPSTrackingNo . '-AWB.gif');
             }
 
-            $data['mailToAttachment'] = [$invoice_path, $label_path];
+            $data['mailToAttachment'] = [$label_path];
             $data['shipmentInfo'] = [
                 'shipmentNo' => $shipment_package->UPSTrackingNo,
                 'destCountry' => $shipToPartyDetails->Country,
@@ -3823,48 +3840,48 @@ class ShipmentController extends Controller
             $data['shipToCountry'] = $shipToPartyDetails->Country;
         }
 
-        try {
-            if (\request()->ajax()) {
-                $ajax_request = \request()->emailAddresses;
-                $array_emails = explode(',', $ajax_request);
-                // validate emails
-                $valid_emails = [];
-                foreach ($array_emails as $key => $email) {
-                    $email = trim($email);
-                    if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                        array_push($valid_emails, $email);
-                    }
-                }
-                // send emails to respective recipients
-                try {
-                    //                    dd("later ", $data);
-                    Mail::to($valid_emails)->later(now()->addMinutes(10), new LabelGenerated($data));
-                } catch (Swift_TransportException $e) {
-                    Log::warning($e->getMessage());
-                    Alert::warning('Email(s) Not Sent !!', $e->getMessage())->persistent(false, true);
-                    return false;
-                }
-            } else {
-                //                dd("data",$data);
-                Mail::to($data['mailTo'])->send(new LabelGenerated($data));
-                //Log::info('Email Sent.');
-            }
-        } catch (Exception $e) {
-            Log::warning($e->getMessage());
-            if ($criteria) {
-                return false;
-            }
-            Alert::warning('Error !!', $e->getMessage())->persistent(false, true);
-            return redirect()->back();
-        }
-        if ($criteria) {
-            return true;
-        }
-        if (\request()->ajax()) {
-            Alert::success('Success !!', 'Emails Sent.')->persistent(false, true);
-            return response()->json([true, 'Emails Sent']);
-            exit();
-        }
+        // try {
+        //     if (\request()->ajax()) {
+        //         $ajax_request = \request()->emailAddresses;
+        //         $array_emails = explode(',', $ajax_request);
+        //         // validate emails
+        //         $valid_emails = [];
+        //         foreach ($array_emails as $key => $email) {
+        //             $email = trim($email);
+        //             if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        //                 array_push($valid_emails, $email);
+        //             }
+        //         }
+        //         // send emails to respective recipients
+        //         try {
+        //             //                    dd("later ", $data);
+        //             Mail::to($valid_emails)->later(now()->addMinutes(10), new LabelGenerated($data));
+        //         } catch (Swift_TransportException $e) {
+        //             Log::warning($e->getMessage());
+        //             Alert::warning('Email(s) Not Sent !!', $e->getMessage())->persistent(false, true);
+        //             return false;
+        //         }
+        //     } else {
+        //         //                dd("data",$data);
+        //         Mail::to($data['mailTo'])->send(new LabelGenerated($data));
+        //         //Log::info('Email Sent.');
+        //     }
+        // } catch (Exception $e) {
+        //     Log::warning($e->getMessage());
+        //     if ($criteria) {
+        //         return false;
+        //     }
+        //     Alert::warning('Error !!', $e->getMessage())->persistent(false, true);
+        //     return redirect()->back();
+        // }
+        // if ($criteria) {
+        //     return true;
+        // }
+        // if (\request()->ajax()) {
+        //     Alert::success('Success !!', 'Emails Sent.')->persistent(false, true);
+        //     return response()->json([true, 'Emails Sent']);
+        //     exit();
+        // }
         // Alert::success('Success !!', 'Email Sent To the shipper')->persistent(false, true);
         // return redirect()->back();
     }
@@ -4179,7 +4196,7 @@ class ShipmentController extends Controller
                     $data = $response->json();
                     // Extracting only the TrackingDetail array from the response
                     $trackingDetails = $data['TrackingDetail'];
-                    
+
                     //Store Sky Track Details in the Cache
                     Cache::put('skynet_track_results', $trackingDetails, now()->addMinutes(60));
 
@@ -4197,6 +4214,40 @@ class ShipmentController extends Controller
                     $errorResponse = $response->json();
                     return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
                 }
+                case 'EMX':
+                    // Make a GET request to the Skynet API with the reference Number
+                    $endpoint = '/api/Tracking';
+                    $apiUrl = $this->trackBaseUrlEmirates . $endpoint;
+
+                    $headers = [
+                        'Content-Type' => 'application/json',
+                    ];
+
+                    $response = Http::withHeaders($headers)->get($apiUrl, ['awbNumber' => $tracking_no]);
+
+                    if ($response->successful()) {
+                        // Successful request
+                        $data = $response->json();
+
+                        // Extract events
+                        $events = $data[0]['events'];
+
+                        Cache::put('emirates_track_events', $events, now()->addMinutes(60));
+
+                        return response()->json([
+                            'trackingNumber' => $tracking_no,
+                            'track' => $events,
+                            'status' => true,
+                            'provider' => 'EMX',
+                            'title' => "TRACKING COMPLETE",
+                            'message' => "Track Details Appended",
+                        ]);
+                    } else {
+                        // Error handling
+                        $statusCode = $response->status();
+                        $errorResponse = $response->json();
+                        return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
+                    }
         }
 
 

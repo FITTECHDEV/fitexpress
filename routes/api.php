@@ -24,24 +24,31 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
-Route::post( 'login', [AuthController::class, 'login']);
+Route::post('login', [AuthController::class, 'login']);
 
 
 // Route::group(['middleware' => 'api'], function () {
-    Route::post('confirm/shipment', [SCMAPIController::class, 'ConfirmShipment']);
-    Route::post('ups_weight_details_update', [SCMAPIController::class, 'SCMWeightDetailsUpdate']);
-    Route::post('add-update', [SCMAPIController::class, 'AddOrUpdateProduct']);
+Route::post('confirm/shipment', [SCMAPIController::class, 'ConfirmShipment']);
+Route::post('ups_weight_details_update', [SCMAPIController::class, 'SCMWeightDetailsUpdate']);
+Route::post('add-update', [SCMAPIController::class, 'AddOrUpdateProduct']);
 
 // });
 
-Route::group(['prefix'=>'mobile'], function(){
+Route::group(['prefix' => 'mobile'], function () {
     Route::post('auth/login', [MobileAuthController::class, 'login']);
-    Route::post('auth/register', [MobileAuthController::class,'register']);
+    Route::post('auth/register', [MobileAuthController::class, 'register']);
     Route::post('get-rates', [RatesController::class, 'getCharges']);
     Route::post('config', [AppConfigController::class, 'getConfigs']);
-
 });
 
 // Route::get('/tracking-data', [TrackingDataController::class, 'getDataByTrackingOrShipmentNo']);
 
 Route::get('/tracking-data/{trackingOrShipmentNo}', [TrackingDataController::class, 'getDataByTrackingOrShipmentNo']);
+
+// Route::post('/shipment-tracking', [TrackingDataController::class, 'getResults']);
+
+// Route::middleware(['cors'])->group(function () {
+    // Route::post('/shipment-tracking', [TrackingDataController::class, 'getResults']);
+    Route::get('/shipment-tracking/{trackType}/{trackNo}', [TrackingDataController::class, 'getResults']);
+
+// });

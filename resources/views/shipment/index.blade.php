@@ -238,8 +238,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button> -->
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
@@ -291,9 +291,7 @@
     <script>
         $(function() {
             let user_profile = @json($user->userProfile);
-            let choice = @json(auth()->user()->can('process-shipment')
-                    ? true
-                    : false);
+            let choice = @json(auth()->user()->can('process-shipment') ? true : false);
             if (!choice) {
                 $('#lmb').hide();
             } else {
@@ -465,64 +463,53 @@
                 $('#trackingData').empty();
                 $('#trackingNumber').html(response.trackingNumber);
 
-                if (Boolean(response.provider === 'ARA')) {
-                    if (response.track.length == undefined && response.track.length == 0) {
-                        $('#trackingData').append('No Tracking Information');
+                if (response.provider === 'ARA') {
+                    if (!Array.isArray(response.track.Value.TrackingResult)) {
+                        $('#trackingData').append('<tr><td>' + response.track.Value.TrackingResult.UpdateLocation +
+                            '</td><td>' +
+                            response.track.Value.TrackingResult.UpdateDescription + '</td><td>' +
+                            new Date(response.track.Value.TrackingResult.UpdateDateTime).toLocaleString() +
+                            '</td></tr>');
                     } else {
-                        if (Array.isArray(response.track.Value.TrackingResult)) {
-                            $.each(response.track.Value.TrackingResult, function(index, value) {
-                                $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' +
-                                    value.UpdateDescription + '</td><td>' + new Date(value
-                                        .UpdateDateTime).toLocaleString() + '</td></tr>');
-
-                            });
-                        } else {
-                            $('#trackingData').append('<tr><td>' + response.track.Value.TrackingResult
-                                .UpdateLocation + '</td><td>' + response.track.Value.TrackingResult
-                                .UpdateDescription + '</td><td>' + response.track.Value.TrackingResult
-                                .UpdateDateTime.toLocaleString() + '</td></tr>');
-                        }
+                        $.each(response.track.Value.TrackingResult, function(index, value) {
+                            $('#trackingData').append('<tr><td>' + value.UpdateLocation + '</td><td>' +
+                                value.UpdateDescription + '</td><td>' +
+                                new Date(value.UpdateDateTime).toLocaleString() + '</td></tr>');
+                        });
                     }
-
-                }
-                if (response.provider == 'FED') {
-                    $('#trackingData').html('');
-                    // empty tract detaisl
-                    // if (response.track.length <= 0) {
-                    //     $('#trackingData').html('<div class="text-info">'+response.title+'</br>'+response.message+'</div>');
-                    // }
-                    // error response (status false)
+                } else if (response.provider === 'FED') {
                     if (!response.status) {
                         $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
-                            response.title + '</br>' + response.message + '</div>');
+                            response.title + '<br>' + response.message + '</div>');
+                    } else {
+                        $.each(response.track, function(index, value) {
+                            $('#trackingData').append('<tr><td>' + value.location + '</td><td>' + value
+                                .description + '</td><td>' + value.timestamp + '</td></tr>');
+                        });
                     }
-
-                    // success response (status, true)
-                    $.each(response.track, function(index, value) {
-                        $('#trackingData').append('<tr><td>' + value.location + '</td><td>' + value
-                            .description + '</td><td>' + value.timestamp + '</td></tr>');
-                    });
+                } else if (response.provider === 'SKY') {
+                    if (!response.status) {
+                        $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
+                            response.title + '<br>' + response.message + '</div>');
+                    } else {
+                        $.each(response.track, function(index, value) {
+                            $('#trackingData').append('<tr><td>' + value.TrackingLocation + '</td><td>' +
+                                value.TrackingEventName + '</td><td>' + value.TrackingDate +
+                                '</td></tr>');
+                        });
+                    }
+                } else if (response.provider === 'EMX') {
                     // console.log(response.track);
-
-
-
-                }
-                if (response.provider == "SKY") {
-                    $('#trackingData').html('');
-
-                    console.log("SKYNET Response" + response.track);
                     if (!response.status) {
                         $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
-                            response.title + '</br>' + response.message + '</div>');
+                            response.title + '<br>' + response.message + '</div>');
+                    } else {
+                        console.log(response.track);
+                        $.each(response.track, function(index, event) {
+                            $('#trackingData').append('<tr><td>' + event.locationEn + '</td><td>' + event
+                                .status.descriptionEn + '</td><td>' + event.timeStamp + '</td></tr>');
+                        });
                     }
-
-                    //Success response
-                    $.each(response.track, function(index, value) {
-                        $('#trackingData').append('<tr><td>' + value.TrackingLocation + '</td><td>' + value
-                            .TrackingEventName + '</td><td>' + value.TrackingDate + '</td></tr>');
-                    });
-
-
                 }
             }
 
@@ -532,35 +519,16 @@
                 $.ajax({
                     url: '/tracking/' + tracking_number,
                     type: 'GET',
-                    datatype: 'json',
+                    dataType: 'json', // Corrected 'datatype' to 'dataType'
                     success: function(response) {
-                        // console.log(response);
                         track(response);
-                        // if (response.track.length == undefined) {
-                        //     var d = new Date(response.track.GMTDate+' '+response.track.GMTTime+ ''+response.track.GMTOffset);$('#trackingData').append('<tr><td>--</td><td>' + response.track.Status.StatusType.Description + '</td><td>'+d.toLocaleString()+'</td></tr>');
-                        // } else {
-                        //     $.each(response.track, function(index, value) {
-                        //         let city = value.ActivityLocation.Address.City ?? '--';
-                        //         let status_description = value.Status.StatusType.Description ?? '--';
-                        //         let s_date = value.GMTDate;
-                        //         let s_time = value.GMTTime;
-
-                        //         var d = new Date(s_date+' '+s_time+' '+value.GMTOffset);
-
-                        //         $('#trackingData').append('<tr><td>' + city + '</td><td>' + status_description + '</td><td>' + d.toLocaleString() + '</td></tr>');
-                        //     });
-                        // }
-
-                        // if (!response.status) {
-                        //     $('#trackingData').append(response.message);
-                        // }
-
                     },
                     error: function(error) {
                         console.log(error);
                     }
                 });
             });
+
 
 
             function convertTZ(date, tzString) {
