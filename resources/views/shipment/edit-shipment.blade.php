@@ -1003,14 +1003,14 @@
                                 <th>Selected Service Provider</th>
                                 <td>
                                     <span id="selectedsp"></span>
-                                    @can('change-shipment-service-provider')
+                                    {{-- @can('change-shipment-service-provider') --}}
                                         <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-outline-warning btn-sm pull-right" id="sp_change"
+                                        {{-- <button type="button" class="btn btn-outline-warning btn-sm pull-right" id="sp_change"
                                                 data-toggle="modal" data-target="#exampleModal2">
                                             Change Service Provider
-                                        </button>
+                                        </button> --}}
                                         <!-- Modal -->
-                                        <div class="modal fade" id="exampleModal2" tabindex="-1" data-backdrop="static"
+                                        {{-- <div class="modal fade" id="exampleModal2" tabindex="-1" data-backdrop="static"
                                              aria-labelledby="exampleModalLabel2" aria-hidden="true">
                                             <div class="modal-dialog">
                                                 <div class="modal-content">
@@ -1063,9 +1063,21 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </div> --}}
 
-                                    @endcan
+                                    {{-- @endcan --}}
+                                    <div class="form-group">
+                                        {{-- <label for="prefferedprovider">Select Preffered Service
+                                            Provider </label> --}}
+                                        <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode"
+                                                class="form-control form-control-sm">
+                                            <option value="" selected disabled>Select Preferred Service Provider</option>
+                                            @foreach ($serviceProviderList as $provider)
+                                                <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
+                                    </div>
                                 </td>
                             </tr>
                             @endcan
@@ -1239,7 +1251,7 @@
                             <div class="card card-pricing popular shadow text-center px-3 mb-4">
                                 <span
                                     class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In 
+                                    Summary In
                                         @foreach($currency as $curr)
                                         {{ $curr->BaseCurrencyCode }}
                                         @endforeach

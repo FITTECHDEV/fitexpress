@@ -708,6 +708,10 @@
                                                                     @if (old('packageType') == '01') selected @endif>
                                                                     Express Envelope
                                                                 </option>
+                                                                <option value="02"
+                                                                    @if (old('packageType') == '02') selected @endif>
+                                                                    Document
+                                                                </option>
                                                             </select>
                                                             <input type="hidden" name="packageTypeName"
                                                                 id="packageTypeName">
@@ -1021,40 +1025,22 @@
                                     </td>
                                 </tr>
 
-                                <tr>
-                                    <th>Service Class</th>
-                                    <td>
-                                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
-                                            <select name="serviceClassToggle" id="serviceClassToggle"
-                                                    class="form-control form-control-sm" readonly="true">
-                                                <option value="ECONOMY" selected>ECONOMY</option> {{-- -ExpSaverEO - --}}
-                                            </select>
-                                        @else
-                                            <select name="serviceClassToggle" id="serviceClassToggle"
-                                                    class="form-control form-control-sm">
-                                                <option value="PRIORITY">PRIORITY</option> {{-- -ExpSaver- --}}
-                                                <option value="ECONOMY">ECONOMY</option> {{-- -ExpSaverEO - --}}
-                                            </select>
-                                        @endif
 
-                                        <input type="hidden" name="serviceClass" id="serviceClass">
-                                    </td>
-                                </tr>
 
-                                @can('view-shipment-service-provider')
+                                {{-- @can('view-shipment-service-provider') --}}
                                     <tr>
                                         <th>Selected Service Provider</th>
                                         <td>
-                                            <span id="selectedsp"></span>
-                                            @can('change-shipment-service-provider')
+                                            <span id="selectedsp" class="m-1"></span>
+                                            {{-- @can('change-shipment-service-provider') --}}
                                                 <!-- Button trigger modal -->
-                                                <button type="button" class="btn btn-outline-warning btn-sm pull-right"
+                                                {{-- <button type="button" class="btn btn-outline-warning btn-sm pull-right"
                                                         id="sp_change" data-toggle="modal"
                                                         data-target="#exampleModal2">
                                                     Change Service Provider
-                                                </button>
+                                                </button> --}}
                                                 <!-- Modal -->
-                                                <div class="modal fade" id="exampleModal2" tabindex="-1"
+                                                {{-- <div class="modal fade" id="exampleModal2" tabindex="-1"
                                                      data-backdrop="static"
                                                      aria-labelledby="exampleModalLabel2" aria-hidden="true">
                                                     <div class="modal-dialog">
@@ -1118,11 +1104,43 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            @endcan
+                                                </div> --}}
+                                            {{-- @endcan --}}
+                                            <div class="form-group">
+                                                {{-- <label for="prefferedprovider">Select Preffered
+                                                    Service Provider </label> --}}
+                                                <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode" class="form-control form-control-sm">
+                                                    <option value="" selected disabled>
+                                                        Select Preferred Service Provider
+                                                    </option>
+                                                    @foreach ($serviceProviderList as $provider)
+                                                        <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
+                                            </div>
                                         </td>
                                     </tr>
-                                @endcan
+                                {{-- @endcan --}}
+                                <tr>
+                                    <th>Service Class</th>
+                                    <td>
+                                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
+                                            <select name="serviceClassToggle" id="serviceClassToggle"
+                                                    class="form-control form-control-sm" readonly="true">
+                                                <option value="ECONOMY" selected>ECONOMY</option> {{-- -ExpSaverEO - --}}
+                                            </select>
+                                        @else
+                                            <select name="serviceClassToggle" id="serviceClassToggle"
+                                                    class="form-control form-control-sm">
+                                                <option value="PRIORITY">PRIORITY</option> {{-- -ExpSaver- --}}
+                                                <option value="ECONOMY">ECONOMY</option> {{-- -ExpSaverEO - --}}
+                                            </select>
+                                        @endif
+
+                                        <input type="hidden" name="serviceClass" id="serviceClass">
+                                    </td>
+                                </tr>
                                 <tr>
                                     <th>Payment Method</th>
                                     <td>
