@@ -678,6 +678,9 @@
                                                             Express
                                                             Envelope
                                                         </option>
+                                                        <option value="02" @if ($shipment_package->PackageType == '02')
+                                                            selected @else disabled @endif>Document
+                                                        </option>
                                                     </select>
                                                     <input type="hidden" name="packageTypeName" id="packageTypeName">
                                                     <span id="msg_package_type" class="text-danger text-sm"></span>
