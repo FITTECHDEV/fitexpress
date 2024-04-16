@@ -1230,6 +1230,7 @@ $(() => {
                             $(this).text(response.ServiceProviderCode)
                         });
 
+
                         /*! on load check choice*/
                         let choice = $('#paymentMethod').val() == 'Card' ? true : false;
                         if (choice) {

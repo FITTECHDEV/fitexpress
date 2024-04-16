@@ -3651,6 +3651,7 @@ class ShipmentController extends Controller
         return $response;
     }
 
+
     public function generateCashSale($invoiceShipmentData)
     {
         $style = array(

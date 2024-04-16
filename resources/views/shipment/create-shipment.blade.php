@@ -1022,12 +1022,12 @@
                                                    readonly="true"
                                                onclick="return false;"
                                             @endcan>
-                                    </td>
+                                        </td>
                                 </tr>
 
 
 
-                                {{-- @can('view-shipment-service-provider') --}}
+                                @can('view-shipment-service-provider')
                                     <tr>
                                         <th>Selected Service Provider</th>
                                         <td>
@@ -1106,22 +1106,24 @@
                                                     </div>
                                                 </div> --}}
                                             {{-- @endcan --}}
-                                            <div class="form-group">
-                                                {{-- <label for="prefferedprovider">Select Preffered
-                                                    Service Provider </label> --}}
-                                                <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode" class="form-control form-control-sm">
-                                                    <option value="" selected disabled>
-                                                        Select Preferred Service Provider
-                                                    </option>
-                                                    @foreach ($serviceProviderList as $provider)
-                                                        <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
-                                                    @endforeach
-                                                </select>
-                                                <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
-                                            </div>
+                                            @can('change-shipment-service-provider')
+                                                <div class="form-group">
+                                                    {{-- <label for="prefferedprovider">Select Preffered
+                                                        Service Provider </label> --}}
+                                                    <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode" class="form-control form-control-sm">
+                                                        <option value="" selected disabled>
+                                                            Select Preferred Service Provider
+                                                        </option>
+                                                        @foreach ($serviceProviderList as $provider)
+                                                            <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
+                                                </div>
+                                            @endcan
                                         </td>
                                     </tr>
-                                {{-- @endcan --}}
+                                @endcan
                                 <tr>
                                     <th>Service Class</th>
                                     <td>
