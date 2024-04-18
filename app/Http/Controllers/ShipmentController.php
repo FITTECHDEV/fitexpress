@@ -1114,6 +1114,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
                 'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel',
                 'FIT_ExpressShipmentInfo.ServiceType as ServiceType',
+                'FIT_ExpressShipmentInfo.CreatedOn as CreatedAt',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 // 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.ShipFromAttentionName AS ShipFromAttentionName',
@@ -1480,22 +1481,19 @@ class ShipmentController extends Controller
                                                     <td style="width: 60%; border-left: 1px solid black;">
                                                         <span style="font-size:10px;">Senders signature: </span>
                                                     </td>
-                                                    <td style="width: 20%;">
+                                                    <td style="width: 10%;">
                                                         <span style="font-size:8px;">Date:</span>
                                                     </td>
-                                                    <td style="width: 20%; border-right: 1px solid black;">
-                                                        <span style="font-size:8px;">Time:</span>
+                                                    <td style="width: 30%;">
+                                                        <span style="font-size:8px;">' . $shipment->CreatedAt . '</span>
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td style="width: 60%; border-left: 1px solid black;  border-bottom: 1px solid black;">
                                                         <span style="font-size:10px;">FitExpress signature: </span>
                                                     </td>
-                                                    <td style="width: 20%; border-bottom: 1px solid black;">
+                                                    <td style="width: 40%; border-bottom: 1px solid black;">
                                                         <span style="font-size:8px;">Date:</span>
-                                                    </td>
-                                                    <td style="width: 20%; border-right: 1px solid black; border-bottom: 1px solid black;">
-                                                        <span style="font-size:8px;">Time:</span>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -1836,7 +1834,7 @@ class ShipmentController extends Controller
                                                         <table>
                                                             <tr>
                                                                 <td>
-                                                                    <span style="font-size:8px;">Amt Paid:</span>
+                                                                    <span style="font-size:8px;">Amt:</span>
                                                                     <span style="font-size:10px;">
                                                                          <b>' . ((number_format((float)$shipment->NetPayable, 2) <= 0) ? 'N/A ' : 'KES ' .
                 number_format($shipment->NetPayable, 2) . '/-') . ' </b>
