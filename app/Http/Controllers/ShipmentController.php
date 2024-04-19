@@ -1289,7 +1289,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Contact Person: <span style="color:#606060;">' . $shipment->ShipFromAttentionName . '</span> </td>
+                                                                <td>Contact Person: <span style="color:#606060;  text-transform: capitalize;">' . $shipment->ShipFromAttentionName . '</span> </td>
                                                                 <td>Phone: <span style="color:#606060;">' . $shipment->ShipFromContactPhoneNo . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1308,7 +1308,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Company: <span style="color:#606060;">' . $shipment->ShipFromCompanyName . '</span></td>
+                                                                <td>Company: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipFromCompanyName . '</span></td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1335,8 +1335,8 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>City: <span style="color:#606060;">' . $shipment->ShipFromCity . '</span> </td>
-                                                                <td>Province: <span style="color:#606060;">' . ucwords(strtolower($shipment->ShipFromProvince)) . '</span> </td>
+                                                                <td>City: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipFromCity . '</span> </td>
+                                                                <td>Province: <span style="color:#606060; text-transform: capitalize;">' . ucwords(strtolower($shipment->ShipFromProvince)) . '</span> </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1345,7 +1345,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;  padding-bottom: 5px;">
                                                         <table>
                                                             <tr>
-                                                                <td>Country: <span style="color:#606060;">' . $shipment->ShipFromCountry . '</span> </td>
+                                                                <td>Country: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipFromCountry . '</span> </td>
                                                                 <td>Postal: <span style="color:#606060;">' . $shipment->ShipFromPinCode . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1384,7 +1384,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Consignee: <span style="color:#606060;">' . $shipment->ShipToAttentionName . '</span> </td>
+                                                                <td>Consignee: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToAttentionName . '</span> </td>
                                                                 <td>Phone: <span style="color:#606060;">' . $shipment->ShipToContactPhoneNo . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1403,7 +1403,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Company: <span style="color:#606060;">' . $shipment->ShipToCompanyName . '</span> </td>
+                                                                <td>Company: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToCompanyName . '</span> </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1430,8 +1430,8 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>City: <span style="color:#606060;">' . $shipment->ShipToCity . '</span> </td>
-                                                                <td>Province: <span style="color:#606060;">' . ucwords(strtolower($shipment->ShipToProvince)) . '</span> </td>
+                                                                <td>City: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToCity . '</span> </td>
+                                                                <td>Province: <span style="color:#606060; text-transform: capitalize;">' . ucwords(strtolower($shipment->ShipToProvince)) . '</span> </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1440,7 +1440,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; padding-bottom: 5px;">
                                                         <table>
                                                             <tr>
-                                                                <td>Country: <span style="color:#606060;">' . $shipment->ShipToCountry . '</span> </td>
+                                                                <td>Country: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToCountry . '</span> </td>
                                                                 <td>Postal: <span style="color:#606060;">' . $shipment->ShipToPinCode . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1484,7 +1484,7 @@ class ShipmentController extends Controller
                                                     <td style="width: 10%;">
                                                         <span style="font-size:8px;">Date:</span>
                                                     </td>
-                                                    <td style="width: 30%;">
+                                                    <td style="width: 30%; border-right: 1px solid black;">
                                                         <span style="font-size:8px;">' . $shipment->CreatedAt . '</span>
                                                     </td>
                                                 </tr>
@@ -1492,7 +1492,7 @@ class ShipmentController extends Controller
                                                     <td style="width: 60%; border-left: 1px solid black;  border-bottom: 1px solid black;">
                                                         <span style="font-size:10px;">FitExpress signature: </span>
                                                     </td>
-                                                    <td style="width: 40%; border-bottom: 1px solid black;">
+                                                    <td style="width: 40%; border-bottom: 1px solid black; border-right: 1px solid black;">
                                                         <span style="font-size:8px;">Date:</span>
                                                     </td>
                                                 </tr>
@@ -1543,7 +1543,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Description: <span style="color:#606060;">' . $shipment->GoodsDescription . '</span></td>
+                                                                <td>Description: <span style="color:#606060; text-transform: capitalize; ">' . $shipment->GoodsDescription . '</span></td>
                                                             </tr>
                                                         </table>
                                                     </td>
