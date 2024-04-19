@@ -1013,21 +1013,24 @@
                             <tr>
                                 <th>Selected Service Provider</th>
                                 <td>
-                                    <span id="selectedsp"></span>
+                                    <div class="d-flex">
+                                        <span  class="pr-2 pt-2"></span>
                                     @can('change-shipment-service-provider')
                                         <div class="form-group">
                                             {{-- <label for="prefferedprovider">Select Preffered Service
                                                 Provider </label> --}}
                                             <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode"
                                                     class="form-control form-control-sm">
-                                                <option value="" selected disabled>Select Preferred Service Provider</option>
+                                                <option id="selectedsp" value="" selected disabled>Select Preferred Service Provider</option>
                                                 @foreach ($serviceProviderList as $provider)
-                                                    <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
+                                                    <option value="{{ old('Code', $provider->Code)  }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
                                                 @endforeach
                                             </select>
                                             <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
                                         </div>
                                     @endcan
+                                    </div>
+                                    
                                 </td>
                             </tr>
                             @endcan
