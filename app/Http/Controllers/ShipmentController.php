@@ -772,7 +772,7 @@ class ShipmentController extends Controller
     public function getFITExpressRate($data = [], $calc = false)
     {
         $user = Auth::user();
-        //dd($data);
+        dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $ClientCode = \request()->ClientCode;
             $OriginCountry = \request()->OriginCountry;

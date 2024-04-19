@@ -884,407 +884,360 @@
                     </div>
                 </div>
                 <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
+                    <input type="hidden" name="serviceType" id="serviceType" class="form-control form-control-sm"
+                        value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
+
+                    <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm" readonly>
+                    <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm" readonly>
+                    <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
+                        class="form-control form-control-sm" readonly>
+                    <input type="hidden" name="countryOfDestination" id="countryOfDestination"
+                        class="form-control form-control-sm" readonly>
+                    <input type="hidden" name="shipmentType" id="shipmentType" class="form-control form-control-sm"
+                        readonly>
+                    <input type="hidden" name="ServiceLevel" id="ServiceLevel" class="form-control form-control-sm"
+                        readonly>
+                    <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
+                        class="form-control form-control-sm num_input" readonly='true'>
+                    <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
+                    <input type="hidden" name="insurance" id="insurance" class="form-control form-control-sm num_input"
+                        readonly>
+
+                    <input type="hidden" class="form-control form-control-sm text-right" name="currency" id="currency"
+                        readonly>
+                    <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone"
+                        id="paymentZone" readonly>
+                    <input type="hidden" class="form-control form-control-sm num_input" name="freight" id="freight"
+                        readonly>
+                    <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc"
+                        readonly>
+                    <input type="hidden" class="form-control form-control-sm num_input text-right" name="insuranceDisp"
+                        id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>
+                    <input type="hidden" class="form-control form-control-sm number_input num_input" name="subTotal"
+                        id="subTotal" readonly>
+                    <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat"
+                        id="vat" readonly>
+                    <input type="hidden" class="form-control form-control-sm number_input num_input" name="totalPayable"
+                        id="totalPayable" readonly>
+                    <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt"
+                        id="roundAmnt" readonly>
+
+                    {{-- transactionamount, netpayable --}}
+                    <input type="hidden" class="form-control form-control-sm number_input num_input"
+                        name="transactionAmount" id="transactionAmount" readonly>
+                    <input type="hidden" class="form-control form-control-sm number_input num_input"
+                        name="netAmountPayable" id="netAmountPayable" readonly>
+
+                    <input type="hidden" class="form-control form-control-sm" name="surchargeRequired"
+                        id="surchargeRequired" readonly>
+
+                    <input type="hidden" class="form-control form-control-sm" name="surchargeType" id="surchargeType"
+                        readonly>
+
+                    <input type="hidden" class="form-control form-control-sm" name="surchargeValue" id="surchargeValue"
+                        readonly>
                     {{-- outer row --}}
-                    <div class="row">
-                        {{-- left column --}}
+                    <div class="row shadow-sm p-3 bg-body rounded bg-white m-2">
+                        @php
+                            $sl = in_array('PRIORITY', explode('_', $shipment_package->ServiceLevel))
+                                ? 'PRIORITY'
+                                : 'ECONOMY';
+                        @endphp
+                        
+                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
+                            <select type="hidden" name="serviceClassToggle" id="serviceClassToggle"
+                                class="form-control form-control-sm disabled" readonly="true">
+                                <option value="ECONOMY" selected>ECONOMY</option>
+                            </select>
+                        @else
+                            <select type="hidden" name="serviceClassToggle" id="serviceClassToggle"
+                                class="form-control form-control-sm disabled">
+                                <option value="PRIORITY" @if ($sl == 'PRIORITY') selected @endif>PRIORITY
+                                </option>
+                                <option value="ECONOMY" @if ($sl == 'ECONOMY') selected @endif>ECONOMY
+                                </option>
+                            </select>
+                        @endif
+
+                        <input type="hidden" name="serviceClass" id="serviceClass">
+                        <table class="table table-striped table-hover table-sm mb-1">
+
+                            <tr>
+                                <th>Payment Term</th>
+                                <td id="paymentTermsTblDisp"></td>
+                                <th>Shipment Type</th>
+                                <td id="shipmentTblDisp"> </td>
+                                <th></th>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>Destination Country:Zone</th>
+                                <td>
+                                    <span id="destinationCountryTblDisp"></span> :
+                                    <span id="zoneTblDisp"></span>
+                                </td>
+                                <th>Chargeable Weight</th>
+                                <td id="chgWeightTblDisp"></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>Area Surcharge</th>
+                                <td id="areaTblSurcharge"></td>
+
+                                <th>Declared Value</th>
+                                <td id="declaredValueTblDisp"></td>
+                                <th>Insurance Required</th>
+                                <td id="insuranceRequiredTblDisp"></td>
+                            </tr>
+
+                        </table>
+
+                    </div>
+                    <div class="row p-3 m-2">
                         <div class="col-md-6">
-                            <input type="hidden" name="serviceType" id="serviceType"
-                                class="form-control form-control-sm"
-                                value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
+                            <div class="shadow-sm bg-body rounded bg-white p-3">
+                                <div class="text-center">
+                                    <span
+                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Service
+                                        Providers Rates In
+                                        @foreach ($currency as $curr)
+                                            {{ $curr->BaseCurrencyCode }}
+                                        @endforeach
+                                    </span>
+                                </div>
 
-                            <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
-                                readonly>
-                            <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm"
-                                readonly>
-                            <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
-                                class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="countryOfDestination" id="countryOfDestination"
-                                class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="shipmentType" id="shipmentType"
-                                class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="ServiceLevel" id="ServiceLevel"
-                                class="form-control form-control-sm" readonly>
-                            <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
-                                class="form-control form-control-sm num_input" readonly='true'>
-                            <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
-                            <input type="hidden" name="insurance" id="insurance"
-                                class="form-control form-control-sm num_input" readonly>
-
-                            <input type="hidden" class="form-control form-control-sm text-right" name="currency"
-                                id="currency" readonly>
-                            <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone"
-                                id="paymentZone" readonly>
-                            <input type="hidden" class="form-control form-control-sm num_input" name="freight"
-                                id="freight" readonly>
-                            <input type="hidden" class="form-control form-control-sm num_input" name="fsc"
-                                id="fsc" readonly>
-                            <input type="hidden" class="form-control form-control-sm num_input text-right"
-                                name="insuranceDisp" id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="subTotal" id="subTotal" readonly>
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="vat" id="vat" readonly>
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="totalPayable" id="totalPayable" readonly>
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="roundAmnt" id="roundAmnt" readonly>
-
-                            {{-- transactionamount, netpayable --}}
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="transactionAmount" id="transactionAmount" readonly>
-                            <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                name="netAmountPayable" id="netAmountPayable" readonly>
-
-                            <input type="hidden" class="form-control form-control-sm" name="surchargeRequired"
-                                id="surchargeRequired" readonly>
-
-                            <input type="hidden" class="form-control form-control-sm" name="surchargeType"
-                                id="surchargeType" readonly>
-
-                            <input type="hidden" class="form-control form-control-sm" name="surchargeValue"
-                                id="surchargeValue" readonly>
-                            <div class="">
-
-                            </div>
-                            <table class="table table-striped table-hover table-sm mb-1">
-                                {{-- <tr>
-                                <th>Account</th>
-                                <td id="accountNoDisp"></td>
-                            </tr> --}}
-                                <tr>
-                                    <th>Payment Terms</th>
-                                    <td id="paymentTermsTblDisp"></td>
-                                </tr>
-                                <tr>
-                                    <th>Destination Country : Zone</th>
-                                    <td>
-                                        <span id="destinationCountryTblDisp"></span> :
-                                        <span id="zoneTblDisp"></span>
-                                    </td>
-                                </tr>
-                                {{-- <tr>
-                                <th>Destination Country</th>
-                                <td id="destinationCountryTblDisp"></td>
-                            </tr> --}}
-                                <tr class="" id="surchargeTblRow">
-                                    <th>Area Surcharge</th>
-                                    <td id="areaTblSurcharge"></td>
-                                </tr>
-                                <tr>
-                                    <th>Shipment Type</th>
-                                    <td id="shipmentTblDisp"> </td>
-                                </tr>
-                                <tr>
-                                    <th>Chargeable Weight</th>
-                                    <td id="chgWeightTblDisp"></td>
-                                </tr>
-                                <tr>
-                                    <th>Declared Value</th>
-                                    <td id="declaredValueTblDisp"></td>
-                                </tr>
-                                <tr>
-                                    <th>Insurance Required</th>
-                                    <td id="insuranceRequiredTblDisp"></td>
-                                </tr>
-                                <tr>
-                                    <th>Submit To Service Provider</th>
-                                    <td>
-                                        <input type="checkbox" class="" id="submitToServiceProvider"
-                                            name="submitToServiceProvider" checked="true"
-                                            @cannot('bypass-sp-submission')
-                                    readonly="true"
-                                    onclick="return false;"
-                                    @endcan>
-                                </td>
-                            </tr>
-                            @if (
-                                (Auth::user()->userprofile->CreateLocalWaybillNo && ucfirst($shipmentConfig['ServiceType']) == 'Local') ||
-                                    $shipmentConfig['ServiceType'] == 'ExportManual') && isset($shipmentConfig['waybillNo']))
-                            <tr>
-                                <th>Enter Waybill ID</th>
-                                <td>
-                                    <input type="text" class="form-control form-control-sm"
-                                        value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}" id="waybillno"
-                                        name="waybillno" readonly="true">
-                                </td>
-                            </tr>
-                            @endif
-                            @can('view-shipment-service-provider')
-                            <tr>
-                                <th>Selected Service Provider</th>
-                                <td>
-                                    <span id="selectedsp"></span>
-                                    @can('change-shipment-service-provider')
-                                        <div class="form-group">
-                                            {{-- <label for="prefferedprovider">Select Preffered Service
-                                                Provider </label> --}}
-                                            <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode"
-                                                    class="form-control form-control-sm">
-                                                <option value="" selected disabled>Select Preferred Service Provider</option>
-                                                @foreach ($serviceProviderList as $provider)
-                                                    <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
-                                        </div>
-                                    @endcan
-                                </td>
-                            </tr>
-                            @endcan
-                            <tr>
-                                <th>Service Class</th>
-                                <td>
-                                    @php
-                                        $sl = in_array('PRIORITY',explode('_',$shipment_package->ServiceLevel)) ? 'PRIORITY' : 'ECONOMY';
-                                    @endphp
-
-                                    @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
-                                        <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled" readonly="true">
-                                            <option value="ECONOMY" selected>ECONOMY</option>
-                                        </select>
-                                    @else
-                                        <select name="serviceClassToggle" id="serviceClassToggle" class="form-control form-control-sm disabled">
-                                            <option value="PRIORITY" @if ($sl == 'PRIORITY') selected @endif>PRIORITY</option>
-                                            <option value="ECONOMY" @if ($sl == 'ECONOMY') selected @endif>ECONOMY</option>
-                                        </select>
-                                    @endif
-
-
-                                    <input type="hidden" name="serviceClass" id="serviceClass">
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <th>Payment Method</th>
-                                <td>
-                                    <div class="row">
-                                        <div class="col-md-12" id="payment_method_col">
-                                            <select name="paymentMethod" id="paymentMethod"
-                                                class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                                <option value="" selected disabled></option>
-                                                {{-- @if ($user->userProfile->AccountType != 'Agent') --}}
-                                                <option value="Account" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Account') selected @endif>Account</option>
-                                                {{-- @endif --}}
-                                                <option value="Cash" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash</option>
-                                                <option value="Cheque" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>Cheque</option>
-                                                <option value="M-Pesa" @if (old('paymentMethod', $payment_details->PaymentMode) == 'M-Pesa') selected @endif>M-Pesa</option>
-                                                <option value="Card" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Card') selected @endif>Card
-                                        </option>
-                                        </select>
-                        </div>
-                        <div class="col-md-6 d-none" id="mpesa_cold">
-                            {{--
-                                            <!--  Button trigger mpesa-modal --> --}}
-                            <button type="button" class="btn btn-sm p-0 shadow-md" data-toggle="modal"
-                                data-target="#exampleModal" id="open_mpesa_model">
-                                <img src="{{ asset('images/lipa_na_mpesa_2.png') }}"
-                                    class="img m-0 border border-success bg-white" alt=""
-                                    style="width: 100%; border-radius:10px; height: auto;">
-                            </button>
-
-                            {{--
-                                            <!-- M-Pesa Modal --> --}}
-                            <div class="modal fade" id="exampleModal" tabindex="-1" data-backdrop="static"
-                                role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                <div class="modal-dialog" role="document">
-                                    <div class="modal-content">
-                                        <div class="text-center pt-2">
-                                            <span class="" id="exampleModalLabel"><img
-                                                    src="{{ asset('images/lipa_na_mpesa_2.png') }}"
-                                                    class="img-fluid rounded"
-                                                    style="width: 90%; height:60px; margin: auto;" alt=""></span>
-                                        </div>
-                                        <div class="modal-body pt-2 pb-2">
-                                            <div id="payment_form_status" class="text-center p-2"></div>
-                                            <div id="payment_form">
-                                                {{-- <form action="" method="post" id="m_pesa_form">
-                                                                    --}}
-                                                <div class="form-group row">
-                                                    <label for="phoneNo" class="h6 col-md-4 control-label">PHONE
-                                                        NUMBER</label>
-                                                    <div class="col-md-8">
-                                                        <input type="text" name="phoneNo" id="phoneNo"
-                                                            class="form-control form-control-sm" autofocus="autofocus"
-                                                            placeholder="Example 254725338582">
-                                                    </div>
-                                                </div>
-                                                <div class="form-group row">
-                                                    <label for="amount" class="h6 col-md-4 control-label">AMOUNT</label>
-                                                    <div class="col-md-8">
-                                                        <input type="text" name="amount_disp" id="amount_disp"
-                                                            value="" class="form-control form-control-sm" disabled>
-                                                        <input type="hidden" name="amount" id="amount"
-                                                            value="" class="form-control form-control-sm">
-                                                    </div>
-                                                </div>
-                                                {{--
-                                                                </form> --}}
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-warning btn-sm" data-dismiss="modal"
-                                                id="close_mpesa_modal"><i class="fa fa-times"></i> Close</button>
-                                            <button class="btn btn-success btn-sm" id="process_payment"><i
-                                                    class="fa fa-money"></i> Process
-                                                Payment</button>
-                                        </div>
+                                <!-- Your radio buttons and labels -->
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
+                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
+                                        ARAMEX
+                                    </label>
+                                    <div class="ml-auto">
+                                        Ksh.12055.00
+                                    </div>
+                                </div>
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
+                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
+                                        FEDEX ECONOMY
+                                    </label>
+                                    <div class="ml-auto">
+                                        Ksh.12055.00
+                                    </div>
+                                </div>
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
+                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
+                                        FEDEX PRIORITY
+                                    </label>
+                                    <div class="ml-auto">
+                                        Ksh.12055.00
+                                    </div>
+                                </div>
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
+                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
+                                        EMIRATES POST
+                                    </label>
+                                    <div class="ml-auto">
+                                        Ksh.12055.00
+                                    </div>
+                                </div>
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
+                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
+                                        SKYNET
+                                    </label>
+                                    <div class="ml-auto">
+                                        Ksh.12055.00
+                                    </div>
+                                </div>
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
+                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
+                                        UNITED PARCEL SERVICE
+                                    </label>
+                                    <div class="ml-auto">
+                                        Ksh.12055.00
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    </td>
-                    </tr>
-                    <tr>
-                        <th>Transaction ID</th>
-                        <td>
-                            <input type="text" class="form-control form-control-sm" name="transactionID"
-                                value="{{ old('transactionID', $payment_details->RefNo) }}" id="transactionID" required>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th class="mb-0">Attachment(s)
-                            <small class="muted">
-                                <a class="addAttachment" type="" style="">
-                                    <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
-                                </a>
-                            </small>
-                        </th>
-                        <td class="mb-0">
-                            <ul class="mb-0" style="list-style-type: none">
-                                {{-- @if (!$copy) --}}
-                                @forelse ($shipment_documents as $document)
-                                    <li class="">
-                                        {{ $document->Name }}
-                                        <a href="/azure/Others/{{ basename($document->FilePath) }}" target="_blank">
-                                            <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
-                                        </a>
-
-                                    </li>
-                                @empty
-                                @endforelse
-                                {{-- @endif --}}
-
-                            </ul>
-                        </td>
-                    </tr>
-                    </table>
-                    <table class="w-100">
-                        <tr>
-                            <td>
-                                <div class="input-group hdtuto control-group lst increment">
-                                    <input type="file" name="attachmentNames[]"
-                                        class="myfrm form-control form-control-sm mr-1">
-                                    <input type="text" name="attachmentDescription[]"
-                                        class="myfrm form-control form-control-sm" placeholder="Description">
+                            <div class="mt-2">
+                                <div class="row">
+                                    <div class="col-md-6 d-flex" id="payment_method_col">
+                                        <label for="paymentmethod">Payment Method</label>
+                                        <select name="paymentMethod" id="paymentMethod"
+                                            class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
+                                            <option value="" selected disabled></option>
+                                            {{-- @if ($user->userProfile->AccountType != 'Agent') --}}
+                                            <option value="Account" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Account') selected @endif>
+                                                Account
+                                            </option>
+                                            {{-- @endif --}}
+                                            <option value="Cash" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash
+                                            </option>
+                                            <option value="Cheque" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>
+                                                Cheque
+                                            </option>
+                                            <option value="M-Pesa" @if (old('paymentMethod', $payment_details->PaymentMode) == 'M-Pesa') selected @endif>
+                                                M-Pesa
+                                            </option>
+                                            <option value="Card" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Card') selected @endif>Card
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 d-flex">
+                                        <label for="transactionID">Transaction ID</label>
+                                        <input type="text" class="form-control form-control-sm" name="transactionID"
+                                            value="{{ old('transactionID', $payment_details->RefNo) }}"
+                                            id="transactionID" required>
+                                    </div>
                                 </div>
-                                <div id="attachClone"></div>
-                                <div class="clone d-none">
-                                    <div class="hdtuto control-group lst input-group mt-1" style="">
+
+                                <div class="col-md-12 d-flex">
+                                    <label for="transactionID">Attachment(s)</label>
+                                    <small class="muted pl-2">
+                                        <a class="addAttachment" type="" style="">
+                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                        </a>
+                                    </small>
+                                    <div>
+                                        <ul class="mb-0" style="list-style-type: none">
+                                            {{-- @if (!$copy) --}}
+                                            @forelse ($shipment_documents as $document)
+                                                <li class="">
+                                                    {{ $document->Name }}
+                                                    <a href="/azure/Others/{{ basename($document->FilePath) }}"
+                                                        target="_blank">
+                                                        <span class="mdi mdi-download" data-toggle="tooltip"
+                                                            title="Preview"></span>
+                                                    </a>
+
+                                                </li>
+                                            @empty
+                                            @endforelse
+                                            {{-- @endif --}}
+
+                                        </ul>
+                                    </div>
+
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="input-group hdtuto control-group lst increment">
                                         <input type="file" name="attachmentNames[]"
                                             class="myfrm form-control form-control-sm mr-1">
                                         <input type="text" name="attachmentDescription[]"
                                             class="myfrm form-control form-control-sm" placeholder="Description">
-                                        <div class="input-group-btn">
-                                            <button class="btn btn-danger btn-sm" type="button" style="">
-                                                <i class="fldemo fa fa-minus"></i> </button>
+                                    </div>
+                                    <div id="attachClone"></div>
+                                    <div class="clone d-none">
+                                        <div class="hdtuto control-group lst input-group mt-1" style="">
+                                            <input type="file" name="attachmentNames[]"
+                                                class="myfrm form-control form-control-sm mr-1">
+                                            <input type="text" name="attachmentDescription[]"
+                                                class="myfrm form-control form-control-sm" placeholder="Description">
+                                            <div class="input-group-btn">
+                                                <button class="btn btn-danger btn-sm" type="button" style="">
+                                                    <i class="fldemo fa fa-minus"></i> </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                {{-- /end of left column --}}
-                {{-- right column --}}
-                <div class="col-md-6">
-                    <div class="pricing card-deck flex-column flex-md-row mb-3">
-                        <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                            <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                Summary In
-                                @foreach ($currency as $curr)
-                                    {{ $curr->BaseCurrencyCode }}
-                                @endforeach
-                            </span>
-                            <div class="card-body pt-0">
-                                <table class="table freight table-md">
-                                    <tr>
-                                        <td class="text-left">FREIGHT</td>
-                                        <td>
-                                            {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                            <span class="float-right freightTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-left">FSC</td>
-                                        <td>
-                                            {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                            <span class="float-right fscTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-left">AREA SURCHARGE</td>
-                                        <td>
-                                            <span class="float-right surchargeTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-left">INSURANCE</td>
-                                        <td>
-                                            {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                            <span class="float-right insuranceVal"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>SUB TOTAL</th>
-                                        <td>
-                                            {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                            <span class="float-right font-weight-bold subTotalTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-left">VAT</td>
-                                        <td>
-                                            {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                            <span class="float-right vatTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>TOTAL</th>
-                                        <td>
-                                            {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
-                                            <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr id="bankTr" class="d-none">
-                                        <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span></td>
-                                        <td>
-                                            <span class="float-right  cardChargeTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-left">ROUND</td>
-                                        <td>
-                                            <span class="float-right  roundTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
-                                        <td style="font-size:18px">
-                                            <b>
-                                                @foreach ($currency as $curr)
-                                                    {{ $curr->BaseCurrencyCode }}
-                                                @endforeach
-                                            </b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                </table>
+
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="pricing card-deck flex-column flex-md-row mb-3">
+                                <div class="card card-pricing popular shadow text-center px-3 mb-4">
+                                    <span
+                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
+                                        Summary In
+                                        @foreach ($currency as $curr)
+                                            {{ $curr->BaseCurrencyCode }}
+                                        @endforeach
+                                    </span>
+                                    <div class="card-body pt-0">
+                                        <table class="table freight table-md">
+                                            <tr>
+                                                <td class="text-left">FREIGHT</td>
+                                                <td>
+                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                    <span class="float-right freightTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-left">FSC</td>
+                                                <td>
+                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                    <span class="float-right fscTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-left">AREA SURCHARGE</td>
+                                                <td>
+                                                    <span class="float-right surchargeTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-left">INSURANCE</td>
+                                                <td>
+                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                    <span class="float-right insuranceVal"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>SUB TOTAL</th>
+                                                <td>
+                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                    <span class="float-right font-weight-bold subTotalTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-left">VAT</td>
+                                                <td>
+                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                    <span class="float-right vatTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>TOTAL</th>
+                                                <td>
+                                                    {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
+                                                    <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr id="bankTr" class="d-none">
+                                                <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span>
+                                                </td>
+                                                <td>
+                                                    <span class="float-right  cardChargeTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-left">ROUND</td>
+                                                <td>
+                                                    <span class="float-right  roundTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                                <td style="font-size:18px">
+                                                    <b>
+                                                        @foreach ($currency as $curr)
+                                                            {{ $curr->BaseCurrencyCode }}
+                                                        @endforeach
+                                                    </b> <span
+                                                        class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                {{-- end of right column --}}
             </div>
             {{-- /end of outer row --}}
         </div>
