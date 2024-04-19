@@ -1111,7 +1111,7 @@
                                                     {{-- <label for="prefferedprovider">Select Preffered
                                                         Service Provider </label> --}}
                                                     <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode" class="form-control form-control-sm">
-                                                        <option value="" selected disabled>
+                                                        <option  value="" selected disabled>
                                                             Select Preferred Service Provider
                                                         </option>
                                                         @foreach ($serviceProviderList as $provider)
