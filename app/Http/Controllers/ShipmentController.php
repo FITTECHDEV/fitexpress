@@ -1027,7 +1027,7 @@ class ShipmentController extends Controller
                 Declare  @OfficeID as Varchar(50)
                 Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
 
-        //dd($shipperCountry);
+        
 
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
@@ -1035,9 +1035,7 @@ class ShipmentController extends Controller
 
         $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
 
-        //dd($currency);
-
-        //dd($shipperCountry, $currencies);
+       
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
 
@@ -1048,7 +1046,7 @@ class ShipmentController extends Controller
         $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
 
 
-        //dd($waybillNo);
+        
         return view(
             'shipment.create-shipment',
             compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'currency', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
@@ -1986,7 +1984,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        //         dd($request->all(),$shipment);
+     
         $authUser = Auth::user();
 
         // Authorization

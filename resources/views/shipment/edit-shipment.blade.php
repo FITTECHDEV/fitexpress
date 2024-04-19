@@ -1014,18 +1014,21 @@
                                 <th>Selected Service Provider</th>
                                 <td>
                                     <div class="d-flex">
-                                        <span  class="pr-2 pt-2"></span>
+                                        <span id="selectedsp" class="pr-2 pt-2"></span>
                                     @can('change-shipment-service-provider')
                                         <div class="form-group">
                                             {{-- <label for="prefferedprovider">Select Preffered Service
                                                 Provider </label> --}}
-                                            <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode"
-                                                    class="form-control form-control-sm">
-                                                <option id="selectedsp" value="" selected disabled>Select Preferred Service Provider</option>
-                                                @foreach ($serviceProviderList as $provider)
-                                                    <option value="{{ old('Code', $provider->Code)  }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
-                                                @endforeach
-                                            </select>
+                                                <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode" class="form-control form-control-sm">
+                                                    <option value="" disabled>Select Preferred Service Provider</option>
+                                                    @foreach ($serviceProviderList as $provider)
+                                                        <option value="{{ $provider->Code }}" code="{{ $provider->Id }}"
+                                                            {{ $provider->Code == $shipment_package->ServiceProviderCode ? 'selected' : '' }}>
+                                                            {{ $provider->Name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                
                                             <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
                                         </div>
                                     @endcan

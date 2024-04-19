@@ -1226,9 +1226,9 @@ $(() => {
 
                         $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
 
-                        $('#selectedsp').each(function (i, v) {
-                            $(this).text(response.ServiceProviderCode)
-                        });
+                        // $('#selectedsp').each(function (i, v) {
+                        //     $(this).text(response.ServiceProviderCode)
+                        // });
 
 
                         /*! on load check choice*/
