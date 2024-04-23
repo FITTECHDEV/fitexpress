@@ -769,208 +769,116 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
+
+    // public function getFITExpressRate($data = [], $calc = false)
+    // {
+    //     $user = Auth::user();
+    //     if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
+    //         $ClientCode = \request()->ClientCode;
+    //         $OriginCountry = \request()->OriginCountry;
+    //         $DestCountryCode = \request()->DestCountryCode;
+    //         $ServiceType = \request()->ServiceType;
+    //         $WeightinKG = \request()->WeightinKG;
+    //         $DeclaredValue = \request()->InsuranceRequired ? \request()->DeclaredValue : 0;
+    //         $DeclaredValueCurr = \request()->DeclaredValueCurr;
+    //         $ChargeType = \request()->ChargeType;
+    //         $FreightType = \request()->FreightType;
+    //         $OfficeID = $user->OfficeID;
+    //     } else {
+    //         $ClientCode = $data['ClientCode'];
+    //         $OriginCountry = $data['OriginCountry'];
+    //         $DestCountryCode = $data['DestCountryCode'];
+    //         $ServiceType = $data['ServiceType'];
+    //         $WeightinKG = $data['WeightinKG'];
+    //         $DeclaredValue = $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0;
+    //         $DeclaredValueCurr = $data['DeclaredValueCurr'];
+    //         $ChargeType = $data['ChargeType'];
+    //         $FreightType = $data['FreightType'];
+    //         $OfficeID = $user->OfficeID;
+    //     }
+
+
+    //     $response = DB::select("SET NOCOUNT ON; EXEC [dbo].[Get_ServiceProviderRates] @ClientCode = $ClientCode, @OriginCountry = $OriginCountry, @DestCountryCode = $DestCountryCode, @ServiceType = $ServiceType, @WeightinKG = (float) $WeightinKG, @DeclaredValue = (float) $DeclaredValue, @DeclaredValueCurr = $DeclaredValueCurr, @ChargeType = $ChargeType, @FreightType = $FreightType, @OfficeID = $OfficeID");
+
+
+    //     if (\request()->method() == 'GET') {
+    //         $ajax_response = [
+    //             'Status' => $response[0]->Status,
+    //             'Remark' => $response[0]->Status_Remark,
+    //             'Zone' => $response[0]->Zone,
+    //             'Freight' => $response[0]->Freight_In_Base,
+    //             'FSC' => $response[0]->FSC_In_Base,
+    //             'INS' => $response[0]->INS_Base_Amt,
+    //             'VAT' => $response[0]->VAT_Base_Amt,
+    //             'SurchargeBase' => $response[0]->SurchargeBase,
+    //             'ServiceProviderCode' => $response[0]->ServiceProviderCode,
+    //             'ServiceProviderID' => $response[0]->ServiceProviderID,
+    //             'ShipType' => $response[0]->ShipType // PRIORITY or ECONOMY
+    //         ];
+    //         return response()->json($ajax_response);
+    //     }
+    //     return $response;
+    // }
     public function getFITExpressRate($data = [], $calc = false)
     {
         $user = Auth::user();
-        dd($data);
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
-            $ClientCode = \request()->ClientCode;
-            $OriginCountry = \request()->OriginCountry;
-            $DestCountryCode = \request()->DestCountryCode;
-            $ServiceClass = \request()->ServiceClass;
-            $ServiceType = \request()->ServiceType;
-            $WeightinKG = \request()->WeightinKG;
-            $DeclaredValue = \request()->InsuranceRequired ? \request()->DeclaredValue : 0;
-            $DeclaredValueCurr = \request()->DeclaredValueCurr;
-            $ChargeType = \request()->ChargeType;
-            $FreightType = \request()->FreightType;
-            $SurchargeCheck = \request()->surchargeCheck;
-            $SurchargeType = \request()->surchargeType;
-            $shipmentID = null;
-            $OfficeID = $user->OfficeID;
-        } else {
-            $ClientCode = $data['ClientCode'];
-            $OriginCountry = $data['OriginCountry'];
-            $DestCountryCode = $data['DestCountryCode'];
-            $ServiceClass = $data['ServiceClass'];
-            $ServiceType = $data['ServiceType'];
-            $WeightinKG = $data['WeightinKG'];
-            $DeclaredValue = $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0;
-            $DeclaredValueCurr = $data['DeclaredValueCurr'];
-            $ChargeType = $data['ChargeType'];
-            $FreightType = $data['FreightType'];
-
-            $SurchargeCheck = $data['surchargeCheck'];
-            $SurchargeType = $data['surchargeType'];
-            $shipmentID = $data['shipmentID'] ?? null;
-            $OfficeID = $user->OfficeID;
-        }
-
-        $response = DB::select(
-            "SET NOCOUNT ON;
-            Declare @Status as Varchar(30),
-            @Remark as Varchar(100),
-            @FRT as decimal(18,2),
-            @FRTRate as decimal(18,4),
-            @FrtQty as decimal(18,2),
-            @FRTBase as decimal(18,2),
-            @FSC as decimal(18,2),
-            @FSCRate as decimal(18,4),
-            @FSCQty as decimal(18,2),
-            @FSCBase as decimal(18,2),
-            @INS as decimal(18,2),
-            @INSRate as Decimal(18,2),
-            @INSQty as decimal(18,2),
-            @INSBase as decimal(18,2),
-            @Comm as decimal(18,2),
-            @CommRate as decimal(18,4),
-            @CommQty as decimal(18,2),
-            @CommBase as decimal(18,2),
-            @VAT as decimal(18,2),
-            @VATRate as decimal(18,4),
-            @VATQty as decimal(18,2),
-            @VATBase as decimal(18,2),
-            @Delivery as decimal(18,2),
-            @DeliveryRate as decimal(18,4),
-            @DeliveryQty as decimal(18,2),
-            @DeliveryBase as decimal(18,2),
-            @ExRate as Decimal(18,8),
-            @ChargCurr as char(3),
-            @Zone1 as varchar(20),
-            @SUR as decimal(18,2) ,
-            @SURRate as Decimal(18,2),
-            @SURQty as decimal(18,2),
-            @SURBase as decimal(18,2),
-            @SurChargeApp as Bit,
-            @SurChargeType as varchar(5),
-            @ServiceProviderCode as Varchar(3) ,
-            @ServiceProviderID as Uniqueidentifier,
-            @ShipType as varchar(30)
-                EXEC [Get_FITExpressRate]
-            @ClientCode = ?,
-            @OriginCountry = ?,
-            @DestCountryCode = ?,
-            @ServiceClass = ?,
-            @ServiceType = ?,
-            @WeightinKG = ?,
-            @DeclaredValue = ?,
-            @DeclaredValueCurr = ?,
-            @ChargeType = ?,
-            @FreightType = ?,
-            @SurChargeApp = ?,
-            @SurChargeType = ?,
-            @ShipmentID = ?,
-            @OfficeID = ?,
-            @Status = @Status Output ,
-            @Remark = @Remark Output,
-            @FRT = @FRT Output,
-            @FRTRate = @FRTRate Output,
-            @FrtQty = @FrtQty Output,
-            @FRTBase = @FRTBase Output,
-            @FSC = @FSC Output,
-            @FSCRate = @FSCRate Output,
-            @FSCQty = @FSCQty Output,
-            @FSCBase = @FSCBase Output,
-            @INS = @INS Output,
-            @INSRate = @INSRate Output,
-            @INSQty = @INSQty Output,
-            @INSBase = @INSBase Output,
-            @Comm = @Comm Output,
-            @CommRate = @CommRate  Output,
-            @CommQty = @CommQty Output,
-            @CommBase = @CommBase Output,
-            @VAT =@VAT Output,
-            @VATRate = @VATRate Output,
-            @VATQty = @VATQty Output,
-            @VATBase = @VATBase Output,
-            @Delivery =@Delivery Output,
-            @DeliveryRate = @DeliveryRate Output,
-            @DeliveryQty = @DeliveryQty Output,
-            @DeliveryBase = @DeliveryBase Output,
-            @ExRate = @ExRate Output,
-            @ChargCurr = @ChargCurr Output,
-            @Zone1 = @Zone1 Output,
-            @SUR = @SUR Output,
-            @SURRate =@SURRate Output,
-            @SURQty =@SURQty Output,
-            @SURBase =@SURBase Output,
-            @ServiceProviderCode=  @ServiceProviderCode  Output,
-            @ServiceProviderID = @ServiceProviderID  Output,
-            @ShipType = @ShipType  Output
-
-            Select @Status as 'Status',
-            @Remark as 'Status_Remark' ,
-            @FRT  as 'Freight',
-            @FRTRate  as 'Freight_Rate',
-            @FrtQty  as 'Freight_Qty',
-            @FRTBase  as 'Freight_In_Base',
-            @FSC  as 'FSC_Amt',
-            @FSCRate  as 'FSC_rate',
-            @FSCQty  as 'FSC_Qty',
-            @FSCBase  as 'FSC_In_Base',
-            @INS  as 'InS_Amt',
-            @INSRate  as 'INS_Rate',
-            @INSQty  as 'INS_Qty',
-            @INSBase  as 'INS_Base_Amt',
-            @Comm  as 'Comm_Amt',
-            @CommRate  as 'Comm_Rate',
-            @CommQty  as 'Comm_Qty',
-            @CommBase  as 'Comm_Base_Amt',
-            @VAT  as 'VAT_Amt',
-            @VATRate  as 'VAT_Rate',
-            @VATQty  as 'VAT_Qty',
-            @VATBase  as 'VAT_Base_Amt',
-            @Delivery  as 'Del_Amt',
-            @DeliveryRate  as 'Del_Rate',
-            @DeliveryQty  as 'Del_Qty',
-            @DeliveryBase  as 'Del_Base_Amt',
-            @ExRate  as 'Ex_Rate',
-            @ChargCurr  as 'Chg_Curr',
-            @Zone1  as 'Zone',
-            @SUR as Surcharge,
-            @SURRate as SurchargeRate,
-            @SURQty as SurchargeQty,
-            @SURBase as SurchargeBase,
-            @ServiceProviderCode as ServiceProviderCode,
-            @ServiceProviderID as ServiceProviderID,
-            @ShipType as ShipType",
-            [
-                $ClientCode,
-                $OriginCountry,
-                $DestCountryCode,
-                $ServiceClass,
-                $ServiceType,
-                (float)$WeightinKG,
-                (float)$DeclaredValue,
-                $DeclaredValueCurr,
-                $ChargeType,
-                $FreightType,
-                $SurchargeCheck,
-                $SurchargeType,
-                $shipmentID,
-                $OfficeID
-            ]
-        );
-        if (\request()->method() == 'GET') {
-            $ajax_response = [
-                'Status' => $response[0]->Status,
-                'Remark' => $response[0]->Status_Remark,
-                'Zone' => $response[0]->Zone,
-                'Freight' => $response[0]->Freight_In_Base,
-                'FSC' => $response[0]->FSC_In_Base,
-                'INS' => $response[0]->INS_Base_Amt,
-                'VAT' => $response[0]->VAT_Base_Amt,
-                // 'Surcharge' => $response[0]->Surcharge,
-                'SurchargeBase' => $response[0]->SurchargeBase,
-                // 'SurchargeQty' => $response[0]->SurchargeQty,
-                'ServiceProviderCode' => $response[0]->ServiceProviderCode,
-                'ServiceProviderID' => $response[0]->ServiceProviderID,
-                'ShipType' => $response[0]->ShipType // PRIORITY or ECONOMY
+            $params = [
+                'ClientCode' => \request()->ClientCode,
+                'OriginCountry' => \request()->OriginCountry,
+                'DestCountryCode' => \request()->DestCountryCode,
+                'ServiceType' => \request()->ServiceType,
+                'WeightinKG' => \request()->WeightinKG,
+                'DeclaredValue' => \request()->InsuranceRequired ? \request()->DeclaredValue : 0,
+                'DeclaredValueCurr' => \request()->DeclaredValueCurr,
+                'ChargeType' => \request()->ChargeType,
+                'FreightType' => \request()->FreightType,
+                'OfficeID' => $user->OfficeID
             ];
-            return response()->json($ajax_response);
+        } else {
+            $params = [
+                'ClientCode' => $data['ClientCode'],
+                'OriginCountry' => $data['OriginCountry'],
+                'DestCountryCode' => $data['DestCountryCode'],
+                'ServiceType' => $data['ServiceType'],
+                'WeightinKG' => $data['WeightinKG'],
+                'DeclaredValue' => $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0,
+                'DeclaredValueCurr' => $data['DeclaredValueCurr'],
+                'ChargeType' => $data['ChargeType'],
+                'FreightType' => $data['FreightType'],
+                'OfficeID' => $user->OfficeID
+            ];
         }
-        return $response;
+       
+        // Prepare the SQL query with parameter binding
+        $sql = "
+            SET NOCOUNT ON;
+            EXEC [dbo].[Get_ServiceProviderRates]
+                @ClientCode = :ClientCode,
+                @OriginCountry = :OriginCountry,
+                @DestCountryCode = :DestCountryCode,
+                @ServiceType = :ServiceType,
+                @WeightinKG = :WeightinKG,
+                @DeclaredValue = :DeclaredValue,
+                @DeclaredValueCurr = :DeclaredValueCurr,
+                @ChargeType = :ChargeType,
+                @FreightType = :FreightType,
+                @OfficeID = :OfficeID
+        ";
+        
+
+        try {
+            // Execute the SQL query with parameter binding
+            $response = DB::select($sql, $params);
+            
+            return response()->json($response);
+        } catch (\Exception $e) {
+            // Handle exceptions (e.g., log error, return error response)
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
+
+
 
     /**
      * Show the form for creating a new resource.
@@ -3126,8 +3034,7 @@ class ShipmentController extends Controller
                 FacadesFile::delete($local_path);
 
                 return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
-            }
-            else {
+            } else {
                 // Handle case where API response indicates failure
                 if (isset($responseData['detail']) && $responseData['detail'] === 'Product Code Not Matched!') {
                     $errorMessage = $responseData['detail'];
@@ -3136,8 +3043,7 @@ class ShipmentController extends Controller
                 }
                 return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
             }
-
-        }  else {
+        } else {
             $responseData = $response->json();
             // Failed HTTP request
             // Check if the error detail exists in the response
@@ -4215,40 +4121,40 @@ class ShipmentController extends Controller
                     $errorResponse = $response->json();
                     return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
                 }
-                case 'EMX':
-                    // Make a GET request to the Skynet API with the reference Number
-                    $endpoint = '/api/Tracking';
-                    $apiUrl = $this->trackBaseUrlEmirates . $endpoint;
+            case 'EMX':
+                // Make a GET request to the Skynet API with the reference Number
+                $endpoint = '/api/Tracking';
+                $apiUrl = $this->trackBaseUrlEmirates . $endpoint;
 
-                    $headers = [
-                        'Content-Type' => 'application/json',
-                    ];
+                $headers = [
+                    'Content-Type' => 'application/json',
+                ];
 
-                    $response = Http::withHeaders($headers)->get($apiUrl, ['awbNumber' => $tracking_no]);
+                $response = Http::withHeaders($headers)->get($apiUrl, ['awbNumber' => $tracking_no]);
 
-                    if ($response->successful()) {
-                        // Successful request
-                        $data = $response->json();
+                if ($response->successful()) {
+                    // Successful request
+                    $data = $response->json();
 
-                        // Extract events
-                        $events = $data[0]['events'];
+                    // Extract events
+                    $events = $data[0]['events'];
 
-                        Cache::put('emirates_track_events', $events, now()->addMinutes(60));
+                    Cache::put('emirates_track_events', $events, now()->addMinutes(60));
 
-                        return response()->json([
-                            'trackingNumber' => $tracking_no,
-                            'track' => $events,
-                            'status' => true,
-                            'provider' => 'EMX',
-                            'title' => "TRACKING COMPLETE",
-                            'message' => "Track Details Appended",
-                        ]);
-                    } else {
-                        // Error handling
-                        $statusCode = $response->status();
-                        $errorResponse = $response->json();
-                        return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
-                    }
+                    return response()->json([
+                        'trackingNumber' => $tracking_no,
+                        'track' => $events,
+                        'status' => true,
+                        'provider' => 'EMX',
+                        'title' => "TRACKING COMPLETE",
+                        'message' => "Track Details Appended",
+                    ]);
+                } else {
+                    // Error handling
+                    $statusCode = $response->status();
+                    $errorResponse = $response->json();
+                    return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
+                }
         }
 
 
