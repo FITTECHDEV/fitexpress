@@ -1324,7 +1324,6 @@ $(() => {
     }
 
     function get_fit_express_rates(data) {
-        // TODO: Implement loading capabilities on the payment table
         return $.ajax({
             url: "/get-fitexpress-rates",
             type: "get",
@@ -1333,49 +1332,76 @@ $(() => {
             dataType: "json",
             success: function (response) {
                 $("#smartwizard").smartWizard("loader", "hide");
-                /*console.log(response);*/
                 if (response.Status === "Failed") {
-                    status = false;
                     swal({
                         title: response.Status,
                         text: response.Remark,
                         icon: "warning",
                         button: "Okay",
-                        /*dangerMode: true,*/
                     });
                     return false;
                 } else {
-                    // Update HTML content with response data
                     let html = "";
                     $.each(response, function (index, provider) {
+                        // Concatenate ServiceClass within parentheses to the ServiceProviderName
+                        let providerDisplayName =
+                            provider.ServiceProviderName +
+                            " (" +
+                            provider.ServiceClass +
+                            ")";
+
                         html +=
                             '<div class="form-check d-flex align-items-center">';
                         html +=
                             '<input class="form-check-input" type="radio" name="service_provider" value="' +
                             provider.ServiceProviderCode +
-                            '">';
+                            "\" data-details='" +
+                            JSON.stringify(provider) +
+                            "'>";
+
                         html +=
                             '<label class="form-check-label font-weight-500">' +
-                            provider.ServiceProviderName +
+                            providerDisplayName +
                             "</label>";
                         html +=
                             '<div class="ml-auto">' +
+                            provider.ChargCurr +
+                            " " +
                             provider.TotalPayable +
                             "</div>";
+
                         html += "</div>";
                     });
                     $("#service-providers").html(html);
-                    
+
+                    // Add event listener to radio buttons
+                    $('input[name="service_provider"]').change(function () {
+                        let details = JSON.parse($(this).attr("data-details"));
+                        populateDetailsTable(details);
+                    });
                 }
             },
             error: function (err) {
-                status = false;
-
                 console.error(err);
             },
         });
+    }
 
-        return status;
+    // Function to populate details table
+    function populateDetailsTable(details) {
+        $(".freightTblDisp").text(details.FRT);
+        $(".fscTblDisp").text(details.FSC);
+
+        $(".surchargeTblDisp").text(details.Surcharge);
+        $(".insuranceVal").text(details.INS);
+
+        $(".vatTblDisp").text(details.VAT);
+        $(".subTotalTblDisp").text(details.SubTotal);
+        $(".totalPayableTblDisp").text(details.Total);
+
+        $(".roundTblDisp").text(details.RoundOff);
+
+        $(".totalAmntroundTblDisp").text(details.TotalPayable);
     }
 
     /* Initialize the showStep event*/

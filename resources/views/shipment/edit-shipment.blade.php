@@ -1006,63 +1006,8 @@
                                     </span>
                                 </div>
 
-                                {{-- <!-- Your radio buttons and labels -->
-                                <div class="form-check d-flex align-items-center">
-                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
-                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
-                                        ARAMEX
-                                    </label>
-                                    <div class="ml-auto">
-                                        Ksh.12055.00
-                                    </div>
-                                </div>
-                                <div class="form-check d-flex align-items-center">
-                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
-                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
-                                        FEDEX ECONOMY
-                                    </label>
-                                    <div class="ml-auto">
-                                        Ksh.12055.00
-                                    </div>
-                                </div>
-                                <div class="form-check d-flex align-items-center">
-                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
-                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
-                                        FEDEX PRIORITY
-                                    </label>
-                                    <div class="ml-auto">
-                                        Ksh.12055.00
-                                    </div>
-                                </div>
-                                <div class="form-check d-flex align-items-center">
-                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
-                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
-                                        EMIRATES POST
-                                    </label>
-                                    <div class="ml-auto">
-                                        Ksh.12055.00
-                                    </div>
-                                </div>
-                                <div class="form-check d-flex align-items-center">
-                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
-                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
-                                        SKYNET
-                                    </label>
-                                    <div class="ml-auto">
-                                        Ksh.12055.00
-                                    </div>
-                                </div>
-                                <div class="form-check d-flex align-items-center">
-                                    <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
-                                    <label class="form-check-label font-weight-500" for="flexRadioDefault">
-                                        UNITED PARCEL SERVICE
-                                    </label>
-                                    <div class="ml-auto">
-                                        Ksh.12055.00
-                                    </div>
-                                </div> --}}
                                 <div id="service-providers">
-                                    
+
                                 </div>
                             </div>
 
@@ -1176,12 +1121,12 @@
                                                     <span class="float-right fscTblDisp"></span>
                                                 </td>
                                             </tr>
-                                            <tr>
+                                            {{-- <tr>
                                                 <td class="text-left">AREA SURCHARGE</td>
                                                 <td>
                                                     <span class="float-right surchargeTblDisp"></span>
                                                 </td>
-                                            </tr>
+                                            </tr> --}}
                                             <tr>
                                                 <td class="text-left">INSURANCE</td>
                                                 <td>
