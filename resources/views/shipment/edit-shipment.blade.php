@@ -995,7 +995,7 @@
                     </div>
                     <div class="row p-3 m-2">
                         <div class="col-md-6">
-                            <div class="shadow-sm bg-body rounded bg-white p-3">
+                            <div class="shadow-sm bg-body rounded bg-white p-3" >
                                 <div class="text-center">
                                     <span
                                         class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Service
@@ -1006,7 +1006,7 @@
                                     </span>
                                 </div>
 
-                                <!-- Your radio buttons and labels -->
+                                {{-- <!-- Your radio buttons and labels -->
                                 <div class="form-check d-flex align-items-center">
                                     <input class="form-check-input" type="radio" value="" id="flexRadioDefault">
                                     <label class="form-check-label font-weight-500" for="flexRadioDefault">
@@ -1060,6 +1060,9 @@
                                     <div class="ml-auto">
                                         Ksh.12055.00
                                     </div>
+                                </div> --}}
+                                <div id="service-providers">
+                                    
                                 </div>
                             </div>
 

@@ -1,14 +1,15 @@
 /**
  * VARIABLE declaration
  */
-let packages = [], package_summary = [];
+let packages = [],
+    package_summary = [];
 let totalChargeableWeight = 0,
     totalVolumeWeight = 0,
     totalVolume = 0,
     totalPackageWeight = 0,
     totalDeclaredValue = 0,
     isInsured = 0,
-    ServiceType = 'Export',
+    ServiceType = "Export",
     UserAccount = null;
 
 /**console.log(ServiceType);**/
@@ -18,33 +19,59 @@ function countChar(val, count, show = nul) {
     if (len > count) {
         val.value = val.value.substring(0, count);
     } else {
-        $('#' + show).text(count - len);
+        $("#" + show).text(count - len);
     }
 }
 
 function addPackage() {
-
     let packageStatus = validatePackge();
 
     if (packageStatus) {
-        let identiclePackages = $('#packageQuantity').val();
+        let identiclePackages = $("#packageQuantity").val();
         let package = {
-            'packageType': $('#packageType').val() || '', // Provide a default value (empty string) if NaN
-            'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
-            'packageWeight': parseFloat(parseFloat($('#packageWeight').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'packageLength': parseFloat(parseFloat($('#packageLength').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'packageWidth': parseFloat(parseFloat($('#packageWidth').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'packageHeight': parseFloat(parseFloat($('#packageHeight').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'packageVolume': parseFloat(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'packageVolumeWeight': parseFloat(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val()) || 0).toFixed(2) / 5000, // Provide a default value (0) if NaN
-            'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
-            'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
-            'declaredValueForCarriage': parseFloat(parseFloat($('#declaredValueForCarriage').val()) || 0).toFixed(2), // Provide a default value (0) if NaN
-            'declaredValueForCarriageCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',
-            'referenceOne': $('#referenceOne').val() || '', // Provide a default value (empty string) if NaN
-            'referenceTwo': $('#referenceTwo').val() || '', // Provide a default value (empty string) if NaN
-            'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
-            'chargeableWeight': parseFloat(parseFloat($('#chargeableWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
+            packageType: $("#packageType").val() || "", // Provide a default value (empty string) if NaN
+            packageName: $.trim(
+                $("#packageType option:selected").text().split(/\s/).join(" ")
+            ),
+            packageWeight: parseFloat(
+                parseFloat($("#packageWeight").val()) || 0
+            ).toFixed(2), // Provide a default value (0) if NaN
+            packageLength: parseFloat(
+                parseFloat($("#packageLength").val()) || 0
+            ).toFixed(2), // Provide a default value (0) if NaN
+            packageWidth: parseFloat(
+                parseFloat($("#packageWidth").val()) || 0
+            ).toFixed(2), // Provide a default value (0) if NaN
+            packageHeight: parseFloat(
+                parseFloat($("#packageHeight").val()) || 0
+            ).toFixed(2), // Provide a default value (0) if NaN
+            packageVolume: parseFloat(
+                parseFloat($("#packageHeight").val()) *
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val()) || 0
+            ).toFixed(2), // Provide a default value (0) if NaN
+            packageVolumeWeight:
+                parseFloat(
+                    parseFloat($("#packageHeight").val()) *
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val()) || 0
+                ).toFixed(2) / 5000, // Provide a default value (0) if NaN
+            isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
+            barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
+            declaredValueForCarriage: parseFloat(
+                parseFloat($("#declaredValueForCarriage").val()) || 0
+            ).toFixed(2), // Provide a default value (0) if NaN
+            declaredValueForCarriageCurr: ServiceType.startsWith("Local")
+                ? "KES"
+                : "USD",
+            referenceOne: $("#referenceOne").val() || "", // Provide a default value (empty string) if NaN
+            referenceTwo: $("#referenceTwo").val() || "", // Provide a default value (empty string) if NaN
+            volumetricWeight: parseFloat(
+                parseFloat($("#volumetricWeight").val()) || 0
+            ).toFixed(3), // Provide a default value (0) if NaN
+            chargeableWeight: parseFloat(
+                parseFloat($("#chargeableWeight").val()) || 0
+            ).toFixed(3), // Provide a default value (0) if NaN
         };
 
         for (let index = 0; index < identiclePackages; index++) {
@@ -55,9 +82,9 @@ function addPackage() {
         /*Calculate the package summary*/
         packageSummary();
         swal({
-            title: 'Success',
-            text: 'Package Added To Shipment.',
-            icon: 'success'
+            title: "Success",
+            text: "Package Added To Shipment.",
+            icon: "success",
         });
     }
     return packageStatus;
@@ -71,37 +98,62 @@ function updatePackage(pkg_array_id) {
     /* console.log('updating'); */
     let validPackage = validatePackge();
     if (validPackage) {
-        let package_id = $('#packageId').val() ?? '';
+        let package_id = $("#packageId").val() ?? "";
         /**ANCHOR: package available ? */
-        let packageIndex = packages.findIndex(object => object.Id === package_id);
+        let packageIndex = packages.findIndex(
+            (object) => object.Id === package_id
+        );
 
         let package = {
-            'packageType': $('#packageType').val(),
-            'Id': package_id,
-            'packageName': $.trim($('#packageType option:selected').text().split(/\s/).join(' ')),
-            'packageWeight': Number(parseFloat($('#packageWeight').val())).toFixed(2),
-            'packageLength': Number(parseFloat($('#packageLength').val())).toFixed(2),
-            'packageWidth': Number(parseFloat($('#packageWidth').val())).toFixed(2),
-            'packageHeight': Number(parseFloat($('#packageHeight').val())).toFixed(2),
-            'packageVolume': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2),
-            'packageVolumeWeight': Number(parseFloat($('#packageHeight').val()) * parseFloat($('#packageWidth').val()) * parseFloat($('#packageLength').val())).toFixed(2) / 5000,
-            'isInsured': $('#insuranceCheckBox').is(':checked') ? 1 : 0,
-            'barcodeIndicator': $('#barcodeIndicator').is(':checked') ? 1 : 0,
-            'declaredValueForCarriage': Number(parseFloat($('#declaredValueForCarriage').val())).toFixed(2),
-            'declaredValueForCarriageCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',
-            'referenceOne': $('#referenceOne').val(),
-            'referenceTwo': $('#referenceTwo').val(),
-            'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
-            'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
+            packageType: $("#packageType").val(),
+            Id: package_id,
+            packageName: $.trim(
+                $("#packageType option:selected").text().split(/\s/).join(" ")
+            ),
+            packageWeight: Number(
+                parseFloat($("#packageWeight").val())
+            ).toFixed(2),
+            packageLength: Number(
+                parseFloat($("#packageLength").val())
+            ).toFixed(2),
+            packageWidth: Number(parseFloat($("#packageWidth").val())).toFixed(
+                2
+            ),
+            packageHeight: Number(
+                parseFloat($("#packageHeight").val())
+            ).toFixed(2),
+            packageVolume: Number(
+                parseFloat($("#packageHeight").val()) *
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val())
+            ).toFixed(2),
+            packageVolumeWeight:
+                Number(
+                    parseFloat($("#packageHeight").val()) *
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val())
+                ).toFixed(2) / 5000,
+            isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
+            barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
+            declaredValueForCarriage: Number(
+                parseFloat($("#declaredValueForCarriage").val())
+            ).toFixed(2),
+            declaredValueForCarriageCurr: ServiceType.startsWith("Local")
+                ? "KES"
+                : "USD",
+            referenceOne: $("#referenceOne").val(),
+            referenceTwo: $("#referenceTwo").val(),
+            volumetricWeight: Number($("#volumetricWeight").val()).toFixed(4),
+            chargeableWeight: Number($("#chargeableWeight").val()).toFixed(2),
         };
-        if (packages.length >= 1 && $('#packageType').val() == '01') {
+        if (packages.length >= 1 && $("#packageType").val() == "01") {
             swal({
-                title: 'Waring !!',
-                text: 'Only one package allowed for EXpress Envelope.',
-                icon: 'warning'
+                title: "Waring !!",
+                text: "Only one package allowed for EXpress Envelope.",
+                icon: "warning",
             });
         } else {
-            let endVal = $('#packageQuantity').val() ?? 1;
+            let endVal = $("#packageQuantity").val() ?? 1;
             for (let index = 0; index < endVal; index++) {
                 /* console.log('updating package'); */
                 /*packages.id = package_id;*/
@@ -109,9 +161,9 @@ function updatePackage(pkg_array_id) {
                 /*packages.id = '';*/
             }
             swal({
-                title: 'Success !!',
-                text: 'Your Package has been updated.',
-                icon: 'success'
+                title: "Success !!",
+                text: "Your Package has been updated.",
+                icon: "success",
             });
 
             createPackageUI(packages);
@@ -130,7 +182,7 @@ function updatePackage(pkg_array_id) {
  */
 function createPackageUI(packageArray) {
     /*Remove everything from the package then add new array*/
-    $('.packages').empty();
+    $(".packages").empty();
     packageArray.forEach(function (package, index, arr) {
         let packageDisp = `<fieldset class="">
                                 <div class="row package border m-1 p-0 rounded bg-gradient-light text-small fs-7">
@@ -153,7 +205,7 @@ function createPackageUI(packageArray) {
                                     </div>
                                 </div>
                             </fieldset>`;
-        $('#displayPackages').append(packageDisp);
+        $("#displayPackages").append(packageDisp);
     });
 }
 
@@ -166,37 +218,45 @@ function packageSummary() {
     $.map(packages, function (val, i) {
         /**/
         totalChargeableWeight += parseFloat(val.chargeableWeight);
-        totalVolumeWeight += parseFloat(parseFloat(val.volumetricWeight).toFixed(3));
-        totalDeclaredValue += parseFloat(parseFloat(val.declaredValueForCarriage).toFixed(2));
+        totalVolumeWeight += parseFloat(
+            parseFloat(val.volumetricWeight).toFixed(3)
+        );
+        totalDeclaredValue += parseFloat(
+            parseFloat(val.declaredValueForCarriage).toFixed(2)
+        );
         isInsured += parseFloat(val.isInsured);
         totalVolume += parseFloat(parseFloat(val.packageVolume).toFixed(3));
-        totalPackageWeight += parseFloat(parseFloat(val.packageWeight).toFixed(3));
+        totalPackageWeight += parseFloat(
+            parseFloat(val.packageWeight).toFixed(3)
+        );
     });
     /* console.log('total declared val ' + totalDeclaredValue); */
     /*let totalchgweight = ((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight);*/
 
-    $('#totalPackages').text(totalPackages);
+    $("#totalPackages").text(totalPackages);
     /*(totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight*/
-    $('#totalChargeableWeight').text(Number(totalChargeableWeight).toFixed(3));
-    $('#totalVolumeWeight').text(Number(totalVolumeWeight).toFixed(3));
-    $('#totalPackageWeight').text(Number(totalPackageWeight).toFixed(3));
-    $('#totalDeclaredValue').text(formatCurrency(totalDeclaredValue ?? 0.00));
+    $("#totalChargeableWeight").text(Number(totalChargeableWeight).toFixed(3));
+    $("#totalVolumeWeight").text(Number(totalVolumeWeight).toFixed(3));
+    $("#totalPackageWeight").text(Number(totalPackageWeight).toFixed(3));
+    $("#totalDeclaredValue").text(formatCurrency(totalDeclaredValue ?? 0.0));
     /*((totalVolumeWeight > totalPackageWeight) ? totalVolumeWeight : totalPackageWeight)+' KG'*/
     /* console.log(totalChargeableWeight);*/
-    $('#chgWeightTblDisp').text(totalChargeableWeight + ' KG');
+    $("#chgWeightTblDisp").text(totalChargeableWeight + " KG");
 
     /*Add package summary to the packages array for revenue calculation*/
     package_summary = [];
     package_summary.push({
-        'totalPackages': totalPackages,
-        'totalPackageWeight': totalPackageWeight,
-        'totalChargeableWeight': totalChargeableWeight,
-        'totalVolumeWeight': totalVolumeWeight,
-        'totalVolume': totalVolume,
-        'totalDeclaredValue': totalDeclaredValue,
-        'isInsured': isInsured > 0 ? 1 : 0,
+        totalPackages: totalPackages,
+        totalPackageWeight: totalPackageWeight,
+        totalChargeableWeight: totalChargeableWeight,
+        totalVolumeWeight: totalVolumeWeight,
+        totalVolume: totalVolume,
+        totalDeclaredValue: totalDeclaredValue,
+        isInsured: isInsured > 0 ? 1 : 0,
         // By Amay - 23-11-2023 replace getDocumentType --> getServiceClass
-        'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getDocumentType(totalChargeableWeight),
+        docType: ServiceType.startsWith("Local")
+            ? ["ExpSaverO", ""]
+            : getDocumentType(totalChargeableWeight),
         //'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
     });
     console.log(package_summary);
@@ -208,12 +268,12 @@ function packageSummary() {
  */
 function deletePackage(pkg_id) {
     swal({
-        title: 'Confirm Delete Package ??',
-        text: 'Package Will Be Removed From Shipment',
-        buttons: ['No', 'Yes'],
-        icon: 'warning',
-        dangerMode: true
-    }).then(willDelete => {
+        title: "Confirm Delete Package ??",
+        text: "Package Will Be Removed From Shipment",
+        buttons: ["No", "Yes"],
+        icon: "warning",
+        dangerMode: true,
+    }).then((willDelete) => {
         if (willDelete) {
             /*pop it from the array*/
             let deletedArray = packages.splice(pkg_id, 1);
@@ -221,26 +281,25 @@ function deletePackage(pkg_id) {
             if (deletedArray[0].Id != undefined || deletedArray[0].Id != null) {
                 $.ajax({
                     url: "/package/delete",
-                    type: 'post',
-                    dataType: 'json',
+                    type: "post",
+                    dataType: "json",
                     data: {
-                        packageID: deletedArray[0].Id
+                        packageID: deletedArray[0].Id,
                     },
                     success: function (response) {
                         if (response.status) {
                             swal({
                                 title: response.title.toUpperCase(),
                                 text: response.message,
-                                icon: response.title
+                                icon: response.title,
                             });
                             /*TODO: remove the package id from input*/
-                            $('#packageId').val('');
+                            $("#packageId").val("");
                         }
                     },
                     error: function (error) {
                         console.error(error);
-                    }
-
+                    },
                 });
             }
             /*Reload the packages*/
@@ -250,7 +309,6 @@ function deletePackage(pkg_id) {
             /*swal("Deleted!!", "Your Package has been deleted!", "success");*/
         }
     });
-
 }
 
 /**
@@ -260,36 +318,52 @@ function deletePackage(pkg_id) {
 function editPackage(pkg_id) {
     /*Check if there is input before overwriting*/
     swal({
-        title: 'Confirm Edit Package',
-        icon: 'warning',
-        text: 'This action will overite any input in the Package Details Section.',
+        title: "Confirm Edit Package",
+        icon: "warning",
+        text: "This action will overite any input in the Package Details Section.",
         dangerMode: true,
-        buttons: ['Cancel', 'Okay']
+        buttons: ["Cancel", "Okay"],
     }).then((overwrite) => {
         if (overwrite) {
             clearPackageSummary();
             /*update identicalpackages to 1*/
-            $('#packageQuantity').val(1);
+            $("#packageQuantity").val(1);
             /*Get current package index*/
             let editPackage = packages[pkg_id];
 
             /*Repopulate the form*/
-            $('#packageType').val(editPackage.packageType);
-            $('#packageId').val(editPackage.Id ?? '');
+            $("#packageType").val(editPackage.packageType);
+            $("#packageId").val(editPackage.Id ?? "");
 
-            $('#packageWeight').val(editPackage.packageWeight).change();
-            $('#packageLength').val(editPackage.packageLength).change();
-            $('#packageWidth').val(editPackage.packageWidth).change();
-            $('#packageHeight').val(editPackage.packageHeight).change();
+            $("#packageWeight").val(editPackage.packageWeight).change();
+            $("#packageLength").val(editPackage.packageLength).change();
+            $("#packageWidth").val(editPackage.packageWidth).change();
+            $("#packageHeight").val(editPackage.packageHeight).change();
 
-            $('#insuranceCheckBox').prop('checked', (editPackage.isInsured == true) ? true : false);
-            $('#barcodeIndicator').prop('checked', (editPackage.barcodeIndicator == true) ? true : false);
-            $('#declaredValueForCarriage').val(editPackage.declaredValueForCarriage);
-            $('#referenceOne').val(editPackage.referenceOne);
-            $('#referenceTwo').val(editPackage.referenceTwo);
-            let volWeight = (editPackage.packageLength * editPackage.packageWidth * editPackage.packageHeight) / 5000;
-            $('#volumetricWeight').val(volWeight);
-            $('#chargeableWeight').val((volWeight > editPackage.packageWeight) ? volWeight : editPackage.packageWeight);
+            $("#insuranceCheckBox").prop(
+                "checked",
+                editPackage.isInsured == true ? true : false
+            );
+            $("#barcodeIndicator").prop(
+                "checked",
+                editPackage.barcodeIndicator == true ? true : false
+            );
+            $("#declaredValueForCarriage").val(
+                editPackage.declaredValueForCarriage
+            );
+            $("#referenceOne").val(editPackage.referenceOne);
+            $("#referenceTwo").val(editPackage.referenceTwo);
+            let volWeight =
+                (editPackage.packageLength *
+                    editPackage.packageWidth *
+                    editPackage.packageHeight) /
+                5000;
+            $("#volumetricWeight").val(volWeight);
+            $("#chargeableWeight").val(
+                volWeight > editPackage.packageWeight
+                    ? volWeight
+                    : editPackage.packageWeight
+            );
 
             /*Remove package from the array because it will be pushed again*/
             packages.splice(pkg_id, 1);
@@ -299,71 +373,91 @@ function editPackage(pkg_id) {
 
             packageSummary();
             /*Update the packageId on the update button*/
-            $('.updatePackage').attr('id', pkg_id);
+            $(".updatePackage").attr("id", pkg_id);
         }
     });
-
 }
-
 
 function validatePackge() {
     /*get the package type*/
-    let package_type = $('#packageType option:selected').val();
+    let package_type = $("#packageType option:selected").val();
     let isValid = true;
     /*Package weight is required for all*/
-    let package_weight = parseFloat($('#packageWeight').val());
-    let package_length = parseFloat($('#packageLength').val());
-    let package_width = parseFloat($('#packageWidth').val());
-    let package_height = parseFloat($('#packageHeight').val());
+    let package_weight = parseFloat($("#packageWeight").val());
+    let package_length = parseFloat($("#packageLength").val());
+    let package_width = parseFloat($("#packageWidth").val());
+    let package_height = parseFloat($("#packageHeight").val());
 
-    if (package_weight == null || package_weight == undefined || isNaN(package_weight) || package_weight == 0) {
-        $('#packageWeight').addClass('is-invalid');
+    if (
+        package_weight == null ||
+        package_weight == undefined ||
+        isNaN(package_weight) ||
+        package_weight == 0
+    ) {
+        $("#packageWeight").addClass("is-invalid");
         isValid = false;
     } else {
-        $('#packageWeight').removeClass('is-invalid');
+        $("#packageWeight").removeClass("is-invalid");
     }
     /*Check the length width height*/
-    if (package_type == '02') {
-        if (package_length == null || package_length == undefined || package_length < 1 || isNaN(package_length) || package_length == 0) {
-            $('#packageLength').addClass('is-invalid');
+    if (package_type == "02") {
+        if (
+            package_length == null ||
+            package_length == undefined ||
+            package_length < 1 ||
+            isNaN(package_length) ||
+            package_length == 0
+        ) {
+            $("#packageLength").addClass("is-invalid");
             isValid = false;
         } else {
-            $('#packageLength').removeClass('is-invalid');
+            $("#packageLength").removeClass("is-invalid");
         }
 
-        if (package_width == null || package_width == undefined || package_width < 1 || isNaN(package_width) || package_width == 0) {
-            $('#packageWidth').addClass('is-invalid');
+        if (
+            package_width == null ||
+            package_width == undefined ||
+            package_width < 1 ||
+            isNaN(package_width) ||
+            package_width == 0
+        ) {
+            $("#packageWidth").addClass("is-invalid");
             isValid = false;
         } else {
-            $('#packageWidth').removeClass('is-invalid');
+            $("#packageWidth").removeClass("is-invalid");
         }
 
-        if (package_height == null || package_height == undefined || package_height < 1 || isNaN(package_height) || package_height <= 0) {
-            $('#packageHeight').addClass('is-invalid');
+        if (
+            package_height == null ||
+            package_height == undefined ||
+            package_height < 1 ||
+            isNaN(package_height) ||
+            package_height <= 0
+        ) {
+            $("#packageHeight").addClass("is-invalid");
             isValid = false;
         } else {
-            $('#packageHeight').removeClass('is-invalid');
+            $("#packageHeight").removeClass("is-invalid");
         }
         /**TODO: if packageid is empty invalid
         if($('#packageId').val() == null || $('#packageId').val() == undefined || $('#packageId').val() == ''){
             swal("Missing Information !", "Kindly click on edit button to update.", "warning");
             isValid = false;
         }*/
-
     }
 
-    if (package_type == null || package_type == ''){
+    if (package_type == null || package_type == "") {
         isValid = false;
-        $('#packageType').addClass('is-invalid');
+        $("#packageType").addClass("is-invalid");
     }
 
     if (!isValid) {
         swal({
-            title: 'Form Error !',
-            text: 'Kindly Check Package Details form For Errors.',
-            icon: 'error',
-            dangerMode: true
-        })
+            title: "Form Error !",
+            text: "Kindly Check Package Details form For Errors.",
+            icon: "error",
+            dangerMode: true,
+        });
     }
 
     return isValid;
@@ -378,26 +472,26 @@ function clearPackageSummary() {
     isInsured = 0;
 
     /**Clear package summary*/
-    $('#totalPackages').text(0);
-    $('#totalChargeableWeight').text('0.00');
-    $('#totalVolumeWeight').text('0.0000');
-    $('#totalPackageWeight').text('0.00');
-    $('#totalDeclaredValue').text('0.00');
+    $("#totalPackages").text(0);
+    $("#totalChargeableWeight").text("0.00");
+    $("#totalVolumeWeight").text("0.0000");
+    $("#totalPackageWeight").text("0.00");
+    $("#totalDeclaredValue").text("0.00");
     /**Clear the Package UIv */
 
     /** Clear form input
     $('#packageType').val(''); */
-    $('#packageWeight').val(0.00);
-    $('#packageLength').val(0.00);
-    $('#packageWidth').val(0.00);
-    $('#packageHeight').val(0.00);
-    $('#insuranceCheckBox').prop('checked', false);
-    $('#barcodeIndicator').prop('checked', false);
-    $('#declaredValueForCarriage').val('');
-    $('#referenceOne').val('');
-    $('#referenceTwo').val('');
-    $('#volumetricWeight').val(0.00);
-    $('#chargeableWeight').val(0.00);
+    $("#packageWeight").val(0.0);
+    $("#packageLength").val(0.0);
+    $("#packageWidth").val(0.0);
+    $("#packageHeight").val(0.0);
+    $("#insuranceCheckBox").prop("checked", false);
+    $("#barcodeIndicator").prop("checked", false);
+    $("#declaredValueForCarriage").val("");
+    $("#referenceOne").val("");
+    $("#referenceTwo").val("");
+    $("#volumetricWeight").val(0.0);
+    $("#chargeableWeight").val(0.0);
 }
 
 /*Format Currency*/
@@ -405,7 +499,10 @@ function formatCurrency(total) {
     if (total < 0 && isNaN(total)) {
         total = Math.abs(total);
     }
-    return parseFloat(total, 10).toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString();
+    return parseFloat(total, 10)
+        .toFixed(2)
+        .replace(/(\d)(?=(\d{3})+\.)/g, "$1,")
+        .toString();
 }
 
 /**
@@ -415,57 +512,61 @@ function formatCurrency(total) {
  */
 function calculateRound(float_num) {
     let int_part = Math.trunc(float_num); /** int part */
-    let round = (1 - Number((float_num - int_part).toFixed(2)));
-    return (round >= 1) ? 0 : round;
+    let round = 1 - Number((float_num - int_part).toFixed(2));
+    return round >= 1 ? 0 : round;
 }
 
 function processTransactionCharges() {
     /*show back charges row*/
-    $('#bankTr').removeClass('d-none');
+    $("#bankTr").removeClass("d-none");
     /* apply bank charges*/
     /*get the total charge*/
-    let total_payable = parseFloat($('.totalPayableTblDisp').text().replace(',', ''));
+    let total_payable = parseFloat(
+        $(".totalPayableTblDisp").text().replace(",", "")
+    );
     /*apply the bank charge*/
-    let card_charge = (total_payable * parseFloat(bank_charges));
-    $('#cardRate').html('@ ' + parseFloat(bank_charges) * 100 + '%');
+    let card_charge = total_payable * parseFloat(bank_charges);
+    $("#cardRate").html("@ " + parseFloat(bank_charges) * 100 + "%");
     /*update transactionAmount input*/
-    $('#transactionAmount').val(card_charge);
+    $("#transactionAmount").val(card_charge);
     /*update the bank charge column cardChargeTblDisp*/
-    $('.cardChargeTblDisp').text(formatCurrency(card_charge));
+    $(".cardChargeTblDisp").text(formatCurrency(card_charge));
     /**calculate total payable amount*/
     let total_amount_payable_float = total_payable + card_charge;
     /*recalculate round*/
     let round = calculateRound(total_amount_payable_float);
     /*update round input and cell */
-    $('#roundAmnt').val(round);
-    $('.roundTblDisp').text(formatCurrency(round));
+    $("#roundAmnt").val(round);
+    $(".roundTblDisp").text(formatCurrency(round));
     /*update the total amount payable charge cell totalAmntroundTblDisp*/
-    let total_amount_payable_int = Number(total_amount_payable_float + round).toFixed();
-    $('.totalAmntroundTblDisp').text(formatCurrency(total_amount_payable_int));
+    let total_amount_payable_int = Number(
+        total_amount_payable_float + round
+    ).toFixed();
+    $(".totalAmntroundTblDisp").text(formatCurrency(total_amount_payable_int));
     /*Update NetAmountPayable*/
-    $('#netAmountPayable').val(total_amount_payable_int);
-
+    $("#netAmountPayable").val(total_amount_payable_int);
 }
 
 function reverseTransactionCharges() {
-    $('#bankTr').addClass('d-none');
+    $("#bankTr").addClass("d-none");
     /*? reverse the transaction charges*/
     /*get the total*/
-    let total_payable = parseFloat($('.totalPayableTblDisp').text().replace(',', ''));
+    let total_payable = parseFloat(
+        $(".totalPayableTblDisp").text().replace(",", "")
+    );
     /*? calculate the round*/
     let round = calculateRound(total_payable);
     /*update round input and cell */
-    $('#roundAmnt').val(round);
-    $('.roundTblDisp').text(formatCurrency(round));
+    $("#roundAmnt").val(round);
+    $(".roundTblDisp").text(formatCurrency(round));
     /* calculate the total amount payable */
     let total_amount_payable = total_payable + round;
     /*Update the total amount payable */
-    $('.totalAmntroundTblDisp').text(formatCurrency(total_amount_payable));
+    $(".totalAmntroundTblDisp").text(formatCurrency(total_amount_payable));
     /*Update NetAmountPayable*/
-    $('#netAmountPayable').val(total_amount_payable);
+    $("#netAmountPayable").val(total_amount_payable);
     /*update transactionAmount input*/
-    $('#transactionAmount').val('0.00');
-
+    $("#transactionAmount").val("0.00");
 }
 
 /**
@@ -474,133 +575,155 @@ function reverseTransactionCharges() {
  * @returns {string[]}
  */
 function getDocumentType(pkgWeight) {
-    let packageType = $('#packageType option:selected').val();
-    let prio_eco = $('#serviceClassToggle option:selected').val();
+    let packageType = $("#packageType option:selected").val();
+    let prio_eco = $("#serviceClassToggle option:selected").val();
 
-    if (packageType == '01' && prio_eco == 'PRIORITY') {// letter & priority
+    if (packageType == "01" && prio_eco == "PRIORITY") {
+        // letter & priority
         //sc = 'ExpSaverL';
-        return ['ExpSaverL', 'Letter'];
+        return ["ExpSaverL", "Letter"];
     }
 
-    if (packageType == '01' && prio_eco == 'ECONOMY') { // letter & ecnonomy
+    if (packageType == "01" && prio_eco == "ECONOMY") {
+        // letter & ecnonomy
         //sc = 'ExpSaveLEO';
-        return ['ExpSaveLEO', 'Letter'];
+        return ["ExpSaveLEO", "Letter"];
     }
 
-    if (packageType == '02' && prio_eco == 'PRIORITY') {// non-document & priority
+    if (packageType == "02" && prio_eco == "PRIORITY") {
+        // non-document & priority
         //sc = 'ExpSaver';
-        return ['ExpSaver', 'Non-Document'];
+        return ["ExpSaver", "Non-Document"];
     }
 
-    if (packageType == '02' && prio_eco == 'ECONOMY') { // non-document & ecnonomy
+    if (packageType == "02" && prio_eco == "ECONOMY") {
+        // non-document & ecnonomy
         //sc = 'ExpSaverEO';
-        return ['ExpSaverEO', 'Non-Document'];
+        return ["ExpSaverEO", "Non-Document"];
     }
-
 }
 
-
 $(() => {
-
     /*set package Type name*/
-    $('#packageTypeName').val($('#packageType option:selected').text());
-    $('#documentType').on('change', function () {
-        let text = getDocumentType($('#chargeableWeight').val())[1];
+    $("#packageTypeName").val($("#packageType option:selected").text());
+    $("#documentType").on("change", function () {
+        let text = getDocumentType($("#chargeableWeight").val())[1];
         $("#documentTypeTblDisp").text(text);
     });
 
     /*Number input formatter*/
-    document.querySelector('.number_input').addEventListener('focus', function (evt) {
-        evt.target.select();
-        if ('ontouchstart' in window) {
-            setTimeout(function () {
-                evt.target.setSelectionRange(0, 9999);
-            }, 1);
-        }
-    }, true);
+    document.querySelector(".number_input").addEventListener(
+        "focus",
+        function (evt) {
+            evt.target.select();
+            if ("ontouchstart" in window) {
+                setTimeout(function () {
+                    evt.target.setSelectionRange(0, 9999);
+                }, 1);
+            }
+        },
+        true
+    );
 
-    $('.num_input').number(true, 2);
-
+    $(".num_input").number(true, 2);
 
     /*payment terms on change*/
-    $("#paymentTermsTblDisp").text($('#paymentTerms option:selected').text());
-    /**/$('#paymentTerms').on('change', function () {
-        let text = $('#paymentTerms option:selected').text();
-        $('#paymentTermsName').val(text);
+    $("#paymentTermsTblDisp").text($("#paymentTerms option:selected").text());
+    /**/ $("#paymentTerms").on("change", function () {
+        let text = $("#paymentTerms option:selected").text();
+        $("#paymentTermsName").val(text);
         $("#paymentTermsTblDisp").text(text);
     });
 
     $.ajaxSetup({
         headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        }
+            "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
+        },
     });
 
     /*Finish Button*/
-    let btnSave = $('<button type="button" data-toggle="tooltip" title="Save For Later"></button>').css('background-color', 'blue').text('Save').addClass('btn btn-info save d-none').on('click', function (e) {
-        e.preventDefault();
-        /*validate atleast step one*/
-        let validStepOne = validateStepOne();
-        let validStepTwo = validateStepTwo();
-        let validStepThree = validateStepThree();
+    let btnSave = $(
+        '<button type="button" data-toggle="tooltip" title="Save For Later"></button>'
+    )
+        .css("background-color", "blue")
+        .text("Save")
+        .addClass("btn btn-info save d-none")
+        .on("click", function (e) {
+            e.preventDefault();
+            /*validate atleast step one*/
+            let validStepOne = validateStepOne();
+            let validStepTwo = validateStepTwo();
+            let validStepThree = validateStepThree();
 
-        /*If package is empty add*/
-        if (packages.length == 0) {
-            status = addPackage();
-            if (!status) {
+            /*If package is empty add*/
+            if (packages.length == 0) {
+                status = addPackage();
+                if (!status) {
+                    swal({
+                        title: "Info ",
+                        text: "Kindly add the package to save",
+                        icon: "info",
+                    });
+                    return false;
+                }
+                return false;
+            }
+
+            if (validStepOne && validStepTwo && validStepThree) {
+                $("form").append(
+                    '<input type="hidden" name="save" value="true"/>'
+                );
+                $("form").submit();
+            } else {
                 swal({
-                    title: 'Info ',
-                    text: 'Kindly add the package to save',
-                    icon: 'info'
+                    title: "Form Data not saved !!",
+                    text: "Ensure Step one, two and three are filled.",
+                    icon: "info",
                 });
                 return false;
             }
-            return false;
-        }
-
-        if ((validStepOne && validStepTwo) && validStepThree) {
-            $('form').append('<input type="hidden" name="save" value="true"/>');
-            $('form').submit();
-        } else {
-            swal({
-                title: 'Form Data not saved !!',
-                text: 'Ensure Step one, two and three are filled.',
-                icon: 'info'
-            });
-            return false;
-        }
-
-    });
+        });
 
     /*Complete Button*/
-    let btnComplete = $('<button title="Process Shipment"></button>').text('Submit').css('background-color', 'green').addClass('btn btn-success d-none complete').on('click', function (e) {
-        e.preventDefault();
-        let transID = $('#transactionID');
-        /* console.log('hit'); */
-        if (transID.val().length == 0) {
-            transID.addClass('is-invalid');
-        } else if (($('#waybillno').val() != undefined) && ($('#waybillno').val().length == 0)) {
-            $('#waybillno').addClass('is-invalid');
-        } else {
-            transID.removeClass('is-invalid');
-            /*play();*/
-            /*Confirm upload*/
-            swal({
-                title: "Confirm !!",
-                text: (ServiceType.startsWith('Local')) ? "Create Local Shipment ?" : "On Confirm the shipment will be submitted and no Charges will be allowed.",
-                icon: "info",
-                buttons: [true, 'Confirm'],
-                dangerMode: false,
-            }).then((willDelete) => {
-                if (willDelete) {
-                    /*Append complete input to form*/
-                    $('form').append('<input type="hidden" name="complete" value="true"/>');
-                    $('form').submit();
-                } else { }
-            });
-        }
-    });
-
+    let btnComplete = $('<button title="Process Shipment"></button>')
+        .text("Submit")
+        .css("background-color", "green")
+        .addClass("btn btn-success d-none complete")
+        .on("click", function (e) {
+            e.preventDefault();
+            let transID = $("#transactionID");
+            /* console.log('hit'); */
+            if (transID.val().length == 0) {
+                transID.addClass("is-invalid");
+            } else if (
+                $("#waybillno").val() != undefined &&
+                $("#waybillno").val().length == 0
+            ) {
+                $("#waybillno").addClass("is-invalid");
+            } else {
+                transID.removeClass("is-invalid");
+                /*play();*/
+                /*Confirm upload*/
+                swal({
+                    title: "Confirm !!",
+                    text: ServiceType.startsWith("Local")
+                        ? "Create Local Shipment ?"
+                        : "On Confirm the shipment will be submitted and no Charges will be allowed.",
+                    icon: "info",
+                    buttons: [true, "Confirm"],
+                    dangerMode: false,
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        /*Append complete input to form*/
+                        $("form").append(
+                            '<input type="hidden" name="complete" value="true"/>'
+                        );
+                        $("form").submit();
+                    } else {
+                    }
+                });
+            }
+        });
 
     function play() {
         /*Beep_3_alert*/
@@ -616,159 +739,208 @@ $(() => {
         $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
     */
     /*get selected shipto country*/
-    let shipToCountryOrTerritoryoption = $('#shipToCouantryOrTerritory option:selected');
-    let shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
+    let shipToCountryOrTerritoryoption = $(
+        "#shipToCouantryOrTerritory option:selected"
+    );
+    let shipToCountryCode = $("#shipToCountryOrTerritory option:selected").attr(
+        "code"
+    );
     //  defaults for edit shipment operation
-    if (shipToCountryCode !== undefined){
+    if (shipToCountryCode !== undefined) {
         setCountryPhoneCode(shipToCountryCode);
     }
     // setZipcodeValidation(shipToCountryOrTerritoryoption);
     // populateCitites(shipToCountryCode);
 
-
-    $('#shipToCountryOrTerritory').on('change', function () {
-
-        setCountryPhoneCode($('#shipToCountryOrTerritory option:selected').attr('code'));
+    $("#shipToCountryOrTerritory").on("change", function () {
+        setCountryPhoneCode(
+            $("#shipToCountryOrTerritory option:selected").attr("code")
+        );
 
         /*// setZipcodeValidation($('#shipToCountryOrTerritory option:selected'));
          surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
 
-        shipToCountryCode = $('#shipToCountryOrTerritory option:selected').attr('code');
-
+        shipToCountryCode = $("#shipToCountryOrTerritory option:selected").attr(
+            "code"
+        );
 
         populateCitites(shipToCountryCode);
 
-        let id = $('#shipToCountryOrTerritory option:selected').attr('id');
+        let id = $("#shipToCountryOrTerritory option:selected").attr("id");
 
-        $('#destinationCountryTblDisp').text($('#shipToCountryOrTerritory option:selected').text());
+        $("#destinationCountryTblDisp").text(
+            $("#shipToCountryOrTerritory option:selected").text()
+        );
 
-        $('#shipToCountryID').val(id);
-        $('#shipToCountryCode').val(shipToCountryCode);
+        $("#shipToCountryID").val(id);
+        $("#shipToCountryCode").val(shipToCountryCode);
 
-        if (jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0) {
+        if (
+            jQuery.inArray(shipToCountryCode, requiredStateProvinceArray) >= 0
+        ) {
             /*show the required asteric on province/Status*/
-            toggleStateProvince($('#shipToProvinceStateRequired'), $('#shipToProvinceState'));
-            toggleStateProvince($('#shipToPostalZipCodeRequired'), $('#shipToPostalZipCode'));
+            toggleStateProvince(
+                $("#shipToProvinceStateRequired"),
+                $("#shipToProvinceState")
+            );
+            toggleStateProvince(
+                $("#shipToPostalZipCodeRequired"),
+                $("#shipToPostalZipCode")
+            );
         } else {
-            $('#shipToProvinceStateRequired').addClass('d-none');
-            $('#shipToPostalZipCodeRequired').addClass('d-none');
-            $('#shipToProvinceState').removeAttr('required');
-            $('#shipToPostalZipCode').removeAttr('required');
+            $("#shipToProvinceStateRequired").addClass("d-none");
+            $("#shipToPostalZipCodeRequired").addClass("d-none");
+            $("#shipToProvinceState").removeAttr("required");
+            $("#shipToPostalZipCode").removeAttr("required");
         }
     });
 
-
-
-    let cc = $('#shipToCountryOrTerritory option:selected').attr('code');
-    let sc = $('#shipToCountryOrTerritory option:selected').attr('surcharge_criteria');
-    let zcode = (sc == 'Zipcode') ? $('#shipToPostalZipCode').val() : $('#shipToCity').val();
+    let cc = $("#shipToCountryOrTerritory option:selected").attr("code");
+    let sc = $("#shipToCountryOrTerritory option:selected").attr(
+        "surcharge_criteria"
+    );
+    let zcode =
+        sc == "Zipcode"
+            ? $("#shipToPostalZipCode").val()
+            : $("#shipToCity").val();
 
     /* surchargeCheck(cc, zcode); */
 
     function setZipcodeValidation(countrycode) {
-        let countryCode = (countrycode.attr('code'));
+        let countryCode = countrycode.attr("code");
         $.ajax({
-            url: '/zipcode/validation',
-            type: 'get',
-            dataType: 'JSON',
+            url: "/zipcode/validation",
+            type: "get",
+            dataType: "JSON",
             data: {
-                'countryCode': countryCode,
-                "_token": "{{ csrf_token() }}",
+                countryCode: countryCode,
+                _token: "{{ csrf_token() }}",
             },
             success: function (response) {
-                $('#shipToPostalZipCode').prop('min', response.minLength);
-                $('#shipToPostalZipCode').prop('max', response.maxLength);
+                $("#shipToPostalZipCode").prop("min", response.minLength);
+                $("#shipToPostalZipCode").prop("max", response.maxLength);
             },
             error: function (error) {
                 console.error(error);
-            }
-        })
+            },
+        });
     }
 
     function surchargeCheck(countrycode, zipcode) {
-        $('#smartwizard').smartWizard("loader", "show");
-        let surchargeCriteria = $('#shipToCountryOrTerritory option:selected').attr('surcharge_criteria');
-        if (surchargeCriteria == null || surchargeCriteria == undefined || surchargeCriteria == 'null') {
-            $('#areaTblSurcharge').html('<span>Surcharge Not Applicable</span>');
-            $('#surchargeRequired').val(false);
-            $('#surchargeType').val('');
+        $("#smartwizard").smartWizard("loader", "show");
+        let surchargeCriteria = $(
+            "#shipToCountryOrTerritory option:selected"
+        ).attr("surcharge_criteria");
+        if (
+            surchargeCriteria == null ||
+            surchargeCriteria == undefined ||
+            surchargeCriteria == "null"
+        ) {
+            $("#areaTblSurcharge").html(
+                "<span>Surcharge Not Applicable</span>"
+            );
+            $("#surchargeRequired").val(false);
+            $("#surchargeType").val("");
         } else {
             let data = {
-                "countryCode": countrycode,
-                "zipCode": (surchargeCriteria == 'Zipcode') ? $('#shipToPostalZipCode').val() : $('#shipToCity').val(),
-                "criteria": (surchargeCriteria == 'Zipcode') ? 'ZIpCode' : 'City',
+                countryCode: countrycode,
+                zipCode:
+                    surchargeCriteria == "Zipcode"
+                        ? $("#shipToPostalZipCode").val()
+                        : $("#shipToCity").val(),
+                criteria: surchargeCriteria == "Zipcode" ? "ZIpCode" : "City",
             };
             if (countrycode && zipcode) {
                 $.ajax({
-                    url: '/surcharge/check',
-                    type: 'get',
-                    dataType: 'json',
+                    url: "/surcharge/check",
+                    type: "get",
+                    dataType: "json",
                     data: data,
                     success: function (response) {
                         if (response.surcharge) {
                             /*$('#surchargeTblRow').removeClass('d-none');*/
-                            $('#areaTblSurcharge').html('<span>' + (response.type ?? "") + ' ' + response.remark + '</span>');
-                            $('#surchargeRequired').val(response.surcharge);
-                            $('#surchargeType').val(response.type);
+                            $("#areaTblSurcharge").html(
+                                "<span>" +
+                                    (response.type ?? "") +
+                                    " " +
+                                    response.remark +
+                                    "</span>"
+                            );
+                            $("#surchargeRequired").val(response.surcharge);
+                            $("#surchargeType").val(response.type);
                             /*TODO: disable the submit button before the surcharge executes*/
                         } else {
                             /*$('#surchargeTblRow').addClass('d-none');*/
-                            $('#areaTblSurcharge').html('<span>' + response.remark + '</span>');
-                            $('#surchargeRequired').val(response.surcharge);
-                            $('#surchargeType').val(response.type);
+                            $("#areaTblSurcharge").html(
+                                "<span>" + response.remark + "</span>"
+                            );
+                            $("#surchargeRequired").val(response.surcharge);
+                            $("#surchargeType").val(response.type);
                         }
                     },
                     error: function (error) {
                         console.error(error);
-                    }
+                    },
                 });
             }
         }
-        $('#smartwizard').smartWizard("loader", "hide");
-
+        $("#smartwizard").smartWizard("loader", "hide");
     }
 
     function populateCitites(countrycode) {
         $.ajax({
-            url: '/aramex/cities',
-            type: 'post',
-            data: { "country_code": countrycode },
-            dataType: 'json',
+            url: "/aramex/cities",
+            type: "post",
+            data: { country_code: countrycode },
+            dataType: "json",
             success: function (response) {
                 /*console.log(response);*/
                 $("#shipToCityList").empty();
 
                 $.each(response, function (key, valueObj) {
-                    $('#shipToCityList').append('<option value="' + valueObj + '">' + valueObj + '</option>')
-
+                    $("#shipToCityList").append(
+                        '<option value="' +
+                            valueObj +
+                            '">' +
+                            valueObj +
+                            "</option>"
+                    );
                 });
             },
             error: function (err) {
                 console.error(err);
-            }
+            },
         });
     }
-
-
 
     /*Get all isd and select  one that has been selected on the country*/
     function setCountryPhoneCode(code) {
         /*Append empty option*/
-        $('#shipToPhoneNumberCode').append('<option value=""></option>');
+        $("#shipToPhoneNumberCode").append('<option value=""></option>');
         /*Clear the options*/
-        $('#shipToPhoneNumberCode option:not(:first)').remove();
+        $("#shipToPhoneNumberCode option:not(:first)").remove();
         $.ajax({
-            url: '/country/list',
-            type: 'GET',
+            url: "/country/list",
+            type: "GET",
             success: function (response) {
-                response.forEach(element => {
+                response.forEach((element) => {
                     /*console.log(element)*/
                     /*Selected option*/
-                    let selected = (element.CountCode == code) ? 'selected' : '';
+                    let selected = element.CountCode == code ? "selected" : "";
                     /*Append the list to the shipto selecte*/
-                    $('#shipToPhoneNumberCode').append('<option value=' + element.ISDCode + ' ' + selected + '>' + element.ISDCode + ' ' + element.CountCode + '</option>');
+                    $("#shipToPhoneNumberCode").append(
+                        "<option value=" +
+                            element.ISDCode +
+                            " " +
+                            selected +
+                            ">" +
+                            element.ISDCode +
+                            " " +
+                            element.CountCode +
+                            "</option>"
+                    );
                 });
-            }
+            },
         });
     }
 
@@ -784,10 +956,10 @@ $(() => {
     });
 
     /* smartwiz initialization */
-    $('#smartwizard').smartWizard({
+    $("#smartwizard").smartWizard({
         selected: 0,
         /* Initial selected step, 0 = first step*/
-        theme: 'arrows',
+        theme: "arrows",
         /* theme for the wizard, related css need to include for other than default theme*/
         justified: true,
         /* Nav menu justification. true/false*/
@@ -802,16 +974,16 @@ $(() => {
         enableURLhash: false,
         /* Enable selection of the step based on url hash*/
         transition: {
-            animation: 'slide-swing',
+            animation: "slide-swing",
             /* Effect on navigation, none/fade/slide-horizontal/slide-vertical/slide-swing*/
-            speed: '300',
+            speed: "300",
             /* Transion animation speed*/
-            easing: '' /* Transition animation easing. Not supported without a jQuery easing plugin*/
+            easing: "" /* Transition animation easing. Not supported without a jQuery easing plugin*/,
         },
         toolbarSettings: {
-            toolbarPosition: 'bottom',
+            toolbarPosition: "bottom",
             /* none, top, bottom, both*/
-            toolbarButtonPosition: 'center',
+            toolbarButtonPosition: "center",
             /* left, right, center*/
             showNextButton: true,
             /* show/hide a Next button*/
@@ -819,8 +991,8 @@ $(() => {
             /* show/hide a Previous button*/
             toolbarExtraButtons: [
                 btnSave,
-                btnComplete
-            ] /* Extra buttons to show on toolbar, array of jQuery input/buttons elements*/
+                btnComplete,
+            ] /* Extra buttons to show on toolbar, array of jQuery input/buttons elements*/,
         },
         anchorSettings: {
             anchorClickable: false,
@@ -833,19 +1005,19 @@ $(() => {
             /* When a step selected by url hash, all previous steps are marked done*/
             removeDoneStepOnNavigateBack: true,
             /* While navigate back done step after active step will be cleared*/
-            enableAnchorOnDoneStep: true /* Enable/Disable the done steps navigation*/
+            enableAnchorOnDoneStep: true /* Enable/Disable the done steps navigation*/,
         },
         keyboardSettings: {
             keyNavigation: false,
             /* Enable/Disable keyboard navigation(left and right keys are used if enabled)*/
             keyLeft: [37],
             /* Left key code*/
-            keyRight: [39] /* Right key code*/
+            keyRight: [39] /* Right key code*/,
         },
         lang: {
             /* Language variables for button*/
-            next: 'Next',
-            previous: 'Previous'
+            next: "Next",
+            previous: "Previous",
         },
         disabledSteps: [],
         /* Array Steps disabled*/
@@ -855,126 +1027,140 @@ $(() => {
         /* Hidden steps*/
         goToStep: function (stepNum) {
             this._showStep(stepNum);
-        }
+        },
     });
 
     let status = false;
 
     /* Initialize the leaveStep event*/
-    $("#smartwizard").on("leaveStep", function (e, anchorObject, currentStepIndex, nextStepIndex, stepDirection) {
-        console.log('leaving ' + currentStepIndex);
+    $("#smartwizard").on(
+        "leaveStep",
+        function (
+            e,
+            anchorObject,
+            currentStepIndex,
+            nextStepIndex,
+            stepDirection
+        ) {
+            console.log("leaving " + currentStepIndex);
 
-        if (((currentStepIndex == 0 && stepDirection === 'forward'))) {
-            let validStepOne = validateStepOne();
-            if (!validStepOne) {
-                return false;
-            }
-        }
-        // SHIP-TO VALIDATION
-        if (((currentStepIndex == 1 && stepDirection === 'forward'))) {
-            let validStepTwo = validateStepTwo();
-            if (!validStepTwo) {
-                return false;
-            }
-        //     else {
-        //         /**TODO: only check surcharge for export*/
-        //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
-        //         // $('#smartwizard').smartWizard("loader", "show");
-        //         // console.log("status " + getStatus());
-        //         /* Address validation ARAMEX*/
-        //         return validateAramexAddress(function (params) {
-        //             if (!params) {
-        //                 return false;
-        //             } else {
-        //                 e.preventDefault();
-        //                 e.stopPropagation();
-        //                 $('.save').removeClass('d-none');
-        //                 $('#smartwizard').smartWizard("goToStep", 2, true);
-        //             }
-        //         });
-        //     }
-        }
-
-        // SHOW THE COMPLETE BUTTON
-        $('.complete').addClass('d-none');
-
-        // PACKAGE INFORMATION VALIDATION
-        if (currentStepIndex == 2 && stepDirection === 'forward') {
-
-            $('.save').removeClass('d-none');
-            let validStepThree = validateStepThree();
-
-            if (!validStepThree) {
-                return false;
-            } else {
-                /*If package weight, legnth, width and height is not 0
-                console.log($('#packageLength').val(),$('#packageWidth').val(),$('#packageHeight').val(), $('#packageWeight').val())*/
-                if ($('#packageLength').val() > 0 || $('#packageWidth').val() > 0 || $('#packageHeight').val() > 0 || $('#packageWeight').val() > 0) {
-                    let confirmed = confirm('Confirm All Packages are updated. !! Only added/updated packages will be processed. Do you wish to proceed ?');
-                    if (!confirmed) {
-                        return false;
-                    }
-                }
-
-                // let st = $("#serviceType").val();
-                // console.log(st)// export / local
-                let process_contract = processContract();
-
-                /*console.log(process_contract);*/
-                // let attr = $('#packageWeight').attr('required');
-                // let check = typeof attr !== 'undefined' && attr !== false;
-                if (process_contract) {
-                    $('.complete').removeClass('d-none');
-                } else {
-                    if ($('#packageType').val() == '02') {
-
-                        swal({
-                            title: 'Something Is not Right',
-                            text: 'Kindly check ship from and ship to Information and ensure Packages are added.',
-                            icon: 'warning'
-                        });
-
-                        // $('#smartWizard').goToStep(3);
-                    }
-                    $('.overlay').hide();
+            if (currentStepIndex == 0 && stepDirection === "forward") {
+                let validStepOne = validateStepOne();
+                if (!validStepOne) {
                     return false;
                 }
             }
+            // SHIP-TO VALIDATION
+            if (currentStepIndex == 1 && stepDirection === "forward") {
+                let validStepTwo = validateStepTwo();
+                if (!validStepTwo) {
+                    return false;
+                }
+                //     else {
+                //         /**TODO: only check surcharge for export*/
+                //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
+                //         // $('#smartwizard').smartWizard("loader", "show");
+                //         // console.log("status " + getStatus());
+                //         /* Address validation ARAMEX*/
+                //         return validateAramexAddress(function (params) {
+                //             if (!params) {
+                //                 return false;
+                //             } else {
+                //                 e.preventDefault();
+                //                 e.stopPropagation();
+                //                 $('.save').removeClass('d-none');
+                //                 $('#smartwizard').smartWizard("goToStep", 2, true);
+                //             }
+                //         });
+                //     }
+            }
 
+            // SHOW THE COMPLETE BUTTON
+            $(".complete").addClass("d-none");
+
+            // PACKAGE INFORMATION VALIDATION
+            if (currentStepIndex == 2 && stepDirection === "forward") {
+                $(".save").removeClass("d-none");
+                let validStepThree = validateStepThree();
+
+                if (!validStepThree) {
+                    return false;
+                } else {
+                    /*If package weight, legnth, width and height is not 0
+                console.log($('#packageLength').val(),$('#packageWidth').val(),$('#packageHeight').val(), $('#packageWeight').val())*/
+                    if (
+                        $("#packageLength").val() > 0 ||
+                        $("#packageWidth").val() > 0 ||
+                        $("#packageHeight").val() > 0 ||
+                        $("#packageWeight").val() > 0
+                    ) {
+                        let confirmed = confirm(
+                            "Confirm All Packages are updated. !! Only added/updated packages will be processed. Do you wish to proceed ?"
+                        );
+                        if (!confirmed) {
+                            return false;
+                        }
+                    }
+
+                    // let st = $("#serviceType").val();
+                    // console.log(st)// export / local
+                    let process_contract = processContract();
+
+                    /*console.log(process_contract);*/
+                    // let attr = $('#packageWeight').attr('required');
+                    // let check = typeof attr !== 'undefined' && attr !== false;
+                    if (process_contract) {
+                        $(".complete").removeClass("d-none");
+                    } else {
+                        if ($("#packageType").val() == "02") {
+                            swal({
+                                title: "Something Is not Right",
+                                text: "Kindly check ship from and ship to Information and ensure Packages are added.",
+                                icon: "warning",
+                            });
+
+                            // $('#smartWizard').goToStep(3);
+                        }
+                        $(".overlay").hide();
+                        return false;
+                    }
+                }
+            }
+
+            if (anchorObject.prevObject.length - 1 == nextStepIndex) {
+                $(".save").removeClass("d-none");
+            } else {
+            } /**/
+            /*Show the loader*/
+            $("#smartwizard").smartWizard("loader", "show");
+            return true;
         }
-
-        if (anchorObject.prevObject.length - 1 == nextStepIndex) {
-            $('.save').removeClass('d-none');
-        } else {
-
-        } /**/
-        /*Show the loader*/
-        $('#smartwizard').smartWizard("loader", "show");
-        return true;
-    });
+    );
 
     /**aramex address validation */
     function validateAramexAddress(updateStatus) {
         let address = {
-            'line1': $('#shipToAddressLineOne').val(), // optional (Passing it is recommended)
-            'line2': $('#shipToAddressLineTwo').val(), // optional
-            'line3': '', // optional
-            'country_code': $('#shipToCountryOrTerritory option:selected').attr('code'),
-            'postal_code': $('#shipToPostalZipCode').val(), // optional
-            'city': $('#shipToCity').val(),
+            line1: $("#shipToAddressLineOne").val(), // optional (Passing it is recommended)
+            line2: $("#shipToAddressLineTwo").val(), // optional
+            line3: "", // optional
+            country_code: $("#shipToCountryOrTerritory option:selected").attr(
+                "code"
+            ),
+            postal_code: $("#shipToPostalZipCode").val(), // optional
+            city: $("#shipToCity").val(),
         };
         /**/
         /*  disable the next button */
-        $('.overlay').show();
+        $(".overlay").show();
         $.ajax({
-            url: '/aramex/validate-address',
-            type: 'POST',
+            url: "/aramex/validate-address",
+            type: "POST",
             async: true,
             data: address,
-            dataType: 'json',
+            dataType: "json",
             success: function (response) {
                 /*console.log(response); */
-                $('.overlay').hide();
+                $(".overlay").hide();
                 if (response.status == 1) {
                     status = true;
                     updateStatus(true);
@@ -992,7 +1178,7 @@ $(() => {
                 }
             },
             error: function (err) {
-                $('.overlay').hide();
+                $(".overlay").hide();
                 swal({
                     title: "Error !!",
                     text: "Something is not Quite Right !!",
@@ -1004,8 +1190,7 @@ $(() => {
                 status = false;
                 updateStatus(false);
                 return false;
-
-            }
+            },
         });
         return status;
     }
@@ -1025,68 +1210,78 @@ $(() => {
         let status = true;
         /* Get Scm rates and charges*/
 
-        let val = '';
-        let curr = '';
+        let val = "";
+        let curr = "";
         if (isInsured) {
             val = totalDeclaredValue.totalDeclaredValue;
-            curr = (ServiceType === "Local" || ServiceType === "LocalD") ? 'KES' : 'USD';
+            curr =
+                ServiceType === "Local" || ServiceType === "LocalD"
+                    ? "KES"
+                    : "USD";
         }
         /*If the package is empty add*/
-        let attr = $('#packageWeight').attr('required');
-        let check = typeof attr !== 'undefined' && attr !== false;
+        let attr = $("#packageWeight").attr("required");
+        let check = typeof attr !== "undefined" && attr !== false;
 
-        if ($('#packageType').val() == '01' && check) {
+        if ($("#packageType").val() == "01" && check) {
             status = addPackage();
             if (!status) {
                 return false;
             }
         }
 
-        wt = (totalChargeableWeight != 0) ? totalChargeableWeight : package_summary[0]?.totalChargeableWeight;
-        let prio_eco = $('#serviceClassToggle option:selected').val();
+        wt =
+            totalChargeableWeight != 0
+                ? totalChargeableWeight
+                : package_summary[0]?.totalChargeableWeight;
+        let prio_eco = $("#serviceClassToggle option:selected").val();
         let ser_clas = getServiceClass(prio_eco);
 
-        $('#serviceClass').val(ser_clas);
+        $("#serviceClass").val(ser_clas);
 
         data = {
-            'ClientCode': $('#shippersAccountNumber').val(),
-            'OriginCountry': ServiceType.startsWith('Local') ? $('#shipFromProvinceStateCode').val() ?? 'N01' : $('#shipFromCountryCode').val(),
-            'DestCountryCode': ServiceType.startsWith('Local') ? $('#shipToProvinceStateCode').val() : $('#shipToCountryCode').val(),//sc[0].toUpperCase()+ sc.slice(1)
+            ClientCode: $("#shippersAccountNumber").val(),
+            OriginCountry: ServiceType.startsWith("Local")
+                ? $("#shipFromProvinceStateCode").val() ?? "N01"
+                : $("#shipFromCountryCode").val(),
+            DestCountryCode: ServiceType.startsWith("Local")
+                ? $("#shipToProvinceStateCode").val()
+                : $("#shipToCountryCode").val(), //sc[0].toUpperCase()+ sc.slice(1)
             // 'ServiceClass': (ServiceType.startsWith('Local')) ? 'ExpSavero' : getDocumentType(wt)[0],
-            'ServiceClass': ServiceType.startsWith('Local') ? 'ExpSaverO' : ser_clas,
-            'ServiceType': ServiceType.startsWith("Export") ? 'Export' : 'Local',
-            'WeightinKG': parseFloat(wt),
-            'DeclaredValue': totalDeclaredValue, //TODO: change to total declared value
-            'DeclaredValueCurr': (ServiceType.startsWith('Local')) ? 'KES' : 'USD',//TODO: always usd
-            'ChargeType': 'Revenue',
-            'FreightType': 'Prepaid',
-            'InsuranceRequired': isInsured,
-            'surchargeCheck': 0,
+            ServiceClass: ServiceType.startsWith("Local")
+                ? "ExpSaverO"
+                : ser_clas,
+            ServiceType: ServiceType.startsWith("Export") ? "Export" : "Local",
+            WeightinKG: parseFloat(wt),
+            DeclaredValue: totalDeclaredValue, //TODO: change to total declared value
+            DeclaredValueCurr: ServiceType.startsWith("Local") ? "KES" : "USD", //TODO: always usd
+            ChargeType: "Revenue",
+            FreightType: "Prepaid",
+            InsuranceRequired: isInsured,
+            surchargeCheck: 0,
             /* 'surchargeCheck': $('#surchargeRequired').val(), */
-            'surchargeType': 'DAS',
+            surchargeType: "DAS",
             /* 'surchargeType': $('#surchargeType').val(), */
         };
 
         /* console.log(data);*/
-        $('.overlay').show();
+        $(".overlay").show();
 
         return get_fit_express_rates(data);
     }
 
-
-    $('#serviceClassToggle').on('change', function () {
-
+    $("#serviceClassToggle").on("change", function () {
         let sct = $(this).val();
 
-        let svc =  getServiceClass(sct);
+        let svc = getServiceClass(sct);
 
         console.log(svc);
 
-        $('#serviceClass').val(svc);
+        $("#serviceClass").val(svc);
 
         data.ServiceClass = svc;
 
-        $('#smartwizard').smartWizard("loader", "show");
+        $("#smartwizard").smartWizard("loader", "show");
 
         // packageSummary();
         return get_fit_express_rates(data);
@@ -1098,29 +1293,31 @@ $(() => {
         //     svc_old = sct;
         //     svc = sct;
         // }
-
     });
 
     function getServiceClass(prio_eco) {
-
         let sc = null;
 
-       let pt = $('#packageType').val();
+        let pt = $("#packageType").val();
 
-        if (pt == '01' && prio_eco == 'PRIORITY') {// letter & priority
-            sc = 'ExpSaverL';
+        if (pt == "01" && prio_eco == "PRIORITY") {
+            // letter & priority
+            sc = "ExpSaverL";
         }
 
-        if (pt == '01' && prio_eco == 'ECONOMY') { // letter & ecnonomy
-            sc = 'ExpSaveLEO';
+        if (pt == "01" && prio_eco == "ECONOMY") {
+            // letter & ecnonomy
+            sc = "ExpSaveLEO";
         }
 
-        if (pt == '02' && prio_eco == 'PRIORITY') {// non-document & priority
-            sc = 'ExpSaver';
+        if (pt == "02" && prio_eco == "PRIORITY") {
+            // non-document & priority
+            sc = "ExpSaver";
         }
 
-        if (pt == '02' && prio_eco == 'ECONOMY') { // non-document & ecnonomy
-            sc = 'ExpSaverEO';
+        if (pt == "02" && prio_eco == "ECONOMY") {
+            // non-document & ecnonomy
+            sc = "ExpSaverEO";
         }
 
         return sc;
@@ -1129,15 +1326,15 @@ $(() => {
     function get_fit_express_rates(data) {
         // TODO: Implement loading capabilities on the payment table
         return $.ajax({
-            url: '/get-fitexpress-rates',
-            type: 'get',
+            url: "/get-fitexpress-rates",
+            type: "get",
             async: true,
-            "data": data,
-            dataType: 'json',
+            data: data,
+            dataType: "json",
             success: function (response) {
-                $('#smartwizard').smartWizard("loader", "hide");
+                $("#smartwizard").smartWizard("loader", "hide");
                 /*console.log(response);*/
-                if (response.Status === 'Failed') {
+                if (response.Status === "Failed") {
                     status = false;
                     swal({
                         title: response.Status,
@@ -1148,131 +1345,61 @@ $(() => {
                     });
                     return false;
                 } else {
-                    if (response.FSC == null || response.Freight == null || response.VAT == null) {
-                        status = false;
-                        swal({
-                            title: "Be Informed !!",
-                            text: "Rates not Set. Kindly verify input.",
-                            icon: "info",
-                            button: "Okay",
-                            /*dangerMode: true,*/
-                        });
-                        return false;
-                    } else {
-                        status = true;
-
-                        $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
-                        $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
-                        // For Fed priority or economy
-                        $('#ServiceLevel').val(response.ShipType);
-
-                        $('#paymentZone').val(response.Zone);
-                        $('.paymentZoneVal').text(response.Zone);
-                        $('#zoneTblDisp').text(response.Zone);
-
-                        $('#freight').val(response.Freight);
-                        $('.freightTblDisp').text(formatCurrency(response.Freight));
-
-                        $('#fsc').val(response.FSC);
-                        $('.fscTblDisp').text(formatCurrency(response.FSC));
-
-                        if (isInsured) {
-                            $('#insuranceDisp').val(response.INS);
-                            $('#insurance').val(response.INS);
-                            $('.insuranceVal').text(formatCurrency(response.INS));
-                        } else {
-                            $('#insuranceDisp').val(0.00);
-                            $('#insurance').val(0.00);
-                            $('.insuranceVal').text(formatCurrency(0.00));
-                        }
-
-                        $('#vat').val(response.VAT);
-                        $('.vatTblDisp').text(formatCurrency(response.VAT));
-
-                        let sub_total = parseFloat(response.SurchargeBase) + parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat($('#insuranceDisp').val());
-
-                        $('#subTotal').val(sub_total);
-                        $('.subTotalTblDisp').text(formatCurrency(sub_total));
-
-                        let total_payable = parseFloat(response.VAT) + sub_total;
-                        $('.totalPayableTblDisp').text(formatCurrency(total_payable));
-
-                        /** round */
-                        let int_part = Math.trunc(total_payable); /** int part */
-                        let round = 1 - Number((total_payable - int_part).toFixed(2)); /**to add*/
-
-                        /** Total amount payable */
-                        $('#roundAmnt').val(round);
-                        $('.roundTblDisp').text(formatCurrency(round));
-                        let totalVal = total_payable;
-                        if (round < 1) {
-                            totalVal = Number(totalVal + round).toFixed(2);
-                        }
-                        $('#totalAmnt').val(totalVal);
-                        $('#totalPayable').val(totalVal);
-
-                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
-
-                        $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
-                        $('#accountNo').val($('#shippersAccountNumber').val());
-                        $('#accountNoDisp').text($('#shippersAccountNumber').val());
-                        $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
-
-                        $('#documentType').val(getDocumentType(wt)[1]);
-
-                        $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
-
-                        $('#declaredValueTblDisp').text(((ServiceType.startsWith('Local')) ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
-
-                        $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
-
-                        $('#selectedsp').each(function (i, v) {
-                            $(this).text(response.ServiceProviderCode)
-                        });
-
-
-                        /*! on load check choice*/
-                        let choice = $('#paymentMethod').val() == 'Card' ? true : false;
-                        if (choice) {
-                            processTransactionCharges();
-                        } else {
-                            reverseTransactionCharges();
-                        }
-                        return true;
-                    }
+                    // Update HTML content with response data
+                    let html = "";
+                    $.each(response, function (index, provider) {
+                        html +=
+                            '<div class="form-check d-flex align-items-center">';
+                        html +=
+                            '<input class="form-check-input" type="radio" name="service_provider" value="' +
+                            provider.ServiceProviderCode +
+                            '">';
+                        html +=
+                            '<label class="form-check-label font-weight-500">' +
+                            provider.ServiceProviderName +
+                            "</label>";
+                        html +=
+                            '<div class="ml-auto">' +
+                            provider.TotalPayable +
+                            "</div>";
+                        html += "</div>";
+                    });
+                    $("#service-providers").html(html);
+                    
                 }
             },
-            error: function(err){
+            error: function (err) {
                 status = false;
 
                 console.error(err);
-            }
+            },
         });
 
         return status;
     }
 
-
-
     /* Initialize the showStep event*/
-    $("#smartwizard").on("showStep", function (e, anchorObject, stepIndex, stepDirection) {
-        /* hide the loader*/
-        $('#smartwizard').smartWizard("loader", "hide");
-        $('.overlay').hide();
-    });
+    $("#smartwizard").on(
+        "showStep",
+        function (e, anchorObject, stepIndex, stepDirection) {
+            /* hide the loader*/
+            $("#smartwizard").smartWizard("loader", "hide");
+            $(".overlay").hide();
+        }
+    );
 
     /*Validate step one*/
     function validateStepOne(step = null) {
         /*Variable declaration*/
         let validation = true;
-        let shipFromNameVal = $('#shipFromName');
-        let shipFromAddressLineOneVal = $('#shipFromAddressLineOne');
+        let shipFromNameVal = $("#shipFromName");
+        let shipFromAddressLineOneVal = $("#shipFromAddressLineOne");
         /* let shipFromCountryOrTerritoryVal = $('#shipFromCountryOrTerritory option:selected');*/
-        let shipFromCityVal = $('#shipFromCity');
-        let shipFromProvinceStateVal = $('#shipFromProvinceState');
-        let shipFromPostalZipCodeVal = $('#shipFromPostalZipCode');
-        let shipFromPhoneNumberVal = $('#shipFromPhoneNumber');
-        let shipFromEmailVal = $('#shipFromEmail');
+        let shipFromCityVal = $("#shipFromCity");
+        let shipFromProvinceStateVal = $("#shipFromProvinceState");
+        let shipFromPostalZipCodeVal = $("#shipFromPostalZipCode");
+        let shipFromPhoneNumberVal = $("#shipFromPhoneNumber");
+        let shipFromEmailVal = $("#shipFromEmail");
 
         /*Ship from country or territory validation
         if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0) {
@@ -1287,200 +1414,229 @@ $(() => {
 
         /*Validate Email*/
 
-        if (shipFromEmailVal.val() != '' || shipFromEmailVal.val() != undefined) {
+        if (
+            shipFromEmailVal.val() != "" ||
+            shipFromEmailVal.val() != undefined
+        ) {
             if (!validateEmail(shipFromEmailVal.val())) {
                 validation = false;
-                $('#shipFromEmail').addClass('is-invalid');
+                $("#shipFromEmail").addClass("is-invalid");
             } else {
-                $('#shipFromEmail').removeClass('is-invalid');
+                $("#shipFromEmail").removeClass("is-invalid");
             }
         }
-        if (shipFromEmailVal.val() == '' || shipFromEmailVal.val() == undefined) {
+        if (
+            shipFromEmailVal.val() == "" ||
+            shipFromEmailVal.val() == undefined
+        ) {
             validation = false;
-            $('#shipFromEmail').addClass('is-invalid');
+            $("#shipFromEmail").addClass("is-invalid");
         } else {
-            $('#shipFromEmail').removeClass('is-invalid');
+            $("#shipFromEmail").removeClass("is-invalid");
         }
 
         /*/*Ship FromName validation*/
-        if (shipFromNameVal.val() == '') {
+        if (shipFromNameVal.val() == "") {
             validation = false;
-            shipFromNameVal.addClass('is-invalid');
+            shipFromNameVal.addClass("is-invalid");
             /*$('#msg_ship_from_name').text('This Field is Required.');*/
         } else {
             /*validation = true;*/
-            shipFromNameVal.removeClass('is-invalid');
+            shipFromNameVal.removeClass("is-invalid");
             /*$('#msg_ship_from_name').text('');*/
         }
 
         /*Ship from AddressLine1 validation*/
-        if (shipFromAddressLineOneVal.val() == '') {
+        if (shipFromAddressLineOneVal.val() == "") {
             validation = false;
-            shipFromAddressLineOneVal.addClass('is-invalid');
+            shipFromAddressLineOneVal.addClass("is-invalid");
             /*$('#msg_ship_from_address_line_one').text('This Field is Required.');*/
         } else {
-            if (shipFromAddressLineOneVal.val().length > 35){
+            if (shipFromAddressLineOneVal.val().length > 35) {
                 validation = false;
-                shipFromAddressLineOneVal.addClass('is-invalid');
-                notice("Alert", "Ship From Address Should not be more than 35 characters.", "warning");
+                shipFromAddressLineOneVal.addClass("is-invalid");
+                notice(
+                    "Alert",
+                    "Ship From Address Should not be more than 35 characters.",
+                    "warning"
+                );
             }
-            shipFromAddressLineOneVal.removeClass('is-invalid');
+            shipFromAddressLineOneVal.removeClass("is-invalid");
             /*validation = true;
             $('#msg_ship_from_address_line_one').text('');*/
         }
 
         /*Ship from city validation*/
-        if (shipFromCityVal.val() == '') {
+        if (shipFromCityVal.val() == "") {
             validation = false;
-            shipFromCityVal.addClass('is-invalid');
+            shipFromCityVal.addClass("is-invalid");
             /*$('#msg_ship_from_city').text('This Field is Required.');*/
         } else {
             /*validation = true;*/
-            shipFromCityVal.removeClass('is-invalid');
+            shipFromCityVal.removeClass("is-invalid");
             /*$('#msg_ship_from_city').text('');*/
         }
         /*Ship from province/state validation*/
-        let attr = shipFromProvinceStateVal.attr('required');
-        if ((shipFromProvinceStateVal.val() == '' || shipFromProvinceStateVal.val() == null) && (typeof (attr) !== 'undefined' && attr !== false)) {
+        let attr = shipFromProvinceStateVal.attr("required");
+        if (
+            (shipFromProvinceStateVal.val() == "" ||
+                shipFromProvinceStateVal.val() == null) &&
+            typeof attr !== "undefined" &&
+            attr !== false
+        ) {
             validation = false;
-            shipFromProvinceStateVal.addClass('is-invalid');
+            shipFromProvinceStateVal.addClass("is-invalid");
             /* $('#msg_ship_from_state_province').text('This Field is Required.');*/
         } else {
             /*validation = true;*/
-            shipFromProvinceStateVal.removeClass('is-invalid');
+            shipFromProvinceStateVal.removeClass("is-invalid");
             /*$('#msg_ship_from_state_province').text('');*/
         }
 
         /*Ship from postal or state code validation*/
-        let attrCode = shipFromPostalZipCodeVal.attr('required');
-        if (shipFromPostalZipCodeVal.val() == '' && (typeof (attrCode) !== 'undefined' && attrCode !== false)) {
+        let attrCode = shipFromPostalZipCodeVal.attr("required");
+        if (
+            shipFromPostalZipCodeVal.val() == "" &&
+            typeof attrCode !== "undefined" &&
+            attrCode !== false
+        ) {
             validation = false;
-            shipFromPostalZipCodeVal.addClass('is-invalid');
+            shipFromPostalZipCodeVal.addClass("is-invalid");
             /*$('#msg_ship_from_postal_code').text('This Field is Required.');*/
         } else {
-            shipFromPostalZipCodeVal.removeClass('is-invalid');
+            shipFromPostalZipCodeVal.removeClass("is-invalid");
             /*validation = true;*/
             /*$('#msg_ship_from_postal_code').text('');*/
         }
         /*Ship from phoneno validation*/
-        if (shipFromPhoneNumberVal.val() == '') {
+        if (shipFromPhoneNumberVal.val() == "") {
             validation = false;
-            shipFromPhoneNumberVal.addClass('is-invalid');
+            shipFromPhoneNumberVal.addClass("is-invalid");
             /* $('#msg_ship_from_phone').text('This Field is Required.');*/
             /*Clear phone no on payment model*/
-            $('#phoneNo').val();
-
+            $("#phoneNo").val();
         } else {
-            shipFromPhoneNumberVal.removeClass('is-invalid');
+            shipFromPhoneNumberVal.removeClass("is-invalid");
             /*validation = true;*/
             /*$('#msg_ship_from_phone').text('');*/
             /*Append phone no to the payment model*/
-            $('#phoneNo').val(shipFromPhoneNumberVal.val());
+            $("#phoneNo").val(shipFromPhoneNumberVal.val());
         }
 
         return validation;
     }
 
-    function notice(title,message, type) {
-       return swal({
-            title: title || 'Alert',
+    function notice(title, message, type) {
+        return swal({
+            title: title || "Alert",
             text: message || "Something Isn't Right",
             icon: type || "warning",
-            dangerMode: (type == "warning") ? true : false,
-        })
+            dangerMode: type == "warning" ? true : false,
+        });
     }
 
     /*Validate step two */
     function validateStepTwo(step = null) {
         /*Variable declaration*/
         let validation = true;
-        let shipToNameVal = $('#shipToName');
-        let shipToAddressLineOneVal = $('#shipToAddressLineOne');
+        let shipToNameVal = $("#shipToName");
+        let shipToAddressLineOneVal = $("#shipToAddressLineOne");
         /*let shipToCountryOrTerritoryVal = $('#shipToCountryOrTerritory option:selected');*/
-        let shipToCityVal = $('#shipToCity');
-        let shipToProvinceStateVal = $('#shipToProvinceState');
-        let shipToPostalZipCodeVal = $('#shipToPostalZipCode');
-        let shipToPhoneNumberVal = $('#shipToPhoneNumber');
+        let shipToCityVal = $("#shipToCity");
+        let shipToProvinceStateVal = $("#shipToProvinceState");
+        let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
+        let shipToPhoneNumberVal = $("#shipToPhoneNumber");
 
-        let shipToEmailVal = $('#shipToEmail');
+        let shipToEmailVal = $("#shipToEmail");
 
         /*Validate Email*/
-        if (shipToEmailVal.val() != '' || shipToEmailVal.val() != undefined) {
+        if (shipToEmailVal.val() != "" || shipToEmailVal.val() != undefined) {
             if (!validateEmail(shipToEmailVal.val())) {
                 validation = false;
-                $('#shipToEmail').addClass('is-invalid');
+                $("#shipToEmail").addClass("is-invalid");
             } else {
-                $('#shipToEmail').removeClass('is-invalid');
+                $("#shipToEmail").removeClass("is-invalid");
             }
         }
         /*Ship ToName validation*/
-        if (shipToNameVal.val() == '') {
+        if (shipToNameVal.val() == "") {
             validation = false;
-            shipToNameVal.addClass('is-invalid');
+            shipToNameVal.addClass("is-invalid");
             /*$('#msg_ship_to_name').text('This Field is Required.');*/
         } else {
-
-            shipToNameVal.removeClass('is-invalid');
+            shipToNameVal.removeClass("is-invalid");
             /*validation = true;$('#msg_ship_to_name').text('');*/
         }
 
         /*Ship To AddressLine1 validation*/
-        if (shipToAddressLineOneVal.val() == '') {
+        if (shipToAddressLineOneVal.val() == "") {
             validation = false;
-            shipToAddressLineOneVal.addClass('is-invalid');
+            shipToAddressLineOneVal.addClass("is-invalid");
             /*$('#msg_ship_to_address_line_one').text('This Field is Required.');*/
         } else {
-
-            shipToAddressLineOneVal.removeClass('is-invalid');
-            if (shipToAddressLineOneVal.val().length > 35){
+            shipToAddressLineOneVal.removeClass("is-invalid");
+            if (shipToAddressLineOneVal.val().length > 35) {
                 validation = false;
-                shipToAddressLineOneVal.addClass('is-invalid');
-                notice("Alert", "Ship To Address Should not be more than 35 characters.", "warning");
+                shipToAddressLineOneVal.addClass("is-invalid");
+                notice(
+                    "Alert",
+                    "Ship To Address Should not be more than 35 characters.",
+                    "warning"
+                );
             }
             /*validation = true;$('#msg_ship_to_address_line_one').text('');*/
         }
 
         /*Ship To country or territory validation*/
-        if ($('#shipToCountryOrTerritory option:selected').val().length == 0 || $('#shipToCountryOrTerritory option:selected').val().length == '') {
+        if (
+            $("#shipToCountryOrTerritory option:selected").val().length == 0 ||
+            $("#shipToCountryOrTerritory option:selected").val().length == ""
+        ) {
             validation = false;
-            $('#shipToCountryOrTerritory').addClass('is-invalid');
+            $("#shipToCountryOrTerritory").addClass("is-invalid");
             /*$('#msg_ship_to_country_territory').text('This Field is Required.');*/
         } else {
-
-            $('#shipToCountryOrTerritory').removeClass('is-invalid');
+            $("#shipToCountryOrTerritory").removeClass("is-invalid");
             /*validation = true;$('#msg_ship_to_country_territory').text('');*/
         }
 
         /*Ship To city validation*/
-        if (shipToCityVal.val() == '') {
+        if (shipToCityVal.val() == "") {
             validation = false;
-            shipToCityVal.addClass('is-invalid');
+            shipToCityVal.addClass("is-invalid");
             /*$('#msg_ship_to_city').text('This Field is Required.');*/
         } else {
-
-            shipToCityVal.removeClass('is-invalid');
+            shipToCityVal.removeClass("is-invalid");
             /* validation = true;$('#msg_ship_to_city').text('');*/
         }
         /*Ship To province/state validation*/
-        let attr = shipToProvinceStateVal.attr('required');
-        if ((shipToProvinceStateVal.val() == '' || shipToProvinceStateVal.val() == null) && (typeof (attr) !== 'undefined' && attr !== false)) {
+        let attr = shipToProvinceStateVal.attr("required");
+        if (
+            (shipToProvinceStateVal.val() == "" ||
+                shipToProvinceStateVal.val() == null) &&
+            typeof attr !== "undefined" &&
+            attr !== false
+        ) {
             validation = false;
-            shipToProvinceStateVal.addClass('is-invalid');
+            shipToProvinceStateVal.addClass("is-invalid");
             /*$('#msg_ship_to_state_province').text('This Field is Required.');*/
         } else {
-
-            shipToProvinceStateVal.removeClass('is-invalid');
+            shipToProvinceStateVal.removeClass("is-invalid");
             /*validation = true;$('#msg_ship_to_state_province').text('');*/
         }
 
         /*Ship To postal or state code validation*/
-        let attrCode = shipToPostalZipCodeVal.attr('required');
-        if (shipToPostalZipCodeVal.val() == '' && (typeof (attr) !== 'undefined' && attrCode !== false)) {
+        let attrCode = shipToPostalZipCodeVal.attr("required");
+        if (
+            shipToPostalZipCodeVal.val() == "" &&
+            typeof attr !== "undefined" &&
+            attrCode !== false
+        ) {
             validation = false;
-            shipToPostalZipCodeVal.addClass('is-invalid');
+            shipToPostalZipCodeVal.addClass("is-invalid");
             /*$('#msg_ship_to_postal_code').text('This Field is Required.');*/
         } else {
-            shipToPostalZipCodeVal.removeClass('is-invalid');
+            shipToPostalZipCodeVal.removeClass("is-invalid");
             /*validation = true;$('#msg_ship_to_postal_code').text('');*/
         }
         /*max min validation*/
@@ -1498,111 +1654,112 @@ $(() => {
         //     }
         // }
 
-
         /*Ship to phoneno validation*/
-        if (shipToPhoneNumberVal.val() == '') {
+        if (shipToPhoneNumberVal.val() == "") {
             validation = false;
-            shipToPhoneNumberVal.addClass('is-invalid');
+            shipToPhoneNumberVal.addClass("is-invalid");
             /*$('#msg_ship_to_phone').text('This Field is Required.');*/
         } else {
-
-            shipToPhoneNumberVal.removeClass('is-invalid');
+            shipToPhoneNumberVal.removeClass("is-invalid");
             /*validation = true;$('#msg_ship_to_phone').text('');*/
         }
 
         return validation;
     }
 
-
     /*validate step three*/
     function validateStepThree(step = null) {
         let validation = true;
 
-        let packageTypeVal = $('#packageType option:selected'); // 02 -> my packaging | 01 - letter
-        let packageWeightVal = $('#packageWeight');
-        let packageQuantitytVal = $('#packageQuantity');
-        let declaredValueForCarriageVal = $('#declaredValueForCarriage');
-        let descriptionOfGoods = $('#descriptonOfGoods');
+        let packageTypeVal = $("#packageType option:selected"); // 02 -> my packaging | 01 - letter
+        let packageWeightVal = $("#packageWeight");
+        let packageQuantitytVal = $("#packageQuantity");
+        let declaredValueForCarriageVal = $("#declaredValueForCarriage");
+        let descriptionOfGoods = $("#descriptonOfGoods");
 
-        let packageLength = $('#packageLength');
-        let packageWidth = $('#packageWidth');
-        let packageHeight = $('#packageHeight');
+        let packageLength = $("#packageLength");
+        let packageWidth = $("#packageWidth");
+        let packageHeight = $("#packageHeight");
 
         /* package quantity */
-        if (packageTypeVal.val().length == 0 || packageTypeVal.val() == '') {
+        if (packageTypeVal.val().length == 0 || packageTypeVal.val() == "") {
             validation = false;
-            $('#packageType').addClass('is-invalid');
+            $("#packageType").addClass("is-invalid");
             /*$('#msg_package_type').text('This Field is Required.');*/
         } else {
-            $('#packageType').removeClass('is-invalid');
+            $("#packageType").removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
 
         /* package length */
-        if (packageHeight.val() <= 0 && (packageTypeVal == '02')) {
+        if (packageHeight.val() <= 0 && packageTypeVal == "02") {
             validation = false;
-            packageHeight.addClass('is-invalid');
+            packageHeight.addClass("is-invalid");
             /*$('#msg_package_type').text( p -,mkio9
                 "}}}"'This Field is Required.');*/
         } else {
-            packageHeight.removeClass('is-invalid');
+            packageHeight.removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
         /* package width */
-        if (packageWidth.val() <= 0 && (packageTypeVal == '02')) {
+        if (packageWidth.val() <= 0 && packageTypeVal == "02") {
             validation = false;
-            packageWidth.addClass('is-invalid');
+            packageWidth.addClass("is-invalid");
             /*$('#msg_package_type').text('This Field is Required.');*/
         } else {
-            packageWidth.removeClass('is-invalid');
+            packageWidth.removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
         /* package length */
-        if (packageLength.val() <= 0 && (packageTypeVal == '02')) {
+        if (packageLength.val() <= 0 && packageTypeVal == "02") {
             validation = false;
-            packageLength.addClass('is-invalid');
+            packageLength.addClass("is-invalid");
             /*$('#msg_package_type').text('This Field is Required.');*/
         } else {
-            packageLength.removeClass('is-invalid');
+            packageLength.removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
 
         /* package quantity */
         if (packageQuantitytVal.val().length == 0) {
             validation = false;
-            packageQuantitytVal.addClass('is-invalid');
+            packageQuantitytVal.addClass("is-invalid");
             /*$('#msg_package_type').text('This Field is Required.');*/
         } else {
-            packageQuantitytVal.removeClass('is-invalid');
+            packageQuantitytVal.removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
         /*console.log(totalChargeableWeight)*/
         /* package weight */
-        if (packageWeightVal.val().length <= 0 && (packageTypeVal == '02') && totalChargeableWeight < 0) {
+        if (
+            packageWeightVal.val().length <= 0 &&
+            packageTypeVal == "02" &&
+            totalChargeableWeight < 0
+        ) {
             validation = false;
-            packageWeightVal.addClass('is-invalid');
+            packageWeightVal.addClass("is-invalid");
             /*$('#msg_package_type').text('This Field is Required.');*/
         } else {
-            packageWeightVal.removeClass('is-invalid');
+            packageWeightVal.removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
         /*console.log('goods desc', descriptionOfGoods.val().length);
          description of goods validation*/
         if (descriptionOfGoods.val().length == 0) {
             validation = false;
-            descriptionOfGoods.addClass('is-invalid');
+            descriptionOfGoods.addClass("is-invalid");
             /*$('#msg_package_type').text('This Field is Required.');*/
         } else {
-            descriptionOfGoods.removeClass('is-invalid');
+            descriptionOfGoods.removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
         /*Ship packageType validation*/
         if (packageTypeVal.val().length == 0) {
             validation = false;
-            packageTypeVal.addClass('is-invalid');
+            packageTypeVal.addClass("is-invalid");
             /*$('#msg_package_type').text('This Field is Required.');*/
         } else {
-            packageTypeVal.removeClass('is-invalid');
+            packageTypeVal.removeClass("is-invalid");
             /*$('#msg_package_type').text('');*/
         }
         return validation;
@@ -1622,19 +1779,19 @@ $(() => {
     /*Calculate Volumetric Weight*/
     let pkg_weight = 0;
     let pkg_qty = 0;
-    let uomWeight = $('#uomWeight option:selected').val() ?? 'KG';
-    $('#uomWeight').on('change', function () {
+    let uomWeight = $("#uomWeight option:selected").val() ?? "KG";
+    $("#uomWeight").on("change", function () {
         uomWeight = $(this).val();
     });
 
     function volumetricWeight(l, w, h) {
         /* console.log('l '+l+' w '+w+' h '+h)
          chargeale weight */
-        pkg_weight = $('#packageWeight').val();
+        pkg_weight = $("#packageWeight").val();
         /*pkg_qty = $('#packageQuantity').val();*/
 
-        let vw = ((l * w * h) / 5000);
-        let chargeable_weight = '';
+        let vw = (l * w * h) / 5000;
+        let chargeable_weight = "";
 
         if (pkg_weight > vw) {
             chargeable_weight = pkg_weight;
@@ -1642,36 +1799,38 @@ $(() => {
             chargeable_weight = vw;
         }
 
-        $('#chargeableWeight').val(chargeable_weight);
-        $('#chgWeightDisp').val(chargeable_weight);
-        $('#volumetricWeight').val(parseFloat(vw).toFixed(3));
+        $("#chargeableWeight").val(chargeable_weight);
+        $("#chgWeightDisp").val(chargeable_weight);
+        $("#volumetricWeight").val(parseFloat(vw).toFixed(3));
         /*$('#chgWeightTblDisp').text(chargeable_weight + ' ' + uomWeight);
         console.log('vw '+vw);*/
         return true;
     }
 
     function packageVolumetricWeight(L, W, H) {
-        return ((perseFloat(L) * perseFloat(W) * perseFloat(H)) / 5000);
+        return (perseFloat(L) * perseFloat(W) * perseFloat(H)) / 5000;
     }
 
-    $('#chgWeightDisp').val($('#totalPackageWeight').text());
-    $('#chgWeightTblDisp').text($('#totalChargeableWeight').text() + ' ' + uomWeight);
+    $("#chgWeightDisp").val($("#totalPackageWeight").text());
+    $("#chgWeightTblDisp").text(
+        $("#totalChargeableWeight").text() + " " + uomWeight
+    );
 
     /*Get UOM */
-    let uom = $('#uomDimension option:selected').val();
-    $('#uomDimension').on('change', function () {
+    let uom = $("#uomDimension option:selected").val();
+    $("#uomDimension").on("change", function () {
         upm = $(this).val();
     });
 
     /*Get length*/
-    let length = $('#packageLength').val();
-    $('#packageLength').on('change', function () {
+    let length = $("#packageLength").val();
+    $("#packageLength").on("change", function () {
         length = $(this).val();
         if (length > 274) {
             swal({
                 title: "Alert !!",
                 text: "Package Length cannot be more than 274 CM",
-                icon: 'warning',
+                icon: "warning",
                 dangerMode: true,
             });
             $(this).val(274);
@@ -1680,21 +1839,21 @@ $(() => {
     });
 
     /*Get width*/
-    let width = $('#packageWidth').val();
-    $('#packageWidth').on('change', function () {
+    let width = $("#packageWidth").val();
+    $("#packageWidth").on("change", function () {
         width = $(this).val();
         volumetricWeight(height, width, length);
     });
 
     /*Get height*/
-    let height = $('#packageHeight').val();
-    $('#packageHeight').on('change', function () {
+    let height = $("#packageHeight").val();
+    $("#packageHeight").on("change", function () {
         height = $(this).val();
         volumetricWeight(height, width, length);
     });
 
     /*recalculate on package weight change*/
-    $('#packageWeight').on('change', function () {
+    $("#packageWeight").on("change", function () {
         pkg_weight = $(this).val();
         /*if (pkg_weight > 70) {
             swal({
@@ -1706,9 +1865,9 @@ $(() => {
             $(this).val(0.0);
         }*/
         /* if selected express envelope and weight is greater than 5 alert*/
-        let pkgType = $('#packageType option:selected').val();
+        let pkgType = $("#packageType option:selected").val();
 
-        if ((pkgType == '01') && (pkg_weight > 5)) {
+        if (pkgType == "01" && pkg_weight > 5) {
             swal({
                 title: "Alert !!",
                 text: "Consider Changing the Package Type.",
@@ -1718,12 +1877,9 @@ $(() => {
             }).then((changePackageType) => {
                 if (changePackageType) {
                     /**Change the package type*/
-                    $('#packageType').val("02").trigger('change');
-                    $('#packageWeight').val(pkg_weight).change();
-                    $('#chgWeightTblDisp').text(pkg_weight + ' KG');
-
-
-
+                    $("#packageType").val("02").trigger("change");
+                    $("#packageWeight").val(pkg_weight).change();
+                    $("#chgWeightTblDisp").text(pkg_weight + " KG");
                 } else {
                     /**Revert the changes
                     $('#packageWeight').val('0.50');
@@ -1731,11 +1887,11 @@ $(() => {
                 }
             });
         }
-        if ((pkgType == '01') && packages.length != 0) {
+        if (pkgType == "01" && packages.length != 0) {
             swal({
-                title: 'Alert',
-                icon: 'warning',
-                text: 'Consider Editing the Current Package',
+                title: "Alert",
+                icon: "warning",
+                text: "Consider Editing the Current Package",
             });
             return false;
         }
@@ -1743,14 +1899,17 @@ $(() => {
     });
 
     /* Initialize the step Content event*/
-    $("#smartwizard").on("stepContent", function (e, anchorObject, stepIndex, stepDirection) { });
+    $("#smartwizard").on(
+        "stepContent",
+        function (e, anchorObject, stepIndex, stepDirection) {}
+    );
     /* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
 
     /*$('#shipFromCountryCode').val($('#shipFromCountryOrTerritory option:selected').attr('code'));
     $('#shipFromCountryId').val($('#shipFromCountryOrTerritory option:selected').attr('id'));*/
 
     /*Init country codes for required states and or provinces*/
-    let requiredStateProvinceArray = ['CA', 'US', 'IN'];
+    let requiredStateProvinceArray = ["CA", "US", "IN"];
     /* let shipFromCountryCode = $('#shipFromCountryOrTerritory option:selected').attr('code');*/
     /*ShipFrom Country on Change event*
     $('#shipFromCountryOrTerritory').on('change', function () {
@@ -1777,7 +1936,9 @@ $(() => {
     });*/
 
     /*ShipTo Country on Change event*/
-    $('#destinationCountryTblDisp').text($('#shipToCountryOrTerritory option:selected').text());
+    $("#destinationCountryTblDisp").text(
+        $("#shipToCountryOrTerritory option:selected").text()
+    );
 
     /*find ship from cities in that county (CA, IN, US) and procinces*
     $("#shipFromProvinceState").autocomplete({
@@ -1809,25 +1970,33 @@ $(() => {
     /*find ship to cities in that county (CA, IN, US) and procinces*/
     $("#shipToProvinceState").autocomplete({
         source: function (request, response) {
-            return $.get("/get-province-state", {
-                'country_code': shipToCountryCode,
-                'query': request.term,
-                "_token": "{{ csrf_token() }}",
-            }, function (data) {
-                response(data);
-            });
+            return $.get(
+                "/get-province-state",
+                {
+                    country_code: shipToCountryCode,
+                    query: request.term,
+                    _token: "{{ csrf_token() }}",
+                },
+                function (data) {
+                    response(data);
+                }
+            );
         },
         select: function (event, ui) {
             /* Set selection*/
-            $('#shipToProvinceState').val(ui.item.label); /* display the selected text*/
-            $('#shipToProvinceStateID').val(ui.item.value);
-            $('#shipToProvinceStateCode').val(ui.item.code);
+            $("#shipToProvinceState").val(
+                ui.item.label
+            ); /* display the selected text*/
+            $("#shipToProvinceStateID").val(ui.item.value);
+            $("#shipToProvinceStateCode").val(ui.item.code);
             return false;
         },
         focus: function (event, ui) {
-            $('#shipToProvinceState').val(ui.item.label); /* display the selected text*/
-            $('#shipToProvinceStateID').val(ui.item.value);
-            $('#shipToProvinceStateCode').val(ui.item.code);
+            $("#shipToProvinceState").val(
+                ui.item.label
+            ); /* display the selected text*/
+            $("#shipToProvinceStateID").val(ui.item.value);
+            $("#shipToProvinceStateCode").val(ui.item.code);
             return false;
         },
     });
@@ -1859,16 +2028,16 @@ $(() => {
 
     /*validateprovince and city*/
     function toggleStateProvince(element, input) {
-        if (element.hasClass('d-none')) {
-            element.removeClass('d-none');
-            input.attr('required', true);
+        if (element.hasClass("d-none")) {
+            element.removeClass("d-none");
+            input.attr("required", true);
         }
     }
 
     /*Strictly number input*/
-    let regExp = new RegExp('[a-zA-Z]');
-    let inputVal = '';
-    $('.number_input').on('keydown keyup', function (e) {
+    let regExp = new RegExp("[a-zA-Z]");
+    let inputVal = "";
+    $(".number_input").on("keydown keyup", function (e) {
         let value = $(this).val();
         /* Do not allow alphabets to be entered.*/
         if (regExp.test(value)) {
@@ -1887,25 +2056,24 @@ $(() => {
             icon: "warning",
             buttons: true,
             dangerMode: true,
-        })
-            .then((willDelete) => {
-                if (willDelete) {
-                    $('#smartwizard').smartWizard("reset");
-                    $('.submit').hide();
-                    $('#shipment')[0].reset();
-                } else { }
-            });
+        }).then((willDelete) => {
+            if (willDelete) {
+                $("#smartwizard").smartWizard("reset");
+                $(".submit").hide();
+                $("#shipment")[0].reset();
+            } else {
+            }
+        });
     });
 
     /*Form Submission*/
-    $('#form-errors').hide();
-
+    $("#form-errors").hide();
 
     // if the user account type is accountcustomer then dynamically autocomplete
     // if (window.user_account_type == 'CUSTOMER') {
-        // $("#shippersAccountNumber").trigger('change');
-    populateShipper($('#shippersAccountNumber').val());
-        /*console.log('change triggered'); */
+    // $("#shippersAccountNumber").trigger('change');
+    populateShipper($("#shippersAccountNumber").val());
+    /*console.log('change triggered'); */
 
     // }
     // else {
@@ -1917,32 +2085,34 @@ $(() => {
         $.ajax({
             url: "/getShipper",
             data: {
-                'query': params,
-                "_token": "{{ csrf_token() }}",
+                query: params,
+                _token: "{{ csrf_token() }}",
             },
-            dataType: 'json',
-            type: 'get',
+            dataType: "json",
+            type: "get",
             success: function (res) {
                 let response = res[0];
                 /*console.log(response);*/
                 if (response != undefined) {
                     /*$('#shippersAccountNumber').val(response.Code);*/
-                    $('#shipFromName').val(response.Name);
-                    $('#shipFromAddressLineOne').val(response.Address_Line1);
-                    $('#shipFromAddressLineTwo').val(response.Address_Line2);
-                    $('#shipFromAttentionName').val(response.FirstName + ' ' + response.LastName);
-                    $('#shipFromPhoneNumber').val(response.PhoneNo);
-                    $('#shipFromProvinceStateCode').val(response.State_Code);
-                    $('#shipFromProvinceState').val(response.State_Name);
-                    $('#shipFromCity').val(response.Address_City);
-                    $('#shipFromPostalZipCode').val(response.Address_Pin);
+                    $("#shipFromName").val(response.Name);
+                    $("#shipFromAddressLineOne").val(response.Address_Line1);
+                    $("#shipFromAddressLineTwo").val(response.Address_Line2);
+                    $("#shipFromAttentionName").val(
+                        response.FirstName + " " + response.LastName
+                    );
+                    $("#shipFromPhoneNumber").val(response.PhoneNo);
+                    $("#shipFromProvinceStateCode").val(response.State_Code);
+                    $("#shipFromProvinceState").val(response.State_Name);
+                    $("#shipFromCity").val(response.Address_City);
+                    $("#shipFromPostalZipCode").val(response.Address_Pin);
                     /*$('#').val(response.Address_State);*/
-                    $('#shipFromCountryOrTerritory').val(response.Country_Name);
-                    $('#shipFromCountryCode').val(response.Country_Code);
-                    $('#shipFromCountryId').val(response.Address_CountryId);
-                    $('#shipFromEmail').val(response.Email);
+                    $("#shipFromCountryOrTerritory").val(response.Country_Name);
+                    $("#shipFromCountryCode").val(response.Country_Code);
+                    $("#shipFromCountryId").val(response.Address_CountryId);
+                    $("#shipFromEmail").val(response.Email);
                 }
-            }
+            },
         });
     }
 
@@ -1950,12 +2120,16 @@ $(() => {
     $("#shippersAccountNumber").autocomplete({
         minLength: 2,
         source: function (request, response) {
-            return $.get("/getShipper", {
-                'query': request.term,
-                "_token": "{{ csrf_token() }}",
-            }, function (data) {
-                response(data);
-            });
+            return $.get(
+                "/getShipper",
+                {
+                    query: request.term,
+                    _token: "{{ csrf_token() }}",
+                },
+                function (data) {
+                    response(data);
+                }
+            );
         },
         select: function (event, ui) {
             /*play();*/
@@ -1968,21 +2142,23 @@ $(() => {
             }).then((allowClear) => {
                 if (allowClear) {
                     /* Set selection*/
-                    $('#shippersAccountNumber').val(ui.item.Code);
-                    $('#shipFromName').val(ui.item.Name);
-                    $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
-                    $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
-                    $('#shipFromAttentionName').val(ui.item.FirstName + ' ' + ui.item.LastName);
-                    $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
-                    $('#shipFromProvinceStateCode').val(ui.item.State_Code);
-                    $('#shipFromProvinceState').val(ui.item.State_Name);
-                    $('#shipFromCity').val(ui.item.Address_City);
-                    $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
+                    $("#shippersAccountNumber").val(ui.item.Code);
+                    $("#shipFromName").val(ui.item.Name);
+                    $("#shipFromAddressLineOne").val(ui.item.Address_Line1);
+                    $("#shipFromAddressLineTwo").val(ui.item.Address_Line2);
+                    $("#shipFromAttentionName").val(
+                        ui.item.FirstName + " " + ui.item.LastName
+                    );
+                    $("#shipFromPhoneNumber").val(ui.item.PhoneNo);
+                    $("#shipFromProvinceStateCode").val(ui.item.State_Code);
+                    $("#shipFromProvinceState").val(ui.item.State_Name);
+                    $("#shipFromCity").val(ui.item.Address_City);
+                    $("#shipFromPostalZipCode").val(ui.item.Address_Pin);
                     /*$('#').val(ui.item.Address_State);*/
-                    $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
-                    $('#shipFromCountryCode').val(ui.item.Country_Code);
-                    $('#shipFromCountryId').val(ui.item.Address_CountryId);
-                    $('#shipFromEmail').val(ui.item.Email);
+                    $("#shipFromCountryOrTerritory").val(ui.item.Country_Name);
+                    $("#shipFromCountryCode").val(ui.item.Country_Code);
+                    $("#shipFromCountryId").val(ui.item.Address_CountryId);
+                    $("#shipFromEmail").val(ui.item.Email);
                     return false;
                 }
             });
@@ -2008,33 +2184,33 @@ $(() => {
         },
     });
 
-
-
     /*set currency*/
-    $('#currency').val($('#declaredValueForCarriageCurr').val());
-    let currency = $('#declaredValueForCarriageCurr').val();
+    $("#currency").val($("#declaredValueForCarriageCurr").val());
+    let currency = $("#declaredValueForCarriageCurr").val();
     /*set currency id*/
-    $('#declaredValueForCarriageCurrID').val($('#declaredValueForCarriageCurr option:selected').attr('id'));
-    $('#declaredValueForCarriageCurr').on('change', function () {
-
-        $('#declaredValueForCarriageCurrID').val($('#declaredValueForCarriageCurr option:selected').attr('id'));
+    $("#declaredValueForCarriageCurrID").val(
+        $("#declaredValueForCarriageCurr option:selected").attr("id")
+    );
+    $("#declaredValueForCarriageCurr").on("change", function () {
+        $("#declaredValueForCarriageCurrID").val(
+            $("#declaredValueForCarriageCurr option:selected").attr("id")
+        );
 
         currency = $(this).val();
-        $('#currency').val(currency);
+        $("#currency").val(currency);
         setStepThreeCurrency(currency);
     });
 
     setStepThreeCurrency(currency);
     /*Set Billing currency to the table*/
     function setStepThreeCurrency(currency) {
-        $('.bilcurr').each(() => {
-            $('.bilcurr').text(currency);
+        $(".bilcurr").each(() => {
+            $(".bilcurr").text(currency);
         });
     }
 
-
     /*Account on change */
-    $('#account').on('change', function () {
+    $("#account").on("change", function () {
         swal({
             title: "Are you sure ??",
             text: "This will clear  shipper's input information",
@@ -2043,32 +2219,32 @@ $(() => {
             dangerMode: true,
         }).then((allowClear) => {
             if (allowClear) {
-                $('#shippersAccountNumber').val('');
-                $('#shipFromName').val('');
-                $('#shipFromAddressLineOne').val('');
-                $('#shipFromAddressLineTwo').val('');
-                $('#shipFromAttentionName').val('');
-                $('#shipFromPhoneNumber').val('');
-                $('#shipFromProvinceStateCode').val('');
-                $('#shipFromProvinceState').val('');
-                $('#shipFromCity').val('');
-                $('#shipFromPostalZipCode').val('');
-                $('#shipFromCountryOrTerritory').val('');
-                $('#shipFromCountryCode').val('');
-                $('#shipFromCountryId').val('');
-                $('#shipFromEmail').val('');
+                $("#shippersAccountNumber").val("");
+                $("#shipFromName").val("");
+                $("#shipFromAddressLineOne").val("");
+                $("#shipFromAddressLineTwo").val("");
+                $("#shipFromAttentionName").val("");
+                $("#shipFromPhoneNumber").val("");
+                $("#shipFromProvinceStateCode").val("");
+                $("#shipFromProvinceState").val("");
+                $("#shipFromCity").val("");
+                $("#shipFromPostalZipCode").val("");
+                $("#shipFromCountryOrTerritory").val("");
+                $("#shipFromCountryCode").val("");
+                $("#shipFromCountryId").val("");
+                $("#shipFromEmail").val("");
             } else {
                 $(this).val(0);
             }
         });
     });
 
-    $('form').on('submit', function (e) {
+    $("form").on("submit", function (e) {
         /* e.preventDefault();*/
-        $('.overlay').show();
+        $(".overlay").show();
     });
 
-    $('#sendMail').on('click', function () {
-        $('.overlay').show();
+    $("#sendMail").on("click", function () {
+        $(".overlay").show();
     });
 });
