@@ -233,11 +233,7 @@ class ShipmentController extends Controller
         // validate for creation
         if ($request->complete) {
 
-            //            if ((isset($request->waybillno) || $request->waybillno != '') && $request->serviceType == 'Local') {
-            //                $request->validate([
-            //                    'waybillno' => 'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
-            //                ]);
-            //            }
+           
             $request->validate([
                 'waybillno' => 'sometimes|unique:FIT_ExpressShipmentInfo,UPSShipmentNo|required_if:serviceType,Local',
             ]);
@@ -315,8 +311,7 @@ class ShipmentController extends Controller
         // init packages and summary
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-
-        // dd($packages);
+        
         try {
             $shipinfoID = Str::uuid();
 

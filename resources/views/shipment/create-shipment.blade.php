@@ -253,8 +253,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                    <option value=""></option>
-                                                                </select> -->
+                                                                                                                                                            <option value=""></option>
+                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -900,823 +900,601 @@
                         </div>
                     </div>
                     <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
-                        {{-- outer row --}}
-                        <div class="row">
-                            {{-- left column --}}
-                            <div class="col-md-6">
-                                <input type="hidden" name="serviceType" id="serviceType"
-                                    class="form-control form-control-sm"
-                                    value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
+                        <input type="hidden" name="serviceType" id="serviceType" class="form-control form-control-sm"
+                            value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
 
-                                <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm"
-                                    readonly>
-                                <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm"
-                                    readonly>
-                                <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
-                                    class="form-control form-control-sm" readonly>
-                                <input type="hidden" name="countryOfDestination" id="countryOfDestination"
-                                    class="form-control form-control-sm" readonly>
-                                <input type="hidden" name="shipmentType" id="documentType"
-                                    class="form-control form-control-sm" readonly>
-                                <input type="hidden" name="ServiceLevel" id="ServiceLevel"
-                                    class="form-control form-control-sm" readonly>
-                                <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
-                                    class="form-control form-control-sm num_input" readonly='true'>
-                                <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
-                                <input type="hidden" name="insurance" id="insurance"
-                                    class="form-control form-control-sm num_input" readonly>
+                        <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm" readonly>
+                        <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm" readonly>
+                        <input type="hidden" name="paymentTermsDisp" id="paymentTermsDisp"
+                            class="form-control form-control-sm" readonly>
+                        <input type="hidden" name="countryOfDestination" id="countryOfDestination"
+                            class="form-control form-control-sm" readonly>
+                        <input type="hidden" name="shipmentType" id="documentType" class="form-control form-control-sm"
+                            readonly>
+                        <input type="hidden" name="ServiceLevel" id="ServiceLevel" class="form-control form-control-sm"
+                            readonly>
+                        <input type="hidden" name="chgWeightDisp" id="chgWeightDisp"
+                            class="form-control form-control-sm num_input" readonly='true'>
+                        <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
+                        <input type="hidden" name="insurance" id="insurance" class="form-control form-control-sm num_input"
+                            readonly>
 
-                                <input type="hidden" class="form-control form-control-sm text-right" name="currency"
-                                    id="currency" readonly>
-                                <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone"
-                                    id="paymentZone" readonly>
-                                <input type="hidden" class="form-control form-control-sm num_input" name="freight"
-                                    id="freight" readonly>
-                                <input type="hidden" class="form-control form-control-sm num_input" name="fsc"
-                                    id="fsc" readonly>
-                                <input type="hidden" class="form-control form-control-sm num_input text-right"
-                                    name="insuranceDisp" id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>
-                                <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                    name="subTotal" id="subTotal" readonly>
-                                <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                    name="vat" id="vat" readonly>
-                                <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                    name="totalPayable" id="totalPayable" readonly>
-                                <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                    name="roundAmnt" id="roundAmnt" readonly>
+                        <input type="hidden" class="form-control form-control-sm text-right" name="currency" id="currency"
+                            readonly>
+                        <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone"
+                            id="paymentZone" readonly>
+                        <input type="hidden" class="form-control form-control-sm num_input" name="freight" id="freight"
+                            readonly>
+                        <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc"
+                            readonly>
+                        <input type="hidden" class="form-control form-control-sm num_input text-right" name="insuranceDisp"
+                            id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input" name="subTotal"
+                            id="subTotal" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input" name="vat"
+                            id="vat" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input" name="totalPayable"
+                            id="totalPayable" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt"
+                            id="roundAmnt" readonly>
 
-                                {{-- transactionamount, netpayable --}}
-                                <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                    name="transactionAmount" id="transactionAmount" readonly>
-                                <input type="hidden" class="form-control form-control-sm number_input num_input"
-                                    name="netAmountPayable" id="netAmountPayable" readonly>
+                        {{-- transactionamount, netpayable --}}
+                        <input type="hidden" class="form-control form-control-sm number_input num_input"
+                            name="transactionAmount" id="transactionAmount" readonly>
+                        <input type="hidden" class="form-control form-control-sm number_input num_input"
+                            name="netAmountPayable" id="netAmountPayable" readonly>
 
-                                <input type="hidden" class="form-control form-control-sm" name="surchargeRequired"
-                                    id="surchargeRequired" readonly>
+                        <input type="hidden" class="form-control form-control-sm" name="surchargeRequired"
+                            id="surchargeRequired" readonly>
 
-                                <input type="hidden" class="form-control form-control-sm" name="surchargeType"
-                                    id="surchargeType" readonly>
+                        <input type="hidden" class="form-control form-control-sm" name="surchargeType" id="surchargeType"
+                            readonly>
 
-                                <input type="hidden" class="form-control form-control-sm" name="surchargeValue"
-                                    id="surchargeValue" readonly>
+                        <input type="hidden" class="form-control form-control-sm" name="surchargeValue" id="surchargeValue"
+                            readonly>
 
+                        <div class="row shadow-sm p-3 bg-body rounded bg-white m-2">
 
-                                <table class="table table-striped table-hover table-sm ">
-                                    <tr>
-                                        <th>Account</th>
-                                        <td id="accountNoDisp"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Payment Terms</th>
-                                        <td id="paymentTermsTblDisp"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Destination Country : Zone</th>
-                                        <td>
-                                            <span id="destinationCountryTblDisp"></span> :
-                                            <span id="zoneTblDisp"></span>
-                                        </td>
-                                    </tr>
-                                    {{-- <tr>
-                                    <th>Destination Country</th>
-                                    <td id="destinationCountryTblDisp"></td>
-                                </tr> --}}
-                                    <tr class="" id="surchargeTblRow">
-                                        <th>Area Surcharge</th>
-                                        <td id="areaTblSurcharge"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Shipment Type</th>
-                                        <td id="shipmentTblDisp"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Chargeable Weight</th>
-                                        <td id="chgWeightTblDisp"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Declared Value</th>
-                                        <td id="declaredValueTblDisp"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Insurance Required</th>
-                                        <td id="insuranceRequiredTblDisp"></td>
-                                    </tr>
-                                    @can('create-local-waybill')
-                                        @if ($shipmentConfig['ServiceType'] == 'Local' || isset($shipmentConfig['waybillNo']))
-                                            <tr>
-                                                <th>Enter Waybill ID</th>
-                                                <td>
-                                                    <input type="text" class="form-control form-control-sm" id="waybillno"
-                                                        value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
-                                                        name="waybillno" readonly="true">
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    @endcan
-                                    <tr>
-                                        <th>Submit To Service Provider</th>
-                                        <td>
-                                            <input type="checkbox" class="" id="submitToServiceProvider"
-                                                name="submitToServiceProvider" checked="true"
-                                                @cannot('bypass-sp-submission')
-                                                   readonly="true"
-                                               onclick="return false;"
-                                            @endcan>
-                                        </td>
-                                </tr>
+                            <table class="table table-striped table-hover table-sm mb-1">
 
-
-
-                                @can('view-shipment-service-provider')
-                                    <tr>
-                                        <th>Selected Service Provider</th>
-                                        <td>
-                                            <span id="selectedsp" class="m-1"></span>
-                                            {{-- @can('change-shipment-service-provider') --}}
-                                                <!-- Button trigger modal -->
-                                                {{-- <button type="button" class="btn btn-outline-warning btn-sm pull-right"
-                                                        id="sp_change" data-toggle="modal"
-                                                        data-target="#exampleModal2">
-                                                    Change Service Provider
-                                                </button> --}}
-                                                <!-- Modal -->
-                                                {{-- <div class="modal fade" id="exampleModal2" tabindex="-1"
-                                                     data-backdrop="static"
-                                                     aria-labelledby="exampleModalLabel2" aria-hidden="true">
-                                                    <div class="modal-dialog">
-                                                        <div class="modal-content">
-                                                            <div class="modal-header">
-                                                                <h5 class="modal-title" id="exampleModalLabel">Change
-                                                                    Service
-                                                                    Provider</h5>
-                                                                <button type="button" class="close" data-dismiss="modal"
-                                                                        aria-label="Close">
-                                                                    <span aria-hidden="true">&times;</span>
-                                                                </button>
-                                                            </div>
-                                                            <div class="modal-body">
-                                                                <form action="" id="changeSpForm">
-                                                                    <h5>Current: <span id="showsp"></span></h5>
-                                                                    <div class="form-group">
-                                                                        <label for="prefferedprovider">Select Preffered
-                                                                            Service Provider </label>
-                                                                        <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode" class="form-control form-control-sm">
-                                                                            <option value="" selected disabled>
-                                                                                Select Preferred Service Provider
-                                                                            </option>
-                                                                            @foreach ($serviceProviderList as $provider)
-                                                                                <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
-                                                                            @endforeach
-                                                                        </select>
-                                                                        <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
-                                                                    </div>
-
-                                                                    <div class="form-group">
-                                                                        <label for="spChangeReasonId">Reason</label>
-                                                                        <select name="spChangeReasonId" id="spChangeReasonId" class="form-control form-control-sm">
-                                                                            <option value="" selected disabled>
-                                                                                Select New Service Provider
-                                                                            </option>
-                                                                            @foreach ($spChangeMaster as $change)
-                                                                                <option value="{{ $change->ID }}" code="{{ $change->Code }}">{{ $change->Description }}</option>
-                                                                            @endforeach
-                                                                        </select>
-                                                                        <input type="text" name="spChangeReasonCode" id="spChangeReasonCode" class="d-none">
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label for="spChangeReason">Change
-                                                                            Reason</label>
-                                                                        <textarea name="spChangeReason"
-                                                                                  id="spChangeReason"
-                                                                                  class="form-control form-control-sm"></textarea>
-                                                                    </div>
-                                                                </form>
-
-
-                                                            </div>
-                                                            <div class="modal-footer">
-                                                                <button type="button" id="reset"
-                                                                        class="btn btn-primary">Reset
-                                                                </button>
-                                                                <button type="button" class="btn btn-success"
-                                                                        data-dismiss="modal">Save
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div> --}}
-                                            {{-- @endcan --}}
-                                            @can('change-shipment-service-provider')
-                                                <div class="form-group">
-                                                    {{-- <label for="prefferedprovider">Select Preffered
-                                                        Service Provider </label> --}}
-                                                    <select name="spchangePreferredProviderCode" id="spchangePreferredProviderCode" class="form-control form-control-sm">
-                                                        <option value="" selected disabled>
-                                                            Select Preferred Service Provider
-                                                        </option>
-                                                        @foreach ($serviceProviderList as $provider)
-                                                            <option value="{{ $provider->Code }}" code="{{ $provider->Id }}">{{ $provider->Name }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                    <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
-                                                </div>
-                                            @endcan
-                                        </td>
-                                    </tr>
-                                @endcan
                                 <tr>
-                                    <th>Service Class</th>
+                                    <th>Payment Term</th>
+                                    <td id="paymentTermsTblDisp"></td>
+                                    <th>Shipment Type</th>
+                                    <td id="shipmentTblDisp"> </td>
+                                    <th></th>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <th>Destination Country:Zone</th>
                                     <td>
-                                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
-                                            <select name="serviceClassToggle" id="serviceClassToggle"
-                                                    class="form-control form-control-sm" readonly="true">
-                                                <option value="ECONOMY" selected>ECONOMY</option> {{-- -ExpSaverEO - --}}
-                                            </select>
-                                        @else
-                                            <select name="serviceClassToggle" id="serviceClassToggle"
-                                                    class="form-control form-control-sm">
-                                                <option value="PRIORITY">PRIORITY</option> {{-- -ExpSaver- --}}
-                                                <option value="ECONOMY">ECONOMY</option> {{-- -ExpSaverEO - --}}
-                                            </select>
-                                        @endif
-
-                                        <input type="hidden" name="serviceClass" id="serviceClass">
+                                        <span id="destinationCountryTblDisp"></span> :
+                                        <span id="zoneTblDisp"></span>
                                     </td>
+                                    <th>Chargeable Weight</th>
+                                    <td id="chgWeightTblDisp"></td>
+                                    <td></td>
                                 </tr>
                                 <tr>
-                                    <th>Payment Method</th>
-                                    <td>
-                                        <div class="row">
-                                            <div class="col-sm-12" id="payment_method_col">
-                                                <select name="paymentMethod" id="paymentMethod"
-                                                        class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
-                                                    <option value="" selected disabled></option>
-                                                    {{-- @if ($user->userProfile->AccountType != 'FITUSER') --}}
-                                                    <option value="Account"
-                                                            @if (old('paymentMethod') == 'Account') selected
-                                                        @endif>
-                                                        Account
-                                                    </option>
-                                                    {{-- @endif --}}
+                                    <th>Area Surcharge</th>
+                                    <td id="areaTblSurcharge"></td>
 
-                                                    <option value="Cash" @if (old('paymentMethod') == 'Cash') selected
-                                                        @endif>
-                                                        Cash
-                                                    </option>
-                                                    <option value="Cheque"
-                                                            @if (old('paymentMethod') == 'Cheque') selected
-                                                        @endif>
-                                                        Cheque
-                                                    </option>
-                                                    <option value="M-Pesa"
-                                                            @if (old('paymentMethod') == 'M-Pesa') selected
-                                                        @endif>
-                                                        M-Pesa
-                                                    </option>
-                                                    <option value="Card" @if (old('paymentMethod') == 'Card') selected
-                                                        @endif>
-                                            Card
-                                            </option>
+                                    <th>Declared Value</th>
+                                    <td id="declaredValueTblDisp"></td>
+                                    <th>Insurance Required</th>
+                                    <td id="insuranceRequiredTblDisp"></td>
+                                </tr>
+
+                            </table>
+
+                        </div>
+                        <div class="row p-3 m-2">
+                            <div class="col-md-6">
+                                <div class="shadow-sm bg-body rounded bg-white p-3">
+                                    <div class="text-center">
+                                        <span
+                                            class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Service
+                                            Providers Rates In
+                                            @foreach ($currency as $curr)
+                                                {{ $curr->BaseCurrencyCode }}
+                                            @endforeach
+                                        </span>
+                                    </div>
+
+                                    <div id="service-providers">
+
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <div class="row">
+                                        <div class="col-md-6 d-flex" id="payment_method_col">
+                                            <label for="paymentmethod">Payment Method</label>
+                                            <select name="paymentMethod" id="paymentMethod"
+                                                class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
+                                                <option value="" selected disabled></option>
+                                                {{-- @if ($user->userProfile->AccountType != 'FITUSER') --}}
+                                                <option value="Account" @if (old('paymentMethod') == 'Account') selected @endif>
+                                                    Account
+                                                </option>
+                                                {{-- @endif --}}
+
+                                                <option value="Cash" @if (old('paymentMethod') == 'Cash') selected @endif>
+                                                    Cash
+                                                </option>
+                                                <option value="Cheque" @if (old('paymentMethod') == 'Cheque') selected @endif>
+                                                    Cheque
+                                                </option>
+                                                <option value="M-Pesa" @if (old('paymentMethod') == 'M-Pesa') selected @endif>
+                                                    M-Pesa
+                                                </option>
+                                                <option value="Card" @if (old('paymentMethod') == 'Card') selected @endif>
+                                                    Card
+                                                </option>
                                             </select>
-                            </div>
-                            <div class="col-md-6 d-none" id="mpesa_cold">
-                                {{--
-                                                <!--  Button trigger mpesa-modal --> --}}
-                                <button type="button" class="btn btn-sm p-0 shadow-md" data-toggle="modal"
-                                    data-target="#exampleModal" id="open_mpesa_model">
-                                    <img src="{{ asset('images/lipa_na_mpesa_2.png') }}"
-                                        class="img m-0 border border-success bg-white" alt=""
-                                        style="width: 100%; border-radius:10px; height: auto;">
-                                </button>
-
-                                {{--
-                                                <!-- M-Pesa Modal --> --}}
-                                <div class="modal fade" id="exampleModal" tabindex="-1" data-backdrop="static"
-                                    role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                    <div class="modal-dialog" role="document">
-                                        <div class="modal-content">
-                                            <div class="text-center pt-2">
-                                                <span class="" id="exampleModalLabel"><img
-                                                        src="{{ asset('images/lipa_na_mpesa_2.png') }}"
-                                                        class="img-fluid rounded"
-                                                        style="width: 90%; height:60px; margin: auto;" alt=""></span>
-                                            </div>
-                                            <div class="modal-body pt-2 pb-2">
-                                                <div id="payment_form_status" class="text-center p-2"></div>
-                                                <div id="payment_form">
-                                                    {{-- <form action="" method="post" id="m_pesa_form">
-                                                                        --}}
-                                                    <div class="form-group row">
-                                                        <label for="phoneNo" class="h6 col-md-4 control-label">PHONE
-                                                            NUMBER</label>
-                                                        <div class="col-md-8">
-                                                            <input type="text" name="phoneNo" id="phoneNo"
-                                                                class="form-control form-control-sm" autofocus="autofocus"
-                                                                placeholder="Example 254725338582">
-                                                        </div>
-                                                    </div>
-                                                    <div class="form-group row">
-                                                        <label for="amount" class="h6 col-md-4 control-label">AMOUNT</label>
-                                                        <div class="col-md-8">
-                                                            <input type="text" name="amount_disp" id="amount_disp"
-                                                                value="" class="form-control form-control-sm" disabled>
-                                                            <input type="hidden" name="amount" id="amount"
-                                                                value="" class="form-control form-control-sm">
-                                                        </div>
-                                                    </div>
-                                                    {{--
-                                                                </form> --}}
+                                        </div>
+                                        <div class="col-md-6 d-flex">
+                                            <label for="transactionID">Transaction ID</label>
+                                            <input type="text" class="form-control form-control-sm" name="transactionID"
+                                                value="{{ old('transactionID') }}" id="transactionID" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 d-flex">
+                                        <label for="transactionID">Attachment(s)</label>
+                                        <small class="muted pl-2">
+                                            <a class="addAttachment" type="" style="">
+                                                <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                            </a>
+                                        </small>
+                                        
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="input-group hdtuto control-group lst increment">
+                                            <input type="file" name="attachmentNames[]"
+                                                class="myfrm form-control form-control-sm mr-1">
+                                            <input type="text" name="attachmentDescription[]"
+                                                class="myfrm form-control form-control-sm" placeholder="Description">
+                                        </div>
+                                        <div id="attachClone"></div>
+                                        <div class="clone d-none">
+                                            <div class="hdtuto control-group lst input-group mt-1" style="">
+                                                <input type="file" name="attachmentNames[]"
+                                                    class="myfrm form-control form-control-sm mr-1">
+                                                <input type="text" name="attachmentDescription[]"
+                                                    class="myfrm form-control form-control-sm" placeholder="Description">
+                                                <div class="input-group-btn">
+                                                    <button class="btn btn-danger btn-sm" type="button" style="">
+                                                        <i class="fldemo fa fa-minus"></i> </button>
                                                 </div>
                                             </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-warning btn-sm" data-dismiss="modal"
-                                                    id="close_mpesa_modal"><i class="fa fa-times"></i> Close
-                                                </button>
-                                                <button class="btn btn-success btn-sm" id="process_payment"><i
-                                                        class="fa fa-money"></i>
-                                                    Process
-                                                    Payment
-                                                </button>
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        </td>
-                        </tr>
-                        <tr>
-                            <th>Transaction ID</th>
-                            <td>
-                                <input type="text" class="form-control form-control-sm" name="transactionID"
-                                    value="{{ old('transactionID') }}" id="transactionID" required>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th class="mb-0">Attachment(s)
-                                <small class="muted">
-                                    <a class="addAttachment" type="" style="">
-                                        <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
-                                    </a>
-                                </small>
-                            </th>
-                        </tr>
-                        <tr>
-                            <td id="attachmentDiv" colspan="2">
-                                <div class="input-group hdtuto control-group lst increment">
-                                    <input type="file" name="attachmentNames[]"
-                                        class="myfrm form-control mr-1 form-control-sm">
-                                    <input type="text" name="attachmentDescription[]"
-                                        class="myfrm form-control form-control-sm" placeholder="Description">
-                                    {{-- <div class="input-group-btn">
-                                                <button class="btn btn-success btn-sm" type="button" style="width: 100px;">
-                                                    <i class="fldemo fa fa-plus"></i>Add
-                                                </button>
-                                            </div> --}}
-                                </div>
-                                <div id="attachClone"></div>
-                                <div class="clone d-none ">
-                                    <div class="hdtuto control-group lst input-group mt-1" style="">
-                                        <input type="file" name="attachmentNames[]"
-                                            class="myfrm form-control mr-1 form-control-sm">
-                                        <input type="text" name="attachmentDescription[]"
-                                            class="myfrm form-control form-control-sm" placeholder="Description">
-                                        <div class="input-group-btn">
-                                            <button class="btn btn-danger btn-sm" type="button" style="">
-                                                <i class="fldemo fa fa-minus"></i></button>
+                            <div class="col-md-6">
+                                <div class="pricing card-deck flex-column flex-md-row mb-3">
+                                    <div class="card card-pricing popular shadow text-center px-3 mb-4">
+                                        <span
+                                            class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
+                                            Summary In
+                                            @foreach ($currency as $curr)
+                                                {{ $curr->BaseCurrencyCode }}
+                                            @endforeach
+                                        </span>
+                                        <div class="card-body pt-0">
+                                            <table class="table freight table-md">
+                                                <tr>
+                                                    <td class="text-left">FREIGHT</td>
+                                                    <td>
+                                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                        <span class="float-right freightTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-left">FSC</td>
+                                                    <td>
+                                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                        <span class="float-right fscTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                                {{-- <tr>
+                                                    <td class="text-left">AREA SURCHARGE</td>
+                                                    <td>
+                                                        <span class="float-right surchargeTblDisp"></span>
+                                                    </td>
+                                                </tr> --}}
+                                                <tr>
+                                                    <td class="text-left">INSURANCE</td>
+                                                    <td>
+                                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                        <span class="float-right insuranceVal"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th>SUB TOTAL</th>
+                                                    <td>
+                                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                        <span class="float-right font-weight-bold subTotalTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-left">VAT</td>
+                                                    <td>
+                                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                                        <span class="float-right vatTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th>TOTAL</th>
+                                                    <td>
+                                                        {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
+                                                        <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr id="bankTr" class="d-none">
+                                                    <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="float-right  cardChargeTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-left">ROUND</td>
+                                                    <td>
+                                                        <span class="float-right  roundTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                                    <td style="font-size:18px">
+                                                        <b>
+                                                            @foreach ($currency as $curr)
+                                                                {{ $curr->BaseCurrencyCode }}
+                                                            @endforeach
+                                                        </b> <span
+                                                            class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                                    </td>
+                                                </tr>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
-                            </td>
-                        </tr>
-                        </table>
-                    </div>
-                    {{-- /end of left column --}}
-                    {{-- right column --}}
-                    <div class="col-md-6">
-                        <div class="pricing card-deck flex-column flex-md-row mb-3">
-                            <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">
-                                    Payment Summary In
-                                    @foreach ($currency as $curr)
-                                        {{ $curr->BaseCurrencyCode }}
-                                    @endforeach
-                                </span>
-                                <div class="card-body pt-0 table-responsive">
-                                    <table class="table freight table-md display responsive">
-                                        <tr>
-                                            <td class="text-left">FREIGHT</td>
-                                            <td>
-                                                {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                <span class="float-right freightTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-left">FSC</td>
-                                            <td>
-                                                {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                <span class="float-right fscTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-left">AREA SURCHARGE</td>
-                                            <td>
-                                                <span class="float-right surchargeTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-left">INSURANCE</td>
-                                            <td>
-                                                {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                <span class="float-right insuranceVal"></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>SUB TOTAL</th>
-                                            <td>
-                                                {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                <span class="float-right font-weight-bold subTotalTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-left">VAT</td>
-                                            <td>
-                                                {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                <span class="float-right vatTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>TOTAL</th>
-                                            <td>
-                                                {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
-                                                <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                        <tr id="bankTr" class="d-none">
-                                            <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span>
-                                            </td>
-                                            <td>
-                                                <span class="float-right  cardChargeTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-left">ROUND</td>
-                                            <td>
-                                                <span class="float-right  roundTblDisp"></span>
-                                            </td>
-                                        </tr>
-
-                                        <tr style="font-size:18px">
-                                            <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
-                                            <td style="font-size:18px">
-                                                <b>
-
-                                                        @foreach($currency as $curr)
-                                                        {{ $curr->BaseCurrencyCode }}
-                                                        @endforeach
-                                                </b>
-                                                 <span
-                                                    class="float-right font-weight-bold totalAmntroundTblDisp"></span>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </div>
                             </div>
+
                         </div>
                     </div>
-                    {{-- end of right column --}}
                 </div>
-                {{-- /end of outer row --}}
+                {{-- end of right column --}}
+            </div>
+            {{-- /end of outer row --}}
 
             </div>
             </div>
             </div>
         </form>
     @endsection
-@section('styles')
-    <style>
-        .freight th {
-            text-align: left;
-        }
+    @section('styles')
+        <style>
+            .freight th {
+                text-align: left;
+            }
 
-        .num_input {
-            text-align: right;
-        }
+            .num_input {
+                text-align: right;
+            }
 
-        .scroll {
-            max-height: 500px;
-            overflow-y: auto;
-        }
-    </style>
-    <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
-        type="text/css" />
-    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-@endsection
-@section('scripts')
-    <script>
-        window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
-        window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
-    </script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+            .scroll {
+                max-height: 500px;
+                overflow-y: auto;
+            }
+        </style>
+        <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
+            type="text/css" />
+        <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    @endsection
+    @section('scripts')
+        <script>
+            window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
+            window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
+        </script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
-    </script>
-    <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
-    <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
-    <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
-    <script>
-        let oldPackages = {!! json_encode(old('packages') ?? []) !!};
-        let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
+        <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
+        </script>
+        <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
+        <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
+        <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
+        <script>
+            let oldPackages = {!! json_encode(old('packages') ?? []) !!};
+            let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
 
-        if (oldPackages.length > 0) {
-            packages = JSON.parse(oldPackages);
-            let pkg_sum = JSON.parse(oldPackageSummary);
-            // totalChargeableWeight = pkg_sum[0].totalChargeableWeight;
-            // disable require
-            $('#packageWeight').removeAttr('required')
-            createPackageUI(packages);
-            packageSummary();
-        } else {
-            $('#packageWeight').attr('required', true)
+            if (oldPackages.length > 0) {
+                packages = JSON.parse(oldPackages);
+                let pkg_sum = JSON.parse(oldPackageSummary);
+                // totalChargeableWeight = pkg_sum[0].totalChargeableWeight;
+                // disable require
+                $('#packageWeight').removeAttr('required')
+                createPackageUI(packages);
+                packageSummary();
+            } else {
+                $('#packageWeight').attr('required', true)
 
-        }
-
-
-        $('#reset').click(function() {
-            $('#spchangePreferredProviderCode').prop("selectedIndex", 0);
-            $('#spchangePreferredProviderID').val('');
-            $('#spChangeReasonCode').val('');
-            $('#spChangeReasonId').prop("selectedIndex", 0);
-            $('#spChangeReason').val('');
-        });
-
-        $('#sp_change').click(function(e) {
-            e.preventDefault();
-            let selected_sp = $('#selectedsp').text();
-            let val_ch = $(this).val();
-
-            //
-            $('#showsp').text(selected_sp);
-
-            // loop through the options remove the one that is current
-            // $("#spchangePreferredProviderCode option").each(function (i) {
-            //     if (val_ch == selected_sp) {
-            //         $("#spchangePreferredProviderCode option[value='" + val_ch + "']").remove();
-            //     }
-            // });
-        });
-
-        $('#spchangePreferredProviderCode').change(function() {
-            let code = $('#spchangePreferredProviderCode option:selected').attr('code');
-            $('#spchangePreferredProviderID').val(code);
-            $('#selectedsp').text($(this).val());
-        });
-
-        $('#spChangeReasonId').change(function() {
-            let code = $('#spChangeReasonId option:selected').attr('code');
-            $('#spChangeReasonCode').val(code);
-        });
-
-        /*$('#chargeableWeight').val($('#packageWeight').val());
-            $("input:select[name='shipFromProvinceState']")*/
-        packages = ({!! json_encode(isset($product_details) ? $product_details : []) !!});
-
-        ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
-
-        if (ServiceType == 'Local' || ServiceType == 'LocalD') {
-            /*rename shipto select to shipToCountryOrTerritoryLocal*/
-            $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
-
-            /*set shipto destination code on country code*/
-            let shipTo = $('[name="shipToCountryOrTerritoryLocal"] option:selected');
-
-            $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
-            $("#shipToCountryID").val(shipTo.attr('id'));
-            $("#shipToCountryCode").val(shipTo.attr('code'));
+            }
 
 
-            $(".shipFromProvinceStateLocal").on('change', function() {
-                $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
-                $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
+            $('#reset').click(function() {
+                $('#spchangePreferredProviderCode').prop("selectedIndex", 0);
+                $('#spchangePreferredProviderID').val('');
+                $('#spChangeReasonCode').val('');
+                $('#spChangeReasonId').prop("selectedIndex", 0);
+                $('#spChangeReason').val('');
             });
 
-            $(".shipToProvinceState").on('change', function() {
-                $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
-                $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
-            });
-        }
-        let searchResults = [];
+            $('#sp_change').click(function(e) {
+                e.preventDefault();
+                let selected_sp = $('#selectedsp').text();
+                let val_ch = $(this).val();
 
-        $("#searchCompanyNameButton").on('click', function() {
-            let search = $('#searchCompanyName').val();
-            $('#searchModalResults').empty();
-            $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
-            $.ajax({
-                url: '/getCompanyData',
-                type: 'POST',
-                dataType: 'json',
-                data: {
-                    'query': search,
-                    'UPSShipFromCode': $('#shippersAccountNumber').val(),
-                    'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
-                        'Local',
-                    "_token": "{{ csrf_token() }}",
-                },
-                success: function(response) {
-                    $('#searchModalResults').empty();
-                    searchResults = [];
-                    if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
-                        response.forEach(function(currentValue, index, arr) {
-                            $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
+                //
+                $('#showsp').text(selected_sp);
+
+                // loop through the options remove the one that is current
+                // $("#spchangePreferredProviderCode option").each(function (i) {
+                //     if (val_ch == selected_sp) {
+                //         $("#spchangePreferredProviderCode option[value='" + val_ch + "']").remove();
+                //     }
+                // });
+            });
+
+            $('#spchangePreferredProviderCode').change(function() {
+                let code = $('#spchangePreferredProviderCode option:selected').attr('code');
+                $('#spchangePreferredProviderID').val(code);
+                $('#selectedsp').text($(this).val());
+            });
+
+            $('#spChangeReasonId').change(function() {
+                let code = $('#spChangeReasonId option:selected').attr('code');
+                $('#spChangeReasonCode').val(code);
+            });
+
+            /*$('#chargeableWeight').val($('#packageWeight').val());
+                $("input:select[name='shipFromProvinceState']")*/
+            packages = ({!! json_encode(isset($product_details) ? $product_details : []) !!});
+
+            ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
+
+            if (ServiceType == 'Local' || ServiceType == 'LocalD') {
+                /*rename shipto select to shipToCountryOrTerritoryLocal*/
+                $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
+
+                /*set shipto destination code on country code*/
+                let shipTo = $('[name="shipToCountryOrTerritoryLocal"] option:selected');
+
+                $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
+                $("#shipToCountryID").val(shipTo.attr('id'));
+                $("#shipToCountryCode").val(shipTo.attr('code'));
+
+
+                $(".shipFromProvinceStateLocal").on('change', function() {
+                    $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
+                    $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
+                });
+
+                $(".shipToProvinceState").on('change', function() {
+                    $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
+                    $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
+                });
+            }
+            let searchResults = [];
+
+            $("#searchCompanyNameButton").on('click', function() {
+                let search = $('#searchCompanyName').val();
+                $('#searchModalResults').empty();
+                $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
+                $.ajax({
+                    url: '/getCompanyData',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        'query': search,
+                        'UPSShipFromCode': $('#shippersAccountNumber').val(),
+                        'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
+                            'Local',
+                        "_token": "{{ csrf_token() }}",
+                    },
+                    success: function(response) {
+                        $('#searchModalResults').empty();
+                        searchResults = [];
+                        if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
+                            response.forEach(function(currentValue, index, arr) {
+                                $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
                                                             <span class="card card-sm card-body p-1 mb-1">
                                                                 ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
                                                             </span>
                                                         </a>`);
-                            currentValue.index = index;
-                            searchResults.push(currentValue);
-                        });
-                    } else {
-                        $('#searchModalResults').empty();
-                        $('#searchModalResults').append(
-                            '<div class="alert alert-info">Company Name Not Found.</div>');
-                    }
-                },
-                error: function(error) {
-                    console.error(error);
-                }
-            });
-        });
-
-        function searchIndex(id) {
-            let searchIndexVal = searchResults[id];
-            /**console.log(searchIndexVal);
-             FIXME: clear the input fields*/
-            /*fill the input values*/
-            $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
-            $('#shipToName').val(searchIndexVal.CompanyName);
-            $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
-            $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
-            $('#shipToAttentionName').val(searchIndexVal.ShipFromAttentionName);
-            $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
-
-            $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
-            $('#shipToProvinceState').val(searchIndexVal.Province);
-            $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
-            $('#shipToCity').val(searchIndexVal.City);
-            $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
-            $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
-            $('#shipToCountryCode').val(searchIndexVal.CountryCode);
-            $('#shipToCountryId').val(searchIndexVal.CountryID);
-            $('#shipToEmail').val(searchIndexVal.ContractEmailID);
-
-
-            $('#modalBtnClose').trigger('click');
-        }
-
-        /** MULTI PACKAGE MODULE*/
-        $('#addPackage').click(function(e) {
-            e.preventDefault();
-            addPackage();
-        });
-
-        /*Package Type on change function*/
-        $('#packageType').on('change', function(e) {
-            let packageType = $(this).val();
-
-            if (packages.length >= 1) {
-                swal({
-                    title: "Alert !!",
-                    text: "All Current Package(s) will be lost. !",
-                    icon: "warning",
-                    dangerMode: true,
-                    buttons: ['Cancel', 'Clear']
-                }).then((loosePakcages) => {
-                    if (!loosePakcages) {
-                        return false;
-                    } else {
-                        /**set package type name on change*/
-                        let val = $(this).text();
-                        $('#packageTypeName').val(val);
-                        /*Empty the package and the summary */
-                        packages = [];
-                        package_summary = [];
-                        /**/
-                        clearPackageSummary();
-                        /*Letter*/
-                        if (packageType == '01') {
-                            $('#addPackage').hide(2000); /*Hide add package*/
-                            /*disable quantity, length, width, height, default to zero*/
-                            $('#packageQuantity').val('1').attr('readonly', 'true');
-                            $('#packageLength').val('0.00').attr('readonly', 'true');
-                            $('#packageWidth').val('0.00').attr('readonly', 'true');
-                            $('#packageHeight').val('0.00').attr('readonly', 'true');
-                            $('#packageWeight').val('0.00');
-                            $('#volumetricWeight').val('0.000');
-                            $('#chargeableWeight').val('0.00');
-                            $('#declaredValueForCarriage').val('0.00');
-                            $('#chgWeightTblDisp').text('0.0 KGS');
+                                currentValue.index = index;
+                                searchResults.push(currentValue);
+                            });
                         } else {
-                            $('#addPackage').show(); /*Show add package button*/
-                            $('#packageQuantity').val('1').removeAttr('readonly');
-                            $('#packageLength').val('0.00').removeAttr('readonly');
-                            $('#packageWidth').val('0.00').removeAttr('readonly');
-                            $('#packageHeight').val('0.00').removeAttr('readonly');
-                            $('#packageWeight').val('0.00');
-                            $('#volumetricWeight').val('0.000');
-                            $('#chargeableWeight').val('0.00');
-                            $('#declaredValueForCarriage').val('0.00');
-                            $('#chgWeightTblDisp').text('0.0 KGS');
+                            $('#searchModalResults').empty();
+                            $('#searchModalResults').append(
+                                '<div class="alert alert-info">Company Name Not Found.</div>');
                         }
-                        /**empty the shown packages */
-                        $('#displayPackages').empty();
+                    },
+                    error: function(error) {
+                        console.error(error);
                     }
                 });
-            } else {
-                if (packageType == '01') {
-                    $('#addPackage').hide(2000);
-                    $('#packageQuantity').val('1').attr('readonly', 'true');
-                    $('#packageLength').val('0.00').attr('readonly', 'true');
-                    $('#packageWidth').val('0.00').attr('readonly', 'true');
-                    $('#packageHeight').val('0.00').attr('readonly', 'true');
-                    $('#packageWeight').val('0.50');
-                    $('#volumetricWeight').val('0.000');
-                    $('#chargeableWeight').val('0.50');
-                    $('#declaredValueForCarriage').val('0.00');
-                    $('#chgWeightTblDisp').text('0.0 KGS');
+            });
+
+            function searchIndex(id) {
+                let searchIndexVal = searchResults[id];
+                /**console.log(searchIndexVal);
+                 FIXME: clear the input fields*/
+                /*fill the input values*/
+                $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
+                $('#shipToName').val(searchIndexVal.CompanyName);
+                $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
+                $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
+                $('#shipToAttentionName').val(searchIndexVal.ShipFromAttentionName);
+                $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
+
+                $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
+                $('#shipToProvinceState').val(searchIndexVal.Province);
+                $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
+                $('#shipToCity').val(searchIndexVal.City);
+                $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
+                $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
+                $('#shipToCountryCode').val(searchIndexVal.CountryCode);
+                $('#shipToCountryId').val(searchIndexVal.CountryID);
+                $('#shipToEmail').val(searchIndexVal.ContractEmailID);
+
+
+                $('#modalBtnClose').trigger('click');
+            }
+
+            /** MULTI PACKAGE MODULE*/
+            $('#addPackage').click(function(e) {
+                e.preventDefault();
+                addPackage();
+            });
+
+            /*Package Type on change function*/
+            $('#packageType').on('change', function(e) {
+                let packageType = $(this).val();
+
+                if (packages.length >= 1) {
+                    swal({
+                        title: "Alert !!",
+                        text: "All Current Package(s) will be lost. !",
+                        icon: "warning",
+                        dangerMode: true,
+                        buttons: ['Cancel', 'Clear']
+                    }).then((loosePakcages) => {
+                        if (!loosePakcages) {
+                            return false;
+                        } else {
+                            /**set package type name on change*/
+                            let val = $(this).text();
+                            $('#packageTypeName').val(val);
+                            /*Empty the package and the summary */
+                            packages = [];
+                            package_summary = [];
+                            /**/
+                            clearPackageSummary();
+                            /*Letter*/
+                            if (packageType == '01') {
+                                $('#addPackage').hide(2000); /*Hide add package*/
+                                /*disable quantity, length, width, height, default to zero*/
+                                $('#packageQuantity').val('1').attr('readonly', 'true');
+                                $('#packageLength').val('0.00').attr('readonly', 'true');
+                                $('#packageWidth').val('0.00').attr('readonly', 'true');
+                                $('#packageHeight').val('0.00').attr('readonly', 'true');
+                                $('#packageWeight').val('0.00');
+                                $('#volumetricWeight').val('0.000');
+                                $('#chargeableWeight').val('0.00');
+                                $('#declaredValueForCarriage').val('0.00');
+                                $('#chgWeightTblDisp').text('0.0 KGS');
+                            } else {
+                                $('#addPackage').show(); /*Show add package button*/
+                                $('#packageQuantity').val('1').removeAttr('readonly');
+                                $('#packageLength').val('0.00').removeAttr('readonly');
+                                $('#packageWidth').val('0.00').removeAttr('readonly');
+                                $('#packageHeight').val('0.00').removeAttr('readonly');
+                                $('#packageWeight').val('0.00');
+                                $('#volumetricWeight').val('0.000');
+                                $('#chargeableWeight').val('0.00');
+                                $('#declaredValueForCarriage').val('0.00');
+                                $('#chgWeightTblDisp').text('0.0 KGS');
+                            }
+                            /**empty the shown packages */
+                            $('#displayPackages').empty();
+                        }
+                    });
                 } else {
-                    $('#addPackage').show();
-                    $('#packageQuantity').removeAttr('readonly');
-                    $('#packageLength').removeAttr('readonly');
-                    $('#packageWidth').removeAttr('readonly');
-                    $('#packageHeight').removeAttr('readonly');
-                    // $('#packageWeight').val('0.00');
-                    // $('#volumetricWeight').val('0.000');
-                    // $('#chargeableWeight').val('0.00');
-                    // $('#declaredValueForCarriage').val('0.00');
-                    // $('#chgWeightTblDisp').text('0.0 KGS');
+                    if (packageType == '01') {
+                        $('#addPackage').hide(2000);
+                        $('#packageQuantity').val('1').attr('readonly', 'true');
+                        $('#packageLength').val('0.00').attr('readonly', 'true');
+                        $('#packageWidth').val('0.00').attr('readonly', 'true');
+                        $('#packageHeight').val('0.00').attr('readonly', 'true');
+                        $('#packageWeight').val('0.50');
+                        $('#volumetricWeight').val('0.000');
+                        $('#chargeableWeight').val('0.50');
+                        $('#declaredValueForCarriage').val('0.00');
+                        $('#chgWeightTblDisp').text('0.0 KGS');
+                    } else {
+                        $('#addPackage').show();
+                        $('#packageQuantity').removeAttr('readonly');
+                        $('#packageLength').removeAttr('readonly');
+                        $('#packageWidth').removeAttr('readonly');
+                        $('#packageHeight').removeAttr('readonly');
+                        // $('#packageWeight').val('0.00');
+                        // $('#volumetricWeight').val('0.000');
+                        // $('#chargeableWeight').val('0.00');
+                        // $('#declaredValueForCarriage').val('0.00');
+                        // $('#chgWeightTblDisp').text('0.0 KGS');
+                    }
                 }
-            }
 
-        });
+            });
 
-        /*Append packages*/
-        $('form').on('submit', function() {
-            let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
-            let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
-                oldPackageSummary;
+            /*Append packages*/
+            $('form').on('submit', function() {
+                let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
+                let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
+                    oldPackageSummary;
 
-            $("<input>").attr({
-                'type': 'hidden',
-                'name': 'packages'
-            }).val(stringPackages).appendTo(this);
+                $("<input>").attr({
+                    'type': 'hidden',
+                    'name': 'packages'
+                }).val(stringPackages).appendTo(this);
 
-            $("<input>").attr({
-                'type': 'hidden',
-                'name': 'packageSummary'
-            }).val(string_package_summary).appendTo(this);
-        });
+                $("<input>").attr({
+                    'type': 'hidden',
+                    'name': 'packageSummary'
+                }).val(string_package_summary).appendTo(this);
+            });
 
-        /**? get user's bank charges*/
-        let bank_charges = `{{ $user->bankCharges() }}`;
-
-
-        /* $('#paymentMethod').on('change', function() {
-             Clear the transaction id val
-                $('#transactionID').val('');*/
-        /*Get the transaction more choice
-            choice = $(this).val();
-
-            if(choice == "Card") {
-                processTransactionCharges();
-            }else if(choice == "Account"){
-                $('#transactionID').val($('#shippersAccountNumber').text());
-            }else{
-                reverseTransactionCharges();
-            }
-        });*/
+            /**? get user's bank charges*/
+            let bank_charges = `{{ $user->bankCharges() }}`;
 
 
-        let init = 1;
-        let max_fields = 3;
-        $(".addAttachment").click(function() {
-            var lsthmtl = $(".clone").html();
-            if (init < max_fields) {
-                $("#attachClone").before(lsthmtl);
-                init++;
-            } else {
-                alert('Maximum File Attachment Reached.');
-            }
-        });
+            /* $('#paymentMethod').on('change', function() {
+                 Clear the transaction id val
+                    $('#transactionID').val('');*/
+            /*Get the transaction more choice
+                choice = $(this).val();
 
-        $("body").on("click", ".btn-danger", function() {
-            $(this).parents(".hdtuto").remove();
-            init--;
-        });
+                if(choice == "Card") {
+                    processTransactionCharges();
+                }else if(choice == "Account"){
+                    $('#transactionID').val($('#shippersAccountNumber').text());
+                }else{
+                    reverseTransactionCharges();
+                }
+            });*/
 
-        $(".tab-content").css("overflow", "visible"); /**/
-        $("#step-3").css("overflow", "visible"); /**/
-    </script>
-@endsection
+
+            let init = 1;
+            let max_fields = 3;
+            $(".addAttachment").click(function() {
+                var lsthmtl = $(".clone").html();
+                if (init < max_fields) {
+                    $("#attachClone").before(lsthmtl);
+                    init++;
+                } else {
+                    alert('Maximum File Attachment Reached.');
+                }
+            });
+
+            $("body").on("click", ".btn-danger", function() {
+                $(this).parents(".hdtuto").remove();
+                init--;
+            });
+
+            $(".tab-content").css("overflow", "visible"); /**/
+            $("#step-3").css("overflow", "visible"); /**/
+        </script>
+    @endsection
