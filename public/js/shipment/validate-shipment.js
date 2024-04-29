@@ -1270,34 +1270,34 @@ $(() => {
         return get_fit_express_rates(data);
     }
 
-    $("#serviceClassToggle").on("change", function () {
-        let sct = $(this).val();
+    // $("#serviceClassToggle").on("change", function () {
+    //     let sct = $(this).val();
 
-        let svc = getServiceClass(sct);
+    //     let svc = getServiceClass(sct);
 
-        console.log(svc);
+    //     console.log(svc);
 
-        $("#serviceClass").val(svc);
+    //     $("#serviceClass").val(svc);
 
-        data.ServiceClass = svc;
+    //     data.ServiceClass = svc;
 
-        $("#smartwizard").smartWizard("loader", "show");
+    //     $("#smartwizard").smartWizard("loader", "show");
 
-        // packageSummary();
-        return get_fit_express_rates(data);
-        // if (!rate_results) {
-        //     $('#serviceClassToggle').val(svc_old);
-        //     $('#serviceClass').val(svc_old);
-        //     data.ServiceClass = svc_old;
-        // }else{
-        //     svc_old = sct;
-        //     svc = sct;
-        // }
-    });
+    //     // packageSummary();
+    //     return get_fit_express_rates(data);
+    //     // if (!rate_results) {
+    //     //     $('#serviceClassToggle').val(svc_old);
+    //     //     $('#serviceClass').val(svc_old);
+    //     //     data.ServiceClass = svc_old;
+    //     // }else{
+    //     //     svc_old = sct;
+    //     //     svc = sct;
+    //     // }
+    // });
 
     function getServiceClass(prio_eco) {
         let sc = null;
-
+        console.log("SClass:" + prio_eco);
         let pt = $("#packageType").val();
 
         if (pt == "01" && prio_eco == "PRIORITY") {
@@ -1353,10 +1353,12 @@ $(() => {
                         html +=
                             '<div class="form-check d-flex align-items-center">';
                         html +=
-                            '<input class="form-check-input" type="radio" name="service_provider" value="' +
+                            '<input class="form-check-input" type="radio" name="spchangePreferredProviderCode" value="' +
                             provider.ServiceProviderCode +
                             "\" data-details='" +
                             JSON.stringify(provider) +
+                            "' data-serviceclass='" +
+                            provider.ServiceClass +
                             "'>";
 
                         html +=
@@ -1374,11 +1376,20 @@ $(() => {
                     });
                     $("#service-providers").html(html);
 
-                    // Add event listener to radio buttons
-                    $('input[name="service_provider"]').change(function () {
-                        let details = JSON.parse($(this).attr("data-details"));
-                        populateDetailsTable(details);
-                    });
+                    $('input[name="spchangePreferredProviderCode"]').change(
+                        function () {
+                            let details = JSON.parse(
+                                $(this).attr("data-details")
+                            );
+                            let serviceClass =
+                                $(this).attr("data-serviceclass");
+
+                            populateDetailsTable(details, serviceClass);
+                            // Call getServiceClass with the service class
+                            let serviceClassForPackage =
+                                getServiceClass(serviceClass);
+                        }
+                    );
                 }
             },
             error: function (err) {
@@ -1387,8 +1398,8 @@ $(() => {
         });
     }
 
-    // Function to populate details table
-    function populateDetailsTable(details) {
+    //Function to populate details table
+    function populateDetailsTable(details, serviceClass) {
         $(".freightTblDisp").text(details.FRT);
         $(".fscTblDisp").text(details.FSC);
 
@@ -1403,7 +1414,7 @@ $(() => {
 
         $(".totalAmntroundTblDisp").text(details.TotalPayable);
     }
-
+    
     /* Initialize the showStep event*/
     $("#smartwizard").on(
         "showStep",

@@ -1067,6 +1067,7 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        {{-- <input type="hidden" name="serviceClass" id="serviceClass"> --}}
                                     </div>
                                 </div>
                             </div>

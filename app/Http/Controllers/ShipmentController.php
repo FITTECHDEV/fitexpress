@@ -311,7 +311,7 @@ class ShipmentController extends Controller
         // init packages and summary
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-        
+        // dd($packages, $packageSummary);
         try {
             $shipinfoID = Str::uuid();
 
@@ -1889,7 +1889,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-        //         dd($request->all(),$shipment);
+                // dd($request->all(),$shipment);
         $authUser = Auth::user();
 
         // Authorization
