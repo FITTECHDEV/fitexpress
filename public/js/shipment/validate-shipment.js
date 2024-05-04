@@ -256,7 +256,7 @@ function packageSummary() {
         // By Amay - 23-11-2023 replace getDocumentType --> getServiceClass
         docType: ServiceType.startsWith("Local")
             ? ["ExpSaverO", ""]
-            : getDocumentType(totalChargeableWeight),
+            : getDocumentType(totalChargeableWeight, serviceClass),
         //'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
     });
     console.log(package_summary);
@@ -574,9 +574,10 @@ function reverseTransactionCharges() {
  * @param pkgWeight
  * @returns {string[]}
  */
-function getDocumentType(pkgWeight) {
+function getDocumentType(pkgWeight, serviceClass) {
     let packageType = $("#packageType option:selected").val();
-    let prio_eco = $("#serviceClassToggle option:selected").val();
+    // let prio_eco = $("#serviceClassToggle option:selected").val();
+    let prio_eco = serviceClass;
 
     if (packageType == "01" && prio_eco == "PRIORITY") {
         // letter & priority
@@ -1375,6 +1376,13 @@ $(() => {
                         html += "</div>";
                     });
                     $("#service-providers").html(html);
+                    $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
+                    $('#accountNo').val($('#shippersAccountNumber').val());
+                    $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
+
+                    // $('#documentType').val(getDocumentType(wt)[1]);
+
+                    // $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
 
                     $('input[name="spchangePreferredProviderCode"]').change(
                         function () {
@@ -1388,6 +1396,10 @@ $(() => {
                             // Call getServiceClass with the service class
                             let serviceClassForPackage =
                                 getServiceClass(serviceClass);
+                            let serviceClassForDoc = getDocumentType(
+                                totalPackageWeight,
+                                serviceClass
+                            );
                         }
                     );
                 }
@@ -1411,10 +1423,11 @@ $(() => {
         $(".totalPayableTblDisp").text(details.Total);
 
         $(".roundTblDisp").text(details.RoundOff);
-
         $(".totalAmntroundTblDisp").text(details.TotalPayable);
+        $('#freight').text(details.FRT);
+        $('#fsc').text(details.FSC);
+        
     }
-    
     /* Initialize the showStep event*/
     $("#smartwizard").on(
         "showStep",
