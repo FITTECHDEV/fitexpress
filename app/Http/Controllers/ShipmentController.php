@@ -3152,7 +3152,7 @@ class ShipmentController extends Controller
             } else {
                 $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
             }
-            return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
+            return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
 
         }
     }
