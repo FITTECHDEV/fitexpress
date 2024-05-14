@@ -302,6 +302,7 @@ class ShipmentController extends Controller
                 "chargeableWeight" => "",
                 "referenceTwo" => "",
                 "vat" => "",
+                "hsCode" => "",
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
@@ -386,6 +387,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
+                    $fitExpressProductDetails->HSCode = $package->hsCode;
                     $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
@@ -1049,7 +1051,8 @@ class ShipmentController extends Controller
 
         return view(
             'shipment.create-shipment',
-            compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'currency', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
+            compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'currency', 'countries', 'user',
+            'currencies', 'shipperCountry', 'shipmentConfig')
         );
     }
 
@@ -2085,6 +2088,7 @@ class ShipmentController extends Controller
                 "chargeableWeight" => "",
                 "referenceTwo" => "",
                 "vat" => "",
+                "hsCode" => "",
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
@@ -2115,8 +2119,8 @@ class ShipmentController extends Controller
 
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-
-
+        // dd($packageSummary);
+        // dd($packages);
         try {
             $full_name = $authUser->FirstName . " " . $authUser->LastName;
             DB::beginTransaction();
@@ -2187,7 +2191,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
-
+                    $fitExpressProductDetails->HSCode = $package->hsCode;
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
@@ -2221,6 +2225,7 @@ class ShipmentController extends Controller
                         'ProductInsuranceRequired' => $package->isInsured,
                         'ProductReferenceNo1' => $package->referenceOne,
                         'ProductReferenceNo2' => $package->referenceTwo,
+                        // 'HSCode' => $package->hsCode,
                         'IsUpsExpressEnvelope' => 0,
                         'IsAllPackageofSameSize' => 0,
                         'IsOnlyDocuments' => 0,
@@ -2695,6 +2700,7 @@ class ShipmentController extends Controller
                 'DeclaredValueCurr',
                 'UOMWeight',
                 'UOMDimensions',
+                'HSCode',
                 'PackageTrackingNo'
             ])->get();
 
@@ -3062,7 +3068,6 @@ class ShipmentController extends Controller
         ];
 
         $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
-        // dd($response);
         // Check for HTTP request success
         if ($response->successful()) {
             $responseData = $response->json();
@@ -3128,7 +3133,7 @@ class ShipmentController extends Controller
                 if (isset($responseData['detail']) && $responseData['detail'] === 'Product Code Not Matched!') {
                     $errorMessage = $responseData['detail'];
                 } else {
-                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
+                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
                 }
                 return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
             }
@@ -3150,7 +3155,7 @@ class ShipmentController extends Controller
                 $errorDetails = array_unique($errorDetails);
                 $errorMessage = implode("; ", $errorDetails);
             } else {
-                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
+                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
             }
             return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
 
@@ -4686,6 +4691,7 @@ class ShipmentController extends Controller
             $waybillID = \request()->waybillID;
             $response = DB::table('FIT_ExpressShipmentInfo')
                 ->where('UPSShipmentNo', $waybillID)->exists();
+                // dd($response);
             if ($response) {
                 return response()->json([false, 'Waybill Already Exists !!']);
             } else {

@@ -817,18 +817,26 @@
                                                     </div>
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col-md-6">
+                                                    <div class="col-md-4">
                                                         <div class="form-group">
-                                                            <label for="volumetricWeight">Package Volumetric Weight</label>
+                                                            <label for="volumetricWeight">HSCode</label>
+                                                            <input type="text"
+                                                                name="HSCode" id="hsCode"
+                                                                class="form-control form-control-sm @error('hsCode') is-invalid @enderror text-right">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label for="volumetricWeight">PackageVolumetricWeight</label>
                                                             <input type="text" readonly="readonly"
                                                                 name="volumetricWeight" id="volumetricWeight"
                                                                 value="0.0000"
                                                                 class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-6">
+                                                    <div class="col-md-4">
                                                         <div class="form-group">
-                                                            <label for="chargeableWeight">Package Chargeable Weight</label>
+                                                            <label for="chargeableWeight">PackageChargeableWeight</label>
                                                             <input type="text" readonly="readonly"
                                                                 name="chargeableWeight" id="chargeableWeight"
                                                                 value="0.00"
@@ -1028,12 +1036,12 @@
                                                         </option>
                                                     @endforeach
                                                 </select>
-                                                
+
                                             <input type="text" name="spchangePreferredProviderID" id="spchangePreferredProviderID" class="d-none">
                                         </div>
                                     @endcan
                                     </div>
-                                    
+
                                 </td>
                             </tr>
                             @endcan

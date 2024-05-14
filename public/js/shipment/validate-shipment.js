@@ -45,8 +45,9 @@ function addPackage() {
             'referenceTwo': $('#referenceTwo').val() || '', // Provide a default value (empty string) if NaN
             'volumetricWeight': parseFloat(parseFloat($('#volumetricWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
             'chargeableWeight': parseFloat(parseFloat($('#chargeableWeight').val()) || 0).toFixed(3), // Provide a default value (0) if NaN
+            'hsCode': $('#hsCode').val() || '',
         };
-
+        console.log(package);
         for (let index = 0; index < identiclePackages; index++) {
             packages.push(package);
         }
@@ -68,7 +69,7 @@ function addPackage() {
  * @param pkg_array_id
  */
 function updatePackage(pkg_array_id) {
-    /* console.log('updating'); */
+    console.log('updating');
     let validPackage = validatePackge();
     if (validPackage) {
         let package_id = $('#packageId').val() ?? '';
@@ -93,7 +94,9 @@ function updatePackage(pkg_array_id) {
             'referenceTwo': $('#referenceTwo').val(),
             'volumetricWeight': Number($('#volumetricWeight').val()).toFixed(4),
             'chargeableWeight': Number($('#chargeableWeight').val()).toFixed(2),
+            'hsCode': $('#hsCode').val() || '',
         };
+        console.log("Package:- " + package);
         if (packages.length >= 1 && $('#packageType').val() == '01') {
             swal({
                 title: 'Waring !!',
@@ -290,6 +293,7 @@ function editPackage(pkg_id) {
             let volWeight = (editPackage.packageLength * editPackage.packageWidth * editPackage.packageHeight) / 5000;
             $('#volumetricWeight').val(volWeight);
             $('#chargeableWeight').val((volWeight > editPackage.packageWeight) ? volWeight : editPackage.packageWeight);
+            $('#hsCode').val(editPackage.hsCode);
 
             /*Remove package from the array because it will be pushed again*/
             packages.splice(pkg_id, 1);
@@ -398,6 +402,7 @@ function clearPackageSummary() {
     $('#referenceTwo').val('');
     $('#volumetricWeight').val(0.00);
     $('#chargeableWeight').val(0.00);
+    $('#hsCode').val('');
 }
 
 /*Format Currency*/
@@ -1527,6 +1532,7 @@ $(() => {
         let packageLength = $('#packageLength');
         let packageWidth = $('#packageWidth');
         let packageHeight = $('#packageHeight');
+        let hsCode = $('#hsCode');
 
         /* package quantity */
         if (packageTypeVal.val().length == 0 || packageTypeVal.val() == '') {
