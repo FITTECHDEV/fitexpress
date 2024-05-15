@@ -982,6 +982,7 @@ class ShipmentController extends Controller
     public function create($serviceType)
     {
 
+
         //session()->forget('packages');
 
         $waybillNo = \request()->get('waybillno');
@@ -1015,8 +1016,21 @@ class ShipmentController extends Controller
 
         // get all local locations
         $localLocations = [];
+        // if ($serviceType != 'Export') {
+        //     $serviceType = 'Local';
+        //     $localLocations = Cache::remember('localLocations', 1440, function () {
+        //         return DB::select('SET NOCOUNT ON;
+        //         Declare  @Filter as Varchar(50)
+        //         Exec sp_LocalLocationList @Filter = ?', ['']);
+        //     });
+        // }
+
         if ($serviceType != 'Export') {
-            $serviceType = 'Local';
+            if ($serviceType == 'ExportManual') {
+                $serviceType = 'Export';
+            } else {
+                $serviceType = 'Local';
+            }
             $localLocations = Cache::remember('localLocations', 1440, function () {
                 return DB::select('SET NOCOUNT ON;
                 Declare  @Filter as Varchar(50)
@@ -1040,7 +1054,7 @@ class ShipmentController extends Controller
 
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
-
+        // dd($serviceType);
         //        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
         $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
 
