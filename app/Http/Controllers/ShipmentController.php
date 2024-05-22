@@ -233,7 +233,7 @@ class ShipmentController extends Controller
         // validate for creation
         if ($request->complete) {
 
-           
+
             $request->validate([
                 'waybillno' => 'sometimes|unique:FIT_ExpressShipmentInfo,UPSShipmentNo|required_if:serviceType,Local',
             ]);
@@ -467,9 +467,23 @@ class ShipmentController extends Controller
                 $data['shipmentID'] = null;
 
                 // Revenue
-                $payment_details = $this->getFITExpressRate($data);
-                $sp_id = $payment_details[0]->ServiceProviderID;
-                $sp_code = $payment_details[0]->ServiceProviderCode;
+                // Get the JsonResponse from your method
+                $payment_details_response = $this->getFITExpressRate($data);
+
+                // Convert JsonResponse content to array
+                $payment_details = json_decode($payment_details_response->getContent(), true);
+
+                // Check if the array is not empty and access the first element's ServiceProviderID
+                if (!empty($payment_details) && isset($payment_details[0]['ServiceProviderID'])) {
+                    $sp_id = $payment_details[0]['ServiceProviderID'];
+                    // dd($sp_id);
+                } else {
+                    // Handle the case where ServiceProviderID is not present or the array is empty
+                    $sp_id = null;
+                }
+                // $sp_id = $payment_details[0]['ServiceProviderID'];
+                // dd($sp_id);
+                // $sp_code = $payment_details[0]->ServiceProviderCode;
 
                 if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
                     //  save the initial sp
@@ -844,7 +858,7 @@ class ShipmentController extends Controller
                 'OfficeID' => $user->OfficeID
             ];
         }
-       
+
         // Prepare the SQL query with parameter binding
         $sql = "
             SET NOCOUNT ON;
@@ -860,12 +874,12 @@ class ShipmentController extends Controller
                 @FreightType = :FreightType,
                 @OfficeID = :OfficeID
         ";
-        
+
 
         try {
             // Execute the SQL query with parameter binding
             $response = DB::select($sql, $params);
-            
+
             return response()->json($response);
         } catch (\Exception $e) {
             // Handle exceptions (e.g., log error, return error response)
@@ -954,7 +968,18 @@ class ShipmentController extends Controller
         //dd($waybillNo);
         return view(
             'shipment.create-shipment',
-            compact('spChangeMaster', 'serviceProviderList', 'process', 'localLocations', 'currency', 'countries', 'user', 'currencies', 'shipperCountry', 'shipmentConfig')
+            compact(
+                'spChangeMaster',
+                'serviceProviderList',
+                'process',
+                'localLocations',
+                'currency',
+                'countries',
+                'user',
+                'currencies',
+                'shipperCountry',
+                'shipmentConfig'
+            )
         );
     }
 
@@ -1889,7 +1914,7 @@ class ShipmentController extends Controller
      */
     public function update(Request $request, $shipment)
     {
-                // dd($request->all(),$shipment);
+        // dd($request->all(),$shipment);
         $authUser = Auth::user();
 
         // Authorization
@@ -2022,7 +2047,6 @@ class ShipmentController extends Controller
 
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-
 
         try {
             $full_name = $authUser->FirstName . " " . $authUser->LastName;
@@ -2207,10 +2231,17 @@ class ShipmentController extends Controller
             $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
 
             // Revenue
-            $payment_details = $this->getFITExpressRate($data);
+            // Get the JsonResponse from your method
+            $payment_details_response = $this->getFITExpressRate($data);
 
-            $sp_id = $payment_details[0]->ServiceProviderID;
-            $sp_code = $payment_details[0]->ServiceProviderCode;
+            // Convert JsonResponse content to array
+            $payment_details = json_decode($payment_details_response->getContent(), true);
+
+            // dd($payment_details);
+          
+            $sp_id = $payment_details[0]['ServiceProviderID'];
+            
+            $sp_code = $payment_details[0]['ServiceProviderCode'];
 
 
             if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
@@ -2241,32 +2272,32 @@ class ShipmentController extends Controller
 
 
             FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
-                'Zone' => $payment_details[0]->Zone,
-                'FRTQty' => $payment_details[0]->Freight_Qty ?? null,
-                'FRTRate' => $payment_details[0]->Freight_Rate ?? null,
-                'FRTAmt' => $payment_details[0]->Freight ?? null,
+                'Zone' => $request[0]['paymentZone'] ?? null,
+                'FRTQty' => $payment_details[0]['FrtQty'] ?? null,
+                'FRTRate' => $payment_details[0]['FRTRate'] ?? null,
+                'FRTAmt' => $payment_details[0]['FRT'] ?? null,
                 'FRTDiscountPercentage' => null,
                 'FRTDisAmount' => null,
-                'FRTBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
-                'FRTBaseAmt' => $payment_details[0]->Freight_In_Base ?? null,
+                'FRTBaseExRate' => $payment_details[0]['ExRate'] ?? null,
+                'FRTBaseAmt' => $payment_details[0]['FRTBe'] ?? null,
 
-                'FSCQty' => $payment_details[0]->FSC_Qty ?? null,
-                'FSCRate' => $payment_details[0]->FSC_rate ?? null,
-                'FSCAmt' => $payment_details[0]->FSC_Amt ?? null,
-                'FSCBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
-                'FSCBaseAmt' => $payment_details[0]->FSC_In_Base ?? null,
+                'FSCQty' => $payment_details[0]['FSCQty'] ?? null,
+                'FSCRate' => $payment_details[0]['FSCRate'] ?? null,
+                'FSCAmt' => $payment_details[0]['FSC'] ?? null,
+                'FSCBaseExRate' => $payment_details[0]['FSCRate'] ?? null,
+                'FSCBaseAmt' => $payment_details[0]['FSCBe'] ?? null,
 
-                'INSQty' => $payment_details[0]->INS_Qty ?? null,
-                'INSRate' => $payment_details[0]->INS_Rate ?? null,
-                'INSAmt' => $payment_details[0]->InS_Amt ?? null,
-                'INSBaseExRate' => $payment_details[0]->Ex_Rate ?? null,
+                'INSQty' => $payment_details[0]['INSQty'] ?? null,
+                'INSRate' => $payment_details[0]['INSRate'] ?? null,
+                'INSAmt' => $payment_details[0]['INS'] ?? null,
+                'INSBaseExRate' => $payment_details[0]['INSBe'] ?? null,
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
                 // FIXME : add searcharge test
-                'SURAmt' => $payment_details[0]->Surcharge,
-                'SURRate' => $payment_details[0]->SurchargeRate,
-                'SURQty' => $payment_details[0]->SurchargeQty,
-                'SURBaseAmt' => $payment_details[0]->SurchargeBase,
-                'SURBaseExRate' => (float)$payment_details[0]->Ex_Rate,
+                // 'SURAmt' => $payment_details[0]->Surcharge,
+                // 'SURRate' => $payment_details[0]->SurchargeRate,
+                // 'SURQty' => $payment_details[0]->SurchargeQty,
+                // 'SURBaseAmt' => $payment_details[0]->SurchargeBase,
+                'SURBaseExRate' => (float)$payment_details[0]['ExRate'],
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'RoundoffBase' => $request->roundAmnt,

@@ -145,6 +145,7 @@ function updatePackage(pkg_array_id) {
             referenceTwo: $("#referenceTwo").val(),
             volumetricWeight: Number($("#volumetricWeight").val()).toFixed(4),
             chargeableWeight: Number($("#chargeableWeight").val()).toFixed(2),
+            serviceClass:$('#serviceClassToggle').val(),
         };
         if (packages.length >= 1 && $("#packageType").val() == "01") {
             swal({
@@ -256,8 +257,8 @@ function packageSummary() {
         // By Amay - 23-11-2023 replace getDocumentType --> getServiceClass
         docType: ServiceType.startsWith("Local")
             ? ["ExpSaverO", ""]
-            : getDocumentType(totalChargeableWeight, serviceClass),
-        //'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
+            : getDocumentType(serviceClass),
+        // docType: (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
     });
     console.log(package_summary);
 }
@@ -574,11 +575,13 @@ function reverseTransactionCharges() {
  * @param pkgWeight
  * @returns {string[]}
  */
-function getDocumentType(pkgWeight, serviceClass) {
+function getDocumentType(pkgWeight) {
+    
     let packageType = $("#packageType option:selected").val();
-    // let prio_eco = $("#serviceClassToggle option:selected").val();
-    let prio_eco = serviceClass;
-
+    let prio_eco = $("#serviceClassToggle option:selected").val();
+    // let prio_eco = serviceClass;
+    
+    // console.log(prio_eco);
     if (packageType == "01" && prio_eco == "PRIORITY") {
         // letter & priority
         //sc = 'ExpSaverL';
@@ -607,10 +610,10 @@ function getDocumentType(pkgWeight, serviceClass) {
 $(() => {
     /*set package Type name*/
     $("#packageTypeName").val($("#packageType option:selected").text());
-    $("#documentType").on("change", function () {
-        let text = getDocumentType($("#chargeableWeight").val())[1];
-        $("#documentTypeTblDisp").text(text);
-    });
+    // $("#documentType").on("change", function () {
+    //     let text = getDocumentType($("#chargeableWeight").val())[1];
+    //     $("#documentTypeTblDisp").text(text);
+    // });
 
     /*Number input formatter*/
     document.querySelector(".number_input").addEventListener(
@@ -1298,29 +1301,30 @@ $(() => {
 
     function getServiceClass(prio_eco) {
         let sc = null;
-        console.log("SClass:" + prio_eco);
+        let normalizedPrioEco = prio_eco.toUpperCase();
+        console.log("SSClass:" + normalizedPrioEco);
         let pt = $("#packageType").val();
-
-        if (pt == "01" && prio_eco == "PRIORITY") {
+        console.log("Package Type:" + pt);
+        if (pt == "01" && normalizedPrioEco == "PRIORITY") {
             // letter & priority
             sc = "ExpSaverL";
         }
 
-        if (pt == "01" && prio_eco == "ECONOMY") {
+        if (pt == "01" && normalizedPrioEco == "ECONOMY") {
             // letter & ecnonomy
             sc = "ExpSaveLEO";
         }
 
-        if (pt == "02" && prio_eco == "PRIORITY") {
+        if (pt == "02" && normalizedPrioEco == "PRIORITY") {
             // non-document & priority
             sc = "ExpSaver";
         }
 
-        if (pt == "02" && prio_eco == "ECONOMY") {
+        if (pt == "02" && normalizedPrioEco == "ECONOMY") {
             // non-document & ecnonomy
             sc = "ExpSaverEO";
         }
-
+        console.log("DocType" + sc);
         return sc;
     }
 
@@ -1376,13 +1380,13 @@ $(() => {
                         html += "</div>";
                     });
                     $("#service-providers").html(html);
-                    $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
-                    $('#accountNo').val($('#shippersAccountNumber').val());
-                    $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
-
-                    // $('#documentType').val(getDocumentType(wt)[1]);
-
-                    // $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
+                    $("#paymentTermsDisp").val(
+                        $("#paymentTerms option:selected").text()
+                    );
+                    $("#accountNo").val($("#shippersAccountNumber").val());
+                    $("#countryOfDestination").val(
+                        $("#shipToCountryOrTerritory").val()
+                    );
 
                     $('input[name="spchangePreferredProviderCode"]').change(
                         function () {
@@ -1393,12 +1397,16 @@ $(() => {
                                 $(this).attr("data-serviceclass");
 
                             populateDetailsTable(details, serviceClass);
-                            // Call getServiceClass with the service class
+                            // Call getServiceClass with the normalized priority or economy value
                             let serviceClassForPackage =
                                 getServiceClass(serviceClass);
-                            let serviceClassForDoc = getDocumentType(
-                                totalPackageWeight,
-                                serviceClass
+                            let serviceClassForDoc =
+                                getDocumentType(serviceClass);
+                            console.log(
+                                "serviceClass: " +
+                                    serviceClassForDoc +
+                                    ", " +
+                                    serviceClassForPackage
                             );
                         }
                     );
@@ -1424,9 +1432,20 @@ $(() => {
 
         $(".roundTblDisp").text(details.RoundOff);
         $(".totalAmntroundTblDisp").text(details.TotalPayable);
-        $('#freight').text(details.FRT);
-        $('#fsc').text(details.FSC);
-        
+        $("#freight").text(details.FRT);
+        $("#fsc").text(details.FSC);
+        //initialize Hidden inputs
+        $("#totalPayable").val(details.TotalPayable);
+        $("#roundAmnt").val(details.RoundOff);
+        $("#vat").val(details.VAT);
+        $("#subTotal").val(details.SubTotal);
+        $("#fsc").val(details.FSC);
+        $("#netAmountPayable").val(details.TotalPayable);
+        $("#freight").val(details.FRT);
+        $("#insuranceDisp").val(details.INS);
+        $("#chgWeightDisp").val($("#totalPackageWeight").text());
+        $("#ServiceLevel").val(serviceClass);
+        $("#currency").val(details.ChargCurr);
     }
     /* Initialize the showStep event*/
     $("#smartwizard").on(
