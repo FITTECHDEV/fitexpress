@@ -472,7 +472,7 @@ class ShipmentController extends Controller
 
                 // Convert JsonResponse content to array
                 $payment_details = json_decode($payment_details_response->getContent(), true);
-
+                // dd($payment_details);
                 // Check if the array is not empty and access the first element's ServiceProviderID
                 if (!empty($payment_details) && isset($payment_details[0]['ServiceProviderID'])) {
                     $sp_id = $payment_details[0]['ServiceProviderID'];
@@ -481,11 +481,17 @@ class ShipmentController extends Controller
                     // Handle the case where ServiceProviderID is not present or the array is empty
                     $sp_id = null;
                 }
-                // $sp_id = $payment_details[0]['ServiceProviderID'];
+                $sp_id = $payment_details[0]['ServiceProviderID'];
                 // dd($sp_id);
-                // $sp_code = $payment_details[0]->ServiceProviderCode;
+                // $sp_code = $payment_details[0]['ServiceProviderCode'];
+                $sp_code = $request->spchangePreferredProviderCode;
+                // dd($sp_code);
 
+                // dd($request);
+                
                 if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
+
+                    // dd($request->spchangePreferredProviderCode);
                     //  save the initial sp
                     FIT_ExpressStatusHistory::create([
                         'Id' => Str::uuid(),
@@ -509,33 +515,33 @@ class ShipmentController extends Controller
 
                 $fitExpressShipmentInfor->ServiceProviderID = $sp_id;
                 $fitExpressShipmentInfor->ServiceProviderCode = $sp_code;
-
+                // dd($fitExpressShipmentInfor);
                 $fitExpressShipmentInfor->save();
 
                 $new_payment_details = new FIT_ExpressPaymentDetail();
                 $new_payment_details->Id = Str::uuid();
                 $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
                 $new_payment_details->Zone = $payment_details[0]->Zone ?? null;
-                $new_payment_details->FRTQty = (float)$payment_details[0]->Freight_Qty ?? null;
-                $new_payment_details->FRTRate = (float)$payment_details[0]->Freight_Rate ?? null;
-                $new_payment_details->FRTAmt = (float)$payment_details[0]->Freight ?? null;
+                $new_payment_details->FRTQty = (float)$payment_details[0]['FrtQty'] ?? null;
+                $new_payment_details->FRTRate = (float)$payment_details[0]['FRTRate'] ?? null;
+                $new_payment_details->FRTAmt = (float)$payment_details[0]['FRT'] ?? null;
                 $new_payment_details->FRTDiscountPercentage = null;
                 $new_payment_details->FRTDisAmount = null;
-                $new_payment_details->FRTBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
-                $new_payment_details->FRTBaseAmt = (float)$payment_details[0]->Freight_In_Base ?? null;
-                $new_payment_details->FSCQty = (float)$payment_details[0]->FSC_Qty ?? null;
-                $new_payment_details->FSCRate = (float)$payment_details[0]->FSC_rate ?? null;
-                $new_payment_details->FSCAmt = (float)$payment_details[0]->FSC_Amt ?? null;
-                $new_payment_details->FSCBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
-                $new_payment_details->FSCBaseAmt = (float)$payment_details[0]->FSC_In_Base ?? null;
-                $new_payment_details->INSQty = (float)$payment_details[0]->INS_Qty ?? null;
-                $new_payment_details->INSRate = (float)$payment_details[0]->INS_Rate ?? null;
-                $new_payment_details->INSAmt = (float)$payment_details[0]->InS_Amt ?? null;
-                $new_payment_details->INSBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
-                $new_payment_details->INSBaseAmt = (float)$payment_details[0]->INS_Base_Amt ?? null;
+                // $new_payment_details->FRTBaseExRate = (float)$payment_details[0]['FRTBe'] ?? null;
+                $new_payment_details->FRTBaseAmt = (float)$payment_details[0]['FRTBe'] ?? null;
+                $new_payment_details->FSCQty = (float)$payment_details[0]['FSCQty'] ?? null;
+                $new_payment_details->FSCRate = (float)$payment_details[0]['FSCRate'] ?? null;
+                $new_payment_details->FSCAmt = (float)$payment_details[0]['FSC'] ?? null;
+                // $new_payment_details->FSCBaseExRate = (float)$payment_details[0]['FSCBe'] ?? null;
+                // $new_payment_details->FSCBaseAmt = (float)$payment_details[0]['FSCBe'] ?? null;
+                $new_payment_details->INSQty = (float)$payment_details[0]['INSQty'] ?? null;
+                $new_payment_details->INSRate = (float)$payment_details[0]['INSRate'] ?? null;
+                $new_payment_details->INSAmt = (float)$payment_details[0]['INSBe'] ?? null;
+                // $new_payment_details->INSBaseExRate = (float)$payment_details[0]['INSRate'] ?? null;
+                // $new_payment_details->INSBaseAmt = (float)$payment_details[0]['INSBe'] ?? null;
                 $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
                 $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
-                $new_payment_details->RoundoffBase = $request->roundAmnt;
+                $new_payment_details->RoundoffBase = (float)$payment_details[0]['RoundOff'];
                 $new_payment_details->PaymentMode = $request->paymentMethod;
                 $new_payment_details->VAT = (float)str_replace(',', '', $request->vat) ?? null;
                 $new_payment_details->AmtPaid = (float)$request->totalPayable;
@@ -543,11 +549,11 @@ class ShipmentController extends Controller
                 $new_payment_details->NetPayable = $request->netAmountPayable;
                 $new_payment_details->RefNo = $request->transactionID;
                 // FIXME : add searcharge test
-                $new_payment_details->SURAmt = $payment_details[0]->Surcharge;
-                $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
-                $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
-                $new_payment_details->SURBaseAmt = $payment_details[0]->SurchargeBase;
-                $new_payment_details->SURBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
+                // $new_payment_details->SURAmt = $payment_details[0]->Surcharge;
+                // $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
+                // $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
+                // $new_payment_details->SURBaseAmt = $payment_details[0]->SurchargeBase;
+                // $new_payment_details->SURBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
                 //$new_payment_details->ReceiptNo = $receiptNo;
                 $new_payment_details->PaidOn = \Carbon\Carbon::now();
                 $new_payment_details->CreatedBy = $authUser->full_name;

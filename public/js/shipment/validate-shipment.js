@@ -72,8 +72,10 @@ function addPackage() {
             chargeableWeight: parseFloat(
                 parseFloat($("#chargeableWeight").val()) || 0
             ).toFixed(3), // Provide a default value (0) if NaN
+            hsCode: $("#hsCode").val() || "",
+            serviceClass: $("#serviceClassToggle").val() || "",
         };
-
+        console.log(package);
         for (let index = 0; index < identiclePackages; index++) {
             packages.push(package);
         }
@@ -95,7 +97,7 @@ function addPackage() {
  * @param pkg_array_id
  */
 function updatePackage(pkg_array_id) {
-    /* console.log('updating'); */
+    console.log("updating");
     let validPackage = validatePackge();
     if (validPackage) {
         let package_id = $("#packageId").val() ?? "";
@@ -145,8 +147,10 @@ function updatePackage(pkg_array_id) {
             referenceTwo: $("#referenceTwo").val(),
             volumetricWeight: Number($("#volumetricWeight").val()).toFixed(4),
             chargeableWeight: Number($("#chargeableWeight").val()).toFixed(2),
-            serviceClass:$('#serviceClassToggle').val(),
+            hsCode: $("#hsCode").val() || "",
+            serviceClass: $("#serviceClassToggle").val() || "",
         };
+        console.log("Package:- " + package);
         if (packages.length >= 1 && $("#packageType").val() == "01") {
             swal({
                 title: "Waring !!",
@@ -213,7 +217,8 @@ function createPackageUI(packageArray) {
 /**
  *
  */
-function packageSummary() {
+function packageSummary(serviceClass) {
+    
     /*Get the total number of packages and sum of chargeable weight*/
     let totalPackages = packages.length;
     $.map(packages, function (val, i) {
@@ -257,8 +262,8 @@ function packageSummary() {
         // By Amay - 23-11-2023 replace getDocumentType --> getServiceClass
         docType: ServiceType.startsWith("Local")
             ? ["ExpSaverO", ""]
-            : getDocumentType(serviceClass),
-        // docType: (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
+            : getServiceClass(serviceClass),
+        //'docType': (ServiceType.startsWith('Local')) ? ['ExpSaverO', ''] : getServiceClass(totalChargeableWeight),
     });
     console.log(package_summary);
 }
@@ -365,6 +370,7 @@ function editPackage(pkg_id) {
                     ? volWeight
                     : editPackage.packageWeight
             );
+            $("#hsCode").val(editPackage.hsCode);
 
             /*Remove package from the array because it will be pushed again*/
             packages.splice(pkg_id, 1);
@@ -493,6 +499,7 @@ function clearPackageSummary() {
     $("#referenceTwo").val("");
     $("#volumetricWeight").val(0.0);
     $("#chargeableWeight").val(0.0);
+    $("#hsCode").val("");
 }
 
 /*Format Currency*/
@@ -575,39 +582,39 @@ function reverseTransactionCharges() {
  * @param pkgWeight
  * @returns {string[]}
  */
-function getDocumentType(pkgWeight) {
-    
+function getDocumentType() {
+    // console.log("DocType:-" + serviceClass);
     let packageType = $("#packageType option:selected").val();
     let prio_eco = $("#serviceClassToggle option:selected").val();
-    // let prio_eco = serviceClass;
-    
-    // console.log(prio_eco);
+
+    console.log("Prio_Eco" + prio_eco);
+    // let prio_eco = serviceClass
     if (packageType == "01" && prio_eco == "PRIORITY") {
         // letter & priority
-        //sc = 'ExpSaverL';
-        return ["ExpSaverL", "Letter"];
+        sc = 'ExpSaverL';
+        // return ["ExpSaverL", "Letter"];
     }
 
     if (packageType == "01" && prio_eco == "ECONOMY") {
         // letter & ecnonomy
-        //sc = 'ExpSaveLEO';
-        return ["ExpSaveLEO", "Letter"];
+        sc = 'ExpSaveLEO';
+        // return ["ExpSaveLEO", "Letter"];
     }
 
     if (packageType == "02" && prio_eco == "PRIORITY") {
         // non-document & priority
-        //sc = 'ExpSaver';
-        return ["ExpSaver", "Non-Document"];
+        sc = 'ExpSaver';
+        // return ["ExpSaver", "Non-Document"];
     }
 
     if (packageType == "02" && prio_eco == "ECONOMY") {
         // non-document & ecnonomy
-        //sc = 'ExpSaverEO';
-        return ["ExpSaverEO", "Non-Document"];
+        sc = 'ExpSaverEO';
+        // return ["ExpSaverEO", "Non-Document"];
     }
 }
 
-$(() => {
+// $(() => {
     /*set package Type name*/
     $("#packageTypeName").val($("#packageType option:selected").text());
     // $("#documentType").on("change", function () {
@@ -1274,57 +1281,56 @@ $(() => {
         return get_fit_express_rates(data);
     }
 
-    // $("#serviceClassToggle").on("change", function () {
-    //     let sct = $(this).val();
+    $("#serviceClassToggle").on("change", function () {
+        let sct = $(this).val();
 
-    //     let svc = getServiceClass(sct);
+        let svc = getServiceClass(sct);
 
-    //     console.log(svc);
+        console.log(svc);
 
-    //     $("#serviceClass").val(svc);
+        $("#serviceClass").val(svc);
 
-    //     data.ServiceClass = svc;
+        data.ServiceClass = svc;
 
-    //     $("#smartwizard").smartWizard("loader", "show");
+        $("#smartwizard").smartWizard("loader", "show");
 
-    //     // packageSummary();
-    //     return get_fit_express_rates(data);
-    //     // if (!rate_results) {
-    //     //     $('#serviceClassToggle').val(svc_old);
-    //     //     $('#serviceClass').val(svc_old);
-    //     //     data.ServiceClass = svc_old;
-    //     // }else{
-    //     //     svc_old = sct;
-    //     //     svc = sct;
-    //     // }
-    // });
+        // packageSummary();
+        return get_fit_express_rates(data);
+        // if (!rate_results) {
+        //     $('#serviceClassToggle').val(svc_old);
+        //     $('#serviceClass').val(svc_old);
+        //     data.ServiceClass = svc_old;
+        // }else{
+        //     svc_old = sct;
+        //     svc = sct;
+        // }
+    });
 
     function getServiceClass(prio_eco) {
         let sc = null;
-        let normalizedPrioEco = prio_eco.toUpperCase();
-        console.log("SSClass:" + normalizedPrioEco);
+
         let pt = $("#packageType").val();
-        console.log("Package Type:" + pt);
-        if (pt == "01" && normalizedPrioEco == "PRIORITY") {
+
+        if (pt == "01" && prio_eco == "PRIORITY") {
             // letter & priority
             sc = "ExpSaverL";
         }
 
-        if (pt == "01" && normalizedPrioEco == "ECONOMY") {
+        if (pt == "01" && prio_eco == "ECONOMY") {
             // letter & ecnonomy
             sc = "ExpSaveLEO";
         }
 
-        if (pt == "02" && normalizedPrioEco == "PRIORITY") {
+        if (pt == "02" && prio_eco == "PRIORITY") {
             // non-document & priority
             sc = "ExpSaver";
         }
 
-        if (pt == "02" && normalizedPrioEco == "ECONOMY") {
+        if (pt == "02" && prio_eco == "ECONOMY") {
             // non-document & ecnonomy
             sc = "ExpSaverEO";
         }
-        console.log("DocType" + sc);
+
         return sc;
     }
 
@@ -1393,9 +1399,13 @@ $(() => {
                             let details = JSON.parse(
                                 $(this).attr("data-details")
                             );
-                            let serviceClass =
-                                $(this).attr("data-serviceclass");
+                            // let serviceClass =
+                            //     $(this).attr("data-serviceclass");
+                            let serviceClass = $(this)
+                                .attr("data-serviceclass")
+                                .toUpperCase();
 
+                            console.log("Service Class:- " + serviceClass);
                             populateDetailsTable(details, serviceClass);
                             // Call getServiceClass with the normalized priority or economy value
                             let serviceClassForPackage =
@@ -1408,6 +1418,7 @@ $(() => {
                                     ", " +
                                     serviceClassForPackage
                             );
+                            packageSummary(serviceClass)
                         }
                     );
                 }
@@ -1447,6 +1458,132 @@ $(() => {
         $("#ServiceLevel").val(serviceClass);
         $("#currency").val(details.ChargCurr);
     }
+
+    // function get_fit_express_rates(data) {
+    //     // TODO: Implement loading capabilities on the payment table
+    //     return $.ajax({
+    //         url: '/get-fitexpress-rates',
+    //         type: 'get',
+    //         async: true,
+    //         "data": data,
+    //         dataType: 'json',
+    //         success: function (response) {
+    //             $('#smartwizard').smartWizard("loader", "hide");
+    //             /*console.log(response);*/
+    //             if (response.Status === 'Failed') {
+    //                 status = false;
+    //                 swal({
+    //                     title: response.Status,
+    //                     text: response.Remark,
+    //                     icon: "warning",
+    //                     button: "Okay",
+    //                     /*dangerMode: true,*/
+    //                 });
+    //                 return false;
+    //             } else {
+    //                 if (response.FSC == null || response.Freight == null || response.VAT == null) {
+    //                     status = false;
+    //                     swal({
+    //                         title: "Be Informed !!",
+    //                         text: "Rates not Set. Kindly verify input.",
+    //                         icon: "info",
+    //                         button: "Okay",
+    //                         /*dangerMode: true,*/
+    //                     });
+    //                     return false;
+    //                 } else {
+    //                     status = true;
+
+    //                     $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
+    //                     $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
+    //                     // For Fed priority or economy
+    //                     $('#ServiceLevel').val(response.ShipType);
+
+    //                     $('#paymentZone').val(response.Zone);
+    //                     $('.paymentZoneVal').text(response.Zone);
+    //                     $('#zoneTblDisp').text(response.Zone);
+
+    //                     $('#freight').val(response.Freight);
+    //                     $('.freightTblDisp').text(formatCurrency(response.Freight));
+
+    //                     $('#fsc').val(response.FSC);
+    //                     $('.fscTblDisp').text(formatCurrency(response.FSC));
+
+    //                     if (isInsured) {
+    //                         $('#insuranceDisp').val(response.INS);
+    //                         $('#insurance').val(response.INS);
+    //                         $('.insuranceVal').text(formatCurrency(response.INS));
+    //                     } else {
+    //                         $('#insuranceDisp').val(0.00);
+    //                         $('#insurance').val(0.00);
+    //                         $('.insuranceVal').text(formatCurrency(0.00));
+    //                     }
+
+    //                     $('#vat').val(response.VAT);
+    //                     $('.vatTblDisp').text(formatCurrency(response.VAT));
+
+    //                     let sub_total = parseFloat(response.SurchargeBase) + parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat($('#insuranceDisp').val());
+
+    //                     $('#subTotal').val(sub_total);
+    //                     $('.subTotalTblDisp').text(formatCurrency(sub_total));
+
+    //                     let total_payable = parseFloat(response.VAT) + sub_total;
+    //                     $('.totalPayableTblDisp').text(formatCurrency(total_payable));
+
+    //                     /** round */
+    //                     let int_part = Math.trunc(total_payable); /** int part */
+    //                     let round = 1 - Number((total_payable - int_part).toFixed(2)); /**to add*/
+
+    //                     /** Total amount payable */
+    //                     $('#roundAmnt').val(round);
+    //                     $('.roundTblDisp').text(formatCurrency(round));
+    //                     let totalVal = total_payable;
+    //                     if (round < 1) {
+    //                         totalVal = Number(totalVal + round).toFixed(2);
+    //                     }
+    //                     $('#totalAmnt').val(totalVal);
+    //                     $('#totalPayable').val(totalVal);
+
+    //                     $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
+
+    //                     $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
+    //                     $('#accountNo').val($('#shippersAccountNumber').val());
+    //                     $('#accountNoDisp').text($('#shippersAccountNumber').val());
+    //                     $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
+
+    //                     $('#documentType').val(getDocumentType(wt)[1]);
+
+    //                     $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
+
+    //                     $('#declaredValueTblDisp').text(((ServiceType.startsWith('Local')) ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
+
+    //                     $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
+
+    //                     // $('#selectedsp').each(function (i, v) {
+    //                     //     $(this).text(response.ServiceProviderCode)
+    //                     // });
+
+    //                     /*! on load check choice*/
+    //                     let choice = $('#paymentMethod').val() == 'Card' ? true : false;
+    //                     if (choice) {
+    //                         processTransactionCharges();
+    //                     } else {
+    //                         reverseTransactionCharges();
+    //                     }
+    //                     return true;
+    //                 }
+    //             }
+    //         },
+    //         error: function(err){
+    //             status = false;
+
+    //             console.error(err);
+    //         }
+    //     });
+
+    //     return status;
+    // }
+
     /* Initialize the showStep event*/
     $("#smartwizard").on(
         "showStep",
@@ -1749,6 +1886,9 @@ $(() => {
         let packageLength = $("#packageLength");
         let packageWidth = $("#packageWidth");
         let packageHeight = $("#packageHeight");
+        let hsCode = $("#hsCode");
+        let serviceClass = $("#serviceClassToggle");
+        
 
         /* package quantity */
         if (packageTypeVal.val().length == 0 || packageTypeVal.val() == "") {
@@ -2141,7 +2281,7 @@ $(() => {
     // if the user account type is accountcustomer then dynamically autocomplete
     // if (window.user_account_type == 'CUSTOMER') {
     // $("#shippersAccountNumber").trigger('change');
-    populateShipper($("#shippersAccountNumber").val());
+    // populateShipper($('#shippersAccountNumber').val());
     /*console.log('change triggered'); */
 
     // }
@@ -2149,109 +2289,101 @@ $(() => {
     //     populateShipper($('#shippersAccountNumber').val());
     // }
 
-    function populateShipper(params) {
-        // console.log(params);
-        $.ajax({
-            url: "/getShipper",
-            data: {
-                query: params,
-                _token: "{{ csrf_token() }}",
-            },
-            dataType: "json",
-            type: "get",
-            success: function (res) {
-                let response = res[0];
-                /*console.log(response);*/
-                if (response != undefined) {
-                    /*$('#shippersAccountNumber').val(response.Code);*/
-                    $("#shipFromName").val(response.Name);
-                    $("#shipFromAddressLineOne").val(response.Address_Line1);
-                    $("#shipFromAddressLineTwo").val(response.Address_Line2);
-                    $("#shipFromAttentionName").val(
-                        response.FirstName + " " + response.LastName
-                    );
-                    $("#shipFromPhoneNumber").val(response.PhoneNo);
-                    $("#shipFromProvinceStateCode").val(response.State_Code);
-                    $("#shipFromProvinceState").val(response.State_Name);
-                    $("#shipFromCity").val(response.Address_City);
-                    $("#shipFromPostalZipCode").val(response.Address_Pin);
-                    /*$('#').val(response.Address_State);*/
-                    $("#shipFromCountryOrTerritory").val(response.Country_Name);
-                    $("#shipFromCountryCode").val(response.Country_Code);
-                    $("#shipFromCountryId").val(response.Address_CountryId);
-                    $("#shipFromEmail").val(response.Email);
-                }
-            },
-        });
-    }
+    // function populateShipper(params) {
+    //     // console.log(params);
+    //     $.ajax({
+    //         url: "/getShipper",
+    //         data: {
+    //             'query': params,
+    //             "_token": "{{ csrf_token() }}",
+    //         },
+    //         dataType: 'json',
+    //         type: 'get',
+    //         success: function (res) {
+    //             let response = res[0];
+    //             /*console.log(response);*/
+    //             if (response != undefined) {
+    //                 /*$('#shippersAccountNumber').val(response.Code);*/
+    //                 $('#shipFromName').val(response.Name);
+    //                 $('#shipFromAddressLineOne').val(response.Address_Line1);
+    //                 $('#shipFromAddressLineTwo').val(response.Address_Line2);
+    //                 $('#shipFromAttentionName').val(response.FirstName + ' ' + response.LastName);
+    //                 $('#shipFromPhoneNumber').val(response.PhoneNo);
+    //                 $('#shipFromProvinceStateCode').val(response.State_Code);
+    //                 $('#shipFromProvinceState').val(response.State_Name);
+    //                 $('#shipFromCity').val(response.Address_City);
+    //                 $('#shipFromPostalZipCode').val(response.Address_Pin);
+    //                 /*$('#').val(response.Address_State);*/
+    //                 $('#shipFromCountryOrTerritory').val(response.Country_Name);
+    //                 $('#shipFromCountryCode').val(response.Country_Code);
+    //                 $('#shipFromCountryId').val(response.Address_CountryId);
+    //                 $('#shipFromEmail').val(response.Email);
+    //             }
+    //         }
+    //     });
+    // }
 
-    /*Shipper account change*/
-    $("#shippersAccountNumber").autocomplete({
-        minLength: 2,
-        source: function (request, response) {
-            return $.get(
-                "/getShipper",
-                {
-                    query: request.term,
-                    _token: "{{ csrf_token() }}",
-                },
-                function (data) {
-                    response(data);
-                }
-            );
-        },
-        select: function (event, ui) {
-            /*play();*/
-            swal({
-                title: "Are you sure ??",
-                text: "This will clear  shipper's input information",
-                icon: "warning",
-                buttons: true,
-                dangerMode: true,
-            }).then((allowClear) => {
-                if (allowClear) {
-                    /* Set selection*/
-                    $("#shippersAccountNumber").val(ui.item.Code);
-                    $("#shipFromName").val(ui.item.Name);
-                    $("#shipFromAddressLineOne").val(ui.item.Address_Line1);
-                    $("#shipFromAddressLineTwo").val(ui.item.Address_Line2);
-                    $("#shipFromAttentionName").val(
-                        ui.item.FirstName + " " + ui.item.LastName
-                    );
-                    $("#shipFromPhoneNumber").val(ui.item.PhoneNo);
-                    $("#shipFromProvinceStateCode").val(ui.item.State_Code);
-                    $("#shipFromProvinceState").val(ui.item.State_Name);
-                    $("#shipFromCity").val(ui.item.Address_City);
-                    $("#shipFromPostalZipCode").val(ui.item.Address_Pin);
-                    /*$('#').val(ui.item.Address_State);*/
-                    $("#shipFromCountryOrTerritory").val(ui.item.Country_Name);
-                    $("#shipFromCountryCode").val(ui.item.Country_Code);
-                    $("#shipFromCountryId").val(ui.item.Address_CountryId);
-                    $("#shipFromEmail").val(ui.item.Email);
-                    return false;
-                }
-            });
-        },
-        focus: function (event, ui) {
-            /* Set selection
-               $('#shippersAccountNumber').val(ui.item.Code);
-               $('#shipFromName').val(ui.item.Name);
-               $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
-               $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
-               $('#shipFromAttentionName').val(ui.item.FirstName+' '+ui.item.LastName);
-               $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
-               $('#shipFromProvinceStateCode').val(ui.item.State_Code);
-               $('#shipFromProvinceState').val(ui.item.State_Name);
-               $('#shipFromCity').val(ui.item.Address_City);
-               $('#shipFromPostalZipCode').val(ui.item.Address_Pin);*/
-            /*$('#').val(ui.item.Address_State);
-            $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
-            $('#shipFromCountryCode').val(ui.item.Country_Code);
-            $('#shipFromCountryId').val(ui.item.Address_CountryId);
-            $('#shipFromEmail').val(ui.item.Email);*
-            return false;*/
-        },
-    });
+    // /*Shipper account change*/
+    // $("#shippersAccountNumber").autocomplete({
+    //     minLength: 2,
+    //     source: function (request, response) {
+    //         return $.get("/getShipper", {
+    //             'query': request.term,
+    //             "_token": "{{ csrf_token() }}",
+    //         }, function (data) {
+    //             response(data);
+    //         });
+    //     },
+    //     select: function (event, ui) {
+    //         /*play();*/
+    //         swal({
+    //             title: "Are you sure ??",
+    //             text: "This will clear  shipper's input information",
+    //             icon: "warning",
+    //             buttons: true,
+    //             dangerMode: true,
+    //         }).then((allowClear) => {
+    //             if (allowClear) {
+    //                 /* Set selection*/
+    //                 $('#shippersAccountNumber').val(ui.item.Code);
+    //                 $('#shipFromName').val(ui.item.Name);
+    //                 $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
+    //                 $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
+    //                 $('#shipFromAttentionName').val(ui.item.FirstName + ' ' + ui.item.LastName);
+    //                 $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
+    //                 $('#shipFromProvinceStateCode').val(ui.item.State_Code);
+    //                 $('#shipFromProvinceState').val(ui.item.State_Name);
+    //                 $('#shipFromCity').val(ui.item.Address_City);
+    //                 $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
+    //                 /*$('#').val(ui.item.Address_State);*/
+    //                 $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+    //                 $('#shipFromCountryCode').val(ui.item.Country_Code);
+    //                 $('#shipFromCountryId').val(ui.item.Address_CountryId);
+    //                 $('#shipFromEmail').val(ui.item.Email);
+    //                 return false;
+    //             }
+    //         });
+    //     },
+    //     focus: function (event, ui) {
+    //         /* Set selection
+    //            $('#shippersAccountNumber').val(ui.item.Code);
+    //            $('#shipFromName').val(ui.item.Name);
+    //            $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
+    //            $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
+    //            $('#shipFromAttentionName').val(ui.item.FirstName+' '+ui.item.LastName);
+    //            $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
+    //            $('#shipFromProvinceStateCode').val(ui.item.State_Code);
+    //            $('#shipFromProvinceState').val(ui.item.State_Name);
+    //            $('#shipFromCity').val(ui.item.Address_City);
+    //            $('#shipFromPostalZipCode').val(ui.item.Address_Pin);*/
+    //         /*$('#').val(ui.item.Address_State);
+    //         $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+    //         $('#shipFromCountryCode').val(ui.item.Country_Code);
+    //         $('#shipFromCountryId').val(ui.item.Address_CountryId);
+    //         $('#shipFromEmail').val(ui.item.Email);*
+    //         return false;*/
+    //     },
+    // });
 
     /*set currency*/
     $("#currency").val($("#declaredValueForCarriageCurr").val());
@@ -2316,4 +2448,4 @@ $(() => {
     $("#sendMail").on("click", function () {
         $(".overlay").show();
     });
-});
+// });
