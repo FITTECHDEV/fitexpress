@@ -1009,6 +1009,7 @@
                                 <div id="service-providers">
 
                                 </div>
+                                <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider" value="1">
                             </div>
 
                             <div class="mt-2">
