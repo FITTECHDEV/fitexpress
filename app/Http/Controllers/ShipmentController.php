@@ -298,6 +298,7 @@ class ShipmentController extends Controller
                 "chargeableWeight" => "",
                 "referenceTwo" => "",
                 "vat" => "",
+                "hsCode" => "",
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
@@ -381,6 +382,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
+                    $fitExpressProductDetails->HSCode = $package->hsCode;
                     $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
@@ -472,7 +474,7 @@ class ShipmentController extends Controller
 
                 // Convert JsonResponse content to array
                 $payment_details = json_decode($payment_details_response->getContent(), true);
-                // dd($payment_details);
+                
                 // Check if the array is not empty and access the first element's ServiceProviderID
                 if (!empty($payment_details) && isset($payment_details[0]['ServiceProviderID'])) {
                     $sp_id = $payment_details[0]['ServiceProviderID'];
@@ -481,11 +483,11 @@ class ShipmentController extends Controller
                     // Handle the case where ServiceProviderID is not present or the array is empty
                     $sp_id = null;
                 }
-                $sp_id = $payment_details[0]['ServiceProviderID'];
+                $sp_id = $request->spchangePreferredProviderID;
                 // dd($sp_id);
                 // $sp_code = $payment_details[0]['ServiceProviderCode'];
                 $sp_code = $request->spchangePreferredProviderCode;
-                // dd($sp_code);
+                
 
                 // dd($request);
                 
@@ -511,7 +513,6 @@ class ShipmentController extends Controller
                     $sp_id = $request->spchangePreferredProviderID;
                     $sp_code = $request->spchangePreferredProviderCode;
                 }
-
 
                 $fitExpressShipmentInfor->ServiceProviderID = $sp_id;
                 $fitExpressShipmentInfor->ServiceProviderCode = $sp_code;
@@ -2023,6 +2024,7 @@ class ShipmentController extends Controller
                 "chargeableWeight" => "",
                 "referenceTwo" => "",
                 "vat" => "",
+                "hsCode" => "",
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
@@ -2638,6 +2640,7 @@ class ShipmentController extends Controller
                 'DeclaredValueCurr',
                 'UOMWeight',
                 'UOMDimensions',
+                'HSCode',
                 'PackageTrackingNo'
             ])->get();
 
