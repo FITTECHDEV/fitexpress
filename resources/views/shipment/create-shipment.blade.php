@@ -253,8 +253,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                            <option value=""></option>
-                                                                                                                                                        </select> -->
+                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -829,7 +829,14 @@
                                                         </div>
                                                     </div>
                                                     <div class="row">
-                                                        <div class="col-md-6">
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label for="volumetricWeight">HSCode</label>
+                                                                <input type="text" name="HSCode" id="hsCode"
+                                                                    class="form-control form-control-sm @error('hsCode') is-invalid @enderror text-right">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
                                                             <div class="form-group">
                                                                 <label for="volumetricWeight">Package Volumetric
                                                                     Weight</label>
@@ -839,7 +846,7 @@
                                                                     class="form-control form-control-sm @error('volumetricWeight') is-invalid @enderror text-right">
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-6">
+                                                        <div class="col-md-4">
                                                             <div class="form-group">
                                                                 <label for="chargeableWeight">Package Chargeable
                                                                     Weight</label>
@@ -1004,7 +1011,8 @@
                                     <div id="service-providers">
 
                                     </div>
-                                    <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider" value="1">
+                                    <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider"
+                                        value="1">
 
                                 </div>
                                 <div class="mt-2">
@@ -1047,7 +1055,7 @@
                                                 <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
                                             </a>
                                         </small>
-                                        
+
                                     </div>
                                     <div class="col-md-12">
                                         <div class="input-group hdtuto control-group lst increment">
@@ -1175,329 +1183,329 @@
             </div>
         </form>
     @endsection
-    @section('styles')
-        <style>
-            .freight th {
-                text-align: left;
-            }
+@section('styles')
+    <style>
+        .freight th {
+            text-align: left;
+        }
 
-            .num_input {
-                text-align: right;
-            }
+        .num_input {
+            text-align: right;
+        }
 
-            .scroll {
-                max-height: 500px;
-                overflow-y: auto;
-            }
-        </style>
-        <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
-            type="text/css" />
-        <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-    @endsection
-    @section('scripts')
-        <script>
-            window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
-            window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
-        </script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+        .scroll {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+    </style>
+    <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
+        type="text/css" />
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+@endsection
+@section('scripts')
+    <script>
+        window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
+        window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
+    </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 
-        <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 
-        <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
-        </script>
-        <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
-        <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
-        <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
-        <script>
-            let oldPackages = {!! json_encode(old('packages') ?? []) !!};
-            let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
+    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
+    </script>
+    <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
+    <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
+    <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
+    <script>
+        let oldPackages = {!! json_encode(old('packages') ?? []) !!};
+        let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
 
-            if (oldPackages.length > 0) {
-                packages = JSON.parse(oldPackages);
-                let pkg_sum = JSON.parse(oldPackageSummary);
-                // totalChargeableWeight = pkg_sum[0].totalChargeableWeight;
-                // disable require
-                $('#packageWeight').removeAttr('required')
-                createPackageUI(packages);
-                packageSummary();
-            } else {
-                $('#packageWeight').attr('required', true)
+        if (oldPackages.length > 0) {
+            packages = JSON.parse(oldPackages);
+            let pkg_sum = JSON.parse(oldPackageSummary);
+            // totalChargeableWeight = pkg_sum[0].totalChargeableWeight;
+            // disable require
+            $('#packageWeight').removeAttr('required')
+            createPackageUI(packages);
+            packageSummary();
+        } else {
+            $('#packageWeight').attr('required', true)
 
-            }
+        }
 
 
-            $('#reset').click(function() {
-                $('#spchangePreferredProviderCode').prop("selectedIndex", 0);
-                $('#spchangePreferredProviderID').val('');
-                $('#spChangeReasonCode').val('');
-                $('#spChangeReasonId').prop("selectedIndex", 0);
-                $('#spChangeReason').val('');
+        $('#reset').click(function() {
+            $('#spchangePreferredProviderCode').prop("selectedIndex", 0);
+            $('#spchangePreferredProviderID').val('');
+            $('#spChangeReasonCode').val('');
+            $('#spChangeReasonId').prop("selectedIndex", 0);
+            $('#spChangeReason').val('');
+        });
+
+        $('#sp_change').click(function(e) {
+            e.preventDefault();
+            let selected_sp = $('#selectedsp').text();
+            let val_ch = $(this).val();
+
+            //
+            $('#showsp').text(selected_sp);
+
+            // loop through the options remove the one that is current
+            // $("#spchangePreferredProviderCode option").each(function (i) {
+            //     if (val_ch == selected_sp) {
+            //         $("#spchangePreferredProviderCode option[value='" + val_ch + "']").remove();
+            //     }
+            // });
+        });
+
+        $('#spchangePreferredProviderCode').change(function() {
+            let code = $('#spchangePreferredProviderCode option:selected').attr('code');
+            $('#spchangePreferredProviderID').val(code);
+            $('#selectedsp').text($(this).val());
+        });
+
+        $('#spChangeReasonId').change(function() {
+            let code = $('#spChangeReasonId option:selected').attr('code');
+            $('#spChangeReasonCode').val(code);
+        });
+
+        /*$('#chargeableWeight').val($('#packageWeight').val());
+            $("input:select[name='shipFromProvinceState']")*/
+        packages = ({!! json_encode(isset($product_details) ? $product_details : []) !!});
+
+        ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
+
+        if (ServiceType == 'Local' || ServiceType == 'LocalD') {
+            /*rename shipto select to shipToCountryOrTerritoryLocal*/
+            $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
+
+            /*set shipto destination code on country code*/
+            let shipTo = $('[name="shipToCountryOrTerritoryLocal"] option:selected');
+
+            $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
+            $("#shipToCountryID").val(shipTo.attr('id'));
+            $("#shipToCountryCode").val(shipTo.attr('code'));
+
+
+            $(".shipFromProvinceStateLocal").on('change', function() {
+                $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
+                $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
             });
 
-            $('#sp_change').click(function(e) {
-                e.preventDefault();
-                let selected_sp = $('#selectedsp').text();
-                let val_ch = $(this).val();
-
-                //
-                $('#showsp').text(selected_sp);
-
-                // loop through the options remove the one that is current
-                // $("#spchangePreferredProviderCode option").each(function (i) {
-                //     if (val_ch == selected_sp) {
-                //         $("#spchangePreferredProviderCode option[value='" + val_ch + "']").remove();
-                //     }
-                // });
+            $(".shipToProvinceState").on('change', function() {
+                $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
+                $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
             });
+        }
+        let searchResults = [];
 
-            $('#spchangePreferredProviderCode').change(function() {
-                let code = $('#spchangePreferredProviderCode option:selected').attr('code');
-                $('#spchangePreferredProviderID').val(code);
-                $('#selectedsp').text($(this).val());
-            });
-
-            $('#spChangeReasonId').change(function() {
-                let code = $('#spChangeReasonId option:selected').attr('code');
-                $('#spChangeReasonCode').val(code);
-            });
-
-            /*$('#chargeableWeight').val($('#packageWeight').val());
-                $("input:select[name='shipFromProvinceState']")*/
-            packages = ({!! json_encode(isset($product_details) ? $product_details : []) !!});
-
-            ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
-
-            if (ServiceType == 'Local' || ServiceType == 'LocalD') {
-                /*rename shipto select to shipToCountryOrTerritoryLocal*/
-                $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
-
-                /*set shipto destination code on country code*/
-                let shipTo = $('[name="shipToCountryOrTerritoryLocal"] option:selected');
-
-                $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
-                $("#shipToCountryID").val(shipTo.attr('id'));
-                $("#shipToCountryCode").val(shipTo.attr('code'));
-
-
-                $(".shipFromProvinceStateLocal").on('change', function() {
-                    $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
-                    $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
-                });
-
-                $(".shipToProvinceState").on('change', function() {
-                    $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
-                    $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
-                });
-            }
-            let searchResults = [];
-
-            $("#searchCompanyNameButton").on('click', function() {
-                let search = $('#searchCompanyName').val();
-                $('#searchModalResults').empty();
-                $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
-                $.ajax({
-                    url: '/getCompanyData',
-                    type: 'POST',
-                    dataType: 'json',
-                    data: {
-                        'query': search,
-                        'UPSShipFromCode': $('#shippersAccountNumber').val(),
-                        'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
-                            'Local',
-                        "_token": "{{ csrf_token() }}",
-                    },
-                    success: function(response) {
-                        $('#searchModalResults').empty();
-                        searchResults = [];
-                        if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
-                            response.forEach(function(currentValue, index, arr) {
-                                $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
+        $("#searchCompanyNameButton").on('click', function() {
+            let search = $('#searchCompanyName').val();
+            $('#searchModalResults').empty();
+            $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
+            $.ajax({
+                url: '/getCompanyData',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    'query': search,
+                    'UPSShipFromCode': $('#shippersAccountNumber').val(),
+                    'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
+                        'Local',
+                    "_token": "{{ csrf_token() }}",
+                },
+                success: function(response) {
+                    $('#searchModalResults').empty();
+                    searchResults = [];
+                    if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
+                        response.forEach(function(currentValue, index, arr) {
+                            $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
                                                             <span class="card card-sm card-body p-1 mb-1">
                                                                 ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
                                                             </span>
                                                         </a>`);
-                                currentValue.index = index;
-                                searchResults.push(currentValue);
-                            });
+                            currentValue.index = index;
+                            searchResults.push(currentValue);
+                        });
+                    } else {
+                        $('#searchModalResults').empty();
+                        $('#searchModalResults').append(
+                            '<div class="alert alert-info">Company Name Not Found.</div>');
+                    }
+                },
+                error: function(error) {
+                    console.error(error);
+                }
+            });
+        });
+
+        function searchIndex(id) {
+            let searchIndexVal = searchResults[id];
+            /**console.log(searchIndexVal);
+             FIXME: clear the input fields*/
+            /*fill the input values*/
+            $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
+            $('#shipToName').val(searchIndexVal.CompanyName);
+            $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
+            $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
+            $('#shipToAttentionName').val(searchIndexVal.ShipFromAttentionName);
+            $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
+
+            $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
+            $('#shipToProvinceState').val(searchIndexVal.Province);
+            $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
+            $('#shipToCity').val(searchIndexVal.City);
+            $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
+            $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
+            $('#shipToCountryCode').val(searchIndexVal.CountryCode);
+            $('#shipToCountryId').val(searchIndexVal.CountryID);
+            $('#shipToEmail').val(searchIndexVal.ContractEmailID);
+
+
+            $('#modalBtnClose').trigger('click');
+        }
+
+        /** MULTI PACKAGE MODULE*/
+        $('#addPackage').click(function(e) {
+            e.preventDefault();
+            addPackage();
+        });
+
+        /*Package Type on change function*/
+        $('#packageType').on('change', function(e) {
+            let packageType = $(this).val();
+
+            if (packages.length >= 1) {
+                swal({
+                    title: "Alert !!",
+                    text: "All Current Package(s) will be lost. !",
+                    icon: "warning",
+                    dangerMode: true,
+                    buttons: ['Cancel', 'Clear']
+                }).then((loosePakcages) => {
+                    if (!loosePakcages) {
+                        return false;
+                    } else {
+                        /**set package type name on change*/
+                        let val = $(this).text();
+                        $('#packageTypeName').val(val);
+                        /*Empty the package and the summary */
+                        packages = [];
+                        package_summary = [];
+                        /**/
+                        clearPackageSummary();
+                        /*Letter*/
+                        if (packageType == '01') {
+                            $('#addPackage').hide(2000); /*Hide add package*/
+                            /*disable quantity, length, width, height, default to zero*/
+                            $('#packageQuantity').val('1').attr('readonly', 'true');
+                            $('#packageLength').val('0.00').attr('readonly', 'true');
+                            $('#packageWidth').val('0.00').attr('readonly', 'true');
+                            $('#packageHeight').val('0.00').attr('readonly', 'true');
+                            $('#packageWeight').val('0.00');
+                            $('#volumetricWeight').val('0.000');
+                            $('#chargeableWeight').val('0.00');
+                            $('#declaredValueForCarriage').val('0.00');
+                            $('#chgWeightTblDisp').text('0.0 KGS');
                         } else {
-                            $('#searchModalResults').empty();
-                            $('#searchModalResults').append(
-                                '<div class="alert alert-info">Company Name Not Found.</div>');
+                            $('#addPackage').show(); /*Show add package button*/
+                            $('#packageQuantity').val('1').removeAttr('readonly');
+                            $('#packageLength').val('0.00').removeAttr('readonly');
+                            $('#packageWidth').val('0.00').removeAttr('readonly');
+                            $('#packageHeight').val('0.00').removeAttr('readonly');
+                            $('#packageWeight').val('0.00');
+                            $('#volumetricWeight').val('0.000');
+                            $('#chargeableWeight').val('0.00');
+                            $('#declaredValueForCarriage').val('0.00');
+                            $('#chgWeightTblDisp').text('0.0 KGS');
                         }
-                    },
-                    error: function(error) {
-                        console.error(error);
+                        /**empty the shown packages */
+                        $('#displayPackages').empty();
                     }
                 });
-            });
-
-            function searchIndex(id) {
-                let searchIndexVal = searchResults[id];
-                /**console.log(searchIndexVal);
-                 FIXME: clear the input fields*/
-                /*fill the input values*/
-                $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
-                $('#shipToName').val(searchIndexVal.CompanyName);
-                $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
-                $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
-                $('#shipToAttentionName').val(searchIndexVal.ShipFromAttentionName);
-                $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
-
-                $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
-                $('#shipToProvinceState').val(searchIndexVal.Province);
-                $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
-                $('#shipToCity').val(searchIndexVal.City);
-                $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
-                $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
-                $('#shipToCountryCode').val(searchIndexVal.CountryCode);
-                $('#shipToCountryId').val(searchIndexVal.CountryID);
-                $('#shipToEmail').val(searchIndexVal.ContractEmailID);
-
-
-                $('#modalBtnClose').trigger('click');
+            } else {
+                if (packageType == '01') {
+                    $('#addPackage').hide(2000);
+                    $('#packageQuantity').val('1').attr('readonly', 'true');
+                    $('#packageLength').val('0.00').attr('readonly', 'true');
+                    $('#packageWidth').val('0.00').attr('readonly', 'true');
+                    $('#packageHeight').val('0.00').attr('readonly', 'true');
+                    $('#packageWeight').val('0.50');
+                    $('#volumetricWeight').val('0.000');
+                    $('#chargeableWeight').val('0.50');
+                    $('#declaredValueForCarriage').val('0.00');
+                    $('#chgWeightTblDisp').text('0.0 KGS');
+                } else {
+                    $('#addPackage').show();
+                    $('#packageQuantity').removeAttr('readonly');
+                    $('#packageLength').removeAttr('readonly');
+                    $('#packageWidth').removeAttr('readonly');
+                    $('#packageHeight').removeAttr('readonly');
+                    // $('#packageWeight').val('0.00');
+                    // $('#volumetricWeight').val('0.000');
+                    // $('#chargeableWeight').val('0.00');
+                    // $('#declaredValueForCarriage').val('0.00');
+                    // $('#chgWeightTblDisp').text('0.0 KGS');
+                }
             }
 
-            /** MULTI PACKAGE MODULE*/
-            $('#addPackage').click(function(e) {
-                e.preventDefault();
-                addPackage();
-            });
+        });
 
-            /*Package Type on change function*/
-            $('#packageType').on('change', function(e) {
-                let packageType = $(this).val();
+        /*Append packages*/
+        $('form').on('submit', function() {
+            let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
+            let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
+                oldPackageSummary;
 
-                if (packages.length >= 1) {
-                    swal({
-                        title: "Alert !!",
-                        text: "All Current Package(s) will be lost. !",
-                        icon: "warning",
-                        dangerMode: true,
-                        buttons: ['Cancel', 'Clear']
-                    }).then((loosePakcages) => {
-                        if (!loosePakcages) {
-                            return false;
-                        } else {
-                            /**set package type name on change*/
-                            let val = $(this).text();
-                            $('#packageTypeName').val(val);
-                            /*Empty the package and the summary */
-                            packages = [];
-                            package_summary = [];
-                            /**/
-                            clearPackageSummary();
-                            /*Letter*/
-                            if (packageType == '01') {
-                                $('#addPackage').hide(2000); /*Hide add package*/
-                                /*disable quantity, length, width, height, default to zero*/
-                                $('#packageQuantity').val('1').attr('readonly', 'true');
-                                $('#packageLength').val('0.00').attr('readonly', 'true');
-                                $('#packageWidth').val('0.00').attr('readonly', 'true');
-                                $('#packageHeight').val('0.00').attr('readonly', 'true');
-                                $('#packageWeight').val('0.00');
-                                $('#volumetricWeight').val('0.000');
-                                $('#chargeableWeight').val('0.00');
-                                $('#declaredValueForCarriage').val('0.00');
-                                $('#chgWeightTblDisp').text('0.0 KGS');
-                            } else {
-                                $('#addPackage').show(); /*Show add package button*/
-                                $('#packageQuantity').val('1').removeAttr('readonly');
-                                $('#packageLength').val('0.00').removeAttr('readonly');
-                                $('#packageWidth').val('0.00').removeAttr('readonly');
-                                $('#packageHeight').val('0.00').removeAttr('readonly');
-                                $('#packageWeight').val('0.00');
-                                $('#volumetricWeight').val('0.000');
-                                $('#chargeableWeight').val('0.00');
-                                $('#declaredValueForCarriage').val('0.00');
-                                $('#chgWeightTblDisp').text('0.0 KGS');
-                            }
-                            /**empty the shown packages */
-                            $('#displayPackages').empty();
-                        }
-                    });
-                } else {
-                    if (packageType == '01') {
-                        $('#addPackage').hide(2000);
-                        $('#packageQuantity').val('1').attr('readonly', 'true');
-                        $('#packageLength').val('0.00').attr('readonly', 'true');
-                        $('#packageWidth').val('0.00').attr('readonly', 'true');
-                        $('#packageHeight').val('0.00').attr('readonly', 'true');
-                        $('#packageWeight').val('0.50');
-                        $('#volumetricWeight').val('0.000');
-                        $('#chargeableWeight').val('0.50');
-                        $('#declaredValueForCarriage').val('0.00');
-                        $('#chgWeightTblDisp').text('0.0 KGS');
-                    } else {
-                        $('#addPackage').show();
-                        $('#packageQuantity').removeAttr('readonly');
-                        $('#packageLength').removeAttr('readonly');
-                        $('#packageWidth').removeAttr('readonly');
-                        $('#packageHeight').removeAttr('readonly');
-                        // $('#packageWeight').val('0.00');
-                        // $('#volumetricWeight').val('0.000');
-                        // $('#chargeableWeight').val('0.00');
-                        // $('#declaredValueForCarriage').val('0.00');
-                        // $('#chgWeightTblDisp').text('0.0 KGS');
-                    }
-                }
+            $("<input>").attr({
+                'type': 'hidden',
+                'name': 'packages'
+            }).val(stringPackages).appendTo(this);
 
-            });
+            $("<input>").attr({
+                'type': 'hidden',
+                'name': 'packageSummary'
+            }).val(string_package_summary).appendTo(this);
+        });
 
-            /*Append packages*/
-            $('form').on('submit', function() {
-                let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
-                let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
-                    oldPackageSummary;
-
-                $("<input>").attr({
-                    'type': 'hidden',
-                    'name': 'packages'
-                }).val(stringPackages).appendTo(this);
-
-                $("<input>").attr({
-                    'type': 'hidden',
-                    'name': 'packageSummary'
-                }).val(string_package_summary).appendTo(this);
-            });
-
-            /**? get user's bank charges*/
-            let bank_charges = `{{ $user->bankCharges() }}`;
+        /**? get user's bank charges*/
+        let bank_charges = `{{ $user->bankCharges() }}`;
 
 
-            /* $('#paymentMethod').on('change', function() {
-                 Clear the transaction id val
-                    $('#transactionID').val('');*/
-            /*Get the transaction more choice
-                choice = $(this).val();
+        /* $('#paymentMethod').on('change', function() {
+             Clear the transaction id val
+                $('#transactionID').val('');*/
+        /*Get the transaction more choice
+            choice = $(this).val();
 
-                if(choice == "Card") {
-                    processTransactionCharges();
-                }else if(choice == "Account"){
-                    $('#transactionID').val($('#shippersAccountNumber').text());
-                }else{
-                    reverseTransactionCharges();
-                }
-            });*/
+            if(choice == "Card") {
+                processTransactionCharges();
+            }else if(choice == "Account"){
+                $('#transactionID').val($('#shippersAccountNumber').text());
+            }else{
+                reverseTransactionCharges();
+            }
+        });*/
 
 
-            let init = 1;
-            let max_fields = 3;
-            $(".addAttachment").click(function() {
-                var lsthmtl = $(".clone").html();
-                if (init < max_fields) {
-                    $("#attachClone").before(lsthmtl);
-                    init++;
-                } else {
-                    alert('Maximum File Attachment Reached.');
-                }
-            });
+        let init = 1;
+        let max_fields = 3;
+        $(".addAttachment").click(function() {
+            var lsthmtl = $(".clone").html();
+            if (init < max_fields) {
+                $("#attachClone").before(lsthmtl);
+                init++;
+            } else {
+                alert('Maximum File Attachment Reached.');
+            }
+        });
 
-            $("body").on("click", ".btn-danger", function() {
-                $(this).parents(".hdtuto").remove();
-                init--;
-            });
+        $("body").on("click", ".btn-danger", function() {
+            $(this).parents(".hdtuto").remove();
+            init--;
+        });
 
-            $(".tab-content").css("overflow", "visible"); /**/
-            $("#step-3").css("overflow", "visible"); /**/
-        </script>
-    @endsection
+        $(".tab-content").css("overflow", "visible"); /**/
+        $("#step-3").css("overflow", "visible"); /**/
+    </script>
+@endsection
