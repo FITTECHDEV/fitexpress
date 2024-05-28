@@ -2123,7 +2123,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
-
+                    $fitExpressProductDetails->HSCode = $package->hsCode;
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
