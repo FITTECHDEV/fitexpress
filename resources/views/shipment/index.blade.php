@@ -244,7 +244,7 @@
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
                                     <input type="text" name="manualWaybillNo" id="manualWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KED23...">
+                                        class="form-control form-control-sm" placeholder="e.g. KEM23...">
                                 </form>
                                 <div id="waybillError" class="d-none"></div>
                             </div>
@@ -267,7 +267,7 @@
                             <div class="modal-body">
                                 <form id="manualLocalWaybillForm">
                                     <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KED23...">
+                                        class="form-control form-control-sm" placeholder="e.g. KEM23...">
                                 </form>
                                 <div id="localWaybillError" class="d-none"></div>
                             </div>
@@ -678,7 +678,7 @@
             // local manual
             $('#proceed').click(function() {
                 let waybillno = $('#manualWaybillNo').val();
-                const regex = /^KED\d*$/;
+                const regex = /^KEM\d*$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {
