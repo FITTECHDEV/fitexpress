@@ -832,7 +832,8 @@
                                                         <div class="col-md-4">
                                                             <div class="form-group">
                                                                 <label for="volumetricWeight">HSCode</label>
-                                                                <input type="text" name="HSCode" id="hsCode"
+                                                                <input type="text"
+                                                                    name="HSCode" id="hsCode"
                                                                     class="form-control form-control-sm @error('hsCode') is-invalid @enderror text-right">
                                                             </div>
                                                         </div>

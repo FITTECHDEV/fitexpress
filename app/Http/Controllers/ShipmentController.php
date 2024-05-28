@@ -298,6 +298,7 @@ class ShipmentController extends Controller
                 "chargeableWeight" => "",
                 "referenceTwo" => "",
                 "vat" => "",
+                "hsCode" => "",
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
@@ -334,11 +335,11 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
                 $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
                 //dd($fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]);
-                $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight;
-                $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight;
-                $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume;
-                $fitExpressShipmentInfor->TotalChgWeight = (float)$packageSummary->totalChargeableWeight;
-                $fitExpressShipmentInfor->TotalDeclaredValue = (float)$packageSummary->totalDeclaredValue;
+                $fitExpressShipmentInfor->TotalGrossWeight = (float) $packageSummary->totalPackageWeight;
+                $fitExpressShipmentInfor->TotalVolumeWeight = (float) $packageSummary->totalVolumeWeight;
+                $fitExpressShipmentInfor->TotalVolume = (float) $packageSummary->totalVolume;
+                $fitExpressShipmentInfor->TotalChgWeight = (float) $packageSummary->totalChargeableWeight;
+                $fitExpressShipmentInfor->TotalDeclaredValue = (float) $packageSummary->totalDeclaredValue;
                 $fitExpressShipmentInfor->TotalDeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD';
                 $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;
                 $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
@@ -355,7 +356,7 @@ class ShipmentController extends Controller
                 foreach ($packages as $package) {
 
                     // Check if chargeable weight is more than 68
-                    if ((float)($package->chargeableWeight) > 68) {
+                    if ((float) ($package->chargeableWeight) > 68) {
                         $fitExpressShipmentInfor->ServiceLevel = 'INTERNATIONAL_ECONOMY_FREIGHT';
                     }
 
@@ -369,18 +370,19 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->Packages = 1;
                     $fitExpressProductDetails->UOMDimensions = 'CM'; //FIXME: always CM
                     $fitExpressProductDetails->UOMWeight = 'KG'; //FIXME: always KG
-                    $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight); //FIXME: remove
-                    $fitExpressProductDetails->Length = (float)($package->packageLength);
-                    $fitExpressProductDetails->Width = (float)($package->packageWidth);
-                    $fitExpressProductDetails->Height = (float)($package->packageHeight);
-                    $fitExpressProductDetails->Volume = (float)($package->packageVolume); //FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float)($package->packageVolumeWeight) : (float)$package->volumetricWeight; //FIXME: change to package volume
-                    $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
-                    $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
+                    $fitExpressProductDetails->GrossWeight = (float) ($package->packageWeight); //FIXME: remove
+                    $fitExpressProductDetails->Length = (float) ($package->packageLength);
+                    $fitExpressProductDetails->Width = (float) ($package->packageWidth);
+                    $fitExpressProductDetails->Height = (float) ($package->packageHeight);
+                    $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
+                    $fitExpressProductDetails->VolumeWeight = isset ($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight; //FIXME: change to package volume
+                    $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
+                    $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
+                    $fitExpressProductDetails->HSCode = $package->hsCode;
                     $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
@@ -456,8 +458,8 @@ class ShipmentController extends Controller
                 $data['DestCountryCode'] = str_starts_with($request->serviceType, 'Local') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
                 $data['ServiceClass'] = str_starts_with($request->serviceType, 'Local') ? 'ExpSaverO' : $request->serviceClass; //'ExpSaver'; //FIXME: use the totalPackageWeight
                 $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
-                $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
-                $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue; //FIXME: total package declare val
+                $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
+                $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue; //FIXME: total package declare val
                 $data['DeclaredValueCurr'] = 'KES'; //FIXME: default USD
                 $data['ChargeType'] = 'Revenue';
                 $data['FreightType'] = 'Prepaid';
@@ -543,8 +545,8 @@ class ShipmentController extends Controller
                 $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
                 $new_payment_details->RoundoffBase = (float)$payment_details[0]['RoundOff'];
                 $new_payment_details->PaymentMode = $request->paymentMethod;
-                $new_payment_details->VAT = (float)str_replace(',', '', $request->vat) ?? null;
-                $new_payment_details->AmtPaid = (float)$request->totalPayable;
+                $new_payment_details->VAT = (float) str_replace(',', '', $request->vat) ?? null;
+                $new_payment_details->AmtPaid = (float) $request->totalPayable;
                 $new_payment_details->TransactionCharge = $request->transactionAmount;
                 $new_payment_details->NetPayable = $request->netAmountPayable;
                 $new_payment_details->RefNo = $request->transactionID;
@@ -715,7 +717,7 @@ class ShipmentController extends Controller
                             'ServiceClass' => (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'Economy' : $request->serviceClass,
                             'UPSTrackingNo' => $creation[2],
                             'TotalPackages' => $packageSummary->totalPackages,
-                            'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
+                            'TotalChgWeight' => (float) $packageSummary->totalChargeableWeight,
                             'UOMWeight' => 'KG',
                             'UOMDimensions' => 'CM',
                             'ShipToCountry' => $request->shipToCountryOrTerritory,
@@ -725,10 +727,10 @@ class ShipmentController extends Controller
                             'DocumentType' => $packageSummary->docType[1],
                             'PaymentMode' => $request->paymentMethod,
                             'RefNo' => $request->transactionID,
-                            'NetPayable' => (float)$request->netAmountPayable,
-                            'Length' => (float)$request->packageLength,
-                            'Width' => (float)$request->packageWidth,
-                            'Height' => (float)$request->packageHeight,
+                            'NetPayable' => (float) $request->netAmountPayable,
+                            'Length' => (float) $request->packageLength,
+                            'Width' => (float) $request->packageWidth,
+                            'Height' => (float) $request->packageHeight,
                         ];
 
                         $response = $this->generateCashSale($invoiceShipmentData);
@@ -752,7 +754,7 @@ class ShipmentController extends Controller
                                     'shipmentNo' => $creation[2],
                                     'destCountry' => $request->shipToCountryOrTerritory,
                                     'totalPackages' => $packageSummary->totalPackages,
-                                    'chgWeight' => (float)$packageSummary->totalChargeableWeight,
+                                    'chgWeight' => (float) $packageSummary->totalChargeableWeight,
                                 ],
                                 'paymentDetails' => [
                                     'amountPaid' => $request->netAmountPayable,
@@ -903,6 +905,7 @@ class ShipmentController extends Controller
     public function create($serviceType)
     {
 
+
         //session()->forget('packages');
 
         $waybillNo = \request()->get('waybillno');
@@ -936,8 +939,21 @@ class ShipmentController extends Controller
 
         // get all local locations
         $localLocations = [];
+        // if ($serviceType != 'Export') {
+        //     $serviceType = 'Local';
+        //     $localLocations = Cache::remember('localLocations', 1440, function () {
+        //         return DB::select('SET NOCOUNT ON;
+        //         Declare  @Filter as Varchar(50)
+        //         Exec sp_LocalLocationList @Filter = ?', ['']);
+        //     });
+        // }
+
         if ($serviceType != 'Export') {
-            $serviceType = 'Local';
+            if ($serviceType == 'ExportManual') {
+                $serviceType = 'Export';
+            } else {
+                $serviceType = 'Local';
+            }
             $localLocations = Cache::remember('localLocations', 1440, function () {
                 return DB::select('SET NOCOUNT ON;
                 Declare  @Filter as Varchar(50)
@@ -950,7 +966,7 @@ class ShipmentController extends Controller
                 Declare  @OfficeID as Varchar(50)
                 Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
 
-        //dd($shipperCountry);
+
 
         // get user's set country currencies
         $currencies = $this->getCurrencyList($SCMOfficeID[0]);
@@ -958,12 +974,10 @@ class ShipmentController extends Controller
 
         $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
 
-        //dd($currency);
 
-        //dd($shipperCountry, $currencies);
 
         $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
-
+        // dd($serviceType);
         //        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
         $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
 
@@ -971,7 +985,7 @@ class ShipmentController extends Controller
         $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
 
 
-        //dd($waybillNo);
+
         return view(
             'shipment.create-shipment',
             compact(
@@ -1048,6 +1062,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
                 'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel',
                 'FIT_ExpressShipmentInfo.ServiceType as ServiceType',
+                'FIT_ExpressShipmentInfo.CreatedOn as CreatedAt',
                 'SF.CompanyName           AS ShipFromCompanyName',
                 // 'SF.CompanyName           AS ShipFromCompanyName',
                 'SF.ShipFromAttentionName AS ShipFromAttentionName',
@@ -1222,7 +1237,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Contact Person: <span style="color:#606060;">' . $shipment->ShipFromAttentionName . '</span> </td>
+                                                                <td>Contact Person: <span style="color:#606060;  text-transform: capitalize;">' . $shipment->ShipFromAttentionName . '</span> </td>
                                                                 <td>Phone: <span style="color:#606060;">' . $shipment->ShipFromContactPhoneNo . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1241,7 +1256,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Company: <span style="color:#606060;">' . $shipment->ShipFromCompanyName . '</span></td>
+                                                                <td>Company: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipFromCompanyName . '</span></td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1268,8 +1283,8 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>City: <span style="color:#606060;">' . $shipment->ShipFromCity . '</span> </td>
-                                                                <td>Province: <span style="color:#606060;">' . ucwords(strtolower($shipment->ShipFromProvince)) . '</span> </td>
+                                                                <td>City: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipFromCity . '</span> </td>
+                                                                <td>Province: <span style="color:#606060; text-transform: capitalize;">' . ucwords(strtolower($shipment->ShipFromProvince)) . '</span> </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1278,7 +1293,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;  padding-bottom: 5px;">
                                                         <table>
                                                             <tr>
-                                                                <td>Country: <span style="color:#606060;">' . $shipment->ShipFromCountry . '</span> </td>
+                                                                <td>Country: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipFromCountry . '</span> </td>
                                                                 <td>Postal: <span style="color:#606060;">' . $shipment->ShipFromPinCode . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1317,7 +1332,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Consignee: <span style="color:#606060;">' . $shipment->ShipToAttentionName . '</span> </td>
+                                                                <td>Consignee: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToAttentionName . '</span> </td>
                                                                 <td>Phone: <span style="color:#606060;">' . $shipment->ShipToContactPhoneNo . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1336,7 +1351,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Company: <span style="color:#606060;">' . $shipment->ShipToCompanyName . '</span> </td>
+                                                                <td>Company: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToCompanyName . '</span> </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1363,8 +1378,8 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>City: <span style="color:#606060;">' . $shipment->ShipToCity . '</span> </td>
-                                                                <td>Province: <span style="color:#606060;">' . ucwords(strtolower($shipment->ShipToProvince)) . '</span> </td>
+                                                                <td>City: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToCity . '</span> </td>
+                                                                <td>Province: <span style="color:#606060; text-transform: capitalize;">' . ucwords(strtolower($shipment->ShipToProvince)) . '</span> </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1373,7 +1388,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; padding-bottom: 5px;">
                                                         <table>
                                                             <tr>
-                                                                <td>Country: <span style="color:#606060;">' . $shipment->ShipToCountry . '</span> </td>
+                                                                <td>Country: <span style="color:#606060; text-transform: capitalize;">' . $shipment->ShipToCountry . '</span> </td>
                                                                 <td>Postal: <span style="color:#606060;">' . $shipment->ShipToPinCode . '</span> </td>
                                                             </tr>
                                                         </table>
@@ -1414,22 +1429,19 @@ class ShipmentController extends Controller
                                                     <td style="width: 60%; border-left: 1px solid black;">
                                                         <span style="font-size:10px;">Senders signature: </span>
                                                     </td>
-                                                    <td style="width: 20%;">
+                                                    <td style="width: 10%;">
                                                         <span style="font-size:8px;">Date:</span>
                                                     </td>
-                                                    <td style="width: 20%; border-right: 1px solid black;">
-                                                        <span style="font-size:8px;">Time:</span>
+                                                    <td style="width: 30%; border-right: 1px solid black;">
+                                                        <span style="font-size:8px;">' . $shipment->CreatedAt . '</span>
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td style="width: 60%; border-left: 1px solid black;  border-bottom: 1px solid black;">
                                                         <span style="font-size:10px;">FitExpress signature: </span>
                                                     </td>
-                                                    <td style="width: 20%; border-bottom: 1px solid black;">
+                                                    <td style="width: 40%; border-bottom: 1px solid black; border-right: 1px solid black;">
                                                         <span style="font-size:8px;">Date:</span>
-                                                    </td>
-                                                    <td style="width: 20%; border-right: 1px solid black; border-bottom: 1px solid black;">
-                                                        <span style="font-size:8px;">Time:</span>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -1479,7 +1491,7 @@ class ShipmentController extends Controller
                                                     <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black;">
                                                         <table>
                                                             <tr>
-                                                                <td>Description: <span style="color:#606060;">' . $shipment->GoodsDescription . '</span></td>
+                                                                <td>Description: <span style="color:#606060; text-transform: capitalize; ">' . $shipment->GoodsDescription . '</span></td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -1770,9 +1782,9 @@ class ShipmentController extends Controller
                                                         <table>
                                                             <tr>
                                                                 <td>
-                                                                    <span style="font-size:8px;">Amt Paid:</span>
+                                                                    <span style="font-size:8px;">Amt:</span>
                                                                     <span style="font-size:10px;">
-                                                                         <b>' . ((number_format((float)$shipment->NetPayable, 2) <= 0) ? 'N/A ' : 'KES ' .
+                                                                         <b>' . ((number_format((float) $shipment->NetPayable, 2) <= 0) ? 'N/A ' : 'KES ' .
                 number_format($shipment->NetPayable, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
@@ -1807,7 +1819,7 @@ class ShipmentController extends Controller
                                                                 <td>
                                                                     <span style="font-size:8px;">Declared Value in US$:</span>
                                                                     <span style="font-size:10px;">
-                                                                        <b>' . ((number_format((float)$shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+                                                                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
                 number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
@@ -2023,6 +2035,7 @@ class ShipmentController extends Controller
                 "chargeableWeight" => "",
                 "referenceTwo" => "",
                 "vat" => "",
+                "hsCode" => "",
                 // step four
                 "paymentMethod" => "required",
                 "transactionID" => "",
@@ -2074,11 +2087,11 @@ class ShipmentController extends Controller
                 'PaymentTermsName' => $request->paymentTermsName,
 
                 'DocumentType' => $packageSummary->docType[0],
-                'TotalGrossWeight' => (float)$packageSummary->totalPackageWeight,
-                'TotalVolumeWeight' => (float)$packageSummary->totalVolumeWeight,
-                'TotalVolume' => (float)$packageSummary->totalVolume,
-                'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
-                'TotalDeclaredValue' => (float)$packageSummary->totalDeclaredValue,
+                'TotalGrossWeight' => (float) $packageSummary->totalPackageWeight,
+                'TotalVolumeWeight' => (float) $packageSummary->totalVolumeWeight,
+                'TotalVolume' => (float) $packageSummary->totalVolume,
+                'TotalChgWeight' => (float) $packageSummary->totalChargeableWeight,
+                'TotalDeclaredValue' => (float) $packageSummary->totalDeclaredValue,
                 'TotalDeclaredValueCurr' => ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD',
                 //FIXME: USD for now
                 'ShipmentReferenceNo1' => $request->referenceOne,
@@ -2109,21 +2122,22 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->Packages = 1;
                     $fitExpressProductDetails->UOMDimensions = 'CM'; //FIXME: always CM
                     $fitExpressProductDetails->UOMWeight = 'KG'; //FIXME: always KG
-                    $fitExpressProductDetails->GrossWeight = (float)($package->packageWeight); //FIXME: remove
-                    $fitExpressProductDetails->Length = (float)($package->packageLength);
-                    $fitExpressProductDetails->Width = (float)($package->packageWidth);
-                    $fitExpressProductDetails->Height = (float)($package->packageHeight);
+                    $fitExpressProductDetails->GrossWeight = (float) ($package->packageWeight); //FIXME: remove
+                    $fitExpressProductDetails->Length = (float) ($package->packageLength);
+                    $fitExpressProductDetails->Width = (float) ($package->packageWidth);
+                    $fitExpressProductDetails->Height = (float) ($package->packageHeight);
 
-                    $fitExpressProductDetails->Volume = (float)($package->packageVolume); //FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float)($package->packageVolumeWeight) : (float)$package->volumetricWeight;; //FIXME: change to package volume
-                    $fitExpressProductDetails->ChgWeight = (float)($package->chargeableWeight);
-                    $fitExpressProductDetails->DeclaredValue = (float)($package->declaredValueForCarriage);
+                    $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
+                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight;
+                    ; //FIXME: change to package volume
+                    $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
+                    $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                     $fitExpressProductDetails->DeclaredValueCurr = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD'; //FIXME: Get from request
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
                     $fitExpressProductDetails->ProductInsuranceRequired = $package->isInsured;
-
+                    $fitExpressProductDetails->HSCode = $package->hsCode;
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
@@ -2143,20 +2157,21 @@ class ShipmentController extends Controller
                         //FIXME: always CM
                         'UOMWeight' => 'KG',
                         //FIXME: always KG
-                        'GrossWeight' => (float)($package->packageWeight),
-                        'Length' => (float)($package->packageLength),
-                        'Width' => (float)($package->packageWidth),
-                        'Height' => (float)($package->packageHeight),
-                        'Volume' => (float)($package->packageVolume),
-                        'VolumeWeight' => (float)($package->volumetricWeight),
-                        'ChgWeight' => (float)($package->chargeableWeight),
-                        'DeclaredValue' => (float)($package->declaredValueForCarriage),
+                        'GrossWeight' => (float) ($package->packageWeight),
+                        'Length' => (float) ($package->packageLength),
+                        'Width' => (float) ($package->packageWidth),
+                        'Height' => (float) ($package->packageHeight),
+                        'Volume' => (float) ($package->packageVolume),
+                        'VolumeWeight' => (float) ($package->volumetricWeight),
+                        'ChgWeight' => (float) ($package->chargeableWeight),
+                        'DeclaredValue' => (float) ($package->declaredValueForCarriage),
                         'DeclaredValueCurr' => (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD',
                         //FIXME: Get from request
                         'ProductBarcodeIndicator' => $package->barcodeIndicator,
                         'ProductInsuranceRequired' => $package->isInsured,
                         'ProductReferenceNo1' => $package->referenceOne,
                         'ProductReferenceNo2' => $package->referenceTwo,
+                        // 'HSCode' => $package->hsCode,
                         'IsUpsExpressEnvelope' => 0,
                         'IsAllPackageofSameSize' => 0,
                         'IsOnlyDocuments' => 0,
@@ -2168,57 +2183,57 @@ class ShipmentController extends Controller
             //* update party FROM
             FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipFrom')->update([
-                    'UPSCode' => $request->shippersAccountNumber,
-                    'UPSAccountNumber' => $request->shippersAccountNumber,
-                    'UPSID' => str::uuid(),
-                    'CompanyName' => $request->shipFromName,
-                    'VATNumber' => $request->shippersVATNo,
-                    'ShipFromAttentionName' => $request->shipFromAttentionName,
-                    'AddressLine1' => $request->shipFromAddressLineOne,
-                    'AddressLine2' => $request->shipFromAddressLineTwo,
-                    'City' => $request->shipFromCity ?? '',
-                    'Province' => $request->shipFromProvinceState ?? '',
-                    'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
-                    'ProvinceID' => $request->shipFromProvinceStateID,
-                    'PinCode' => $request->shipFromPostalZipCode,
-                    'Country' => $request->shipFromCountryOrTerritory,
-                    'CountryCode' => $request->shipFromCountryCode,
-                    'CountryID' => $request->shipFromCountryId,
-                    'ContactPerson' => $request->shipFromAttentionName,
-                    'ContactPhoneNo' => $request->shipFromPhoneNumber,
-                    'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
-                    'ContractEmailID' => $request->shipFromEmail,
-                    'ReferenceNo' => $request->shipFromPhoneNumber,
-                    'LastModifiedBy' => $full_name,
-                ]);
+                        'UPSCode' => $request->shippersAccountNumber,
+                        'UPSAccountNumber' => $request->shippersAccountNumber,
+                        'UPSID' => str::uuid(),
+                        'CompanyName' => $request->shipFromName,
+                        'VATNumber' => $request->shippersVATNo,
+                        'ShipFromAttentionName' => $request->shipFromAttentionName,
+                        'AddressLine1' => $request->shipFromAddressLineOne,
+                        'AddressLine2' => $request->shipFromAddressLineTwo,
+                        'City' => $request->shipFromCity ?? '',
+                        'Province' => $request->shipFromProvinceState ?? '',
+                        'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
+                        'ProvinceID' => $request->shipFromProvinceStateID,
+                        'PinCode' => $request->shipFromPostalZipCode,
+                        'Country' => $request->shipFromCountryOrTerritory,
+                        'CountryCode' => $request->shipFromCountryCode,
+                        'CountryID' => $request->shipFromCountryId,
+                        'ContactPerson' => $request->shipFromAttentionName,
+                        'ContactPhoneNo' => $request->shipFromPhoneNumber,
+                        'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
+                        'ContractEmailID' => $request->shipFromEmail,
+                        'ReferenceNo' => $request->shipFromPhoneNumber,
+                        'LastModifiedBy' => $full_name,
+                    ]);
 
             //* update party TO
             FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipTo')->update([
-                    'UPSCode' => $request->receiversAccountNumber,
-                    'UPSAccountNumber' => $request->receiversAccountNumber,
-                    'UPSID' => str::uuid(),
-                    //TODO: get the right id
-                    'CompanyName' => $request->shipToName,
-                    'VATNumber' => $request->receiversVATNo,
-                    'ShipFromAttentionName' => $request->shipToAttentionName,
-                    'AddressLine1' => $request->shipToAddressLineOne,
-                    'AddressLine2' => $request->shipToAddressLineTwo,
-                    'City' => $request->shipToCity,
-                    'Province' => $request->shipToProvinceState,
-                    'ProvinceCode' => $request->shipToProvinceStateCode,
-                    'ProvinceID' => $request->shipToProvinceStateID,
-                    'PinCode' => $request->shipToPostalZipCode,
-                    'Country' => $request->shipToCountryOrTerritory,
-                    'CountryCode' => $request->shipToCountryCode,
-                    'CountryID' => $request->shipToCountryID,
-                    'ContactPerson' => $request->shipToAttentionName,
-                    'ContactPhoneNo' => $request->shipToPhoneNumber,
-                    'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
-                    'ContractEmailID' => $request->shipToEmail,
-                    'ReferenceNo' => $request->shipToPhoneNumber,
-                    'LastModifiedBy' => $full_name,
-                ]);
+                        'UPSCode' => $request->receiversAccountNumber,
+                        'UPSAccountNumber' => $request->receiversAccountNumber,
+                        'UPSID' => str::uuid(),
+                        //TODO: get the right id
+                        'CompanyName' => $request->shipToName,
+                        'VATNumber' => $request->receiversVATNo,
+                        'ShipFromAttentionName' => $request->shipToAttentionName,
+                        'AddressLine1' => $request->shipToAddressLineOne,
+                        'AddressLine2' => $request->shipToAddressLineTwo,
+                        'City' => $request->shipToCity,
+                        'Province' => $request->shipToProvinceState,
+                        'ProvinceCode' => $request->shipToProvinceStateCode,
+                        'ProvinceID' => $request->shipToProvinceStateID,
+                        'PinCode' => $request->shipToPostalZipCode,
+                        'Country' => $request->shipToCountryOrTerritory,
+                        'CountryCode' => $request->shipToCountryCode,
+                        'CountryID' => $request->shipToCountryID,
+                        'ContactPerson' => $request->shipToAttentionName,
+                        'ContactPhoneNo' => $request->shipToPhoneNumber,
+                        'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
+                        'ContractEmailID' => $request->shipToEmail,
+                        'ReferenceNo' => $request->shipToPhoneNumber,
+                        'LastModifiedBy' => $full_name,
+                    ]);
             //dd($request->serviceClass, $request->all());
 
             $data = [];
@@ -2227,8 +2242,8 @@ class ShipmentController extends Controller
             $data['DestCountryCode'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
             $data['ServiceClass'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'ExpSaverO' : $request->serviceClass; //
             $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
-            $data['WeightinKG'] = (float)$packageSummary->totalChargeableWeight;
-            $data['DeclaredValue'] = (float)$packageSummary->totalDeclaredValue;
+            $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight;
+            $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue;
             $data['DeclaredValueCurr'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD';
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
@@ -2488,7 +2503,7 @@ class ShipmentController extends Controller
                             'ServiceClass' => (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'Economy' : $request->serviceClass,
                             'UPSTrackingNo' => $creation[2],
                             'TotalPackages' => $packageSummary->totalPackages,
-                            'TotalChgWeight' => (float)$packageSummary->totalChargeableWeight,
+                            'TotalChgWeight' => (float) $packageSummary->totalChargeableWeight,
                             'UOMWeight' => $request->uomWeight,
                             'UOMDimensions' => $request->uomDimension,
                             'ShipToCountry' => $request->shipToCountryOrTerritory,
@@ -2498,10 +2513,10 @@ class ShipmentController extends Controller
                             'DocumentType' => $packageSummary->docType[1],
                             'PaymentMode' => $request->paymentMethod,
                             'RefNo' => $request->transactionID,
-                            'NetPayable' => (float)$request->netAmountPayable,
-                            'Length' => (float)$request->packageLength,
-                            'Width' => (float)$request->packageWidth,
-                            'Height' => (float)$request->packageHeight,
+                            'NetPayable' => (float) $request->netAmountPayable,
+                            'Length' => (float) $request->packageLength,
+                            'Width' => (float) $request->packageWidth,
+                            'Height' => (float) $request->packageHeight,
                         ];
                         // at update
                         $response = $this->generateCashSale($invoiceShipmentData);
@@ -2521,7 +2536,7 @@ class ShipmentController extends Controller
                             'shipmentNo' => $creation[2],
                             'destCountry' => $request->shipToCountryOrTerritory,
                             'totalPackages' => $packageSummary->totalPackages,
-                            'chgWeight' => (float)$packageSummary->totalChargeableWeight,
+                            'chgWeight' => (float) $packageSummary->totalChargeableWeight,
                         ],
                         'paymentDetails' => [
                             'amountPaid' => $request->netAmountPayable,
@@ -2638,6 +2653,7 @@ class ShipmentController extends Controller
                 'DeclaredValueCurr',
                 'UOMWeight',
                 'UOMDimensions',
+                'HSCode',
                 'PackageTrackingNo'
             ])->get();
 
@@ -3005,7 +3021,6 @@ class ShipmentController extends Controller
         ];
 
         $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
-        // dd($response);
         // Check for HTTP request success
         if ($response->successful()) {
             $responseData = $response->json();
@@ -3067,11 +3082,12 @@ class ShipmentController extends Controller
 
                 return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
             } else {
+            } else {
                 // Handle case where API response indicates failure
                 if (isset($responseData['detail']) && $responseData['detail'] === 'Product Code Not Matched!') {
                     $errorMessage = $responseData['detail'];
                 } else {
-                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
+                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
                 }
                 return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
             }
@@ -3079,14 +3095,23 @@ class ShipmentController extends Controller
             $responseData = $response->json();
             // Failed HTTP request
             // Check if the error detail exists in the response
-            if (isset($responseData['detail'])) {
-                // Return error message array with detail as an array
-                return [false, 'Emirates error ' . $responseData['detail']];
+
+            if (isset($responseData['errors'])) {
+                // Extract and format unique detailed error messages
+                $errorDetails = [];
+                foreach ($responseData['errors'] as $error) {
+                    // Remove duplicates using array_unique
+                    $uniqueErrors = array_unique($error);
+                    $errorDetails = array_merge($errorDetails, $uniqueErrors);
+                }
+                // Remove duplicates from the final error message
+                $errorDetails = array_unique($errorDetails);
+                $errorMessage = implode("; ", $errorDetails);
             } else {
-                // If detail doesn't exist, use default error message
-                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
-                return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
+                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
             }
+            return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
+
         }
     }
 
@@ -3387,7 +3412,7 @@ class ShipmentController extends Controller
                 $itemizedPaymentInformation->setShipmentCharge($ship_charge);
                 $shipment->setItemizedPaymentInformation($itemizedPaymentInformation);
             } else {
-                $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object)array("AccountNumber" => $account->userProfile->ShippingAccount)));
+                $shipment->setPaymentInformation(new PaymentInformation('prepaid', (object) array("AccountNumber" => $account->userProfile->ShippingAccount)));
             }
 
 
@@ -4004,8 +4029,8 @@ class ShipmentController extends Controller
                         'message' => 'Tracking Complete'
                     ]);
                 } else {
-                    if (count((array)$data->TrackingResults) > 0) {
-                        $track = ((array)$data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
+                    if (count((array) $data->TrackingResults) > 0) {
+                        $track = ((array) $data->TrackingResults->KeyValueOfstringArrayOfTrackingResultmFAkxlpY);
                         // Store $track in the cache
                         Cache::put('aramex_track_results', $track, now()->addMinutes(60));
                     } else {
@@ -4051,9 +4076,9 @@ class ShipmentController extends Controller
                     'X-locale' => 'en_US',
                     'Content-Type' => 'application/json'
                 ])->post(
-                    config('fedex.tracking_multipiece_url'),
-                    $tracking_data
-                );
+                        config('fedex.tracking_multipiece_url'),
+                        $tracking_data
+                    );
                 // response object
                 $response_obj = $response->object();
                 // dd($tracking_data,$response_obj);
@@ -4102,7 +4127,7 @@ class ShipmentController extends Controller
                     $detail['description'] = str_replace('FedEx', 'Service Provider', $scan_result->eventDescription);
                     $detail['timestamp'] = Carbon::parse($scan_result->date)->format('Y-m-d H:i:s');
 
-                    array_push($track, (object)$detail);
+                    array_push($track, (object) $detail);
                 }
 
                 // $track = array_reverse($track);
@@ -4157,22 +4182,50 @@ class ShipmentController extends Controller
                 // Make a GET request to the Skynet API with the reference Number
                 $endpoint = '/api/Tracking';
                 $apiUrl = $this->trackBaseUrlEmirates . $endpoint;
+            case 'EMX':
+                // Make a GET request to the Skynet API with the reference Number
+                $endpoint = '/api/Tracking';
+                $apiUrl = $this->trackBaseUrlEmirates . $endpoint;
 
+                $headers = [
+                    'Content-Type' => 'application/json',
+                ];
                 $headers = [
                     'Content-Type' => 'application/json',
                 ];
 
                 $response = Http::withHeaders($headers)->get($apiUrl, ['awbNumber' => $tracking_no]);
+                $response = Http::withHeaders($headers)->get($apiUrl, ['awbNumber' => $tracking_no]);
 
+                if ($response->successful()) {
+                    // Successful request
+                    $data = $response->json();
                 if ($response->successful()) {
                     // Successful request
                     $data = $response->json();
 
                     // Extract events
                     $events = $data[0]['events'];
+                    // Extract events
+                    $events = $data[0]['events'];
 
                     Cache::put('emirates_track_events', $events, now()->addMinutes(60));
+                    Cache::put('emirates_track_events', $events, now()->addMinutes(60));
 
+                    return response()->json([
+                        'trackingNumber' => $tracking_no,
+                        'track' => $events,
+                        'status' => true,
+                        'provider' => 'EMX',
+                        'title' => "TRACKING COMPLETE",
+                        'message' => "Track Details Appended",
+                    ]);
+                } else {
+                    // Error handling
+                    $statusCode = $response->status();
+                    $errorResponse = $response->json();
+                    return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
+                }
                     return response()->json([
                         'trackingNumber' => $tracking_no,
                         'track' => $events,
@@ -4269,15 +4322,15 @@ class ShipmentController extends Controller
         // dd($surcharge['surcharge']);
         // dd($request_all,$data, $surcharge);
         // update surcharge required and type in data
-        $request_all['surchargeCheck'] = ((bool)$surcharge['surcharge']) ? 1 : 0;
+        $request_all['surchargeCheck'] = ((bool) $surcharge['surcharge']) ? 1 : 0;
         $request_all['surchargeType'] = $surcharge['type'];
-        $request_all['WeightinKG'] = (float)$request_all['WeightinKG'];
+        $request_all['WeightinKG'] = (float) $request_all['WeightinKG'];
 
         // dd($request_all,$data, $surcharge, $request_all);
         // dd($request_all);
         // process contract
         $contract = $this->getFITExpressRate($request_all, true);
-        $resp_data = (array)$contract->getData();
+        $resp_data = (array) $contract->getData();
 
         // dd($request_all,$data, $surcharge, $request_all, $resp_data);
 
@@ -4373,9 +4426,9 @@ class ShipmentController extends Controller
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $token[1],
             ])->put(
-                config('fedex.cancel_url'),
-                $cancel_data
-            );
+                    config('fedex.cancel_url'),
+                    $cancel_data
+                );
 
             if (!$response->ok()) {
                 return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->errors[0]->code]);
@@ -4619,6 +4672,7 @@ class ShipmentController extends Controller
             $waybillID = \request()->waybillID;
             $response = DB::table('FIT_ExpressShipmentInfo')
                 ->where('UPSShipmentNo', $waybillID)->exists();
+                // dd($response);
             if ($response) {
                 return response()->json([false, 'Waybill Already Exists !!']);
             } else {
@@ -4696,7 +4750,7 @@ class ShipmentController extends Controller
             return [false, []];
         }
         # get data to obj -> array
-        $data = (array)($data[0]);
+        $data = (array) ($data[0]);
         # convert data to uppercase
         foreach ($data as $key => $dat) {
             $data[$key] = Str::upper($dat);
@@ -4803,7 +4857,7 @@ class ShipmentController extends Controller
         }
 
         # get data to obj -> array
-        $data = (array)($data[0]);
+        $data = (array) ($data[0]);
         # convert data to uppercase
         foreach ($data as $key => $dat) {
             $data[$key] = Str::upper($dat);
