@@ -61,10 +61,15 @@
                         <img src="/images/icons/product_icon.png" class="img-fluid rounded-circle" width="35px"
                             alt="Aeroplane Takeoff">
                         &nbsp;<small>Package Information</small></a></li>
-                <li class="nav-item" style="height:55px;"><a href="#step-4" class="nav-link">
-                        <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35px"
-                            alt="Aeroplane Takeoff">
-                        &nbsp;<small>Payment Information</small></a></li>
+                @if (auth()->user()->userProfile->AccountType !== 'CUSTOMER')
+                    <li class="nav-item" style="height:55px;">
+                        <a href="#step-4" class="nav-link">
+                            <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35"
+                                alt="Aeroplane Takeoff">
+                            &nbsp;<small>Payment Information</small>
+                        </a>
+                    </li>
+                @endif
             </ul>
             <div class="tab-content p-1">
                 <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
@@ -943,7 +948,7 @@
                                 ? 'PRIORITY'
                                 : 'ECONOMY';
                         @endphp
-                        
+
                         @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                             <select type="hidden" name="serviceClassToggle" id="serviceClassToggle"
                                 class="form-control form-control-sm disabled" readonly="true">
@@ -995,7 +1000,7 @@
                     </div>
                     <div class="row p-3 m-2">
                         <div class="col-md-6">
-                            <div class="shadow-sm bg-body rounded bg-white p-3" >
+                            <div class="shadow-sm bg-body rounded bg-white p-3">
                                 <div class="text-center">
                                     <span
                                         class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Service
@@ -1009,7 +1014,8 @@
                                 <div id="service-providers">
 
                                 </div>
-                                <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider" value="1">
+                                <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider"
+                                    value="1">
                             </div>
 
                             <div class="mt-2">
