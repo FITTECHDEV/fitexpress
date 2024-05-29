@@ -2250,11 +2250,13 @@ class ShipmentController extends Controller
             // Convert JsonResponse content to array
             $payment_details = json_decode($payment_details_response->getContent(), true);
 
-            // dd($payment_details);
-          
-            $sp_id = $payment_details[0]['ServiceProviderID'];
             
-            $sp_code = $payment_details[0]['ServiceProviderCode'];
+          
+            // $sp_id = $payment_details[0]['ServiceProviderID'];
+            $sp_id = $request->spchangePreferredProviderID;
+            
+            // $sp_code = $payment_details[0]['ServiceProviderCode'];
+            $sp_code = $request->spchangePreferredProviderCode;
 
 
             if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
