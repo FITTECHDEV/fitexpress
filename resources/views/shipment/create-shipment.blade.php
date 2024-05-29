@@ -62,11 +62,16 @@
                                 alt="Aeroplane Takeoff">
                             {{-- <i class="icofont-pmyackage icon-md"></i> --}}
                             &nbsp;<small>Package Information</small></a></li>
-                    <li class="nav-item " style="height: 55px;"><a href="#step-4" class="nav-link">
-                            <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35"
-                                alt="Aeroplane Takeoff">
-                            {{-- <i class="icofont-pay icon-md"></i> --}}
-                            &nbsp;<small>Payment Information</small></a></li>
+                            
+                    @if (auth()->user()->userProfile->AccountType !== 'CUSTOMER')
+                        <li class="nav-item" style="height:55px;">
+                            <a href="#step-4" class="nav-link">
+                                <img src="/images/icons/payment.png" class="img-fluid rounded-circle" width="35"
+                                    alt="Aeroplane Takeoff">
+                                &nbsp;<small>Payment Information</small>
+                            </a>
+                        </li>
+                    @endif
                 </ul>
                 <div class="tab-content p-1">
                     <div id="step-1" class="tab-pane" role="tabpanel" aria-labelledby="step-1">
@@ -253,8 +258,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                </select> -->
+                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span

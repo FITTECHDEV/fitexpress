@@ -333,8 +333,13 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->TotalPackages = $packageSummary->totalPackages;
                 $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
                 $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
-                $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                // $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
                 //dd($fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]);
+                if (Auth::user()->userProfile->AccountType === 'CUSTOMER') {
+                    $fitExpressShipmentInfor->DocumentType = 'none';
+                } else {
+                    $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                }
                 $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight;
                 $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight;
                 $fitExpressShipmentInfor->TotalVolume = (float)$packageSummary->totalVolume;
