@@ -479,26 +479,24 @@ class ShipmentController extends Controller
 
                 // Convert JsonResponse content to array
                 $payment_details = json_decode($payment_details_response->getContent(), true);
-                
+
                 // Check if the array is not empty and access the first element's ServiceProviderID
                 if (!empty($payment_details) && isset($payment_details[0]['ServiceProviderID'])) {
                     $sp_id = $payment_details[0]['ServiceProviderID'];
-                    // dd($sp_id);
+                   
                 } else {
                     // Handle the case where ServiceProviderID is not present or the array is empty
                     $sp_id = null;
                 }
-                $sp_id = $request->spchangePreferredProviderID;
-                // dd($sp_id);
-                // $sp_code = $payment_details[0]['ServiceProviderCode'];
+                $sp_id = $request->ServiceProviderID;
+              
                 $sp_code = $request->spchangePreferredProviderCode;
-                
 
-                // dd($request);
-                
-                if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
 
-                    // dd($request->spchangePreferredProviderCode);
+               
+                if (!empty($request->spchangePreferredProviderCode) && !empty($request->ServiceProviderID)) {
+
+                    
                     //  save the initial sp
                     FIT_ExpressStatusHistory::create([
                         'Id' => Str::uuid(),
@@ -507,7 +505,7 @@ class ShipmentController extends Controller
                         'PreviousStatus' => $sp_code,
                         'PreviousStatusID' => $sp_id,
                         'CurrentStatus' => $request->spchangePreferredProviderCode,
-                        'CurrentStatusID' => $request->spchangePreferredProviderID,
+                        'CurrentStatusID' => $request->ServiceProviderID,
                         'ReasonID' => $request->spChangeReasonId,
                         'ReasonDescription' => $request->spChangeReasonCode,
                         'ReasonRemark' => $request->spChangeReason,
@@ -515,7 +513,7 @@ class ShipmentController extends Controller
                         'LastModifiedBy' => $authUser->full_name,
                     ]);
 
-                    $sp_id = $request->spchangePreferredProviderID;
+                    $sp_id = $request->ServiceProviderID;
                     $sp_code = $request->spchangePreferredProviderCode;
                 }
 
@@ -2250,16 +2248,14 @@ class ShipmentController extends Controller
             // Convert JsonResponse content to array
             $payment_details = json_decode($payment_details_response->getContent(), true);
 
-            
+
+
+            $sp_id = $request->ServiceProviderID;
           
-            // $sp_id = $payment_details[0]['ServiceProviderID'];
-            $sp_id = $request->spchangePreferredProviderID;
-            
-            // $sp_code = $payment_details[0]['ServiceProviderCode'];
             $sp_code = $request->spchangePreferredProviderCode;
 
 
-            if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
+            if (!empty($request->spchangePreferredProviderCode) && !empty($request->ServiceProviderID)) {
                 //  save the initial sp
                 FIT_ExpressStatusHistory::create([
                     'Id' => Str::uuid(),
@@ -2268,7 +2264,7 @@ class ShipmentController extends Controller
                     'PreviousStatus' => $sp_code,
                     'PreviousStatusID' => $sp_id,
                     'CurrentStatus' => $request->spchangePreferredProviderCode,
-                    'CurrentStatusID' => $request->spchangePreferredProviderID,
+                    'CurrentStatusID' => $request->ServiceProviderID,
                     'ReasonID' => $request->spChangeReasonId,
                     'ReasonDescription' => $request->spChangeReasonCode,
                     'ReasonRemark' => $request->spChangeReason,
@@ -2276,7 +2272,7 @@ class ShipmentController extends Controller
                     'LastModifiedBy' => $authUser->full_name,
                 ]);
 
-                $sp_id = $request->spchangePreferredProviderID;
+                $sp_id = $request->ServiceProviderID;
                 $sp_code = $request->spchangePreferredProviderCode;
             }
 
@@ -3015,7 +3011,6 @@ class ShipmentController extends Controller
         ];
 
         $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
-        // dd($response);
         // Check for HTTP request success
         if ($response->successful()) {
             $responseData = $response->json();
@@ -3081,7 +3076,7 @@ class ShipmentController extends Controller
                 if (isset($responseData['detail']) && $responseData['detail'] === 'Product Code Not Matched!') {
                     $errorMessage = $responseData['detail'];
                 } else {
-                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
+                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
                 }
                 return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
             }
@@ -3089,14 +3084,22 @@ class ShipmentController extends Controller
             $responseData = $response->json();
             // Failed HTTP request
             // Check if the error detail exists in the response
-            if (isset($responseData['detail'])) {
-                // Return error message array with detail as an array
-                return [false, 'Emirates error ' . $responseData['detail']];
+
+            if (isset($responseData['errors'])) {
+                // Extract and format unique detailed error messages
+                $errorDetails = [];
+                foreach ($responseData['errors'] as $error) {
+                    // Remove duplicates using array_unique
+                    $uniqueErrors = array_unique($error);
+                    $errorDetails = array_merge($errorDetails, $uniqueErrors);
+                }
+                // Remove duplicates from the final error message
+                $errorDetails = array_unique($errorDetails);
+                $errorMessage = implode("; ", $errorDetails);
             } else {
-                // If detail doesn't exist, use default error message
-                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Unknown error occurred';
-                return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
+                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
             }
+            return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
         }
     }
 

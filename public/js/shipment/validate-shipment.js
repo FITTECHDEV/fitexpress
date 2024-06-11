@@ -1345,9 +1345,11 @@ function get_fit_express_rates(data) {
                         provider.ServiceProviderCode +
                         "\" data-details='" +
                         JSON.stringify(provider) +
-                        "' data-serviceclass='" +
+                        "' data-serviceclass=\"" +
                         provider.ServiceClass +
-                        "'>";
+                        '" data-serviceproviderid="' +
+                        provider.ServiceProviderID +
+                        '">';
 
                     html +=
                         '<label class="form-check-label font-weight-500">' +
@@ -1359,7 +1361,6 @@ function get_fit_express_rates(data) {
                         " " +
                         provider.TotalPayable +
                         "</div>";
-
                     html += "</div>";
                 });
                 $("#service-providers").html(html);
@@ -1371,17 +1372,28 @@ function get_fit_express_rates(data) {
                     $("#shipToCountryOrTerritory").val()
                 );
 
+                // Add hidden input field to the form
+                if ($("#hiddenServiceProviderId").length === 0) {
+                    $("#service-providers").after(
+                        '<input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID">'
+                    );
+                }
+
                 $('input[name="spchangePreferredProviderCode"]').change(
                     function () {
                         let details = JSON.parse($(this).attr("data-details"));
-                        // let serviceClass =
-                        //     $(this).attr("data-serviceclass");
                         let serviceClass = $(this)
                             .attr("data-serviceclass")
                             .toUpperCase();
 
+                        // Update hidden input with selected serviceProviderId
+                        let serviceProviderId =
+                            $(this).data("serviceproviderid");
+                        $("#hiddenServiceProviderId").val(serviceProviderId);
+                        console.log("Service Provider ID:-" + serviceProviderId);
                         console.log("Service Class:- " + serviceClass);
                         populateDetailsTable(details, serviceClass);
+
                         // Call getServiceClass with the normalized priority or economy value
                         let serviceClassForPackage =
                             getServiceClass(serviceClass);
@@ -1392,7 +1404,9 @@ function get_fit_express_rates(data) {
                                 ", " +
                                 serviceClassForPackage
                         );
+
                         packageSummary(serviceClass);
+
                         // Check the hidden checkbox
                         $("#submitToServiceProvider").prop("checked", true);
                     }
