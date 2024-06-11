@@ -2248,111 +2248,111 @@ $("#reset-btn").on("click", function () {
 $("#form-errors").hide();
 
 // if the user account type is accountcustomer then dynamically autocomplete
-// if (window.user_account_type == 'CUSTOMER') {
-// $("#shippersAccountNumber").trigger('change');
-// populateShipper($('#shippersAccountNumber').val());
-/*console.log('change triggered'); */
+if (window.user_account_type == 'CUSTOMER') {
+$("#shippersAccountNumber").trigger('change');
+populateShipper($('#shippersAccountNumber').val());
+console.log('change triggered');
 
-// }
-// else {
-//     populateShipper($('#shippersAccountNumber').val());
-// }
+}
+else {
+    populateShipper($('#shippersAccountNumber').val());
+}
 
-// function populateShipper(params) {
-//     // console.log(params);
-//     $.ajax({
-//         url: "/getShipper",
-//         data: {
-//             'query': params,
-//             "_token": "{{ csrf_token() }}",
-//         },
-//         dataType: 'json',
-//         type: 'get',
-//         success: function (res) {
-//             let response = res[0];
-//             /*console.log(response);*/
-//             if (response != undefined) {
-//                 /*$('#shippersAccountNumber').val(response.Code);*/
-//                 $('#shipFromName').val(response.Name);
-//                 $('#shipFromAddressLineOne').val(response.Address_Line1);
-//                 $('#shipFromAddressLineTwo').val(response.Address_Line2);
-//                 $('#shipFromAttentionName').val(response.FirstName + ' ' + response.LastName);
-//                 $('#shipFromPhoneNumber').val(response.PhoneNo);
-//                 $('#shipFromProvinceStateCode').val(response.State_Code);
-//                 $('#shipFromProvinceState').val(response.State_Name);
-//                 $('#shipFromCity').val(response.Address_City);
-//                 $('#shipFromPostalZipCode').val(response.Address_Pin);
-//                 /*$('#').val(response.Address_State);*/
-//                 $('#shipFromCountryOrTerritory').val(response.Country_Name);
-//                 $('#shipFromCountryCode').val(response.Country_Code);
-//                 $('#shipFromCountryId').val(response.Address_CountryId);
-//                 $('#shipFromEmail').val(response.Email);
-//             }
-//         }
-//     });
-// }
+function populateShipper(params) {
+    // console.log(params);
+    $.ajax({
+        url: "/getShipper",
+        data: {
+            'query': params,
+            "_token": "{{ csrf_token() }}",
+        },
+        dataType: 'json',
+        type: 'get',
+        success: function (res) {
+            let response = res[0];
+            /*console.log(response);*/
+            if (response != undefined) {
+                /*$('#shippersAccountNumber').val(response.Code);*/
+                $('#shipFromName').val(response.Name);
+                $('#shipFromAddressLineOne').val(response.Address_Line1);
+                $('#shipFromAddressLineTwo').val(response.Address_Line2);
+                $('#shipFromAttentionName').val(response.FirstName + ' ' + response.LastName);
+                $('#shipFromPhoneNumber').val(response.PhoneNo);
+                $('#shipFromProvinceStateCode').val(response.State_Code);
+                $('#shipFromProvinceState').val(response.State_Name);
+                $('#shipFromCity').val(response.Address_City);
+                $('#shipFromPostalZipCode').val(response.Address_Pin);
+                /*$('#').val(response.Address_State);*/
+                $('#shipFromCountryOrTerritory').val(response.Country_Name);
+                $('#shipFromCountryCode').val(response.Country_Code);
+                $('#shipFromCountryId').val(response.Address_CountryId);
+                $('#shipFromEmail').val(response.Email);
+            }
+        }
+    });
+}
 
-// /*Shipper account change*/
-// $("#shippersAccountNumber").autocomplete({
-//     minLength: 2,
-//     source: function (request, response) {
-//         return $.get("/getShipper", {
-//             'query': request.term,
-//             "_token": "{{ csrf_token() }}",
-//         }, function (data) {
-//             response(data);
-//         });
-//     },
-//     select: function (event, ui) {
-//         /*play();*/
-//         swal({
-//             title: "Are you sure ??",
-//             text: "This will clear  shipper's input information",
-//             icon: "warning",
-//             buttons: true,
-//             dangerMode: true,
-//         }).then((allowClear) => {
-//             if (allowClear) {
-//                 /* Set selection*/
-//                 $('#shippersAccountNumber').val(ui.item.Code);
-//                 $('#shipFromName').val(ui.item.Name);
-//                 $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
-//                 $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
-//                 $('#shipFromAttentionName').val(ui.item.FirstName + ' ' + ui.item.LastName);
-//                 $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
-//                 $('#shipFromProvinceStateCode').val(ui.item.State_Code);
-//                 $('#shipFromProvinceState').val(ui.item.State_Name);
-//                 $('#shipFromCity').val(ui.item.Address_City);
-//                 $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
-//                 /*$('#').val(ui.item.Address_State);*/
-//                 $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
-//                 $('#shipFromCountryCode').val(ui.item.Country_Code);
-//                 $('#shipFromCountryId').val(ui.item.Address_CountryId);
-//                 $('#shipFromEmail').val(ui.item.Email);
-//                 return false;
-//             }
-//         });
-//     },
-//     focus: function (event, ui) {
-//         /* Set selection
-//            $('#shippersAccountNumber').val(ui.item.Code);
-//            $('#shipFromName').val(ui.item.Name);
-//            $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
-//            $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
-//            $('#shipFromAttentionName').val(ui.item.FirstName+' '+ui.item.LastName);
-//            $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
-//            $('#shipFromProvinceStateCode').val(ui.item.State_Code);
-//            $('#shipFromProvinceState').val(ui.item.State_Name);
-//            $('#shipFromCity').val(ui.item.Address_City);
-//            $('#shipFromPostalZipCode').val(ui.item.Address_Pin);*/
-//         /*$('#').val(ui.item.Address_State);
-//         $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
-//         $('#shipFromCountryCode').val(ui.item.Country_Code);
-//         $('#shipFromCountryId').val(ui.item.Address_CountryId);
-//         $('#shipFromEmail').val(ui.item.Email);*
-//         return false;*/
-//     },
-// });
+/*Shipper account change*/
+$("#shippersAccountNumber").autocomplete({
+    minLength: 2,
+    source: function (request, response) {
+        return $.get("/getShipper", {
+            'query': request.term,
+            "_token": "{{ csrf_token() }}",
+        }, function (data) {
+            response(data);
+        });
+    },
+    select: function (event, ui) {
+        /*play();*/
+        swal({
+            title: "Are you sure ??",
+            text: "This will clear  shipper's input information",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((allowClear) => {
+            if (allowClear) {
+                /* Set selection*/
+                $('#shippersAccountNumber').val(ui.item.Code);
+                $('#shipFromName').val(ui.item.Name);
+                $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
+                $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
+                $('#shipFromAttentionName').val(ui.item.FirstName + ' ' + ui.item.LastName);
+                $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
+                $('#shipFromProvinceStateCode').val(ui.item.State_Code);
+                $('#shipFromProvinceState').val(ui.item.State_Name);
+                $('#shipFromCity').val(ui.item.Address_City);
+                $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
+                /*$('#').val(ui.item.Address_State);*/
+                $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+                $('#shipFromCountryCode').val(ui.item.Country_Code);
+                $('#shipFromCountryId').val(ui.item.Address_CountryId);
+                $('#shipFromEmail').val(ui.item.Email);
+                return false;
+            }
+        });
+    },
+    focus: function (event, ui) {
+        /* Set selection*/
+           $('#shippersAccountNumber').val(ui.item.Code);
+           $('#shipFromName').val(ui.item.Name);
+           $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
+           $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
+           $('#shipFromAttentionName').val(ui.item.FirstName+' '+ui.item.LastName);
+           $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
+           $('#shipFromProvinceStateCode').val(ui.item.State_Code);
+           $('#shipFromProvinceState').val(ui.item.State_Name);
+           $('#shipFromCity').val(ui.item.Address_City);
+           $('#shipFromPostalZipCode').val(ui.item.Address_Pin);
+        $('#').val(ui.item.Address_State);
+        $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
+        $('#shipFromCountryCode').val(ui.item.Country_Code);
+        $('#shipFromCountryId').val(ui.item.Address_CountryId);
+        $('#shipFromEmail').val(ui.item.Email);
+        return false;
+    },
+});
 
 /*set currency*/
 $("#currency").val($("#declaredValueForCarriageCurr").val());

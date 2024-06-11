@@ -479,7 +479,7 @@ class ShipmentController extends Controller
 
                 // Convert JsonResponse content to array
                 $payment_details = json_decode($payment_details_response->getContent(), true);
-                
+
                 // Check if the array is not empty and access the first element's ServiceProviderID
                 if (!empty($payment_details) && isset($payment_details[0]['ServiceProviderID'])) {
                     $sp_id = $payment_details[0]['ServiceProviderID'];
@@ -492,10 +492,10 @@ class ShipmentController extends Controller
                 // dd($sp_id);
                 // $sp_code = $payment_details[0]['ServiceProviderCode'];
                 $sp_code = $request->spchangePreferredProviderCode;
-                
+
 
                 // dd($request);
-                
+
                 if (!empty($request->spchangePreferredProviderCode) && !empty($request->spchangePreferredProviderID)) {
 
                     // dd($request->spchangePreferredProviderCode);
@@ -891,6 +891,7 @@ class ShipmentController extends Controller
         try {
             // Execute the SQL query with parameter binding
             $response = DB::select($sql, $params);
+            // dd($response);
 
             return response()->json($response);
         } catch (\Exception $e) {
@@ -2250,11 +2251,11 @@ class ShipmentController extends Controller
             // Convert JsonResponse content to array
             $payment_details = json_decode($payment_details_response->getContent(), true);
 
-            
-          
+
+
             // $sp_id = $payment_details[0]['ServiceProviderID'];
             $sp_id = $request->spchangePreferredProviderID;
-            
+
             // $sp_code = $payment_details[0]['ServiceProviderCode'];
             $sp_code = $request->spchangePreferredProviderCode;
 
