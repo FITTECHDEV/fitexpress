@@ -62,7 +62,7 @@
                                 alt="Aeroplane Takeoff">
                             {{-- <i class="icofont-pmyackage icon-md"></i> --}}
                             &nbsp;<small>Package Information</small></a></li>
-                            
+
                     @if (auth()->user()->userProfile->AccountType !== 'CUSTOMER')
                         <li class="nav-item" style="height:55px;">
                             <a href="#step-4" class="nav-link">
@@ -258,8 +258,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                        </select> -->
+                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span

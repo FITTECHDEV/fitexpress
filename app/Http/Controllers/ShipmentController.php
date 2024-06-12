@@ -4627,7 +4627,7 @@ class ShipmentController extends Controller
 
     public function confirmLocalWaybilID($waybillID = null)
     {
-
+        
         if (\request()->ajax()) {
             $waybillID = \request()->waybillID;
             $response = DB::table('FIT_ExpressShipmentInfo')
