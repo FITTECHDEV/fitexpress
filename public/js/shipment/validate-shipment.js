@@ -1430,10 +1430,13 @@ function get_fit_express_rates(data) {
 
 // Utility function to format currency with commas
 function formatCurrency(value) {
-    if (value === undefined || value === null) {
+    if (value === undefined || value === null || isNaN(value)) {
         return "0";
     }
-    return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parseFloat(value)
+        .toFixed(2)
+        .toString()
+        .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 //Function to populate details table
@@ -1454,14 +1457,14 @@ function populateDetailsTable(details, serviceClass) {
     $("#fsc").text(formatCurrency(details.FSC));
 
     // Initialize Hidden inputs
-    $("#totalPayable").val(formatCurrency(details.TotalPayable));
-    $("#roundAmnt").val(formatCurrency(details.RoundOff));
-    $("#vat").val(formatCurrency(details.VAT));
-    $("#subTotal").val(formatCurrency(details.SubTotal));
-    $("#fsc").val(formatCurrency(details.FSC));
-    $("#netAmountPayable").val(formatCurrency(details.TotalPayable));
-    $("#freight").val(formatCurrency(details.FRT));
-    $("#insuranceDisp").val(formatCurrency(details.INS));
+    $("#totalPayable").val(details.TotalPayable);
+    $("#roundAmnt").val(details.RoundOff);
+    $("#vat").val(details.VAT);
+    $("#subTotal").val(details.SubTotal);
+    $("#fsc").val(details.FSC);
+    $("#netAmountPayable").val(details.TotalPayable);
+    $("#freight").val(details.FRT);
+    $("#insuranceDisp").val(details.INS);
     $("#chgWeightDisp").val($("#totalPackageWeight").text());
     $("#ServiceLevel").val(serviceClass);
     $("#currency").val(details.ChargCurr);
