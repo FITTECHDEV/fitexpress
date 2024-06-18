@@ -86,9 +86,11 @@
                                                 class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                                 name="shippersAccountNumber" id="shippersAccountNumber"
                                                 aria-label="Ship From Name"
-                                                value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}"
+                                                value="{{ old('F', Auth::user()->userProfile->ClientCode) }}"
                                                 @can('change-shipper-account') @else disabled @endcan
                                                 placeholder="Shiper's Account No.">
+                                            <input type="hidden" value="{{ old('UserID', Auth::user()->userProfile->UserID) }}"
+                                                id="shippersAccountNumberID">
                                             @can('change-shipper-account')
                                             @else
                                                 <input type="hidden"
@@ -258,8 +260,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1014,7 +1016,8 @@
                                     </div>
 
                                     <div id="service-providers">
-
+                                        <!-- Service Providers Content -->
+                                        <div id="loader" style="display: none;">Loading Rates....</div>
                                     </div>
                                     <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider"
                                         value="1">
@@ -1022,37 +1025,30 @@
                                 </div>
                                 <div class="mt-2">
                                     <div class="row">
-                                        <div class="col-md-6 d-flex" id="payment_method_col">
-                                            <label for="paymentmethod">Payment Method</label>
+                                        <div class="col-md-12 d-flex" id="payment_method_col">
+                                            <label for="paymentmethod" class="mr-2">Payment Method</label>
                                             <select name="paymentMethod" id="paymentMethod"
                                                 class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                                 <option value="" selected disabled></option>
-                                                {{-- @if ($user->userProfile->AccountType != 'FITUSER') --}}
                                                 <option value="Account" @if (old('paymentMethod') == 'Account') selected @endif>
-                                                    Account
-                                                </option>
-                                                {{-- @endif --}}
-
-                                                <option value="Cash" @if (old('paymentMethod') == 'Cash') selected @endif>
-                                                    Cash
+                                                    Account</option>
+                                                <option value="Cash" @if (old('paymentMethod') == 'Cash') selected @endif>Cash
                                                 </option>
                                                 <option value="Cheque" @if (old('paymentMethod') == 'Cheque') selected @endif>
-                                                    Cheque
-                                                </option>
+                                                    Cheque</option>
                                                 <option value="M-Pesa" @if (old('paymentMethod') == 'M-Pesa') selected @endif>
-                                                    M-Pesa
-                                                </option>
-                                                <option value="Card" @if (old('paymentMethod') == 'Card') selected @endif>
-                                                    Card
+                                                    M-Pesa</option>
+                                                <option value="Card" @if (old('paymentMethod') == 'Card') selected @endif>Card
                                                 </option>
                                             </select>
                                         </div>
-                                        <div class="col-md-6 d-flex">
-                                            <label for="transactionID">Transaction ID</label>
+                                        <div class="col-md-12 d-flex">
+                                            <label for="transactionID" class="mr-2">Transaction ID</label>
                                             <input type="text" class="form-control form-control-sm" name="transactionID"
                                                 value="{{ old('transactionID') }}" id="transactionID" required>
                                         </div>
                                     </div>
+
                                     <div class="col-md-12 d-flex">
                                         <label for="transactionID">Attachment(s)</label>
                                         <small class="muted pl-2">

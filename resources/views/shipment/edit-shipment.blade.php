@@ -1021,7 +1021,8 @@
                                 </div>
 
                                 <div id="service-providers">
-
+                                    <!-- Service Providers Content -->
+                                    <div id="loader" style="display: none;">Loading Rates....</div>
                                 </div>
                                 <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider"
                                     value="1">
@@ -1029,29 +1030,28 @@
 
                             <div class="mt-2">
                                 <div class="row">
-                                    <div class="col-md-6 d-flex" id="payment_method_col">
-                                        <label for="paymentmethod">Payment Method</label>
+                                    <!-- Payment Method -->
+                                    <div class="col-md-12" id="payment_method_col">
+                                        <label for="paymentMethod">Payment Method</label>
                                         <select name="paymentMethod" id="paymentMethod"
                                             class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
                                             <option value="" selected disabled></option>
                                             {{-- @if ($user->userProfile->AccountType != 'Agent') --}}
                                             <option value="Account" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Account') selected @endif>
-                                                Account
-                                            </option>
+                                                Account</option>
                                             {{-- @endif --}}
                                             <option value="Cash" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Cash') selected @endif>Cash
                                             </option>
                                             <option value="Cheque" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Cheque') selected @endif>
-                                                Cheque
-                                            </option>
+                                                Cheque</option>
                                             <option value="M-Pesa" @if (old('paymentMethod', $payment_details->PaymentMode) == 'M-Pesa') selected @endif>
-                                                M-Pesa
-                                            </option>
+                                                M-Pesa</option>
                                             <option value="Card" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Card') selected @endif>Card
                                             </option>
                                         </select>
                                     </div>
-                                    <div class="col-md-6 d-flex">
+                                    <!-- Transaction ID -->
+                                    <div class="col-md-12">
                                         <label for="transactionID">Transaction ID</label>
                                         <input type="text" class="form-control form-control-sm" name="transactionID"
                                             value="{{ old('transactionID', $payment_details->RefNo) }}"
@@ -1059,57 +1059,63 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-12 d-flex">
-                                    <label for="transactionID">Attachment(s)</label>
-                                    <small class="muted pl-2">
-                                        <a class="addAttachment" type="" style="">
-                                            <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
-                                        </a>
-                                    </small>
-                                    <div>
-                                        <ul class="mb-0" style="list-style-type: none">
+                                <div class="row">
+                                    <!-- Attachments -->
+                                    <div class="col-md-12 mb-2 d-flex align-items-center">
+                                        <label for="attachments" class="mb-0 mr-2">Attachment(s)</label>
+                                        <small class="text-muted">
+                                            <a class="addAttachment" style="cursor:pointer;">
+                                                <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                                            </a>
+                                        </small>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <ul class="list-unstyled mb-0">
                                             {{-- @if (!$copy) --}}
                                             @forelse ($shipment_documents as $document)
-                                                <li class="">
+                                                <li>
                                                     {{ $document->Name }}
                                                     <a href="/azure/Others/{{ basename($document->FilePath) }}"
                                                         target="_blank">
                                                         <span class="mdi mdi-download" data-toggle="tooltip"
                                                             title="Preview"></span>
                                                     </a>
-
                                                 </li>
                                             @empty
+                                                <li>No attachments available.</li>
                                             @endforelse
                                             {{-- @endif --}}
-
                                         </ul>
                                     </div>
-
                                 </div>
-                                <div class="col-md-12">
-                                    <div class="input-group hdtuto control-group lst increment">
-                                        <input type="file" name="attachmentNames[]"
-                                            class="myfrm form-control form-control-sm mr-1">
-                                        <input type="text" name="attachmentDescription[]"
-                                            class="myfrm form-control form-control-sm" placeholder="Description">
-                                    </div>
-                                    <div id="attachClone"></div>
-                                    <div class="clone d-none">
-                                        <div class="hdtuto control-group lst input-group mt-1" style="">
+
+                                <div class="row">
+                                    <!-- File Upload -->
+                                    <div class="col-md-12 mb-2">
+                                        <div class="input-group hdtuto control-group lst increment">
                                             <input type="file" name="attachmentNames[]"
                                                 class="myfrm form-control form-control-sm mr-1">
                                             <input type="text" name="attachmentDescription[]"
                                                 class="myfrm form-control form-control-sm" placeholder="Description">
-                                            <div class="input-group-btn">
-                                                <button class="btn btn-danger btn-sm" type="button" style="">
-                                                    <i class="fldemo fa fa-minus"></i> </button>
+                                        </div>
+                                        <div id="attachClone"></div>
+                                        <div class="clone d-none">
+                                            <div class="hdtuto control-group lst input-group mt-1">
+                                                <input type="file" name="attachmentNames[]"
+                                                    class="myfrm form-control form-control-sm mr-1">
+                                                <input type="text" name="attachmentDescription[]"
+                                                    class="myfrm form-control form-control-sm" placeholder="Description">
+                                                <div class="input-group-btn">
+                                                    <button class="btn btn-danger btn-sm" type="button">
+                                                        <i class="fldemo fa fa-minus"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
+
                         </div>
                         <div class="col-md-6">
                             <div class="pricing card-deck flex-column flex-md-row mb-3">
