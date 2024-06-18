@@ -1366,7 +1366,7 @@ function get_fit_express_rates(data) {
                         '<div class="ml-auto">' +
                         provider.ChargCurr +
                         " " +
-                        provider.TotalPayable +
+                        formatCurrency(provider.TotalPayable) + // Apply currency formatting
                         "</div>";
                     html += "</div>";
                 });
@@ -1405,6 +1405,11 @@ function get_fit_express_rates(data) {
                         packageSummary(serviceClass);
 
                         $("#submitToServiceProvider").prop("checked", true);
+
+                        // Format TotalPayable with separators
+                        $("#totalPayable").val(
+                            formatCurrency(details.TotalPayable)
+                        );
                     }
                 );
             }
@@ -1423,31 +1428,40 @@ function get_fit_express_rates(data) {
     });
 }
 
+// Utility function to format currency with commas
+function formatCurrency(value) {
+    if (value === undefined || value === null) {
+        return "0";
+    }
+    return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
 //Function to populate details table
 function populateDetailsTable(details, serviceClass) {
-    $(".freightTblDisp").text(details.FRT);
-    $(".fscTblDisp").text(details.FSC);
+    $(".freightTblDisp").text(formatCurrency(details.FRT));
+    $(".fscTblDisp").text(formatCurrency(details.FSC));
 
-    $(".surchargeTblDisp").text(details.Surcharge);
-    $(".insuranceVal").text(details.INS);
+    $(".surchargeTblDisp").text(formatCurrency(details.Surcharge));
+    $(".insuranceVal").text(formatCurrency(details.INS));
 
-    $(".vatTblDisp").text(details.VAT);
-    $(".subTotalTblDisp").text(details.SubTotal);
-    $(".totalPayableTblDisp").text(details.Total);
+    $(".vatTblDisp").text(formatCurrency(details.VAT));
+    $(".subTotalTblDisp").text(formatCurrency(details.SubTotal));
+    $(".totalPayableTblDisp").text(formatCurrency(details.Total));
 
-    $(".roundTblDisp").text(details.RoundOff);
-    $(".totalAmntroundTblDisp").text(details.TotalPayable);
-    $("#freight").text(details.FRT);
-    $("#fsc").text(details.FSC);
-    //initialize Hidden inputs
-    $("#totalPayable").val(details.TotalPayable);
-    $("#roundAmnt").val(details.RoundOff);
-    $("#vat").val(details.VAT);
-    $("#subTotal").val(details.SubTotal);
-    $("#fsc").val(details.FSC);
-    $("#netAmountPayable").val(details.TotalPayable);
-    $("#freight").val(details.FRT);
-    $("#insuranceDisp").val(details.INS);
+    $(".roundTblDisp").text(formatCurrency(details.RoundOff));
+    $(".totalAmntroundTblDisp").text(formatCurrency(details.TotalPayable));
+    $("#freight").text(formatCurrency(details.FRT));
+    $("#fsc").text(formatCurrency(details.FSC));
+
+    // Initialize Hidden inputs
+    $("#totalPayable").val(formatCurrency(details.TotalPayable));
+    $("#roundAmnt").val(formatCurrency(details.RoundOff));
+    $("#vat").val(formatCurrency(details.VAT));
+    $("#subTotal").val(formatCurrency(details.SubTotal));
+    $("#fsc").val(formatCurrency(details.FSC));
+    $("#netAmountPayable").val(formatCurrency(details.TotalPayable));
+    $("#freight").val(formatCurrency(details.FRT));
+    $("#insuranceDisp").val(formatCurrency(details.INS));
     $("#chgWeightDisp").val($("#totalPackageWeight").text());
     $("#ServiceLevel").val(serviceClass);
     $("#currency").val(details.ChargCurr);
@@ -2415,9 +2429,7 @@ function setStepThreeCurrency(currency) {
 }
 
 $("#shippersAccountNumber").on("input", function () {
-    
     $("#shippersAccountNumberID").val("");
-
 });
 /*Account on change */
 $("#account").on("change", function () {
