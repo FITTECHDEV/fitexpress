@@ -1318,8 +1318,16 @@ function get_fit_express_rates(data) {
         async: true,
         data: data,
         dataType: "json",
+        beforeSend: function () {
+            console.log("beforeSend: Showing loader");
+            // Show the loader
+            $("#loader").show();
+        },
         success: function (response) {
-            $("#smartwizard").smartWizard("loader", "hide");
+            console.log("success: Hiding loader");
+            // Hide the loader
+            $("#loader").hide();
+
             if (response.Status === "Failed") {
                 swal({
                     title: response.Status,
@@ -1331,7 +1339,6 @@ function get_fit_express_rates(data) {
             } else {
                 let html = "";
                 $.each(response, function (index, provider) {
-                    // Concatenate ServiceClass within parentheses to the ServiceProviderName
                     let providerDisplayName =
                         provider.ServiceProviderName +
                         " (" +
@@ -1372,7 +1379,6 @@ function get_fit_express_rates(data) {
                     $("#shipToCountryOrTerritory").val()
                 );
 
-                // Add hidden input field to the form
                 if ($("#hiddenServiceProviderId").length === 0) {
                     $("#service-providers").after(
                         '<input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID">'
@@ -1386,28 +1392,32 @@ function get_fit_express_rates(data) {
                             .attr("data-serviceclass")
                             .toUpperCase();
 
-                        // Update hidden input with selected serviceProviderId
                         let serviceProviderId =
                             $(this).data("serviceproviderid");
                         $("#hiddenServiceProviderId").val(serviceProviderId);
-                        
+
                         populateDetailsTable(details, serviceClass);
 
-                        // Call getServiceClass with the normalized priority or economy value
                         let serviceClassForPackage =
                             getServiceClass(serviceClass);
                         let serviceClassForDoc = getDocumentType(serviceClass);
-                        
 
                         packageSummary(serviceClass);
 
-                        // Check the hidden checkbox
                         $("#submitToServiceProvider").prop("checked", true);
                     }
                 );
             }
         },
+        complete: function () {
+            console.log("complete: Hiding loader");
+            // Ensure loader is hidden if success callback does not execute
+            $("#loader").hide();
+        },
         error: function (err) {
+            console.log("error: Hiding loader");
+            // Hide loader on error
+            $("#loader").hide();
             console.error(err);
         },
     });

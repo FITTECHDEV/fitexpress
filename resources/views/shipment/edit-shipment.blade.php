@@ -1021,7 +1021,8 @@
                                 </div>
 
                                 <div id="service-providers">
-
+                                     <!-- Service Providers Content -->
+                                     <div id="loader" style="display: none;">Loading Rates....</div>
                                 </div>
                                 <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider"
                                     value="1">

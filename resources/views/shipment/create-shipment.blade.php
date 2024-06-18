@@ -258,8 +258,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                </select> -->
+                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1014,7 +1014,8 @@
                                     </div>
 
                                     <div id="service-providers">
-
+                                        <!-- Service Providers Content -->
+                                        <div id="loader" style="display: none;">Loading Rates....</div>
                                     </div>
                                     <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider"
                                         value="1">
