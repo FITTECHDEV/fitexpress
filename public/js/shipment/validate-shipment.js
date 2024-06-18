@@ -1593,6 +1593,8 @@ function validateStepOne(step = null) {
     /*Variable declaration*/
     let validation = true;
     let shipFromNameVal = $("#shipFromName");
+    let shipFromAccountNo = $("#shippersAccountNumberID");
+    let shippersAccountNumber = $("#shippersAccountNumber");
     let shipFromAddressLineOneVal = $("#shipFromAddressLineOne");
     /* let shipFromCountryOrTerritoryVal = $('#shipFromCountryOrTerritory option:selected');*/
     let shipFromCityVal = $("#shipFromCity");
@@ -1638,6 +1640,13 @@ function validateStepOne(step = null) {
         /*validation = true;*/
         shipFromNameVal.removeClass("is-invalid");
         /*$('#msg_ship_from_name').text('');*/
+    }
+
+    if (shipFromAccountNo.val() == "") {
+        validation = false;
+        shippersAccountNumber.addClass("is-invalid");
+    } else {
+        shippersAccountNumber.removeClass("is-invalid");
     }
 
     /*Ship from AddressLine1 validation*/
@@ -2286,10 +2295,11 @@ function populateShipper(params) {
         type: "get",
         success: function (res) {
             let response = res[0];
-            /*console.log(response);*/
+            // console.log(response);
             if (response != undefined) {
                 /*$('#shippersAccountNumber').val(response.Code);*/
                 $("#shipFromName").val(response.Name);
+                $("#shippersAccountNumberID").val(response.Id);
                 $("#shipFromAddressLineOne").val(response.Address_Line1);
                 $("#shipFromAddressLineTwo").val(response.Address_Line2);
                 $("#shipFromAttentionName").val(
@@ -2337,6 +2347,7 @@ $("#shippersAccountNumber").autocomplete({
             if (allowClear) {
                 /* Set selection*/
                 $("#shippersAccountNumber").val(ui.item.Code);
+                $("#shippersAccountNumberID").val(ui.item.Id);
                 $("#shipFromName").val(ui.item.Name);
                 $("#shipFromAddressLineOne").val(ui.item.Address_Line1);
                 $("#shipFromAddressLineTwo").val(ui.item.Address_Line2);
@@ -2403,6 +2414,11 @@ function setStepThreeCurrency(currency) {
     });
 }
 
+$("#shippersAccountNumber").on("input", function () {
+    
+    $("#shippersAccountNumberID").val("");
+
+});
 /*Account on change */
 $("#account").on("change", function () {
     swal({
@@ -2414,6 +2430,7 @@ $("#account").on("change", function () {
     }).then((allowClear) => {
         if (allowClear) {
             $("#shippersAccountNumber").val("");
+            $("#shippersAccountNumberID").val("");
             $("#shipFromName").val("");
             $("#shipFromAddressLineOne").val("");
             $("#shipFromAddressLineTwo").val("");

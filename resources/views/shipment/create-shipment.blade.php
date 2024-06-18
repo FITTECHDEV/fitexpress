@@ -86,9 +86,12 @@
                                                 class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                                 name="shippersAccountNumber" id="shippersAccountNumber"
                                                 aria-label="Ship From Name"
-                                                value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}"
+                                                value="{{ old('F', Auth::user()->userProfile->ClientCode) }}"
                                                 @can('change-shipper-account') @else disabled @endcan
                                                 placeholder="Shiper's Account No.">
+                                                <input type="hidden"
+                                                    value="{{ old('UserID', Auth::user()->userProfile->UserID) }}"
+                                                     id="shippersAccountNumberID">
                                             @can('change-shipper-account')
                                             @else
                                                 <input type="hidden"
