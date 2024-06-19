@@ -2338,73 +2338,64 @@ function populateShipper(params) {
 }
 
 /*Shipper account change*/
-$("#shippersAccountNumber").autocomplete({
-    minLength: 2,
-    source: function (request, response) {
-        return $.get(
-            "/getShipper",
-            {
-                query: request.term,
-                _token: "{{ csrf_token() }}",
-            },
-            function (data) {
-                response(data);
-            }
-        );
-    },
-    select: function (event, ui) {
-        /*play();*/
-        swal({
-            title: "Are you sure ??",
-            text: "This will clear  shipper's input information",
-            icon: "warning",
-            buttons: true,
-            dangerMode: true,
-        }).then((allowClear) => {
-            if (allowClear) {
-                /* Set selection*/
-                $("#shippersAccountNumber").val(ui.item.Code);
-                $("#shippersAccountNumberID").val(ui.item.Id);
-                $("#shipFromName").val(ui.item.Name);
-                $("#shipFromAddressLineOne").val(ui.item.Address_Line1);
-                $("#shipFromAddressLineTwo").val(ui.item.Address_Line2);
-                $("#shipFromAttentionName").val(
-                    ui.item.FirstName + " " + ui.item.LastName
-                );
-                $("#shipFromPhoneNumber").val(ui.item.PhoneNo);
-                $("#shipFromProvinceStateCode").val(ui.item.State_Code);
-                $("#shipFromProvinceState").val(ui.item.State_Name);
-                $("#shipFromCity").val(ui.item.Address_City);
-                $("#shipFromPostalZipCode").val(ui.item.Address_Pin);
-                /*$('#').val(ui.item.Address_State);*/
-                $("#shipFromCountryOrTerritory").val(ui.item.Country_Name);
-                $("#shipFromCountryCode").val(ui.item.Country_Code);
-                $("#shipFromCountryId").val(ui.item.Address_CountryId);
-                $("#shipFromEmail").val(ui.item.Email);
-                return false;
-            }
-        });
-    },
-    focus: function (event, ui) {
-        /* Set selection
-                   $('#shippersAccountNumber').val(ui.item.Code);
-                   $('#shipFromName').val(ui.item.Name);
-                   $('#shipFromAddressLineOne').val(ui.item.Address_Line1);
-                   $('#shipFromAddressLineTwo').val(ui.item.Address_Line2);
-                   $('#shipFromAttentionName').val(ui.item.FirstName+' '+ui.item.LastName);
-                   $('#shipFromPhoneNumber').val(ui.item.PhoneNo);
-                   $('#shipFromProvinceStateCode').val(ui.item.State_Code);
-                   $('#shipFromProvinceState').val(ui.item.State_Name);
-                   $('#shipFromCity').val(ui.item.Address_City);
-                   $('#shipFromPostalZipCode').val(ui.item.Address_Pin);*/
-        /*$('#').val(ui.item.Address_State);
-                $('#shipFromCountryOrTerritory').val(ui.item.Country_Name);
-                $('#shipFromCountryCode').val(ui.item.Country_Code);
-                $('#shipFromCountryId').val(ui.item.Address_CountryId);
-                $('#shipFromEmail').val(ui.item.Email);*
-                return false;*/
-    },
-});
+$("#shippersAccountNumber")
+    .autocomplete({
+        minLength: 2,
+        source: function (request, response) {
+            $.get(
+                "/getShipper",
+                {
+                    query: request.term,
+                    _token: "{{ csrf_token() }}",
+                },
+                function (data) {
+                    response(data);
+                }
+            );
+        },
+        focus: function (event, ui) {
+            // Prevent value from being inserted on focus
+            event.preventDefault();
+            // Show only the code in the input field
+            $("#shippersAccountNumber").val(ui.item.Code);
+        },
+        select: function (event, ui) {
+            swal({
+                title: "Are you sure ??",
+                text: "This will clear shipper's input information",
+                icon: "warning",
+                buttons: true,
+                dangerMode: true,
+            }).then((allowClear) => {
+                if (allowClear) {
+                    // Set selection
+                    $("#shippersAccountNumber").val(ui.item.Code);
+                    $("#shippersAccountNumberID").val(ui.item.Id);
+                    $("#shipFromName").val(ui.item.Name);
+                    $("#shipFromAddressLineOne").val(ui.item.Address_Line1);
+                    $("#shipFromAddressLineTwo").val(ui.item.Address_Line2);
+                    $("#shipFromAttentionName").val(
+                        ui.item.FirstName + " " + ui.item.LastName
+                    );
+                    $("#shipFromPhoneNumber").val(ui.item.PhoneNo);
+                    $("#shipFromProvinceStateCode").val(ui.item.State_Code);
+                    $("#shipFromProvinceState").val(ui.item.State_Name);
+                    $("#shipFromCity").val(ui.item.Address_City);
+                    $("#shipFromPostalZipCode").val(ui.item.Address_Pin);
+                    $("#shipFromCountryOrTerritory").val(ui.item.Country_Name);
+                    $("#shipFromCountryCode").val(ui.item.Country_Code);
+                    $("#shipFromCountryId").val(ui.item.Address_CountryId);
+                    $("#shipFromEmail").val(ui.item.Email);
+                }
+            });
+            return false;
+        },
+    })
+    .autocomplete("instance")._renderItem = function (ul, item) {
+    return $("<li>")
+        .append("<div>" + item.Code + " - " + item.Name + "</div>")
+        .appendTo(ul);
+};
 
 /*set currency*/
 $("#currency").val($("#declaredValueForCarriageCurr").val());
