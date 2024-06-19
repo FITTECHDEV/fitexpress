@@ -111,23 +111,20 @@ class SCMController extends Controller
         $curl = curl_init();
 
 
-        curl_setopt_array(
-            $curl,
-            array(
-                CURLOPT_URL => config('scm.token_url'),
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => config('scm.auth_string'),
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/json'
-                ),
-            )
-        );
+        curl_setopt_array($curl, array(
+            CURLOPT_URL => config('scm.token_url'),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => config('scm.auth_string'),
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json'
+            ),
+        ));
 
 
         $response = curl_exec($curl);
@@ -147,50 +144,6 @@ class SCMController extends Controller
             $token = json_decode($response)->access_token;
 
             return ['status' => true, 'data' => ['actual' => $token, 'custom' => 'Token Generated Successfully.']];
-        }
-    }
-
-    //Milestones Function
-    
-    public function getMilestone($shipmentNo)
-    {
-        // Generate the token first
-        $tokenResponse = $this->generateToken();
-
-        if (!$tokenResponse['status']) {
-            return response()->json($tokenResponse['data'], 500);
-        }
-
-        // If token generation is successful, proceed to execute the stored procedure
-        try {
-            // Execute the stored procedure and retrieve the output parameters
-            $output = DB::select('
-            DECLARE @Status VARCHAR(10),
-                    @Remark VARCHAR(100),
-                    @JsonQuery NVARCHAR(MAX);
-
-            EXEC [FITSCMUAT].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
-
-            SELECT @Status AS Status, @Remark AS Remark, @JsonQuery AS JsonQuery;
-        ', [
-                'shipmentNo' => $shipmentNo
-            ]);
-
-            // Extract the JsonQuery value from the output
-            $milestoneDetails = $output[0]->JsonQuery;
-
-            // Validate the JSON format
-            $decodedJson = json_decode($milestoneDetails, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                // JSON is invalid, return an error response
-                return response()->json(['status' => 'Failed', 'remark' => 'Invalid JSON format'], 500);
-            }
-
-            // Return the milestoneDetails as JSON directly
-            return response()->json(json_decode($milestoneDetails));
-
-        } catch (\Exception $e) {
-            return response()->json(['status' => 'Failed', 'remark' => $e->getMessage()], 500);
         }
     }
 
@@ -253,27 +206,24 @@ class SCMController extends Controller
          * push xml to SCM
          */
         $curl = curl_init();
-        curl_setopt_array(
-            $curl,
-            array(
-                CURLOPT_URL => config('scm.booking_url'),
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => $booking_xml_data[1],
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/xml; php=utf-8',
-                    'Authorization: Bearer ' . $token['data']['actual'],
-                    "Content-Length: " . strlen($booking_xml_data[1]),
-                    "Connection: keep-alive",
-                    "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-                ),
-            )
-        );
+        curl_setopt_array($curl, array(
+            CURLOPT_URL => config('scm.booking_url'),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => $booking_xml_data[1],
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/xml; php=utf-8',
+                'Authorization: Bearer ' . $token['data']['actual'],
+                "Content-Length: " . strlen($booking_xml_data[1]),
+                "Connection: keep-alive",
+                "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            ),
+        ));
         // dd($curl);
         $response = curl_exec($curl);
         // dd(nl2br(curl_getinfo($curl, CURLINFO_HEADER_OUT)));
@@ -285,7 +235,7 @@ class SCMController extends Controller
             $error = curl_error($curl);
             $errorCode = curl_errno($curl);
             // return ['status' => false, 'data' => ['actual' => $errorCode . ": " . $error, 'custom' => 'SCM Access Token Error.']];
-            return ['status' => false, 'message' => $error, 'title' => $errorCode . ": Intergration Error"];
+            return ['status' => false, 'message' =>  $error, 'title' => $errorCode . ": Intergration Error"];
         }
         // Process the response
         curl_close($curl);
@@ -296,7 +246,7 @@ class SCMController extends Controller
         $xml_array_response = json_decode($json, TRUE);
         // dd('count not here', $xml_array_response);
         //  handle scm response
-        if ($xml_array_response == false) {
+        if($xml_array_response == false){
 
         }
         if (count($xml_array_response) == 1 && in_array('Message', array_keys($xml_array_response))) {
@@ -441,7 +391,7 @@ class SCMController extends Controller
 
         $this->updateStoreSubmissionDetails([
             "shipID" => $shipmentId,
-            "AddChargeRespond" => $charge_results[0]->Remark,
+            "AddChargeRespond" =>  $charge_results[0]->Remark,
         ], 'update');
 
         return [$response, $charge_results[0]->Remark];
@@ -552,15 +502,15 @@ class SCMController extends Controller
                              </Consignee>
                              <ConsigneeReferenceNo>' . $booking_data[0]->BookingNo . '</ConsigneeReferenceNo>
                              <AccountManagement>';
-        if (isset($booking_data[0]->SalesPICCode) && !empty($booking_data[0]->SalesPICCode)) {
-            $row_xml .= ' <SalesPIC>
+                             if(isset($booking_data[0]->SalesPICCode) && !empty($booking_data[0]->SalesPICCode)){
+                                $row_xml .= ' <SalesPIC>
                                                         <Code>' . $booking_data[0]->SalesPICCode . '</Code>
                                                     </SalesPIC>';
-        } else {
-            $row_xml .= ' <SalesPIC/>';
-        }
+                            }else{
+                                 $row_xml .= ' <SalesPIC/>';
+                            }
 
-        $row_xml .= ' <CustomerServicePIC/>
+                    $row_xml .= ' <CustomerServicePIC/>
                              </AccountManagement>
                              <Movement>
                                  <PlaceOfReceipt>
@@ -772,7 +722,7 @@ class SCMController extends Controller
 
 
 
-        $booking_xml = preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
+        $booking_xml =  preg_replace('/&(?!#?[a-z0-9]+;)/', '&amp;', $row_xml);
 
         libxml_use_internal_errors(true); // clean up the xml errors: Disable libxml errors and allow user to fetch error information as needed
 
@@ -799,7 +749,7 @@ class SCMController extends Controller
 
         $shipmentData = $this->shipmentData($ship_id);
 
-        //         dD($shipmentData);
+//         dD($shipmentData);
         if (!$shipmentData[0]) {
             Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
             return redirect()->back();
@@ -808,21 +758,21 @@ class SCMController extends Controller
         $data['billcode'] = $shipmentData[0]->BillToPartyCode;
         $data['org_code'] = $shipmentData[1]->CountryCode;
         $data['dest_code'] = $shipmentData[2]->CountryCode;
-        $data['doc_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'ExpSaverO' : 'ExpSaver';
+        $data['doc_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local'))  ? 'ExpSaverO': 'ExpSaver';
         $data['service_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'Local' : $shipmentData[0]->ServiceType;
         $data['tot_chg'] = $shipmentData[0]->TotalChgWeight;
         // dd($shipmentData);
-        $data['tot_decl_val'] = ($shipmentData[0]->IsInsured == 0) ? 0 : $shipmentData[0]->TotalDeclaredValue;
+        $data['tot_decl_val'] = ($shipmentData[0]->IsInsured == 0) ? 0 :  $shipmentData[0]->TotalDeclaredValue;
 
         $data['tot_decl_val_curr'] = $shipmentData[0]->TotalDeclaredValueCurr;
         $data['chg_type'] = 'Cost';
         $data['payment_terms'] = 'Prepaid';
         $data['provider'] = $shipmentData[0]->ServiceProviderCode;
-        //        dd($data);
+//        dd($data);
         $cost = $fitex->GetRate($data);
 
         $cost_total = array_sum(array_map(function ($c) {
-            return $c->BaseAmount;
+            return  $c->BaseAmount;
         }, $cost));
 
         $data['chg_type'] = 'Revenue';
@@ -830,23 +780,23 @@ class SCMController extends Controller
         $revenue = $fitex->GetRate($data);
 
         $revenue_total = array_sum(array_map(function ($c) {
-            return $c->BaseAmount;
+            return  $c->BaseAmount;
         }, $revenue));
 
-        $bill_Data = [
-            "SubmissionStatus" => 'Ready_For_Billing',
-            "Revenue" => (double) number_format($revenue_total, 2),
-            "Cost" => (double) number_format($cost_total, 2),
-            "LastModifiedBy" => Auth::user()->full_name,
-            "LastModifiedOn" => Carbon::now(),
-        ];
+         $bill_Data = [
+             "SubmissionStatus" => 'Ready_For_Billing',
+             "Revenue" => (double)number_format($revenue_total, 2),
+             "Cost" => (double)number_format($cost_total, 2),
+             "LastModifiedBy" => Auth::user()->full_name,
+             "LastModifiedOn" => Carbon::now(),
+         ];
 
-        //         dd($bill_Data);
+//         dd($bill_Data);
 
-        if (empty($bill_Data['cost']) && empty($bill_Data['Revenue'])) {
-            Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: ' . $shipmentData[0]->ServiceProviderCode);
-            return redirect()->back();
-        }
+         if(empty($bill_Data['cost']) && empty($bill_Data['Revenue'])){
+             Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: '.$shipmentData[0]->ServiceProviderCode);
+             return redirect()->back();
+         }
 
         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
             ->update($bill_Data);
@@ -859,60 +809,60 @@ class SCMController extends Controller
     {
 
         $shipment_package = FIT_ExpressShipmentInfo::where('Id', $shipment)
-            ->select(
-                "Id",
-                "UPSShipmentNo",
-                "ServiceType",
-                'BillTo',
-                "BillToPartyCode",
-                "TotalDeclaredValue",
-                "TotalDeclaredValueCurr",
-                "ServiceProviderCode",
-                "PaymentTermsName",
-                "ServiceLevel",
-                "TotalGrossWeight",
-                "TotalVolumeWeight",
-                "TotalVolume",
-                "TotalChgWeight",
-                "IsInsured"
-            )
-            ->where('IsActive', 1)
-            ->where('IsDeleted', 0)
-            ->whereNull('DeletedOn')
-            ->first();
+        ->select(
+            "Id",
+            "UPSShipmentNo",
+            "ServiceType",
+            'BillTo',
+            "BillToPartyCode",
+            "TotalDeclaredValue",
+            "TotalDeclaredValueCurr",
+            "ServiceProviderCode",
+            "PaymentTermsName",
+            "ServiceLevel",
+            "TotalGrossWeight",
+            "TotalVolumeWeight",
+            "TotalVolume",
+            "TotalChgWeight",
+            "IsInsured"
+        )
+        ->where('IsActive', 1)
+        ->where('IsDeleted', 0)
+        ->whereNull('DeletedOn')
+        ->first();
 
         $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
-        if (str_starts_with($shipment_package['ServiceType'], 'Local')) {
-            $ship_from_party_details = $ship_from_party_details->select(
-                "ProvinceCode as CountryCode",
-                "Country",
-                "City",
-                "Province",
-                "PinCode",
-                "CompanyName",
-                "UPSCode"
-            )
-                ->whereNull('DeletedOn')
-                ->where('PartyType', 'shipFrom')
-                ->first();
-        } else {
-            $ship_from_party_details = $ship_from_party_details->select(
-                "CountryCode",
-                "Country",
-                "City",
-                "Province",
-                "PinCode",
-                "CompanyName",
-                "UPSCode"
-            )
-                ->whereNull('DeletedOn')
-                ->where('PartyType', 'shipFrom')
-                ->first();
-        }
+            if (str_starts_with($shipment_package['ServiceType'], 'Local')){
+                $ship_from_party_details = $ship_from_party_details->select(
+                        "ProvinceCode as CountryCode",
+                        "Country",
+                        "City",
+                        "Province",
+                        "PinCode",
+                        "CompanyName",
+                        "UPSCode"
+                    )
+                        ->whereNull('DeletedOn')
+                        ->where('PartyType', 'shipFrom')
+                        ->first();
+            }else{
+                $ship_from_party_details = $ship_from_party_details->select(
+                    "CountryCode",
+                    "Country",
+                    "City",
+                    "Province",
+                    "PinCode",
+                    "CompanyName",
+                    "UPSCode"
+                )
+                    ->whereNull('DeletedOn')
+                    ->where('PartyType', 'shipFrom')
+                    ->first();
+            }
 
         $ship_to_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
 
-        if (str_starts_with($shipment_package['ServiceType'], 'Local')) {
+        if (str_starts_with($shipment_package['ServiceType'], 'Local')){
             $ship_to_party_details = $ship_to_party_details->select(
                 "ProvinceCode as CountryCode",
                 "Country",
@@ -925,7 +875,7 @@ class SCMController extends Controller
                 ->whereNull('DeletedOn')
                 ->where('PartyType', 'shipTo')
                 ->first();
-        } else {
+        }else{
             $ship_to_party_details = $ship_to_party_details->select(
                 "CountryCode",
                 "Country",
@@ -962,7 +912,7 @@ class SCMController extends Controller
         ];
     }
 
-    public function pushSCM(Request $request, string $shipment_id)
+    public function pushSCM(Request $request, String $shipment_id)
     {
 
         $costs = $request->cost;
@@ -979,16 +929,16 @@ class SCMController extends Controller
                     $cost['ExpressShipmentInfoID'] = $shipment_id;
                     $this->save_update_cost_revenue($cost, 'cost');
                 }
-            }
+            }            
 
             // create new revenue records
             if (!empty($revenues)) {
-                foreach ($revenues as $key => $revenue) {
+               foreach ($revenues as $key => $revenue) {
                     $revenue['ExpressShipmentInfoID'] = $shipment_id;
                     $this->save_update_cost_revenue($revenue, 'revenue');
                 }
             }
-
+            
         }
 
         // update shipment to ready for billing

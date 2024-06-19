@@ -33,11 +33,9 @@ class MobileAuthController extends Controller
             // authenticate get token
             $response['Status'] = TRUE;
             $response['Message'] = 'Login Success !';
-            $response['OfficeID'] = $user->OfficeID;
-            $response['EmployeeCode'] = $user->EmployeeCode;
-            $response['OfficeCode'] = $user->OfficeCode;
-            $response['LastName'] = $user->LastName;
             $response['Token'] = $user->APIToken;
+            $response['Token'] = $user->APIToken;
+
         }else if($user){
             $response['Status'] = FALSE;
             $response['Message'] = 'Incorrect Username or Password !';
@@ -47,7 +45,6 @@ class MobileAuthController extends Controller
         }
 
         return response()->json($response);
-
 
     }
 
