@@ -483,20 +483,20 @@ class ShipmentController extends Controller
                 // Check if the array is not empty and access the first element's ServiceProviderID
                 if (!empty($payment_details) && isset($payment_details[0]['ServiceProviderID'])) {
                     $sp_id = $payment_details[0]['ServiceProviderID'];
-                   
+
                 } else {
                     // Handle the case where ServiceProviderID is not present or the array is empty
                     $sp_id = null;
                 }
                 $sp_id = $request->ServiceProviderID;
-              
+
                 $sp_code = $request->spchangePreferredProviderCode;
 
 
-               
+
                 if (!empty($request->spchangePreferredProviderCode) && !empty($request->ServiceProviderID)) {
 
-                    
+
                     //  save the initial sp
                     FIT_ExpressStatusHistory::create([
                         'Id' => Str::uuid(),
@@ -2251,7 +2251,7 @@ class ShipmentController extends Controller
 
 
             $sp_id = $request->ServiceProviderID;
-          
+
             $sp_code = $request->spchangePreferredProviderCode;
 
 
@@ -4627,7 +4627,7 @@ class ShipmentController extends Controller
 
     public function confirmLocalWaybilID($waybillID = null)
     {
-        
+
         if (\request()->ajax()) {
             $waybillID = \request()->waybillID;
             $response = DB::table('FIT_ExpressShipmentInfo')
@@ -4833,7 +4833,7 @@ class ShipmentController extends Controller
         $content = view('docs.invoice', [
             'data' => $data,
             'details' => $details,
-            'image' => $barcode_path,
+            'image' => '',
         ])->render();
 
         $html2pdf->SetCreator(PDF_CREATOR);
