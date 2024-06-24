@@ -239,26 +239,7 @@ class Fedex extends Model
                     "dutiesPayment" => [
                         "paymentType" => "RECIPIENT",
                     ],
-                    "commodities" => [
-                        [
-                            "description" => $shipmentData->GoodsDescription ?? 'Box',
-                            "countryOfManufacture" => "KE",
-                            "weight" => [
-                                "value" => floatval($shipmentData->TotalChgWeight),
-                                "units" => "KG"
-                            ],
-                            "quantity" => intval($shipmentData->TotalPackages),
-                            "quantityUnits" => "PCS",
-                            "unitPrice" => [
-                                "amount" => 0,
-                                "currency" => "USD"
-                            ],
-                            "customsValue" => [
-                                "amount" => floatval($shipmentData->TotalDeclaredValue),
-                                "currency" => "USD"
-                            ]
-                        ]
-                    ]
+                    "commodities" => $this->getCommodities($shipmentData, $packageDetails)
                 ],
                 "labelSpecification" => [
                     "imageType" => "PDF",
@@ -274,9 +255,36 @@ class Fedex extends Model
             "processingOptionType" => "SYNCHRONOUS_ONLY",
         ];
 
-        // dd($shipmentData, $packageDetails, json_encode($shipment));
         return $shipment;
     }
+
+    private function getCommodities($shipmentData, $packageDetails)
+    {
+        $commodities = [];
+        foreach ($packageDetails as $package) {
+            $commodityWeight = floatval($package['ChgWeight']);
+            $commodities[] = [
+                "description" => $shipmentData->GoodsDescription ?? 'Box',
+                "countryOfManufacture" => "KE",
+                "weight" => [
+                    "value" => $commodityWeight,
+                    "units" => "KG"
+                ],
+                "quantity" => intval($shipmentData->TotalPackages),
+                "quantityUnits" => "PCS",
+                "unitPrice" => [
+                    "amount" => 0,
+                    "currency" => "USD"
+                ],
+                "customsValue" => [
+                    "amount" => floatval($shipmentData->TotalDeclaredValue),
+                    "currency" => "USD"
+                ]
+            ];
+        }
+        return $commodities;
+    }
+
 
 
     public function validateFedexShipment($shipment_data)

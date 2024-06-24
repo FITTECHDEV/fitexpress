@@ -220,6 +220,13 @@ function createPackageUI(packageArray) {
 function packageSummary(serviceClass) {
     /*Get the total number of packages and sum of chargeable weight*/
     let totalPackages = packages.length;
+    let totalChargeableWeight = 0;
+    let totalVolumeWeight = 0;
+    let totalDeclaredValue = 0;
+    let isInsured = 0;
+    let totalVolume = 0;
+    let totalPackageWeight = 0;
+
     $.map(packages, function (val, i) {
         /**/
         totalChargeableWeight += parseFloat(val.chargeableWeight);
