@@ -5,6 +5,7 @@ use App\Http\Controllers\API\Mobile\Auth\MobileAuthController;
 use App\Http\Controllers\API\Mobile\RatesController;
 use App\Http\Controllers\API\Mobile\AppConfigController;
 use App\Http\Controllers\API\SCMAPIController;
+use App\Http\Controllers\SCMController;
 use App\Http\Controllers\TrackingDataController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -52,3 +53,5 @@ Route::get('/tracking-data/{trackingOrShipmentNo}', [TrackingDataController::cla
     Route::get('/shipment-tracking/{trackType}/{trackNo}', [TrackingDataController::class, 'getResults']);
 
 // });
+
+Route::get('/milestone/{shipmentNo}', [SCMController::class, 'getMilestone']);
