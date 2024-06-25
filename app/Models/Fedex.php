@@ -20,12 +20,12 @@ class Fedex extends Model
 
     public function generateToken(): array
     {
- 
+
         $response = Http::asForm()->post(config('fedex.token_url'), [
             "grant_type" => "client_credentials",
             "client_id" => config('fedex.client_id'),
             "client_secret" => config('fedex.client_secret'),
-        ]);         
+        ]);
         if ($response->successful()) {
             return [$response->ok(), $response->object()->access_token];
         } else {
@@ -119,7 +119,7 @@ class Fedex extends Model
                         "amount" => floatval($packageDetail->DeclaredValue),
                         "currency" => "USD"
                     ]
-            ];
+                ];
             array_push($commodities, $commodity);
         }
 
@@ -151,7 +151,7 @@ class Fedex extends Model
             array_push($shipper['address']['streetLines'], $shipmentData->ShipFromAddressLine2);
         }
 
-        if(!isset($shipper['address']['stateOrProvinceCode']) || empty($shipper['address']['stateOrProvinceCode'])) {
+        if (!isset($shipper['address']['stateOrProvinceCode']) || empty($shipper['address']['stateOrProvinceCode'])) {
             unset($shipper['address']['stateOrProvinceCode']);
         }
 
@@ -192,22 +192,26 @@ class Fedex extends Model
 
     public function createShipmentJson($shipmentData, $packageDetails, $waybillNo = null)
     {
-        // dd($shipmentData, $packageDetails);
-
-
+        // Get the initial service type
         $serviceType = $shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY";
+
+        // Replace service type if it is "Priority"
+        if (strtolower($serviceType) == "priority") {
+            $serviceType = "FEDEX_INTERNATIONAL_PRIORITY";
+        } else {
+            $serviceType = "INTERNATIONAL_ECONOMY";
+        }
 
         // Check if any package has a weight greater than 68
         foreach ($packageDetails as $package) {
             $weight = floatval($package['ChgWeight']);
             if ($weight > 68) {
                 $serviceType = "INTERNATIONAL_ECONOMY_FREIGHT";
-                break;  // No need to continue checking once we find one package with weight > 68
+                break;
             }
         }
 
-        $shipment['requestedShipment']['serviceType'] = $serviceType;
-
+        // Construct the shipment array
         $shipment = [
             "requestedShipment" => [
                 "shipper" => $this->getShipper($shipmentData),
@@ -215,16 +219,13 @@ class Fedex extends Model
                 "shipDatestamp" => Carbon::now()->format('Y-m-d'),
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION",
                 "serviceType" => $serviceType,
-                // "serviceType" => $shipmentData->ServiceLevel ?? "INTERNATIONAL_ECONOMY",//INTERNATIONAL_PRIORITY // "INTERNATIONAL_ECONOMY_FREIGHT"
-                // "serviceType" => "INTERNATIONAL_ECONOMY_FREIGHT",//INTERNATIONAL_PRIORITY // "INTERNATIONAL_ECONOMY_FREIGHT"
                 "packagingType" => ($shipmentData->DocumentType == "ExpSaverL") ? "FEDEX_ENVELOPE" : "YOUR_PACKAGING",
                 "totalPackageCount" => intval($shipmentData->TotalPackages),
                 "blockInsightVisibility" => false,
-                 "expressFreightDetail" => [
-                     "bookingConfirmationNumber" => "123456789",
-                     "shippersLoadAndCount" => intval($shipmentData->TotalPackages),
-                     // "packingListEnclosed": true
-                    ],
+                "expressFreightDetail" => [
+                    "bookingConfirmationNumber" => "123456789",
+                    "shippersLoadAndCount" => intval($shipmentData->TotalPackages),
+                ],
                 "shippingChargesPayment" => [
                     "paymentType" => "SENDER"
                 ],
@@ -237,20 +238,11 @@ class Fedex extends Model
                     "isDocumentOnly" => ($shipmentData->DocumentType == "ExpSaverL") ? true : false,
                     "dutiesPayment" => [
                         "paymentType" => "RECIPIENT",
-                        // "payor" => [
-                        //     "responsibleParty" => [
-                        //         "accountNumber" => [
-                        //             "value" => config('fedex.shipping_account')
-                        //         ]
-                        //     ]
-                        // ]
                     ],
                     "commodities" => [
                         [
                             "description" => $shipmentData->GoodsDescription ?? 'Box',
-                            // "harmonizedCode" => "",
                             "countryOfManufacture" => "KE",
-                            // "numberOfPieces" => intval($shipmentData->TotalPackages),
                             "weight" => [
                                 "value" => floatval($shipmentData->TotalChgWeight),
                                 "units" => "KG"
@@ -258,7 +250,7 @@ class Fedex extends Model
                             "quantity" => intval($shipmentData->TotalPackages),
                             "quantityUnits" => "PCS",
                             "unitPrice" => [
-                                "amount" => 0, # TODO : get unit price
+                                "amount" => 0,
                                 "currency" => "USD"
                             ],
                             "customsValue" => [
@@ -270,7 +262,7 @@ class Fedex extends Model
                 ],
                 "labelSpecification" => [
                     "imageType" => "PDF",
-                    "labelStockType" => "PAPER_85X11_TOP_HALF_LABEL",# PAPER_4X6 STOCK_4X6
+                    "labelStockType" => "PAPER_85X11_TOP_HALF_LABEL",
                     "labelPrintingOrientation" => "TOP_EDGE_OF_TEXT_FIRST"
                 ],
                 "requestedPackageLineItems" => $this->createPackagesJson($packageDetails)
@@ -279,13 +271,12 @@ class Fedex extends Model
                 "value" => config('fedex.shipping_account')
             ],
             "labelResponseOptions" => "LABEL",
-            "processingOptionType" => "SYNCHRONOUS_ONLY",# ALLOW_ASYNCHRONOUS
-            // "oneLabelAtATime" => true
+            "processingOptionType" => "SYNCHRONOUS_ONLY",
         ];
 
-        // dd($shipmentData, $packageDetails, json_encode($shipment));
         return $shipment;
     }
+
 
     public function validateFedexShipment($shipment_data)
     {
@@ -326,7 +317,7 @@ class Fedex extends Model
 
         if (!isset($response->object()->errors[0]->code)) {
 
-            foreach($packageDetails as $key => $package){
+            foreach ($packageDetails as $key => $package) {
 
                 $master_tracking_no = $response->object()->output->transactionShipments[0]->masterTrackingNumber;
                 $pkg_tracking_no = $response->object()->output->transactionShipments[0]->pieceResponses[$key]->trackingNumber;
@@ -357,7 +348,7 @@ class Fedex extends Model
 
                 $call_response = json_encode($response->json());
 
-                if($key == 0){
+                if ($key == 0) {
                     // save the shipment response and no
                     FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
                         'UPSTrackingNo' => $master_tracking_no,

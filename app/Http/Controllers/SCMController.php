@@ -151,7 +151,7 @@ class SCMController extends Controller
     }
 
     //Milestones Function
-    
+
     public function getMilestone($shipmentNo)
     {
         // Generate the token first
@@ -188,7 +188,6 @@ class SCMController extends Controller
 
             // Return the milestoneDetails as JSON directly
             return response()->json(json_decode($milestoneDetails));
-
         } catch (\Exception $e) {
             return response()->json(['status' => 'Failed', 'remark' => $e->getMessage()], 500);
         }
@@ -297,7 +296,6 @@ class SCMController extends Controller
         // dd('count not here', $xml_array_response);
         //  handle scm response
         if ($xml_array_response == false) {
-
         }
         if (count($xml_array_response) == 1 && in_array('Message', array_keys($xml_array_response))) {
 
@@ -835,8 +833,8 @@ class SCMController extends Controller
 
         $bill_Data = [
             "SubmissionStatus" => 'Ready_For_Billing',
-            "Revenue" => (double) number_format($revenue_total, 2),
-            "Cost" => (double) number_format($cost_total, 2),
+            "Revenue" => (float) number_format($revenue_total, 2),
+            "Cost" => (float) number_format($cost_total, 2),
             "LastModifiedBy" => Auth::user()->full_name,
             "LastModifiedOn" => Carbon::now(),
         ];
@@ -988,7 +986,6 @@ class SCMController extends Controller
                     $this->save_update_cost_revenue($revenue, 'revenue');
                 }
             }
-
         }
 
         // update shipment to ready for billing

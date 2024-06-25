@@ -334,11 +334,10 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
                 $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
                 // $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
-                //dd($fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]);
                 if (Auth::user()->userProfile->AccountType === 'CUSTOMER') {
                     $fitExpressShipmentInfor->DocumentType = 'none';
                 } else {
-                    $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                    $fitExpressShipmentInfor->DocumentType = $packageSummary->docType;
                 }
                 $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight;
                 $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight;
@@ -4836,7 +4835,7 @@ class ShipmentController extends Controller
         $content = view('docs.invoice', [
             'data' => $data,
             'details' => $details,
-            'image' => $barcode_path,
+            // 'image' => $barcode_path,
         ])->render();
 
         $html2pdf->SetCreator(PDF_CREATOR);
