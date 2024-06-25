@@ -55,4 +55,3 @@ Route::get('/tracking-data/{trackingOrShipmentNo}', [TrackingDataController::cla
 // });
 
 Route::get('/milestone/{shipmentNo}', [SCMController::class, 'getMilestone']);
-

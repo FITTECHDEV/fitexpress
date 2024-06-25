@@ -85,7 +85,7 @@ class Fedex extends Model
                 // "itemDescription" => $packageObject->PackageDescription,
                 // "trackingNumber" => $packageObject->PackageTrackingNo
             ];
-            array_push($packages, (object)$package);
+            array_push($packages, (object) $package);
 
             // Increment the sequence number for the next package
             $sequenceNumber++;
@@ -239,26 +239,7 @@ class Fedex extends Model
                     "dutiesPayment" => [
                         "paymentType" => "RECIPIENT",
                     ],
-                    "commodities" => [
-                        [
-                            "description" => $shipmentData->GoodsDescription ?? 'Box',
-                            "countryOfManufacture" => "KE",
-                            "weight" => [
-                                "value" => floatval($shipmentData->TotalChgWeight),
-                                "units" => "KG"
-                            ],
-                            "quantity" => intval($shipmentData->TotalPackages),
-                            "quantityUnits" => "PCS",
-                            "unitPrice" => [
-                                "amount" => 0,
-                                "currency" => "USD"
-                            ],
-                            "customsValue" => [
-                                "amount" => floatval($shipmentData->TotalDeclaredValue),
-                                "currency" => "USD"
-                            ]
-                        ]
-                    ]
+                    "commodities" => $this->getCommodities($shipmentData, $packageDetails)
                 ],
                 "labelSpecification" => [
                     "imageType" => "PDF",
@@ -277,6 +258,34 @@ class Fedex extends Model
         return $shipment;
     }
 
+    private function getCommodities($shipmentData, $packageDetails)
+    {
+        $commodities = [];
+        foreach ($packageDetails as $package) {
+            $commodityWeight = floatval($package['ChgWeight']);
+            $commodities[] = [
+                "description" => $shipmentData->GoodsDescription ?? 'Box',
+                "countryOfManufacture" => "KE",
+                "weight" => [
+                    "value" => $commodityWeight,
+                    "units" => "KG"
+                ],
+                "quantity" => intval($shipmentData->TotalPackages),
+                "quantityUnits" => "PCS",
+                "unitPrice" => [
+                    "amount" => 0,
+                    "currency" => "USD"
+                ],
+                "customsValue" => [
+                    "amount" => floatval($shipmentData->TotalDeclaredValue),
+                    "currency" => "USD"
+                ]
+            ];
+        }
+        return $commodities;
+    }
+
+
 
     public function validateFedexShipment($shipment_data)
     {
@@ -285,9 +294,9 @@ class Fedex extends Model
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->generateToken()[1],
         ])->post(
-            config('fedex.validate_shipment_url'),
-            $shipment_data
-        );
+                config('fedex.validate_shipment_url'),
+                $shipment_data
+            );
         // dd($response->object());
         if ($response->successful()) {
             return [
@@ -311,9 +320,9 @@ class Fedex extends Model
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->generateToken()[1],
         ])->post(
-            config('fedex.shipping_url'),
-            $shipment_data
-        );
+                config('fedex.shipping_url'),
+                $shipment_data
+            );
 
         if (!isset($response->object()->errors[0]->code)) {
 

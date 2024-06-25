@@ -150,8 +150,6 @@ class SCMController extends Controller
         }
     }
 
-    //Milestones Function
-
     public function getMilestone($shipmentNo)
     {
         // Generate the token first
@@ -192,7 +190,6 @@ class SCMController extends Controller
             return response()->json(['status' => 'Failed', 'remark' => $e->getMessage()], 500);
         }
     }
-
 
     public function generateAndPushXML($data = null)
     {

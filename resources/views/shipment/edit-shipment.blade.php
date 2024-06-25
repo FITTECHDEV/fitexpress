@@ -958,7 +958,7 @@
                                 : 'ECONOMY';
                         @endphp
 
-                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
+                        {{-- @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                             <select type="hidden" name="serviceClassToggle" id="serviceClassToggle"
                                 class="form-control form-control-sm disabled" readonly="true">
                                 <option value="ECONOMY" selected>ECONOMY</option>
@@ -971,7 +971,7 @@
                                 <option value="ECONOMY" @if ($sl == 'ECONOMY') selected @endif>ECONOMY
                                 </option>
                             </select>
-                        @endif
+                        @endif --}}
 
                         <input type="hidden" name="serviceClass" id="serviceClass">
                         <table class="table table-striped table-hover table-sm mb-1">

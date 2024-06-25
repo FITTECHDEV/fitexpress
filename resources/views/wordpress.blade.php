@@ -797,7 +797,7 @@
         let xhr = new XMLHttpRequest();
 
         // Set up the POST request to the Laravel API
-        xhr.open('GET', 'https://fitexpressuat.freightintime.com/api/shipment-tracking/' + trackType + '/' +
+        xhr.open('GET', 'https://fitexpress.freightintime.com/api/shipment-tracking/' + trackType + '/' +
             trackingNumber, true);
         xhr.setRequestHeader('Content-Type', 'application/json');
 
