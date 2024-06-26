@@ -338,7 +338,7 @@ class ShipmentController extends Controller
                 if (Auth::user()->userProfile->AccountType === 'CUSTOMER') {
                     $fitExpressShipmentInfor->DocumentType = 'none';
                 } else {
-                    $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                    $fitExpressShipmentInfor->DocumentType = $packageSummary->docType;
                 }
                 $fitExpressShipmentInfor->TotalGrossWeight = (float)$packageSummary->totalPackageWeight;
                 $fitExpressShipmentInfor->TotalVolumeWeight = (float)$packageSummary->totalVolumeWeight;
@@ -726,7 +726,7 @@ class ShipmentController extends Controller
                             'ShipToProvince' => $request->shipToProvinceState,
                             'ShipFromAttentionName' => $request->shipFromAttentionName,
                             'CompanyName' => $request->shipToName,
-                            'DocumentType' => $packageSummary->docType[1],
+                            'DocumentType' => $packageSummary->docType,
                             'PaymentMode' => $request->paymentMethod,
                             'RefNo' => $request->transactionID,
                             'NetPayable' => (float)$request->netAmountPayable,
@@ -2078,7 +2078,7 @@ class ShipmentController extends Controller
                 'PaymentTerms' => $request->paymentTerms,
                 'PaymentTermsName' => $request->paymentTermsName,
 
-                'DocumentType' => $packageSummary->docType[0],
+                'DocumentType' => $packageSummary->docType,
                 'TotalGrossWeight' => (float)$packageSummary->totalPackageWeight,
                 'TotalVolumeWeight' => (float)$packageSummary->totalVolumeWeight,
                 'TotalVolume' => (float)$packageSummary->totalVolume,
@@ -2500,7 +2500,7 @@ class ShipmentController extends Controller
                             'ShipToProvince' => $request->shipToProvinceState,
                             'ShipFromAttentionName' => $request->shipFromAttentionName,
                             'CompanyName' => $request->shipToName,
-                            'DocumentType' => $packageSummary->docType[1],
+                            'DocumentType' => $packageSummary->docType,
                             'PaymentMode' => $request->paymentMethod,
                             'RefNo' => $request->transactionID,
                             'NetPayable' => (float)$request->netAmountPayable,
