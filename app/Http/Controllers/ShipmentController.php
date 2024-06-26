@@ -334,7 +334,6 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->PaymentTerms = $request->paymentTerms;
                 $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
                 // $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
-                //dd($fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0]);
                 if (Auth::user()->userProfile->AccountType === 'CUSTOMER') {
                     $fitExpressShipmentInfor->DocumentType = 'none';
                 } else {
