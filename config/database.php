@@ -83,7 +83,7 @@ return [
             'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', null),
             'port' => env('DB_PORT', null),
-            'database' => env('DB_DATABASE', 'FITSYSUAT'),
+            'database' => env('DB_DATABASE', 'FITSYS'),
             'username' => env('DB_USERNAME', null),
             'password' => env('DB_PASSWORD', null),
             // 'charset' => 'utf8',

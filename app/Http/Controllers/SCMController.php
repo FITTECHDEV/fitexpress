@@ -167,7 +167,7 @@ class SCMController extends Controller
                     @Remark VARCHAR(100),
                     @JsonQuery NVARCHAR(MAX);
 
-            EXEC [FITSCMUAT].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
+            EXEC [FITSCM].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
 
             SELECT @Status AS Status, @Remark AS Remark, @JsonQuery AS JsonQuery;
         ', [
@@ -185,7 +185,6 @@ class SCMController extends Controller
                 // JSON is invalid, return an error response
                 return response()->json(['status' => $status, 'remark' => $remark], 500);
             }
-
             // Return the milestoneDetails as JSON directly
             return response()->json(json_decode($milestoneDetails));
         } catch (\Exception $e) {
