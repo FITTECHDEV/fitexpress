@@ -1411,7 +1411,7 @@ function get_fit_express_rates(data) {
 
                         packageSummary(serviceClass);
 
-                        $("#submitToServiceProvider").prop("checked", true);
+                        // $("#submitToServiceProvider").prop("checked", true);
 
                         // Format TotalPayable with separators
                         $("#totalPayable").val(

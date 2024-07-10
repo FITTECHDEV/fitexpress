@@ -992,7 +992,15 @@
                                 </td>
                                 <th>Chargeable Weight</th>
                                 <td id="chgWeightTblDisp"></td>
-                                <td></td>
+                                <td>
+                                    <label for="submitToServiceProvider">Submit to Service Provider : </label>
+                                    <input type="checkbox" class="" id="submitToServiceProvider"
+                                        name="submitToServiceProvider" checked="true"
+                                        @cannot('bypass-sp-submission')
+                                               readonly="true"
+                                           onclick="return false;"
+                                        @endcan>
+                                </td>
                             </tr>
                             <tr>
                                 <th>Area Surcharge</th>
@@ -1024,14 +1032,14 @@
                                     <!-- Service Providers Content -->
                                     <div id="loader" style="display: none;">Loading Rates....</div>
                                 </div>
-                                <input type="hidden" name="submitToServiceProvider" id="submitToServiceProvider"
-                                    value="1">
+                                
                             </div>
 
                             <div class="mt-2">
                                 <div class="row">
                                     <!-- Payment Method -->
                                     <div class="col-md-12" id="payment_method_col">
+
                                         <label for="paymentMethod">Payment Method</label>
                                         <select name="paymentMethod" id="paymentMethod"
                                             class="form-control form-control-sm @error('paymentMethod') is-invalid @enderror">
@@ -1047,169 +1055,164 @@
                                             <option value="M-Pesa" @if (old('paymentMethod', $payment_details->PaymentMode) == 'M-Pesa') selected @endif>
                                                 M-Pesa</option>
                                             <option value="Card" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Card') selected @endif>Card
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <!-- Transaction ID -->
-                                    <div class="col-md-12">
-                                        <label for="transactionID">Transaction ID</label>
-                                        <input type="text" class="form-control form-control-sm" name="transactionID"
-                                            value="{{ old('transactionID', $payment_details->RefNo) }}"
-                                            id="transactionID" required>
-                                    </div>
-                                </div>
+                                    </option>
+                                    </select>
+                    </div>
+                    <!-- Transaction ID -->
+                    <div class="col-md-12">
+                        <label for="transactionID">Transaction ID</label>
+                        <input type="text" class="form-control form-control-sm" name="transactionID"
+                            value="{{ old('transactionID', $payment_details->RefNo) }}" id="transactionID" required>
+                    </div>
+                </div>
 
-                                <div class="row">
-                                    <!-- Attachments -->
-                                    <div class="col-md-12 mb-2 d-flex align-items-center">
-                                        <label for="attachments" class="mb-0 mr-2">Attachment(s)</label>
-                                        <small class="text-muted">
-                                            <a class="addAttachment" style="cursor:pointer;">
-                                                <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
-                                            </a>
-                                        </small>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <ul class="list-unstyled mb-0">
-                                            {{-- @if (!$copy) --}}
-                                            @forelse ($shipment_documents as $document)
-                                                <li>
-                                                    {{ $document->Name }}
-                                                    <a href="/azure/Others/{{ basename($document->FilePath) }}"
-                                                        target="_blank">
-                                                        <span class="mdi mdi-download" data-toggle="tooltip"
-                                                            title="Preview"></span>
-                                                    </a>
-                                                </li>
-                                            @empty
-                                                <li>No attachments available.</li>
-                                            @endforelse
-                                            {{-- @endif --}}
-                                        </ul>
-                                    </div>
-                                </div>
+                <div class="row">
+                    <!-- Attachments -->
+                    <div class="col-md-12 mb-2 d-flex align-items-center">
+                        <label for="attachments" class="mb-0 mr-2">Attachment(s)</label>
+                        <small class="text-muted">
+                            <a class="addAttachment" style="cursor:pointer;">
+                                <i class="fldemo fa fa-md fa-plus"></i> Add Attachment
+                            </a>
+                        </small>
+                    </div>
+                    <div class="col-md-12">
+                        <ul class="list-unstyled mb-0">
+                            {{-- @if (!$copy) --}}
+                            @forelse ($shipment_documents as $document)
+                                <li>
+                                    {{ $document->Name }}
+                                    <a href="/azure/Others/{{ basename($document->FilePath) }}" target="_blank">
+                                        <span class="mdi mdi-download" data-toggle="tooltip" title="Preview"></span>
+                                    </a>
+                                </li>
+                            @empty
+                                <li>No attachments available.</li>
+                            @endforelse
+                            {{-- @endif --}}
+                        </ul>
+                    </div>
+                </div>
 
-                                <div class="row">
-                                    <!-- File Upload -->
-                                    <div class="col-md-12 mb-2">
-                                        <div class="input-group hdtuto control-group lst increment">
-                                            <input type="file" name="attachmentNames[]"
-                                                class="myfrm form-control form-control-sm mr-1">
-                                            <input type="text" name="attachmentDescription[]"
-                                                class="myfrm form-control form-control-sm" placeholder="Description">
-                                        </div>
-                                        <div id="attachClone"></div>
-                                        <div class="clone d-none">
-                                            <div class="hdtuto control-group lst input-group mt-1">
-                                                <input type="file" name="attachmentNames[]"
-                                                    class="myfrm form-control form-control-sm mr-1">
-                                                <input type="text" name="attachmentDescription[]"
-                                                    class="myfrm form-control form-control-sm" placeholder="Description">
-                                                <div class="input-group-btn">
-                                                    <button class="btn btn-danger btn-sm" type="button">
-                                                        <i class="fldemo fa fa-minus"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
+                <div class="row">
+                    <!-- File Upload -->
+                    <div class="col-md-12 mb-2">
+                        <div class="input-group hdtuto control-group lst increment">
+                            <input type="file" name="attachmentNames[]"
+                                class="myfrm form-control form-control-sm mr-1">
+                            <input type="text" name="attachmentDescription[]"
+                                class="myfrm form-control form-control-sm" placeholder="Description">
                         </div>
-                        <div class="col-md-6">
-                            <div class="pricing card-deck flex-column flex-md-row mb-3">
-                                <div class="card card-pricing popular shadow text-center px-3 mb-4">
-                                    <span
-                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                        Summary In
-                                        @foreach ($currency as $curr)
-                                            {{ $curr->BaseCurrencyCode }}
-                                        @endforeach
-                                    </span>
-                                    <div class="card-body pt-0">
-                                        <table class="table freight table-md">
-                                            <tr>
-                                                <td class="text-left">FREIGHT</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                    <span class="float-right freightTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-left">FSC</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                    <span class="float-right fscTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            {{-- <tr>
-                                                <td class="text-left">AREA SURCHARGE</td>
-                                                <td>
-                                                    <span class="float-right surchargeTblDisp"></span>
-                                                </td>
-                                            </tr> --}}
-                                            <tr>
-                                                <td class="text-left">INSURANCE</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                    <span class="float-right insuranceVal"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>SUB TOTAL</th>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                    <span class="float-right font-weight-bold subTotalTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-left">VAT</td>
-                                                <td>
-                                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                                    <span class="float-right vatTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>TOTAL</th>
-                                                <td>
-                                                    {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
-                                                    <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr id="bankTr" class="d-none">
-                                                <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span>
-                                                </td>
-                                                <td>
-                                                    <span class="float-right  cardChargeTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-left">ROUND</td>
-                                                <td>
-                                                    <span class="float-right  roundTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
-                                                <td style="font-size:18px">
-                                                    <b>
-                                                        @foreach ($currency as $curr)
-                                                            {{ $curr->BaseCurrencyCode }}
-                                                        @endforeach
-                                                    </b> <span
-                                                        class="float-right font-weight-bold totalAmntroundTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </div>
+                        <div id="attachClone"></div>
+                        <div class="clone d-none">
+                            <div class="hdtuto control-group lst input-group mt-1">
+                                <input type="file" name="attachmentNames[]"
+                                    class="myfrm form-control form-control-sm mr-1">
+                                <input type="text" name="attachmentDescription[]"
+                                    class="myfrm form-control form-control-sm" placeholder="Description">
+                                <div class="input-group-btn">
+                                    <button class="btn btn-danger btn-sm" type="button">
+                                        <i class="fldemo fa fa-minus"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            {{-- /end of outer row --}}
+
+        </div>
+        <div class="col-md-6">
+            <div class="pricing card-deck flex-column flex-md-row mb-3">
+                <div class="card card-pricing popular shadow text-center px-3 mb-4">
+                    <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
+                        Summary In
+                        @foreach ($currency as $curr)
+                            {{ $curr->BaseCurrencyCode }}
+                        @endforeach
+                    </span>
+                    <div class="card-body pt-0">
+                        <table class="table freight table-md">
+                            <tr>
+                                <td class="text-left">FREIGHT</td>
+                                <td>
+                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                    <span class="float-right freightTblDisp"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">FSC</td>
+                                <td>
+                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                    <span class="float-right fscTblDisp"></span>
+                                </td>
+                            </tr>
+                            {{-- <tr>
+                                                <td class="text-left">AREA SURCHARGE</td>
+                                                <td>
+                                                    <span class="float-right surchargeTblDisp"></span>
+                                                </td>
+                                            </tr> --}}
+                            <tr>
+                                <td class="text-left">INSURANCE</td>
+                                <td>
+                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                    <span class="float-right insuranceVal"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>SUB TOTAL</th>
+                                <td>
+                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                    <span class="float-right font-weight-bold subTotalTblDisp"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">VAT</td>
+                                <td>
+                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
+                                    <span class="float-right vatTblDisp"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>TOTAL</th>
+                                <td>
+                                    {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
+                                    <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                </td>
+                            </tr>
+                            <tr id="bankTr" class="d-none">
+                                <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span>
+                                </td>
+                                <td>
+                                    <span class="float-right  cardChargeTblDisp"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">ROUND</td>
+                                <td>
+                                    <span class="float-right  roundTblDisp"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                <td style="font-size:18px">
+                                    <b>
+                                        @foreach ($currency as $curr)
+                                            {{ $curr->BaseCurrencyCode }}
+                                        @endforeach
+                                    </b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        </div>
+        </div>
+        {{-- /end of outer row --}}
         </div>
         </div>
         </div>
