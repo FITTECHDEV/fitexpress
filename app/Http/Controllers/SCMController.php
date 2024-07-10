@@ -176,14 +176,15 @@ class SCMController extends Controller
 
             // Extract the JsonQuery value from the output
             $milestoneDetails = $output[0]->JsonQuery;
+            $status = $output[0]->Status;
+            $remark = $output[0]->Remark;
 
             // Validate the JSON format
             $decodedJson = json_decode($milestoneDetails, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
                 // JSON is invalid, return an error response
-                return response()->json(['status' => 'Failed', 'remark' => 'Invalid JSON format'], 500);
+                return response()->json(['status' => $status, 'remark' => $remark], 500);
             }
-
             // Return the milestoneDetails as JSON directly
             return response()->json(json_decode($milestoneDetails));
         } catch (\Exception $e) {
