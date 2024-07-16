@@ -260,8 +260,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -932,14 +932,25 @@
                         <input type="hidden" name="chgWeightVal" id="chgWeightVal" class="">
                         <input type="hidden" name="insurance" id="insurance" class="form-control form-control-sm num_input"
                             readonly>
-
+                        <input type="hidden" name="insurance_rates" id="insurance_rates"
+                            class="form-control form-control-sm num_input" readonly>
+                        <input type="hidden" name="insurance_qty" id="insurance_qty"
+                            class="form-control form-control-sm num_input" readonly>
                         <input type="hidden" class="form-control form-control-sm text-right" name="currency" id="currency"
                             readonly>
                         <input type="hidden" class="form-control form-control-sm text-right" name="paymentZone"
                             id="paymentZone" readonly>
                         <input type="hidden" class="form-control form-control-sm num_input" name="freight" id="freight"
                             readonly>
+                        <input type="hidden" class="form-control form-control-sm num_input" name="freight_base"
+                            id="freight_base" readonly>
                         <input type="hidden" class="form-control form-control-sm num_input" name="fsc" id="fsc"
+                            readonly>
+                        <input type="hidden" class="form-control form-control-sm num_input" name="fsc_rates" id="fsc_rates"
+                            readonly>
+                        <input type="hidden" class="form-control form-control-sm num_input" name="frt_qty" id="frt_qty"
+                            readonly>
+                        <input type="hidden" class="form-control form-control-sm num_input" name="frt_rates" id="frt_rates"
                             readonly>
                         <input type="hidden" class="form-control form-control-sm num_input text-right" name="insuranceDisp"
                             id="insuranceDisp" value="{{ old('insuranceDisp') }}" readonly>

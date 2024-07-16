@@ -163,18 +163,7 @@ class ShipmentController extends Controller
         return [];
     }
 
-    // public function getDocumentType($packageWeight)
-    // {
-    //     // if ($packageWeight <= 0.5) {
-    //     //     return 'ExpSaverL'; //letter
-    //     // } elseif (($packageWeight > 0.5) && ($packageWeight <= 5)) {
-    //     //     return 'ExpSaverD'; //document
-    //     // } elseif ($packageWeight > 5) {
-    //     //     return 'ExpSaver';
-    //     // }
-
-    // }
-
+    
     /**
      * Store a newly created resource in storage.
      *
@@ -312,7 +301,7 @@ class ShipmentController extends Controller
         // init packages and summary
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-        // dd($packages, $packageSummary);
+        // dd($request, $authUser,$packages, $packageSummary);
         try {
             $shipinfoID = Str::uuid();
 
@@ -520,78 +509,36 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->ServiceProviderCode = $sp_code;
                 // dd($fitExpressShipmentInfor);
                 $fitExpressShipmentInfor->save();
-
+                // dd($request, $payment_details);
                 $new_payment_details = new FIT_ExpressPaymentDetail();
                 $new_payment_details->Id = Str::uuid();
                 $new_payment_details->ExpressShipmentInfoID = $fitExpressShipmentInfor->Id;
                 $new_payment_details->Zone = $payment_details[0]->Zone ?? null;
-                $new_payment_details->FRTQty = (float)$payment_details[0]['FrtQty'] ?? null;
-                $new_payment_details->FRTRate = (float)$payment_details[0]['FRTRate'] ?? null;
-                $new_payment_details->FRTAmt = (float)$payment_details[0]['FRT'] ?? null;
+                $new_payment_details->FRTQty = (float)$request->frt_qty ?? null;
+                $new_payment_details->FRTRate = (float)$request->frt_rates ?? null;
+                $new_payment_details->FRTAmt = $request->freight ?? null;
                 $new_payment_details->FRTDiscountPercentage = null;
                 $new_payment_details->FRTDisAmount = null;
-                // $new_payment_details->FRTBaseExRate = (float)$payment_details[0]['FRTBe'] ?? null;
-                $new_payment_details->FRTBaseAmt = (float)$payment_details[0]['FRTBe'] ?? null;
-                $new_payment_details->FSCQty = (float)$payment_details[0]['FSCQty'] ?? null;
-                $new_payment_details->FSCRate = (float)$payment_details[0]['FSCRate'] ?? null;
-                $new_payment_details->FSCAmt = (float)$payment_details[0]['FSC'] ?? null;
-                // $new_payment_details->FSCBaseExRate = (float)$payment_details[0]['FSCBe'] ?? null;
-                // $new_payment_details->FSCBaseAmt = (float)$payment_details[0]['FSCBe'] ?? null;
-                $new_payment_details->INSQty = (float)$payment_details[0]['INSQty'] ?? null;
-                $new_payment_details->INSRate = (float)$payment_details[0]['INSRate'] ?? null;
-                $new_payment_details->INSAmt = (float)$payment_details[0]['INSBe'] ?? null;
-                // $new_payment_details->INSBaseExRate = (float)$payment_details[0]['INSRate'] ?? null;
-                // $new_payment_details->INSBaseAmt = (float)$payment_details[0]['INSBe'] ?? null;
+                $new_payment_details->FRTBaseAmt = $request->freight_base ?? null;
+                $new_payment_details->FSCQty = $request->frt_qty ?? null;
+                $new_payment_details->FSCRate = (float)$request->fsc_rates ?? null;
+                $new_payment_details->FSCAmt = (float)$request->fsc ?? null;
+                $new_payment_details->INSQty = (float)$request->insurance_qty ?? null;
+                $new_payment_details->INSRate = (float)$request->insurance_rate ?? null;
+                $new_payment_details->INSAmt = (float)$request->insurance ?? null;
                 $new_payment_details->BillingCurrencyID = $request->declaredValueForCarriageCurrID;
                 $new_payment_details->BillingCurrencyCode = $request->declaredValueForCarriageCurr;
-                $new_payment_details->RoundoffBase = (float)$payment_details[0]['RoundOff'];
+                $new_payment_details->RoundoffBase = (float)$request->roundAmnt ?? null;
                 $new_payment_details->PaymentMode = $request->paymentMethod;
                 $new_payment_details->VAT = (float)str_replace(',', '', $request->vat) ?? null;
-                $new_payment_details->AmtPaid = (float)$request->totalPayable;
+                $new_payment_details->AmtPaid = (float)$request->netAmountPayable;
                 $new_payment_details->TransactionCharge = $request->transactionAmount;
                 $new_payment_details->NetPayable = $request->netAmountPayable;
                 $new_payment_details->RefNo = $request->transactionID;
-                // FIXME : add searcharge test
-                // $new_payment_details->SURAmt = $payment_details[0]->Surcharge;
-                // $new_payment_details->SURRate = $payment_details[0]->SurchargeRate;
-                // $new_payment_details->SURQty = $payment_details[0]->SurchargeQty;
-                // $new_payment_details->SURBaseAmt = $payment_details[0]->SurchargeBase;
-                // $new_payment_details->SURBaseExRate = (float)$payment_details[0]->Ex_Rate ?? null;
-                //$new_payment_details->ReceiptNo = $receiptNo;
                 $new_payment_details->PaidOn = \Carbon\Carbon::now();
                 $new_payment_details->CreatedBy = $authUser->full_name;
                 $new_payment_details->save();
 
-                //cost
-                // $data['ChargeType'] = 'Cost';
-                // $data['ServiceClass'] = $packageSummary->docType[0];
-                // $payment_details = $this->getFITExpressRate($data);
-
-                // FIT_ExpressPaymentDetail::where('Id', $new_payment_details->Id)->update([
-                //     "FRTAPQty" => (float) $payment_details[0]->Freight_Qty,
-                //     "FRTAPRate" => (float) $payment_details[0]->Freight_Rate,
-                //     "FRTAPAmt" => (float) $payment_details[0]->Freight,
-                //     "FRTAPDiscountPercentage" => null,
-                //     "FRTAPDisAmount" => null,
-                //     "FRTAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
-                //     "FRTAPBaseAmt" => (float) $payment_details[0]->Freight_In_Base,
-                //     "FSCAPQty" => (float) $payment_details[0]->FSC_Qty,
-                //     "FSCAPRate" => (float) $payment_details[0]->FSC_rate,
-                //     "FSCAPAmt" => (float) $payment_details[0]->FSC_Amt,
-                //     "FSCAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
-                //     "FSCAPBaseAmt" => (float) $payment_details[0]->FSC_In_Base,
-                //     "INSAPQty" => (float) $payment_details[0]->INS_Qty,
-                //     "INSAPRate" => (float) $payment_details[0]->INS_Rate,
-                //     "INSAPAmt" => (float) $payment_details[0]->InS_Amt,
-                //     "INSAPBaseExRate" => (float) $payment_details[0]->Ex_Rate,
-                //     "INSAPBaseAmt" => (float) $payment_details[0]->INS_Base_Amt,
-                //     'SURAPAmt' => $payment_details[0]->Surcharge,
-                //     'SURAPRate' => $payment_details[0]->SurchargeRate,
-                //     'SURAPQty' => $payment_details[0]->SurchargeQty,
-                //     'SURAPBaseAmt' => $payment_details[0]->SurchargeBase,
-                //     'SURAPBaseExRate' => (float) $payment_details[0]->Ex_Rate,
-                //     "LastModifiedBy" => $authUser->full_name,
-                // ]);
             });
         } catch (Exception $e) {
             Log::warning($e->getMessage());
@@ -646,7 +593,7 @@ class ShipmentController extends Controller
 
         // if the user clicked create > create on scm else save
         if ($request->complete) {
-
+            // dd($request->complete);
             // create local shipment waybill
             $creation = $this->generateFITAWB($shipinfoID, $request->waybillno);
 

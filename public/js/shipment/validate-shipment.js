@@ -1461,6 +1461,7 @@ function populateDetailsTable(details, serviceClass) {
     $(".roundTblDisp").text(formatCurrency(details.RoundOff));
     $(".totalAmntroundTblDisp").text(formatCurrency(details.TotalPayable));
     $("#freight").text(formatCurrency(details.FRT));
+    $("#freight_base").text(formatCurrency(details.FRTBe));
     $("#fsc").text(formatCurrency(details.FSC));
 
     // Initialize Hidden inputs
@@ -1469,9 +1470,15 @@ function populateDetailsTable(details, serviceClass) {
     $("#vat").val(details.VAT);
     $("#subTotal").val(details.SubTotal);
     $("#fsc").val(details.FSC);
+    $("#fsc_rates").val(details.FSCRate);
     $("#netAmountPayable").val(details.TotalPayable);
     $("#freight").val(details.FRT);
-    $("#insuranceDisp").val(details.INS);
+    $("#freight_base").val(details.FRTBe);
+    $("#frt_qty").val(details.FrtQty);
+    $("#frt_rates").val(details.FRTRate);
+    $("#insurance").val(details.INS);
+    $("#insurance_rates").val(details.INSRate);
+    $("#insurance_qty").val(details.INSQty);
     $("#chgWeightDisp").val($("#totalPackageWeight").text());
     $("#ServiceLevel").val(serviceClass);
     $("#currency").val(details.ChargCurr);
