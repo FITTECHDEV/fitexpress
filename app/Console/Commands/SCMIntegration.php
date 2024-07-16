@@ -47,7 +47,8 @@ class SCMIntegration extends Command
     {
         $this->info('SCM Push XML Started');
 
-        // Fetch pending shipments
+        // Fetch pending shipments with CreatedOn after 10 July 2024
+        $comparisonDate = '2024-07-10';
         $pending_booking_shipments = DB::select('
             SELECT FI.Id, FI.UPSShipmentNo, SD.FileRespondSend
             FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)
@@ -57,7 +58,9 @@ class SCMIntegration extends Command
             AND FI.ShipmentStatus IN (\'Delivered\', \'Submitted\')
             AND FI.ProcessingStatus = \'Processed\'
             AND FI.SCMBookingID IS NULL
-        ');
+            AND CAST(FI.CreatedOn AS DATE) > ?
+        ', [$comparisonDate]);
+
 
         $this->info(count($pending_booking_shipments) . ' pending shipment(s) found.');
         if (count($pending_booking_shipments) > 0) {
@@ -98,7 +101,7 @@ class SCMIntegration extends Command
                         "ReferenceNo" => $booking_shipment->UPSShipmentNo,
                         "FileRespondSend" => $booking_xml,
                         "FileRespondReceived" => 'XML File Not Properly created',
-                        "AddChargeRespond" =>  'XML Error',
+                        "AddChargeRespond" => 'XML Error',
                         "DocumentRespond" => 'XML Error',
                         "CreatedBy" => 'System',
                         "LastModifiedBy" => 'System',
@@ -112,7 +115,7 @@ class SCMIntegration extends Command
                     "ReferenceNo" => $booking_shipment->UPSShipmentNo,
                     "FileRespondSend" => $booking_xml,
                     "FileRespondReceived" => 'XML File Not Properly created',
-                    "AddChargeRespond" =>  'XML Error',
+                    "AddChargeRespond" => 'XML Error',
                     "DocumentRespond" => 'XML Error',
                     "CreatedBy" => 'System',
                     "LastModifiedBy" => 'System',
@@ -128,24 +131,27 @@ class SCMIntegration extends Command
             $scm_push_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/api/v1/Booking/ProcessBooking' : 'https://hhtuat.freightintime.com/api/v1/Booking/ProcessBooking';
 
             $curl = curl_init();
-            curl_setopt_array($curl, array(
-                CURLOPT_URL => $scm_push_url,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => $booking_xml,
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/xml; php=utf-8',
-                    'Authorization: Bearer ' . $scmXmlAccessToken['data'],
-                    "Content-Length: " . strlen($booking_xml),
-                    "Connection: keep-alive",
-                    "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-                ),
-            ));
+            curl_setopt_array(
+                $curl,
+                array(
+                    CURLOPT_URL => $scm_push_url,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => $booking_xml,
+                    CURLOPT_HTTPHEADER => array(
+                        'Content-Type: application/xml; php=utf-8',
+                        'Authorization: Bearer ' . $scmXmlAccessToken['data'],
+                        "Content-Length: " . strlen($booking_xml),
+                        "Connection: keep-alive",
+                        "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+                    ),
+                )
+            );
 
             $response = curl_exec($curl);
             if (curl_errno($curl)) {
@@ -181,11 +187,11 @@ class SCMIntegration extends Command
                     }
                 }
                 $error_response = [
-                    'TransactionID' => ($xml_array_response['Transaction']['ID'] ??  $xml_array_response['Transaction']['TransactionId']),
+                    'TransactionID' => ($xml_array_response['Transaction']['ID'] ?? $xml_array_response['Transaction']['TransactionId']),
                     'Errors' => $erro
                 ];
                 $error_string = json_encode($error_response['Errors']);
-                Log::warning("XML Push Errors For " . ($xml_array_response['Transaction']['ID'] ??  $xml_array_response['Transaction']['TransactionId']) . " " . $error_string);
+                Log::warning("XML Push Errors For " . ($xml_array_response['Transaction']['ID'] ?? $xml_array_response['Transaction']['TransactionId']) . " " . $error_string);
                 foreach ($erro as $item) {
                     if (strpos($item, "already exists") !== false) {
                         $error_string = "Successfully Pushed";
@@ -223,11 +229,11 @@ class SCMIntegration extends Command
                 Log::notice(json_encode($xml_array_response));
                 DB::table('FIT_ExpressShipmentInfo')
                     ->where('Id', $booking_shipment->Id)->update([
-                        "SCMBookingNO" => $xml_array_response['Transaction']['ID'],
-                        "SCMBookingID" => $xml_array_response['Transaction']['TransactionId'],
-                        "LastModifiedBy" => 'System',
-                        "LastModifiedOn" => Carbon::now(),
-                    ]);
+                            "SCMBookingNO" => $xml_array_response['Transaction']['ID'],
+                            "SCMBookingID" => $xml_array_response['Transaction']['TransactionId'],
+                            "LastModifiedBy" => 'System',
+                            "LastModifiedOn" => Carbon::now(),
+                        ]);
 
                 $process_update = DB::select(
                     "SET NOCOUNT ON;
@@ -250,7 +256,7 @@ class SCMIntegration extends Command
                         Declare @ShipmentInfoID as Uniqueidentifier,
                         @Status as Varchar(30),
                         @Remark as Varchar(1000)
-                        Exec [dbo].[Sp_AddUPSCharges]
+                        Exec [dbo].[Sp_AddFITExpressCharges]
                         @ShipmentInfoID = ?,
                         @status=@status OUTPUT,
                         @Remark =@Remark OUTPUT
@@ -289,7 +295,7 @@ class SCMIntegration extends Command
                                 "ReferenceNo" => $booking_shipment->UPSShipmentNo,
                                 "FileRespondSend" => $booking_xml,
                                 "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
-                                "AddChargeRespond" =>  $doc_results[0]->Remark,
+                                "AddChargeRespond" => $doc_results[0]->Remark,
                                 "DocumentRespond" => $doc_results[0]->Remark,
                                 "CreatedBy" => 'System',
                                 "LastModifiedBy" => 'System',
@@ -303,7 +309,7 @@ class SCMIntegration extends Command
                             "ReferenceNo" => $booking_shipment->UPSShipmentNo,
                             "FileRespondSend" => $booking_xml,
                             "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
-                            "AddChargeRespond" =>  $doc_results[0]->Remark,
+                            "AddChargeRespond" => $doc_results[0]->Remark,
                             "DocumentRespond" => $doc_results[0]->Remark,
                             "CreatedBy" => 'System',
                             "LastModifiedBy" => 'System',
@@ -327,22 +333,25 @@ class SCMIntegration extends Command
     private function generateToken()
     {
         // $scm_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
-        $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' :  'https://hhtuat.freightintime.com/token';
+        $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' : 'https://hhtuat.freightintime.com/token';
 
         $curl = curl_init();
         // FIXME : move username and password to env
-        curl_setopt_array($curl, array(
-            CURLOPT_URL =>  $scm_url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082#fitbooking',
-            CURLOPT_HTTPHEADER => array('Content-Type: application/x-www-form-urlencoded'),
-        ));
+        curl_setopt_array(
+            $curl,
+            array(
+                CURLOPT_URL => $scm_url,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082#fitbooking',
+                CURLOPT_HTTPHEADER => array('Content-Type: application/x-www-form-urlencoded'),
+            )
+        );
 
         $response = curl_exec($curl);
 
