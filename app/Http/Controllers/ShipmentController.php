@@ -852,92 +852,84 @@ class ShipmentController extends Controller
      */
     public function create($serviceType)
     {
+        try {
+            $waybillNo = \request()->get('waybillno');
+            $user = Auth::user();
 
-        //session()->forget('packages');
+            // user authorization
+            if (!$user->can('create-shipment')) {
+                abort(403);
+            }
 
-        $waybillNo = \request()->get('waybillno');
-        $user = Auth::user();
+            // shipment configuration
+            $shipmentConfig = [
+                'ServiceType' => $serviceType,
+                'waybillNo' => $waybillNo
+            ];
 
-        // user authorization
-        if (!$user->can('create-shipment')) {
-            abort(403);
-        }
-        // shipment configuration
-        $shipmentConfig = [
-            'ServiceType' => $serviceType,
-            // Export or Local
-            'waybillNo' => $waybillNo // Export or Local
-        ];
+            // Get User office id
+            $SCMOfficeID = DB::table('Cust_office')
+                ->where('ID', $user->OfficeID)
+                ->pluck('SCMOfficeID');
 
-        //Get User office id
-        $SCMOfficeID = DB::table('Cust_office')
-            ->where('ID', $user->OfficeID)
-            ->pluck('SCMOfficeID');
-
-
-        // get all countires
-
-        $countries = Cache::remember('countries', 1440, function () {
-            return DB::select('SET NOCOUNT ON;
-                    Declare  @Filter as Varchar(50)
-                    Exec sp_CountryList @Filter = ?', ['']);
-        });
-
-
-        // get all local locations
-        $localLocations = [];
-        if ($serviceType != 'Export') {
-            $serviceType = 'Local';
-            $localLocations = Cache::remember('localLocations', 1440, function () {
+            // Get all countries
+            $countries = Cache::remember('countries', 1440, function () {
                 return DB::select('SET NOCOUNT ON;
-                Declare  @Filter as Varchar(50)
-                Exec sp_LocalLocationList @Filter = ?', ['']);
+                        Declare @Filter as Varchar(50)
+                        Exec sp_CountryList @Filter = ?', ['']);
             });
+
+            // Get all local locations
+            $localLocations = [];
+            if ($serviceType != 'Export') {
+                $serviceType = 'Local';
+                $localLocations = Cache::remember('localLocations', 1440, function () {
+                    return DB::select('SET NOCOUNT ON;
+                    Declare @Filter as Varchar(50)
+                    Exec sp_LocalLocationList @Filter = ?', ['']);
+                });
+            }
+            // dd($user->OfficeID);
+            // Get shipper's country
+            $shipperCountry = DB::select('SET NOCOUNT ON;
+                    Declare @OfficeID as Varchar(50)
+                    Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
+
+            // Get user's set country currencies
+            $currencies = $this->getCurrencyList($SCMOfficeID[0]);
+
+            $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
+
+            $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
+
+            $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
+
+            $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
+
+            return view(
+                'shipment.create-shipment',
+                compact(
+                    'spChangeMaster',
+                    'serviceProviderList',
+                    'process',
+                    'localLocations',
+                    'currency',
+                    'countries',
+                    'user',
+                    'currencies',
+                    'shipperCountry',
+                    'shipmentConfig'
+                )
+            );
+        } catch (\Exception $e) {
+            // Log the exception (optional)
+            \Log::error('Error creating shipment: ' . $e->getMessage());
+
+            // Return a fallback view with an error message
+            return view('errors.minimal', ['message' => 'Something went wrong. Please contact the admin.']);
         }
-
-        // get shippers country
-        $shipperCountry = DB::select('SET NOCOUNT ON;
-                Declare  @OfficeID as Varchar(50)
-                Exec sp_BaseOfficeCountry @OfficeID = ?', [$user->OfficeID])[0];
-
-        //dd($shipperCountry);
-
-        // get user's set country currencies
-        $currencies = $this->getCurrencyList($SCMOfficeID[0]);
-
-
-        $currency = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_BaseOfficeCurrency] @OfficeID = ?", [$user->OfficeID]);
-
-        //dd($currency);
-
-        //dd($shipperCountry, $currencies);
-
-        $process = ($user->userprofile->AccountType == 'CUSTOMER') ? 0 : 1;
-
-        //        $serviceProviderList = FIT_ExpressServiceProvider::all(); // todo change according to serviceType
-        $serviceProviderList = DB::select(DB::raw("Select * from Cust_ServiceProvider as CS where charindex(:serviceType, ServiceType) > 0"), ['serviceType' => $serviceType]);
-
-
-        $spChangeMaster = Cust_ReasonMaster::where('Type', 'FITEXPRESS')->get();
-
-
-        //dd($waybillNo);
-        return view(
-            'shipment.create-shipment',
-            compact(
-                'spChangeMaster',
-                'serviceProviderList',
-                'process',
-                'localLocations',
-                'currency',
-                'countries',
-                'user',
-                'currencies',
-                'shipperCountry',
-                'shipmentConfig'
-            )
-        );
     }
+
 
     public function getCurrencyList($var = null)
     {
@@ -4354,7 +4346,7 @@ class ShipmentController extends Controller
 
             if ($void) {
                 // Call stored procedure after successful shipment cancellation
-               
+
                 $cancel_status = DB::select(
                     'SET NOCOUNT ON;
                             Declare
