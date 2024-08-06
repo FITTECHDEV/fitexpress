@@ -735,55 +735,7 @@ class ShipmentController extends Controller
     }
 
 
-    // public function getFITExpressRate($data = [], $calc = false)
-    // {
-    //     $user = Auth::user();
-    //     if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
-    //         $ClientCode = \request()->ClientCode;
-    //         $OriginCountry = \request()->OriginCountry;
-    //         $DestCountryCode = \request()->DestCountryCode;
-    //         $ServiceType = \request()->ServiceType;
-    //         $WeightinKG = \request()->WeightinKG;
-    //         $DeclaredValue = \request()->InsuranceRequired ? \request()->DeclaredValue : 0;
-    //         $DeclaredValueCurr = \request()->DeclaredValueCurr;
-    //         $ChargeType = \request()->ChargeType;
-    //         $FreightType = \request()->FreightType;
-    //         $OfficeID = $user->OfficeID;
-    //     } else {
-    //         $ClientCode = $data['ClientCode'];
-    //         $OriginCountry = $data['OriginCountry'];
-    //         $DestCountryCode = $data['DestCountryCode'];
-    //         $ServiceType = $data['ServiceType'];
-    //         $WeightinKG = $data['WeightinKG'];
-    //         $DeclaredValue = $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0;
-    //         $DeclaredValueCurr = $data['DeclaredValueCurr'];
-    //         $ChargeType = $data['ChargeType'];
-    //         $FreightType = $data['FreightType'];
-    //         $OfficeID = $user->OfficeID;
-    //     }
 
-
-    //     $response = DB::select("SET NOCOUNT ON; EXEC [dbo].[Get_ServiceProviderRates] @ClientCode = $ClientCode, @OriginCountry = $OriginCountry, @DestCountryCode = $DestCountryCode, @ServiceType = $ServiceType, @WeightinKG = (float) $WeightinKG, @DeclaredValue = (float) $DeclaredValue, @DeclaredValueCurr = $DeclaredValueCurr, @ChargeType = $ChargeType, @FreightType = $FreightType, @OfficeID = $OfficeID");
-
-
-    //     if (\request()->method() == 'GET') {
-    //         $ajax_response = [
-    //             'Status' => $response[0]->Status,
-    //             'Remark' => $response[0]->Status_Remark,
-    //             'Zone' => $response[0]->Zone,
-    //             'Freight' => $response[0]->Freight_In_Base,
-    //             'FSC' => $response[0]->FSC_In_Base,
-    //             'INS' => $response[0]->INS_Base_Amt,
-    //             'VAT' => $response[0]->VAT_Base_Amt,
-    //             'SurchargeBase' => $response[0]->SurchargeBase,
-    //             'ServiceProviderCode' => $response[0]->ServiceProviderCode,
-    //             'ServiceProviderID' => $response[0]->ServiceProviderID,
-    //             'ShipType' => $response[0]->ShipType // PRIORITY or ECONOMY
-    //         ];
-    //         return response()->json($ajax_response);
-    //     }
-    //     return $response;
-    // }
     public function getFITExpressRate($data = [], $calc = false)
     {
         $user = Auth::user();
