@@ -102,10 +102,7 @@ class ShipmentController extends Controller
      */
     public function index()
     {
-
         $user = Auth::user();
-
-
         if (!$user->can('view-fit-express-dashboard')) {
             abort(401);
         }
@@ -114,6 +111,9 @@ class ShipmentController extends Controller
             ->where('FIT_ExpressShipmentInfo.isActive', 1)
             ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
             ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
+
+        // Filter by the office code of the logged-in user
+        $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
 
         if (!$user->can('view-all-shipment')) {
             $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
@@ -125,12 +125,12 @@ class ShipmentController extends Controller
             ->select('ShipmentStatus', 'ProcessingStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'), DB::raw('COUNT(ProcessingStatus) AS ProcessingSt'))
             ->groupBy('ShipmentStatus', 'ProcessingStatus')->get();
 
-
         $ship = new FIT_ExpressShipmentInfo();
         $stats = $ship->cleanStats($shipment_status);
 
         return view('shipment.index', ['total' => $total, 'shipments' => $stats, 'user' => $user]);
     }
+
 
     public function getProvinceState()
     {
@@ -460,6 +460,7 @@ class ShipmentController extends Controller
                 $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
                 $data['InsuranceRequired'] = $packageSummary->isInsured;
                 $data['shipmentID'] = null;
+                $data['PackageType'] = $packages->packageTypeName;
 
                 // Revenue
                 // Get the JsonResponse from your method
@@ -784,9 +785,11 @@ class ShipmentController extends Controller
     //     }
     //     return $response;
     // }
+
     public function getFITExpressRate($data = [], $calc = false)
     {
         $user = Auth::user();
+        // dd(request());
         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
             $params = [
                 'ClientCode' => \request()->ClientCode,
@@ -798,7 +801,8 @@ class ShipmentController extends Controller
                 'DeclaredValueCurr' => \request()->DeclaredValueCurr,
                 'ChargeType' => \request()->ChargeType,
                 'FreightType' => \request()->FreightType,
-                'OfficeID' => $user->OfficeID
+                'OfficeID' => $user->OfficeID,
+                'PackageType' => \request()->PackageType
             ];
         } else {
             $params = [
@@ -811,26 +815,26 @@ class ShipmentController extends Controller
                 'DeclaredValueCurr' => $data['DeclaredValueCurr'],
                 'ChargeType' => $data['ChargeType'],
                 'FreightType' => $data['FreightType'],
-                'OfficeID' => $user->OfficeID
+                'OfficeID' => $user->OfficeID,
+                'PackageType' => $data['PackageType']
             ];
         }
-
         // Prepare the SQL query with parameter binding
         $sql = "
-            SET NOCOUNT ON;
-            EXEC [dbo].[Get_ServiceProviderRates]
-                @ClientCode = :ClientCode,
-                @OriginCountry = :OriginCountry,
-                @DestCountryCode = :DestCountryCode,
-                @ServiceType = :ServiceType,
-                @WeightinKG = :WeightinKG,
-                @DeclaredValue = :DeclaredValue,
-                @DeclaredValueCurr = :DeclaredValueCurr,
-                @ChargeType = :ChargeType,
-                @FreightType = :FreightType,
-                @OfficeID = :OfficeID
-        ";
-
+        SET NOCOUNT ON;
+        EXEC [dbo].[Get_ServiceProviderRates]
+            @ClientCode = :ClientCode,
+            @OriginCountry = :OriginCountry,
+            @DestCountryCode = :DestCountryCode,
+            @ServiceType = :ServiceType,
+            @WeightinKG = :WeightinKG,
+            @DeclaredValue = :DeclaredValue,
+            @DeclaredValueCurr = :DeclaredValueCurr,
+            @ChargeType = :ChargeType,
+            @FreightType = :FreightType,
+            @OfficeID = :OfficeID,
+            @PackageType = :PackageType;
+    ";
 
         try {
             // Execute the SQL query with parameter binding
@@ -842,7 +846,6 @@ class ShipmentController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
 
 
     /**
@@ -1949,7 +1952,7 @@ class ShipmentController extends Controller
                 // "declaredValueForCarriageCurr" => "required",
                 "declaredValueForCarriageCurrID" => "",
                 "packageType" => "required",
-                "packageTypeName" => "",
+                "packageTypeName" => "required",
                 "packageQuantity" => "",
                 "insuranceCheckBox" => "",
                 "packageLength" => "nullable",
@@ -2179,6 +2182,7 @@ class ShipmentController extends Controller
             $data['InsuranceRequired'] = $packageSummary->isInsured;
             $data['surchargeCheck'] = ($request->surchargeRequired == 'false') ? 0 : 1;
             $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
+            $data['PackageType'] = $packages->packageName;
 
             // Revenue
             // Get the JsonResponse from your method
@@ -2630,7 +2634,8 @@ class ShipmentController extends Controller
                 return $this->processShipmentFED($shipment, $shipmentPackages, $waybillNo);
                 break;
             case 'UPS':
-                return $this->processShipmentUPS($shipment->id);
+                // return $this->processShipmentUPS($shipment->id);
+                return $this->processShipmentSKYNet($shipment);
                 break;
             case 'SKY':
                 return $this->processShipmentSKYNet($shipment);
@@ -3104,7 +3109,7 @@ class ShipmentController extends Controller
          * ClientCode -  ups account number
          * UPSPassCode -  ups login password
          * ShippingAccount -  ups account number for shipping
-         * UPSAPIID -  ups api id
+         * UPSAPIID -  ups
          * UPSLoginID - ups login id / username
          */
         $validated['shipmentID'] = '';

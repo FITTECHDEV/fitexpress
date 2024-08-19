@@ -1256,10 +1256,11 @@ function processContract() {
         surchargeCheck: 0,
         /* 'surchargeCheck': $('#surchargeRequired').val(), */
         surchargeType: "DAS",
+        PackageType:$("#packageTypeName").val(),
         /* 'surchargeType': $('#surchargeType').val(), */
     };
 
-    /* console.log(data);*/
+    console.log(data);
     $(".overlay").show();
 
     return get_fit_express_rates(data);
@@ -1273,8 +1274,10 @@ $("#serviceClassToggle").on("change", function () {
     // console.log(svc);
 
     $("#serviceClass").val(svc);
+    data.$("#packageTypeName").val();
 
     data.ServiceClass = svc;
+
 
     $("#smartwizard").smartWizard("loader", "show");
 
@@ -1319,6 +1322,8 @@ function getServiceClass(prio_eco) {
 }
 
 function get_fit_express_rates(data) {
+    console.log(data);
+
     return $.ajax({
         url: "/get-fitexpress-rates",
         type: "get",
@@ -1448,35 +1453,35 @@ function formatCurrency(value) {
 
 //Function to populate details table
 function populateDetailsTable(details, serviceClass) {
-    $(".freightTblDisp").text(formatCurrency(details.FRT));
-    $(".fscTblDisp").text(formatCurrency(details.FSC));
+    $(".freightTblDisp").text(formatCurrency(details.FRTBe));
+    $(".fscTblDisp").text(formatCurrency(details.FSCBe));
 
     $(".surchargeTblDisp").text(formatCurrency(details.Surcharge));
     $(".insuranceVal").text(formatCurrency(details.INS));
 
-    $(".vatTblDisp").text(formatCurrency(details.VAT));
+    $(".vatTblDisp").text(formatCurrency(details.VATBe));
     $(".subTotalTblDisp").text(formatCurrency(details.SubTotal));
     $(".totalPayableTblDisp").text(formatCurrency(details.Total));
 
     $(".roundTblDisp").text(formatCurrency(details.RoundOff));
     $(".totalAmntroundTblDisp").text(formatCurrency(details.TotalPayable));
-    $("#freight").text(formatCurrency(details.FRT));
+    $("#freight").text(formatCurrency(details.FRTBe));
     $("#freight_base").text(formatCurrency(details.FRTBe));
-    $("#fsc").text(formatCurrency(details.FSC));
+    $("#fsc").text(formatCurrency(details.FSCBe));
 
     // Initialize Hidden inputs
     $("#totalPayable").val(details.TotalPayable);
     $("#roundAmnt").val(details.RoundOff);
     $("#vat").val(details.VAT);
     $("#subTotal").val(details.SubTotal);
-    $("#fsc").val(details.FSC);
+    $("#fsc").val(details.FSCBe);
     $("#fsc_rates").val(details.FSCRate);
     $("#netAmountPayable").val(details.TotalPayable);
     $("#freight").val(details.FRT);
     $("#freight_base").val(details.FRTBe);
     $("#frt_qty").val(details.FrtQty);
     $("#frt_rates").val(details.FRTRate);
-    $("#insurance").val(details.INS);
+    $("#insurance").val(details.INSBe);
     $("#insurance_rates").val(details.INSRate);
     $("#insurance_qty").val(details.INSQty);
     $("#chgWeightDisp").val($("#totalPackageWeight").text());

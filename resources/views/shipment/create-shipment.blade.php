@@ -260,8 +260,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1401,18 +1401,18 @@
                     if (!loosePakcages) {
                         return false;
                     } else {
-                        /**set package type name on change*/
-                        let val = $(this).text();
-                        $('#packageTypeName').val(val);
-                        /*Empty the package and the summary */
+                        // Set package type name on change
+                        let selectedOptionText = $("#packageType option:selected").text();
+                        $('#packageTypeName').val(selectedOptionText);
+
+                        // Empty the package and the summary
                         packages = [];
                         package_summary = [];
-                        /**/
                         clearPackageSummary();
-                        /*Letter*/
+
+                        // Handle UI changes based on package type
                         if (packageType == '01') {
-                            $('#addPackage').hide(2000); /*Hide add package*/
-                            /*disable quantity, length, width, height, default to zero*/
+                            $('#addPackage').hide(2000);
                             $('#packageQuantity').val('1').attr('readonly', 'true');
                             $('#packageLength').val('0.00').attr('readonly', 'true');
                             $('#packageWidth').val('0.00').attr('readonly', 'true');
@@ -1423,7 +1423,7 @@
                             $('#declaredValueForCarriage').val('0.00');
                             $('#chgWeightTblDisp').text('0.0 KGS');
                         } else {
-                            $('#addPackage').show(); /*Show add package button*/
+                            $('#addPackage').show();
                             $('#packageQuantity').val('1').removeAttr('readonly');
                             $('#packageLength').val('0.00').removeAttr('readonly');
                             $('#packageWidth').val('0.00').removeAttr('readonly');
@@ -1434,11 +1434,16 @@
                             $('#declaredValueForCarriage').val('0.00');
                             $('#chgWeightTblDisp').text('0.0 KGS');
                         }
-                        /**empty the shown packages */
+
+                        // Empty the displayed packages
                         $('#displayPackages').empty();
                     }
                 });
             } else {
+                // Set package type name on change
+                let selectedOptionText = $("#packageType option:selected").text();
+                $('#packageTypeName').val(selectedOptionText);
+
                 if (packageType == '01') {
                     $('#addPackage').hide(2000);
                     $('#packageQuantity').val('1').attr('readonly', 'true');
@@ -1456,15 +1461,10 @@
                     $('#packageLength').removeAttr('readonly');
                     $('#packageWidth').removeAttr('readonly');
                     $('#packageHeight').removeAttr('readonly');
-                    // $('#packageWeight').val('0.00');
-                    // $('#volumetricWeight').val('0.000');
-                    // $('#chargeableWeight').val('0.00');
-                    // $('#declaredValueForCarriage').val('0.00');
-                    // $('#chgWeightTblDisp').text('0.0 KGS');
                 }
             }
-
         });
+
 
         /*Append packages*/
         $('form').on('submit', function() {
