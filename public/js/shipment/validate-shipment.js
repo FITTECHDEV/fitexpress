@@ -1376,7 +1376,7 @@ function get_fit_express_rates(data) {
                         "</label>";
                     html +=
                         '<div class="ml-auto">' +
-                        provider.ChargCurr +
+                        provider.BaseCurr +
                         " " +
                         formatCurrency(provider.TotalPayable) + // Apply currency formatting
                         "</div>";
