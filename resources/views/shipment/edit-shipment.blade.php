@@ -1032,7 +1032,7 @@
                                     <!-- Service Providers Content -->
                                     <div id="loader" style="display: none;">Loading Rates....</div>
                                 </div>
-                                
+
                             </div>
 
                             <div class="mt-2">

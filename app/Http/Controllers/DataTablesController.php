@@ -19,7 +19,7 @@ class DataTablesController extends Controller
 
     public function shipmentData()
     {
-         $user = Auth::user();
+        $user = Auth::user();
 
         $shipments = FIT_ExpressShipmentInfo::join('FIT_ExpressPartyDetails AS SF', function ($shipFromJoin) {
             $shipFromJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'SF.ExpressShipmentInfoID');
@@ -35,6 +35,8 @@ class DataTablesController extends Controller
             ->join('Cust_User AS CU', function ($custUserJoin) {
                 $custUserJoin->on('FIT_ExpressShipmentInfo.CreatedBy', '=', 'CU.LoginID');
             })
+            // Adding the OfficeCode filter
+            ->where('CU.OfficeCode', '=', Auth::user()->OfficeCode)
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)
@@ -70,6 +72,7 @@ class DataTablesController extends Controller
                 'CU.FirstName AS FirstName',
                 'CU.LastName AS LastName',
             ]);
+
 
 
         if (!$user->can('view-all-shipment')) {
@@ -180,29 +183,29 @@ class DataTablesController extends Controller
                 $process = $user->can('process-shipment');
                 $html = '';
 
-               if ($user->can('view-shipment')) {
+                if ($user->can('view-shipment')) {
                     $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process]);
                     $html .= '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="View"></span></a>';
                 }
 
                 // copy
-                if($user->can('copy-shipment') && ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')){
-                    $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy'=>true]);
-                    $html .= '<a href="'.$url.'" class="text-primary h5" title="Copy" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>';
+                if ($user->can('copy-shipment') && ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')) {
+                    $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy' => true]);
+                    $html .= '<a href="' . $url . '" class="text-primary h5" title="Copy" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>';
                 }
 
                 // reciept
-                if($user->can('view-shipment-receipt') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')){
+                if ($user->can('view-shipment-receipt') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')) {
                     $html .= '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
                             <span class="mdi mdi-receipt" title="Receipt"></span></a>';
                 }
 
                 // waybill
-                 if($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && $shipment->ProcessingStatus == 'Submitted'){
+                if ($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && $shipment->ProcessingStatus == 'Submitted') {
                     $html .= '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" title="SP AWB" target="_blank">
                         <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
                         </a>';
-                 }
+                }
 
                 return $html;
             })

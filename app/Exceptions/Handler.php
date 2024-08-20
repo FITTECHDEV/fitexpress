@@ -53,4 +53,15 @@ class Handler extends ExceptionHandler
             abort(403);
         });
     }
+
+    public function render($request, Throwable $exception)
+    {
+        // Check if the exception is a database connection error
+        if ($exception instanceof QueryException || $exception instanceof PDOException) {
+            // Return a user-friendly message
+            return response()->view('errors.database', [], 500);
+        }
+
+        return parent::render($request, $exception);
+    }
 }

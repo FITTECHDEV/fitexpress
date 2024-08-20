@@ -61,14 +61,14 @@ class FIT_ExpressShipmentInfo extends Model
 
     public function localTrackingNo()
     {
-        
+
         $y = date('y');
 
         $user = Auth::user();
 
         $officeInitial = $user->OfficeCode;
 
-        
+
 
         switch (Trim($officeInitial)) {
             case 'FETZ':
@@ -84,7 +84,7 @@ class FIT_ExpressShipmentInfo extends Model
 
         // $user->OfficeCode;
 
-        
+
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)

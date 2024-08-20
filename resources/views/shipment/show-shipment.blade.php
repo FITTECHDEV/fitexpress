@@ -894,7 +894,7 @@
                                             <td>
                                                 <div class="row">
                                                     <div class="col-md-3"><a target="__blank"
-                                                            href="{{ URL::signedRoute('generate.document', ['parking-list', $shipment_package->Id]) }}">Parking
+                                                            href="{{ URL::signedRoute('generate.document', ['packing-list', $shipment_package->Id]) }}">Packing
                                                             List <span class="fa fa-refresh mb-2" title="Generate"></span></a>
                                                         <br>
                                                         <a target="__blank"
@@ -911,7 +911,7 @@
                                                                         class="mb-1"> <br>
                                                                     <select name="name" id="name" class="">
                                                                         <option value="">Type</option>
-                                                                        <option value="ParkingList">ParkingList</option>
+                                                                        <option value="PackingList">PackingList</option>
                                                                         <option value="Invoice">Invoice</option>
                                                                     </select>
                                                                     <button type="submit" name="upload" id="upload"

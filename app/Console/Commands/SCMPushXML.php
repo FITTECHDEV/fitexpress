@@ -79,6 +79,7 @@ class SCMPushXML extends Command
     {
         // $scm_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
         $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' :  'https://hhtuat.freightintime.com/token';
+        $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' :  'https://hhtuat.freightintime.com/token';
 
         $curl = curl_init();
         // FIXME : move username and password to env
@@ -91,6 +92,7 @@ class SCMPushXML extends Command
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082#fitbooking',
             CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082#fitbooking',
             CURLOPT_HTTPHEADER => array('Content-Type: application/x-www-form-urlencoded'),
         ));
@@ -109,6 +111,7 @@ class SCMPushXML extends Command
 
     private function generateAndPushXML($booking_shipment)
     {
+        // dd($booking_shipment->ShipmentID);
         // get scm xml access token
         $scmXmlAccessToken = $this->generateToken();
 
@@ -124,9 +127,9 @@ class SCMPushXML extends Command
             [$booking_shipment->ShipmentID]
         );
 
-        // Check if booking_data is empty and return if no data
-        if (empty($booking_data) || !isset($booking_data[0]->ShipmentID)) {
-            Log::error('No ShipmentID found in booking data for ShipmentID: ' . $booking_shipment->ShipmentID);
+        // dd($booking_data);Sp_AddFITExpressCharges
+
+        if (count($booking_data) < 1) {
             return;
         }
 
@@ -428,6 +431,8 @@ class SCMPushXML extends Command
 
         // if token is generated then execute
         if ($scmXmlAccessToken['status']) {
+
+            // $scm_push_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/api/v1/Booking/ProcessBooking' : 'http://fitnewuat.hht.freightintime.com/api/v1/Booking/ProcessBooking';
             $scm_push_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/api/v1/Booking/ProcessBooking' : 'https://hhtuat.freightintime.com/api/v1/Booking/ProcessBooking';
 
             $curl = curl_init();
@@ -555,15 +560,15 @@ class SCMPushXML extends Command
                     // push charges
                     $charge_results = DB::select(
                         'SET NOCOUNT ON;
-                    Declare
-                    @ShipmentInfoID as Uniqueidentifier,
-                    @Status as Varchar(30),
-                    @Remark as Varchar(1000)
-                    Exec [dbo].[Sp_AddUPSCharges]
-                    @ShipmentInfoID = ?,
-                    @status=@status OUTPUT,
-                    @Remark =@Remark OUTPUT
-                    Select @Status as Status, @Remark as Remark',
+							Declare
+							@ShipmentInfoID as Uniqueidentifier,
+							@Status as Varchar(30),
+							@Remark as Varchar(1000)
+								Exec [dbo].[Sp_AddFITExpressCharges]
+							@ShipmentInfoID = ?,
+							@status=@status OUTPUT,
+							@Remark =@Remark OUTPUT
+							Select @Status as Status, @Remark as Remark',
                         [$booking_shipment->ShipmentID]
                     );
 
