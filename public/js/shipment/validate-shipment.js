@@ -47,14 +47,14 @@ function addPackage() {
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolume: parseFloat(
                 parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val()) || 0
+                parseFloat($("#packageWidth").val()) *
+                parseFloat($("#packageLength").val()) || 0
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolumeWeight:
                 parseFloat(
                     parseFloat($("#packageHeight").val()) *
-                        parseFloat($("#packageWidth").val()) *
-                        parseFloat($("#packageLength").val()) || 0
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val()) || 0
                 ).toFixed(2) / 5000, // Provide a default value (0) if NaN
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -126,14 +126,14 @@ function updatePackage(pkg_array_id) {
             ).toFixed(2),
             packageVolume: Number(
                 parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val())
+                parseFloat($("#packageWidth").val()) *
+                parseFloat($("#packageLength").val())
             ).toFixed(2),
             packageVolumeWeight:
                 Number(
                     parseFloat($("#packageHeight").val()) *
-                        parseFloat($("#packageWidth").val()) *
-                        parseFloat($("#packageLength").val())
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val())
                 ).toFixed(2) / 5000,
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -186,9 +186,17 @@ function updatePackage(pkg_array_id) {
  * @param packageArray
  */
 function createPackageUI(packageArray) {
+
     /*Remove everything from the package then add new array*/
     $(".packages").empty();
     packageArray.forEach(function (package, index, arr) {
+
+        let packageName = package.packageName;
+
+        // Assign the packageName to an input field with ID `packageNameInput`
+        $('#packageTypeName').val(packageName);
+        $('#packageType').val(packageName);
+
         let packageDisp = `<fieldset class="">
                                 <div class="row package border m-1 p-0 rounded bg-gradient-light text-small fs-7">
                                     <div class=" col-md-4 p-1">
@@ -870,10 +878,10 @@ function surchargeCheck(countrycode, zipcode) {
                         /*$('#surchargeTblRow').removeClass('d-none');*/
                         $("#areaTblSurcharge").html(
                             "<span>" +
-                                (response.type ?? "") +
-                                " " +
-                                response.remark +
-                                "</span>"
+                            (response.type ?? "") +
+                            " " +
+                            response.remark +
+                            "</span>"
                         );
                         $("#surchargeRequired").val(response.surcharge);
                         $("#surchargeType").val(response.type);
@@ -935,14 +943,14 @@ function setCountryPhoneCode(code) {
                 /*Append the list to the shipto selecte*/
                 $("#shipToPhoneNumberCode").append(
                     "<option value=" +
-                        element.ISDCode +
-                        " " +
-                        selected +
-                        ">" +
-                        element.ISDCode +
-                        " " +
-                        element.CountCode +
-                        "</option>"
+                    element.ISDCode +
+                    " " +
+                    selected +
+                    ">" +
+                    element.ISDCode +
+                    " " +
+                    element.CountCode +
+                    "</option>"
                 );
             });
         },
@@ -1256,11 +1264,11 @@ function processContract() {
         surchargeCheck: 0,
         /* 'surchargeCheck': $('#surchargeRequired').val(), */
         surchargeType: "DAS",
-        PackageType:$("#packageTypeName").val(),
+        PackageType: $("#packageTypeName").val(),
         /* 'surchargeType': $('#surchargeType').val(), */
     };
 
-    console.log(data);
+    // console.log(data);
     $(".overlay").show();
 
     return get_fit_express_rates(data);
@@ -2142,7 +2150,7 @@ $("#packageWeight").on("change", function () {
 /* Initialize the step Content event*/
 $("#smartwizard").on(
     "stepContent",
-    function (e, anchorObject, stepIndex, stepDirection) {}
+    function (e, anchorObject, stepIndex, stepDirection) { }
 );
 /* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
 
@@ -2411,10 +2419,10 @@ $("#shippersAccountNumber")
         },
     })
     .autocomplete("instance")._renderItem = function (ul, item) {
-    return $("<li>")
-        .append("<div>" + item.Code + " - " + item.Name + "</div>")
-        .appendTo(ul);
-};
+        return $("<li>")
+            .append("<div>" + item.Code + " - " + item.Name + "</div>")
+            .appendTo(ul);
+    };
 
 /*set currency*/
 $("#currency").val($("#declaredValueForCarriageCurr").val());

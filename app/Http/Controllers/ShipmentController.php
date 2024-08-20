@@ -2182,7 +2182,7 @@ class ShipmentController extends Controller
             $data['InsuranceRequired'] = $packageSummary->isInsured;
             $data['surchargeCheck'] = ($request->surchargeRequired == 'false') ? 0 : 1;
             $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
-            $data['PackageType'] = $packages->packageName;
+            $data['PackageType'] = $request->packageTypeName;
 
             // Revenue
             // Get the JsonResponse from your method
