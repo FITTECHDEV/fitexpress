@@ -1326,6 +1326,21 @@ function getServiceClass(prio_eco) {
         sc = "ExpSaverEO";
     }
 
+    if (pt == "02" && prio_eco == "NON DOCUMENT" ){
+        // non-document
+        sc = "ExpSaver";
+    }
+
+    if (pt == "02" && prio_eco == "DOCUMENT" ){
+        //document
+        sc = "ExpSaverD";
+    }
+
+    if (pt == "01" && prio_eco == "LETTER" ){
+        //Letter
+        sc = "ExpSaverL";
+    }
+
     return sc;
 }
 

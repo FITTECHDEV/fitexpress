@@ -48,7 +48,7 @@ class SCMIntegration extends Command
         $this->info('SCM Push XML Started');
 
         // Fetch pending shipments with CreatedOn after 10 July 2024
-        $comparisonDate = '2024-07-10';
+        $comparisonDate = '2024-08-10';
         $pending_booking_shipments = DB::select('
             SELECT FI.Id, FI.UPSShipmentNo, SD.FileRespondSend
             FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)

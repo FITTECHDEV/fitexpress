@@ -8,8 +8,8 @@
 </head>
 
 <body>
-    <h1>Oops! Something went wrong.</h1>
-    <p>We're having trouble connecting to the database. Please try again later.</p>
+    <h1>We're experiencing technical difficulties.</h1>
+    <p>Please try again later or contact support if the problem persists.</p>
 </body>
 
 </html>

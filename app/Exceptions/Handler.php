@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use RealRashid\SweetAlert\Facades\Alert;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Throwable;
-
+use Illuminate\Database\QueryException;
 class Handler extends ExceptionHandler
 {
     /**
@@ -43,7 +43,7 @@ class Handler extends ExceptionHandler
             Log::info($e->getMessage());
         });
 
-        $this->renderable(function(Exception $exception){
+        $this->renderable(function (Exception $exception) {
             if ($exception instanceof \Illuminate\Session\TokenMismatchException) {
                 return redirect()->route('login');
             }
@@ -56,12 +56,16 @@ class Handler extends ExceptionHandler
 
     public function render($request, Throwable $exception)
     {
-        // Check if the exception is a database connection error
-        if ($exception instanceof QueryException || $exception instanceof PDOException) {
-            // Return a user-friendly message
+        // Handle database query exceptions specifically
+        if ($exception instanceof QueryException) {
+            // Log the detailed exception for internal review
+            \Log::error('Database query error: ' . $exception->getMessage());
+
+            // Return a custom error view with a friendly message
             return response()->view('errors.database', [], 500);
         }
 
+        // Fallback to default exception handling for other exceptions
         return parent::render($request, $exception);
     }
 }

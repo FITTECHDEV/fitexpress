@@ -790,11 +790,12 @@ class SCMController extends Controller
 
     public function bill($ship_id)
     {
+        // dd($ship_id);
         $fitex = new FIT_ExpressShipmentInfo;
 
         $shipmentData = $this->shipmentData($ship_id);
 
-        //         dD($shipmentData);
+                // dd($shipmentData);
         if (!$shipmentData[0]) {
             Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
             return redirect()->back();
