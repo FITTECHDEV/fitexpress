@@ -302,6 +302,8 @@ class ShipmentController extends Controller
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
         // dd($request, $authUser,$packages, $packageSummary);
+        // dd($request->serviceType, $packageSummary, $packages);
+
         try {
             $shipinfoID = Str::uuid();
 
@@ -326,7 +328,12 @@ class ShipmentController extends Controller
                 if (Auth::user()->userProfile->AccountType === 'CUSTOMER') {
                     $fitExpressShipmentInfor->DocumentType = 'none';
                 } else {
-                    $fitExpressShipmentInfor->DocumentType = $packageSummary->docType;
+                    if ($request->serviceType === "Export") {
+                        $fitExpressShipmentInfor->DocumentType = $packageSummary->docType;
+                    } else {
+                        $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                    }
+
                 }
                 $fitExpressShipmentInfor->TotalGrossWeight = (float) $packageSummary->totalPackageWeight;
                 $fitExpressShipmentInfor->TotalVolumeWeight = (float) $packageSummary->totalVolumeWeight;
