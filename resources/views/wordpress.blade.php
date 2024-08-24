@@ -815,16 +815,15 @@
                     let serviceProvider = data.results[0].Seq;
 
                     // Check if the result contains an error message
-                    if (data.results.length > 0 && data.results[0].Milestone.includes('Failed')) {
-                        // Extract the error message and display it to the user
-                        let errorMessage = data.results[0].Milestone.split('--')[1].trim();
-                        // alert(errorMessage);
+                    if (data.results.length > 0 && data.results[0].Seq === 0) {
+                        let milestoneParts = data.results[0].Milestone;
+                        let errorMessage = milestoneParts;
+
                         let modal = document.getElementById('customModal');
                         let modalMessage = document.getElementById('modalMessage');
                         modalMessage.textContent = errorMessage;
                         modal.style.display = 'block';
 
-                        // Close the modal when the user clicks on the close button
                         let closeBtn = document.getElementsByClassName('close')[0];
                         closeBtn.onclick = function() {
                             modal.style.display = 'none';
@@ -856,7 +855,7 @@
                     } else if (serviceProvider === 'SKY') {
                         skyNetData(data.results);
                     } else {
-                        let headers = ['Seq', 'Milestone', 'Ets'];
+                        let headers = ['Seq', 'Milestone', 'Ets', 'Act'];
                         // Display the response in a table
                         displayTrackingData(data.results, headers);
                     }
