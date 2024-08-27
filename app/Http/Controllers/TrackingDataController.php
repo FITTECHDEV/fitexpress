@@ -22,16 +22,14 @@ class TrackingDataController extends Controller
         return response()->json($data);
     }
 
-    
     public function getResults(Request $request, $trackType, $trackNo)
     {
-        // Call the table-valued function directly using DB::select
         $results = DB::select("
-            SELECT *
-            FROM [FITSCM].[dbo].[fn_ShipmentTracking](?, ?)
-        ", [$trackType, $trackNo]);
+        SELECT *
+        FROM [FITSCM].[dbo].[fn_ShipmentTracking](?, ?)
+        ORDER BY Seq ASC
+    ", [$trackType, $trackNo]);
 
         return response()->json(['results' => $results]);
-
     }
 }

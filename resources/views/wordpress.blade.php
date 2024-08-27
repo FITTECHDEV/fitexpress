@@ -855,7 +855,8 @@
                     } else if (serviceProvider === 'SKY') {
                         skyNetData(data.results);
                     } else {
-                        let headers = ['Seq', 'Milestone', 'Ets', 'Act'];
+                        // let headers = ['Seq', 'Milestone', 'Ets', 'Act'];
+                        let headers = ['Milestone', 'Ets', 'Act'];
                         // Display the response in a table
                         displayTrackingData(data.results, headers);
                     }
