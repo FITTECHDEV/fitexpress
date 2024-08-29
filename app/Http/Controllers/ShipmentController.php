@@ -2642,7 +2642,7 @@ class ShipmentController extends Controller
                 break;
             case 'UPS':
                 // return $this->processShipmentUPS($shipment->id);
-                return $this->processShipmentSKYNet($shipment);
+                return [false, 'UPS service integration is currently unavailable. Please use the bypass option while we work on resolving this issue.', null];
                 break;
             case 'SKY':
                 return $this->processShipmentSKYNet($shipment);

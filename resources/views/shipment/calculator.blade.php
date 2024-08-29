@@ -356,6 +356,7 @@
                 chgWeight = $('#chargeableWeight').val(),
                 sur = 0,
                 // surchargeType = '',
+                packageType = $("#packageType option:selected").text(),
                 data = {
                     'ClientCode': $('#shippersAccountNumber').val(),
                     'OriginCountry': org,
@@ -372,6 +373,7 @@
                     // 'surchargeType': surchargeType,
                     'ZipCode': $('#cityZipCode').val() ?? '',
                     'Criteria': $('#shipToCountryCode option:selected').attr('surcharge_criteria') ?? '',
+                    'PackageType' : packageType,
                 },
                 calculations = {};
 
@@ -779,7 +781,7 @@
                                 html += "</div>";
                             });
                             $("#service-providers-rates").html(html);
-                                                     
+
                         }
 
                     },

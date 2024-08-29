@@ -795,7 +795,7 @@ class SCMController extends Controller
 
         $shipmentData = $this->shipmentData($ship_id);
 
-                // dd($shipmentData);
+        // dd($shipmentData);
         if (!$shipmentData[0]) {
             Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
             return redirect()->back();
