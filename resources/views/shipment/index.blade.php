@@ -238,8 +238,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                        <span aria-hidden="true">&times;</span>
-                                                    </button> -->
+                                                                        <span aria-hidden="true">&times;</span>
+                                                                    </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
@@ -275,6 +275,32 @@
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal"
                                     id="close">Close</button>
                                 <button type="button" class="btn btn-success" id="proceedLocal">Proceed</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal for import Manual Shipment-->
+                <div class="modal fade" id="importManual" tabindex="-1" data-backdrop="static" role="dialog"
+                    aria-labelledby="importManualLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
+                                <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                                        <span aria-hidden="true">&times;</span>
+                                                                    </button> -->
+                            </div>
+                            <div class="modal-body">
+                                <form id="manualWaybillForm">
+                                    <input type="text" name="manualWaybillNo" id="manualWaybillNo"
+                                        class="form-control form-control-sm" placeholder="e.g. KEI23...">
+                                </form>
+                                <div id="waybillError" class="d-none"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                    id="close">Close</button>
+                                <button type="button" class="btn btn-success" id="proceedImport">Proceed</button>
                             </div>
                         </div>
                     </div>
@@ -448,6 +474,10 @@
                                         <div class="dropdown-divider"></div>
                                         {{-- TODO: permission for local D --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
+                                    @endif
+                                    @if (Auth::User()->can('create-manual-waybill'))
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ImportManual']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
                                     @endif
                                     </div>
                             </div>`
@@ -769,6 +799,58 @@
                             } else {
                                 $('#proceedLocal').prop('disable', false);
                                 $('#localWaybillError').html(response[1]);
+                            }
+                        },
+                        error: function(error) {
+                            console.log(error);
+                        }
+                    });
+                }
+
+            });
+
+            //Import Manual
+            $('#proceedImport').click(function() {
+                let waybillno = $('#manualWaybillNo').val();
+                const regex = /^KED\d*$/;
+                let testMatch = regex.test(waybillno);
+
+                if (waybillno == '' || waybillno == undefined) {
+                    $('#manualWaybillNo').addClass('is-invalid');
+                    $('#waybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Waybill Number is required</span>'
+                    );
+                } else if (waybillno.length < 8) {
+                    $('#manualWaybillNo').addClass('is-invalid');
+                    $('#waybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>'
+                    );
+                } else if (!testMatch) {
+                    $('#manualWaybillNo').addClass('is-invalid');
+                    $('#waybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>'
+                    );
+                } else {
+                    $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
+                    $('#waybillError').removeClass('d-none').html('Validating ...');
+                    $('#proceed').prop('disable', true);
+
+                    $.ajax({
+                        url: `{{ route('validate.manualWaybill') }}`,
+                        type: 'POST',
+                        data: {
+                            'waybillID': waybillno
+                        },
+                        datatype: 'json',
+                        success: function(response) {
+                            $('#manualWaybillNo').prop('disabled', false);
+
+                            if (response[0]) {
+                                location.href = '/shipment/create/ExportManual/?waybillno=' +
+                                    waybillno;
+                            } else {
+                                $('#proceed').prop('disable', false);
+                                $('#waybillError').html(response[1]);
                             }
                         },
                         error: function(error) {

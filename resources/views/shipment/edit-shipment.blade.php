@@ -687,25 +687,21 @@
                                                         <label for="packageType">Package Type<span
                                                                 style="color: red">*</span></label>
                                                         <select
-                                                            class=" form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
+                                                            class="form-control form-control-sm p-1 @error('packageType') is-invalid @enderror"
                                                             name="packageType" id="packageType">
                                                             <option value="" selected disabled>Select Package Type
                                                             </option>
-                                                            <option value="02"
-                                                                @if ($shipment_package->PackageType == '02') selected @else disabled @endif>
-                                                                My
-                                                                Packaging
+                                                            <option value="02">
+                                                                My Packaging
                                                             </option>
-                                                            <option value="01"
-                                                                @if ($shipment_package->PackageType == '01') selected @else disabled @endif>
-                                                                Express
-                                                                Envelope
+                                                            <option value="01">
+                                                                Express Envelope
                                                             </option>
-                                                            <option value="02"
-                                                                @if ($shipment_package->PackageType == '02') selected @else disabled @endif>
+                                                            <option value="02">
                                                                 Document
                                                             </option>
                                                         </select>
+
                                                         <input type="hidden" name="packageTypeName"
                                                             id="packageTypeName">
                                                         <span id="msg_package_type" class="text-danger text-sm"></span>
