@@ -291,11 +291,11 @@
                                                                     </button> -->
                             </div>
                             <div class="modal-body">
-                                <form id="manualWaybillForm">
-                                    <input type="text" name="manualWaybillNo" id="manualWaybillNo"
+                                <form id="importManualWaybillForm">
+                                    <input type="text" name="importManualWaybillNo" id="importManualWaybillNo"
                                         class="form-control form-control-sm" placeholder="e.g. KEI23...">
                                 </form>
-                                <div id="waybillError" class="d-none"></div>
+                                <div id="importwaybillError" class="d-none"></div>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal"
@@ -477,7 +477,7 @@
                                     @endif
                                     @if (Auth::User()->can('create-manual-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'ImportManual']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
+                                        <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Import']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
                                     @endif
                                     </div>
                             </div>`
@@ -811,29 +811,29 @@
 
             //Import Manual
             $('#proceedImport').click(function() {
-                let waybillno = $('#manualWaybillNo').val();
+                let waybillno = $('#importManualWaybillNo').val();
                 const regex = /^KED\d*$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {
-                    $('#manualWaybillNo').addClass('is-invalid');
-                    $('#waybillError').removeClass('d-none').html(
+                    $('#importManualWaybillNo').addClass('is-invalid');
+                    $('#importwaybillError').removeClass('d-none').html(
                         '<span class="text-helper text-sm text-danger">Waybill Number is required</span>'
                     );
                 } else if (waybillno.length < 8) {
-                    $('#manualWaybillNo').addClass('is-invalid');
-                    $('#waybillError').removeClass('d-none').html(
+                    $('#imporManualWaybillNo').addClass('is-invalid');
+                    $('#importwaybillError').removeClass('d-none').html(
                         '<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>'
                     );
                 } else if (!testMatch) {
-                    $('#manualWaybillNo').addClass('is-invalid');
-                    $('#waybillError').removeClass('d-none').html(
+                    $('#importManualWaybillNo').addClass('is-invalid');
+                    $('#importwaybillError').removeClass('d-none').html(
                         '<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>'
                     );
                 } else {
-                    $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
-                    $('#waybillError').removeClass('d-none').html('Validating ...');
-                    $('#proceed').prop('disable', true);
+                    $('#importManualWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
+                    $('#importwaybillError').removeClass('d-none').html('Validating ...');
+                    $('#proceedImport').prop('disable', true);
 
                     $.ajax({
                         url: `{{ route('validate.manualWaybill') }}`,
@@ -843,13 +843,13 @@
                         },
                         datatype: 'json',
                         success: function(response) {
-                            $('#manualWaybillNo').prop('disabled', false);
+                            $('#importManualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
                                 location.href = '/shipment/create/ExportManual/?waybillno=' +
                                     waybillno;
                             } else {
-                                $('#proceed').prop('disable', false);
+                                $('#proceedImport').prop('disable', false);
                                 $('#waybillError').html(response[1]);
                             }
                         },
@@ -862,10 +862,10 @@
             });
 
             $('#close').click(function() {
-                $('#manualWaybillForm')[0].reset();
-                $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', false);
-                $('#waybillError').addClass('d-none').html('');
-                $('#proceed').prop('disable', false);
+                $('#importManualWaybillForm')[0].reset();
+                $('#importManualWaybillNo').removeClass('is-invalid').prop('disabled', false);
+                $('#importwaybillError').addClass('d-none').html('');
+                $('#proceedImport').prop('disable', false);
             });
 
         });
