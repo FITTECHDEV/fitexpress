@@ -4747,7 +4747,7 @@ class ShipmentController extends Controller
 
     public function genereateDocument($type, $id)
     {
-        if ($type == 'parking-list') {
+        if ($type == 'packing-list') {
             return $this->generateParkingList($id);
         } else if ($type == 'invoice') {
             return $this->generateInvoice($id);
@@ -4819,9 +4819,9 @@ class ShipmentController extends Controller
 
         $html2pdf->SetCreator(PDF_CREATOR);
         $html2pdf->SetAuthor('Freight In Time');
-        $html2pdf->SetTitle('PARKING LIST');
-        $html2pdf->SetSubject('Parking List');
-        $html2pdf->SetKeywords('Freight In Time, Shipment, Shipping, Parking List');
+        $html2pdf->SetTitle('PACkING LIST');
+        $html2pdf->SetSubject('Packing List');
+        $html2pdf->SetKeywords('Freight In Time, Shipment, Shipping, Packing List');
         $html2pdf->setPrintHeader(false);
         $html2pdf->setPrintFooter(false);
         $html2pdf->SetMargins(8, 5, 8, false);
@@ -4830,7 +4830,7 @@ class ShipmentController extends Controller
         $html2pdf->AddPage();
         $html2pdf->writeHTML($content);
 
-        $parking_list_file_name = $data['WaybillNumber'] . '-parking-list.pdf';
+        $parking_list_file_name = $data['WaybillNumber'] . '-packing-list.pdf';
         // $parking_list_local_path = public_path('parking-lists/' . $parking_list_file_name);
 
         // save to parkinglist folder F

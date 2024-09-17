@@ -691,18 +691,15 @@
                                                             name="packageType" id="packageType">
                                                             <option value="" selected disabled>Select Package Type
                                                             </option>
-                                                            <option value="02"
-                                                                @if ($shipment_package->PackageType == '02') selected @else disabled @endif>
+                                                            <option value="02">
                                                                 My
                                                                 Packaging
                                                             </option>
-                                                            <option value="01"
-                                                                @if ($shipment_package->PackageType == '01') selected @else disabled @endif>
+                                                            <option value="01">
                                                                 Express
                                                                 Envelope
                                                             </option>
-                                                            <option value="02"
-                                                                @if ($shipment_package->PackageType == '02') selected @else disabled @endif>
+                                                            <option value="02">
                                                                 Document
                                                             </option>
                                                         </select>
