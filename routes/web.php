@@ -73,6 +73,7 @@ Route::get('/shipment/create/{shipmentType}/{waybillNo?}', [App\Http\Controllers
 Route::post('/package/delete', [App\Http\Controllers\ShipmentController::class, 'deletePackage'])->name('deletePackage');
 Route::get('/get-province-state', [App\Http\Controllers\ShipmentController::class, 'getProvinceState'])->name('shipment.getProvinceState');
 Route::get('get-fitexpress-rates', [App\Http\Controllers\ShipmentController::class, 'getFITExpressRate'])->name('shipment.getFITExpressRate');
+Route::get('/get-service-providers', [App\Http\Controllers\ShipmentController::class, 'getServiceProviders'])->name('shipment.getServiceProvider');
 Route::get('/tracking/{shipment_id}', [ShipmentController::class, 'track'])->middleware('auth');
 // send mail
 Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'sendShipperMail']);

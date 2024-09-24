@@ -13,6 +13,7 @@ use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressStatusHistory;
 use App\Models\FIT_ExpressSubmissionDetail;
+use App\Models\ServiceProviders;
 use App\Models\Shipment;
 use App\Models\Surcharge;
 use Aramex;
@@ -172,6 +173,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
+        // dd($request->all());
         /**
          * serviceClass -> ExpSaver = Non-Document + Priority | FED - INTERNATIONAL_PRIORITY
          * serviceClass -> ExpSaverEO = Non-Document + Economy | FED - INTERNATIONAL_ECONOMY
@@ -330,10 +332,11 @@ class ShipmentController extends Controller
                 } else {
                     if ($request->serviceType === "Export") {
                         $fitExpressShipmentInfor->DocumentType = $packageSummary->docType;
+                    } else if ($request->serviceType === "Import") {
+                        $fitExpressShipmentInfor->DocumentType = 'none';
                     } else {
                         $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
                     }
-
                 }
                 $fitExpressShipmentInfor->TotalGrossWeight = (float) $packageSummary->totalPackageWeight;
                 $fitExpressShipmentInfor->TotalVolumeWeight = (float) $packageSummary->totalVolumeWeight;
@@ -479,15 +482,14 @@ class ShipmentController extends Controller
                 // Check if the array is not empty and access the first element's ServiceProviderID
                 if (!empty($payment_details) && isset($payment_details[0]['ServiceProviderID'])) {
                     $sp_id = $payment_details[0]['ServiceProviderID'];
-
                 } else {
                     // Handle the case where ServiceProviderID is not present or the array is empty
                     $sp_id = null;
                 }
                 $sp_id = $request->ServiceProviderID;
 
-                $sp_code = $request->spchangePreferredProviderCode;
-
+                $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
+                $service_type = $request->serviceType;
 
 
                 if (!empty($request->spchangePreferredProviderCode) && !empty($request->ServiceProviderID)) {
@@ -510,7 +512,16 @@ class ShipmentController extends Controller
                     ]);
 
                     $sp_id = $request->ServiceProviderID;
-                    $sp_code = $request->spchangePreferredProviderCode;
+                    // $sp_code = $request->ServiceProviderCode;
+                    $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
+
+                    
+                } elseif (empty($sp_id) && empty($sp_code) && $service_type === 'Import') {
+                    // $sp_id = (string) Str::uuid();
+                    // $sp_code = 'none';
+                    $sp_id = $request->ServiceProviderID;
+                    // $sp_code = $request->ServiceProviderCode;
+                    $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
                 }
 
                 $fitExpressShipmentInfor->ServiceProviderID = $sp_id;
@@ -546,7 +557,6 @@ class ShipmentController extends Controller
                 $new_payment_details->PaidOn = \Carbon\Carbon::now();
                 $new_payment_details->CreatedBy = $authUser->full_name;
                 $new_payment_details->save();
-
             });
         } catch (Exception $e) {
             Log::warning($e->getMessage());
@@ -854,6 +864,15 @@ class ShipmentController extends Controller
         }
     }
 
+    // Function to return service providers as JSON
+    public function getServiceProviders()
+    {
+        // Fetch all service providers
+        $serviceProviders = ServiceProviders::all();
+
+        // Return data as JSON
+        return response()->json($serviceProviders);
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -2068,8 +2087,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->Height = (float) ($package->packageHeight);
 
                     $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight;
-                    ; //FIXME: change to package volume
+                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight;; //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                     $fitExpressProductDetails->DeclaredValueCurr = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD'; //FIXME: Get from request
@@ -2122,57 +2140,57 @@ class ShipmentController extends Controller
             //* update party FROM
             FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipFrom')->update([
-                        'UPSCode' => $request->shippersAccountNumber,
-                        'UPSAccountNumber' => $request->shippersAccountNumber,
-                        'UPSID' => str::uuid(),
-                        'CompanyName' => $request->shipFromName,
-                        'VATNumber' => $request->shippersVATNo,
-                        'ShipFromAttentionName' => $request->shipFromAttentionName,
-                        'AddressLine1' => $request->shipFromAddressLineOne,
-                        'AddressLine2' => $request->shipFromAddressLineTwo,
-                        'City' => $request->shipFromCity ?? '',
-                        'Province' => $request->shipFromProvinceState ?? '',
-                        'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
-                        'ProvinceID' => $request->shipFromProvinceStateID,
-                        'PinCode' => $request->shipFromPostalZipCode,
-                        'Country' => $request->shipFromCountryOrTerritory,
-                        'CountryCode' => $request->shipFromCountryCode,
-                        'CountryID' => $request->shipFromCountryId,
-                        'ContactPerson' => $request->shipFromAttentionName,
-                        'ContactPhoneNo' => $request->shipFromPhoneNumber,
-                        'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
-                        'ContractEmailID' => $request->shipFromEmail,
-                        'ReferenceNo' => $request->shipFromPhoneNumber,
-                        'LastModifiedBy' => $full_name,
-                    ]);
+                    'UPSCode' => $request->shippersAccountNumber,
+                    'UPSAccountNumber' => $request->shippersAccountNumber,
+                    'UPSID' => str::uuid(),
+                    'CompanyName' => $request->shipFromName,
+                    'VATNumber' => $request->shippersVATNo,
+                    'ShipFromAttentionName' => $request->shipFromAttentionName,
+                    'AddressLine1' => $request->shipFromAddressLineOne,
+                    'AddressLine2' => $request->shipFromAddressLineTwo,
+                    'City' => $request->shipFromCity ?? '',
+                    'Province' => $request->shipFromProvinceState ?? '',
+                    'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
+                    'ProvinceID' => $request->shipFromProvinceStateID,
+                    'PinCode' => $request->shipFromPostalZipCode,
+                    'Country' => $request->shipFromCountryOrTerritory,
+                    'CountryCode' => $request->shipFromCountryCode,
+                    'CountryID' => $request->shipFromCountryId,
+                    'ContactPerson' => $request->shipFromAttentionName,
+                    'ContactPhoneNo' => $request->shipFromPhoneNumber,
+                    'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
+                    'ContractEmailID' => $request->shipFromEmail,
+                    'ReferenceNo' => $request->shipFromPhoneNumber,
+                    'LastModifiedBy' => $full_name,
+                ]);
 
             //* update party TO
             FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipTo')->update([
-                        'UPSCode' => $request->receiversAccountNumber,
-                        'UPSAccountNumber' => $request->receiversAccountNumber,
-                        'UPSID' => str::uuid(),
-                        //TODO: get the right id
-                        'CompanyName' => $request->shipToName,
-                        'VATNumber' => $request->receiversVATNo,
-                        'ShipFromAttentionName' => $request->shipToAttentionName,
-                        'AddressLine1' => $request->shipToAddressLineOne,
-                        'AddressLine2' => $request->shipToAddressLineTwo,
-                        'City' => $request->shipToCity,
-                        'Province' => $request->shipToProvinceState,
-                        'ProvinceCode' => $request->shipToProvinceStateCode,
-                        'ProvinceID' => $request->shipToProvinceStateID,
-                        'PinCode' => $request->shipToPostalZipCode,
-                        'Country' => $request->shipToCountryOrTerritory,
-                        'CountryCode' => $request->shipToCountryCode,
-                        'CountryID' => $request->shipToCountryID,
-                        'ContactPerson' => $request->shipToAttentionName,
-                        'ContactPhoneNo' => $request->shipToPhoneNumber,
-                        'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
-                        'ContractEmailID' => $request->shipToEmail,
-                        'ReferenceNo' => $request->shipToPhoneNumber,
-                        'LastModifiedBy' => $full_name,
-                    ]);
+                    'UPSCode' => $request->receiversAccountNumber,
+                    'UPSAccountNumber' => $request->receiversAccountNumber,
+                    'UPSID' => str::uuid(),
+                    //TODO: get the right id
+                    'CompanyName' => $request->shipToName,
+                    'VATNumber' => $request->receiversVATNo,
+                    'ShipFromAttentionName' => $request->shipToAttentionName,
+                    'AddressLine1' => $request->shipToAddressLineOne,
+                    'AddressLine2' => $request->shipToAddressLineTwo,
+                    'City' => $request->shipToCity,
+                    'Province' => $request->shipToProvinceState,
+                    'ProvinceCode' => $request->shipToProvinceStateCode,
+                    'ProvinceID' => $request->shipToProvinceStateID,
+                    'PinCode' => $request->shipToPostalZipCode,
+                    'Country' => $request->shipToCountryOrTerritory,
+                    'CountryCode' => $request->shipToCountryCode,
+                    'CountryID' => $request->shipToCountryID,
+                    'ContactPerson' => $request->shipToAttentionName,
+                    'ContactPhoneNo' => $request->shipToPhoneNumber,
+                    'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
+                    'ContractEmailID' => $request->shipToEmail,
+                    'ReferenceNo' => $request->shipToPhoneNumber,
+                    'LastModifiedBy' => $full_name,
+                ]);
             //dd($request->serviceClass, $request->all());
 
             $data = [];
@@ -4015,9 +4033,9 @@ class ShipmentController extends Controller
                     'X-locale' => 'en_US',
                     'Content-Type' => 'application/json'
                 ])->post(
-                        config('fedex.tracking_multipiece_url'),
-                        $tracking_data
-                    );
+                    config('fedex.tracking_multipiece_url'),
+                    $tracking_data
+                );
                 // response object
                 $response_obj = $response->object();
                 // dd($tracking_data,$response_obj);
@@ -4330,9 +4348,9 @@ class ShipmentController extends Controller
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $token[1],
             ])->put(
-                    config('fedex.cancel_url'),
-                    $cancel_data
-                );
+                config('fedex.cancel_url'),
+                $cancel_data
+            );
 
             if (!$response->ok()) {
                 return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->errors[0]->code]);
@@ -4693,9 +4711,7 @@ class ShipmentController extends Controller
         return [$xml_array_response, $httpCode];
     }
 
-    public function voidShipmentSCM($tracking_no)
-    {
-    }
+    public function voidShipmentSCM($tracking_no) {}
 
     public function confirmLocalWaybilID($waybillID = null)
     {
@@ -4747,7 +4763,7 @@ class ShipmentController extends Controller
 
     public function genereateDocument($type, $id)
     {
-        if ($type == 'parking-list') {
+        if ($type == 'packing-list') {
             return $this->generateParkingList($id);
         } else if ($type == 'invoice') {
             return $this->generateInvoice($id);
@@ -4811,7 +4827,7 @@ class ShipmentController extends Controller
         $params = $html2pdf->serializeTCPDFtagParameters([$data['WaybillNumber'], "C93", 65, 1, "", "", "", $style, "N"]);
 
         # pdf view
-        $content = view('docs.parkinglist', [
+        $content = view('docs.packinglist', [
             'barcode' => $params,
             'data' => $data,
             'details' => $details,
@@ -4819,9 +4835,9 @@ class ShipmentController extends Controller
 
         $html2pdf->SetCreator(PDF_CREATOR);
         $html2pdf->SetAuthor('Freight In Time');
-        $html2pdf->SetTitle('PARKING LIST');
-        $html2pdf->SetSubject('Parking List');
-        $html2pdf->SetKeywords('Freight In Time, Shipment, Shipping, Parking List');
+        $html2pdf->SetTitle('PACKING LIST');
+        $html2pdf->SetSubject('Packing List');
+        $html2pdf->SetKeywords('Freight In Time, Shipment, Shipping, Packing List');
         $html2pdf->setPrintHeader(false);
         $html2pdf->setPrintFooter(false);
         $html2pdf->SetMargins(8, 5, 8, false);
@@ -4830,7 +4846,7 @@ class ShipmentController extends Controller
         $html2pdf->AddPage();
         $html2pdf->writeHTML($content);
 
-        $parking_list_file_name = $data['WaybillNumber'] . '-parking-list.pdf';
+        $parking_list_file_name = $data['WaybillNumber'] . '-packing-list.pdf';
         // $parking_list_local_path = public_path('parking-lists/' . $parking_list_file_name);
 
         // save to parkinglist folder F

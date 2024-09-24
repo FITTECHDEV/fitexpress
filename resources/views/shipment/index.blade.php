@@ -846,7 +846,7 @@
                             $('#importManualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/ExportManual/?waybillno=' +
+                                location.href = '/shipment/create/Import/?waybillno=' +
                                     waybillno;
                             } else {
                                 $('#proceedImport').prop('disable', false);

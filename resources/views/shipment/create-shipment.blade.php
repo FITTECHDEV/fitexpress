@@ -45,14 +45,14 @@
 
             <div id="smartwizard">
                 <ul class="nav" style="height:540%;">
-                    <li class="nav-item " style="height:55px;">
+                    <li class="nav-item " style="height:55px;" id="ship-from">
                         <a href="#step-1" class="nav-link">
                             {{-- <i class="icofont-location-pin icon-md"></i> --}}
                             <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="35"
                                 alt="Aeroplane Takeoff">
                             &nbsp;<small>Ship From</small></a>
                     </li>
-                    <li class="nav-item " style="height: 55px;"><a href="#step-2" class="nav-link">
+                    <li class="nav-item " style="height: 55px;" id="ship-to"><a href="#step-2" class="nav-link">
                             <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="35"
                                 alt="Aeroplane Takeoff">
                             {{-- <i class="icofont-location-arrow icon-md"></i> --}}
@@ -133,19 +133,19 @@
                                                     Freight
                                                     Prepaid
                                                 </option>
-                                                @if (Auth::user()->userProfile->AccountType == 'AccountCustomer')
-                                                    <option value="F/D" @if (old('paymentTerms') == 'F/D') selected @endif>
-                                                        Freight
-                                                        Domicile
-                                                    </option>
-                                                    {{-- <option value="P/C">Freight Collect</option> --}}
-                                                @endif
+                                                {{-- @if (Auth::user()->userProfile->AccountType == 'AccountCustomer') --}}
+                                                <option value="F/D" @if (old('paymentTerms') == 'F/D') selected @endif>
+                                                    Freight
+                                                    Domicile
+                                                </option>
+                                                <option value="P/C">Freight Collect</option>
+                                                {{-- @endif --}}
                                             </select>
                                             <input type="hidden" name="paymentTermsName">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <div class="form-group">
+                                        {{-- <div class="form-group">
                                             <label for="shipFromCountryOrTerritory">Country or Territory<span
                                                     style="color: red">*</span></label>
                                             <input type="text" name="shipFromCountryOrTerritory"
@@ -162,6 +162,60 @@
                                                     <strong>{{ $message }}</strong>
                                                 </span>
                                             @enderror
+                                        </div> --}}
+
+                                        <div id="shipFromCountryOrTerritoryCol">
+                                            <div>
+                                                <label for="shipFromCountryOrTerritory">Country or Territory
+                                                    <span style="color: red">*</span>
+                                                </label>
+
+                                                @php
+                                                    $sessionSysCountryCode = Session::get('SysCountryCode'); // Get SysCountryCode from session
+                                                @endphp
+
+                                                <select
+                                                    class="form-control form-control-sm @error('shipFromCountryOrTerritory') is-invalid @enderror p-1"
+                                                    name="shipFromCountryOrTerritory" id="shipFromCountryOrTerritory"
+                                                    aria-label="Ship From Country or Territory"
+                                                    @if ($shipmentConfig['ServiceType'] != 'Import')  @endif>
+                                                    <option value="" selected disabled>Select Country or Territory
+                                                    </option>
+
+                                                    @forelse ($countries as $country)
+                                                        <option value="{{ $country->CountryName }}"
+                                                            id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
+                                                            isd="{{ $country->ISDCode }}"
+                                                            surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                            {{-- Check if the session country code matches the option country code --}}
+                                                            @if ($country->CountCode == $sessionSysCountryCode) selected @endif>
+                                                            {{ $country->CountryName }}
+                                                        </option>
+                                                    @empty
+                                                        <option value="" disabled>No Country Data</option>
+                                                    @endforelse
+                                                </select>
+
+                                                {{-- Hidden input for non-Import shipment types --}}
+                                                @if ($shipmentConfig['ServiceType'] != 'Import')
+                                                    <input type="hidden" name="shipFromCountryOrTerritory"
+                                                        id="shipFromCountryOrTerritoryHidden"
+                                                        value="{{ $sessionSysCountryCode }}">
+                                                @endif
+
+                                                <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
+                                                    value="{{ old('shipFromCountryId') }}">
+                                                <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                                                    value="{{ old('shipFromCountryCode', $sessionSysCountryCode) }}">
+
+                                                <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
+
+                                                @error('shipFromCountryOrTerritory')
+                                                    <span class="invalid-feedback">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -208,8 +262,7 @@
                                         class="form-control form-control-sm @error('shipFromAddressLineOne') is-invalid @enderror"
                                         name="shipFromAddressLineOne" id="shipFromAddressLineOne"
                                         aria-label="Ship From Address Line 1" value="{{ old('shipFromAddressLineOne') }}"
-                                        placeholder="The Ship from street address including name and number"
-                                        >
+                                        placeholder="The Ship from street address including name and number">
 
                                     <span id="msg_ship_from_address_line_one" class="text-danger text-sm"></span>
                                     @error('shipFromAddressLineOne')
@@ -242,8 +295,7 @@
                                         class="form-control form-control-sm @error('shipFromAddressLineTwo') is-invalid @enderror"
                                         name="shipFromAddressLineTwo" id="shipFromAddressLineTwo"
                                         value="{{ old('shipFromAddressLineTwo') }}"
-                                        placeholder="Alternative Ship from street address"
-                                        >
+                                        placeholder="Alternative Ship from street address">
                                     <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                     @error('shipFromAddressLineTwo')
                                         <span class="invalid-feedback">
@@ -260,8 +312,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -399,46 +451,56 @@
                                 <div id="shipToCountryOrTerritoryCol">
                                     <div class="">
                                         {{-- TODO: make kenya mandatory for Local --}}
-                                        <label for="shipToCountryOrTerritory">Country or Territory<span
-                                                style="color: red">*</span></label>
-                                        {{-- {{dd($countries)}} --}}
+                                        <label for="shipToCountryOrTerritory">Country or Territory
+                                            <span style="color: red">*</span>
+                                        </label>
+
+                                        @php
+                                            $isLocalOrImport = in_array($shipmentConfig['ServiceType'], [
+                                                'Local',
+                                                'LocalD',
+                                                'Import',
+                                            ]);
+                                            $sessionOfficeMappings = Session::get('UserOfficeMappings'); // Fetch office mappings from session
+                                            $sessionSysCountryCode = Session::get('SysCountryCode'); // Get SysCountryCode from session
+                                        @endphp
+
                                         <select
                                             class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror p-1"
                                             name="shipToCountryOrTerritory" id="shipToCountryOrTerritory"
-                                            aria-label="Ship From Country or Territory"
-                                            @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD') readonly="readonly"
-                                        disabled @endif>
+                                            aria-label="Ship To Country or Territory" {{-- Disable the dropdown when it's Local, LocalD, or Import --}}>
                                             <option value="" selected disabled>Select Country or Territory</option>
+
+
+                                            {{-- If the service type is not Local or Import, use the list of countries --}}
                                             @forelse ($countries as $country)
-                                                @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
-                                                    <option value="{{ $country->CountryName }}"
-                                                        id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
-                                                        isd="{{ $country->ISDCode }}"
-                                                        surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                        @if ($country->CountCode == 'KE') selected @endif>
-                                                        {{ $country->CountryName }}</option>
-                                                @else
-                                                    <option value="{{ $country->CountryName }}"
-                                                        id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
-                                                        isd="{{ $country->ISDCode }}"
-                                                        surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                        @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
-                                                        {{ $country->CountryName }}</option>
-                                                @endif
+                                                <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
+                                                    code="{{ $country->CountCode }}" isd="{{ $country->ISDCode }}"
+                                                    surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                    {{-- Retain old value if the form is re-submitted --}} @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
+                                                    {{ $country->CountryName }}
+                                                </option>
                                             @empty
                                                 <option value="" disabled>No Country Data</option>
                                             @endforelse
+
                                         </select>
-                                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
+
+                                        {{-- Hidden input to store country value when the dropdown is disabled --}}
+                                        @if ($isLocalOrImport)
                                             <input type="hidden" name="shipToCountryOrTerritory"
-                                                id="shipToCountryOrTerritoryHidden">
+                                                id="shipToCountryOrTerritoryHidden"
+                                                value="{{ old('shipToCountryOrTerritory', $sessionSysCountryCode) }}">
                                         @endif
+
+                                        {{-- Hidden fields to store additional data --}}
                                         <input type="hidden" name="shipToCountryID" id="shipToCountryID"
                                             value="{{ old('shipToCountryID') }}">
                                         <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
                                             value="{{ old('shipToCountryCode') }}">
 
                                         <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
+
                                         @error('shipToCountryOrTerritory')
                                             <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
@@ -446,6 +508,7 @@
                                         @enderror
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                         <div class="row">
@@ -1026,12 +1089,18 @@
                                 <div class="shadow-sm bg-body rounded bg-white p-3">
                                     <div class="text-center">
                                         <span
-                                            class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Service
+                                            class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm" id="serviceRates">Service
                                             Providers Rates In
                                             @foreach ($currency as $curr)
                                                 {{ $curr->BaseCurrencyCode }}
                                             @endforeach
                                         </span>
+                                        {{-- <label for="serviceTypeDropdown">Choose a Service Provider:</label> --}}
+                                        <select name="serviceProviders" id="serviceProviders" style="display:none;" class="form-control form-control-sm">  <!-- Initially hidden -->
+                                            <option value="">Select a provider</option>
+                                            <!-- Options will be populated here -->
+                                        </select>
+
                                     </div>
 
                                     <div id="service-providers">
@@ -1198,329 +1267,368 @@
             </div>
         </form>
     @endsection
-@section('styles')
-    <style>
-        .freight th {
-            text-align: left;
-        }
+    @section('styles')
+        <style>
+            .freight th {
+                text-align: left;
+            }
 
-        .num_input {
-            text-align: right;
-        }
+            .num_input {
+                text-align: right;
+            }
 
-        .scroll {
-            max-height: 500px;
-            overflow-y: auto;
-        }
-    </style>
-    <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
-        type="text/css" />
-    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-@endsection
-@section('scripts')
-    <script>
-        window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
-        window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
-    </script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+            .scroll {
+                max-height: 500px;
+                overflow-y: auto;
+            }
+        </style>
+        <link href="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/css/smart_wizard_all.min.css" rel="stylesheet"
+            type="text/css" />
+        <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    @endsection
+    @section('scripts')
+        <script>
+            document.getElementById('shipFromCountryOrTerritory').addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+                // Get id and code attributes from the selected option
+                const countryId = selectedOption.getAttribute('id');
+                const countryCode = selectedOption.getAttribute('code');
 
-    <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
-    </script>
-    <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
-    <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
-    <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
-    <script>
-        let oldPackages = {!! json_encode(old('packages') ?? []) !!};
-        let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
+                // Set hidden inputs with the selected option's values
+                document.getElementById('shipFromCountryId').value = countryId;
+                document.getElementById('shipFromCountryCode').value = countryCode;
+            });
+        </script>
+        <script>
+            window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
+            window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
+        </script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 
-        if (oldPackages.length > 0) {
-            packages = JSON.parse(oldPackages);
-            let pkg_sum = JSON.parse(oldPackageSummary);
-            // totalChargeableWeight = pkg_sum[0].totalChargeableWeight;
-            // disable require
-            $('#packageWeight').removeAttr('required')
-            createPackageUI(packages);
-            packageSummary();
-        } else {
-            $('#packageWeight').attr('required', true)
+        <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 
-        }
+        <script src="https://cdn.jsdelivr.net/npm/smartwizard@5/dist/js/jquery.smartWizard.min.js" type="text/javascript">
+        </script>
+        <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
+        <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
+        <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
+        <script>
+            let oldPackages = {!! json_encode(old('packages') ?? []) !!};
+            let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
 
+            if (oldPackages.length > 0) {
+                packages = JSON.parse(oldPackages);
+                let pkg_sum = JSON.parse(oldPackageSummary);
+                // totalChargeableWeight = pkg_sum[0].totalChargeableWeight;
+                // disable require
+                $('#packageWeight').removeAttr('required')
+                createPackageUI(packages);
+                packageSummary();
+            } else {
+                $('#packageWeight').attr('required', true)
 
-        $('#reset').click(function() {
-            $('#spchangePreferredProviderCode').prop("selectedIndex", 0);
-            $('#spchangePreferredProviderID').val('');
-            $('#spChangeReasonCode').val('');
-            $('#spChangeReasonId').prop("selectedIndex", 0);
-            $('#spChangeReason').val('');
-        });
-
-        $('#sp_change').click(function(e) {
-            e.preventDefault();
-            let selected_sp = $('#selectedsp').text();
-            let val_ch = $(this).val();
-
-            //
-            $('#showsp').text(selected_sp);
-
-            // loop through the options remove the one that is current
-            // $("#spchangePreferredProviderCode option").each(function (i) {
-            //     if (val_ch == selected_sp) {
-            //         $("#spchangePreferredProviderCode option[value='" + val_ch + "']").remove();
-            //     }
-            // });
-        });
-
-        $('#spchangePreferredProviderCode').change(function() {
-            let code = $('#spchangePreferredProviderCode option:selected').attr('code');
-            $('#spchangePreferredProviderID').val(code);
-            $('#selectedsp').text($(this).val());
-        });
-
-        $('#spChangeReasonId').change(function() {
-            let code = $('#spChangeReasonId option:selected').attr('code');
-            $('#spChangeReasonCode').val(code);
-        });
-
-        /*$('#chargeableWeight').val($('#packageWeight').val());
-            $("input:select[name='shipFromProvinceState']")*/
-        packages = ({!! json_encode(isset($product_details) ? $product_details : []) !!});
-
-        ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
-
-        if (ServiceType == 'Local' || ServiceType == 'LocalD') {
-            /*rename shipto select to shipToCountryOrTerritoryLocal*/
-            $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
-
-            /*set shipto destination code on country code*/
-            let shipTo = $('[name="shipToCountryOrTerritoryLocal"] option:selected');
-
-            $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
-            $("#shipToCountryID").val(shipTo.attr('id'));
-            $("#shipToCountryCode").val(shipTo.attr('code'));
+            }
 
 
-            $(".shipFromProvinceStateLocal").on('change', function() {
-                $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
-                $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
+            $('#reset').click(function() {
+                $('#spchangePreferredProviderCode').prop("selectedIndex", 0);
+                $('#spchangePreferredProviderID').val('');
+                $('#spChangeReasonCode').val('');
+                $('#spChangeReasonId').prop("selectedIndex", 0);
+                $('#spChangeReason').val('');
             });
 
-            $(".shipToProvinceState").on('change', function() {
-                $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
-                $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
-            });
-        }
-        let searchResults = [];
+            $('#sp_change').click(function(e) {
+                e.preventDefault();
+                let selected_sp = $('#selectedsp').text();
+                let val_ch = $(this).val();
 
-        $("#searchCompanyNameButton").on('click', function() {
-            let search = $('#searchCompanyName').val();
-            $('#searchModalResults').empty();
-            $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
-            $.ajax({
-                url: '/getCompanyData',
-                type: 'POST',
-                dataType: 'json',
-                data: {
-                    'query': search,
-                    'UPSShipFromCode': $('#shippersAccountNumber').val(),
-                    'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
-                        'Local',
-                    "_token": "{{ csrf_token() }}",
-                },
-                success: function(response) {
-                    $('#searchModalResults').empty();
-                    searchResults = [];
-                    if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
-                        response.forEach(function(currentValue, index, arr) {
-                            $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
+                //
+                $('#showsp').text(selected_sp);
+
+                // loop through the options remove the one that is current
+                // $("#spchangePreferredProviderCode option").each(function (i) {
+                //     if (val_ch == selected_sp) {
+                //         $("#spchangePreferredProviderCode option[value='" + val_ch + "']").remove();
+                //     }
+                // });
+            });
+
+            $('#spchangePreferredProviderCode').change(function() {
+                let code = $('#spchangePreferredProviderCode option:selected').attr('code');
+                $('#spchangePreferredProviderID').val(code);
+                $('#selectedsp').text($(this).val());
+            });
+
+            $('#spChangeReasonId').change(function() {
+                let code = $('#spChangeReasonId option:selected').attr('code');
+                $('#spChangeReasonCode').val(code);
+            });
+
+            /*$('#chargeableWeight').val($('#packageWeight').val());
+                $("input:select[name='shipFromProvinceState']")*/
+            packages = ({!! json_encode(isset($product_details) ? $product_details : []) !!});
+
+            ServiceType = `{{ ucfirst($shipmentConfig['ServiceType']) }}`;
+
+            // console.log(ServiceType);
+            // console.log("Coumtry Code:-" + Auth::user()->OfficeCode);
+
+
+            if (ServiceType == 'Local' || ServiceType == 'LocalD') {
+                /*rename shipto select to shipToCountryOrTerritoryLocal*/
+                $("#shipToCountryOrTerritory").attr('name', 'shipToCountryOrTerritoryLocal');
+
+                /*set shipto destination code on country code*/
+                let shipTo = $('[name="shipToCountryOrTerritoryLocal"] option:selected');
+
+                $("#shipToCountryOrTerritoryHidden").val(shipTo.val());
+                $("#shipToCountryID").val(shipTo.attr('id'));
+                $("#shipToCountryCode").val(shipTo.attr('code'));
+
+
+                $(".shipFromProvinceStateLocal").on('change', function() {
+                    $("#shipFromProvinceStateID").val($("#shipFromProvinceState option:selected").attr('pr_id'));
+                    $("#shipFromProvinceStateCode").val($("#shipFromProvinceState option:selected").attr('code'));
+                });
+
+                $(".shipToProvinceState").on('change', function() {
+                    $("#shipToProvinceStateID").val($("#shipToProvinceState option:selected").attr('pr_id'));
+                    $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
+                });
+            }
+
+            // Disable hidden inputs if service type is 'Import'
+            if (ServiceType === 'Import') {
+                $("#totalPayable").prop("disabled", true);
+                $("#roundAmnt").prop("disabled", true);
+                $("#vat").prop("disabled", true);
+                $("#subTotal").prop("disabled", true);
+                $("#fsc").prop("disabled", true);
+                $("#fsc_rates").prop("disabled", true);
+                $("#netAmountPayable").prop("disabled", true);
+                $("#freight").prop("disabled", true);
+                $("#freight_base").prop("disabled", true);
+                $("#frt_qty").prop("disabled", true);
+                $("#frt_rates").prop("disabled", true);
+                $("#insurance").prop("disabled", true);
+                $("#insurance_rates").prop("disabled", true);
+                $("#insurance_qty").prop("disabled", true);
+                $("#chgWeightDisp").prop("disabled", true);
+                $("#currency").prop("disabled", true);
+                // $("#paymentMethod").prop("disabled", true);
+                // $("#transactionID").prop("disabled", true);
+            }
+            let searchResults = [];
+
+            $("#searchCompanyNameButton").on('click', function() {
+                let search = $('#searchCompanyName').val();
+                $('#searchModalResults').empty();
+                $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
+                $.ajax({
+                    url: '/getCompanyData',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        'query': search,
+                        'UPSShipFromCode': $('#shippersAccountNumber').val(),
+                        'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
+                            'Local',
+                        "_token": "{{ csrf_token() }}",
+                    },
+                    success: function(response) {
+                        $('#searchModalResults').empty();
+                        searchResults = [];
+                        if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
+                            response.forEach(function(currentValue, index, arr) {
+                                $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
                                                             <span class="card card-sm card-body p-1 mb-1">
                                                                 ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
                                                             </span>
                                                         </a>`);
-                            currentValue.index = index;
-                            searchResults.push(currentValue);
-                        });
-                    } else {
-                        $('#searchModalResults').empty();
-                        $('#searchModalResults').append(
-                            '<div class="alert alert-info">Company Name Not Found.</div>');
-                    }
-                },
-                error: function(error) {
-                    console.error(error);
-                }
-            });
-        });
-
-        function searchIndex(id) {
-            let searchIndexVal = searchResults[id];
-            /**console.log(searchIndexVal);
-             FIXME: clear the input fields*/
-            /*fill the input values*/
-            $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
-            $('#shipToName').val(searchIndexVal.CompanyName);
-            $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
-            $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
-            $('#shipToAttentionName').val(searchIndexVal.ShipFromAttentionName);
-            $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
-
-            $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
-            $('#shipToProvinceState').val(searchIndexVal.Province);
-            $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
-            $('#shipToCity').val(searchIndexVal.City);
-            $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
-            $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
-            $('#shipToCountryCode').val(searchIndexVal.CountryCode);
-            $('#shipToCountryId').val(searchIndexVal.CountryID);
-            $('#shipToEmail').val(searchIndexVal.ContractEmailID);
-
-
-            $('#modalBtnClose').trigger('click');
-        }
-
-        /** MULTI PACKAGE MODULE*/
-        $('#addPackage').click(function(e) {
-            e.preventDefault();
-            addPackage();
-        });
-
-        /*Package Type on change function*/
-        $('#packageType').on('change', function(e) {
-            let packageType = $(this).val();
-
-            if (packages.length >= 1) {
-                swal({
-                    title: "Alert !!",
-                    text: "All Current Package(s) will be lost. !",
-                    icon: "warning",
-                    dangerMode: true,
-                    buttons: ['Cancel', 'Clear']
-                }).then((loosePakcages) => {
-                    if (!loosePakcages) {
-                        return false;
-                    } else {
-                        // Set package type name on change
-                        let selectedOptionText = $("#packageType option:selected").text();
-                        $('#packageTypeName').val(selectedOptionText);
-
-                        // Empty the package and the summary
-                        packages = [];
-                        package_summary = [];
-                        clearPackageSummary();
-
-                        // Handle UI changes based on package type
-                        if (packageType == '01') {
-                            $('#addPackage').hide(2000);
-                            $('#packageQuantity').val('1').attr('readonly', 'true');
-                            $('#packageLength').val('0.00').attr('readonly', 'true');
-                            $('#packageWidth').val('0.00').attr('readonly', 'true');
-                            $('#packageHeight').val('0.00').attr('readonly', 'true');
-                            $('#packageWeight').val('0.00');
-                            $('#volumetricWeight').val('0.000');
-                            $('#chargeableWeight').val('0.00');
-                            $('#declaredValueForCarriage').val('0.00');
-                            $('#chgWeightTblDisp').text('0.0 KGS');
+                                currentValue.index = index;
+                                searchResults.push(currentValue);
+                            });
                         } else {
-                            $('#addPackage').show();
-                            $('#packageQuantity').val('1').removeAttr('readonly');
-                            $('#packageLength').val('0.00').removeAttr('readonly');
-                            $('#packageWidth').val('0.00').removeAttr('readonly');
-                            $('#packageHeight').val('0.00').removeAttr('readonly');
-                            $('#packageWeight').val('0.00');
-                            $('#volumetricWeight').val('0.000');
-                            $('#chargeableWeight').val('0.00');
-                            $('#declaredValueForCarriage').val('0.00');
-                            $('#chgWeightTblDisp').text('0.0 KGS');
+                            $('#searchModalResults').empty();
+                            $('#searchModalResults').append(
+                                '<div class="alert alert-info">Company Name Not Found.</div>');
                         }
-
-                        // Empty the displayed packages
-                        $('#displayPackages').empty();
+                    },
+                    error: function(error) {
+                        console.error(error);
                     }
                 });
-            } else {
-                // Set package type name on change
-                let selectedOptionText = $("#packageType option:selected").text();
-                $('#packageTypeName').val(selectedOptionText);
+            });
 
-                if (packageType == '01') {
-                    $('#addPackage').hide(2000);
-                    $('#packageQuantity').val('1').attr('readonly', 'true');
-                    $('#packageLength').val('0.00').attr('readonly', 'true');
-                    $('#packageWidth').val('0.00').attr('readonly', 'true');
-                    $('#packageHeight').val('0.00').attr('readonly', 'true');
-                    $('#packageWeight').val('0.50');
-                    $('#volumetricWeight').val('0.000');
-                    $('#chargeableWeight').val('0.50');
-                    $('#declaredValueForCarriage').val('0.00');
-                    $('#chgWeightTblDisp').text('0.0 KGS');
+            function searchIndex(id) {
+                let searchIndexVal = searchResults[id];
+                /**console.log(searchIndexVal);
+                 FIXME: clear the input fields*/
+                /*fill the input values*/
+                $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
+                $('#shipToName').val(searchIndexVal.CompanyName);
+                $('#shipToAddressLineOne').val(searchIndexVal.AddressLine1);
+                $('#shipToAddressLineTwo').val(searchIndexVal.AddressLine2);
+                $('#shipToAttentionName').val(searchIndexVal.ShipFromAttentionName);
+                $('#shipToPhoneNumber').val(searchIndexVal.ContactPhoneNo); /*ContactPhoneNoCode  ContactPerson*/
+
+                $('#shipToProvinceStateCode').val(searchIndexVal.ProvinceCode);
+                $('#shipToProvinceState').val(searchIndexVal.Province);
+                $('#shipToProvinceStateID').val(searchIndexVal.ProvinceID); /*ProvinceID*/
+                $('#shipToCity').val(searchIndexVal.City);
+                $('#shipToPostalZipCode').val(searchIndexVal.PinCode);
+                $('#shipToCountryOrTerritory').val(searchIndexVal.Country).trigger('change'); /*triger chagne*/
+                $('#shipToCountryCode').val(searchIndexVal.CountryCode);
+                $('#shipToCountryId').val(searchIndexVal.CountryID);
+                $('#shipToEmail').val(searchIndexVal.ContractEmailID);
+
+
+                $('#modalBtnClose').trigger('click');
+            }
+
+            /** MULTI PACKAGE MODULE*/
+            $('#addPackage').click(function(e) {
+                e.preventDefault();
+                addPackage();
+            });
+
+            /*Package Type on change function*/
+            $('#packageType').on('change', function(e) {
+                let packageType = $(this).val();
+
+                if (packages.length >= 1) {
+                    swal({
+                        title: "Alert !!",
+                        text: "All Current Package(s) will be lost. !",
+                        icon: "warning",
+                        dangerMode: true,
+                        buttons: ['Cancel', 'Clear']
+                    }).then((loosePakcages) => {
+                        if (!loosePakcages) {
+                            return false;
+                        } else {
+                            // Set package type name on change
+                            let selectedOptionText = $("#packageType option:selected").text();
+                            $('#packageTypeName').val(selectedOptionText);
+
+                            // Empty the package and the summary
+                            packages = [];
+                            package_summary = [];
+                            clearPackageSummary();
+
+                            // Handle UI changes based on package type
+                            if (packageType == '01') {
+                                $('#addPackage').hide(2000);
+                                $('#packageQuantity').val('1').attr('readonly', 'true');
+                                $('#packageLength').val('0.00').attr('readonly', 'true');
+                                $('#packageWidth').val('0.00').attr('readonly', 'true');
+                                $('#packageHeight').val('0.00').attr('readonly', 'true');
+                                $('#packageWeight').val('0.00');
+                                $('#volumetricWeight').val('0.000');
+                                $('#chargeableWeight').val('0.00');
+                                $('#declaredValueForCarriage').val('0.00');
+                                $('#chgWeightTblDisp').text('0.0 KGS');
+                            } else {
+                                $('#addPackage').show();
+                                $('#packageQuantity').val('1').removeAttr('readonly');
+                                $('#packageLength').val('0.00').removeAttr('readonly');
+                                $('#packageWidth').val('0.00').removeAttr('readonly');
+                                $('#packageHeight').val('0.00').removeAttr('readonly');
+                                $('#packageWeight').val('0.00');
+                                $('#volumetricWeight').val('0.000');
+                                $('#chargeableWeight').val('0.00');
+                                $('#declaredValueForCarriage').val('0.00');
+                                $('#chgWeightTblDisp').text('0.0 KGS');
+                            }
+
+                            // Empty the displayed packages
+                            $('#displayPackages').empty();
+                        }
+                    });
                 } else {
-                    $('#addPackage').show();
-                    $('#packageQuantity').removeAttr('readonly');
-                    $('#packageLength').removeAttr('readonly');
-                    $('#packageWidth').removeAttr('readonly');
-                    $('#packageHeight').removeAttr('readonly');
+                    // Set package type name on change
+                    let selectedOptionText = $("#packageType option:selected").text();
+                    $('#packageTypeName').val(selectedOptionText);
+
+                    if (packageType == '01') {
+                        $('#addPackage').hide(2000);
+                        $('#packageQuantity').val('1').attr('readonly', 'true');
+                        $('#packageLength').val('0.00').attr('readonly', 'true');
+                        $('#packageWidth').val('0.00').attr('readonly', 'true');
+                        $('#packageHeight').val('0.00').attr('readonly', 'true');
+                        $('#packageWeight').val('0.50');
+                        $('#volumetricWeight').val('0.000');
+                        $('#chargeableWeight').val('0.50');
+                        $('#declaredValueForCarriage').val('0.00');
+                        $('#chgWeightTblDisp').text('0.0 KGS');
+                    } else {
+                        $('#addPackage').show();
+                        $('#packageQuantity').removeAttr('readonly');
+                        $('#packageLength').removeAttr('readonly');
+                        $('#packageWidth').removeAttr('readonly');
+                        $('#packageHeight').removeAttr('readonly');
+                    }
                 }
-            }
-        });
+            });
 
 
-        /*Append packages*/
-        $('form').on('submit', function() {
-            let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
-            let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
-                oldPackageSummary;
+            /*Append packages*/
+            $('form').on('submit', function() {
+                let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
+                let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
+                    oldPackageSummary;
 
-            $("<input>").attr({
-                'type': 'hidden',
-                'name': 'packages'
-            }).val(stringPackages).appendTo(this);
+                $("<input>").attr({
+                    'type': 'hidden',
+                    'name': 'packages'
+                }).val(stringPackages).appendTo(this);
 
-            $("<input>").attr({
-                'type': 'hidden',
-                'name': 'packageSummary'
-            }).val(string_package_summary).appendTo(this);
-        });
+                $("<input>").attr({
+                    'type': 'hidden',
+                    'name': 'packageSummary'
+                }).val(string_package_summary).appendTo(this);
+            });
 
-        /**? get user's bank charges*/
-        let bank_charges = `{{ $user->bankCharges() }}`;
-
-
-        /* $('#paymentMethod').on('change', function() {
-             Clear the transaction id val
-                $('#transactionID').val('');*/
-        /*Get the transaction more choice
-            choice = $(this).val();
-
-            if(choice == "Card") {
-                processTransactionCharges();
-            }else if(choice == "Account"){
-                $('#transactionID').val($('#shippersAccountNumber').text());
-            }else{
-                reverseTransactionCharges();
-            }
-        });*/
+            /**? get user's bank charges*/
+            let bank_charges = `{{ $user->bankCharges() }}`;
 
 
-        let init = 1;
-        let max_fields = 3;
-        $(".addAttachment").click(function() {
-            var lsthmtl = $(".clone").html();
-            if (init < max_fields) {
-                $("#attachClone").before(lsthmtl);
-                init++;
-            } else {
-                alert('Maximum File Attachment Reached.');
-            }
-        });
+            /* $('#paymentMethod').on('change', function() {
+                 Clear the transaction id val
+                    $('#transactionID').val('');*/
+            /*Get the transaction more choice
+                choice = $(this).val();
 
-        $("body").on("click", ".btn-danger", function() {
-            $(this).parents(".hdtuto").remove();
-            init--;
-        });
+                if(choice == "Card") {
+                    processTransactionCharges();
+                }else if(choice == "Account"){
+                    $('#transactionID').val($('#shippersAccountNumber').text());
+                }else{
+                    reverseTransactionCharges();
+                }
+            });*/
 
-        $(".tab-content").css("overflow", "visible"); /**/
-        $("#step-3").css("overflow", "visible"); /**/
-    </script>
-@endsection
+
+            let init = 1;
+            let max_fields = 3;
+            $(".addAttachment").click(function() {
+                var lsthmtl = $(".clone").html();
+                if (init < max_fields) {
+                    $("#attachClone").before(lsthmtl);
+                    init++;
+                } else {
+                    alert('Maximum File Attachment Reached.');
+                }
+            });
+
+            $("body").on("click", ".btn-danger", function() {
+                $(this).parents(".hdtuto").remove();
+                init--;
+            });
+
+            $(".tab-content").css("overflow", "visible"); /**/
+            $("#step-3").css("overflow", "visible"); /**/
+        </script>
+    @endsection

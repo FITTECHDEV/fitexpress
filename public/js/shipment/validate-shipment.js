@@ -12,7 +12,7 @@ let totalChargeableWeight = 0,
     ServiceType = "Export",
     UserAccount = null;
 
-/**console.log(ServiceType);**/
+// console.log(ServiceType);
 /**Count the number of words and prevent further input */
 function countChar(val, count, show = nul) {
     var len = val.value.length;
@@ -47,14 +47,14 @@ function addPackage() {
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolume: parseFloat(
                 parseFloat($("#packageHeight").val()) *
-                parseFloat($("#packageWidth").val()) *
-                parseFloat($("#packageLength").val()) || 0
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val()) || 0
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolumeWeight:
                 parseFloat(
                     parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val()) || 0
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val()) || 0
                 ).toFixed(2) / 5000, // Provide a default value (0) if NaN
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -126,14 +126,14 @@ function updatePackage(pkg_array_id) {
             ).toFixed(2),
             packageVolume: Number(
                 parseFloat($("#packageHeight").val()) *
-                parseFloat($("#packageWidth").val()) *
-                parseFloat($("#packageLength").val())
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val())
             ).toFixed(2),
             packageVolumeWeight:
                 Number(
                     parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val())
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val())
                 ).toFixed(2) / 5000,
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -186,16 +186,14 @@ function updatePackage(pkg_array_id) {
  * @param packageArray
  */
 function createPackageUI(packageArray) {
-
     /*Remove everything from the package then add new array*/
     $(".packages").empty();
     packageArray.forEach(function (package, index, arr) {
-
         let packageName = package.packageName;
 
         // Assign the packageName to an input field with ID `packageNameInput`
-        $('#packageTypeName').val(packageName);
-        $('#packageType').val(packageName);
+        $("#packageTypeName").val(packageName);
+        $("#packageType").val(packageName);
 
         let packageDisp = `<fieldset class="">
                                 <div class="row package border m-1 p-0 rounded bg-gradient-light text-small fs-7">
@@ -878,10 +876,10 @@ function surchargeCheck(countrycode, zipcode) {
                         /*$('#surchargeTblRow').removeClass('d-none');*/
                         $("#areaTblSurcharge").html(
                             "<span>" +
-                            (response.type ?? "") +
-                            " " +
-                            response.remark +
-                            "</span>"
+                                (response.type ?? "") +
+                                " " +
+                                response.remark +
+                                "</span>"
                         );
                         $("#surchargeRequired").val(response.surcharge);
                         $("#surchargeType").val(response.type);
@@ -943,14 +941,14 @@ function setCountryPhoneCode(code) {
                 /*Append the list to the shipto selecte*/
                 $("#shipToPhoneNumberCode").append(
                     "<option value=" +
-                    element.ISDCode +
-                    " " +
-                    selected +
-                    ">" +
-                    element.ISDCode +
-                    " " +
-                    element.CountCode +
-                    "</option>"
+                        element.ISDCode +
+                        " " +
+                        selected +
+                        ">" +
+                        element.ISDCode +
+                        " " +
+                        element.CountCode +
+                        "</option>"
                 );
             });
         },
@@ -1286,7 +1284,6 @@ $("#serviceClassToggle").on("change", function () {
 
     data.ServiceClass = svc;
 
-
     $("#smartwizard").smartWizard("loader", "show");
 
     // packageSummary();
@@ -1326,17 +1323,17 @@ function getServiceClass(prio_eco) {
         sc = "ExpSaverEO";
     }
 
-    if (pt == "02" && prio_eco == "NON DOCUMENT" ){
+    if (pt == "02" && prio_eco == "NON DOCUMENT") {
         // non-document
         sc = "ExpSaver";
     }
 
-    if (pt == "02" && prio_eco == "DOCUMENT" ){
+    if (pt == "02" && prio_eco == "DOCUMENT") {
         //document
         sc = "ExpSaverD";
     }
 
-    if (pt == "01" && prio_eco == "LETTER" ){
+    if (pt == "01" && prio_eco == "LETTER") {
         //Letter
         sc = "ExpSaverL";
     }
@@ -1344,8 +1341,58 @@ function getServiceClass(prio_eco) {
     return sc;
 }
 
+// Send an AJAX request to get the service providers
+$.ajax({
+    url: "/get-service-providers", // Route to fetch data
+    type: "GET",
+    success: function (data) {
+        console.log("service providers:-", data);
+
+        // Loop through the data and populate the dropdown
+        $.each(data, function (key, provider) {
+            $("#serviceProviders").append(
+                '<option value="' +
+                    provider.Id +
+                    '" code="' +
+                    provider.Code +
+                    '">' +
+                    provider.Name +
+                    "</option>"
+            );
+        });
+
+        // Set hidden input fields when a service provider is selected
+        $("#serviceProviders").change(function () {
+            let selectedProviderId = $(this).val(); // Get the selected provider ID
+            let selectedProviderCode = $(this)
+                .find("option:selected")
+                .attr("code"); // Get the provider code
+
+            // Set the hidden input fields
+            $("#hiddenServiceProviderId").val(selectedProviderId);
+            $("#hiddenServiceProviderCode").val(selectedProviderCode);
+
+            console.log("Selected Provider ID:", selectedProviderId);
+            console.log("Selected Provider Code:", selectedProviderCode);
+        });
+    },
+    error: function () {
+        alert("Failed to retrieve service providers.");
+    },
+});
+
 function get_fit_express_rates(data) {
-    console.log(data);
+    console.log("Rates:-", data);
+    let serviceType = $("#serviceType").val();
+    console.log("serviceType:-", serviceType);
+
+    // Check if service type is "import", show the dropdown if true, hide otherwise
+    if (serviceType.toLowerCase() === "import") {
+        $("#serviceProviders").show();
+        $("#serviceRates").hide();
+    } else {
+        $("#serviceProviders").hide(); // Hide the dropdown
+    }
 
     return $.ajax({
         url: "/get-fitexpress-rates",
@@ -1420,6 +1467,12 @@ function get_fit_express_rates(data) {
                     );
                 }
 
+                if ($("#hiddenServiceProviderCode").length === 0) {
+                    $("#service-providers").after(
+                        '<input type="hidden" id="hiddenServiceProviderCode" name="ServiceProviderCode">'
+                    );
+                }
+
                 $('input[name="spchangePreferredProviderCode"]').change(
                     function () {
                         let details = JSON.parse($(this).attr("data-details"));
@@ -1438,8 +1491,6 @@ function get_fit_express_rates(data) {
                         let serviceClassForDoc = getDocumentType(serviceClass);
 
                         packageSummary(serviceClass);
-
-                        // $("#submitToServiceProvider").prop("checked", true);
 
                         // Format TotalPayable with separators
                         $("#totalPayable").val(
@@ -1474,7 +1525,7 @@ function formatCurrency(value) {
         .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-//Function to populate details table
+// Function to populate details table
 function populateDetailsTable(details, serviceClass) {
     $(".freightTblDisp").text(formatCurrency(details.FRTBe));
     $(".fscTblDisp").text(formatCurrency(details.FSCBe));
@@ -1511,131 +1562,6 @@ function populateDetailsTable(details, serviceClass) {
     $("#ServiceLevel").val(serviceClass);
     $("#currency").val(details.ChargCurr);
 }
-
-// function get_fit_express_rates(data) {
-//     // TODO: Implement loading capabilities on the payment table
-//     return $.ajax({
-//         url: '/get-fitexpress-rates',
-//         type: 'get',
-//         async: true,
-//         "data": data,
-//         dataType: 'json',
-//         success: function (response) {
-//             $('#smartwizard').smartWizard("loader", "hide");
-//             /*console.log(response);*/
-//             if (response.Status === 'Failed') {
-//                 status = false;
-//                 swal({
-//                     title: response.Status,
-//                     text: response.Remark,
-//                     icon: "warning",
-//                     button: "Okay",
-//                     /*dangerMode: true,*/
-//                 });
-//                 return false;
-//             } else {
-//                 if (response.FSC == null || response.Freight == null || response.VAT == null) {
-//                     status = false;
-//                     swal({
-//                         title: "Be Informed !!",
-//                         text: "Rates not Set. Kindly verify input.",
-//                         icon: "info",
-//                         button: "Okay",
-//                         /*dangerMode: true,*/
-//                     });
-//                     return false;
-//                 } else {
-//                     status = true;
-
-//                     $('.surchargeTblDisp').text(parseFloat(response.SurchargeBase).toFixed(2))
-//                     $('#surchargeValue').val(parseFloat(response.SurchargeBase).toFixed(2));
-//                     // For Fed priority or economy
-//                     $('#ServiceLevel').val(response.ShipType);
-
-//                     $('#paymentZone').val(response.Zone);
-//                     $('.paymentZoneVal').text(response.Zone);
-//                     $('#zoneTblDisp').text(response.Zone);
-
-//                     $('#freight').val(response.Freight);
-//                     $('.freightTblDisp').text(formatCurrency(response.Freight));
-
-//                     $('#fsc').val(response.FSC);
-//                     $('.fscTblDisp').text(formatCurrency(response.FSC));
-
-//                     if (isInsured) {
-//                         $('#insuranceDisp').val(response.INS);
-//                         $('#insurance').val(response.INS);
-//                         $('.insuranceVal').text(formatCurrency(response.INS));
-//                     } else {
-//                         $('#insuranceDisp').val(0.00);
-//                         $('#insurance').val(0.00);
-//                         $('.insuranceVal').text(formatCurrency(0.00));
-//                     }
-
-//                     $('#vat').val(response.VAT);
-//                     $('.vatTblDisp').text(formatCurrency(response.VAT));
-
-//                     let sub_total = parseFloat(response.SurchargeBase) + parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat($('#insuranceDisp').val());
-
-//                     $('#subTotal').val(sub_total);
-//                     $('.subTotalTblDisp').text(formatCurrency(sub_total));
-
-//                     let total_payable = parseFloat(response.VAT) + sub_total;
-//                     $('.totalPayableTblDisp').text(formatCurrency(total_payable));
-
-//                     /** round */
-//                     let int_part = Math.trunc(total_payable); /** int part */
-//                     let round = 1 - Number((total_payable - int_part).toFixed(2)); /**to add*/
-
-//                     /** Total amount payable */
-//                     $('#roundAmnt').val(round);
-//                     $('.roundTblDisp').text(formatCurrency(round));
-//                     let totalVal = total_payable;
-//                     if (round < 1) {
-//                         totalVal = Number(totalVal + round).toFixed(2);
-//                     }
-//                     $('#totalAmnt').val(totalVal);
-//                     $('#totalPayable').val(totalVal);
-
-//                     $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
-
-//                     $('#paymentTermsDisp').val($('#paymentTerms option:selected').text());
-//                     $('#accountNo').val($('#shippersAccountNumber').val());
-//                     $('#accountNoDisp').text($('#shippersAccountNumber').val());
-//                     $('#countryOfDestination').val($('#shipToCountryOrTerritory').val());
-
-//                     $('#documentType').val(getDocumentType(wt)[1]);
-
-//                     $('#shipmentTblDisp').text(getDocumentType(wt)[1]);
-
-//                     $('#declaredValueTblDisp').text(((ServiceType.startsWith('Local')) ? 'KES' : 'USD') + ' ' + formatCurrency(Number(totalDeclaredValue).toFixed(2)));
-
-//                     $('#insuranceRequiredTblDisp').text(isInsured ? 'YES' : 'NO');
-
-//                     // $('#selectedsp').each(function (i, v) {
-//                     //     $(this).text(response.ServiceProviderCode)
-//                     // });
-
-//                     /*! on load check choice*/
-//                     let choice = $('#paymentMethod').val() == 'Card' ? true : false;
-//                     if (choice) {
-//                         processTransactionCharges();
-//                     } else {
-//                         reverseTransactionCharges();
-//                     }
-//                     return true;
-//                 }
-//             }
-//         },
-//         error: function(err){
-//             status = false;
-
-//             console.error(err);
-//         }
-//     });
-
-//     return status;
-// }
 
 /* Initialize the showStep event*/
 $("#smartwizard").on(
@@ -2165,7 +2091,7 @@ $("#packageWeight").on("change", function () {
 /* Initialize the step Content event*/
 $("#smartwizard").on(
     "stepContent",
-    function (e, anchorObject, stepIndex, stepDirection) { }
+    function (e, anchorObject, stepIndex, stepDirection) {}
 );
 /* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
 
@@ -2434,10 +2360,10 @@ $("#shippersAccountNumber")
         },
     })
     .autocomplete("instance")._renderItem = function (ul, item) {
-        return $("<li>")
-            .append("<div>" + item.Code + " - " + item.Name + "</div>")
-            .appendTo(ul);
-    };
+    return $("<li>")
+        .append("<div>" + item.Code + " - " + item.Name + "</div>")
+        .appendTo(ul);
+};
 
 /*set currency*/
 $("#currency").val($("#declaredValueForCarriageCurr").val());
