@@ -136,7 +136,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="form-group">
+                                    {{-- <div class="form-group">
                                         <label for="shipFromCountryOrTerritory">Country or Territory<span
                                                 style="color: red">*</span></label>
                                         <br>
@@ -154,6 +154,48 @@
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
+                                    </div> --}}
+                                    <div id="shipFromCountryOrTerritoryCol">
+                                        <div>
+                                            <label for="shipFromCountryOrTerritory">Country or Territory
+                                                <span style="color: red">*</span>
+                                            </label>
+
+                                            <select
+                                                class="form-control form-control-sm @error('shipFromCountryOrTerritory') is-invalid @enderror p-1"
+                                                name="shipFromCountryOrTerritory" id="shipFromCountryOrTerritory"
+                                                aria-label="Ship From Country or Territory"
+                                                @if ($shipmentConfig['ServiceType'] != 'Import')  @endif>
+                                                <option value="" selected disabled>Select Country or Territory
+                                                </option>
+
+                                                @forelse ($countries as $country)
+                                                    <option value="{{ old('shipFromCountry', $country->CountryName) }}"
+                                                        id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
+                                                        isd="{{ $country->ISDCode }}"
+                                                        surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                        @if (old('shipFromCountryOrTerritory', $ship_to_party_details->Country) == $country->CountryName) selected @endif>
+                                                        {{ $country->CountryName }}
+                                                    </option>
+                                                @empty
+                                                    <option value="" disabled>No Country Data</option>
+                                                @endforelse
+                                            </select>
+
+
+                                            <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
+                                                value="{{ old('shipFromCountryId') }}">
+                                            <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                                                value="{{ old('shipFromCountryCode') }}">
+
+                                            <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
+
+                                            @error('shipFromCountryOrTerritory')
+                                                <span class="invalid-feedback">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1016,12 +1058,18 @@
                             <div class="shadow-sm bg-body rounded bg-white p-3">
                                 <div class="text-center">
                                     <span
-                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Service
+                                        class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm" id="serviceRates">Service
                                         Providers Rates In
                                         @foreach ($currency as $curr)
                                             {{ $curr->BaseCurrencyCode }}
                                         @endforeach
                                     </span>
+                                    {{-- <label for="serviceTypeDropdown">Choose a Service Provider:</label> --}}
+                                    <select name="serviceProviders" id="serviceProviders" style="display:none;" class="form-control form-control-sm">  <!-- Initially hidden -->
+                                        <option value="">Select a provider</option>
+                                        <!-- Options will be populated here -->
+                                    </select>
+
                                 </div>
 
                                 <div id="service-providers">

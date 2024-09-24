@@ -191,12 +191,7 @@
                                                     @endforelse
                                                 </select>
 
-                                                {{-- Hidden input for non-Import shipment types --}}
-                                                {{-- @if ($shipmentConfig['ServiceType'] != 'Import')
-                                                    <input type="hidden" name="shipFromCountryOrTerritory"
-                                                        id="shipFromCountryOrTerritoryHidden" value="">
-                                                @endif --}}
-
+                                                
                                                 <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                                     value="{{ old('shipFromCountryId') }}">
                                                 <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
