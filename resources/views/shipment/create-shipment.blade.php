@@ -164,15 +164,12 @@
                                             @enderror
                                         </div> --}}
 
+
                                         <div id="shipFromCountryOrTerritoryCol">
                                             <div>
                                                 <label for="shipFromCountryOrTerritory">Country or Territory
                                                     <span style="color: red">*</span>
                                                 </label>
-
-                                                @php
-                                                    $sessionSysCountryCode = Session::get('SysCountryCode'); // Get SysCountryCode from session
-                                                @endphp
 
                                                 <select
                                                     class="form-control form-control-sm @error('shipFromCountryOrTerritory') is-invalid @enderror p-1"
@@ -186,9 +183,7 @@
                                                         <option value="{{ $country->CountryName }}"
                                                             id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                             isd="{{ $country->ISDCode }}"
-                                                            surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                            {{-- Check if the session country code matches the option country code --}}
-                                                            @if ($country->CountCode == $sessionSysCountryCode) selected @endif>
+                                                            surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}">
                                                             {{ $country->CountryName }}
                                                         </option>
                                                     @empty
@@ -197,16 +192,15 @@
                                                 </select>
 
                                                 {{-- Hidden input for non-Import shipment types --}}
-                                                @if ($shipmentConfig['ServiceType'] != 'Import')
+                                                {{-- @if ($shipmentConfig['ServiceType'] != 'Import')
                                                     <input type="hidden" name="shipFromCountryOrTerritory"
-                                                        id="shipFromCountryOrTerritoryHidden"
-                                                        value="{{ $sessionSysCountryCode }}">
-                                                @endif
+                                                        id="shipFromCountryOrTerritoryHidden" value="">
+                                                @endif --}}
 
                                                 <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                                     value="{{ old('shipFromCountryId') }}">
                                                 <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                                    value="{{ old('shipFromCountryCode', $sessionSysCountryCode) }}">
+                                                    value="{{ old('shipFromCountryCode') }}">
 
                                                 <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
 
@@ -312,8 +306,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -451,56 +445,46 @@
                                 <div id="shipToCountryOrTerritoryCol">
                                     <div class="">
                                         {{-- TODO: make kenya mandatory for Local --}}
-                                        <label for="shipToCountryOrTerritory">Country or Territory
-                                            <span style="color: red">*</span>
-                                        </label>
-
-                                        @php
-                                            $isLocalOrImport = in_array($shipmentConfig['ServiceType'], [
-                                                'Local',
-                                                'LocalD',
-                                                'Import',
-                                            ]);
-                                            $sessionOfficeMappings = Session::get('UserOfficeMappings'); // Fetch office mappings from session
-                                            $sessionSysCountryCode = Session::get('SysCountryCode'); // Get SysCountryCode from session
-                                        @endphp
-
+                                        <label for="shipToCountryOrTerritory">Country or Territory<span
+                                                style="color: red">*</span></label>
+                                        {{-- {{dd($countries)}} --}}
                                         <select
                                             class="form-control form-control-sm @error('shipToCountryOrTerritory') is-invalid @enderror p-1"
                                             name="shipToCountryOrTerritory" id="shipToCountryOrTerritory"
-                                            aria-label="Ship To Country or Territory" {{-- Disable the dropdown when it's Local, LocalD, or Import --}}>
+                                            aria-label="Ship From Country or Territory"
+                                            @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD') readonly="readonly"
+                                        disabled @endif>
                                             <option value="" selected disabled>Select Country or Territory</option>
-
-
-                                            {{-- If the service type is not Local or Import, use the list of countries --}}
                                             @forelse ($countries as $country)
-                                                <option value="{{ $country->CountryName }}" id="{{ $country->CountryID }}"
-                                                    code="{{ $country->CountCode }}" isd="{{ $country->ISDCode }}"
-                                                    surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                    {{-- Retain old value if the form is re-submitted --}} @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
-                                                    {{ $country->CountryName }}
-                                                </option>
+                                                @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
+                                                    <option value="{{ $country->CountryName }}"
+                                                        id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
+                                                        isd="{{ $country->ISDCode }}"
+                                                        surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                        @if ($country->CountCode == 'KE') selected @endif>
+                                                        {{ $country->CountryName }}</option>
+                                                @else
+                                                    <option value="{{ $country->CountryName }}"
+                                                        id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
+                                                        isd="{{ $country->ISDCode }}"
+                                                        surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                        @if (old('shipToCountryOrTerritory') == $country->CountryName) selected @endif>
+                                                        {{ $country->CountryName }}</option>
+                                                @endif
                                             @empty
                                                 <option value="" disabled>No Country Data</option>
                                             @endforelse
-
                                         </select>
-
-                                        {{-- Hidden input to store country value when the dropdown is disabled --}}
-                                        @if ($isLocalOrImport)
+                                        @if ($shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD')
                                             <input type="hidden" name="shipToCountryOrTerritory"
-                                                id="shipToCountryOrTerritoryHidden"
-                                                value="{{ old('shipToCountryOrTerritory', $sessionSysCountryCode) }}">
+                                                id="shipToCountryOrTerritoryHidden">
                                         @endif
-
-                                        {{-- Hidden fields to store additional data --}}
                                         <input type="hidden" name="shipToCountryID" id="shipToCountryID"
                                             value="{{ old('shipToCountryID') }}">
                                         <input type="hidden" name="shipToCountryCode" id="shipToCountryCode"
                                             value="{{ old('shipToCountryCode') }}">
 
                                         <span id="msg_ship_to_country_territory" class="text-danger text-sm"></span>
-
                                         @error('shipToCountryOrTerritory')
                                             <span class="invalid-feedback">
                                                 <strong>{{ $message }}</strong>
