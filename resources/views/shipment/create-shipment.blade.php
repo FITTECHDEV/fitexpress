@@ -312,8 +312,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1420,6 +1420,14 @@
                 // $("#paymentMethod").prop("disabled", true);
                 // $("#transactionID").prop("disabled", true);
             }
+
+            let submitToServiceProviderCheckbox = document.getElementById('submitToServiceProvider');
+
+            // Check if the service type is 'Import' and uncheck the checkbox
+            if (ServiceType === 'Import') {
+                submitToServiceProviderCheckbox.checked = false;
+            }
+
             let searchResults = [];
 
             $("#searchCompanyNameButton").on('click', function() {
