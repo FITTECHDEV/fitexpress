@@ -514,8 +514,6 @@ class ShipmentController extends Controller
                     $sp_id = $request->ServiceProviderID;
                     // $sp_code = $request->ServiceProviderCode;
                     $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
-
-                    
                 } elseif (empty($sp_id) && empty($sp_code) && $service_type === 'Import') {
                     // $sp_id = (string) Str::uuid();
                     // $sp_code = 'none';
@@ -2001,34 +1999,15 @@ class ShipmentController extends Controller
                 "shipmentType" => "",
                 "ServiceLevel" => "",
             ]);
-            // manual validation state and province
-            //            $validator = Validator::make($request->input(), [
-            //                'shipToProvinceState' => Rule::requiredIf(function () use ($request) {
-            //                    return ($request->shipToCountryCode == 'CA') || ($request->shipToCountryCode == 'IN') || ($request->shipToCountryCode == 'US');
-            //                }),
-            //                'shipFromProvinceState' => Rule::requiredIf(function () use ($request) {
-            //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            //                }),
-            //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-            //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            //                }),
-            //                'shipToPostalZipCode' => Rule::requiredIf(function () use ($request) {
-            //                    return ($request->shipFromCountryCode == 'CA') || ($request->shipFromCountryCode == 'IN') || ($request->shipFromCountryCode == 'US');
-            //                }),
-            //            ]);
-            //            if ($validator->fails()) {
-            //                return redirect()->back()
-            //                    ->withErrors($validator)
-            //                    ->withInput();
-            //            }
         }
 
         $packageSummary = json_decode($request->packageSummary)[0];
         $packages = json_decode($request->packages);
-
+        // dd($request->all(), $packageSummary, $packages);
         try {
             $full_name = $authUser->FirstName . " " . $authUser->LastName;
             DB::beginTransaction();
+
             //* update shipment
             FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                 'OfficeCode' => $authUser->OfficeCode,
@@ -2191,14 +2170,18 @@ class ShipmentController extends Controller
                     'ReferenceNo' => $request->shipToPhoneNumber,
                     'LastModifiedBy' => $full_name,
                 ]);
-            //dd($request->serviceClass, $request->all());
+            // dd($request->serviceClass, $request->all());
 
             $data = [];
             $data['ClientCode'] = $request->shippersAccountNumber;
             $data['OriginCountry'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipFromProvinceStateCode : $request->shipFromCountryCode;
             $data['DestCountryCode'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? $request->shipToProvinceStateCode : $request->shipToCountryCode;
             $data['ServiceClass'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'ExpSaverO' : $request->serviceClass; //
-            $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
+            // $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
+            $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export')
+                ? 'Export'
+                : (ucfirst($request->serviceType) == 'Import' ? 'Import' : 'Local');
+
             $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue;
             $data['DeclaredValueCurr'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD';
@@ -2209,6 +2192,7 @@ class ShipmentController extends Controller
             $data['surchargeType'] = ($request->surchargeType) ?? 'RAS';
             $data['PackageType'] = $request->packageTypeName;
 
+            // dd($data);
             // Revenue
             // Get the JsonResponse from your method
             $payment_details_response = $this->getFITExpressRate($data);
@@ -2220,8 +2204,10 @@ class ShipmentController extends Controller
 
             $sp_id = $request->ServiceProviderID;
 
-            $sp_code = $request->spchangePreferredProviderCode;
+            // $sp_code = $request->spchangePreferredProviderCode;
 
+            $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
+            $service_type = $request->serviceType;
 
             if (!empty($request->spchangePreferredProviderCode) && !empty($request->ServiceProviderID)) {
                 //  save the initial sp
@@ -2241,7 +2227,13 @@ class ShipmentController extends Controller
                 ]);
 
                 $sp_id = $request->ServiceProviderID;
-                $sp_code = $request->spchangePreferredProviderCode;
+                // $sp_code = $request->spchangePreferredProviderCode;
+                $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
+            } elseif (empty($sp_id) && empty($sp_code) && $service_type === 'Import') {
+
+                $sp_id = $request->ServiceProviderID;
+                // $sp_code = $request->ServiceProviderCode;
+                $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
             }
 
             FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
@@ -2271,11 +2263,6 @@ class ShipmentController extends Controller
                 'INSAmt' => $payment_details[0]['INS'] ?? null,
                 'INSBaseExRate' => $payment_details[0]['INSBe'] ?? null,
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
-                // FIXME : add searcharge test
-                // 'SURAmt' => $payment_details[0]->Surcharge,
-                // 'SURRate' => $payment_details[0]->SurchargeRate,
-                // 'SURQty' => $payment_details[0]->SurchargeQty,
-                // 'SURBaseAmt' => $payment_details[0]->SurchargeBase,
                 'SURBaseExRate' => (float) $payment_details[0]['ExRate'],
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
@@ -2291,43 +2278,6 @@ class ShipmentController extends Controller
                 'CreatedBy' => $full_name,
             ]);
 
-            //cost
-            // $data['ChargeType'] = 'Cost';
-            // $payment_details = $this->getFITExpressRate($data);
-
-            // dd('Cost', $data, $payment_details);
-            // FIT_ExpressPaymentDetail::where('ExpressShipmentInfoID', $shipment)->update([
-            //     "FRTAPQty" => $payment_details[0]->Freight_Qty ?? null,
-            //     "FRTAPRate" => $payment_details[0]->Freight_Rate ?? null,
-            //     "FRTAPAmt" => $payment_details[0]->Freight ?? null,
-            //     "FRTAPDiscountPercentage" => null,
-            //     "FRTAPDisAmount" => null,
-            //     "FRTAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
-            //     "FRTAPBaseAmt" => $payment_details[0]->Freight_In_Base ?? null,
-
-            //     "FSCAPQty" => $payment_details[0]->FSC_Qty ?? null,
-            //     "FSCAPRate" => $payment_details[0]->FSC_rate ?? null,
-
-            //     "FSCAPAmt" => $payment_details[0]->FSC_Amt ?? null,
-
-            //     "FSCAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
-            //     "FSCAPBaseAmt" => $payment_details[0]->FSC_In_Base ?? null,
-            //     "INSAPQty" => $payment_details[0]->INS_Qty ?? null,
-
-            //     "INSAPRate" => $payment_details[0]->INS_Rate ?? null,
-            //     // FIXME:
-
-            //     "INSAPAmt" => $payment_details[0]->InS_Amt ?? null,
-            //     "INSAPBaseExRate" => $payment_details[0]->Ex_Rate ?? null,
-            //     "INSAPBaseAmt" => $payment_details[0]->INS_Base_Amt ?? null,
-            //     // FIXME : add searcharge test
-            //     'SURAPAmt' => $payment_details[0]->Surcharge,
-            //     'SURAPRate' => $payment_details[0]->SurchargeRate,
-            //     'SURAPQty' => $payment_details[0]->SurchargeQty,
-            //     'SURAPBaseAmt' => $payment_details[0]->SurchargeBase,
-            //     'SURAPBaseExRate' => (float) $payment_details[0]->Ex_Rate,
-            //     "LastModifiedBy" => $full_name,
-            // ]);
             DB::commit();
         } catch (QueryException $e) {
             Log::warning($e->getMessage());
