@@ -174,7 +174,7 @@
                                                         id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                         isd="{{ $country->ISDCode }}"
                                                         surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                        @if (old('shipFromCountryOrTerritory', $ship_to_party_details->Country) == $country->CountryName) selected @endif>
+                                                        @if (old('shipFromCountryOrTerritory', $ship_from_party_details->Country) == $country->CountryName) selected @endif>
                                                         {{ $country->CountryName }}
                                                     </option>
                                                 @empty
@@ -184,9 +184,10 @@
 
 
                                             <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
-                                                value="{{ old('shipFromCountryId') }}">
+                                                value="{{ old('shipFromoCountryId', $ship_from_party_details->CountryID) }}">
+
                                             <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
-                                                value="{{ old('shipFromCountryCode') }}">
+                                                value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
 
                                             <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
 
@@ -288,11 +289,11 @@
                             <div class="form-group row">
                                 <div class="col-md-4">
                                     <label for="shipFromPhoneNumberCode">Code</label>
-                                    {{-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode"
-                                    id="shipFromPhoneNumberCode"></select> --}}
-                                    <input type="text" class="form-control form-control-sm"
+                                    <select class="form-control form-control-sm" name="shipFromPhoneNumberCode"
+                                    id="shipFromPhoneNumberCode"></select>
+                                    {{-- <input type="text" class="form-control form-control-sm"
                                         value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
-                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true">
+                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
                                 </div>
                                 <div class="col-md-8">
                                     <label for="shipFromPhoneNumber">Phone Number <span
@@ -451,8 +452,7 @@
                                                 <option value="{{ $country->CountryName }}"
                                                     id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
-                                                    surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
-                                                    @if ($country->CountCode == 'KE') selected @endif>
+                                                    surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}">
                                                     {{ $country->CountryName }}</option>
                                             @else
                                                 <option value="{{ $country->CountryName }}"

@@ -47,14 +47,14 @@ function addPackage() {
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolume: parseFloat(
                 parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val()) || 0
+                parseFloat($("#packageWidth").val()) *
+                parseFloat($("#packageLength").val()) || 0
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolumeWeight:
                 parseFloat(
                     parseFloat($("#packageHeight").val()) *
-                        parseFloat($("#packageWidth").val()) *
-                        parseFloat($("#packageLength").val()) || 0
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val()) || 0
                 ).toFixed(2) / 5000, // Provide a default value (0) if NaN
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -126,14 +126,14 @@ function updatePackage(pkg_array_id) {
             ).toFixed(2),
             packageVolume: Number(
                 parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val())
+                parseFloat($("#packageWidth").val()) *
+                parseFloat($("#packageLength").val())
             ).toFixed(2),
             packageVolumeWeight:
                 Number(
                     parseFloat($("#packageHeight").val()) *
-                        parseFloat($("#packageWidth").val()) *
-                        parseFloat($("#packageLength").val())
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val())
                 ).toFixed(2) / 5000,
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -754,11 +754,27 @@ function play() {
     audio.play();
 }
 
-/*get selected shipfrom country
-    let shipFromCountryOrTerritoryoption = $('#shipFromCountryOrTerritory option:selected');*/
-/*Assign the isd to the code option
-        $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
-    */
+// // /*get selected shipfrom country
+//     let shipFromCountryOrTerritoryoption = $('#shipFromCountryOrTerritory option:selected');
+// // /*Assign the isd to the code option
+//         $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
+
+// Listen for changes in the Ship From Country or Territory dropdown
+$('#shipFromCountryOrTerritory').change(function () {
+    // Get the selected option from Ship From Country or Territory
+    let shipFromCountryOrTerritoryOption = $('#shipFromCountryOrTerritory option:selected');
+
+    // Extract the ISD code and country code from the selected option
+    let isdCode = shipFromCountryOrTerritoryOption.attr('isd');
+    let countryCode = shipFromCountryOrTerritoryOption.attr('code');
+
+    // Clear the existing options in Ship From Phone Number Code dropdown
+    $('#shipFromPhoneNumberCode').empty();
+
+    // Append the new option with the ISD code and country code
+    $('#shipFromPhoneNumberCode').append('<option value="' + isdCode + '" selected>' + isdCode + ' ' + countryCode + '</option>');
+});
+
 /*get selected shipto country*/
 let shipToCountryOrTerritoryoption = $(
     "#shipToCouantryOrTerritory option:selected"
@@ -876,10 +892,10 @@ function surchargeCheck(countrycode, zipcode) {
                         /*$('#surchargeTblRow').removeClass('d-none');*/
                         $("#areaTblSurcharge").html(
                             "<span>" +
-                                (response.type ?? "") +
-                                " " +
-                                response.remark +
-                                "</span>"
+                            (response.type ?? "") +
+                            " " +
+                            response.remark +
+                            "</span>"
                         );
                         $("#surchargeRequired").val(response.surcharge);
                         $("#surchargeType").val(response.type);
@@ -941,14 +957,14 @@ function setCountryPhoneCode(code) {
                 /*Append the list to the shipto selecte*/
                 $("#shipToPhoneNumberCode").append(
                     "<option value=" +
-                        element.ISDCode +
-                        " " +
-                        selected +
-                        ">" +
-                        element.ISDCode +
-                        " " +
-                        element.CountCode +
-                        "</option>"
+                    element.ISDCode +
+                    " " +
+                    selected +
+                    ">" +
+                    element.ISDCode +
+                    " " +
+                    element.CountCode +
+                    "</option>"
                 );
             });
         },
@@ -1352,12 +1368,12 @@ $.ajax({
         $.each(data, function (key, provider) {
             $("#serviceProviders").append(
                 '<option value="' +
-                    provider.Id +
-                    '" code="' +
-                    provider.Code +
-                    '">' +
-                    provider.Name +
-                    "</option>"
+                provider.Id +
+                '" code="' +
+                provider.Code +
+                '">' +
+                provider.Name +
+                "</option>"
             );
         });
 
@@ -2105,7 +2121,7 @@ $("#packageWeight").on("change", function () {
 /* Initialize the step Content event*/
 $("#smartwizard").on(
     "stepContent",
-    function (e, anchorObject, stepIndex, stepDirection) {}
+    function (e, anchorObject, stepIndex, stepDirection) { }
 );
 /* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
 
@@ -2374,10 +2390,10 @@ $("#shippersAccountNumber")
         },
     })
     .autocomplete("instance")._renderItem = function (ul, item) {
-    return $("<li>")
-        .append("<div>" + item.Code + " - " + item.Name + "</div>")
-        .appendTo(ul);
-};
+        return $("<li>")
+            .append("<div>" + item.Code + " - " + item.Name + "</div>")
+            .appendTo(ul);
+    };
 
 /*set currency*/
 $("#currency").val($("#declaredValueForCarriageCurr").val());

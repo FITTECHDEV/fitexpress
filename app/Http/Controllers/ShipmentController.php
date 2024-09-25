@@ -2263,7 +2263,7 @@ class ShipmentController extends Controller
                 'INSAmt' => $payment_details[0]['INS'] ?? null,
                 'INSBaseExRate' => $payment_details[0]['INSBe'] ?? null,
                 'INSBaseAmt' => $payment_details[0]->INS_Base_Amt ?? null,
-                'SURBaseExRate' => (float) $payment_details[0]['ExRate'],
+                // 'SURBaseExRate' => (float) $payment_details[0]['ExRate'],
                 'BillingCurrencyID' => $request->declaredValueForCarriageCurrID,
                 'BillingCurrencyCode' => $request->declaredValueForCarriageCurr,
                 'RoundoffBase' => $request->roundAmnt,

@@ -125,8 +125,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="shipFromCountryOrTerritory">Payment Terms<span
-                                                    style="color: red">*</span></label>
+                                            <label for="paymentTerms">Payment Terms<span style="color: red">*</span></label>
                                             <select name="paymentTerms" class="form-control form-control-sm p-1"
                                                 id="paymentTerms">
                                                 <option value="P/P" @if (old('paymentTerms') == 'P/P') selected @endif>
@@ -191,7 +190,7 @@
                                                     @endforelse
                                                 </select>
 
-                                                
+
                                                 <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
                                                     value="{{ old('shipFromCountryId') }}">
                                                 <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
@@ -297,12 +296,16 @@
                                 <div class="form-group row">
                                     <div class="col-md-4">
                                         <label for="shipFromPhoneNumberCode">Code</label>
-                                        <input type="text" class="form-control form-control-sm"
+                                        <select class="form-control form-control-sm" name="shipFromPhoneNumberCode"
+                                            id="shipFromPhoneNumberCode">
+                                            <option value="" disabled selected>Select Phone Code</option>
+                                        </select>
+                                        {{-- <input type="text" class="form-control form-control-sm"
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
-                                            id="shipFromPhoneNumberCode" readonly aria-readonly="true">
+                                            id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
