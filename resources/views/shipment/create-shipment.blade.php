@@ -1266,7 +1266,7 @@
         <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
     @endsection
     @section('scripts')
-        <script>
+        {{-- <script>
             document.getElementById('shipFromCountryOrTerritory').addEventListener('change', function() {
                 const selectedOption = this.options[this.selectedIndex];
 
@@ -1278,7 +1278,7 @@
                 document.getElementById('shipFromCountryId').value = countryId;
                 document.getElementById('shipFromCountryCode').value = countryCode;
             });
-        </script>
+        </script> --}}
         <script>
             window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
             window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;

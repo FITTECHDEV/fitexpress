@@ -1347,6 +1347,13 @@
                 $("#shipToProvinceStateCode").val($("#shipToProvinceState option:selected").attr('code'));
             });
         }
+
+        let submitToServiceProviderCheckbox = document.getElementById('submitToServiceProvider');
+
+        // Check if the service type is 'Import' and uncheck the checkbox
+        if (ServiceType === 'Import') {
+            submitToServiceProviderCheckbox.checked = false;
+        }
         /**
         Create UI*/
         createPackageUI(packages);

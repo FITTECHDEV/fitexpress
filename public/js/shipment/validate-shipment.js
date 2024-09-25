@@ -1573,6 +1573,20 @@ $("#smartwizard").on(
     }
 );
 
+document
+    .getElementById("shipFromCountryOrTerritory")
+    .addEventListener("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+
+        // Get id and code attributes from the selected option
+        const countryId = selectedOption.getAttribute("id");
+        const countryCode = selectedOption.getAttribute("code");
+
+        // Set hidden inputs with the selected option's values
+        document.getElementById("shipFromCountryId").value = countryId;
+        document.getElementById("shipFromCountryCode").value = countryCode;
+    });
+
 /*Validate step one*/
 function validateStepOne(step = null) {
     /*Variable declaration*/
