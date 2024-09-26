@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\AramexController;
 use App\Http\Controllers\DataTablesController;
 use App\Http\Controllers\MpesaController;
@@ -55,10 +56,32 @@ Route::get('/track', function () {
 });
 Auth::routes(['register' => false]);
 
+// Route::get('cache', function () {
+//     app()->make(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+//     return redirect('/login');
+// });
+
+Route::get('/login', function () {
+    // if (config('app.env') == 'Local'){
+    //     return view('auth.login');
+    // }
+    return view('auth.azure.login');
+    // return redirect('/login/azure');
+})->name('login');
+
 Route::get('cache', function () {
     app()->make(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
-    return redirect('/login');
+    return redirect('/login/azure');
 });
+
+Route::get('/login/azure', [\App\Http\Middleware\AppAzure::class, 'azure'])
+    ->name('azure.login');
+
+Route::get('/login/azurecallback', [\App\Http\Middleware\AppAzure::class, 'azurecallback'])
+    ->name('azure.callback');
+
+Route::get('/logout/azure', [\App\Http\Middleware\AppAzure::class, 'azurelogout'])
+    ->name('azure.logout');
 
 Route::get('/', [App\Http\Controllers\ShipmentController::class, 'index'])->name('home');
 Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->middleware('IsActive');
@@ -81,14 +104,13 @@ Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'send
 Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('profile');
 
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
-Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);
-;
+Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);;
 Route::get('/scm-dashboard', [SCMController::class, 'index'])->name('scm_dashboard')->middleware(['auth', 'signed']);
 Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_data')->middleware(['auth']);
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 
-Route::get('/bill/{id}', [SCMController::class, 'bill'])->middleware(['auth', 'web','signed'])->name('bill');
+Route::get('/bill/{id}', [SCMController::class, 'bill'])->middleware(['auth', 'web', 'signed'])->name('bill');
 Route::post('/push-scm/{id}', [SCMController::class, 'pushSCM'])->middleware(['auth', 'web'])->name('push-scm');
 
 /**
@@ -144,7 +166,6 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
         ]);
 
     return redirect()->back();
-
 })->name('push-charges')->middleware(['auth', 'signed']);
 /**
  * Manually push documents to SCM
@@ -205,8 +226,8 @@ Route::get('/download-xml/{xmlID}', function ($xmlID) {
         return response()->streamDownload(
             function () use ($xml_string) {
                 echo $xml_string;
-            }
-            , $xml_db_string->ReferenceNo . '-uploaded.xml'
+            },
+            $xml_db_string->ReferenceNo . '-uploaded.xml'
         );
     } else {
         Alert::info('Resource Not Found');
@@ -222,18 +243,18 @@ Route::group(['middleware' => 'auth'], function () {
             $countries = Cache::rememberForever(
                 'countryList',
                 function () {
-                        return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
+                    return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50)
             Exec sp_CountryList @Filter = ?', ['']);
-                    }
+                }
             );
 
             $locations = Cache::rememberForever(
                 'locationsList',
                 function () {
-                        return DB::select('SET NOCOUNT ON;
+                    return DB::select('SET NOCOUNT ON;
             Declare  @Filter as Varchar(50)
             Exec sp_LocalLocationList @Filter = ?', ['']);
-                    }
+                }
             );
 
             return view('shipment.calculator', compact('countries', 'locations'));
@@ -248,18 +269,18 @@ Route::group(['middleware' => 'auth'], function () {
             return DB::select('SET NOCOUNT ON; Declare  @Filter as Varchar(50) Exec sp_CountryList @Filter = ?', ['']);
         }
     );
-    Route::get('settings/users', [SettingsController::class, 'usersSettings']);// load settings view
+    Route::get('settings/users', [SettingsController::class, 'usersSettings']); // load settings view
 
-    Route::get('rates', [RateController::class, 'index'])->name('rates.index');// load rates view
+    Route::get('rates', [RateController::class, 'index'])->name('rates.index'); // load rates view
     Route::get('/getFSCRates/{filter}/{variant}', [RateController::class, 'getFSCRates'])->name('getFSCRates');
-    Route::post('rate/{rateID}', [RateController::class, 'getRate'])->name('rates.getRate');// load rates view
+    Route::post('rate/{rateID}', [RateController::class, 'getRate'])->name('rates.getRate'); // load rates view
     Route::get('rate/get-model-data', [RateController::class, 'modelData'])->name('rates.modelData');
     Route::post('rate', [RateController::class, 'store'])->name('rates.store');
     Route::post('get-min-date', [RateController::class, 'getMinDate'])->name('rates.getMinDate');
 
     Route::resource('settings', SettingsController::class);
 
-//     Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
+    //     Route::get('log-viewer', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
 
     Route::get(
         '/azure/{subDir}/{fileName}',
@@ -782,7 +803,6 @@ Route::get('aramex-json', function () {
         'consignee_reference' => null
 
     ]));
-
 });
 
 Route::get('/download-upload-aramex', function () {
@@ -1255,22 +1275,22 @@ Route::get('shipment_test', function () {
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         }
     )->join(
-            'FIT_ExpressPartyDetails AS ST',
-            function ($shipToJoin) {
-                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-            }
-        )->join(
-            'FIT_ExpressPaymentDetails AS PD',
-            function ($paymentDetailsJoin) {
-                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-            }
-        )->join(
-            'FIT_ExpressProductDetails AS PRD',
-            function ($productDetailsJoin) {
-                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-            }
-        )
+        'FIT_ExpressPartyDetails AS ST',
+        function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        }
+    )->join(
+        'FIT_ExpressPaymentDetails AS PD',
+        function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        }
+    )->join(
+        'FIT_ExpressProductDetails AS PRD',
+        function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        }
+    )
         ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1642,8 +1662,8 @@ Route::get('/localreceipt', function () {
     // $key = 200;
     // for ($i = 0; $i < 400; $i++) {
 
-        // abort(404);
-        $shipmentID = 'D61DB4A3-0EBB-4471-85E0-FB1CD4BF230C';
+    // abort(404);
+    $shipmentID = 'D61DB4A3-0EBB-4471-85E0-FB1CD4BF230C';
 
     $shipment = FIT_ExpressShipmentInfo::join(
         'FIT_ExpressPartyDetails AS SF',
@@ -1652,22 +1672,22 @@ Route::get('/localreceipt', function () {
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         }
     )->join(
-            'FIT_ExpressPartyDetails AS ST',
-            function ($shipToJoin) {
-                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-            }
-        )->join(
-            'FIT_ExpressPaymentDetails AS PD',
-            function ($paymentDetailsJoin) {
-                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-            }
-        )->join(
-            'FIT_ExpressProductDetails AS PRD',
-            function ($productDetailsJoin) {
-                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-            }
-        )
+        'FIT_ExpressPartyDetails AS ST',
+        function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        }
+    )->join(
+        'FIT_ExpressPaymentDetails AS PD',
+        function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        }
+    )->join(
+        'FIT_ExpressProductDetails AS PRD',
+        function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        }
+    )
         ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -2182,32 +2202,32 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
         'countries',
         function () {
 
-//            $data = Aramex::createPickup([
-//                'name' => 'MyName',
-//                'cell_phone' => '+123123123',
-//                'phone' => '+123123123',
-//                'email' => 'myEmail@gmail.com',
-//                'city' => 'New York',
-//                'country_code' => 'US',
-//                'zip_code'=> 10001,
-//                'line1' => 'The line1 Details',
-//                'line2' => 'The line2 Details',
-//                'line3' => 'The line2 Details',
-//                'pickup_date' => time() + 45000,
-//                'ready_time' => time()  + 43000,
-//                'last_pickup_time' => time() +  45000,
-//                'closing_time' => time()  + 45000,
-//                'status' => 'Ready',
-//                'pickup_location' => 'some location',
-//                'weight' => 123,
-//                'volume' => 1
-//            ]);
-//
-//            // extracting GUID
-//            if (!$data->error)
-//                $guid = $data->pickupGUID;
+            //            $data = Aramex::createPickup([
+            //                'name' => 'MyName',
+            //                'cell_phone' => '+123123123',
+            //                'phone' => '+123123123',
+            //                'email' => 'myEmail@gmail.com',
+            //                'city' => 'New York',
+            //                'country_code' => 'US',
+            //                'zip_code'=> 10001,
+            //                'line1' => 'The line1 Details',
+            //                'line2' => 'The line2 Details',
+            //                'line3' => 'The line2 Details',
+            //                'pickup_date' => time() + 45000,
+            //                'ready_time' => time()  + 43000,
+            //                'last_pickup_time' => time() +  45000,
+            //                'closing_time' => time()  + 45000,
+            //                'status' => 'Ready',
+            //                'pickup_location' => 'some location',
+            //                'weight' => 123,
+            //                'volume' => 1
+            //            ]);
+            //
+            //            // extracting GUID
+            //            if (!$data->error)
+            //                $guid = $data->pickupGUID;
 
-//            dd($data);
+            //            dd($data);
 
             $callResponse = Aramex::createShipment([
                 'shipper' => [
@@ -2238,12 +2258,12 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
                 'due_date' => time() + 60000,
                 'comments' => 'No Comment',
                 'pickup_location' => 'at reception',
-                 'pickup_guid' => null,
+                'pickup_guid' => null,
                 'weight' => 1,
                 'number_of_pieces' => 1,
                 'description' => 'Goods Description, like Boxes of flowers',
             ]);
-            dd( $callResponse);
+            dd($callResponse);
 
             // $data = Aramex::fetchCountries($countryCode);
             // Or
@@ -2279,7 +2299,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
         'calculate-rate',
         function () {
 
-//            dd(phpinfo());
+            //            dd(phpinfo());
             $originAddress = [
                 'line1' => 'Test string',
                 'city' => 'Amman',
@@ -2356,7 +2376,6 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
                 $guid = $data->pickupGUID;
             else
                 dd($data->errors);
-
         }
     );
 
@@ -2407,8 +2426,6 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
                         }', true);
                 // dd($shipme);
                 $callResponse = Aramex::createShipment($shipme);
-
-
             } catch (Exception $ex) {
                 return [false, $ex->getMessage()];
             }
@@ -2424,7 +2441,6 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
                 // extract your data here, for example
                 $shipmentId = $callResponse->Shipments->ProcessedShipment->ID;
                 $labelUrl = $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL;
-
             }
         }
     );
