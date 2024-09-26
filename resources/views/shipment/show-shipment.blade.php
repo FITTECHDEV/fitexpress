@@ -186,7 +186,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="form-group">
+                                    {{-- <div class="form-group">
                                         <label for="shipFromCountryOrTerritory">Country or Territory</label>
                                         <input type="text" name="shipFromCountryOrTerritory"
                                             class="form-control form-control-sm"
@@ -202,6 +202,49 @@
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
+                                    </div> --}}
+                                    <div id="shipFromCountryOrTerritoryCol">
+                                        <div>
+                                            <label for="shipFromCountryOrTerritory">Country or Territory
+                                                <span style="color: red">*</span>
+                                            </label>
+
+                                            <select
+                                                class="form-control form-control-sm @error('shipFromCountryOrTerritory') is-invalid @enderror p-1"
+                                                name="shipFromCountryOrTerritory" id="shipFromCountryOrTerritory"
+                                                aria-label="Ship From Country or Territory"
+                                                @if ($shipmentConfig['ServiceType'] != 'Import')  @endif>
+                                                <option value="" selected disabled>Select Country or Territory
+                                                </option>
+
+                                                @forelse ($countries as $country)
+                                                    <option value="{{ old('shipFromCountry', $country->CountryName) }}"
+                                                        id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
+                                                        isd="{{ $country->ISDCode }}"
+                                                        surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                        @if (old('shipFromCountryOrTerritory', $ship_from_party_details->Country) == $country->CountryName) selected @endif>
+                                                        {{ $country->CountryName }}
+                                                    </option>
+                                                @empty
+                                                    <option value="" disabled>No Country Data</option>
+                                                @endforelse
+                                            </select>
+
+
+                                            <input type="hidden" name="shipFromCountryId" id="shipFromCountryId"
+                                                value="{{ old('shipFromoCountryId', $ship_from_party_details->CountryID) }}">
+
+                                            <input type="hidden" name="shipFromCountryCode" id="shipFromCountryCode"
+                                                value="{{ old('shipFromCountryCode', $ship_from_party_details->CountryCode) }}">
+
+                                            <span id="msg_ship_from_country_territory" class="text-danger text-sm"></span>
+
+                                            @error('shipFromCountryOrTerritory')
+                                                <span class="invalid-feedback">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -297,9 +340,13 @@
                                     {{-- <input type="text" class="form-control form-control-sm"
                                     value="{{ old('shipFromPhoneNumberCode', $ship_from_party_details->ContactPhoneNoCode) }}">
                                 --}}
-                                    <input type="text" class="form-control form-control-sm"
+                                    {{-- <input type="text" class="form-control form-control-sm"
                                         value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
-                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true">
+                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
+                                    <select class="form-control form-control-sm" name="shipFromPhoneNumberCode"
+                                        id="shipFromPhoneNumberCode">
+                                        <option value="" disabled selected>Select Phone Code</option>
+                                    </select>
                                 </div>
                                 <div class="col-md-8">
                                     <label for="shipFromPhoneNumber">Phone Number </label>
@@ -732,7 +779,7 @@
                                         {{ $payment_details->SURAmt > 0
                                             ? 'Surcharge Applicable'
                                             : 'Surcharge Not
-                                                                            Applicable' }}
+                                                                                                                                                                                                    Applicable' }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -1224,12 +1271,12 @@
                                 alert(response.message)
                             }
                             console.log(
-                            'File uploaded successfully'); // Handle success response
+                                'File uploaded successfully'); // Handle success response
                         },
                         error: function(jqXHR, textStatus, errorMessage) {
                             $('#upload').attr('disabled', false).html('Upload File');
                             console.log('File upload failed: ' +
-                            errorMessage); // Handle error response
+                                errorMessage); // Handle error response
                         }
                     });
                 }
@@ -1293,7 +1340,7 @@
                             data.serviceProviderCode =
                                 `{{ $shipment_package->ServiceProviderCode }}`;
                             data.senderCountryCode =
-                            `{{ $ship_from_party_details->CountryCode }}`;
+                                `{{ $ship_from_party_details->CountryCode }}`;
                             data._token = "{{ csrf_token() }}";
 
                             $('.overlay').toggle('show');
@@ -1428,7 +1475,7 @@
             /*Disable all inputs*/
             $("form :input").not(
                 "[name=shipmentID],[name=upload],[name=file],[name=name],[name=next],[name=cancelReason], [name=previous], [name=emailAddresses], [name=sendMail], [name=closeModal]"
-                ).prop(
+            ).prop(
                 "disabled", true);
             $("#emilAddressess_tag").prop('disabled', false);
             $("#name").prop('disabled', false);

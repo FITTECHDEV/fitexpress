@@ -290,7 +290,9 @@
                                 <div class="col-md-4">
                                     <label for="shipFromPhoneNumberCode">Code</label>
                                     <select class="form-control form-control-sm" name="shipFromPhoneNumberCode"
-                                    id="shipFromPhoneNumberCode"></select>
+                                        id="shipFromPhoneNumberCode">
+                                        <option value="" disabled selected>Select Phone Code</option>
+                                    </select>
                                     {{-- <input type="text" class="form-control form-control-sm"
                                         value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                         id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
