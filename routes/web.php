@@ -62,9 +62,9 @@ Auth::routes(['register' => false]);
 // });
 
 Route::get('/login', function () {
-    // if (config('app.env') == 'Local'){
-    //     return view('auth.login');
-    // }
+    if (config('app.env') == 'Local'){
+        return view('auth.login');
+    }
     return view('auth.azure.login');
     // return redirect('/login/azure');
 })->name('login');
