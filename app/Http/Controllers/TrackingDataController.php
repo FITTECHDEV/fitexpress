@@ -26,7 +26,7 @@ class TrackingDataController extends Controller
     {
         $results = DB::select("
         SELECT *
-        FROM [FITSCM].[dbo].[fn_ShipmentTracking](?, ?)
+        FROM [FITSCMUAT].[dbo].[fn_ShipmentTracking](?, ?)
         ORDER BY Seq ASC
     ", [$trackType, $trackNo]);
 

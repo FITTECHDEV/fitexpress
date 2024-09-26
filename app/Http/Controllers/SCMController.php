@@ -167,7 +167,7 @@ class SCMController extends Controller
                     @Remark VARCHAR(100),
                     @JsonQuery NVARCHAR(MAX);
 
-            EXEC [FITSCM].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
+            EXEC [FITSCMUAT].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
 
             SELECT @Status AS Status, @Remark AS Remark, @JsonQuery AS JsonQuery;
         ', [
