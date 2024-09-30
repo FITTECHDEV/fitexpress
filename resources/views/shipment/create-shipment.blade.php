@@ -304,8 +304,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1024,58 +1024,65 @@
                             readonly>
 
                         <div class="row shadow-sm p-3 bg-body rounded bg-white m-2">
-
                             <table class="table table-striped table-hover table-sm mb-1">
-                                <tr>
-                                    <th>Payment Term</th>
-                                    <td id="paymentTermsTblDisp"></td>
-                                    <th>Shipment Type</th>
-                                    <td id="shipmentTblDisp"></td>
-                                    <th></th>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <th>Destination Country:Zone</th>
-                                    <td>
-                                        <span id="destinationCountryTblDisp"></span> :
-                                        <span id="zoneTblDisp"></span>
-                                    </td>
-                                    <th>Chargeable Weight</th>
-                                    <td id="chgWeightTblDisp"></td>
-                                    <td>
-                                        <label for="submitToServiceProvider">Submit to Service Provider: </label>
-                                        <input type="checkbox" id="submitToServiceProvider" name="submitToServiceProvider"
-                                            checked="true"
-                                            @cannot('bypass-sp-submission') readonly="true" onclick="return false;" @endcan>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Area Surcharge</th>
-                                    <td id="areaTblSurcharge"></td>
-                                    <th>Declared Value</th>
-                                    <td id="declaredValueTblDisp"></td>
-                                    <th>Insurance Required</th>
-                                    <td id="insuranceRequiredTblDisp"></td>
-                                </tr>
-                                <tr>
-                                    <th>Waybill ID</th>
-                                    <td colspan="5">
-                                        @canany(['create-local-waybill', 'create-import-waybill'])
-                                            @if (
-                                                ($shipmentConfig['ServiceType'] == 'Local' && auth()->user()->can('create-local-waybill')) ||
-                                                    ($shipmentConfig['ServiceType'] == 'Import' && auth()->user()->can('create-import-waybill')) ||
-                                                    isset($shipmentConfig['waybillNo']))
-                                                <input type="text" class="form-control form-control-sm" id="waybillno"
-                                                    value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
-                                                    name="waybillno" readonly="true">
-                                            @endif
-                                        @endcanany
-                                    </td>
-                                </tr>
-                            </table>
+                                <tbody>
+                                    <!-- Payment and Shipment Type Row -->
+                                    <tr>
+                                        <th>Payment Term</th>
+                                        <td id="paymentTermsTblDisp"></td>
+                                        <th>Shipment Type</th>
+                                        <td id="shipmentTblDisp"></td>
+                                        <th></th>
+                                        <td></td>
+                                    </tr>
 
+                                    <!-- Destination and Chargeable Weight Row -->
+                                    <tr>
+                                        <th>Destination Country:Zone</th>
+                                        <td>
+                                            <span id="destinationCountryTblDisp"></span> :
+                                            <span id="zoneTblDisp"></span>
+                                        </td>
+                                        <th>Chargeable Weight</th>
+                                        <td id="chgWeightTblDisp"></td>
+                                        <td>
+                                            <label for="submitToServiceProvider">Submit to Service Provider:</label>
+                                            <input type="checkbox" id="submitToServiceProvider"
+                                                name="submitToServiceProvider" checked="true"
+                                                @cannot('bypass-sp-submission') readonly="true" onclick="return false;" @endcan>
+                                            </td>
+                                        </tr>
 
+                                        <!-- Surcharge and Declared Value Row -->
+                                        <tr>
+                                            <th>Area Surcharge</th>
+                                            <td id="areaTblSurcharge"></td>
+                                            <th>Declared Value</th>
+                                            <td id="declaredValueTblDisp"></td>
+                                            <th>Insurance Required</th>
+                                            <td id="insuranceRequiredTblDisp"></td>
+                                        </tr>
+
+                                        <!-- Waybill Row with Permissions -->
+                                        <tr>
+                                            <th>Waybill ID</th>
+                                            <td colspan="5">
+                                                @canany(['create-local-waybill', 'create-import-waybill'])
+                                                    @if (
+                                                        ($shipmentConfig['ServiceType'] == 'Local' && auth()->user()->can('create-local-waybill')) ||
+                                                            ($shipmentConfig['ServiceType'] == 'Import' && auth()->user()->can('create-import-waybill')) ||
+                                                            isset($shipmentConfig['waybillNo']))
+                                                        <input type="text" class="form-control form-control-sm" id="waybillno"
+                                                               value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
+                                                               name="waybillno" readonly="true">
+                                                    @endif
+                                                @endcanany
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                         </div>
+
                         <div class="row p-3 m-2">
                             <div class="col-md-6">
                                 <div class="shadow-sm bg-body rounded bg-white p-3">
@@ -1117,8 +1124,8 @@
                                                 <option value="M-Pesa" @if (old('paymentMethod') == 'M-Pesa') selected @endif>
                                                     M-Pesa</option>
                                                 <option value="Card" @if (old('paymentMethod') == 'Card') selected @endif>Card
-                                        </option>
-                                        </select>
+                                            </option>
+                                            </select>
                         </div>
                         <div class="col-md-12 d-flex">
                             <label for="transactionID" class="mr-2">Transaction ID</label>
