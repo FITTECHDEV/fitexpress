@@ -238,8 +238,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                        <span aria-hidden="true">&times;</span>
-                                                                    </button> -->
+                                                                            <span aria-hidden="true">&times;</span>
+                                                                        </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
@@ -287,8 +287,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                        <span aria-hidden="true">&times;</span>
-                                                                    </button> -->
+                                                                            <span aria-hidden="true">&times;</span>
+                                                                        </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="importManualWaybillForm">
@@ -812,7 +812,7 @@
             //Import Manual
             $('#proceedImport').click(function() {
                 let waybillno = $('#importManualWaybillNo').val();
-                const regex = /^KED\d*$/;
+                const regex = /^.{1,17}$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {
@@ -858,7 +858,6 @@
                         }
                     });
                 }
-
             });
 
             $('#close').click(function() {
