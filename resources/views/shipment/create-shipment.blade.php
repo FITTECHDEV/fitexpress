@@ -304,8 +304,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1026,12 +1026,11 @@
                         <div class="row shadow-sm p-3 bg-body rounded bg-white m-2">
 
                             <table class="table table-striped table-hover table-sm mb-1">
-
                                 <tr>
                                     <th>Payment Term</th>
                                     <td id="paymentTermsTblDisp"></td>
                                     <th>Shipment Type</th>
-                                    <td id="shipmentTblDisp"> </td>
+                                    <td id="shipmentTblDisp"></td>
                                     <th></th>
                                     <td></td>
                                 </tr>
@@ -1044,26 +1043,37 @@
                                     <th>Chargeable Weight</th>
                                     <td id="chgWeightTblDisp"></td>
                                     <td>
-                                        <label for="submitToServiceProvider">Submit to Service Provider : </label>
-                                        <input type="checkbox" class="" id="submitToServiceProvider"
-                                            name="submitToServiceProvider" checked="true"
-                                            @cannot('bypass-sp-submission')
-                                               readonly="true"
-                                           onclick="return false;"
-                                        @endcan>
+                                        <label for="submitToServiceProvider">Submit to Service Provider: </label>
+                                        <input type="checkbox" id="submitToServiceProvider" name="submitToServiceProvider"
+                                            checked="true"
+                                            @cannot('bypass-sp-submission') readonly="true" onclick="return false;" @endcan>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th>Area Surcharge</th>
                                     <td id="areaTblSurcharge"></td>
-
                                     <th>Declared Value</th>
                                     <td id="declaredValueTblDisp"></td>
                                     <th>Insurance Required</th>
                                     <td id="insuranceRequiredTblDisp"></td>
                                 </tr>
-
+                                <tr>
+                                    <th>Waybill ID</th>
+                                    <td colspan="5">
+                                        @canany(['create-local-waybill', 'create-import-waybill'])
+                                            @if (
+                                                ($shipmentConfig['ServiceType'] == 'Local' && auth()->user()->can('create-local-waybill')) ||
+                                                    ($shipmentConfig['ServiceType'] == 'Import' && auth()->user()->can('create-import-waybill')) ||
+                                                    isset($shipmentConfig['waybillNo']))
+                                                <input type="text" class="form-control form-control-sm" id="waybillno"
+                                                    value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
+                                                    name="waybillno" readonly="true">
+                                            @endif
+                                        @endcanany
+                                    </td>
+                                </tr>
                             </table>
+
 
                         </div>
                         <div class="row p-3 m-2">
