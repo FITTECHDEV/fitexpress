@@ -231,7 +231,8 @@ class ShipmentController extends Controller
 
             $request->validate([
                 // step one
-                "shippersAccountNumber" => "required",
+                // "shippersAccountNumber" => "required",
+                'shippersAccountNumber' => 'required_unless:serviceType,Import',
                 "shippersVATNo" => "",
                 "shipFromName" => "required|min:1|max:35|string",
                 "shipFromAttentionName" => "nullable|max:35|string",

@@ -1601,6 +1601,7 @@ document
         // Set hidden inputs with the selected option's values
         document.getElementById("shipFromCountryId").value = countryId;
         document.getElementById("shipFromCountryCode").value = countryCode;
+        populateCitites(countryCode);
     });
 
 /*Validate step one*/
@@ -1617,6 +1618,8 @@ function validateStepOne(step = null) {
     let shipFromPostalZipCodeVal = $("#shipFromPostalZipCode");
     let shipFromPhoneNumberVal = $("#shipFromPhoneNumber");
     let shipFromEmailVal = $("#shipFromEmail");
+
+    let serviceType = $("#serviceType").val();
 
     /*Ship from country or territory validation
         if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0) {
@@ -1657,10 +1660,21 @@ function validateStepOne(step = null) {
         /*$('#msg_ship_from_name').text('');*/
     }
 
-    if (shipFromAccountNo.val() == "") {
-        validation = false;
-        shippersAccountNumber.addClass("is-invalid");
+    // if (shipFromAccountNo.val() == "") {
+    //     validation = false;
+    //     shippersAccountNumber.addClass("is-invalid");
+    // } else {
+    //     shippersAccountNumber.removeClass("is-invalid");
+    // }
+    if (serviceType !== 'Import') { // Only validate ShipperAccountNumber when service type is not "Import"
+        if (shipFromAccountNo.val() == "") {
+            validation = false;
+            shippersAccountNumber.addClass("is-invalid");
+        } else {
+            shippersAccountNumber.removeClass("is-invalid");
+        }
     } else {
+        // If service type is "Import", remove any invalid class and don't validate ShipperAccountNumber
         shippersAccountNumber.removeClass("is-invalid");
     }
 
@@ -2123,28 +2137,28 @@ $("#smartwizard").on(
     "stepContent",
     function (e, anchorObject, stepIndex, stepDirection) { }
 );
-/* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
+//  console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));
 
 /*$('#shipFromCountryCode').val($('#shipFromCountryOrTerritory option:selected').attr('code'));
     $('#shipFromCountryId').val($('#shipFromCountryOrTerritory option:selected').attr('id'));*/
 
 /*Init country codes for required states and or provinces*/
 let requiredStateProvinceArray = ["CA", "US", "IN"];
-/* let shipFromCountryCode = $('#shipFromCountryOrTerritory option:selected').attr('code');*/
-/*ShipFrom Country on Change event*
+ let shipFromCountryCode = $('#shipFromCountryOrTerritory option:selected').attr('code');
+//ShipFrom Country on Change event
     $('#shipFromCountryOrTerritory').on('change', function () {
         shipFromCountryCode = $('#shipFromCountryOrTerritory option:selected').attr('code');
         let id = $('#shipFromCountryOrTerritory option:selected').attr('id');
-        /*Update code and id value*
+        /*Update code and id value*/
         $('#shipFromCountryCode').val(shipFromCountryCode);
         $('#shipFromCountryId').val(id);
-        /*Clear the province and postal Code*
+        /*Clear the province and postal Code*/
         $('#shipFromProvinceState').val('');
         $('#shipFromProvinceStateID').val('');
         $('#shipFromPostalZipCode').val('');
 
         if (jQuery.inArray(shipFromCountryCode, requiredStateProvinceArray) >= 0) {
-            /*show the required asteric on province/Status*
+            /*show the required asteric on province/Status*/
             toggleStateProvince($('#shipFromProvinceStateRequired'), $('#shipFromProvinceState'));
             toggleStateProvince($('#shipFromPostalZipCodeRequired'), $('#shipFromPostalZipCode'));
         } else {
@@ -2153,39 +2167,39 @@ let requiredStateProvinceArray = ["CA", "US", "IN"];
             $('#shipFromProvinceState').removeAttr('required');
             $('#shipFromPostalZipCode').removeAttr('required');
         }
-    });*/
+    });
 
 /*ShipTo Country on Change event*/
 $("#destinationCountryTblDisp").text(
     $("#shipToCountryOrTerritory option:selected").text()
 );
 
-/*find ship from cities in that county (CA, IN, US) and procinces*
-    $("#shipFromProvinceState").autocomplete({
-        source: function (request, response) {
-            return $.get("/get-province-state", {
-                'country_code': shipFromCountryCode,
-                'query': request.term,
-                "_token": "{{ csrf_token() }}",
-            }, function (data) {
-                response(data);
-            });
-        },
-        select: function (event, ui) {
-            /* Set selection
-            console.log(ui.item.label == null);*
-            $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*
-            $('#shipFromProvinceStateID').val(ui.item.value);
-            $('#shipFromProvinceStateCode').val(ui.item.code);
-            return false;
-        },
-        focus: function (event, ui) {
-            $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*
-            $('#shipFromProvinceStateID').val(ui.item.value);
-            $('#shipFromProvinceStateCode').val(ui.item.code);
-            return false;
-        },
-    });*/
+/*find ship from cities in that county (CA, IN, US) and procinces*/
+$("#shipFromProvinceState").autocomplete({
+    source: function (request, response) {
+        return $.get("/get-province-state", {
+            'country_code': shipFromCountryCode,
+            'query': request.term,
+            "_token": "{{ csrf_token() }}",
+        }, function (data) {
+            response(data);
+        });
+    },
+    select: function (event, ui) {
+        /* Set selection*/
+        console.log(ui.item.label == null);
+        $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
+        $('#shipFromProvinceStateID').val(ui.item.value);
+        $('#shipFromProvinceStateCode').val(ui.item.code);
+        return false;
+    },
+    focus: function (event, ui) {
+        $('#shipFromProvinceState').val(ui.item.label); /* display the selected text*/
+        $('#shipFromProvinceStateID').val(ui.item.value);
+        $('#shipFromProvinceStateCode').val(ui.item.code);
+        return false;
+    },
+});
 
 /*find ship to cities in that county (CA, IN, US) and procinces*/
 $("#shipToProvinceState").autocomplete({
