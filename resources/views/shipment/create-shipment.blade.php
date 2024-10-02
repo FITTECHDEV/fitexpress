@@ -80,15 +80,14 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="">
-                                            <label for="shippersAccountNumber">
-                                                Shipper's Account No. </label>
+                                            <label for="shippersAccountNumber">Shipper's Account No.</label>
                                             <input type="text"
                                                 class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                                 name="shippersAccountNumber" id="shippersAccountNumber"
                                                 aria-label="Ship From Name"
-                                                value="{{ old('F', Auth::user()->userProfile->ClientCode) }}"
+                                                value="{{ old('shippersAccountNumber', ucfirst($shipmentConfig['ServiceType']) !== 'Import' ? Auth::user()->userProfile->ClientCode : '') }}"
                                                 @can('change-shipper-account') @else disabled @endcan
-                                                placeholder="Shiper's Account No.">
+                                                placeholder="Shipper's Account No.">
                                             <input type="hidden" value="{{ old('UserID', Auth::user()->userProfile->UserID) }}"
                                                 id="shippersAccountNumberID">
                                             @can('change-shipper-account')
@@ -104,6 +103,7 @@
                                             @enderror
                                             <span id="msg_shiper_account_number" class="text-danger text-sm"></span>
                                         </div>
+
                                     </div>
                                     <div class="col-md-6">
                                         <div class="">
@@ -304,8 +304,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -416,7 +416,7 @@
                                     <div class="col-md-6">
                                         <div class="">
                                             <label for="receiversAccountNumber">Receivers's Account No.</label>
-                                            <input type="text" value="{{ old('receiversAccountNumber') }}"
+                                            <input type="text" value="{{ old('receiversAccountNumber', ucfirst($shipmentConfig['ServiceType']) === 'Import' ? Auth::user()->userProfile->ClientCode : '') }}"
                                                 class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
                                                 name="receiversAccountNumber" id="receiversAccountNumber"
                                                 aria-label="Ship From Name" placeholder="Account No" autofocus>
