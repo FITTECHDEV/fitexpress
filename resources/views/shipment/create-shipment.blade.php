@@ -225,6 +225,54 @@
                                     <span id="msg_ship_from_name" class="text-danger text-sm"></span>
                                 </div>
                             </div>
+                            {{-- <div class="col-md-6">
+                                <label for="shipFromName">Full Name / Company Name<span style="color: red">*</span></label>
+                                <div class="input-group mb-3">
+                                    <input type="text"
+                                        class="form-control form-control-sm @error('shipFromName') is-invalid @enderror"
+                                        name="shipFromName" id="shipToName" value="{{ old('shipFromName') }}"
+                                        aria-label="Ship From Name" placeholder="Full name or Company name" autofocus>
+                                    <span id="msg_ship_to_name" class="text-danger text-sm"></span>
+                                    @error('shipFromName')
+                                        <span class="invalid-feedback">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                    <div class="input-group-append">
+                                        <a href="#" class="btn btn-sm btn-secondary" data-toggle="modal"
+                                            data-target="#searchModal" title="Search Company">
+                                            <i class="fa fa-search"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="modal fade" id="searchModal" tabindex="-1" role="dialog"
+                                    aria-labelledby="searchModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-md" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <div class="input-group mb-3">
+                                                    <input type="text" name="searchCompanyName"
+                                                        class="form-control form-control-sm" id="searchCompanyName"
+                                                        placeholder="Enter Company Name">
+                                                    <div class="input-group-prepend">
+                                                        <button type="button" id="searchCompanyNameButton"
+                                                            class="btn btn-info btn-sm"><i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <button type="button" id="modalBtnClose"
+                                                    class="btn btn-sm btn-secondary ml-1" data-dismiss="modal"
+                                                    data-toggle=""><i class="fa fa-times"></i>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body p-2" id="searchModalResults"
+                                                style="overflow:scroll; max-height:400px;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div> --}}
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="shipFromAttentionName">Attention Name</label>
@@ -304,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
                                         <!-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -416,7 +464,8 @@
                                     <div class="col-md-6">
                                         <div class="">
                                             <label for="receiversAccountNumber">Receivers's Account No.</label>
-                                            <input type="text" value="{{ old('receiversAccountNumber', ucfirst($shipmentConfig['ServiceType']) === 'Import' ? Auth::user()->userProfile->ClientCode : '') }}"
+                                            <input type="text"
+                                                value="{{ old('receiversAccountNumber', ucfirst($shipmentConfig['ServiceType']) === 'Import' ? Auth::user()->userProfile->ClientCode : '') }}"
                                                 class="form-control form-control-sm @error('receiversAccountNumber') is-invalid @enderror"
                                                 name="receiversAccountNumber" id="receiversAccountNumber"
                                                 aria-label="Ship From Name" placeholder="Account No" autofocus>
@@ -1429,31 +1478,88 @@
 
             let searchResults = [];
 
+            // $("#searchCompanyNameButton").on('click', function() {
+            //     let search = $('#searchCompanyName').val();
+            //     $('#searchModalResults').empty();
+            //     $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
+            //     $.ajax({
+            //         url: '/getCompanyData',
+            //         type: 'POST',
+            //         dataType: 'json',
+            //         data: {
+            //             'query': search,
+            //             'UPSShipFromCode': $('#shippersAccountNumber').val(),
+            //             'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
+            //                 'Local',
+            //             "_token": "{{ csrf_token() }}",
+            //         },
+            //         success: function(response) {
+            //             $('#searchModalResults').empty();
+            //             searchResults = [];
+            //             if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
+            //                 response.forEach(function(currentValue, index, arr) {
+            //                     $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
+    //                                         <span class="card card-sm card-body p-1 mb-1">
+    //                                             ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
+    //                                         </span>
+    //                                     </a>`);
+            //                     currentValue.index = index;
+            //                     searchResults.push(currentValue);
+            //                 });
+            //             } else {
+            //                 $('#searchModalResults').empty();
+            //                 $('#searchModalResults').append(
+            //                     '<div class="alert alert-info">Company Name Not Found.</div>');
+            //             }
+            //         },
+            //         error: function(error) {
+            //             console.error(error);
+            //         }
+            //     });
+            // });
+            let serviceType = $('#serviceType').val();
+            console.log(serviceType);
+            // Dynamically set UPSShipFromCode
+            let UPSShipFromCode = (serviceType === 'Import') ? $('#receiversAccountNumber').val() : $(
+                '#shippersAccountNumber').val();
+            console.log("Receiver:-" + UPSShipFromCode);
+
             $("#searchCompanyNameButton").on('click', function() {
                 let search = $('#searchCompanyName').val();
                 $('#searchModalResults').empty();
                 $('#searchModalResults').append(`<img src="{{ asset('images/loader_min.gif') }}" >`);
+
+                // Get service type
+                 // Assuming ServiceType is selected from a dropdown
+
+
+                // Dynamically set UPSShipFromCode
+                // let UPSShipFromCode = (serviceType === 'Import') ? $('#receiversAccountNumber').val() : $(
+                //     '#shippersAccountNumber').val();
+                // console.log("Receiver:-" + UPSShipFromCode);
+
                 $.ajax({
                     url: '/getCompanyData',
                     type: 'POST',
                     dataType: 'json',
                     data: {
                         'query': search,
-                        'UPSShipFromCode': $('#shippersAccountNumber').val(),
-                        'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
-                            'Local',
+                        'UPSShipFromCode': UPSShipFromCode,
+                        'ServiceType': (serviceType === 'ExportManual' || serviceType === 'Export') ? 'Export' :
+                            (serviceType === 'Import') ? 'Import' : 'Local',
+
                         "_token": "{{ csrf_token() }}",
                     },
                     success: function(response) {
                         $('#searchModalResults').empty();
-                        searchResults = [];
-                        if ((response[0].CompanyName != null) || (response[0].CompanyName != undefined)) {
+                        let searchResults = [];
+                        if (response[0].CompanyName != null || response[0].CompanyName != undefined) {
                             response.forEach(function(currentValue, index, arr) {
                                 $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
-                                                            <span class="card card-sm card-body p-1 mb-1">
-                                                                ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
-                                                            </span>
-                                                        </a>`);
+                                                        <span class="card card-sm card-body p-1 mb-1">
+                                                            ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
+                                                        </span>
+                                                    </a>`);
                                 currentValue.index = index;
                                 searchResults.push(currentValue);
                             });
@@ -1469,10 +1575,11 @@
                 });
             });
 
+
             function searchIndex(id) {
                 let searchIndexVal = searchResults[id];
-                /**console.log(searchIndexVal);
-                 FIXME: clear the input fields*/
+                // console.log(searchIndexVal);
+                /** FIXME: clear the input fields*/
                 /*fill the input values*/
                 $('#receiversAccountNumber').val(searchIndexVal.Code); /*VATNumber*/
                 $('#shipToName').val(searchIndexVal.CompanyName);
