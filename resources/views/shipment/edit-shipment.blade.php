@@ -46,14 +46,14 @@
         @endif
         <input type="hidden" name="process" value="{{ old('process', Request::get('process')) }}">
         <div id="smartwizard">
-            <ul class="nav" style="height:550%;">
-                <li class="nav-item" style="height:55px;">
+            <ul class="nav" id="nav-s" style="height:550%;">
+                <li class="nav-item" id="ship-from" style="height:55px;">
                     <a href="#step-1" class="nav-link">
                         <img src="/images/icons/aeroplane_takeoff.png" class="img-fluid rounded-circle" width="35px"
                             alt="Aeroplane Takeoff">
                         &nbsp;<small>Ship From</small></a>
                 </li>
-                <li class="nav-item" style="height:55px;"><a href="#step-2" class="nav-link">
+                <li class="nav-item" id="ship-to" style="height:55px;"><a href="#step-2" class="nav-link">
                         <img src="/images/icons/aeroplane_landing.png" class="img-fluid rounded-circle" width="35px"
                             alt="Aeroplane Takeoff">
                         &nbsp;<small>Ship To</small></a></li>
@@ -1014,7 +1014,7 @@
                         @endif --}}
 
                         <input type="hidden" name="serviceClass" id="serviceClass">
-                        <table class="table table-striped table-hover table-sm mb-1">
+                        {{-- <table class="table table-striped table-hover table-sm mb-1">
 
                             <tr>
                                 <th>Payment Term</th>
@@ -1052,7 +1052,65 @@
                                 <td id="insuranceRequiredTblDisp"></td>
                             </tr>
 
-                        </table>
+                        </table> --}}
+
+                        <table class="table table-striped table-hover table-sm mb-1">
+                            <tbody>
+                                <!-- Payment and Shipment Type Row -->
+                                <tr>
+                                    <th>Payment Term</th>
+                                    <td id="paymentTermsTblDisp"></td>
+                                    <th>Shipment Type</th>
+                                    <td id="shipmentTblDisp"></td>
+                                    <th></th>
+                                    <td></td>
+                                </tr>
+
+                                <!-- Destination and Chargeable Weight Row -->
+                                <tr>
+                                    <th>Destination Country:Zone</th>
+                                    <td>
+                                        <span id="destinationCountryTblDisp"></span> :
+                                        <span id="zoneTblDisp"></span>
+                                    </td>
+                                    <th>Chargeable Weight</th>
+                                    <td id="chgWeightTblDisp"></td>
+                                    <td>
+                                        <label for="submitToServiceProvider">Submit to Service Provider:</label>
+                                        <input type="checkbox" id="submitToServiceProvider"
+                                            name="submitToServiceProvider" checked="true"
+                                            @cannot('bypass-sp-submission') readonly="true" onclick="return false;" @endcan>
+                                            </td>
+                                        </tr>
+
+                                        <!-- Surcharge and Declared Value Row -->
+                                        <tr>
+                                            <th>Area Surcharge</th>
+                                            <td id="areaTblSurcharge"></td>
+                                            <th>Declared Value</th>
+                                            <td id="declaredValueTblDisp"></td>
+                                            <th>Insurance Required</th>
+                                            <td id="insuranceRequiredTblDisp"></td>
+                                        </tr>
+
+                                        <!-- Waybill Row with Permissions -->
+                                        <tr>
+                                            <th>Waybill ID</th>
+                                            <td colspan="5">
+                                                @canany(['create-local-waybill', 'create-import-waybill'])
+                                                    @if (
+                                                        ($shipmentConfig['ServiceType'] == 'Local' && auth()->user()->can('create-local-waybill')) ||
+                                                            ($shipmentConfig['ServiceType'] == 'Import' && auth()->user()->can('create-import-waybill')) ||
+                                                            isset($shipmentConfig['waybillNo']))
+                                                        <input type="text" class="form-control form-control-sm" id="waybillno"
+                                                               value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
+                                                               name="waybillno" readonly="true">
+                                                    @endif
+                                                @endcanany
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
 
                     </div>
                     <div class="row p-3 m-2">
@@ -1101,8 +1159,8 @@
                                             <option value="M-Pesa" @if (old('paymentMethod', $payment_details->PaymentMode) == 'M-Pesa') selected @endif>
                                                 M-Pesa</option>
                                             <option value="Card" @if (old('paymentMethod', $payment_details->PaymentMode) == 'Card') selected @endif>Card
-                                    </option>
-                                    </select>
+                                        </option>
+                                        </select>
                     </div>
                     <!-- Transaction ID -->
                     <div class="col-md-12">
