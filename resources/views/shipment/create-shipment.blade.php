@@ -1113,7 +1113,7 @@
 
                                         <!-- Waybill Row with Permissions -->
                                         <tr>
-                                            <th>Waybill ID</th>
+                                            <th>Enter Waybill ID</th>
                                             <td colspan="5">
                                                 @canany(['create-local-waybill', 'create-import-waybill'])
                                                     @if (

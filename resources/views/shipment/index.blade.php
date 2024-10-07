@@ -293,7 +293,7 @@
                             <div class="modal-body">
                                 <form id="importManualWaybillForm">
                                     <input type="text" name="importManualWaybillNo" id="importManualWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KEI23...">
+                                        class="form-control form-control-sm" placeholder="e.g. KEI23...0r ARI123 or 7689123">
                                 </form>
                                 <div id="importwaybillError" class="d-none"></div>
                             </div>
@@ -475,9 +475,9 @@
                                         {{-- TODO: permission for local D --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
-                                    @if (Auth::User()->can('create-manual-waybill'))
+                                    @if (Auth::User()->can('create-import-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item pt-1" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Import']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Import']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
                                     @endif
                                     </div>
                             </div>`

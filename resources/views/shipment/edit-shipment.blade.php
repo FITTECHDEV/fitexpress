@@ -1095,7 +1095,7 @@
 
                                         <!-- Waybill Row with Permissions -->
                                         <tr>
-                                            <th>Waybill ID</th>
+                                            <th>Enter Waybill ID</th>
                                             <td colspan="5">
                                                 @canany(['create-local-waybill', 'create-import-waybill'])
                                                     @if (
@@ -1104,7 +1104,7 @@
                                                             isset($shipmentConfig['waybillNo']))
                                                         <input type="text" class="form-control form-control-sm" id="waybillno"
                                                                value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
-                                                               name="waybillno" readonly="true">
+                                                               name="waybillno">
                                                     @endif
                                                 @endcanany
                                             </td>
