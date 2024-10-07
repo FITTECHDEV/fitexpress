@@ -850,7 +850,7 @@
                                     waybillno;
                             } else {
                                 $('#proceedImport').prop('disable', false);
-                                $('#waybillError').html(response[1]);
+                                $('#importwaybillError').html(response[1]);
                             }
                         },
                         error: function(error) {
