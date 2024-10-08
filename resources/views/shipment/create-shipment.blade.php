@@ -85,7 +85,7 @@
                                                 class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                                 name="shippersAccountNumber" id="shippersAccountNumber"
                                                 aria-label="Ship From Name"
-                                                value="{{ old('shippersAccountNumber', ucfirst($shipmentConfig['ServiceType']) !== 'Import' ? Auth::user()->userProfile->ClientCode : '') }}"
+                                                value="{{ old('shippersAccountNumber',  Auth::user()->userProfile->ClientCode) }}"
                                                 @can('change-shipper-account') @else disabled @endcan
                                                 placeholder="Shipper's Account No.">
                                             <input type="hidden" value="{{ old('UserID', Auth::user()->userProfile->UserID) }}"
@@ -1480,12 +1480,29 @@
             let shipTo = $('#ship-to').detach();
             $('#nav-s').prepend(shipTo);
             $('#nav-s').prepend(shipFrom);
+            $("label[for='shippersAccountNumber']").text("Shipper's Account No.");
+            $("label[for='shippersVATNo']").text("Shipper's Account No.");
+            $("label[for='receiversAccountNumber']").text("Consignee Account No");
+            $("label[for='receiversVATNo']").text("Consignee V.A.T No.");
+            $("#shippersVATNo").attr("placeholder", "Shipper's V.A.T No");
+            $("#shippersAccountNumber").attr("placeholder", "Shipper's Account No");
+
         } else {
             // If you want to revert the order when service type is not 'Import'
             let shipFrom = $('#ship-from').detach();
             let shipTo = $('#ship-to').detach();
             $('#nav-s').prepend(shipFrom);
             $('#nav-s').prepend(shipTo);
+            $("label[for='shippersAccountNumber']").text("Consignee Account No.");
+            $("label[for='shippersVATNo']").text("Consignee V.A.T No.");
+            $("label[for='receiversAccountNumber']").text("Shipper's Account No.");
+            $("label[for='receiversVATNo']").text("Shipper's V.A.T No.");
+            // Change the placeholder to "Shipper V.A.T No"
+            $("#receiversVATNo").attr("placeholder", "Shipper V.A.T No");
+            // Change the placeholder to "Consignee V.A.T No"
+            $("#shippersVATNo").attr("placeholder", "Consignee V.A.T No");
+            $("#shippersAccountNumber").attr("placeholder", "Consignee Account No");
+
         }
 
         let searchResults = [];
