@@ -642,6 +642,14 @@ class ShipmentController extends Controller
                     // todo: pass in the sp
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
+                    } else if($request->serviceType === "Import") {
+                        // bypassed submission to sp
+                        FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
+                            'UPSTrackingNo' => $request->waybillno,
+                            'ShipmentStatus' => 'Submitted',
+                            'ProcessingStatus' => 'Processed',
+                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        ]);
                     } else {
                         // bypassed submission to sp
                         FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
@@ -2357,6 +2365,13 @@ class ShipmentController extends Controller
 
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipment, $creation[2]);
+                    } else if($request->serviceType === "Import") {
+                        FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
+                            'UPSTrackingNo' => $request->WaybillNo,
+                            'ShipmentStatus' => 'Submitted',
+                            'ProcessingStatus' => 'Processed',
+                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        ]);
                     } else {
                         FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                             'UPSTrackingNo' => "BYPASSED_SP",
