@@ -88,6 +88,7 @@
     <table class="table table-sm w-100" id="dashboardTable">
         <thead>
             <th>Reference Number</th>
+            <th>Service Type</th>
             <th>Shipper</th>
             <th>Consignee</th>
             <th>Origin</th>
@@ -111,6 +112,9 @@
                 <td>
                     <a target="__blank" href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">{{
                         $subDetail->ReferenceNo }}</a>
+                </td>
+                <td>
+                    {{ $subDetail->ServiceType ?? 'Not Updated' }}
                 </td>
                 <td>{{ $subDetail->Shipper ?? 'Not Updated' }}</td>
                 <td>{{ $subDetail->Consignee ?? 'Not Updated' }}</td>

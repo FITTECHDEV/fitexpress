@@ -32,18 +32,19 @@ class SCMController extends Controller
         }
 
         $subDetails = FIT_ExpressSubmissionDetail::whereBetween('FIT_ExpressSubmissionDetails.CreatedOn', [now()->subMonths(3), now()])
-            ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
+            ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', '=', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
             ->select([
                 "FIT_ExpressSubmissionDetails.Id AS Id",
                 "ReferenceNo",
                 "ExpressShipmentInfoID",
+                "FIT_ExpressShipmentInfo.ServiceType AS ServiceType",
+                // DB::raw('COALESCE(FIT_ExpressSubmissionDetails.ServiceType, FIT_ExpressShipmentInfo.ServiceType) AS ServiceType'), // Fallback for ServiceType
                 "Shipper",
                 "Consignee",
                 "Origin",
                 "Destination",
                 "Revenue",
                 "Cost",
-                "ReferenceNo",
                 "FileRespondSend",
                 "FileRespondReceived",
                 "AddChargeRespond",
@@ -54,9 +55,10 @@ class SCMController extends Controller
                 "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
                 "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
             ])
-            // ->whereNotNull('FIT_ExpressSubmissionDetails.Shipper')
             ->whereNull('FIT_ExpressSubmissionDetails.DeletedOn')
-            ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')->get();
+            ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')
+            ->get();
+
 
         // dd($subDetails);
 
