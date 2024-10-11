@@ -794,7 +794,7 @@ class SCMController extends Controller
     {
         // dd($ship_id);
         $fitex = new FIT_ExpressShipmentInfo;
-
+        // dd($fitex);
         $shipmentData = $this->shipmentData($ship_id);
 
         // dd($shipmentData);
@@ -815,8 +815,9 @@ class SCMController extends Controller
         $data['tot_decl_val_curr'] = $shipmentData[0]->TotalDeclaredValueCurr;
         $data['chg_type'] = 'Cost';
         $data['payment_terms'] = 'Prepaid';
+        $data['office_id'] = Auth::user()->ID;
         $data['provider'] = $shipmentData[0]->ServiceProviderCode;
-        //        dd($data);
+            //    dd($data);
         $cost = $fitex->GetRate($data);
 
         $cost_total = array_sum(array_map(function ($c) {
@@ -839,7 +840,6 @@ class SCMController extends Controller
             "LastModifiedOn" => Carbon::now(),
         ];
 
-        //         dd($bill_Data);
 
         if (empty($bill_Data['cost']) && empty($bill_Data['Revenue'])) {
             Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: ' . $shipmentData[0]->ServiceProviderCode);

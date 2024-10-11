@@ -329,12 +329,12 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->PaymentTermsName = $request->paymentTermsName;
                 // $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
                 if (Auth::user()->userProfile->AccountType === 'CUSTOMER') {
-                    $fitExpressShipmentInfor->DocumentType = 'none';
+                    $fitExpressShipmentInfor->DocumentType = 'ExpSaver';
                 } else {
                     if ($request->serviceType === "Export") {
                         $fitExpressShipmentInfor->DocumentType = $packageSummary->docType;
                     } else if ($request->serviceType === "Import") {
-                        $fitExpressShipmentInfor->DocumentType = 'none';
+                        $fitExpressShipmentInfor->DocumentType = 'ExpSaver';
                     } else {
                         $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
                     }
@@ -534,7 +534,7 @@ class ShipmentController extends Controller
                     $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
                 } elseif (empty($sp_id) && empty($sp_code) && $service_type === 'Import') {
                     // $sp_id = (string) Str::uuid();
-                    // $sp_code = 'none';
+                    
                     $sp_id = $request->ServiceProviderID;
                     // $sp_code = $request->ServiceProviderCode;
                     $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
