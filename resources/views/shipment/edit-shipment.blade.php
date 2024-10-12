@@ -454,7 +454,8 @@
                                                 <option value="{{ $country->CountryName }}"
                                                     id="{{ $country->CountryID }}" code="{{ $country->CountCode }}"
                                                     isd="{{ $country->ISDCode }}"
-                                                    surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}">
+                                                    surcharge_criteria="{{ $country->SurchargeBasedOn ?? 'null' }}"
+                                                    @if ($country->CountCode == 'KE') selected @endif>
                                                     {{ $country->CountryName }}</option>
                                             @else
                                                 <option value="{{ $country->CountryName }}"
