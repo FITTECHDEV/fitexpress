@@ -1618,33 +1618,159 @@ document
     });
 
 /*Validate step one*/
-function validateStepOne(step = null) {
-    /*Variable declaration*/
+// function validateStepOne(step = null) {
+//     /*Variable declaration*/
+//     let validation = true;
+//     let shipFromNameVal = $("#shipFromName");
+//     let shipFromAccountNo = $("#shippersAccountNumberID");
+//     let shippersAccountNumber = $("#shippersAccountNumber");
+//     let shipFromAddressLineOneVal = $("#shipFromAddressLineOne");
+//     /* let shipFromCountryOrTerritoryVal = $('#shipFromCountryOrTerritory option:selected');*/
+//     let shipFromCityVal = $("#shipFromCity");
+//     let shipFromProvinceStateVal = $("#shipFromProvinceState");
+//     let shipFromPostalZipCodeVal = $("#shipFromPostalZipCode");
+//     let shipFromPhoneNumberVal = $("#shipFromPhoneNumber");
+//     let shipFromEmailVal = $("#shipFromEmail");
+
+//     /*Ship from country or territory validation
+//         if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0) {
+//             validation = false;
+//             $('#shipFromCountryOrTerritory').addClass('is-invalid');
+//             /*$('#msg_ship_from_country_territory').text('This Field is Required.');
+//         } else {
+//             /*validation = true;*
+//             $('#shipFromCountryOrTerritory').removeClass('is-invalid');
+//             /*$('#msg_ship_from_country_territory').text('');*
+//         }*/
+
+//     /*Validate Email*/
+
+//     if (shipFromEmailVal.val() != "" || shipFromEmailVal.val() != undefined) {
+//         if (!validateEmail(shipFromEmailVal.val())) {
+//             validation = false;
+//             $("#shipFromEmail").addClass("is-invalid");
+//         } else {
+//             $("#shipFromEmail").removeClass("is-invalid");
+//         }
+//     }
+//     if (shipFromEmailVal.val() == "" || shipFromEmailVal.val() == undefined) {
+//         validation = false;
+//         $("#shipFromEmail").addClass("is-invalid");
+//     } else {
+//         $("#shipFromEmail").removeClass("is-invalid");
+//     }
+
+//     /*/*Ship FromName validation*/
+//     if (shipFromNameVal.val() == "") {
+//         validation = false;
+//         shipFromNameVal.addClass("is-invalid");
+//         /*$('#msg_ship_from_name').text('This Field is Required.');*/
+//     } else {
+//         /*validation = true;*/
+//         shipFromNameVal.removeClass("is-invalid");
+//         /*$('#msg_ship_from_name').text('');*/
+//     }
+
+//     if (shipFromAccountNo.val() == "") {
+//         validation = false;
+//         shippersAccountNumber.addClass("is-invalid");
+//     } else {
+//         shippersAccountNumber.removeClass("is-invalid");
+//     }
+
+//     /*Ship from AddressLine1 validation*/
+//     if (shipFromAddressLineOneVal.val() == "") {
+//         validation = false;
+//         shipFromAddressLineOneVal.addClass("is-invalid");
+//         /*$('#msg_ship_from_address_line_one').text('This Field is Required.');*/
+//     } else {
+//         if (shipFromAddressLineOneVal.val().length > 35) {
+//             validation = false;
+//             shipFromAddressLineOneVal.addClass("is-invalid");
+//             notice(
+//                 "Alert",
+//                 "Ship From Address Should not be more than 35 characters.",
+//                 "warning"
+//             );
+//         }
+//         shipFromAddressLineOneVal.removeClass("is-invalid");
+//         /*validation = true;
+//             $('#msg_ship_from_address_line_one').text('');*/
+//     }
+
+//     /*Ship from city validation*/
+//     if (shipFromCityVal.val() == "") {
+//         validation = false;
+//         shipFromCityVal.addClass("is-invalid");
+//         /*$('#msg_ship_from_city').text('This Field is Required.');*/
+//     } else {
+//         /*validation = true;*/
+//         shipFromCityVal.removeClass("is-invalid");
+//         /*$('#msg_ship_from_city').text('');*/
+//     }
+//     /*Ship from province/state validation*/
+//     let attr = shipFromProvinceStateVal.attr("required");
+//     if (
+//         (shipFromProvinceStateVal.val() == "" ||
+//             shipFromProvinceStateVal.val() == null) &&
+//         typeof attr !== "undefined" &&
+//         attr !== false
+//     ) {
+//         validation = false;
+//         shipFromProvinceStateVal.addClass("is-invalid");
+//         /* $('#msg_ship_from_state_province').text('This Field is Required.');*/
+//     } else {
+//         /*validation = true;*/
+//         shipFromProvinceStateVal.removeClass("is-invalid");
+//         /*$('#msg_ship_from_state_province').text('');*/
+//     }
+
+//     /*Ship from postal or state code validation*/
+//     let attrCode = shipFromPostalZipCodeVal.attr("required");
+//     if (
+//         shipFromPostalZipCodeVal.val() == "" &&
+//         typeof attrCode !== "undefined" &&
+//         attrCode !== false
+//     ) {
+//         validation = false;
+//         shipFromPostalZipCodeVal.addClass("is-invalid");
+//         /*$('#msg_ship_from_postal_code').text('This Field is Required.');*/
+//     } else {
+//         shipFromPostalZipCodeVal.removeClass("is-invalid");
+//         /*validation = true;*/
+//         /*$('#msg_ship_from_postal_code').text('');*/
+//     }
+//     /*Ship from phoneno validation*/
+//     if (shipFromPhoneNumberVal.val() == "") {
+//         validation = false;
+//         shipFromPhoneNumberVal.addClass("is-invalid");
+//         /* $('#msg_ship_from_phone').text('This Field is Required.');*/
+//         /*Clear phone no on payment model*/
+//         $("#phoneNo").val();
+//     } else {
+//         shipFromPhoneNumberVal.removeClass("is-invalid");
+//         /*validation = true;*/
+//         /*$('#msg_ship_from_phone').text('');*/
+//         /*Append phone no to the payment model*/
+//         $("#phoneNo").val(shipFromPhoneNumberVal.val());
+//     }
+
+//     return validation;
+// }
+
+function validateStepOne(step = null, isEditMode = false) {
     let validation = true;
     let shipFromNameVal = $("#shipFromName");
     let shipFromAccountNo = $("#shippersAccountNumberID");
     let shippersAccountNumber = $("#shippersAccountNumber");
     let shipFromAddressLineOneVal = $("#shipFromAddressLineOne");
-    /* let shipFromCountryOrTerritoryVal = $('#shipFromCountryOrTerritory option:selected');*/
     let shipFromCityVal = $("#shipFromCity");
     let shipFromProvinceStateVal = $("#shipFromProvinceState");
     let shipFromPostalZipCodeVal = $("#shipFromPostalZipCode");
     let shipFromPhoneNumberVal = $("#shipFromPhoneNumber");
     let shipFromEmailVal = $("#shipFromEmail");
 
-    /*Ship from country or territory validation
-        if ($('#shipFromCountryOrTerritory option:selected').val().length <= 0) {
-            validation = false;
-            $('#shipFromCountryOrTerritory').addClass('is-invalid');
-            /*$('#msg_ship_from_country_territory').text('This Field is Required.');
-        } else {
-            /*validation = true;*
-            $('#shipFromCountryOrTerritory').removeClass('is-invalid');
-            /*$('#msg_ship_from_country_territory').text('');*
-        }*/
-
-    /*Validate Email*/
-
+    /* Validate Email */
     if (shipFromEmailVal.val() != "" || shipFromEmailVal.val() != undefined) {
         if (!validateEmail(shipFromEmailVal.val())) {
             validation = false;
@@ -1660,98 +1786,71 @@ function validateStepOne(step = null) {
         $("#shipFromEmail").removeClass("is-invalid");
     }
 
-    /*/*Ship FromName validation*/
+    /* Ship FromName validation */
     if (shipFromNameVal.val() == "") {
         validation = false;
         shipFromNameVal.addClass("is-invalid");
-        /*$('#msg_ship_from_name').text('This Field is Required.');*/
     } else {
-        /*validation = true;*/
         shipFromNameVal.removeClass("is-invalid");
-        /*$('#msg_ship_from_name').text('');*/
     }
 
-    if (shipFromAccountNo.val() == "") {
-        validation = false;
-        shippersAccountNumber.addClass("is-invalid");
-    } else {
-        shippersAccountNumber.removeClass("is-invalid");
+    /* Skip validation for shipFromAccountNo in edit mode */
+    if (!isEditMode) {
+        if (shipFromAccountNo.val() == "") {
+            validation = false;
+            shippersAccountNumber.addClass("is-invalid");
+        } else {
+            shippersAccountNumber.removeClass("is-invalid");
+        }
     }
 
-    /*Ship from AddressLine1 validation*/
+    /* Ship from AddressLine1 validation */
     if (shipFromAddressLineOneVal.val() == "") {
         validation = false;
         shipFromAddressLineOneVal.addClass("is-invalid");
-        /*$('#msg_ship_from_address_line_one').text('This Field is Required.');*/
     } else {
         if (shipFromAddressLineOneVal.val().length > 35) {
             validation = false;
             shipFromAddressLineOneVal.addClass("is-invalid");
-            notice(
-                "Alert",
-                "Ship From Address Should not be more than 35 characters.",
-                "warning"
-            );
+            notice("Alert", "Ship From Address Should not be more than 35 characters.", "warning");
         }
         shipFromAddressLineOneVal.removeClass("is-invalid");
-        /*validation = true;
-            $('#msg_ship_from_address_line_one').text('');*/
     }
 
-    /*Ship from city validation*/
+    /* Ship from city validation */
     if (shipFromCityVal.val() == "") {
         validation = false;
         shipFromCityVal.addClass("is-invalid");
-        /*$('#msg_ship_from_city').text('This Field is Required.');*/
     } else {
-        /*validation = true;*/
         shipFromCityVal.removeClass("is-invalid");
-        /*$('#msg_ship_from_city').text('');*/
-    }
-    /*Ship from province/state validation*/
-    let attr = shipFromProvinceStateVal.attr("required");
-    if (
-        (shipFromProvinceStateVal.val() == "" ||
-            shipFromProvinceStateVal.val() == null) &&
-        typeof attr !== "undefined" &&
-        attr !== false
-    ) {
-        validation = false;
-        shipFromProvinceStateVal.addClass("is-invalid");
-        /* $('#msg_ship_from_state_province').text('This Field is Required.');*/
-    } else {
-        /*validation = true;*/
-        shipFromProvinceStateVal.removeClass("is-invalid");
-        /*$('#msg_ship_from_state_province').text('');*/
     }
 
-    /*Ship from postal or state code validation*/
+    /* Ship from province/state validation */
+    let attr = shipFromProvinceStateVal.attr("required");
+    if ((shipFromProvinceStateVal.val() == "" || shipFromProvinceStateVal.val() == null) &&
+        typeof attr !== "undefined" && attr !== false) {
+        validation = false;
+        shipFromProvinceStateVal.addClass("is-invalid");
+    } else {
+        shipFromProvinceStateVal.removeClass("is-invalid");
+    }
+
+    /* Ship from postal or state code validation */
     let attrCode = shipFromPostalZipCodeVal.attr("required");
-    if (
-        shipFromPostalZipCodeVal.val() == "" &&
-        typeof attrCode !== "undefined" &&
-        attrCode !== false
-    ) {
+    if (shipFromPostalZipCodeVal.val() == "" && typeof attrCode !== "undefined" && attrCode !== false) {
         validation = false;
         shipFromPostalZipCodeVal.addClass("is-invalid");
-        /*$('#msg_ship_from_postal_code').text('This Field is Required.');*/
     } else {
         shipFromPostalZipCodeVal.removeClass("is-invalid");
-        /*validation = true;*/
-        /*$('#msg_ship_from_postal_code').text('');*/
     }
-    /*Ship from phoneno validation*/
+
+    /* Ship from phone number validation */
     if (shipFromPhoneNumberVal.val() == "") {
         validation = false;
         shipFromPhoneNumberVal.addClass("is-invalid");
-        /* $('#msg_ship_from_phone').text('This Field is Required.');*/
-        /*Clear phone no on payment model*/
         $("#phoneNo").val();
     } else {
         shipFromPhoneNumberVal.removeClass("is-invalid");
-        /*validation = true;*/
-        /*$('#msg_ship_from_phone').text('');*/
-        /*Append phone no to the payment model*/
         $("#phoneNo").val(shipFromPhoneNumberVal.val());
     }
 
