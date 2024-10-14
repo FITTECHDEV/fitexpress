@@ -534,7 +534,7 @@ class ShipmentController extends Controller
                     $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
                 } elseif (empty($sp_id) && empty($sp_code) && $service_type === 'Import') {
                     // $sp_id = (string) Str::uuid();
-                    
+
                     $sp_id = $request->ServiceProviderID;
                     // $sp_code = $request->ServiceProviderCode;
                     $sp_code = $request->spchangePreferredProviderCode ? $request->spchangePreferredProviderCode : $request->ServiceProviderCode;
@@ -1960,7 +1960,7 @@ class ShipmentController extends Controller
         if ($request->complete) {
             $validator = $request->validate([
                 // step one
-                "shippersAccountNumber" => "required",
+                "shippersAccountNumber" => "",
                 "shippersVATNo" => "",
                 "shipFromName" => "required|min:1|max:35|string",
                 "shipFromAttentionName" => "nullable|max:35|string",
@@ -2032,12 +2032,12 @@ class ShipmentController extends Controller
         try {
             $full_name = $authUser->FirstName . " " . $authUser->LastName;
             DB::beginTransaction();
-
+            // dd($request);
             //* update shipment
             FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                 'OfficeCode' => $authUser->OfficeCode,
                 'OfficeID' => $authUser->OfficeID,
-                // 'UPSShipmentNo' => $request->waybillno,
+                'UPSShipmentNo' => $request->waybillno,
                 // $request->,
                 //'BillToPartyCode' => $request->, **This code is incomplete Check it Later
                 'UPSTrackingNo' => null,
