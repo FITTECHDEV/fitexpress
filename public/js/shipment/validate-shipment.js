@@ -1357,7 +1357,68 @@ function getServiceClass(prio_eco) {
     return sc;
 }
 
-// Send an AJAX request to get the service providers
+// // JavaScript: AJAX to Populate Select Dropdown
+// $.ajax({
+//     url: "/get-service-providers", // Route to fetch data
+//     type: "GET",
+//     success: function (data) {
+//         console.log("service providers:-", data);
+
+//         // Clear existing options
+//         $("#serviceProviders").empty();
+
+//         // Append default "Select a provider" option
+//         $("#serviceProviders").append('<option value="">Select a provider</option>');
+
+//         // Loop through the data and populate the dropdown with providers that have 'Import' in their ServiceType
+//         let providersWithImport = 0; // Counter for providers with 'Import' in ServiceType
+//         $.each(data, function (key, provider) {
+//             if (provider.ServiceType.includes("Import")) {
+//                 $("#serviceProviders").append(
+//                     '<option value="' +
+//                     provider.Id +
+//                     '" code="' +
+//                     provider.Code +
+//                     '">' +
+//                     provider.Name +
+//                     "</option>"
+//                 );
+//                 providersWithImport++; // Increment counter
+//             }
+//         });
+
+//         // Show the select dropdown if providers with 'Import' are found
+//         if (providersWithImport > 0) {
+//             $("#serviceProviders").show();
+//         } else {
+//             // Provide feedback if no providers with 'Import' were found
+//             $("#serviceProviders").append(
+//                 '<option value="">No service providers with "Import" available</option>'
+//             );
+//         }
+
+//         // Set hidden input fields when a service provider is selected
+//         $("#serviceProviders").change(function () {
+//             let selectedProviderId = $(this).val(); // Get the selected provider ID
+//             let selectedProviderCode = $(this).find("option:selected").attr("code"); // Get the provider code
+
+//             // Set the hidden input fields
+//             $("#hiddenServiceProviderId").val(selectedProviderId);
+//             $("#hiddenServiceProviderCode").val(selectedProviderCode);
+
+//             console.log("Selected Provider ID:", selectedProviderId);
+//             console.log("Selected Provider Code:", selectedProviderCode);
+//         });
+//     },
+//     error: function () {
+//         alert("Failed to retrieve service providers.");
+//     },
+// });
+
+// Assume savedServiceProviderId is passed to JavaScript from the server-side
+let savedServiceProviderId = $("#hiddenServiceProviderId").val();
+
+// AJAX to Populate Select Dropdown
 $.ajax({
     url: "/get-service-providers", // Route to fetch data
     type: "GET",
@@ -1367,25 +1428,35 @@ $.ajax({
         // Clear existing options
         $("#serviceProviders").empty();
 
-        // Loop through the data and populate the dropdown with providers that have 'Import' in their ServiceType
-        let providersWithImport = 0; // Counter for providers with 'Import' in ServiceType
+        // Append default "Select a provider" option
+        $("#serviceProviders").append('<option value="">Select a provider</option>');
+
+        // Counter for providers with 'Import' in ServiceType
+        let providersWithImport = 0;
+
+        // Loop through the data and populate the dropdown
         $.each(data, function (key, provider) {
             if (provider.ServiceType.includes("Import")) {
+                let isSelected = provider.Id === savedServiceProviderId ? "selected" : "";
+
                 $("#serviceProviders").append(
                     '<option value="' +
                     provider.Id +
                     '" code="' +
                     provider.Code +
-                    '">' +
+                    '" ' + isSelected + '>' +
                     provider.Name +
                     "</option>"
                 );
-                providersWithImport++; // Increment counter
+                providersWithImport++;
             }
         });
 
-        // Provide feedback if no providers with 'Import' were found
-        if (providersWithImport === 0) {
+        // Show the select dropdown if providers are found or if a saved value exists
+        if (providersWithImport > 0 || savedServiceProviderId) {
+            $("#serviceProviders").show();
+        } else {
+            // If no providers found, provide feedback
             $("#serviceProviders").append(
                 '<option value="">No service providers with "Import" available</option>'
             );
@@ -1394,9 +1465,7 @@ $.ajax({
         // Set hidden input fields when a service provider is selected
         $("#serviceProviders").change(function () {
             let selectedProviderId = $(this).val(); // Get the selected provider ID
-            let selectedProviderCode = $(this)
-                .find("option:selected")
-                .attr("code"); // Get the provider code
+            let selectedProviderCode = $(this).find("option:selected").attr("code"); // Get the provider code
 
             // Set the hidden input fields
             $("#hiddenServiceProviderId").val(selectedProviderId);
@@ -1408,7 +1477,7 @@ $.ajax({
     },
     error: function () {
         alert("Failed to retrieve service providers.");
-    },
+    }
 });
 
 function get_fit_express_rates(data) {
