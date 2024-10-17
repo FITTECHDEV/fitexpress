@@ -812,7 +812,7 @@
             //Import Manual
             $('#proceedImport').click(function() {
                 let waybillno = $('#importManualWaybillNo').val();
-                const regex = /^.{1,17}$/;
+                const regex = /^.{1,18}$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {

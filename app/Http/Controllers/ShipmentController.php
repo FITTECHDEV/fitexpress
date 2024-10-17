@@ -627,7 +627,6 @@ class ShipmentController extends Controller
 
         // if the user clicked create > create on scm else save
         if ($request->complete) {
-            // dd($request->complete);
             // create local shipment waybill
             $creation = $this->generateFITAWB($shipinfoID, $request->waybillno);
 
@@ -642,7 +641,7 @@ class ShipmentController extends Controller
                     // todo: pass in the sp
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
-                    } else if($request->serviceType === "Import") {
+                    } else if ($request->serviceType === "Import") {
                         // bypassed submission to sp
                         FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
                             'UPSTrackingNo' => $request->waybillno,
@@ -770,8 +769,18 @@ class ShipmentController extends Controller
                 }
             }
         } else {
-            Log::notice(ucfirst($request->serviceType) . ' Shipment Updated in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
-            toast()->success('Shipement Saved');
+            if ($request->serviceType === 'Import') {
+                FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
+                    'UPSShipmentNo' => $request->waybillno,
+                    'UPSTrackingNo' => $request->waybillno,
+                    'ShipmentStatus' => 'Submitted',
+                    'ProcessingStatus' => 'PendingSubmission',
+                    'UPSSubmitDate' => \Carbon\Carbon::now(),
+                ]);
+                Log::notice(ucfirst($request->serviceType) . ' Shipment Updated in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
+                toast()->success('Shipement Saved');
+            }
+
         }
         return redirect()->route('shipment.index');
     }
@@ -2032,7 +2041,7 @@ class ShipmentController extends Controller
         try {
             $full_name = $authUser->FirstName . " " . $authUser->LastName;
             DB::beginTransaction();
-            // dd($request);
+            // dd($request->ServiceLevel);
             //* update shipment
             FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                 'OfficeCode' => $authUser->OfficeCode,
@@ -2040,7 +2049,7 @@ class ShipmentController extends Controller
                 'UPSShipmentNo' => $request->waybillno,
                 // $request->,
                 //'BillToPartyCode' => $request->, **This code is incomplete Check it Later
-                'UPSTrackingNo' => null,
+                'UPSTrackingNo' => $request->waybillno,
                 'ServiceLevel' => $request->packageType,
                 'PackageType' => $request->packageType,
                 'GoodDescription' => $request->descriptonOfGoods,
@@ -2066,7 +2075,6 @@ class ShipmentController extends Controller
                 // 'IsSurchargeApplicable' => ($request->surchargeRequired) ? 1 : 0,
                 'IsSurchargeApplicable' => 0,
                 'SurchargeType' => null, //'RAS',
-                'ServiceLevel' => $request->ServiceLevel
             ]);
 
             // delete existing products
@@ -2365,7 +2373,7 @@ class ShipmentController extends Controller
 
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipment, $creation[2]);
-                    } else if($request->serviceType === "Import") {
+                    } else if ($request->serviceType === "Import") {
                         FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                             'UPSTrackingNo' => $request->WaybillNo,
                             'ShipmentStatus' => 'Submitted',
