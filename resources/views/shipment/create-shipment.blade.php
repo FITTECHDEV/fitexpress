@@ -85,7 +85,7 @@
                                                 class="form-control form-control-sm @error('shippersAccountNumber') is-invalid @enderror"
                                                 name="shippersAccountNumber" id="shippersAccountNumber"
                                                 aria-label="Ship From Name"
-                                                value="{{ old('shippersAccountNumber',  Auth::user()->userProfile->ClientCode) }}"
+                                                value="{{ old('shippersAccountNumber', Auth::user()->userProfile->ClientCode) }}"
                                                 @can('change-shipper-account') @else disabled @endcan
                                                 placeholder="Shipper's Account No.">
                                             <input type="hidden" value="{{ old('UserID', Auth::user()->userProfile->UserID) }}"
@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1518,10 +1518,11 @@
                 data: {
                     'query': search,
                     'UPSShipFromCode': $('#shippersAccountNumber').val(),
-                    'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' :
-                        'Local',
+                    'ServiceType': (ServiceType == 'ExportManual' || ServiceType == 'Export') ? 'Export' : (
+                        ServiceType == 'ImportManual' || ServiceType == 'Import') ? 'Import' : 'Local',
                     "_token": "{{ csrf_token() }}",
                 },
+
                 success: function(response) {
                     $('#searchModalResults').empty();
                     searchResults = [];
