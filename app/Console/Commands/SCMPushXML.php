@@ -79,7 +79,6 @@ class SCMPushXML extends Command
     {
         // $scm_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
         $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' :  'https://hhtuat.freightintime.com/token';
-        $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' :  'https://hhtuat.freightintime.com/token';
 
         $curl = curl_init();
         // FIXME : move username and password to env
