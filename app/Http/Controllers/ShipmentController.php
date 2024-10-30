@@ -3258,7 +3258,7 @@ class ShipmentController extends Controller
                         ]);
 
                         // Clean up local file
-                        // \File::delete($localPath);
+                        \File::delete($localPath);
 
                         return [true, 'UPS Shipment processed successfully with GIF label', $shipment->Id, $trackingNumber, $remoteFilePath];
                     } catch (\Exception $ex) {

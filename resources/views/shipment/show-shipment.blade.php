@@ -779,7 +779,7 @@
                                         {{ $payment_details->SURAmt > 0
                                             ? 'Surcharge Applicable'
                                             : 'Surcharge Not
-                                                                                                                                                                                                    Applicable' }}
+                                                                                                                                                                                                                                                                                                                                                                                                            Applicable' }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -986,40 +986,29 @@
                                                 <ul class="mb-0 text-left" style="list-style-type: none">
                                                     @forelse($shipment_documents as $document)
                                                         <li class="text-wrap">
-                                                            @if ($document->DocumentType == 'AramexAWB')
-                                                                @can('view-sp-waybill')
-                                                                    {{ $document->Name }}
-
-                                                                    @php
-                                                                        $path = str_contains(
-                                                                            $document->FilePath,
-                                                                            'https',
-                                                                        )
-                                                                            ? $document->FilePath
-                                                                            : '/azure/' .
-                                                                                explode('/', $document->FilePath)[1] .
-                                                                                '/' .
-                                                                                basename($document->FilePath);
-                                                                    @endphp
-
-                                                                    <a href={{ $path }} target="_blank">
-                                                                        <span class="mdi mdi-download" data-toggle="tooltip"
-                                                                            title="Preview"></span>
-                                                                    </a>
-                                                                @endcan
-                                                            @else
+                                                            @can('view-sp-waybill')
                                                                 {{ $document->Name }}
 
-                                                                <a href="/azure/{{ explode('/', $document->FilePath)[1] }}/{{ basename($document->FilePath) }}"
-                                                                    target="_blank">
+                                                                @php
+                                                                    $isPdf = str_ends_with($document->FilePath, '.pdf');
+                                                                    $path = str_contains($document->FilePath, 'https')
+                                                                        ? $document->FilePath
+                                                                        : '/azure/' .
+                                                                            explode('/', $document->FilePath)[1] .
+                                                                            '/' .
+                                                                            basename($document->FilePath);
+                                                                @endphp
+
+                                                                <!-- Conditional Preview link based on file type -->
+                                                                <a href="javascript:void(0);"
+                                                                    onclick="previewDocument('{{ $path }}', {{ $isPdf ? 'true' : 'false' }})">
                                                                     <span class="mdi mdi-download" data-toggle="tooltip"
                                                                         title="Preview"></span>
                                                                 </a>
-                                                            @endif
-
-
+                                                            @endcan
                                                         </li>
                                                     @empty
+                                                        <li>No documents available.</li>
                                                     @endforelse
                                                 </ul>
                                                 <div id="attachClone"></div>
@@ -1595,6 +1584,53 @@
             });
 
         });
+
+        function previewDocument(url, isPdf) {
+            if (isPdf) {
+                // Open a new window for PDF preview
+                const pdfWindow = window.open('', '_blank');
+                pdfWindow.document.write(`
+                <html>
+                <head>
+                    <title>PDF Preview</title>
+                    <style>
+                        body, html { margin: 0; padding: 0; }
+                        iframe { width: 100%; height: 100vh; border: none; }
+                    </style>
+                </head>
+                <body>
+                    <iframe src="${url}" frameborder="0"></iframe>
+                </body>
+                </html>
+            `);
+                pdfWindow.document.close();
+            } else {
+                // Open a new window for GIF preview and print
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                <html>
+                <head>
+                    <title>UPS Label</title>
+                    <style>
+                        body, html { margin: 0; padding: 0; text-align: center; }
+                        img { max-width: 100%; height: auto; }
+                        button { margin-top: 20px; padding: 10px 20px; font-size: 16px; }
+                    </style>
+                </head>
+                <body>
+                    <img src="${url}" alt="Shipment Label">
+
+                </body>
+                </html>
+            `);
+                printWindow.document.close();
+
+                // Trigger print after a short delay to allow the image to load
+                setTimeout(() => {
+                    printWindow.print();
+                }, 500);
+            }
+        }
 
         function processTransactionCharges() {
             /*show back charges row*/
