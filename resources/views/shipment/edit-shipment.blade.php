@@ -1103,7 +1103,7 @@
                                                         ($shipmentConfig['ServiceType'] == 'Local' && auth()->user()->can('create-local-waybill')) ||
                                                             ($shipmentConfig['ServiceType'] == 'Import' && auth()->user()->can('create-import-waybill')) ||
                                                             isset($shipmentConfig['waybillNo']))
-                                                        <input type="text" class="form-control form-control-sm" id="waybillno"
+                                                        <input type="text" class="form-control form-control-sm" readonly id="waybillno"
                                                                value="{{ old('waybillno', $shipmentConfig['waybillNo']) }}"
                                                                name="waybillno">
                                                     @endif
