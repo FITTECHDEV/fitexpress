@@ -2059,7 +2059,7 @@ class ShipmentController extends Controller
                 'UPSShipmentNo' => $request->waybillno,
                 // $request->,
                 //'BillToPartyCode' => $request->, **This code is incomplete Check it Later
-                'UPSTrackingNo' => $request->waybillno,
+                'UPSTrackingNo' => null,
                 'ServiceLevel' => $request->packageType,
                 'PackageType' => $request->packageType,
                 'GoodDescription' => $request->descriptonOfGoods,
