@@ -78,6 +78,12 @@ class ShipmentController extends Controller
     //Fetch Emirates API KEY from the .env file
     private $emirateApiKey;
 
+    //UPS
+    private $upsBaseUrl;
+
+    private $upsUserName;
+    private $upsPassword;
+
     public function __construct()
     {
         $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
@@ -93,6 +99,10 @@ class ShipmentController extends Controller
         $this->trackBaseUrlEmirates = env('EMIRATES_TRACk_URL');
 
         // dd($this->apiBaseUrlEmirates,$this->emirateApiKey );
+
+        $this->upsBaseUrl = env("UPS_BASE_URL");
+        $this->upsUserName = env('UPS_USERNAME');
+        $this->upsPassword = env('UPS_PASSWORD');
 
     }
 
@@ -2650,8 +2660,8 @@ class ShipmentController extends Controller
                 return $this->processShipmentFED($shipment, $shipmentPackages, $waybillNo);
                 break;
             case 'UPS':
-                // return $this->processShipmentUPS($shipment->id);
-                return [false, 'UPS service integration is currently unavailable. Please use the bypass option while we work on resolving this issue.', null];
+                return $this->processShipmentUPS($shipment);
+                // return [false, 'UPS service integration is currently unavailable. Please use the bypass option while we work on resolving this issue.', null];
                 break;
             case 'SKY':
                 return $this->processShipmentSKYNet($shipment);
@@ -3117,7 +3127,277 @@ class ShipmentController extends Controller
 
         return ['status' => $status, 'remark' => $remark, 'jsonQuery' => $jsonQuery, 'returnValue' => $returnValue];
     }
-    public function processShipmentUPS($shipment = null)
+
+    private function executeUPSStoredProcedure($shipmentId)
+    {
+        $result = DB::select('
+            DECLARE @return_value int,
+                    @Status varchar(10),
+                    @Remark varchar(100),
+                    @JsonQuery nvarchar(max)
+
+            SET NOCOUNT ON;EXEC @return_value = [dbo].[sp_UPShipmentJson]
+                @ShipmentID = ?,
+                @Status = @Status OUTPUT,
+                @Remark = @Remark OUTPUT,
+                @JsonQuery = @JsonQuery OUTPUT
+
+            SELECT @Status as Status, @Remark as Remark, @JsonQuery as JsonQuery, @return_value as ReturnValue
+        ', [$shipmentId]);
+
+        // The result will contain the output parameters
+        $status = $result[0]->Status;
+        $remark = $result[0]->Remark;
+        $jsonQuery = $result[0]->JsonQuery;
+        $returnValue = $result[0]->ReturnValue;
+
+        return ['status' => $status, 'remark' => $remark, 'jsonQuery' => $jsonQuery, 'returnValue' => $returnValue];
+    }
+
+    public function getUpsAccessToken()
+    {
+        $endpoint = '/security/v1/oauth/token';
+        $url = $this->upsBaseUrl . $endpoint;
+
+        try {
+            $response = Http::withBasicAuth($this->upsUserName, $this->upsPassword)
+                ->asForm()
+                ->post($url, [
+                    'grant_type' => 'client_credentials',
+                ]);
+
+            if ($response->successful()) {
+                // Return only the access token string
+                return $response->json('access_token');
+            }
+
+            // Log error if token retrieval failed
+            \Log::error('UPS Token Request Failed: ' . $response->body());
+            return null;
+
+        } catch (\Exception $e) {
+            // Log any exception that occurred during the token request
+            \Log::error('UPS Token Request Failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    public function processShipmentUPS($shipment)
+    {
+        $shipmentId = $shipment->Id;
+        $result = $this->executeUPSStoredProcedure($shipmentId);
+
+        if ($result['status'] === 'Failed') {
+            return [false, 'Failed to retrieve UPS payload', $shipment->Id];
+        }
+
+        $jsonPayload = $result['jsonQuery'];
+        $dataArray = json_decode($jsonPayload, true);
+
+        $endpoint = '/api/shipments/v2403/ship';
+        $apiUrl = $this->upsBaseUrl . $endpoint;
+
+        $accessToken = $this->getUpsAccessToken();
+
+        if (!$accessToken) {
+            return [false, 'Failed to retrieve UPS access token', $shipment->Id];
+        }
+
+        $response = Http::withToken($accessToken)->post($apiUrl, $dataArray);
+
+        if ($response->successful()) {
+            $responseData = $response->json();
+
+            if (isset($responseData['ShipmentResponse']['ShipmentResults'])) {
+                $shipmentResults = $responseData['ShipmentResponse']['ShipmentResults'];
+                $trackingNumber = $shipmentResults['ShipmentIdentificationNumber'];
+                $labelBase64 = $shipmentResults['PackageResults'][0]['ShippingLabel']['GraphicImage'] ?? null;
+
+                if ($labelBase64) {
+                    // Decode the GIF label from Base64
+                    $decodedLabel = base64_decode($labelBase64);
+                    $documentName = $trackingNumber . '-UPS-Label.gif';
+                    $localPath = storage_path('labels/' . $documentName);
+
+                    // Write the GIF file locally
+                    file_put_contents($localPath, $decodedLabel);
+
+                    // Define remote file path on Azure
+                    $remoteFilePath = 'KE-UPS/AWB/' . $documentName;
+
+                    try {
+                        // Upload the GIF file to Azure
+                        Storage::disk('azure')->put($remoteFilePath, file_get_contents($localPath));
+
+                        // Process the document record with GIF path
+                        $this->processDocument([
+                            'shipmentID' => $shipment->Id,
+                            'pkgId' => $shipment->Id,
+                            'description' => 'UPS Shipment Label',
+                            'documentName' => $documentName,
+                            'documentPath' => $remoteFilePath,
+                            'user' => Auth::user()->full_name,
+                        ]);
+
+                        $callResponse = json_encode($responseData);
+
+                        // Update shipment information in the database
+                        FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
+                            'UPSTrackingNo' => $trackingNumber,
+                            'ShipmentStatus' => 'Submitted',
+                            'ProcessingStatus' => 'Processed',
+                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                            'ShipmentDataSent' => json_encode($jsonPayload),
+                            'ZPLFileString' => $callResponse,
+                        ]);
+
+                        DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
+                            'AWBFilePath' => $remoteFilePath,
+                            'PackageTrackingNo' => $trackingNumber,
+                            'AWBFileName' => $documentName,
+                        ]);
+
+                        // Clean up local file
+                        // \File::delete($localPath);
+
+                        return [true, 'UPS Shipment processed successfully with GIF label', $shipment->Id, $trackingNumber, $remoteFilePath];
+                    } catch (\Exception $ex) {
+                        \Log::warning($ex->getMessage());
+                        return [false, $ex->getMessage(), null];
+                    }
+                } else {
+                    return [false, 'UPS API response missing label information', $shipment->Id];
+                }
+            } else {
+                $errorMessage = $responseData['error'] ?? 'Unknown error in UPS response';
+                return [false, 'UPS API error: ' . $errorMessage, $shipment->Id];
+            }
+        } else {
+            $responseData = $response->json();
+            $errorDetails = [];
+
+            if (isset($responseData['response']['errors'])) {
+                foreach ($responseData['response']['errors'] as $error) {
+                    $errorCode = $error['code'] ?? 'Unknown code';
+                    $errorMessage = $error['message'] ?? 'Unknown error message';
+                    $errorDetails[] = "Code: {$errorCode}, Message: {$errorMessage}";
+                }
+            } else {
+                $errorDetails[] = $responseData['error'] ?? 'Internal Server Error';
+            }
+
+            $formattedErrorMessage = implode("; ", $errorDetails);
+            return [false, $formattedErrorMessage, $shipment->Id];
+        }
+    }
+
+
+    public function processShipmentUPS_PDF($shipment)
+    {
+        $shipmentId = $shipment->Id;
+        $result = $this->executeUPSStoredProcedure($shipmentId);
+
+        if ($result['status'] === 'Failed') {
+            return [false, 'Failed to retrieve UPS payload', $shipment->Id];
+        }
+
+        $jsonPayload = $result['jsonQuery'];
+
+        $dataArray = json_decode($jsonPayload, true);
+
+        $endpoint = '/api/shipments/v2403/ship';
+        $apiUrl = $this->upsBaseUrl . $endpoint;
+
+        $accessToken = $this->getUpsAccessToken();
+
+        if (!$accessToken) {
+            return [false, 'Failed to retrieve UPS access token', $shipment->Id];
+        }
+
+        $response = Http::withToken($accessToken)->post($apiUrl, $dataArray);
+
+        if ($response->successful()) {
+            $responseData = $response->json();
+
+            if (isset($responseData['ShipmentResponse']['ShipmentResults'])) {
+                $shipmentResults = $responseData['ShipmentResponse']['ShipmentResults'];
+
+                $trackingNumber = $shipmentResults['ShipmentIdentificationNumber'];
+                $labelBase64 = $shipmentResults['PackageResults'][0]['ShippingLabel']['GraphicImage'] ?? null;
+
+                if ($labelBase64) {
+                    $decodedLabel = base64_decode($labelBase64);
+                    $documentName = $trackingNumber . '-UPS-Label.pdf';
+                    $localPath = storage_path('labels/' . $documentName);
+
+                    file_put_contents($localPath, $decodedLabel);
+
+                    $remoteFilePath = 'KE-UPS/AWB/' . $documentName;
+
+                    try {
+                        Storage::disk('azure')->put($remoteFilePath, file_get_contents($localPath));
+                    } catch (\Exception $ex) {
+                        \Log::warning($ex->getMessage());
+                        return [false, $ex->getMessage(), null];
+                    }
+
+                    $this->processDocument([
+                        'shipmentID' => $shipment->Id,
+                        'pkgId' => $shipment->Id,
+                        'description' => 'UPS Shipment Label',
+                        'documentName' => $documentName,
+                        'documentPath' => $remoteFilePath,
+                        'user' => Auth::user()->full_name,
+                    ]);
+
+                    $callResponse = json_encode($responseData);
+
+                    FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
+                        'UPSTrackingNo' => $trackingNumber,
+                        'ShipmentStatus' => 'Submitted',
+                        'ProcessingStatus' => 'Processed',
+                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'ShipmentDataSent' => json_encode($jsonPayload),
+                        'ZPLFileString' => $callResponse,
+                    ]);
+
+                    DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
+                        'AWBFilePath' => $remoteFilePath,
+                        'PackageTrackingNo' => $trackingNumber,
+                        'AWBFileName' => $documentName,
+                    ]);
+
+                    \File::delete($localPath);
+
+                    return [true, 'UPS Shipment processed successfully', $shipment->Id, $trackingNumber, $remoteFilePath];
+                } else {
+                    return [false, 'UPS API response missing label information', $shipment->Id];
+                }
+            } else {
+                $errorMessage = $responseData['error'] ?? 'Unknown error in UPS response';
+                return [false, 'UPS API error: ' . $errorMessage, $shipment->Id];
+            }
+        } else {
+            // Handle HTTP request failure with detailed error parsing
+            $responseData = $response->json();
+            $errorDetails = [];
+
+            if (isset($responseData['response']['errors'])) {
+                foreach ($responseData['response']['errors'] as $error) {
+                    $errorCode = $error['code'] ?? 'Unknown code';
+                    $errorMessage = $error['message'] ?? 'Unknown error message';
+                    $errorDetails[] = "Code: {$errorCode}, Message: {$errorMessage}";
+                }
+            } else {
+                $errorDetails[] = $responseData['error'] ?? 'Internal Server Error';
+            }
+
+            $formattedErrorMessage = implode("; ", $errorDetails);
+            return [false, $formattedErrorMessage, $shipment->Id];
+        }
+    }
+
+    public function processShipmentUPSOLD($shipment = null)
     {
         $account = Auth::user();
         //* DICTIONARY
