@@ -136,7 +136,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    {{-- <div class="form-group">
+                                    <div class="form-group">
                                         <label for="shipFromCountryOrTerritory">Country or Territory<span
                                                 style="color: red">*</span></label>
                                         <br>
@@ -154,8 +154,8 @@
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
-                                    </div> --}}
-                                    <div id="shipFromCountryOrTerritoryCol">
+                                    </div>
+                                    {{-- <div id="shipFromCountryOrTerritoryCol">
                                         <div>
                                             <label for="shipFromCountryOrTerritory">Country or Territory
                                                 <span style="color: red">*</span>
@@ -197,7 +197,7 @@
                                                 </span>
                                             @enderror
                                         </div>
-                                    </div>
+                                    </div> --}}
                                 </div>
                             </div>
 
@@ -289,13 +289,13 @@
                             <div class="form-group row">
                                 <div class="col-md-4">
                                     <label for="shipFromPhoneNumberCode">Code</label>
-                                    <select class="form-control form-control-sm" name="shipFromPhoneNumberCode"
+                                    {{-- <select class="form-control form-control-sm" name="shipFromPhoneNumberCode"
                                         id="shipFromPhoneNumberCode">
                                         <option value="" disabled selected>Select Phone Code</option>
-                                    </select>
-                                    {{-- <input type="text" class="form-control form-control-sm"
+                                    </select> --}}
+                                    <input type="text" class="form-control form-control-sm"
                                         value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
-                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true"> --}}
+                                        id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                 </div>
                                 <div class="col-md-8">
                                     <label for="shipFromPhoneNumber">Phone Number <span
