@@ -246,7 +246,7 @@
                                     class="form-control form-control-sm @error('shipFromAddressLineOne') is-invalid @enderror"
                                     name="shipFromAddressLineOne" id="shipFromAddressLineOne"
                                     aria-label="Ship From Address Line One"
-                                    placeholder="The Ship from street address including name and number">
+                                    placeholder="The Ship from street address including name and number" maxlength="20">
                                 <span id="msg_ship_from_address_line_one" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineOne')
                                     <span class="invalid-feedback">
@@ -276,7 +276,7 @@
                                 <input value="{{ old('shipFromAddressLineTwo', $ship_from_party_details->AddressLine2) }}"
                                     class="form-control form-control-sm @error('shipFromAddressLineTwo') is-invalid @enderror"
                                     name="shipFromAddressLineTwo" id="shipFromAddressLineTwo"
-                                    placeholder="Alternative Ship from street address">
+                                    placeholder="Alternative Ship from street address" maxlength="15">
                                 <span id="msg_ship_from_address_line_two" class="text-danger text-sm"></span>
                                 @error('shipFromAddressLineTwo')
                                     <span class="invalid-feedback">
