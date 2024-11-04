@@ -216,18 +216,18 @@ class FIT_ExpressShipmentInfo extends Model
         $response = [];
         // dd($values);
         if ($data['chg_type'] == 'Revenue') {
-            return DB::select("Select * from dbo.[Get_FITExpressRateTabular] (?,?,?,?,?,?,?,?,?,?,?,?)", $values);
+            return DB::select("Select * from dbo.[Get_FITExpressRateTabular] (?,?,?,?,?,?,?,?,?,?)", $values);
         }
 
         switch ($data['provider']) {
             case 'FED':
-                $response = DB::select("Select * from dbo.[Get_FEDRate] (?,?,?,?,?,?,?,?,?,?,?,?)", $values);
+                $response = DB::select("Select * from dbo.[Get_FEDRate] (?,?,?,?,?,?,?,?,?,?)", $values);
                 break;
             case 'ARA':
-                $response = DB::select("Select * from dbo.[Get_ARARate] (?,?,?,?,?,?,?,?,?,?,?,?)", $values);
+                $response = DB::select("Select * from dbo.[Get_ARARate] (?,?,?,?,?,?,?,?,?,?)", $values);
                 break;
             default:
-                $response = DB::select("Select * from dbo.[Get_NATRate] (?,?,?,?,?,?,?,?,?,?,?,?)", $values);
+                $response = DB::select("Select * from dbo.[Get_NATRate] (?,?,?,?,?,?,?,?,?,?)", $values);
                 break;
         }
 
