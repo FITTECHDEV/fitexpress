@@ -103,6 +103,8 @@ Route::get('/shipment/send-shipper-mail/{id}', [ShipmentController::class, 'send
 
 Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('profile');
 
+Route::get('/get-pol-pod/{locationType}', [ShipmentController::class, 'getPOLPOD'])->name('get-pol-pod');
+
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
 Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);;
 Route::get('/scm-dashboard', [SCMController::class, 'index'])->name('scm_dashboard')->middleware(['auth', 'signed']);

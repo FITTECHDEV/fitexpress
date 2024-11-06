@@ -2403,6 +2403,67 @@ $("#shipToProvinceState").autocomplete({
     },
 });
 
+// console.log("ShipTo", shipToCountryCode);
+
+// $('#shipToPOD').autocomplete({
+//     source: function (request, response) {
+//         $.ajax({
+//             url: '/get-pol-pod/air',
+//             dataType: 'json',
+//             data: {
+//                 query: request.term,
+//                 includeCountry: 1,
+//                 includeCode: shipToCountryCode,
+//             },
+//             success: function (data) {
+//                 response(data);
+//             },
+//             error: function (xhr, status, error) {
+//                 console.error(error);
+//             }
+//         });
+//     },
+//     minLength: 2, // Minimum input length before triggering the request
+//     select: function (event, ui) {
+//         console.log("Selected Location:", ui.item); // Handle the selected item
+//     }
+// });
+
+
+$("#shipToPOD").autocomplete({
+    source: function (request, response) {
+        return $.get(
+            "get-pol-pod/air",
+            {
+                includeCountry: 1,
+                includeCode: shipToCountryCode,
+                query: request.term,
+                _token: "{{ csrf_token() }}",
+            },
+            function (data) {
+                response(data);
+            }
+        );
+    },
+    select: function (event, ui) {
+        /* Set selection*/
+        // $("#shipToProvinceState").val(
+        //     ui.item.label
+        // ); /* display the selected text*/
+        // $("#shipToProvinceStateID").val(ui.item.value);
+        // $("#shipToProvinceStateCode").val(ui.item.code);
+        console.log("Selected Location:", ui.item);
+        return false;
+    },
+    focus: function (event, ui) {
+        // $("#shipToProvinceState").val(
+        //     ui.item.label
+        // ); /* display the selected text*/
+        // $("#shipToProvinceStateID").val(ui.item.value);
+        // $("#shipToProvinceStateCode").val(ui.item.code);
+        return false;
+    },
+});
 /*  $("#shipToCity").autocomplete({
          minLength: 2,
          source: function (request, response) {

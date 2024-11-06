@@ -183,7 +183,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->all());
+        dd($request->all());
         /**
          * serviceClass -> ExpSaver = Non-Document + Priority | FED - INTERNATIONAL_PRIORITY
          * serviceClass -> ExpSaverEO = Non-Document + Economy | FED - INTERNATIONAL_ECONOMY
@@ -5296,5 +5296,46 @@ class ShipmentController extends Controller
         }
 
         return response()->json(['success' => false, 'path' => '', 'message' => 'File not found']);
+    }
+
+    public function getPOLPOD($locationType = null)
+    {
+        // Retrieve request parameters
+        $request = request()->all();
+        // dd($request);
+        // Execute the stored procedure with the given parameters
+        $response = DB::select(
+            'SET NOCOUNT ON;
+            DECLARE @LocationType AS CHAR(3),
+                    @IncludeCountry AS BIT,
+                    @CountryCode AS CHAR(2),
+                    @Filter AS VARCHAR(50);
+            EXEC [dbo].[sp_LocationList]
+                @LocationType = ?,
+                @IncludeCountry = ?,
+                @CountryCode = ?,
+                @Filter = ?',
+            [
+                $locationType,
+                $request['includeCountry'] ?? 1,
+                $request['includeCode'] ?? '',
+                $request['query'] ?? ''
+            ]
+        );
+
+        // Format the response for autocomplete
+        $locations = [];
+        foreach ($response as $location) {
+            if (isset($location->LocationID)) {
+                $locations[] = [
+                    "id" => $location->LocationID,
+                    "value" => $location->LocationName,
+                    "label" => $location->LocationName,
+                ];
+            }
+        }
+
+        // Return JSON response
+        return response()->json($locations);
     }
 }

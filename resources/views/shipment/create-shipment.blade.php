@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -376,7 +376,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         {{-- shipFromCity --}}
                                         <div class="form-group">
                                             <label for="shipFromCity">City <span style="color: red"
@@ -393,7 +393,24 @@
                                             @enderror
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
+
+                                        <div class="form-group">
+                                            <label for="shipFromPOL">Port of Loading <span style="color: red"
+                                                    id="shipFromPOLRequired">*</span></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm @error('shipFromPOL') is-invalid @enderror"
+                                                value="{{ old('shipFromPOL') }}" name="shipFromPOL" id="shipFromPOL"
+                                                aria-label="Ship From POL" placeholder="Port of Discharge">
+                                            <span id="msg_ship_from_city" class="text-danger text-sm"></span>
+                                            @error('shipFromPOL')
+                                                <span class="invalid-feedback">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
                                         <div class="">
                                             <label for="shipFromProvinceState">Province / State
                                                 <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
@@ -682,7 +699,7 @@
                         <div class="row">
                             <div class="col-md-6 ">
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         {{-- shipToCity --}}
                                         <div id="shipToCityCol">
                                             <div class="form-group">
@@ -705,7 +722,24 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6" id="shipToProvinceStateCol">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="shipToPOD">Port of Discharge <span style="color: red"
+                                                    id="shipToPOD">*</span></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm @error('shipToPOD') is-invalid @enderror"
+                                                value="{{ old('shipToPOD') }}" name="shipToPOD" id="shipToPOD"
+                                                aria-label="Ship To POD" placeholder="Port of Discharge">
+                                            <span id="msg_ship_from_city" class="text-danger text-sm"></span>
+                                            @error('shipToPOD')
+                                                <span class="invalid-feedback">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4" id="shipToProvinceStateCol">
                                         <div class="form-group">
                                             <label for="shipToProvinceState">Province / State <span style="color: red"
                                                     class="d-none" id="shipToProvinceStateRequired">*</span></label>
@@ -1127,6 +1161,12 @@
                                                 @endcanany
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th>Submition Date</th>
+                                            <td colspan="5">
+                                                <input type="date" class="form-control form-control-sm" name="SubmitionDate">
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                         </div>
@@ -1486,6 +1526,10 @@
             $("label[for='receiversVATNo']").text("Consignee V.A.T No.");
             $("#shippersVATNo").attr("placeholder", "Shipper's V.A.T No");
             $("#shippersAccountNumber").attr("placeholder", "Shipper's Account No");
+            $("label[for='shipToPOD']").text("Port of Discharge");
+            $("#shipToPOD").attr("placeholder","Port of Discharge");
+            $("#shipFromPOL").attr("placeholder","Port of Loading.");
+
 
         } else {
             // If you want to revert the order when service type is not 'Import'
@@ -1502,6 +1546,14 @@
             // Change the placeholder to "Consignee V.A.T No"
             $("#shippersVATNo").attr("placeholder", "Consignee V.A.T No");
             $("#shippersAccountNumber").attr("placeholder", "Consignee Account No");
+
+            $("label[for='shipFromPOL']").text("Port of Discharge");
+            $("#shipFromPOL").attr("placeholder","Port of Discharge");
+
+            $("label[for='shipToPOD']").text("Port of Loading");
+            $("#shipToPOD").attr("placeholder","Port of Loading");
+
+
 
         }
 
@@ -1548,7 +1600,58 @@
             });
         });
 
+        let shipFromCountryCode = $("#shipFromCountryCode").val();
+        console.log("ShipFrom Country Code:-", shipFromCountryCode);
 
+        $('#shipFromPOL').autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: '/get-pol-pod/air',
+                    dataType: 'json',
+                    data: {
+                        query: request.term,
+                        includeCountry: 1,
+                        includeCode: shipFromCountryCode,
+                    },
+                    success: function(data) {
+                        response(data);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            },
+            minLength: 2, // Minimum input length before triggering the request
+            select: function(event, ui) {
+                console.log("Selected Location:", ui.item); // Handle the selected item
+            }
+        });
+
+        console.log("ShipTo", shipToCountryCode);
+
+        $('#shipToPOD').autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: '/get-pol-pod/air',
+                    dataType: 'json',
+                    data: {
+                        query: request.term,
+                        includeCountry: 1,
+                        includeCode: shipToCountryCode,
+                    },
+                    success: function(data) {
+                        response(data);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            },
+            minLength: 2, // Minimum input length before triggering the request
+            select: function(event, ui) {
+                console.log("Selected Location:", ui.item); // Handle the selected item
+            }
+        });
         //Dynamic Switching account Number
         // let serviceType = $('#serviceType').val();
         // console.log(serviceType);
