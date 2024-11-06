@@ -255,6 +255,8 @@ class ShipmentController extends Controller
                 "shipFromCountryCode" => "required",
                 "shipFromCountryId" => "required",
                 "shipFromPOL" => "",
+                "shipFromPOLCode" => "",
+                "shipFromPOLId" => "",
                 "shipFromProvinceState" => "",
                 "shipFromProvinceStateID" => "",
                 "shipFromProvinceStateCode" => "",
@@ -274,6 +276,8 @@ class ShipmentController extends Controller
                 "shipToCountryID" => "required",
                 "shipToCountryCode" => "required",
                 "shipToPOD" => "",
+                "shipToPODCode" => "",
+                "shipToPODId" => "",
                 "shipToProvinceState" => "",
                 "shipToProvinceStateID" => "",
                 "shipToProvinceStateCode" => "",
@@ -438,6 +442,8 @@ class ShipmentController extends Controller
                 $fitExpressPartyFromDetails->CountryCode = $request->shipFromCountryCode;
                 $fitExpressPartyFromDetails->CountryID = $request->shipFromCountryId;
                 $fitExpressPartyFromDetails->PortName = $request->shipFromPOL;
+                $fitExpressPartyFromDetails->PortCode = $request->shipFromPOLCode;
+                $fitExpressPartyFromDetails->PortID = $request->shipFromPOLId;
                 $fitExpressPartyFromDetails->ContactPerson = $request->shipFromAttentionName;
                 $fitExpressPartyFromDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
                 $fitExpressPartyFromDetails->ContactPhoneNoCode = $request->shipFromPhoneNumberCode;
@@ -477,6 +483,8 @@ class ShipmentController extends Controller
                 $fitExpressPartyToDetails->CountryCode = $request->shipToCountryCode;
                 $fitExpressPartyToDetails->CountryID = $request->shipToCountryID;
                 $fitExpressPartyToDetails->PortName = $request->shipToPOD;
+                $fitExpressPartyToDetails->PortCode = $request->shipToPODCode;
+                $fitExpressPartyToDetails->PortID = $request->shipToPODId;
                 $fitExpressPartyToDetails->ContactPerson = $request->shipToAttentionName;
                 $fitExpressPartyToDetails->ContactPhoneNo = $request->shipToPhoneNumber;
                 $fitExpressPartyToDetails->ContactPhoneNoCode = $request->shipToPhoneNumberCode;

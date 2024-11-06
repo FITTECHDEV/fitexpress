@@ -732,6 +732,8 @@
                                                 class="form-control form-control-sm @error('shipToPOD') is-invalid @enderror"
                                                 value="{{ old('shipToPOD') }}" name="shipToPOD" id="shipToPOD"
                                                 aria-label="Ship To POD" placeholder="Port of Discharge">
+                                            <input type="hidden" name="shipToPODCode" id="shipToPODCode">
+                                            <input type="hidden" name="shipToPODId" id="shipToPODId">
                                             <span id="msg_ship_from_city" class="text-danger text-sm"></span>
                                             @error('shipToPOD')
                                                 <span class="invalid-feedback">
@@ -1623,12 +1625,12 @@
                     }
                 });
             },
-            minLength: 2, // Minimum input length before triggering the request
+            minLength: 1, // Minimum input length before triggering the request
             select: function(event, ui) {
                 console.log("Selected Location:", ui.item); // Handle the selected item
 
                 // Set the hidden input values based on the selected item
-                $('#shipFromPOLCode').val(ui.item.code); 
+                $('#shipFromPOLCode').val(ui.item.code);
                 $('#shipFromPOLId').val(ui.item.id);
             }
         });
@@ -1653,9 +1655,12 @@
                     }
                 });
             },
-            minLength: 2, // Minimum input length before triggering the request
+            minLength: 1, // Minimum input length before triggering the request
             select: function(event, ui) {
                 console.log("Selected Location:", ui.item); // Handle the selected item
+
+                $('#shipToPODCode').val(ui.item.code);
+                $('#shipToPODId').val(ui.item.id);
             }
         });
         //Dynamic Switching account Number
