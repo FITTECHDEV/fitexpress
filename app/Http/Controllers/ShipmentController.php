@@ -183,7 +183,7 @@ class ShipmentController extends Controller
      */
     public function store(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
         /**
          * serviceClass -> ExpSaver = Non-Document + Priority | FED - INTERNATIONAL_PRIORITY
          * serviceClass -> ExpSaverEO = Non-Document + Economy | FED - INTERNATIONAL_ECONOMY
@@ -254,6 +254,7 @@ class ShipmentController extends Controller
                 "shipFromCountryOrTerritory" => "required|string",
                 "shipFromCountryCode" => "required",
                 "shipFromCountryId" => "required",
+                "shipFromPOL" => "",
                 "shipFromProvinceState" => "",
                 "shipFromProvinceStateID" => "",
                 "shipFromProvinceStateCode" => "",
@@ -272,6 +273,7 @@ class ShipmentController extends Controller
                 "shipToCountryOrTerritory" => "required|string",
                 "shipToCountryID" => "required",
                 "shipToCountryCode" => "required",
+                "shipToPOD" => "",
                 "shipToProvinceState" => "",
                 "shipToProvinceStateID" => "",
                 "shipToProvinceStateCode" => "",
@@ -435,6 +437,7 @@ class ShipmentController extends Controller
                 $fitExpressPartyFromDetails->Country = $request->shipFromCountryOrTerritory;
                 $fitExpressPartyFromDetails->CountryCode = $request->shipFromCountryCode;
                 $fitExpressPartyFromDetails->CountryID = $request->shipFromCountryId;
+                $fitExpressPartyFromDetails->PortName = $request->shipFromPOL;
                 $fitExpressPartyFromDetails->ContactPerson = $request->shipFromAttentionName;
                 $fitExpressPartyFromDetails->ContactPhoneNo = $request->shipFromPhoneNumber;
                 $fitExpressPartyFromDetails->ContactPhoneNoCode = $request->shipFromPhoneNumberCode;
@@ -473,6 +476,7 @@ class ShipmentController extends Controller
                 $fitExpressPartyToDetails->Country = $request->shipToCountryOrTerritory;
                 $fitExpressPartyToDetails->CountryCode = $request->shipToCountryCode;
                 $fitExpressPartyToDetails->CountryID = $request->shipToCountryID;
+                $fitExpressPartyToDetails->PortName = $request->shipToPOD;
                 $fitExpressPartyToDetails->ContactPerson = $request->shipToAttentionName;
                 $fitExpressPartyToDetails->ContactPhoneNo = $request->shipToPhoneNumber;
                 $fitExpressPartyToDetails->ContactPhoneNoCode = $request->shipToPhoneNumberCode;
@@ -5331,6 +5335,7 @@ class ShipmentController extends Controller
                     "id" => $location->LocationID,
                     "value" => $location->LocationName,
                     "label" => $location->LocationName,
+                    "code" => $location->LocationCode,
                 ];
             }
         }

@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -402,6 +402,8 @@
                                                 class="form-control form-control-sm @error('shipFromPOL') is-invalid @enderror"
                                                 value="{{ old('shipFromPOL') }}" name="shipFromPOL" id="shipFromPOL"
                                                 aria-label="Ship From POL" placeholder="Port of Discharge">
+                                            <input type="hidden" name="shipFromPOLCode" id="shipFromPOLCode">
+                                            <input type="hidden" name="shipFromPOLId" id="shipFromPOLId">
                                             <span id="msg_ship_from_city" class="text-danger text-sm"></span>
                                             @error('shipFromPOL')
                                                 <span class="invalid-feedback">
@@ -1527,8 +1529,8 @@
             $("#shippersVATNo").attr("placeholder", "Shipper's V.A.T No");
             $("#shippersAccountNumber").attr("placeholder", "Shipper's Account No");
             $("label[for='shipToPOD']").text("Port of Discharge");
-            $("#shipToPOD").attr("placeholder","Port of Discharge");
-            $("#shipFromPOL").attr("placeholder","Port of Loading.");
+            $("#shipToPOD").attr("placeholder", "Port of Discharge");
+            $("#shipFromPOL").attr("placeholder", "Port of Loading.");
 
 
         } else {
@@ -1548,10 +1550,10 @@
             $("#shippersAccountNumber").attr("placeholder", "Consignee Account No");
 
             $("label[for='shipFromPOL']").text("Port of Discharge");
-            $("#shipFromPOL").attr("placeholder","Port of Discharge");
+            $("#shipFromPOL").attr("placeholder", "Port of Discharge");
 
             $("label[for='shipToPOD']").text("Port of Loading");
-            $("#shipToPOD").attr("placeholder","Port of Loading");
+            $("#shipToPOD").attr("placeholder", "Port of Loading");
 
 
 
@@ -1624,6 +1626,10 @@
             minLength: 2, // Minimum input length before triggering the request
             select: function(event, ui) {
                 console.log("Selected Location:", ui.item); // Handle the selected item
+
+                // Set the hidden input values based on the selected item
+                $('#shipFromPOLCode').val(ui.item.code); 
+                $('#shipFromPOLId').val(ui.item.id);
             }
         });
 
