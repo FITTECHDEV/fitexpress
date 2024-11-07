@@ -669,7 +669,7 @@ class ShipmentController extends Controller
                             'UPSTrackingNo' => $request->waybillno,
                             'ShipmentStatus' => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     } else {
                         // bypassed submission to sp
@@ -677,7 +677,7 @@ class ShipmentController extends Controller
                             'UPSTrackingNo' => "BYPASSED_SP",
                             'ShipmentStatus' => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     }
                 } else if ($authUser->can('process-shipment')) {
@@ -685,7 +685,7 @@ class ShipmentController extends Controller
                         'UPSTrackingNo' => uniqid(),
                         'ShipmentStatus' => 'Submitted',
                         'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         'ZPLFileString' => '{}',
                     ]);
                     if (($request->serviceType != "Local" && $request->serviceType != "LocalD")) {
@@ -797,7 +797,7 @@ class ShipmentController extends Controller
                     'UPSTrackingNo' => $request->waybillno,
                     'ShipmentStatus' => 'Submitted',
                     'ProcessingStatus' => 'PendingSubmission',
-                    'UPSSubmitDate' => \Carbon\Carbon::now(),
+                    'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                 ]);
                 Log::notice(ucfirst($request->serviceType) . ' Shipment Updated in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
                 toast()->success('Shipement Saved');
@@ -2400,14 +2400,14 @@ class ShipmentController extends Controller
                             'UPSTrackingNo' => $request->WaybillNo,
                             'ShipmentStatus' => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     } else {
                         FIT_ExpressShipmentInfo::where('Id', $shipment)->update([
                             'UPSTrackingNo' => "BYPASSED_SP",
                             'ShipmentStatus' => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     }
                 } else if ($authUser->can('process-shipment')) {
@@ -2415,7 +2415,7 @@ class ShipmentController extends Controller
                         'UPSTrackingNo' => uniqid(),
                         'ShipmentStatus' => 'Submitted',
                         'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         'ZPLFileString' => '{}',
                     ]);
                     if (($request->serviceType != "Local" && $request->serviceType != "LocalD")) {
@@ -3258,7 +3258,7 @@ class ShipmentController extends Controller
                             'UPSTrackingNo' => $trackingNumber,
                             'ShipmentStatus' => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => \Carbon\Carbon::now(),
+                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                             'ShipmentDataSent' => json_encode($jsonPayload),
                             'ZPLFileString' => $callResponse,
                         ]);
