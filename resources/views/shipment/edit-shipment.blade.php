@@ -1153,6 +1153,12 @@
                                                 @endcanany
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th>Submition Date</th>
+                                            <td colspan="5">
+                                                <input type="date" class="form-control form-control-sm" name="SubmitionDate">
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
 
