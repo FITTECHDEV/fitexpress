@@ -369,7 +369,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     {{-- shipFromCity --}}
                                     <div class="form-group">
                                         <label for="shipFromCity">City </label>
@@ -386,7 +386,27 @@
                                         @enderror
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
+
+                                    <div class="">
+                                        <div class="form-group">
+                                            <label for="shipFromPOL">Port of Loading <span style="color: red"
+                                                    id="shipFromPOLRequired">*</span></label>
+                                            <input type="text"
+                                                class="form-control form-control-sm @error('shipFromPOL') is-invalid @enderror"
+                                                value="{{ old('shipFromCity', $ship_from_party_details->PortName) }}"
+                                                name="shipFromPOL" id="shipFromPOL" aria-label="Ship From POL"
+                                                placeholder="Ship Port Of Loading">
+                                            <span id="msg_ship_from_port" class="text-danger text-sm"></span>
+                                            @error('shipFromPOL')
+                                                <span class="invalid-feedback">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="shipFromProvinceState">Province / State </label>
                                         <input type="text"
@@ -597,7 +617,7 @@
                     <div class="row">
                         <div class="col-md-6 ">
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
 
 
                                     {{-- shipToCity --}}
@@ -619,7 +639,27 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6" id="shipToProvinceStateCol">
+                                <div class="col-md-4">
+
+                                    <div class="">
+                                        <div id="shipToPODCol">
+                                            <div class="form-group">
+                                                <label for="shipToPOD">City </label>
+                                                <input type="text" class="form-control form-control-sm"
+                                                    name="shipToPOD" id="shipToPOD"
+                                                    value="{{ old('shipToPOD', $ship_to_party_details->PortName) }}"
+                                                    aria-label="Ship To POD" placeholder="Ship To POD">
+                                                <span id="msg_ship_to_pod" class="text-danger text-sm"></span>
+                                                @error('shipToPOD')
+                                                    <span class="invalid-feedback">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4" id="shipToProvinceStateCol">
                                     <div class="form-group">
                                         <label for="shipToProvinceState">Province / State</label>
                                         <input type="text" class="form-control form-control-sm"
