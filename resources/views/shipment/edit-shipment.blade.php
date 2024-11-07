@@ -340,7 +340,6 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-
                                     <div class="">
                                         <div class="form-group">
                                             <label for="shipFromPOL">Port of Loading <span style="color: red"
@@ -350,6 +349,11 @@
                                                 value="{{ old('shipFromCity', $ship_from_party_details->PortName) }}"
                                                 name="shipFromPOL" id="shipFromPOL" aria-label="Ship From POL"
                                                 placeholder="Ship Port Of Loading">
+                                            <input type="hidden" name="shipFromPOLCode"
+                                                value="{{ old($ship_from_party_details->PortCode) }}"
+                                                id="shipFromPOLCode">
+                                            <input type="hidden" name="shipFromPOLId"
+                                                value="{{ old($ship_from_party_details->PortID) }}" id="shipFromPOLId">
                                             <span id="msg_ship_from_city" class="text-danger text-sm"></span>
                                             @error('shipFromPOL')
                                                 <span class="invalid-feedback">
@@ -614,7 +618,7 @@
                     <div class="row">
                         <div class="col-md-6 ">
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     {{-- shipToCity --}}
                                     <div id="shipToCityCol">
                                         <div class="form-group">
@@ -633,7 +637,26 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6" id="shipToProvinceStateCol">
+                                <div class="col-md-4">
+
+                                    <div id="shipToCityCol">
+                                        <div class="form-group">
+                                            <label for="shipToPOD">Port of Discharge <span style="color: red"
+                                                    id="shipToPODRequired">*</span></label>
+                                            <input type="text" class="form-control form-control-sm" name="shipToPOD"
+                                                id="shipToPOD"
+                                                value="{{ old('shipToPOD', $ship_to_party_details->PortName) }}"
+                                                aria-label="Ship To City" placeholder="Ship To POD">
+                                            <span id="msg_ship_to_city" class="text-danger text-sm"></span>
+                                            @error('shipToPOD')
+                                                <span class="invalid-feedback">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4" id="shipToProvinceStateCol">
                                     <div class="form-group">
                                         <label for="shipToProvinceState">Province / State
                                             <span style="color: red" class="d-none"

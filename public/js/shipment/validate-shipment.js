@@ -1935,6 +1935,39 @@ function notice(title, message, type) {
     });
 }
 
+// Initialize autocomplete for #shipFromPOL
+$('#shipFromPOL').autocomplete({
+    source: function (request, response) {
+        // Dynamically get the latest shipFromCountryCode value each time a request is made
+        const shipFromCountryCode = $("#shipFromCountryCode").val();
+
+        // Perform AJAX request
+        $.ajax({
+            url: '/get-pol-pod/air',
+            dataType: 'json',
+            data: {
+                query: request.term,
+                includeCountry: 1,
+                includeCode: shipFromCountryCode, // Pass the dynamically retrieved country code
+            },
+            success: function (data) {
+                response(data); // Populate autocomplete suggestions
+            },
+            error: function (xhr, status, error) {
+                console.error(error);
+            }
+        });
+    },
+    minLength: 1, // Minimum input length before triggering the request
+    select: function (event, ui) {
+        // console.log("Selected Location:", ui.item); // Handle the selected item
+
+        // Set hidden input values based on the selected item
+        $('#shipFromPOLCode').val(ui.item.code);
+        $('#shipFromPOLId').val(ui.item.id);
+    }
+});
+
 /*Validate step two */
 function validateStepTwo(step = null) {
     /*Variable declaration*/
@@ -2403,67 +2436,39 @@ $("#shipToProvinceState").autocomplete({
     },
 });
 
-// console.log("ShipTo", shipToCountryCode);
-
-// $('#shipToPOD').autocomplete({
-//     source: function (request, response) {
-//         $.ajax({
-//             url: '/get-pol-pod/air',
-//             dataType: 'json',
-//             data: {
-//                 query: request.term,
-//                 includeCountry: 1,
-//                 includeCode: shipToCountryCode,
-//             },
-//             success: function (data) {
-//                 response(data);
-//             },
-//             error: function (xhr, status, error) {
-//                 console.error(error);
-//             }
-//         });
-//     },
-//     minLength: 2, // Minimum input length before triggering the request
-//     select: function (event, ui) {
-//         console.log("Selected Location:", ui.item); // Handle the selected item
-//     }
-// });
-
-
-$("#shipToPOD").autocomplete({
+$('#shipToPOD').autocomplete({
     source: function (request, response) {
-        return $.get(
-            "get-pol-pod/air",
-            {
+        // Dynamically get the latest shipToCountryCode value each time a request is made
+        const shipToCountryCode = $("#shipToCountryCode").val();
+        console.log("shipToCountryCode:", shipToCountryCode); // Debugging
+
+        $.ajax({
+            url: '/get-pol-pod/air',
+            dataType: 'json',
+            data: {
+                query: request.term,
                 includeCountry: 1,
                 includeCode: shipToCountryCode,
-                query: request.term,
-                _token: "{{ csrf_token() }}",
             },
-            function (data) {
+            success: function (data) {
+                console.log("Data received:", data); // Debugging
                 response(data);
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX error:", error);
             }
-        );
+        });
     },
+    minLength: 1, // Minimum input length before triggering the request
     select: function (event, ui) {
-        /* Set selection*/
-        // $("#shipToProvinceState").val(
-        //     ui.item.label
-        // ); /* display the selected text*/
-        // $("#shipToProvinceStateID").val(ui.item.value);
-        // $("#shipToProvinceStateCode").val(ui.item.code);
-        console.log("Selected Location:", ui.item);
-        return false;
-    },
-    focus: function (event, ui) {
-        // $("#shipToProvinceState").val(
-        //     ui.item.label
-        // ); /* display the selected text*/
-        // $("#shipToProvinceStateID").val(ui.item.value);
-        // $("#shipToProvinceStateCode").val(ui.item.code);
-        return false;
-    },
+        console.log("Selected Location:", ui.item); // Debugging
+
+        // Set hidden input values based on the selected item
+        $('#shipToPODCode').val(ui.item.code);
+        $('#shipToPODId').val(ui.item.id);
+    }
 });
+
 /*  $("#shipToCity").autocomplete({
          minLength: 2,
          source: function (request, response) {

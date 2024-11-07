@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1604,41 +1604,13 @@
             });
         });
 
-        let shipFromCountryCode = $("#shipFromCountryCode").val();
-        console.log("ShipFrom Country Code:-", shipFromCountryCode);
-
-        $('#shipFromPOL').autocomplete({
-            source: function(request, response) {
-                $.ajax({
-                    url: '/get-pol-pod/air',
-                    dataType: 'json',
-                    data: {
-                        query: request.term,
-                        includeCountry: 1,
-                        includeCode: shipFromCountryCode,
-                    },
-                    success: function(data) {
-                        response(data);
-                    },
-                    error: function(xhr, status, error) {
-                        console.error(error);
-                    }
-                });
-            },
-            minLength: 1, // Minimum input length before triggering the request
-            select: function(event, ui) {
-                console.log("Selected Location:", ui.item); // Handle the selected item
-
-                // Set the hidden input values based on the selected item
-                $('#shipFromPOLCode').val(ui.item.code);
-                $('#shipFromPOLId').val(ui.item.id);
-            }
-        });
-
-        console.log("ShipTo", shipToCountryCode);
 
         $('#shipToPOD').autocomplete({
             source: function(request, response) {
+                // Dynamically get the latest shipToCountryCode value each time a request is made
+                const shipToCountryCode = $("#shipToCountryCode").val();
+                console.log("shipToCountryCode:", shipToCountryCode); // Debugging
+
                 $.ajax({
                     url: '/get-pol-pod/air',
                     dataType: 'json',
@@ -1648,21 +1620,26 @@
                         includeCode: shipToCountryCode,
                     },
                     success: function(data) {
+
                         response(data);
                     },
                     error: function(xhr, status, error) {
-                        console.error(error);
+                        console.error("AJAX error:", error);
                     }
                 });
             },
             minLength: 1, // Minimum input length before triggering the request
             select: function(event, ui) {
-                console.log("Selected Location:", ui.item); // Handle the selected item
+                console.log("Selected Location:", ui.item); // Debugging
 
+                // Set hidden input values based on the selected item
                 $('#shipToPODCode').val(ui.item.code);
                 $('#shipToPODId').val(ui.item.id);
             }
         });
+
+
+
         //Dynamic Switching account Number
         // let serviceType = $('#serviceType').val();
         // console.log(serviceType);
