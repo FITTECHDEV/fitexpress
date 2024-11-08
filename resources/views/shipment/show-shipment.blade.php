@@ -644,7 +644,7 @@
                                     <div class="">
                                         <div id="shipToPODCol">
                                             <div class="form-group">
-                                                <label for="shipToPOD">City </label>
+                                                <label for="shipToPOD">Port of Discharge </label>
                                                 <input type="text" class="form-control form-control-sm"
                                                     name="shipToPOD" id="shipToPOD"
                                                     value="{{ old('shipToPOD', $ship_to_party_details->PortName) }}"

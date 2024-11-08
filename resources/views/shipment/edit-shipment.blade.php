@@ -647,6 +647,10 @@
                                                 id="shipToPOD"
                                                 value="{{ old('shipToPOD', $ship_to_party_details->PortName) }}"
                                                 aria-label="Ship To City" placeholder="Ship To POD">
+                                            <input type="hidden" name="shipToPODCode"
+                                                value="{{ old($ship_to_party_details->PortCode) }}" id="shipToPODCode">
+                                            <input type="hidden" name="shipToPODId"
+                                                value="{{ old($ship_to_party_details->PortID) }}" id="shipToPODId">
                                             <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                             @error('shipToPOD')
                                                 <span class="invalid-feedback">
