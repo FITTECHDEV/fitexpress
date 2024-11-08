@@ -2661,7 +2661,7 @@ class ShipmentController extends Controller
                         'UPSTrackingNo' => uniqid(),
                         'ShipmentStatus' => 'Submitted',
                         'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         'ZPLFileString' => '{}',
                     ]);
 
@@ -2838,7 +2838,7 @@ class ShipmentController extends Controller
                 'UPSTrackingNo' => $shipmentId,
                 'ShipmentStatus' => 'Submitted',
                 'ProcessingStatus' => 'Processed',
-                'UPSSubmitDate' => \Carbon\Carbon::now(),
+                'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                 'ShipmentDataSent' => json_encode($shipment_data),
                 'ZPLFileString' => $call_response,
             ]);
@@ -2954,7 +2954,7 @@ class ShipmentController extends Controller
                         'UPSTrackingNo' => $shipmentNumber,
                         'ShipmentStatus' => 'Submitted',
                         'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         'ShipmentDataSent' => json_encode($jsonPayload),
                         'ZPLFileString' => $call_response,
                     ]);
@@ -3050,7 +3050,7 @@ class ShipmentController extends Controller
                         'UPSTrackingNo' => $shipmentNumber,
                         'ShipmentStatus' => 'Submitted',
                         'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => \Carbon\Carbon::now(),
+                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
                         'ShipmentDataSent' => json_encode($jsonPayload),
                         'ZPLFileString' => $call_response,
                     ]);
@@ -4133,7 +4133,7 @@ class ShipmentController extends Controller
             ->where('IsDeleted', 0)
             ->whereNull('DeletedOn')
             ->first();
-
+        // dd($shipment_package);
         $product_details = FIT_ExpressProductDetail::where('ExpressShipmentInfoID', $shipment)
             ->select([
                 "Id",

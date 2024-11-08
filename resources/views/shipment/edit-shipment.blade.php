@@ -350,10 +350,11 @@
                                                 name="shipFromPOL" id="shipFromPOL" aria-label="Ship From POL"
                                                 placeholder="Ship Port Of Loading">
                                             <input type="hidden" name="shipFromPOLCode"
-                                                value="{{ old($ship_from_party_details->PortCode) }}"
+                                                value="{{ old('shipFromPOLCode', $ship_from_party_details->PortCode) }}"
                                                 id="shipFromPOLCode">
                                             <input type="hidden" name="shipFromPOLId"
-                                                value="{{ old($ship_from_party_details->PortID) }}" id="shipFromPOLId">
+                                                value="{{ old('shipFromPOLId', $ship_from_party_details->PortID) }}"
+                                                id="shipFromPOLId">
                                             <span id="msg_ship_from_city" class="text-danger text-sm"></span>
                                             @error('shipFromPOL')
                                                 <span class="invalid-feedback">
@@ -647,10 +648,18 @@
                                                 id="shipToPOD"
                                                 value="{{ old('shipToPOD', $ship_to_party_details->PortName) }}"
                                                 aria-label="Ship To City" placeholder="Ship To POD">
-                                            <input type="hidden" name="shipToPODCode"
+                                            {{-- <input type="hidden" name="shipToPODCode"
                                                 value="{{ old($ship_to_party_details->PortCode) }}" id="shipToPODCode">
                                             <input type="hidden" name="shipToPODId"
-                                                value="{{ old($ship_to_party_details->PortID) }}" id="shipToPODId">
+                                                value="{{ old($ship_to_party_details->PortID) }}" id="shipToPODId"> --}}
+                                            <input type="hidden" name="shipToPODCode"
+                                                value="{{ old('shipToPODCode', $ship_to_party_details->PortCode ?? '') }}"
+                                                id="shipToPODCode">
+
+                                            <input type="hidden" name="shipToPODId"
+                                                value="{{ old('shipToPODId', $ship_to_party_details->PortID ?? '') }}"
+                                                id="shipToPODId">
+
                                             <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                             @error('shipToPOD')
                                                 <span class="invalid-feedback">
@@ -1160,7 +1169,9 @@
                                         <tr>
                                             <th>Submition Date</th>
                                             <td colspan="5">
-                                                <input type="date" class="form-control form-control-sm" name="SubmitionDate">
+                                                <input type="date" class="form-control form-control-sm" name="SubmitionDate"
+                                                value="{{ old('SubmitionDate', \Carbon\Carbon::parse($shipment_package->UPSSubmitDate)->format('Y-m-d')) }}">
+
                                             </td>
                                         </tr>
                                     </tbody>

@@ -819,7 +819,7 @@
                                         {{ $payment_details->SURAmt > 0
                                             ? 'Surcharge Applicable'
                                             : 'Surcharge Not
-                                                                                                                                                                                                                                                                                                                                                                                                            Applicable' }}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Applicable' }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -875,6 +875,14 @@
                                 <tr>
                                     <th>Transaction ID</th>
                                     <td>{{ $payment_details->RefNo }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Submition Date</th>
+                                    <td>
+                                        <input type="date" class="form-control form-control-sm" name="SubmitionDate"
+                                            value="{{ old('SubmitionDate', \Carbon\Carbon::parse($shipment_package->UPSSubmitDate)->format('Y-m-d')) }}">
+
+                                    </td>
                                 </tr>
                                 @can('view-shipment-service-provider')
                                     <tr>
