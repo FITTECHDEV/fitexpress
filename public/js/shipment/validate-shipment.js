@@ -1838,6 +1838,7 @@ function validateStepOne(step = null, isEditMode = false) {
     let shipFromPostalZipCodeVal = $("#shipFromPostalZipCode");
     let shipFromPhoneNumberVal = $("#shipFromPhoneNumber");
     let shipFromEmailVal = $("#shipFromEmail");
+    let shipFromPOL = $("#shipFromPOL");
 
     /* Validate Email */
     if (shipFromEmailVal.val() != "" || shipFromEmailVal.val() != undefined) {
@@ -1861,6 +1862,14 @@ function validateStepOne(step = null, isEditMode = false) {
         shipFromNameVal.addClass("is-invalid");
     } else {
         shipFromNameVal.removeClass("is-invalid");
+    }
+
+    //Validate POL
+    if (shipFromPOL.val() == ""){
+        validation = false;
+        shipFromPOL.addClass("is-invalid");
+    }else {
+        shipFromPOL.removeClass("is-invalid");
     }
 
     /* Skip validation for shipFromAccountNo in edit mode */
