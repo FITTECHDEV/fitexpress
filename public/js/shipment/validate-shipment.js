@@ -1988,6 +1988,7 @@ function validateStepTwo(step = null) {
     let shipToProvinceStateVal = $("#shipToProvinceState");
     let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
     let shipToPhoneNumberVal = $("#shipToPhoneNumber");
+    let shipToPOD= $("#shipToPOD");
 
     let shipToEmailVal = $("#shipToEmail");
 
@@ -2008,6 +2009,14 @@ function validateStepTwo(step = null) {
     } else {
         shipToNameVal.removeClass("is-invalid");
         /*validation = true;$('#msg_ship_to_name').text('');*/
+    }
+
+     //Validate POD
+     if (shipToPOD.val() == ""){
+        validation = false;
+        shipToPOD.addClass("is-invalid");
+    }else {
+        shipToPOD.removeClass("is-invalid");
     }
 
     /*Ship To AddressLine1 validation*/
