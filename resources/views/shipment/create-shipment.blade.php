@@ -1167,8 +1167,8 @@
                                         </tr>
                                         <tr>
                                             <th>Submition Date</th>
-                                            <td colspan="5">
-                                                <input type="date" class="form-control form-control-sm" name="SubmitionDate">
+                                            <td colspan="1">
+                                                <input type="date" class="form-control form-control-sm" name="SubmitionDate" id="submitionDate">
                                             </td>
                                         </tr>
                                     </tbody>

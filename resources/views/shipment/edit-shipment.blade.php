@@ -1168,7 +1168,7 @@
                                         </tr>
                                         <tr>
                                             <th>Submition Date</th>
-                                            <td colspan="5">
+                                            <td colspan="1">
                                                 <input type="date" class="form-control form-control-sm" name="SubmitionDate"
                                                 value="{{ old('SubmitionDate', \Carbon\Carbon::parse($shipment_package->UPSSubmitDate)->format('Y-m-d')) }}">
 

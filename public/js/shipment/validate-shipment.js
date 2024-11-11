@@ -2702,6 +2702,23 @@ $("#account").on("change", function () {
     });
 });
 
+const dateInput = document.getElementById("submitionDate");
+
+// Get today's date
+const today = new Date();
+today.setHours(0, 0, 0, 0); // Clear time portion
+console.log("Current Date:-",today);
+
+// Calculate the min and max date strings
+const maxDate = today.toISOString().split("T")[0]; // today
+const minDate = new Date(today);
+minDate.setDate(today.getDate() - 10); // 10 days back
+
+// Set the min and max attributes
+dateInput.min = minDate.toISOString().split("T")[0];
+dateInput.max = maxDate;
+console.log("Input Date:-" , dateInput);
+
 $("form").on("submit", function (e) {
     /* e.preventDefault();*/
     $(".overlay").show();

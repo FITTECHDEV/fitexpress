@@ -49,6 +49,7 @@ class DataTablesController extends Controller
                 'ShipmentStatus',
                 'FIT_ExpressShipmentInfo.PackageType AS PackageType',
                 'ShipmentStatus AS Status',
+                'FIT_ExpressShipmentInfo.UPSSubmitDate',
                 'FIT_ExpressShipmentInfo.CreatedOn AS Created_On',
                 'FIT_ExpressShipmentInfo.CreatedBy AS Created_By',
                 'FIT_ExpressShipmentInfo.LastModifiedOn as LastModifiedOn',
@@ -156,7 +157,7 @@ class DataTablesController extends Controller
                 }
 
                 $html = '<span class="text-' . $text_color . '"><i class="' . $icon . '"></i> ' . $text . '</span>';
-                $html .= '<br><span class="small text-sm text-muted">' . $row->LastModifiedOn . '</span>';
+                $html .= '<br><span class="small text-sm text-muted">' . $row->UPSSubmitDate . '</span>';
 
                 return $html;
             })
@@ -229,7 +230,7 @@ class DataTablesController extends Controller
             "LastModifiedOn as TriggeredOn",
             "ReferenceNo",
         ]);
-        
+
         return Datatables::of($subDetails)
             ->editColumn('ReferenceNo', function ($row) {
                 $html = '<a target="__blank" href="/shipment/' . $row->ExpressShipmentInfoID . '">' . $row->ReferenceNo . '</a>';

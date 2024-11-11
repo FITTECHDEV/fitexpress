@@ -89,6 +89,9 @@
             @endisset
         </div>
         <div class="col">
+            <b>Shipment Date:</b> {{ \Carbon\Carbon::parse($shipment_package->UPSSubmitDate)->format('Y-m-d') }}
+        </div>
+        <div class="col">
             <a href="/shipment" class="btn btn-info btn-sm float-right">Home</a>
         </div>
     </div>
