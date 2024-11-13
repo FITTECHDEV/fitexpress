@@ -376,7 +376,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="row">
-                                    <div class="col-md-4">
+                                    <div class="col-md-4" id="shipFromCityCol">
                                         {{-- shipFromCity --}}
                                         <div class="form-group">
                                             <label for="shipFromCity">City <span style="color: red"
@@ -393,7 +393,7 @@
                                             @enderror
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-4" id="portOfLoadingContainer">
 
                                         <div class="form-group">
                                             <label for="shipFromPOL">Port of Loading <span style="color: red"
@@ -412,7 +412,7 @@
                                             @enderror
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-4" id="shipFromProviceStateCol">
                                         <div class="">
                                             <label for="shipFromProvinceState">Province / State
                                                 <i style="color: red" class="d-none" id="shipFromProvinceStateRequired">*</i>
@@ -712,9 +712,6 @@
                                                     name="shipToCity" id="shipToCity">
                                                 <datalist id="shipToCityList">
                                                 </datalist>
-                                                {{-- <input type="text" class="form-control form-control-sm" name="shipToCity"
-                                                id="shipToCity" value="{{ old('shipToCity') }}" aria-label="Ship To City"
-                                                placeholder="Ship To City"> --}}
                                                 <span id="msg_ship_to_city" class="text-danger text-sm"></span>
                                                 @error('shipToCity')
                                                     <span class="invalid-feedback">
@@ -724,7 +721,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-4" id="portOfDischargeContainer">
                                         <div class="form-group">
                                             <label for="shipToPOD">Port of Discharge <span style="color: red"
                                                     id="shipToPOD">*</span></label>

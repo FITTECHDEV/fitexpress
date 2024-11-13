@@ -1357,6 +1357,29 @@ function getServiceClass(prio_eco) {
     return sc;
 }
 
+let serviceType = $("#serviceType").val();
+
+let shipFromPOL = $("#shipFromPOL").val();
+const shipToPODInput = document.getElementById("shipToPOD");
+const shipFromPOLInput = document.getElementById("shipFromPOL");
+
+
+// Check if serviceType is 'Local' and hide the Port of Discharge if true
+if (serviceType === 'Local') {
+    document.getElementById("portOfDischargeContainer").style.display = "none";
+    document.getElementById("portOfLoadingContainer").style.display = "none";
+
+    // Adjust City and Province columns to col-md-6
+    document.getElementById("shipToCityCol").classList.replace("col-md-4", "col-md-6");
+    document.getElementById("shipToProvinceStateCol").classList.replace("col-md-4", "col-md-6");
+
+    document.getElementById("shipFromCityCol").classList.replace("col-md-4", "col-md-6");
+    document.getElementById("shipFromProviceStateCol").classList.replace("col-md-4", "col-md-6");
+    // Remove name attribute to exclude from form submission
+    shipToPODInput.removeAttribute("name");
+    shipFromPOLInput.removeAttribute("name");
+}
+
 // // JavaScript: AJAX to Populate Select Dropdown
 // $.ajax({
 //     url: "/get-service-providers", // Route to fetch data
@@ -1423,7 +1446,6 @@ $.ajax({
     url: "/get-service-providers", // Route to fetch data
     type: "GET",
     success: function (data) {
-        console.log("service providers:-", data);
 
         // Clear existing options
         $("#serviceProviders").empty();
@@ -1471,8 +1493,6 @@ $.ajax({
             $("#hiddenServiceProviderId").val(selectedProviderId);
             $("#hiddenServiceProviderCode").val(selectedProviderCode);
 
-            console.log("Selected Provider ID:", selectedProviderId);
-            console.log("Selected Provider Code:", selectedProviderCode);
         });
     },
     error: function () {
@@ -1481,9 +1501,9 @@ $.ajax({
 });
 
 function get_fit_express_rates(data) {
-    console.log("Rates:-", data);
+
     let serviceType = $("#serviceType").val();
-    console.log("serviceType:-", serviceType);
+
 
     // Check if service type is "import", show the dropdown if true, hide otherwise
     if (serviceType.toLowerCase() === "import") {
@@ -1576,7 +1596,7 @@ function get_fit_express_rates(data) {
                     function () {
                         let details = JSON.parse($(this).attr("data-details"));
                         let serviceClass = $(this)
-                            .attr("data-serviceclass")
+                            .attr("data-serviceclass") 
                             .toUpperCase();
 
                         let serviceProviderId =
@@ -1865,10 +1885,10 @@ function validateStepOne(step = null, isEditMode = false) {
     }
 
     //Validate POL
-    if (shipFromPOL.val() == ""){
+    if (shipFromPOL.val() == "") {
         validation = false;
         shipFromPOL.addClass("is-invalid");
-    }else {
+    } else {
         shipFromPOL.removeClass("is-invalid");
     }
 
@@ -1988,7 +2008,7 @@ function validateStepTwo(step = null) {
     let shipToProvinceStateVal = $("#shipToProvinceState");
     let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
     let shipToPhoneNumberVal = $("#shipToPhoneNumber");
-    let shipToPOD= $("#shipToPOD");
+    let shipToPOD = $("#shipToPOD");
 
     let shipToEmailVal = $("#shipToEmail");
 
@@ -2011,11 +2031,11 @@ function validateStepTwo(step = null) {
         /*validation = true;$('#msg_ship_to_name').text('');*/
     }
 
-     //Validate POD
-     if (shipToPOD.val() == ""){
+    //Validate POD
+    if (shipToPOD.val() == "") {
         validation = false;
         shipToPOD.addClass("is-invalid");
-    }else {
+    } else {
         shipToPOD.removeClass("is-invalid");
     }
 
@@ -2458,7 +2478,6 @@ $('#shipToPOD').autocomplete({
     source: function (request, response) {
         // Dynamically get the latest shipToCountryCode value each time a request is made
         const shipToCountryCode = $("#shipToCountryCode").val();
-        console.log("shipToCountryCode:", shipToCountryCode); // Debugging
 
         $.ajax({
             url: '/get-pol-pod/air',
@@ -2469,7 +2488,7 @@ $('#shipToPOD').autocomplete({
                 includeCode: shipToCountryCode,
             },
             success: function (data) {
-                console.log("Data received:", data); // Debugging
+
                 response(data);
             },
             error: function (xhr, status, error) {
@@ -2479,7 +2498,6 @@ $('#shipToPOD').autocomplete({
     },
     minLength: 1, // Minimum input length before triggering the request
     select: function (event, ui) {
-        console.log("Selected Location:", ui.item); // Debugging
 
         // Set hidden input values based on the selected item
         $('#shipToPODCode').val(ui.item.code);
@@ -2576,7 +2594,7 @@ function populateShipper(params) {
         type: "get",
         success: function (res) {
             let response = res[0];
-            // console.log(response);
+
             if (response != undefined) {
                 /*$('#shippersAccountNumber').val(response.Code);*/
                 $("#shipFromName").val(response.Name);
@@ -2725,7 +2743,7 @@ const dateInput = document.getElementById("submitionDate");
 // Get today's date
 const today = new Date();
 today.setHours(0, 0, 0, 0); // Clear time portion
-console.log("Current Date:-",today);
+
 
 // Calculate the min and max date strings
 const maxDate = today.toISOString().split("T")[0]; // today
@@ -2735,7 +2753,6 @@ minDate.setDate(today.getDate() - 10); // 10 days back
 // Set the min and max attributes
 dateInput.min = minDate.toISOString().split("T")[0];
 dateInput.max = maxDate;
-console.log("Input Date:-" , dateInput);
 
 $("form").on("submit", function (e) {
     /* e.preventDefault();*/
