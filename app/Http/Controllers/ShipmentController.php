@@ -4468,6 +4468,7 @@ class ShipmentController extends Controller
             case 'UPS':
                 $baseUrl = $this->upsBaseUrl;
                 $token = $this->getUpsAccessToken();
+
                 // Query parameters for the request
                 $query = [
                     'locale' => 'en_US',
@@ -4492,7 +4493,22 @@ class ShipmentController extends Controller
                     ], $response->status());
                 }
 
-                return response()->json($response->json());
+                // Parse the response JSON
+                $data = $response->json();
+
+                // Extract tracking events (activities) if available
+                $activities = $data['trackResponse']['shipment'][0]['package'][0]['activity'] ?? [];
+
+                // Prepare the response data
+                return response()->json([
+                    'trackingNumber' => $tracking_no,
+                    'track' => $activities,       // Pass the activities array
+                    'status' => true,
+                    'provider' => 'UPS',
+                    'title' => "TRACKING COMPLETE",
+                    'message' => "Track Details Appended",
+                ]);
+
 
         }
 

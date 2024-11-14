@@ -238,8 +238,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                            <span aria-hidden="true">&times;</span>
-                                                                        </button> -->
+                                                                                            <span aria-hidden="true">&times;</span>
+                                                                                        </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
@@ -287,13 +287,14 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                            <span aria-hidden="true">&times;</span>
-                                                                        </button> -->
+                                                                                            <span aria-hidden="true">&times;</span>
+                                                                                        </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="importManualWaybillForm">
                                     <input type="text" name="importManualWaybillNo" id="importManualWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KEI23...0r ARI123 or 7689123">
+                                        class="form-control form-control-sm"
+                                        placeholder="e.g. KEI23...0r ARI123 or 7689123">
                                 </form>
                                 <div id="importwaybillError" class="d-none"></div>
                             </div>
@@ -492,6 +493,7 @@
                 $('#trackingModal').modal('show');
                 $('#trackingData').empty();
                 $('#trackingNumber').html(response.trackingNumber);
+                console.log("Providers:-", response.provider);
 
                 if (response.provider === 'ARA') {
                     if (!Array.isArray(response.track.Value.TrackingResult)) {
@@ -529,19 +531,53 @@
                         });
                     }
                 } else if (response.provider === 'EMX') {
-                    // console.log(response.track);
                     if (!response.status) {
                         $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
                             response.title + '<br>' + response.message + '</div>');
                     } else {
-                        console.log(response.track);
                         $.each(response.track, function(index, event) {
                             $('#trackingData').append('<tr><td>' + event.locationEn + '</td><td>' + event
                                 .status.descriptionEn + '</td><td>' + event.timeStamp + '</td></tr>');
                         });
                     }
+                } else if (response.provider === 'UPS') {
+                   
+                    // Check if activities are available in response.track
+                    if (Array.isArray(response.track) && response.track.length > 0) {
+                        // Loop through each activity in the tracking response
+                        response.track.forEach(activity => {
+                            const location = activity.location.address ?
+                                `${activity.location.address.city}, ${activity.location.address.countryCode}` :
+                                'Location Unknown';
+
+                            const statusDescription = activity.status ?
+                                activity.status.description :
+                                'Status Unknown';
+
+                            const date = activity.date || 'N/A';
+                            const time = activity.time || 'N/A';
+
+                            // Format date and time
+                            const formattedDate = date !== 'N/A' ?
+                                `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}` :
+                                date;
+                            const formattedTime = time !== 'N/A' ?
+                                `${time.slice(0, 2)}:${time.slice(2, 4)}:${time.slice(4)}` :
+                                time;
+
+                            // Append each row to the trackingData table
+                            $('#trackingData').append('<tr><td>' + location + '</td><td>' +
+                                statusDescription + '</td><td>' +
+                                formattedDate + ' ' + formattedTime + '</td></tr>');
+                        });
+                    } else {
+                        $('#trackingData').append(
+                            '<tr><td colspan="3">No tracking information available.</td></tr>');
+                    }
                 }
+
             }
+
 
             shipmentTable.on('click', '.track', function() {
                 let tracking_number = $(this).attr('id');
