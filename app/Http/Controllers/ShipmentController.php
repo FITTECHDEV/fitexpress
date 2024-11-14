@@ -2651,7 +2651,7 @@ class ShipmentController extends Controller
         //     $sp =  $prefered_provider;
         // }
 
-        // dd($sp, $shipment, $shipmentPackages, $waybillNo);
+        // dd($sp, $shipment, $shipment->Id, $shipmentPackages, $waybillNo);
 
         switch ($sp) {
             case 'ARA':
@@ -2685,6 +2685,7 @@ class ShipmentController extends Controller
                 break;
             case 'UPS':
                 return $this->processShipmentUPS($shipment);
+                // return $this->processShipmentUPSOLD($shipment->Id);
                 // return [false, 'UPS service integration is currently unavailable. Please use the bypass option while we work on resolving this issue.', null];
                 break;
             case 'SKY':
@@ -4464,6 +4465,35 @@ class ShipmentController extends Controller
                     $errorResponse = $response->json();
                     return response()->json(['error' => "Error $statusCode", 'message' => $errorResponse], $statusCode);
                 }
+            case 'UPS':
+                $baseUrl = $this->upsBaseUrl;
+                $token = $this->getUpsAccessToken();
+                // Query parameters for the request
+                $query = [
+                    'locale' => 'en_US',
+                    'returnSignature' => 'false',
+                    'returnMilestones' => 'false',
+                    'returnPOD' => 'false',
+                ];
+
+                // Make the GET request using Laravel's HTTP client
+                $response = Http::withToken($token)
+                    ->withHeaders([
+                        'transId' => 'string',
+                        'transactionSrc' => 'testing',
+                    ])
+                    ->get("{$baseUrl}/api/track/v1/details/{$tracking_no}", $query);
+
+                // Check for errors and return the appropriate response
+                if ($response->failed()) {
+                    return response()->json([
+                        'error' => 'Failed to fetch tracking details.',
+                        'details' => $response->json(),
+                    ], $response->status());
+                }
+
+                return response()->json($response->json());
+
         }
 
 
@@ -4475,10 +4505,10 @@ class ShipmentController extends Controller
         //         config('fitexpress.ups_password')
         //     );
 
-        //     $track = $tracking->track($tracking_number)->Package->Activity;
+        //     $track = $tracking->track($tracking_no)->Package->Activity;
 
         //     return response()->json([
-        //         'trackingNumber' => $tracking_number,
+        //         'trackingNumber' => $tracking_no,
         //         'track' => $track,
         //         'status' => true,
         //         'message' => 'Tracking Complete'
@@ -4486,7 +4516,7 @@ class ShipmentController extends Controller
         // } catch (Exception $e) {
         //     Log::warning($e);
         //     return response()->json([
-        //         'trackingNumber' => $tracking_number,
+        //         'trackingNumber' => $tracking_no,
         //         'track' => [],
         //         'status' => false,
         //         'message' => $e->getMessage()
