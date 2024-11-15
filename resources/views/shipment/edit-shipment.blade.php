@@ -868,7 +868,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col col-md-4 ">
+                                                    <div class="col col-md-3 ">
                                                         <label for="" style="font-size: 14px"
                                                             class="pb-0 mb-0">Declared
                                                             Value{{ $shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD' ? '(KES)' : '(USD)' }}<span
@@ -889,10 +889,18 @@
                                                                 <strong>{{ $message }}</strong>
                                                             </span>
                                                         @enderror
+                                                        <input type="hidden" id="declaredValueForCarriageCurr" name="declaredValueForCarriageCurr"
+                                                            value="{{ old('declaredValueForCarriageCurr') }}">
                                                     </div>
-                                                    <input type="hidden" name="declaredValueForCarriageCurr"
-                                                        value="{{ $shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD' ? 'KES' : 'USD' }}">
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label for="currency" style="font-size: 14px"
+                                                                class="pb-0 mb-0">Currency</label>
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                name='Currency' id="currency-input">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
                                                         <div class="form-group">
                                                             <label for="referenceOne" style="font-size: 14px"
                                                                 class="pb-0 mb-0">Reference #1(AWB NO.)</label>
@@ -906,7 +914,7 @@
                                                                 placeholder="Reference #1">
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <div class="form-group">
                                                             <label for="referenceTwo" style="font-size: 14px"
                                                                 class="pb-0 mb-0">Reference #2(Other)</label> <br>
