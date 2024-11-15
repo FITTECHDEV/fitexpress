@@ -2076,7 +2076,7 @@ class ShipmentController extends Controller
                 'OfficeID' => $authUser->OfficeID,
                 'UPSShipmentNo' => $request->waybillno,
                 // $request->,
-                //'BillToPartyCode' => $request->, **This code is incomplete Check it Later
+                'BillToPartyCode' => $request->shippersAccountNumber, 
                 'UPSTrackingNo' => null,
                 'ServiceLevel' => $request->packageType,
                 'PackageType' => $request->packageType,
