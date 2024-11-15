@@ -2076,7 +2076,7 @@ class ShipmentController extends Controller
                 'OfficeID' => $authUser->OfficeID,
                 'UPSShipmentNo' => $request->waybillno,
                 // $request->,
-                'BillToPartyCode' => $request->shippersAccountNumber, 
+                'BillToPartyCode' => $request->shippersAccountNumber,
                 'UPSTrackingNo' => null,
                 'ServiceLevel' => $request->packageType,
                 'PackageType' => $request->packageType,
@@ -2131,7 +2131,7 @@ class ShipmentController extends Controller
                     ; //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
-                    $fitExpressProductDetails->DeclaredValueCurr = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD'; //FIXME: Get from request
+                    $fitExpressProductDetails->DeclaredValueCurr = $request->declaredValueForCarriageCurr; //FIXME: Get from request
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->ProductBarcodeIndicator = $package->barcodeIndicator;
@@ -2164,7 +2164,7 @@ class ShipmentController extends Controller
                         'VolumeWeight' => (float) ($package->volumetricWeight),
                         'ChgWeight' => (float) ($package->chargeableWeight),
                         'DeclaredValue' => (float) ($package->declaredValueForCarriage),
-                        'DeclaredValueCurr' => (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD',
+                        'DeclaredValueCurr' => $request->declaredValueForCarriageCurr,
                         //FIXME: Get from request
                         'ProductBarcodeIndicator' => $package->barcodeIndicator,
                         'ProductInsuranceRequired' => $package->isInsured,
@@ -2252,7 +2252,7 @@ class ShipmentController extends Controller
 
             $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight;
             $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue;
-            $data['DeclaredValueCurr'] = (ucfirst($request->serviceType) == 'Local' || ucfirst($request->serviceType) == 'LocalD') ? 'KES' : 'USD';
+            $data['DeclaredValueCurr'] = $request->declaredValueForCarriageCurr;
             $data['ChargeType'] = 'Revenue';
             $data['FreightType'] = 'Prepaid';
             $data['InsuranceRequired'] = $packageSummary->isInsured;
