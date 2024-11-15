@@ -360,7 +360,7 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->TotalVolume = (float) $packageSummary->totalVolume;
                 $fitExpressShipmentInfor->TotalChgWeight = (float) $packageSummary->totalChargeableWeight;
                 $fitExpressShipmentInfor->TotalDeclaredValue = (float) $packageSummary->totalDeclaredValue;
-                $fitExpressShipmentInfor->TotalDeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD';
+                $fitExpressShipmentInfor->TotalDeclaredValueCurr = $request->declaredValueForCarriageCurr;
                 $fitExpressShipmentInfor->ShipmentReferenceNo1 = $request->referenceOne;
                 $fitExpressShipmentInfor->ShipmentReferenceNo2 = $request->referenceTwo;
                 $fitExpressShipmentInfor->IsInsured = $packageSummary->isInsured;
@@ -403,7 +403,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->ProductReferenceNo1 = $package->referenceOne;
                     $fitExpressProductDetails->ProductReferenceNo2 = $package->referenceTwo;
                     $fitExpressProductDetails->HSCode = $package->hsCode;
-                    $fitExpressProductDetails->DeclaredValueCurr = ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD'; //FIXME: Get from request
+                    $fitExpressProductDetails->DeclaredValueCurr = $request->declaredValueForCarriageCurr; //FIXME: Get from request
                     $fitExpressProductDetails->IsUpsExpressEnvelope = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsAllPackageofSameSize = 0; //TODO: support implementation
                     $fitExpressProductDetails->IsOnlyDocuments = 0; //TODO: support implementation
@@ -2092,7 +2092,7 @@ class ShipmentController extends Controller
                 'TotalVolume' => (float) $packageSummary->totalVolume,
                 'TotalChgWeight' => (float) $packageSummary->totalChargeableWeight,
                 'TotalDeclaredValue' => (float) $packageSummary->totalDeclaredValue,
-                'TotalDeclaredValueCurr' => ucfirst($request->serviceType) == 'Local' ? 'KES' : 'USD',
+                'TotalDeclaredValueCurr' => $request->declaredValueForCarriageCurr,
                 //FIXME: USD for now
                 'ShipmentReferenceNo1' => $request->referenceOne,
                 'ShipmentReferenceNo2' => $request->referenceTwo,
@@ -5408,5 +5408,27 @@ class ShipmentController extends Controller
 
         // Return JSON response
         return response()->json($locations);
+    }
+
+
+    public function getCurrency(Request $request)
+    {
+        // Capture the filter input
+        $filter = $request->input('filter', '');
+
+        // Execute the stored procedure with the filter parameter
+        $currencies = DB::select('EXEC dbo.sp_CurrencyMaster @Filter = ?', [$filter]);
+
+        // Map results to simplify the data for autocomplete
+        $currencyCodes = array_map(function ($currency) {
+            return [
+                'id' => $currency->CurrencyID,
+                'label' => $currency->CurrencyCode,
+                'value' => $currency->CurrencyCode
+            ];
+        }, $currencies);
+
+        // Return JSON response
+        return response()->json($currencyCodes);
     }
 }

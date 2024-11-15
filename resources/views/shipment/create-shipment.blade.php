@@ -934,14 +934,13 @@
                                                                     <strong>{{ $message }}</strong>
                                                                 </span>
                                                             @enderror
-                                                            <input type="hidden" name="declaredValueForCarriageCurr"
-                                                            value="{{ $shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD' ? 'KES' : 'USD' }}">
+                                                            <input type="hidden" id="declaredValueForCarriageCurr" name="declaredValueForCarriageCurr">
                                                         </div>
-                                                        
+
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label for="currency" style="font-size: 14px" class="pb-0 mb-0">Currency</label>
-                                                                <input type="text" class="form-control form-control-sm" name='Currency'>
+                                                                <input type="text" class="form-control form-control-sm" name='Currency' id="currency-input">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">

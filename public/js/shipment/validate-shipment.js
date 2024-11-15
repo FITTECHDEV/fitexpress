@@ -1596,7 +1596,7 @@ function get_fit_express_rates(data) {
                     function () {
                         let details = JSON.parse($(this).attr("data-details"));
                         let serviceClass = $(this)
-                            .attr("data-serviceclass") 
+                            .attr("data-serviceclass")
                             .toUpperCase();
 
                         let serviceProviderId =
@@ -1996,6 +1996,32 @@ $('#shipFromPOL').autocomplete({
         $('#shipFromPOLId').val(ui.item.id);
     }
 });
+
+//Currrency input Initialization
+$('#currency-input').autocomplete({
+    source: function (request, response) {
+        $.ajax({
+            url: '/currency-autocomplete',
+            type: 'GET',
+            data: { filter: request.term },
+            success: function (data) {
+                response(data);  // Pass the data array to the autocomplete response
+            },
+            error: function () {
+                console.log("Error fetching data.");
+            }
+        });
+    },
+    minLength: 1, // Minimum characters before search
+    select: function (event, ui) {
+        // Handle selection of a suggestion if needed
+        console.log("Selected: " + ui.item.label);
+        $('#declaredValueForCarriageCurr').val(ui.item.value);
+    }
+});
+// Initialize visible input with hidden value
+const initialValue = $('#declaredValueForCarriageCurr').val();
+$('#currency-input').val(initialValue);
 
 /*Validate step two */
 function validateStepTwo(step = null) {
