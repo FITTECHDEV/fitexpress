@@ -235,9 +235,17 @@ class ShipmentController extends Controller
         if ($request->complete) {
 
 
+            // $request->validate([
+            //     'waybillno' => 'sometimes|unique:FIT_ExpressShipmentInfo,UPSShipmentNo|required_if:serviceType,Local',
+            // ]);
             $request->validate([
-                'waybillno' => 'sometimes|unique:FIT_ExpressShipmentInfo,UPSShipmentNo|required_if:serviceType,Local',
+                'waybillno' => [
+                    'sometimes',
+                    'unique:FIT_ExpressShipmentInfo,UPSShipmentNo',
+                    'required_if:serviceType,Local,ExportManual',
+                ],
             ]);
+
 
             $request->validate([
                 // step one
@@ -333,7 +341,7 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->Id = $shipinfoID;
                 $fitExpressShipmentInfor->OfficeCode = $authUser->OfficeCode;
                 $fitExpressShipmentInfor->OfficeID = $authUser->OfficeID ?? null;
-                $fitExpressShipmentInfor->UPSShipmentNo = $request->WaybillNo; // $request->shippersAccountNumber;
+                $fitExpressShipmentInfor->UPSShipmentNo = $request->waybillno; // $request->shippersAccountNumber;
                 $fitExpressShipmentInfor->BillToPartyCode = $request->shippersAccountNumber;
                 $fitExpressShipmentInfor->UPSTrackingNo = null; // no tracking number at this point
                 // $fitExpressShipmentInfor->ServiceLevel = $request->packageType;
@@ -372,6 +380,7 @@ class ShipmentController extends Controller
                 $fitExpressShipmentInfor->IsSurchargeApplicable = 0;
                 $fitExpressShipmentInfor->SurchargeType = 'RAS';
 
+                // dd($fitExpressShipmentInfor);
                 // multiple products
                 foreach ($packages as $package) {
 
