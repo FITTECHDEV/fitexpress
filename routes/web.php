@@ -88,6 +88,7 @@ Route::get('/home', [App\Http\Controllers\ShipmentController::class, 'index'])->
 Route::get('getShipper', [App\Http\Controllers\ShipmentController::class, 'getShipper'])->name('getShipper');
 Route::post('shipment/processShipment', [App\Http\Controllers\ShipmentController::class, 'processShipment'])->name('processShipment');
 
+Route::get('default_port', [ShipmentController::class, 'getDefaultPort'])->name('getDefaultPort');
 Route::resource('shipment', App\Http\Controllers\ShipmentController::class)->except(['create', 'show']);
 Route::get('shipment/{id}', [App\Http\Controllers\ShipmentController::class, 'show'])->middleware(['signed'])->name('shipment.show');
 Route::get('/shipment/create/{shipmentType}/{waybillNo?}', [App\Http\Controllers\ShipmentController::class, 'create'])

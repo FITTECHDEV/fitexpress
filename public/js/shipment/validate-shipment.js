@@ -1500,6 +1500,19 @@ $.ajax({
     }
 });
 
+//Get Ports
+$.ajax({
+    url: "/default_port", // Route to fetch data
+    type: "GET",
+    success: function (data) {
+        // console.log("Port:-",data);
+
+    },
+    error: function () {
+        alert("Failed to retrieve Default Port.");
+    }
+});
+
 function get_fit_express_rates(data) {
 
     let serviceType = $("#serviceType").val();
@@ -2694,6 +2707,9 @@ $("#shippersAccountNumber")
                     $("#shipFromCountryCode").val(ui.item.Country_Code);
                     $("#shipFromCountryId").val(ui.item.Address_CountryId);
                     $("#shipFromEmail").val(ui.item.Email);
+                    $("#shipFromPOL").val(ui.item.PortName);
+                    $("#shipFromPOLCode").val(ui.item.PortCode);
+                    $("#shipFromPOLId").val(ui.item.PortID);
                 }
             });
             return false;

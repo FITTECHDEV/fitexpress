@@ -16,6 +16,7 @@ use App\Models\FIT_ExpressSubmissionDetail;
 use App\Models\ServiceProviders;
 use App\Models\Shipment;
 use App\Models\Surcharge;
+use App\Models\CustCountry;
 use Aramex;
 use Exception;
 use Illuminate\Database\QueryException;
@@ -3860,6 +3861,9 @@ class ShipmentController extends Controller
                         "Code" => $res->Code,
                         "Country_Code" => $res->Country_Code,
                         "Country_Name" => $res->Country_Name,
+                        "PortName" => $res->PortName,
+                        "PortCode" => $res->PortCode,
+                        "PortID" => $res->PortID,
                         "Email" => $res->Email,
                         "FirstName" => $res->FirstName,
                         "Id" => $res->Id,
@@ -5439,5 +5443,17 @@ class ShipmentController extends Controller
 
         // Return JSON response
         return response()->json($currencyCodes);
+    }
+
+    public function getDefaultPort(Request $request)
+    {
+        // dd($request->all());
+        $countryCode = $request->input('shipFromCountryCode');
+        // dd($countryCode);
+        // Execute the query using Eloquent
+        $result = CustCountry::where('Code', $countryCode)->get();
+
+        // Return the result
+        return response()->json($result);
     }
 }
