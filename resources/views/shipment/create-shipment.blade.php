@@ -1717,6 +1717,9 @@
             $('#shipToCountryCode').val(searchIndexVal.CountryCode);
             $('#shipToCountryId').val(searchIndexVal.CountryID);
             $('#shipToEmail').val(searchIndexVal.ContractEmailID);
+            $('#shipToPOD').val(searchIndexVal.PortName);
+            $('#shipToPODCode').val(searchIndexVal.PortCode);
+            $('#shipToPODId').val(searchIndexVal.PortID);
 
 
             $('#modalBtnClose').trigger('click');
