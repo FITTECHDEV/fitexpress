@@ -1500,13 +1500,24 @@ $.ajax({
     }
 });
 
+let countryCode = $('#shipFromCountryCode').val();
 //Get Ports
 $.ajax({
     url: "/default_port", // Route to fetch data
     type: "GET",
+    data: {
+        country_code: countryCode,
+    },
     success: function (data) {
-        // console.log("Port:-",data);
-
+        console.log("Port:-", data);
+        if (data.status === 'success') {
+            // Populate input fields with response data
+            $('#shipFromPOLCode').val(data.port_code);
+            $('#shipFromPOL').val(data.port_name);
+            $('#shipFromPOLId').val(data.port_id);
+        } else {
+            alert(data.message); // Show error message
+        }
     },
     error: function () {
         alert("Failed to retrieve Default Port.");

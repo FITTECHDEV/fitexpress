@@ -5447,13 +5447,43 @@ class ShipmentController extends Controller
 
     public function getDefaultPort(Request $request)
     {
-        // dd($request->all());
-        $countryCode = $request->input('shipFromCountryCode');
-        // dd($countryCode);
-        // Execute the query using Eloquent
-        $result = CustCountry::where('Code', $countryCode)->get();
+        
+        // Input Country Code from Request or Default
+        $countryCode = $request->input('country_code', ''); // Default to empty if not provided
 
-        // Return the result
-        return response()->json($result);
+        try {
+            // Execute the Stored Procedure
+            $result = DB::select('EXEC [dbo].[sp_DefaultPort] :country_code', [
+                'country_code' => $countryCode,
+            ]);
+
+            // Check if a valid result was returned
+            if (count($result) > 0) {
+                // Extract the data (assuming a single result row)
+                $responseData = $result[0];
+
+                // Example: Assign the first row values to variables
+                $portCode = $responseData->PortCode ?? null;
+                $portName = $responseData->PortName ?? null;
+                $portId = $responseData->Id ?? null;
+
+                return response()->json([
+                    'status' => 'success',
+                    'port_code' => $portCode,
+                    'port_name' => $portName,
+                    'port_id' => $portId,
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No data found or invalid country code.',
+                ], 404);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
     }
 }
