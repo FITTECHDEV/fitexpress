@@ -1203,8 +1203,8 @@
                                         <!-- Options will be populated here -->
                                     </select>
                                     <!-- Hidden Inputs for Selected Service Provider -->
-                                        <input type="hidden" id="hiddenServiceProviderId" name="hiddenServiceProviderId" value="{{ $shipment_package->ServiceProviderID }}">
-                                        <input type="hidden" id="hiddenServiceProviderCode" name="hiddenServiceProviderCode" value="{{ $shipment_package->ServiceProviderCode }}">
+                                        <input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID" value="{{ $shipment_package->ServiceProviderID }}">
+                                        <input type="hidden" id="hiddenServiceProviderCode" name="ServiceProviderCode" value="{{ $shipment_package->ServiceProviderCode }}">
                                 </div>
 
                                 <div id="service-providers">
