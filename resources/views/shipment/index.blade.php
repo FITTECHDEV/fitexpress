@@ -238,8 +238,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                                            <span aria-hidden="true">&times;</span>
-                                                                                        </button> -->
+                                                                                                <span aria-hidden="true">&times;</span>
+                                                                                            </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
@@ -287,8 +287,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                                            <span aria-hidden="true">&times;</span>
-                                                                                        </button> -->
+                                                                                                <span aria-hidden="true">&times;</span>
+                                                                                            </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="importManualWaybillForm">
@@ -541,7 +541,7 @@
                         });
                     }
                 } else if (response.provider === 'UPS') {
-                   
+
                     // Check if activities are available in response.track
                     if (Array.isArray(response.track) && response.track.length > 0) {
                         // Loop through each activity in the tracking response
@@ -903,6 +903,30 @@
                 $('#proceedImport').prop('disable', false);
             });
 
+            // Fetch offices via AJAX
+            $.ajax({
+                url: '/fetch-offices', // Adjust the URL if necessary
+                method: 'GET',
+                success: function(response) {
+                    // Append fetched options to the dropdown
+                    const dropdown = $('#SysCountryCode');
+                    dropdown.empty(); // Clear existing options
+                    response.forEach(function(office) {
+                        dropdown.append(
+                            `<option value="${office.Code}">
+                    ${office.Name} : ${office.Code}
+                </option>`
+                        );
+                    });
+
+                    // Select the default value from the session
+                    const defaultOffice = "{{ Session::get('SysCountryCode') }}";
+                    dropdown.val(defaultOffice);
+                },
+                error: function(xhr) {
+                    console.error("Error fetching offices:", xhr.responseText);
+                }
+            });
         });
     </script>
 @endsection

@@ -8,6 +8,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ProcessingController;
 use App\Http\Controllers\RateController;
+use App\Http\Controllers\HomeController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -540,6 +541,8 @@ Route::get('/change-country/{code}', function ($code) {
 
     return response()->json(['success' => true]);
 })->middleware('auth');
+
+Route::get('/fetch-offices', [HomeController::class, 'fetchOffices'])->name('fetch.offices');
 
 Route::get('datatables', [DataTablesController::class, 'shipmentData'])->name('shipmentTable.data');
 

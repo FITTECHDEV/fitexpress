@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use DB;
 
 class HomeController extends Controller
 {
@@ -24,5 +25,13 @@ class HomeController extends Controller
     public function index()
     {
         return view('shipment.index');
+    }
+
+    public function fetchOffices()
+    {
+        // $offices = DB::table('Cust_Office')->get();
+        $offices = DB::table('Cust_Office')->select('ID', 'Name','Code')->get();
+
+        return response()->json($offices);
     }
 }

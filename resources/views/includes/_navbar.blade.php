@@ -1,10 +1,10 @@
 <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
     <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
-        <a class="navbar-brand brand-logo mr-5" href="{{route('home')}}">
+        <a class="navbar-brand brand-logo mr-5" href="{{ route('home') }}">
             <img src="{{ asset('images/logo2.jpg') }}" class="mr-2" alt="logo" />
             {{-- {{ config('app.name', 'Fit Express') }} --}}
         </a>
-        <a class="navbar-brand brand-logo-mini" href="{{route('home')}}">
+        <a class="navbar-brand brand-logo-mini" href="{{ route('home') }}">
             {{-- <img src="images/logo-mini.svg" alt="logo" /> --}}
             <img src="{{ asset('images/logo2.jpg') }}" class="mr-2" alt="logo" />
             {{-- {{ 'FITEXp' }} --}}
@@ -30,7 +30,8 @@
             </li> --}}
             <li class="mr-3">
                 <span class="h4">Data Range:
-                    <span class="badge badge-secondary">{{ Carbon\Carbon::now()->subMonths(3)->format('d M Y') }}</span> :
+                    <span class="badge badge-secondary">{{ Carbon\Carbon::now()->subMonths(3)->format('d M Y') }}</span>
+                    :
                     <span class="badge badge-secondary">{{ Carbon\Carbon::now()->format('d M Y') }}</span>
                 </span>
             </li>
@@ -87,35 +88,42 @@
                     </a>
                 </div>
             </li> --}}
-            {{-- {{ dd(Session::get('UserOfficeMappings')->count()) }} --}}
+            {{-- {{ dd(Session::get('UserOfficeMappings')) }} --}}
             <li class="nav-item nav-profile">
-                <select id="SysCountryCode" name="SysCountryCode" class="form-control border border-primary shadow">
+                {{-- <select id="SysCountryCode" name="SysCountryCode" class="form-control border border-primary shadow">
                     @if (Session::get('UserOfficeMappings')->count() > 0)
                         @foreach (Session::get('UserOfficeMappings') as $userOfficeMapping)
-                            <option value="{{ $userOfficeMapping->OfficeCode }}"  @if($userOfficeMapping->OfficeCode == Session::get('SysCountryCode')) selected @endif>
+                            <option value="{{ $userOfficeMapping->OfficeCode }}"  @if ($userOfficeMapping->OfficeCode == Session::get('SysCountryCode')) selected @endif>
                                {{ $userOfficeMapping->Office }} : {{ $userOfficeMapping->OfficeCode }}
                             </option>
                         @endforeach
                     @else
                     <option value="{{ Session::get('SysCountryCode') }}" selected>{{ Session::get('SysCountryCode') }}</option>
                     @endif
+                </select> --}}
+                <select id="SysCountryCode" name="SysCountryCode" class="form-control border border-primary shadow">
+                    <!-- Default option from session -->
+                    <option value="{{ Session::get('SysCountryCode') }}" selected>
+                        {{ Session::get('SysCountryCode') }}
+                    </option>
                 </select>
             </li>
             <li class="nav-item nav-profile dropdown">
                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
-                    <!-- <img src="{{ asset('images/no_profile_picture.jpg')}}" alt="profile" /> -->
-                    <img src="{{Avatar::create(Auth::user()->full_name ?? 'NA')->toBase64()}}" alt="profile" />
+                    <!-- <img src="{{ asset('images/no_profile_picture.jpg') }}" alt="profile" /> -->
+                    <img src="{{ Avatar::create(Auth::user()->full_name ?? 'NA')->toBase64() }}" alt="profile" />
                 </a>
                 <div class="dropdown-menu dropdown-menu-right navbar-dropdown shadow" aria-labelledby="profileDropdown">
                     <a class="dropdown-item" href="/profile">
                         <i class="ti-user text-primary"></i>
-                        {{ ucwords(Auth::user()->FirstName.' '.Auth::user()->LastName) ?? ""}}
+                        {{ ucwords(Auth::user()->FirstName . ' ' . Auth::user()->LastName) ?? '' }}
                     </a>
                     {{-- <a class="dropdown-item" href="/profile">
                         <i class="ti-settings text-primary"></i>
                         Settings
                     </a> --}}
-                    <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
+                    <a class="dropdown-item" href="{{ route('logout') }}"
+                        onclick="event.preventDefault();
                                     document.getElementById('logout-form').submit();">
                         <i class="ti-power-off text-primary"></i> {{ __('Logout') }}
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
