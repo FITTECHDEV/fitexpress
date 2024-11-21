@@ -828,6 +828,29 @@ $("#shipToCountryOrTerritory").on("change", function () {
         $("#shipToProvinceState").removeAttr("required");
         $("#shipToPostalZipCode").removeAttr("required");
     }
+
+    //Get Ports
+    $.ajax({
+        url: "/default_port", // Route to fetch data
+        type: "GET",
+        data: {
+            country_code: shipToCountryCode,
+        },
+        success: function (data) {
+            console.log("Port:-", data);
+            if (data.status === 'success') {
+                // Populate input fields with response data
+                $('#shipToPODCode').val(data.port_code);
+                $('#shipToPOD').val(data.port_name);
+                $('#shipToPODId').val(data.port_id);
+            } else {
+                alert(data.message); // Show error message
+            }
+        },
+        error: function () {
+            alert("Failed to retrieve Default Port.");
+        }
+    });
 });
 
 let cc = $("#shipToCountryOrTerritory option:selected").attr("code");
