@@ -151,19 +151,32 @@
             $("body").tooltip({
                 selector: '[data-toggle=tooltip]'
             });
+
+            // Fetch offices via AJAX
+            $.ajax({
+                url: '/fetch-offices',
+                method: 'GET',
+                success: function(response) {
+                    // Append fetched options to the dropdown
+                    const dropdown = $('#SysCountryCode');
+                    dropdown.empty(); // Clear existing options
+                    response.forEach(function(office) {
+                        dropdown.append(
+                            `<option value="${office.Code}" id="${office.ID}" label ="${office.Name}">
+                    ${office.Name} : ${office.Code}
+                </option>`
+                        );
+                    });
+
+                    // Select the default value from the session
+                    const defaultOffice = "{{ Session::get('SysCountryCode') }}";
+                    dropdown.val(defaultOffice);
+                },
+                error: function(xhr) {
+                    console.error("Error fetching offices:", xhr.responseText);
+                }
+            });
         });
-        /* document.onreadystatechange = function () {
-             var state = document.readyState
-             if (state == 'interactive') {
-                  document.getElementById('contents').style.visibility="hidden";*
-             } else if (state == 'complete') {
-                 setTimeout(function(){
-                     document.getElementById('interactive');
-                     document.getElementById('load').style.visibility="hidden";
-                     /* document.getElementById('contents').style.visibility="visible";
-                 },1000);
-             }
-         }*/
     </script>
     <script>
         /**/
@@ -185,12 +198,42 @@
                 type: 'GET',
                 success: function(response) {
                     window.location.reload();
+                    console.log("Country Change:-",response);
                 },
                 error: function(err) {
                     console.log(error);
                 }
             })
         });
+
+
+        // On SysCountryCode change
+        // $('#SysCountryCode').on('change', function() {
+        //     const selectedCountryCode = $(this).val();
+        //     const selectedCountryName = $(this).find('option:selected').text();
+        //     const selectedCountryId = $(this).find('option:selected').attr('id');
+
+        //     $(this).attr('disabled', true); // Disable during the request
+
+        //     $.ajax({
+        //         url: '/change-country/' + selectedCountryCode,
+        //         type: 'GET',
+        //         success: function(response) {
+        //             // Assuming response contains the updated country details
+        //             $('#shipFromCountryOrTerritory').val(response.Name);
+        //             $('#shipFromCountryCode').val(response.Code);
+        //             $('#shipFromCountryId').val(response.Id);
+
+        //             console.log("Country Change Successful:", response);
+        //         },
+        //         error: function(error) {
+        //             console.error("Error changing country:", error.responseText);
+        //         },
+        //         complete: function() {
+        //             $('#SysCountryCode').attr('disabled', false); // Re-enable dropdown
+        //         }
+        //     });
+        // });
 
 
         $(function() {

@@ -537,7 +537,7 @@ Route::get('/surcharge/check', function () {
 Route::get('/change-country/{code}', function ($code) {
     // FIXME  confirm user has permission to view office
     Session::put('SysCountryCode', $code);
-    toast()->success('Code Changed !');
+    toast()->success('Office Code Changed !');
 
     return response()->json(['success' => true]);
 })->middleware('auth');

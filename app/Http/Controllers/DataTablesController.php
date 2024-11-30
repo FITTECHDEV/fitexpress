@@ -36,7 +36,7 @@ class DataTablesController extends Controller
                 $custUserJoin->on('FIT_ExpressShipmentInfo.CreatedBy', '=', 'CU.LoginID');
             })
             // Adding the OfficeCode filter
-            ->where('CU.OfficeCode', '=', Auth::user()->OfficeCode)
+            ->where('CU.OfficeCode', '=', session('SysCountryCode'))
             ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
             ->where('FIT_ExpressShipmentInfo.IsActive', 1)

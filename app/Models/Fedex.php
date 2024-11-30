@@ -219,7 +219,19 @@ class Fedex extends Model
                 "shipDatestamp" => Carbon::now()->format('Y-m-d'),
                 "pickupType" => "DROPOFF_AT_FEDEX_LOCATION",
                 "serviceType" => $serviceType,
-                "packagingType" => ($shipmentData->DocumentType == "ExpSaverL") ? "FEDEX_ENVELOPE" : "YOUR_PACKAGING",
+                // "packagingType" => ($shipmentData->DocumentType == "ExpSaverL") ? "FEDEX_ENVELOPE" : "YOUR_PACKAGING",
+                // Determine packaging type based on DocumentType
+                // "packagingType" => ($shipmentData->DocumentType == "ExpSaverL" || $shipmentData->DocumentType == "ExpSaveLEO")
+                // ? "FEDEX_ENVELOPE"
+                // : "YOUR_PACKAGING",
+                // Determine packaging type using ternary logic
+                "packagingType" => ($shipmentData->DocumentType == "ExpSaverL" || $shipmentData->DocumentType == "ExpServerLEO")
+                    ? "FEDEX_ENVELOPE"
+                    : (($shipmentData->DocumentType == "")
+                        ? "FEDEX_PAK"
+                        : "YOUR_PACKAGING"),
+
+
                 "totalPackageCount" => intval($shipmentData->TotalPackages),
                 "blockInsightVisibility" => false,
                 "expressFreightDetail" => [
@@ -235,7 +247,8 @@ class Fedex extends Model
                         "currency" => "USD"
                     ],
                     "documentContent" => "DOCUMENTS_ONLY",
-                    "isDocumentOnly" => ($shipmentData->DocumentType == "ExpSaverL") ? true : false,
+                    // "isDocumentOnly" => ($shipmentData->DocumentType == "ExpSaverL") ? true : false,
+                    "isDocumentOnly" => ($shipmentData->DocumentType == "ExpSaverL" || $shipmentData->DocumentType == "ExpSaveLEO") ? true : false,
                     "dutiesPayment" => [
                         "paymentType" => "RECIPIENT",
                     ],
@@ -316,7 +329,7 @@ class Fedex extends Model
     public function processShipmentFedex($shipment, $packageDetails, $waybillNo = null)
     {
         $shipment_data = $this->createShipmentJson($shipment, $packageDetails, $waybillNo);
-
+        // dd($shipment_data);
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->generateToken()[1],
         ])->post(

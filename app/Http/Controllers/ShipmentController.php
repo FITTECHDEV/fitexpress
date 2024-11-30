@@ -5447,7 +5447,7 @@ class ShipmentController extends Controller
 
     public function getDefaultPort(Request $request)
     {
-        
+
         // Input Country Code from Request or Default
         $countryCode = $request->input('country_code', ''); // Default to empty if not provided
 

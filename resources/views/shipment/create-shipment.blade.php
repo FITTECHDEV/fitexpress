@@ -847,6 +847,10 @@
                                                                     @if (old('packageType') == '02') selected @endif>
                                                                     Document
                                                                 </option>
+                                                                <option value="03"
+                                                                    @if (old('packageType') == '03') selected @endif>
+                                                                    FedEx® Pak
+                                                                </option>
                                                             </select>
                                                             <input type="hidden" name="packageTypeName"
                                                                 id="packageTypeName">

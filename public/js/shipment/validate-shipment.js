@@ -624,6 +624,18 @@ function getDocumentType() {
         sc = "ExpSaverEO";
         // return ["ExpSaverEO", "Non-Document"];
     }
+
+    if (packageType == "03" && prio_eco == "PRIORITY") {
+        // non-document & priority
+        sc = "PakSaver";
+        // return ["ExpSaver", "Non-Document"];
+    }
+
+    if (packageType == "03" && prio_eco == "ECONOMY") {
+        // non-document & ecnonomy
+        sc = "PakSaverEO";
+        // return ["ExpSaverEO", "Non-Document"];
+    }
 }
 
 // $(() => {

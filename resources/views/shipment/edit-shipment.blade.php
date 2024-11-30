@@ -792,14 +792,21 @@
                                                             name="packageType" id="packageType">
                                                             <option value="" selected disabled>Select Package Type
                                                             </option>
-                                                            <option value="02">
+                                                            <option value="02"
+                                                                @if (old('packageType') == '02') selected @endif>
                                                                 My Packaging
                                                             </option>
-                                                            <option value="01">
+                                                            <option value="01"
+                                                                @if (old('packageType') == '01') selected @endif>
                                                                 Express Envelope
                                                             </option>
-                                                            <option value="02">
+                                                            <option value="02"
+                                                                @if (old('packageType') == '02') selected @endif>
                                                                 Document
+                                                            </option>
+                                                            <option value="03"
+                                                                @if (old('packageType') == '03') selected @endif>
+                                                                FedEx® Pak
                                                             </option>
                                                         </select>
 
@@ -889,7 +896,8 @@
                                                                 <strong>{{ $message }}</strong>
                                                             </span>
                                                         @enderror
-                                                        <input type="hidden" id="declaredValueForCarriageCurr" name="declaredValueForCarriageCurr"
+                                                        <input type="hidden" id="declaredValueForCarriageCurr"
+                                                            name="declaredValueForCarriageCurr"
                                                             value="{{ old('declaredValueForCarriageCurr') }}">
                                                     </div>
                                                     <div class="col-md-3">

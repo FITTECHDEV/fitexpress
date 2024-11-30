@@ -903,30 +903,6 @@
                 $('#proceedImport').prop('disable', false);
             });
 
-            // Fetch offices via AJAX
-            $.ajax({
-                url: '/fetch-offices', // Adjust the URL if necessary
-                method: 'GET',
-                success: function(response) {
-                    // Append fetched options to the dropdown
-                    const dropdown = $('#SysCountryCode');
-                    dropdown.empty(); // Clear existing options
-                    response.forEach(function(office) {
-                        dropdown.append(
-                            `<option value="${office.Code}">
-                    ${office.Name} : ${office.Code}
-                </option>`
-                        );
-                    });
-
-                    // Select the default value from the session
-                    const defaultOffice = "{{ Session::get('SysCountryCode') }}";
-                    dropdown.val(defaultOffice);
-                },
-                error: function(xhr) {
-                    console.error("Error fetching offices:", xhr.responseText);
-                }
-            });
         });
     </script>
 @endsection
