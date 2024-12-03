@@ -943,8 +943,9 @@
 
                                                         <div class="col-md-3">
                                                             <div class="form-group">
-                                                                <label for="currency" style="font-size: 14px" class="pb-0 mb-0">Currency</label>
-                                                                <input type="text" class="form-control form-control-sm" name='Currency' id="currency-input">
+                                                                <label for="currency" style="font-size: 14px" class="pb-0 mb-0">Currency</label><br>
+                                                                <label for="currency"> &nbsp;</label>
+                                                                <input type="text" class="form-control form-control-sm" name='Currency' id="currency-input" placeholder="Search Currency">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
