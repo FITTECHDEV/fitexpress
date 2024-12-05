@@ -2088,7 +2088,7 @@ class ShipmentController extends Controller
                 // $request->,
                 'BillToPartyCode' => $request->shippersAccountNumber,
                 'UPSTrackingNo' => null,
-                'ServiceLevel' => $request->packageType,
+                'ServiceLevel' => $request->ServiceLevel,
                 'PackageType' => $request->packageType,
                 'GoodDescription' => $request->descriptonOfGoods,
                 'TotalPackages' => $packageSummary->totalPackages,
