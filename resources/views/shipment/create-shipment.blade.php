@@ -843,10 +843,10 @@
                                                                     @if (old('packageType') == '01') selected @endif>
                                                                     Express Envelope
                                                                 </option>
-                                                                <option value="02"
+                                                                {{-- <option value="02"
                                                                     @if (old('packageType') == '02') selected @endif>
                                                                     Document
-                                                                </option>
+                                                                </option> --}}
                                                                 <option value="03"
                                                                     @if (old('packageType') == '03') selected @endif>
                                                                     FedEx® Pak

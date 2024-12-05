@@ -136,7 +136,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="form-group">
+                                    {{-- <div class="form-group">
                                         <label for="shipFromCountryOrTerritory">Country or Territory<span
                                                 style="color: red">*</span></label>
                                         <br>
@@ -154,8 +154,8 @@
                                                 <strong>{{ $message }}</strong>
                                             </span>
                                         @enderror
-                                    </div>
-                                    {{-- <div id="shipFromCountryOrTerritoryCol">
+                                    </div> --}}
+                                    <div id="shipFromCountryOrTerritoryCol">
                                         <div>
                                             <label for="shipFromCountryOrTerritory">Country or Territory
                                                 <span style="color: red">*</span>
@@ -197,7 +197,7 @@
                                                 </span>
                                             @enderror
                                         </div>
-                                    </div> --}}
+                                    </div>
                                 </div>
                             </div>
 
@@ -800,10 +800,10 @@
                                                                 @if (old('packageType') == '01') selected @endif>
                                                                 Express Envelope
                                                             </option>
-                                                            <option value="02"
+                                                            {{-- <option value="02"
                                                                 @if (old('packageType') == '02') selected @endif>
                                                                 Document
-                                                            </option>
+                                                            </option> --}}
                                                             <option value="03"
                                                                 @if (old('packageType') == '03') selected @endif>
                                                                 FedEx® Pak
