@@ -169,7 +169,7 @@ class SCMController extends Controller
                     @Remark VARCHAR(100),
                     @JsonQuery NVARCHAR(MAX);
 
-            EXEC [FITSCMUAT].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
+            EXEC dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
 
             SELECT @Status AS Status, @Remark AS Remark, @JsonQuery AS JsonQuery;
         ', [
@@ -785,7 +785,8 @@ class SCMController extends Controller
 
     public function reTrigger()
     {
-        Artisan::call('SCM:PushXML');
+        // Artisan::call('SCM:PushXML');
+        Artisan::call('SCM:Integration');
         Alert::warning('Success', 'Retriggering process started')->persistent(true, false);
         return redirect()->back();
     }

@@ -744,7 +744,7 @@
             // local manual
             $('#proceed').click(function() {
                 let waybillno = $('#manualWaybillNo').val();
-                const regex = /^KED\d*$/;
+                const regex = /^.{1,18}$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {

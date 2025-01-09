@@ -361,7 +361,7 @@ class ShipmentController extends Controller
                     } else if ($request->serviceType === "Import") {
                         $fitExpressShipmentInfor->DocumentType = 'ExpSaver';
                     } else {
-                        $fitExpressShipmentInfor->DocumentType = $packageSummary->docType[0];
+                        $fitExpressShipmentInfor->DocumentType = $packageSummary->docType;
                     }
                 }
                 $fitExpressShipmentInfor->TotalGrossWeight = (float) $packageSummary->totalPackageWeight;
