@@ -102,7 +102,7 @@
                                         </a>
                                     </div>
                                 </div> --}}
-                                <div class="card"
+                                {{-- <div class="card"
                                     style="display: flex; justify-content: center; align-items: center; ">
                                     <div class="card-body login-card-body" style="text-align: center;">
                                         <p class="login-box-msg">{{ __('-or-') }}</p>
@@ -113,6 +113,17 @@
                                             <span class="fas fa-sign-in-alt"></span> {{ __('SSO') }}
                                         </a>
                                     </div>
+                                </div> --}}
+
+                                <div class="mt-3">
+                                    <button
+                                        class="btn btn-block  btn-primary btn-sm shadow font-weight-medium auth-form-btn p-3"
+                                        style="font-size:  18px;">
+                                        <a href="/login/azure" class="btn-primary p-2">
+                                            <span class="fas fa-sign-in-alt"></span> {{ __('SSO') }}
+                                        </a>
+                                    </button>
+
                                 </div>
 
 

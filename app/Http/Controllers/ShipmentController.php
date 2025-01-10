@@ -513,7 +513,7 @@ class ShipmentController extends Controller
                 $data['ServiceType'] = (ucfirst($request->serviceType) == 'ExportManual' || ucfirst($request->serviceType) == 'Export') ? 'Export' : 'Local';
                 $data['WeightinKG'] = (float) $packageSummary->totalChargeableWeight; //FIXME: use the totalPackageWeight
                 $data['DeclaredValue'] = (float) $packageSummary->totalDeclaredValue; //FIXME: total package declare val
-                $data['DeclaredValueCurr'] = 'KES'; //FIXME: default USD
+                $data['DeclaredValueCurr'] = $request->declaredValueForCarriageCurr; //FIXME: default USD
                 $data['ChargeType'] = 'Revenue';
                 $data['FreightType'] = 'Prepaid';
                 $data['surchargeCheck'] = 0;
@@ -1079,6 +1079,7 @@ class ShipmentController extends Controller
                 'FIT_ExpressShipmentInfo.TotalPackages as TotalPackages',
                 'FIT_ExpressShipmentInfo.TotalChgWeight as TotalChgWeight',
                 'FIT_ExpressShipmentInfo.BillToPartyCode as BillParty',
+                'FIT_ExpressShipmentInfo.TotalDeclaredValueCurr as DeclaredValueCurr',
                 'FIT_ExpressShipmentInfo.TotalDeclaredValue as DeclaredValue',
                 'FIT_ExpressShipmentInfo.IsInsured as IsInsured',
                 'FIT_ExpressShipmentInfo.ServiceLevel as ServiceLevel',
@@ -1119,7 +1120,7 @@ class ShipmentController extends Controller
                 'PD.RefNo                   AS RefNo',
                 'FIT_ExpressShipmentInfo.DocumentType   AS DocumentType',
             ])->first();
-        //dd($shipment);
+        // dd($shipment);
         // create new PDF document
         $pdf = new TCPDF('L', PDF_UNIT, 'A5', true, 'UTF-8', false);
 
@@ -1840,9 +1841,9 @@ class ShipmentController extends Controller
                                                                     </span>
                                                                 </td>
                                                                 <td>
-                                                                    <span style="font-size:8px;">Declared Value in US$:</span>
+                                                                    <span style="font-size:8px;">Declared Value in '. $shipment->DeclaredValueCurr .':</span>
                                                                     <span style="font-size:10px;">
-                                                                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
+                                                                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' :" $shipment->DeclaredValueCurr " .
                 number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
@@ -5465,7 +5466,7 @@ class ShipmentController extends Controller
                 // Example: Assign the first row values to variables
                 $portCode = $responseData->PortCode ?? null;
                 $portName = $responseData->PortName ?? null;
-                $portId = $responseData->Id ?? null;
+                $portId = $responseData->portid ?? null;
 
                 return response()->json([
                     'status' => 'success',

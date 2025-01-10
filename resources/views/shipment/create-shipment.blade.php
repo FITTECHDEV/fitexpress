@@ -920,7 +920,7 @@
                                                         <div class="col col-md-3 ">
                                                             <label for="" style="font-size: 14px"
                                                                 class="pb-0 mb-0">Declared
-                                                                Value{{ $shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD' ? '(KES)' : '(USD)' }}<span
+                                                                Value{{ $shipmentConfig['ServiceType'] == 'Local' || $shipmentConfig['ServiceType'] == 'LocalD' ? '(KES)' : '' }}<span
                                                                     style="color: red" data-toggle="tooltip"
                                                                     title="Value of Goods">*</span></label>
                                                             <label for="" style="font-size: 10px;"

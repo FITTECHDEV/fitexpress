@@ -849,7 +849,7 @@
                                 </tr>
                                 <tr>
                                     <th>Declared Value</th>
-                                    <td class="">{{ $shipmentConfig['ServiceType'] == 'Local' ? 'KES' : 'USD' }}
+                                    <td class="">{{ $shipmentConfig['ServiceType'] == 'Local' ? 'KES' : ( $shipment_package->TotalDeclaredValueCurr)  }}
                                         {{ number_format($shipment_package->TotalDeclaredValue, 2) }}
                                     </td>
                                 </tr>
