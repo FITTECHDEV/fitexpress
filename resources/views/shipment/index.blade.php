@@ -850,6 +850,10 @@
             //Import Manual
             $('#proceedImport').click(function() {
                 let waybillno = $('#importManualWaybillNo').val();
+                waybillno  = waybillno.toUpperCase();
+                $('#importManualWaybillNo').val(waybillno);
+
+                manualLocalWaybillNo
                 const regex = /^.{1,18}$/;
                 let testMatch = regex.test(waybillno);
 
