@@ -744,6 +744,8 @@
             // local manual
             $('#proceed').click(function() {
                 let waybillno = $('#manualWaybillNo').val();
+                waybillno = waybillno.toUpperCase();
+                $('#manualWaybillNo').val(waybillno);
                 const regex = /^.{1,18}$/;
                 let testMatch = regex.test(waybillno);
 
