@@ -14,7 +14,7 @@ class HomeController extends Controller
      */
     public function __construct()
     {
-        $this->middleware(['auth','IsActive']);
+        $this->middleware(['auth', 'IsActive']);
     }
 
     /**
@@ -29,8 +29,11 @@ class HomeController extends Controller
 
     public function fetchOffices()
     {
-        // $offices = DB::table('Cust_Office')->get();
-        $offices = DB::table('Cust_Office')->select('ID', 'Name','Code')->get();
+        // Select only offices where isCurrier is 1
+        $offices = DB::table('Cust_Office')
+            ->select('ID', 'Name', 'Code')
+            ->where('IsCourier', 1)
+            ->get();
 
         return response()->json($offices);
     }
