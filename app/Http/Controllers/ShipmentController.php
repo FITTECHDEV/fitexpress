@@ -89,6 +89,7 @@ class ShipmentController extends Controller
     {
         $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
         $this->SysCountryCode = Session::get('SysCountryCode');
+        $this->CountryId = Session::get('CountryId');
 
         $this->apiBaseUrl = env('SKYNET_BASE_URL');
         $this->apiKey = env('SKYNET_API_KEY');
@@ -3844,8 +3845,10 @@ class ShipmentController extends Controller
         }
 
         $user = Auth::user();
-
-        $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_UPSClientList] @Office = ?,@Filter = ?", [$user->OfficeID, $query]);
+        // Retrieve the OfficeID from the session
+    $officeId = session('CountryId');
+// dd($officeId);
+        $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_UPSClientList] @Office = ?,@Filter = ?", [$officeId, $query]);
         $response = [];
         if (count($results) > 0) {
             foreach ($results as $res) {

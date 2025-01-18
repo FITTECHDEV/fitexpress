@@ -110,13 +110,14 @@ Route::get('/currency-autocomplete', [ShipmentController::class, 'getCurrency'])
 
 
 Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
-Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);;
+Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);
 Route::get('/scm-dashboard', [SCMController::class, 'index'])->name('scm_dashboard')->middleware(['auth', 'signed']);
 Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_data')->middleware(['auth']);
 
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 
 Route::get('/bill/{id}', [SCMController::class, 'bill'])->middleware(['auth', 'web', 'signed'])->name('bill');
+Route::get('/reports', [SCMController::class, 'reports'])->name('reports');
 Route::post('/push-scm/{id}', [SCMController::class, 'pushSCM'])->middleware(['auth', 'web'])->name('push-scm');
 
 /**
@@ -534,10 +535,22 @@ Route::get('/surcharge/check', function () {
 /**
  *
  */
-Route::get('/change-country/{code}', function ($code) {
-    // FIXME  confirm user has permission to view office
+// Route::get('/change-country/{code}', function ($code) {
+//     // FIXME  confirm user has permission to view office
+//     Session::put('SysCountryCode', $code);
+
+//     toast()->success('Office changed Successfully ! ');
+
+//     return response()->json(['success' => true]);
+// })->middleware('auth');
+
+Route::get('/change-country/{code}/{countryId}', function ($code, $countryId) {
+    // FIXME: Confirm user has permission to view office
     Session::put('SysCountryCode', $code);
-    toast()->success('Office Code Changed !');
+    Session::put('CountryId', $countryId); // Store the country ID in the session if needed
+
+    // $officeId = Session::get('ID');
+    toast()->success('Office changed Successfully!');
 
     return response()->json(['success' => true]);
 })->middleware('auth');

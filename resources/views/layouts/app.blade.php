@@ -191,49 +191,49 @@
             }
         });
 
-        $('#SysCountryCode').on('change', function() {
-            $(this).attr('disabled', true);
-            $.ajax({
-                url: '/change-country/' + $(this).val(),
-                type: 'GET',
-                success: function(response) {
-                    window.location.reload();
-                    console.log("Country Change:-",response);
-                },
-                error: function(err) {
-                    console.log(error);
-                }
-            })
-        });
+        // $('#SysCountryCode').on('change', function() {
+        //     $(this).attr('disabled', true);
+
+        //     $.ajax({
+        //         url: '/change-country/' + $(this).val(),
+        //         type: 'GET',
+        //         success: function(response) {
+        //             window.location.reload();
+        //             console.log("Country Change:-",response);
+        //         },
+        //         error: function(err) {
+        //             console.log(error);
+        //         }
+        //     })
+        // });
 
 
         // On SysCountryCode change
-        // $('#SysCountryCode').on('change', function() {
-        //     const selectedCountryCode = $(this).val();
-        //     const selectedCountryName = $(this).find('option:selected').text();
-        //     const selectedCountryId = $(this).find('option:selected').attr('id');
+        $('#SysCountryCode').on('change', function() {
+            const selectedCountryCode = $(this).val();
+            const selectedCountryName = $(this).find('option:selected').text();
+            const selectedCountryId = $(this).find('option:selected').attr('id');
 
-        //     $(this).attr('disabled', true); // Disable during the request
+            $(this).attr('disabled', true); // Disable during the request
 
-        //     $.ajax({
-        //         url: '/change-country/' + selectedCountryCode,
-        //         type: 'GET',
-        //         success: function(response) {
-        //             // Assuming response contains the updated country details
-        //             $('#shipFromCountryOrTerritory').val(response.Name);
-        //             $('#shipFromCountryCode').val(response.Code);
-        //             $('#shipFromCountryId').val(response.Id);
+            $.ajax({
+                // url: '/change-country/' + selectedCountryCode,
+                url: `/change-country/${selectedCountryCode}/${selectedCountryId}`,
+                type: 'GET',
+                success: function(response) {
+                    // Assuming response contains the updated country details
+                    window.location.reload();
 
-        //             console.log("Country Change Successful:", response);
-        //         },
-        //         error: function(error) {
-        //             console.error("Error changing country:", error.responseText);
-        //         },
-        //         complete: function() {
-        //             $('#SysCountryCode').attr('disabled', false); // Re-enable dropdown
-        //         }
-        //     });
-        // });
+                    console.log("Country Change Successful:", response);
+                },
+                error: function(error) {
+                    console.error("Error changing country:", error.responseText);
+                },
+                complete: function() {
+                    $('#SysCountryCode').attr('disabled', false); // Re-enable dropdown
+                }
+            });
+        });
 
 
         $(function() {

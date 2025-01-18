@@ -25,20 +25,167 @@ class SCMController extends Controller
 
     }
 
+    // public function index()
+    // {
+    //     if (!\request()->hasValidSignature()) {
+    //         abort(401);
+    //     }
+
+    //     $subDetails = FIT_ExpressSubmissionDetail::whereBetween('FIT_ExpressSubmissionDetails.CreatedOn', [now()->subMonths(3), now()])
+    //         ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', '=', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
+    //         ->select([
+    //             "FIT_ExpressSubmissionDetails.Id AS Id",
+    //             "ReferenceNo",
+    //             "ExpressShipmentInfoID",
+    //             "FIT_ExpressShipmentInfo.ServiceType AS ServiceType",
+    //             // DB::raw('COALESCE(FIT_ExpressSubmissionDetails.ServiceType, FIT_ExpressShipmentInfo.ServiceType) AS ServiceType'), // Fallback for ServiceType
+    //             "Shipper",
+    //             "Consignee",
+    //             "Origin",
+    //             "Destination",
+    //             "Revenue",
+    //             "Cost",
+    //             "FileRespondSend",
+    //             "FileRespondReceived",
+    //             "AddChargeRespond",
+    //             "DocumentRespond",
+    //             "SubmissionStatus",
+    //             "FIT_ExpressSubmissionDetails.CreatedBy as CreatedBy",
+    //             "FIT_ExpressSubmissionDetails.LastModifiedBy as LastModifiedBy",
+    //             "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
+    //             "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
+    //         ])
+    //         ->whereNull('FIT_ExpressSubmissionDetails.DeletedOn')
+    //         ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')
+    //         ->get();
+
+
+    //     // dd($subDetails);
+
+
+    //     $stats = FIT_ExpressSubmissionDetail::select(DB::raw('Count(*) as StatusCount, SubmissionStatus'))
+    //         ->whereNotNull('SubmissionStatus')
+    //         ->groupBy('SubmissionStatus')
+    //         ->get()->toArray();
+
+    //     $StatusCounts = array_map(function ($stat) {
+    //         return number_format($stat['StatusCount'], 2);
+    //     }, $stats);
+
+    //     $stats_total = array_sum($StatusCounts);
+
+    //     $final_stats = $this->stats();
+    //     foreach ($stats as $key => $stat) {
+    //         $percentage = number_format(($stat['StatusCount'] / $stats_total) * 100, 2);
+    //         $final_stats[$stat['SubmissionStatus']]['StatusCount'] = $stat['StatusCount'];
+    //         $final_stats[$stat['SubmissionStatus']]['Percentage'] = $percentage;
+    //     }
+    //     // dd($final_stats);
+
+    //     return view('scm.dashboard', compact('subDetails', 'final_stats'));
+    // }
+
+    // public function stats()
+    // {
+    //     return [
+    //         "Pending_Billing" => [
+    //             "StatusCount" => 0,
+    //             "Percentage" => 0,
+    //             "Color" => "warning",
+    //         ],
+    //         "Ready_For_Billing" => [
+    //             "StatusCount" => 0,
+    //             "Percentage" => 0,
+    //             "Color" => "primary",
+    //         ],
+    //         "Invoiced" => [
+    //             "StatusCount" => 0,
+    //             "Percentage" => 0,
+    //             "Color" => "success",
+    //         ],
+
+    //     ];
+    // }
+    // public function index()
+    // {
+    //     // Validate the request signature
+    //     if (!request()->hasValidSignature()) {
+    //         abort(401, 'Invalid or expired signature.');
+    //     }
+
+    //     // Fetch submission details for the last 3 months
+    //     $subDetails = FIT_ExpressSubmissionDetail::whereBetween('FIT_ExpressSubmissionDetails.CreatedOn', [now()->subMonths(3), now()])
+    //         ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', '=', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
+    //         ->select([
+    //             "FIT_ExpressSubmissionDetails.Id AS Id",
+    //             "ReferenceNo",
+    //             "ExpressShipmentInfoID",
+    //             "FIT_ExpressShipmentInfo.ServiceType AS ServiceType",
+    //             "Shipper",
+    //             "Consignee",
+    //             "Origin",
+    //             "Destination",
+    //             "Revenue",
+    //             "Cost",
+    //             "FileRespondSend",
+    //             "FileRespondReceived",
+    //             "AddChargeRespond",
+    //             "DocumentRespond",
+    //             "SubmissionStatus",
+    //             "FIT_ExpressSubmissionDetails.CreatedBy as CreatedBy",
+    //             "FIT_ExpressSubmissionDetails.LastModifiedBy as LastModifiedBy",
+    //             "FIT_ExpressSubmissionDetails.CreatedOn as CreatedOn",
+    //             "FIT_ExpressSubmissionDetails.LastModifiedOn as LastModifiedOn",
+    //         ])
+    //         ->whereNull('FIT_ExpressSubmissionDetails.DeletedOn')
+    //         ->orderBy('FIT_ExpressSubmissionDetails.LastModifiedOn', 'desc')
+    //         ->get();
+
+    //     // Fetch statistics for submission statuses
+    //     $stats = FIT_ExpressSubmissionDetail::select(DB::raw('COUNT(*) as StatusCount, SubmissionStatus'))
+    //         ->whereNotNull('SubmissionStatus')
+    //         ->groupBy('SubmissionStatus')
+    //         ->get()
+    //         ->keyBy('SubmissionStatus') // Key the results by SubmissionStatus for easier access
+    //         ->toArray();
+
+    //     // Initialize final stats with default values
+    //     $final_stats = $this->stats();
+
+    //     // Calculate total count of submissions
+    //     $stats_total = array_sum(array_column($stats, 'StatusCount'));
+
+    //     // Update final stats with counts and percentages
+    //     foreach ($stats as $status => $stat) {
+    //         if (isset($final_stats[$status])) {
+    //             $final_stats[$status]['StatusCount'] = $stat['StatusCount'];
+    //             $final_stats[$status]['Percentage'] = number_format(($stat['StatusCount'] / $stats_total) * 100, 2);
+    //         }
+    //     }
+
+    //     // Return the view with data
+    //     return view('scm.dashboard', compact('subDetails', 'final_stats'));
+    // }
+
     public function index()
     {
-        if (!\request()->hasValidSignature()) {
-            abort(401);
+        // Validate the request signature
+        if (!request()->hasValidSignature()) {
+            abort(401, 'Invalid or expired signature.');
         }
 
-        $subDetails = FIT_ExpressSubmissionDetail::whereBetween('FIT_ExpressSubmissionDetails.CreatedOn', [now()->subMonths(3), now()])
+        // Define the date range for the last 3 months
+        $startDate = now()->subMonths(3);
+        $endDate = now();
+
+        // Fetch submission details for the last 3 months
+        $subDetails = FIT_ExpressSubmissionDetail::whereBetween('FIT_ExpressSubmissionDetails.CreatedOn', [$startDate, $endDate])
             ->join('FIT_ExpressShipmentInfo', 'FIT_ExpressShipmentInfo.Id', '=', 'FIT_ExpressSubmissionDetails.ExpressShipmentInfoID')
             ->select([
                 "FIT_ExpressSubmissionDetails.Id AS Id",
                 "ReferenceNo",
                 "ExpressShipmentInfoID",
                 "FIT_ExpressShipmentInfo.ServiceType AS ServiceType",
-                // DB::raw('COALESCE(FIT_ExpressSubmissionDetails.ServiceType, FIT_ExpressShipmentInfo.ServiceType) AS ServiceType'), // Fallback for ServiceType
                 "Shipper",
                 "Consignee",
                 "Origin",
@@ -60,31 +207,38 @@ class SCMController extends Controller
             ->get();
 
 
-        // dd($subDetails);
-
-
-        $stats = FIT_ExpressSubmissionDetail::select(DB::raw('Count(*) as StatusCount, SubmissionStatus'))
+        // Fetch statistics for submission statuses (last 3 months)
+        $stats = FIT_ExpressSubmissionDetail::select(DB::raw('COUNT(*) as StatusCount, SubmissionStatus'))
+            ->whereBetween('CreatedOn', [$startDate, $endDate]) // Filter for last 3 months
             ->whereNotNull('SubmissionStatus')
+            ->whereNull('DeletedOn')
             ->groupBy('SubmissionStatus')
-            ->get()->toArray();
+            ->get()
+            ->keyBy('SubmissionStatus') // Key the results by SubmissionStatus for easier access
+            ->toArray();
 
-        $StatusCounts = array_map(function ($stat) {
-            return number_format($stat['StatusCount'], 2);
-        }, $stats);
+        // Calculate the total count of all shipments for the last 3 months
+        $totalShipmentsLast3Months = FIT_ExpressSubmissionDetail::whereBetween('CreatedOn', [$startDate, $endDate])
+            ->whereNull('DeletedOn')
+            ->count();
 
-        $stats_total = array_sum($StatusCounts);
-
+        // Initialize final stats with default values
         $final_stats = $this->stats();
-        foreach ($stats as $key => $stat) {
-            $percentage = number_format(($stat['StatusCount'] / $stats_total) * 100, 2);
-            $final_stats[$stat['SubmissionStatus']]['StatusCount'] = $stat['StatusCount'];
-            $final_stats[$stat['SubmissionStatus']]['Percentage'] = $percentage;
+
+        // Calculate total count of submissions for the last 3 months
+        $stats_total = array_sum(array_column($stats, 'StatusCount'));
+
+        // Update final stats with counts and percentages
+        foreach ($stats as $status => $stat) {
+            if (isset($final_stats[$status])) {
+                $final_stats[$status]['StatusCount'] = $stat['StatusCount'];
+                $final_stats[$status]['Percentage'] = number_format(($stat['StatusCount'] / $stats_total) * 100, 2);
+            }
         }
-        // dd($final_stats);
 
-        return view('scm.dashboard', compact('subDetails', 'final_stats'));
+        // Return the view with data
+        return view('scm.dashboard', compact('subDetails', 'final_stats', 'totalShipmentsLast3Months'));
     }
-
     public function stats()
     {
         return [
@@ -103,7 +257,6 @@ class SCMController extends Controller
                 "Percentage" => 0,
                 "Color" => "success",
             ],
-
         ];
     }
     public function generateToken(): array
@@ -818,7 +971,7 @@ class SCMController extends Controller
         $data['payment_terms'] = 'Prepaid';
         $data['office_id'] = Auth::user()->ID;
         $data['provider'] = $shipmentData[0]->ServiceProviderCode;
-            //    dd($data);
+        //    dd($data);
         $cost = $fitex->GetRate($data);
 
         $cost_total = array_sum(array_map(function ($c) {
@@ -1037,5 +1190,11 @@ class SCMController extends Controller
         } catch (Exception $e) {
             Log::warning($e->getMessage());
         }
+    }
+
+    public function reports()
+    {
+
+        return view('reports.index');
     }
 }
