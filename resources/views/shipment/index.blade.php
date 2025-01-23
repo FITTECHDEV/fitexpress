@@ -238,13 +238,13 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                    <span aria-hidden="true">&times;</span>
-                                                </button> -->
+                                                                                                <span aria-hidden="true">&times;</span>
+                                                                                            </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
                                     <input type="text" name="manualWaybillNo" id="manualWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KEM23...">
+                                        class="form-control form-control-sm" placeholder="e.g. KED23...">
                                 </form>
                                 <div id="waybillError" class="d-none"></div>
                             </div>
@@ -267,7 +267,7 @@
                             <div class="modal-body">
                                 <form id="manualLocalWaybillForm">
                                     <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KEM23...">
+                                        class="form-control form-control-sm" placeholder="e.g. KED23...">
                                 </form>
                                 <div id="localWaybillError" class="d-none"></div>
                             </div>
@@ -275,6 +275,33 @@
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal"
                                     id="close">Close</button>
                                 <button type="button" class="btn btn-success" id="proceedLocal">Proceed</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal for import Manual Shipment-->
+                <div class="modal fade" id="importManual" tabindex="-1" data-backdrop="static" role="dialog"
+                    aria-labelledby="importManualLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
+                                <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                                                                <span aria-hidden="true">&times;</span>
+                                                                                            </button> -->
+                            </div>
+                            <div class="modal-body">
+                                <form id="importManualWaybillForm">
+                                    <input type="text" name="importManualWaybillNo" id="importManualWaybillNo"
+                                        class="form-control form-control-sm"
+                                        placeholder="e.g. KEI23...0r ARI123 or 7689123">
+                                </form>
+                                <div id="importwaybillError" class="d-none"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                    id="close">Close</button>
+                                <button type="button" class="btn btn-success" id="proceedImport">Proceed</button>
                             </div>
                         </div>
                     </div>
@@ -449,6 +476,10 @@
                                         {{-- TODO: permission for local D --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
+                                    @if (Auth::User()->can('create-import-waybill'))
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Import']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
+                                    @endif
                                     </div>
                             </div>`
                         );
@@ -462,6 +493,7 @@
                 $('#trackingModal').modal('show');
                 $('#trackingData').empty();
                 $('#trackingNumber').html(response.trackingNumber);
+                console.log("Providers:-", response.provider);
 
                 if (response.provider === 'ARA') {
                     if (!Array.isArray(response.track.Value.TrackingResult)) {
@@ -499,19 +531,53 @@
                         });
                     }
                 } else if (response.provider === 'EMX') {
-                    // console.log(response.track);
                     if (!response.status) {
                         $('#trackingData').append('<div class="text-' + (response.statusCode ?? 'black') + '">' +
                             response.title + '<br>' + response.message + '</div>');
                     } else {
-                        console.log(response.track);
                         $.each(response.track, function(index, event) {
                             $('#trackingData').append('<tr><td>' + event.locationEn + '</td><td>' + event
                                 .status.descriptionEn + '</td><td>' + event.timeStamp + '</td></tr>');
                         });
                     }
+                } else if (response.provider === 'UPS') {
+
+                    // Check if activities are available in response.track
+                    if (Array.isArray(response.track) && response.track.length > 0) {
+                        // Loop through each activity in the tracking response
+                        response.track.forEach(activity => {
+                            const location = activity.location.address ?
+                                `${activity.location.address.city}, ${activity.location.address.countryCode}` :
+                                'Location Unknown';
+
+                            const statusDescription = activity.status ?
+                                activity.status.description :
+                                'Status Unknown';
+
+                            const date = activity.date || 'N/A';
+                            const time = activity.time || 'N/A';
+
+                            // Format date and time
+                            const formattedDate = date !== 'N/A' ?
+                                `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}` :
+                                date;
+                            const formattedTime = time !== 'N/A' ?
+                                `${time.slice(0, 2)}:${time.slice(2, 4)}:${time.slice(4)}` :
+                                time;
+
+                            // Append each row to the trackingData table
+                            $('#trackingData').append('<tr><td>' + location + '</td><td>' +
+                                statusDescription + '</td><td>' +
+                                formattedDate + ' ' + formattedTime + '</td></tr>');
+                        });
+                    } else {
+                        $('#trackingData').append(
+                            '<tr><td colspan="3">No tracking information available.</td></tr>');
+                    }
                 }
+
             }
+
 
             shipmentTable.on('click', '.track', function() {
                 let tracking_number = $(this).attr('id');
@@ -678,7 +744,9 @@
             // local manual
             $('#proceed').click(function() {
                 let waybillno = $('#manualWaybillNo').val();
-                const regex = /^KEM\d*$/;
+                waybillno = waybillno.toUpperCase();
+                $('#manualWaybillNo').val(waybillno);
+                const regex = /^.{1,18}$/;
                 let testMatch = regex.test(waybillno);
 
                 if (waybillno == '' || waybillno == undefined) {
@@ -779,11 +847,66 @@
 
             });
 
+            //Import Manual
+            $('#proceedImport').click(function() {
+                let waybillno = $('#importManualWaybillNo').val();
+                waybillno  = waybillno.toUpperCase();
+                $('#importManualWaybillNo').val(waybillno);
+
+                manualLocalWaybillNo
+                const regex = /^.{1,18}$/;
+                let testMatch = regex.test(waybillno);
+
+                if (waybillno == '' || waybillno == undefined) {
+                    $('#importManualWaybillNo').addClass('is-invalid');
+                    $('#importwaybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Waybill Number is required</span>'
+                    );
+                } else if (waybillno.length < 8) {
+                    $('#imporManualWaybillNo').addClass('is-invalid');
+                    $('#importwaybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>'
+                    );
+                } else if (!testMatch) {
+                    $('#importManualWaybillNo').addClass('is-invalid');
+                    $('#importwaybillError').removeClass('d-none').html(
+                        '<span class="text-helper text-sm text-danger">Not Recognized Waybill Number.</span>'
+                    );
+                } else {
+                    $('#importManualWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
+                    $('#importwaybillError').removeClass('d-none').html('Validating ...');
+                    $('#proceedImport').prop('disable', true);
+
+                    $.ajax({
+                        url: `{{ route('validate.manualWaybill') }}`,
+                        type: 'POST',
+                        data: {
+                            'waybillID': waybillno
+                        },
+                        datatype: 'json',
+                        success: function(response) {
+                            $('#importManualWaybillNo').prop('disabled', false);
+
+                            if (response[0]) {
+                                location.href = '/shipment/create/Import/?waybillno=' +
+                                    waybillno;
+                            } else {
+                                $('#proceedImport').prop('disable', false);
+                                $('#importwaybillError').html(response[1]);
+                            }
+                        },
+                        error: function(error) {
+                            console.log(error);
+                        }
+                    });
+                }
+            });
+
             $('#close').click(function() {
-                $('#manualWaybillForm')[0].reset();
-                $('#manualWaybillNo').removeClass('is-invalid').prop('disabled', false);
-                $('#waybillError').addClass('d-none').html('');
-                $('#proceed').prop('disable', false);
+                $('#importManualWaybillForm')[0].reset();
+                $('#importManualWaybillNo').removeClass('is-invalid').prop('disabled', false);
+                $('#importwaybillError').addClass('d-none').html('');
+                $('#proceedImport').prop('disable', false);
             });
 
         });

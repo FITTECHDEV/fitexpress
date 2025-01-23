@@ -13,10 +13,9 @@ class AramexController extends Controller
     public function validateShipmentAddress(Request $request)
     {
         $data = $request->all();
-        // return response()->json(['status' => 1, 'message' => 'Valid Address'], 202); // accepted
-
+       
         try {
- // dd($data);
+ 
             $response = Aramex::validateAddress($data);
 
             // dd($response);

@@ -61,14 +61,14 @@ class FIT_ExpressShipmentInfo extends Model
 
     public function localTrackingNo()
     {
-        
+
         $y = date('y');
 
         $user = Auth::user();
 
         $officeInitial = $user->OfficeCode;
 
-        
+
 
         switch (Trim($officeInitial)) {
             case 'FETZ':
@@ -84,11 +84,11 @@ class FIT_ExpressShipmentInfo extends Model
 
         // $user->OfficeCode;
 
-        
+
 
         $receiptNo = DB::select("Select  right( '00000' + cast(Isnull(Max(Cast(Right(SI.UPSShipmentNo,5) as numeric(18,0))),0)+1  as varchar(5)),5) as ShipnentNo
                         from FIT_ExpressShipmentInfo SI With (Nolock)
-                        Where Len(SI.UPSShipmentNo) = 10 and SI.ShipmentStatus != 'PendingSubmission' and
+                        Where Len(SI.UPSShipmentNo) = 10 and SI.UPSShipmentNo Is not null and
                          Left(SI.UPSShipmentNo,5) = '$pre_ship_code' ");
 
         // and SI.ServiceType = 'Local'
@@ -207,13 +207,14 @@ class FIT_ExpressShipmentInfo extends Model
 
     public function GetRate($data)
     {
+        // dd($data);
         // [
         //     '3WW877', 'KE', 'in', 'ExpSaver',
         //     'Export', 20, 300, 'USD', 'Cost', 'Prepaid'
         // ]
         $values = array_values($data);
         $response = [];
-
+        // dd($values);
         if ($data['chg_type'] == 'Revenue') {
             return DB::select("Select * from dbo.[Get_FITExpressRateTabular] (?,?,?,?,?,?,?,?,?,?)", $values);
         }
@@ -226,7 +227,7 @@ class FIT_ExpressShipmentInfo extends Model
                 $response = DB::select("Select * from dbo.[Get_ARARate] (?,?,?,?,?,?,?,?,?,?)", $values);
                 break;
             default:
-                $response = DB::select("Select * from dbo.[Get_NATRate] (?,?,?,?,?,?,?,?,?,?)", $values);;
+                $response = DB::select("Select * from dbo.[Get_NATRate] (?,?,?,?,?,?,?,?,?,?)", $values);
                 break;
         }
 

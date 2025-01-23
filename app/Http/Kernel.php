@@ -77,5 +77,7 @@ class Kernel extends HttpKernel
         'IsActive' =>  \App\Http\Middleware\ActiveUser::class,
         // 'cors' => \Fruitcake\Cors\HandleCors::class,
 
+        //Azure Middleware
+        'azure' => \App\Http\Middleware\AppAzure::class,
     ];
 }

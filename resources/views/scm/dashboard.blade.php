@@ -74,7 +74,7 @@
                         <div class="card-body p-0 text-center">
                             <p class="mb-1">ALL SHIPMENTS</p>
                             <p>
-                                <span class="fs-30">{{ $subDetails->count() }}</span>
+                                <span class="fs-30">{{ $totalShipmentsLast3Months }}</span>
                                 {{-- <span class="badge badge-secondary">0%</span> --}}
                             </p>
                         </div>
@@ -88,6 +88,7 @@
     <table class="table table-sm w-100" id="dashboardTable">
         <thead>
             <th>Reference Number</th>
+            <th>Service Type</th>
             <th>Shipper</th>
             <th>Consignee</th>
             <th>Origin</th>
@@ -111,6 +112,9 @@
                 <td>
                     <a target="__blank" href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}">{{
                         $subDetail->ReferenceNo }}</a>
+                </td>
+                <td>
+                    {{ $subDetail->ServiceType ?? 'Not Updated' }}
                 </td>
                 <td>{{ $subDetail->Shipper ?? 'Not Updated' }}</td>
                 <td>{{ $subDetail->Consignee ?? 'Not Updated' }}</td>
@@ -330,22 +334,22 @@
 
             $('#ready_for_billing').on('click', function () {
                 // searchTable('Ready For Billing');
-                searchTableByCol(11, 'Ready For Billing');
+                searchTableByCol(12, 'Ready For Billing');
             });
 
             $('#pending_billing').on('click', function () {
                 // searchTable('Pending Billing');
-                searchTableByCol(11, 'Pending Billing');
+                searchTableByCol(12, 'Pending Billing');
             });
 
             $('#invoiced').on('click', function () {
             // searchTable('Pending Billing');
-            searchTableByCol(11, 'Invoiced');
+            searchTableByCol(12, 'Invoiced');
             });
 
             $('#all').on('click', function () {
                 // searchTable("");
-                searchTableByCol(11,"");
+                searchTableByCol(12,"");
             });
 
             function searchTable(param) {

@@ -30,6 +30,16 @@
             </li>
         @endcan
 
+        {{-- @can('view-scm-Intergration') --}}
+            {{-- <li class="nav-item {{ \request()->is('/reports') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ route('reports') }}">
+                    <i class="mdi mdi-view-report menu-icon"></i>
+                    <span class="menu-title">Reports</span>
+                </a>
+            </li> --}}
+        {{-- @endcan --}}
+
+
         @can('add-fit-express-user')
             <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ route('settings.index') }}">
@@ -51,11 +61,11 @@
 
 
         {{-- <li class="nav-item"> --}}
-            {{-- <a class="nav-link" href="{{route('shipment.index')}}"> --}}
-                {{-- <i class="icon-layout menu-icon"></i> --}}
-                {{-- <span class="menu-title">Shipment</span> --}}
-                {{-- </a> --}}
-            {{-- </li> --}}
+        {{-- <a class="nav-link" href="{{route('shipment.index')}}"> --}}
+        {{-- <i class="icon-layout menu-icon"></i> --}}
+        {{-- <span class="menu-title">Shipment</span> --}}
+        {{-- </a> --}}
+        {{-- </li> --}}
         {{-- <li class="nav-item {{ \request()->is('shipment/*') ? 'active' :'' }}">
             <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
                 <i class="icon-layout menu-icon"></i>

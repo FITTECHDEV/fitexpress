@@ -42,8 +42,8 @@
                                             class="form-control form-control-sm shipFromProvinceStateLocal" required>
                                             <option disabled selected>Select Province</option>
                                             @foreach ($locations as $localLocation)
-                                                <option value="{{ $localLocation->Code }}"
-                                                    pr_id="{{ $localLocation->Id }}" code="{{ $localLocation->Code }}"
+                                                <option value="{{ $localLocation->Code }}" pr_id="{{ $localLocation->Id }}"
+                                                    code="{{ $localLocation->Code }}"
                                                     @if (old('shipFromProvinceState') == $localLocation->Name) selected @endif>
                                                     {{ ucwords(strtolower($localLocation->Name)) }}</option>
                                             @endforeach
@@ -75,8 +75,8 @@
                                             class="form-control form-control-sm shipToProvinceState" required>
                                             <option disabled selected>Select Province</option>
                                             @foreach ($locations as $localLocation)
-                                                <option value="{{ $localLocation->Code }}"
-                                                    pr_id="{{ $localLocation->Id }}" code="{{ $localLocation->Code }}"
+                                                <option value="{{ $localLocation->Code }}" pr_id="{{ $localLocation->Id }}"
+                                                    code="{{ $localLocation->Code }}"
                                                     @if (old('shipToProvinceState') == $localLocation->Name) selected @endif>
                                                     {{ ucwords(strtolower($localLocation->Name)) }}</option>
                                             @endforeach
@@ -163,55 +163,7 @@
                                 </div>
                             </div>
                             <div class="row" style="">
-                                {{-- package dimension --}}
-                                {{-- <div class="col-md-3 col-sm-6 ">
-                                    <label for="length">Length</label>
-                                    <input type="text"
-                                        class="form-control form-control-sm number_input  @error('packageLength') is-invalid @enderror num_input"
-                                        name="packageLength" id="packageLength" min="1.00"
-                                        value="{{ old('packageLength') }}">
-                                    <span id="msg_package_length" class="text-danger text-sm"></span>
-                                </div>
-                                <div class="col-md-3 col-sm-6">
-                                    <label for="width">Width</label>
-                                    <input type="text"
-                                        class="form-control form-control-sm number_input  @error('packageWidth') is-invalid @enderror num_input"
-                                        min="1.00" value="{{ old('packageWidth') }}" name="packageWidth" id="packageWidth">
-                                    <span id="msg_package_width" class="text-danger text-sm"></span>
-                                </div>
-                                <div class="col-md-3 col-sm-6">
-                                    <label for="height">Height</label>
-                                    <input type="text"
-                                        class="form-control form-control-sm number_input  @error('packageHeight') is-invalid @enderror num_input"
-                                        name="packageHeight" id="packageHeight" min="1.00"
-                                        value="{{ old('packageHeight') }}">
-                                    <span id="msg_package_height" class="text-danger text-sm"></span>
-                                </div>
-                                <div class="col-md-3 col-sm-6">
-                                    <label for="packageWeight">Package Weight </label>
-                                    <input type="text" min="0.5"
-                                        class="form-control form-control-sm  text-right number_input"
-                                        value="{{ old('packageWeight', 0.5) }}"
-                                        onchange="if((this.value < 0.50)){this.value = '0.50'}" name="packageWeight"
-                                        id="packageWeight">
-                                    <span id="msg_package_weight" class="text-danger text-sm"></span>
-                                </div> --}}
-                                <div class="col-md-12">
-                                    {{-- <table class="table table-bordered table-sm mt-1">
-                                        <thead>
-                                            <th>Total Volume Weight</th>
-                                            <th>Total Package Wight</th>
-                                            <th>Chargeable Weight</th>
-                                        </thead>
-                                        <tbody id="tb">
-                                            <td colspan="4" class="text-center">
-                                                <a href="#" style="text-decoration: none" data-toggle="modal"
-                                                    data-target="#addPackageModal"><i class="fa fa-plus"></i> Add
-                                                    Package(s)</a>
-                                            </td>
-                                        </tbody>
-                                    </table> --}}
-                                </div>
+
                             </div>
                             <div class="row">
                                 <div class="col-md-6 col-sm-12">
@@ -299,7 +251,8 @@
                                                             </div>
                                                             <div class="col-md-3 col-3">
                                                                 <label for="">Height</label>
-                                                                <input type="text"  id="package_height" name="package_height[]"
+                                                                <input type="text" id="package_height"
+                                                                    name="package_height[]"
                                                                     class="form-control form-control-sm">
                                                             </div>
                                                             <div class="col-md-3 col-3">
@@ -329,94 +282,17 @@
                         <div class="pricing card-deck flex-column  mb-3">
                             <div class="card card-pricing px-3 mb-4" style="">
                                 <span
-                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
-                                    Summary In KES</span>
+                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Rates In KES</span>
                                 <div class="card-body pt-0 ">
                                     <input type="hidden" name="shippersAccountNumber" id="shippersAccountNumber"
                                         value="{{ Auth::user()->userProfile->ClientCode }}">
-                                    <div id="pricingTable" class="table-responsive">
-                                        <table class="table display table-hover table-sm">
-                                            <tr>
-                                                <th style="font-size:18px">SERVICE CLASS</th>
-                                                <td>
-                                                    <select name="serviceClass" id="serviceClass" class="form-control form-control-sm">
-                                                        <option value="ExpSaver">PRIORITY</option>
-                                                        <option value="ExpSaverEO">ECONOMY</option>
-                                                    </select>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>ACCOUNT</th>
-                                                <td>
-                                                    <span
-                                                        class="float-right">{{ Auth::user()->userProfile->ClientCode }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>FREIGHT</th>
-                                                <td>
-                                                    <span class="text-muted float-left bilcurr"></span>
-                                                    <span class="float-right freightTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>FSC</th>
-                                                <td>
-                                                    <span class="text-muted float-left bilcurr"></span>
-                                                    <span class="float-right fscTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>SURCHARGE</th>
-                                                <td>
-                                                    <span class="float-right" id="areaTblSurcharge"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>INSURANCE</th>
-                                                <td>
-                                                    <span class="text-muted float-left bilcurr"></span>
-                                                    <span class="float-right insuranceVal"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>SUB TOTAL</th>
-                                                <td>
-                                                    <span class="text-muted float-left bilcurr"></span>
-                                                    <span class="float-right subTotalTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>VAT</th>
-                                                <td>
-                                                    <span class="text-muted float-left bilcurr"></span>
-                                                    <span class="float-right vatTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>TOTAL</th>
-                                                <td>
-                                                    <span class="font-weight-bold float-left bilcurr"></span>
-                                                    <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>ROUND</th>
-                                                <td>
-                                                    <span class="float-right font-weight-bold roundTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>TOTAL AMOUNT PAYABLE</th>
-                                                <td>
-                                                    <span
-                                                        class="float-right font-weight-bold totalAmntroundTblDisp"></span>
-                                                </td>
-                                            </tr>
-                                        </table>
+                                    <div id='service-providers-rates'>
+                                        <!-- Service Providers Content -->
                                     </div>
                                     <div class="card shadow-lg p-2">
-                                        <p class="font-weight-bold">Share Quote: <span class="fa fa-envelope" style="font-size:24px; color: blue;" data-toggle="tooltip" title="Email" id="shareQuote"></span>
+                                        <p class="font-weight-bold">Share Quote: <span class="fa fa-envelope"
+                                                style="font-size:24px; color: blue;" data-toggle="tooltip" title="Email"
+                                                id="shareQuote"></span>
                                         </p>
                                     </div>
                                     <div id="tableLoader" class="d-none">
@@ -475,12 +351,12 @@
                 org = $('#shipFromCountryCode option:selected').val(),
                 /*$('#shipFromProvinceStateCode').val()*/
                 dest = $('#shipToCountryCode option:selected').val(),
-                /*$('#shipToProvinceStateCode').val()*/
-                // docType = $('#documentType option:selected').val(),
+
                 docType = 'ExpSaver',
                 chgWeight = $('#chargeableWeight').val(),
                 sur = 0,
                 // surchargeType = '',
+                packageType = $("#packageType option:selected").text(),
                 data = {
                     'ClientCode': $('#shippersAccountNumber').val(),
                     'OriginCountry': org,
@@ -497,29 +373,13 @@
                     // 'surchargeType': surchargeType,
                     'ZipCode': $('#cityZipCode').val() ?? '',
                     'Criteria': $('#shipToCountryCode option:selected').attr('surcharge_criteria') ?? '',
+                    'PackageType' : packageType,
                 },
                 calculations = {};
 
             $('#shipToCountryCode').on('change', function() {
                 data.DestCountryCode = $('#shipToCountryCode option:selected').val();
-                // data.Criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
-                // /*get surcharge criteria*/
-                // let surcharge_criteria = $('#shipToCountryCode option:selected').attr('surcharge_criteria');
-                // if (surcharge_criteria != 'null') {
-                //     $('#cityZipCode').attr('placeholder', 'Enter ' + surcharge_criteria);
-                //     $('#cityZipCodeLabel').text('Enter ShipTo ' + surcharge_criteria);
-                //     $('#cityZipCode').addClass('is-invalid');
-                //     $('#cityZipCode').attr('required', true);
-                //     data.ZipCode = $('#cityZipCode').val();
 
-                // } else {
-                //     $('#cityZipCode').attr('placeholder', 'Not Requied');
-                //     $('#cityZipCodeLabel').text('ShipTo Zipcode/City');
-                //     $('#cityZipCode').removeClass('is-invalid');
-                //     $('#cityZipCode').attr('required', false);
-
-                // }
-                /*check surcharge and update*/
             });
 
             $('#cityZipCode').on('change', function() {
@@ -587,7 +447,8 @@
                 total_inputs++;
                 $('#defaultRow').removeClass("col-md-12 col-12").addClass("col-md-10 col-10");
                 let new_pkg_id = 'packageDetails_' + total_inputs;
-                $('#clonedPackageDetails').append(`<div class="row pt-1" id=` + new_pkg_id +`>
+                $('#clonedPackageDetails').append(`<div class="row pt-1" id=` + new_pkg_id +
+                    `>
                                                             <div class="col-md-10 col-10">
                                                                 <div class="row">
                                                                     <div class="col-md-3 col-3">
@@ -626,48 +487,34 @@
 
                 let form_data = $(this).serializeArray();
 
-                var package_height = $("input[name='package_height[]']").map(function(){return $(this).val();}).get();
-                var package_length = $("input[name='package_length[]']").map(function(){return $(this).val();}).get();
-                var package_width = $("input[name='package_width[]']").map(function(){return $(this).val();}).get();
-                var package_weight = $("input[name='package_weight[]']").map(function(){return $(this).val();}).get();
+                var package_height = $("input[name='package_height[]']").map(function() {
+                    return $(this).val();
+                }).get();
+                var package_length = $("input[name='package_length[]']").map(function() {
+                    return $(this).val();
+                }).get();
+                var package_width = $("input[name='package_width[]']").map(function() {
+                    return $(this).val();
+                }).get();
+                var package_weight = $("input[name='package_weight[]']").map(function() {
+                    return $(this).val();
+                }).get();
 
                 var me_weight = 0;
-                package_weight.forEach(function(num){me_weight+=parseFloat(num) || 0;});
+                package_weight.forEach(function(num) {
+                    me_weight += parseFloat(num) || 0;
+                });
 
                 var vol_weight = 0;
                 var vol = package_height.map(function(x, index) {
-                                var curMult = x * package_length[index] * package_width[index];
-                                return parseFloat(curMult).toFixed(2);
-                            });
-                    vol.forEach(function(num){
-                            vol_weight+=parseFloat(num) || 0;
-                        });
-
-                /*console.log(package_height, package_length, package_width, me_weight, vol_weight);
-                console.log(vol_weight/5000);*/
-
-
-                /*let obj = JSON.parse(JSON.stringify(form_data));
-                 let parsed_data = JSON.parse(JSON.stringify(data));
-                let legnth = data.reduce((accumulator, current) => accumulator + parseFloat(current.legnth), 0);*/
-                /*let me_length = 0,
-                    me_width = 0,
-                    me_height = 0,
-                    me_weight = 0,
-                    vol_weight = 0;
-                let l = 0,
-                    w = 0,
-                    h = 0;
-                $.map(obj, function(val, i) {
-                    me_length += (val.name == "package_length") ? l = parseFloat(val.value) : 0;
-                    me_width += (val.name == "package_width") ? w = parseFloat(val.value) : 0;
-                    me_height += (val.name == "package_height") ? h = parseFloat(val.value) : 0;
-                    me_weight += (val.name == "package_weight") ? parseFloat(val.value) : 0;
-                    vol_weight += (l * w * h);
+                    var curMult = x * package_length[index] * package_width[index];
+                    return parseFloat(curMult).toFixed(2);
                 });
-                console.log('l ' + me_length, 'w ' + me_width, 'h ' + me_height, 'w ' + me_weight, 'vw ' + ((me_length * me_width* me_height)/5000));
-                 console.log((typeof parseFloat(me_weight).toFixed(4), typeof(vol_weight)));
-                 empty the packages*/
+                vol.forEach(function(num) {
+                    vol_weight += parseFloat(num) || 0;
+                });
+
+
                 data.WeightinKG = (me_weight > (vol_weight / 5000)) ? me_weight : (vol_weight / 5000);
                 /* clean up the table > append new data*/
                 $('#package_weight').val(me_weight);
@@ -693,85 +540,87 @@
             });
 
             const Toast = Swal.mixin({
-                                toast: true,
-                                position: 'top-end',
-                                showConfirmButton: false,
-                                timer: 3000,
-                                timerProgressBar: true,
-                                didOpen: (toast) => {
-                                    toast.addEventListener('mouseenter', Swal.stopTimer)
-                                    toast.addEventListener('mouseleave', Swal.resumeTimer)
-                                }
-                            });
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
 
-            $('#shareQuote').on('click', function(){
+            $('#shareQuote').on('click', function() {
 
                 data.orgCountry = $('#shipFromCountryCode option:selected').text().trim();
                 data.dstCountry = $('#shipToCountryCode option:selected').text().trim();
                 data.totCharge = $('.totalAmntroundTblDisp').text();
 
-                if (data.totCharge.length == 0 || data.orgCountry.length == 0 || data.dstCountry.length == 0) {
+                if (data.totCharge.length == 0 || data.orgCountry.length == 0 || data.dstCountry.length ==
+                    0) {
                     alert("Click Calculate Before Sending the quote.");
-                }else{
+                } else {
                     Swal.fire({
-                            // icon:'info',
-                            title: 'Customer Email Address',
-                            input: 'email',
-                            // inputLabel: 'Your email address',
-                            inputPlaceholder: 'Enter Customer email address',
-                            showCancelButton: true,
-                            cancelButtonColor: '#d33',
-                            allowOutsideClick:false,
-                            padding: '0px',
-                            // width: 600,
-                            // showCloseButton: true,
-                            cancelButtonText:'<i class="fa fa-close"></i> Cancel !',
-                            confirmButtonText:'<i class="fa fa-paper-plane"></i> Send Quote!',
-                            confirmButtonAriaLabel: 'Send Quote!',
-                            showLoaderOnConfirm: true,
-                            allowOutsideClick: () => !Swal.isLoading(),
-                            }).then((result) => {
-                            if (result.isConfirmed) {
+                        // icon:'info',
+                        title: 'Customer Email Address',
+                        input: 'email',
+                        // inputLabel: 'Your email address',
+                        inputPlaceholder: 'Enter Customer email address',
+                        showCancelButton: true,
+                        cancelButtonColor: '#d33',
+                        allowOutsideClick: false,
+                        padding: '0px',
+                        // width: 600,
+                        // showCloseButton: true,
+                        cancelButtonText: '<i class="fa fa-close"></i> Cancel !',
+                        confirmButtonText: '<i class="fa fa-paper-plane"></i> Send Quote!',
+                        confirmButtonAriaLabel: 'Send Quote!',
+                        showLoaderOnConfirm: true,
+                        allowOutsideClick: () => !Swal.isLoading(),
+                    }).then((result) => {
+                        if (result.isConfirmed) {
 
-                                $('#shareQuote').html('Sending Quote <i class="fa fa-spinner fa-spin"></i>');
+                            $('#shareQuote').html(
+                                'Sending Quote <i class="fa fa-spinner fa-spin"></i>');
 
-                                    $.ajax({
-                                        type: "GET",
-                                        data: {
-                                            'email': result.value,
-                                            'data' : data,
-                                        },
-                                        url: 'send-quote',
-                                        success: function(response) {
-                                            $('#shareQuote').html('');
-                                            if (response.status) {
-                                                Swal.fire({
-                                                        title: "Quote Sent !",
-                                                        text: "Quote Has Been Sent to the Customer.",
-                                                        type: "success",
-                                                        icon: "success"
-                                                    });
-                                            }else{
-                                                    Toast.fire({
-                                                    icon: 'warning',
-                                                    title: 'Something Went Wrong ! Try again !!'
-                                                });
-                                            }
-                                        },
-                                        error: function(data) {
+                            $.ajax({
+                                type: "GET",
+                                data: {
+                                    'email': result.value,
+                                    'data': data,
+                                },
+                                url: 'send-quote',
+                                success: function(response) {
+                                    $('#shareQuote').html('');
+                                    if (response.status) {
+                                        Swal.fire({
+                                            title: "Quote Sent !",
+                                            text: "Quote Has Been Sent to the Customer.",
+                                            type: "success",
+                                            icon: "success"
+                                        });
+                                    } else {
+                                        Toast.fire({
+                                            icon: 'warning',
+                                            title: 'Something Went Wrong ! Try again !!'
+                                        });
+                                    }
+                                },
+                                error: function(data) {
 
-                                            $('#shareQuote').html('');
+                                    $('#shareQuote').html('');
 
-                                                Toast.fire({
-                                                    icon: 'warning',
-                                                    title: 'Something Went Wrong ! Try again !!'
-                                                });
-                                        }
+                                    Toast.fire({
+                                        icon: 'warning',
+                                        title: 'Something Went Wrong ! Try again !!'
                                     });
-                            }
-                        }).catch((err) => {
-                                console.log(err);
-                        });
+                                }
+                            });
+                        }
+                    }).catch((err) => {
+                        console.log(err);
+                    });
                 }
 
             });
@@ -832,7 +681,7 @@
                 }
 
 
-                  /*Document type*/
+                /*Document type*/
                 if (documentType.val().length == 0) {
                     validation = false;
                     documentType.addClass('is-invalid');
@@ -852,17 +701,12 @@
                     /*$('#msg_package_type').text('');*/
                 }
 
-                /*let attr = $('#cityZipCode').attr('required');
-                console.log(attr);
-                if (typeof attr !== 'undefined' && attr !== false) {
-                     alert('hei');
-                     validation = false;
-                 }*/
+
 
                 return validation;
             }
 
-            $('#serviceClass').on('change', function () {
+            $('#serviceClass').on('change', function() {
 
                 let sc = $(this).val();
                 data.ServiceClass = sc;
@@ -872,10 +716,10 @@
                     start();
 
                     setTimeout(() => {
-                    calculate();
+                        calculate();
                     }, 1000);
 
-                }else{
+                } else {
                     return;
                 }
             });
@@ -883,80 +727,62 @@
             /*Process contract details*/
             function calculate(param = null) {
                 let status = true;
-                /*console.log(data);*/
+                console.log(data);
                 $.ajax({
-                    url: '/calculate-shipment-data',
+                    url: '/get-fitexpress-rates',
                     type: 'get',
                     async: false,
                     data: data,
                     dataType: 'json',
                     success: function(response) {
                         calculations = response;
-                        $('#areaTblSurcharge').text(parseFloat(response.SurchargeBase).toFixed(2));
-                        $('#paymentZone').val(response.Zone);
-                        $('.paymentZoneVal').text(response.Zone);
-                        $('#zoneTblDisp').text(response.Zone);
-
-                        $('#freight').val(response.Freight);
-                        $('.freightTblDisp').text(formatCurrency(response.Freight));
-
-                        $('#fsc').val(response.FSC);
-                        $('.fscTblDisp').text(formatCurrency(response.FSC));
-
-
-                        let inc = $('#insuranceCheckBox').is(':checked') ? true : false;
-
-                        if (inc) {
-                            $('#insuranceDisp').val(response.INS);
-                            $('#insurance').val(response.INS);
-                            $('.insuranceVal').text(formatCurrency(response.INS));
+                        console.log(calculations);
+                        if (response.Status === "Failed") {
+                            swal({
+                                title: response.Status,
+                                text: response.Remark,
+                                icon: "warning",
+                                button: "Okay",
+                            });
+                            return false;
                         } else {
-                            $('#insuranceDisp').val(0.00);
-                            $('#insurance').val(0.00);
-                            $('.insuranceVal').text(formatCurrency(0.00));
+                            let html = "";
+                            $.each(response, function(index, provider) {
+                                let providerDisplayName =
+                                    provider.ServiceProviderName +
+                                    " (" +
+                                    provider.ServiceClass +
+                                    ")";
+
+                                html +=
+                                    '<div class="form-check d-flex align-items-center">';
+                                html +=
+                                    '<input class="form-check-input" type="radio" name="spchangePreferredProviderCode" value="' +
+                                    provider.ServiceProviderCode +
+                                    "\" data-details='" +
+                                    JSON.stringify(provider) +
+                                    "' data-serviceclass=\"" +
+                                    provider.ServiceClass +
+                                    '" data-serviceproviderid="' +
+                                    provider.ServiceProviderID +
+                                    '">';
+
+                                html +=
+                                    '<label class="form-check-label font-weight-500">' +
+                                    providerDisplayName +
+                                    "</label>";
+                                html +=
+                                    '<div class="ml-auto">' +
+                                    provider.ChargCurr +
+                                    " " +
+                                    formatCurrency(provider.TotalPayable) +
+                                    // Apply currency formatting
+                                    "</div>";
+                                html += "</div>";
+                            });
+                            $("#service-providers-rates").html(html);
+
                         }
-
-                        $('#vat').val(response.VAT);
-                        $('.vatTblDisp').text(formatCurrency(response.VAT));
-
-                        let sub_total = parseFloat(response.Freight) + parseFloat(response.FSC) + parseFloat(response.INS) + parseFloat(response
-                            .SurchargeBase);
-
-                        $('#subTotal').val(sub_total);
-                        $('.subTotalTblDisp').text(formatCurrency(sub_total));
-
-                        let total_payable = parseFloat(response.VAT) + sub_total;
-                        $('#totalPayable').val(total_payable);
-                        $('.totalPayableTblDisp').text(formatCurrency(total_payable));
-
-                        /** round */
-                        let int_part = Math.trunc(total_payable); /** int part */
-                        let round = 1 - Number((total_payable - int_part).toFixed(
-                            2)); /**to add*/
-
-                        /** Total amount payable */
-                        $('#roundAmnt').val(round);
-                        $('.roundTblDisp').text(formatCurrency(round));
-                        let totalVal = total_payable;
-                        if (round < 1) {
-                            totalVal = Number(totalVal + round).toFixed(2);
-                        }
-                        $('#totalAmnt').val(totalVal);
-                        $('#totalPayable').val(totalVal);
-
-                        $('.totalAmntroundTblDisp').text(formatCurrency(totalVal));
-
-                        $('#paymentTermsDisp').val($('#paymentTerms option:selected')
-                            .text());
-                        $('#accountNo').val($('#shippersAccountNumber').val());
-                        $('#accountNoDisp').text($('#shippersAccountNumber').val());
-                        $('#countryOfDestination').val($('#shipToCountryOrTerritory')
-                            .val());
-
-                        $('#shipmentType').val($('#documentType option:selected')
-                            .text());
-                        $('#shipmentTblDisp').text($('#documentType option:selected')
-                            .text());
 
                     },
                     error: function(error) {
@@ -968,75 +794,6 @@
                 return status;
             }
 
-            /*Calculate Volumetric Weight
-            let pkg_weight = 0;
-            let pkg_qty = 0;
-            let uomWeight = $('#uomWeight option:selected').val();
-            $('#uomWeight').on('change', function() {
-                uomWeight = $(this).val();
-            });*/
-
-            /*
-            function volumetricWeight(l, w, h) {
-                pkg_weight = $('#packageWeight').val();
-                pkg_qty = $('#packageQuantity').val();
-
-                let vw = ((l * w * h) / 5000) * pkg_qty;
-
-                let chargeable_weight = '';
-
-                if (pkg_weight > vw) {
-                    chargeable_weight = pkg_weight;
-                } else {
-                    chargeable_weight = vw;
-                }
-
-                $('#chargeableWeight').val(parseFloat(chargeable_weight).toFixed(2));
-                data.WeightinKG = parseFloat(chargeable_weight).toFixed(2);
-                $('#volumetricWeight').val(formatCurrency(vw));
-                return true;
-            }*/
-
-            /*$('#chgWeightDisp').val($('#chargeableWeight').val());*/
-
-            /*Get UOM
-            let uom = $('#uomDimension option:selected').val();
-            $('#uomDimension').on('change', function() {
-                upm = $(this).val();
-            });*/
-
-            /*Get length
-            let length = $('#packageLength').val();
-            $('#packageLength').on('change', function() {
-                length = $(this).val();
-                volumetricWeight(height, width, length);
-            });*/
-
-            /*Get width
-            let width = $('#packageWidth').val();
-            $('#packageWidth').on('change', function() {
-                width = $(this).val();
-                volumetricWeight(height, width, length);
-            });*/
-
-            /*Get height
-            let height = $('#packageHeight').val();
-            $('#packageHeight').on('change', function() {
-                height = $(this).val();
-                volumetricWeight(height, width, length);
-            });*/
-
-            /*recalculate on package weight change
-            $('#packageWeight').on('change', function() {
-                pkg_weight = $(this).val();
-                volumetricWeight(height, width, length);
-            });*/
-
-            /*Recalculate for package quatity
-            $('#packageQuantity').on('change', function() {
-                volumetricWeight(height, width, length);
-            });*/
-            /*Format Currency*/
             function formatCurrency(total) {
                 if (total < 0) {
                     total = Math.abs(total);

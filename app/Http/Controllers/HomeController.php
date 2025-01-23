@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use DB;
 
 class HomeController extends Controller
 {
@@ -13,7 +14,7 @@ class HomeController extends Controller
      */
     public function __construct()
     {
-        $this->middleware(['auth','IsActive']);
+        $this->middleware(['auth', 'IsActive']);
     }
 
     /**
@@ -24,5 +25,16 @@ class HomeController extends Controller
     public function index()
     {
         return view('shipment.index');
+    }
+
+    public function fetchOffices()
+    {
+        // Select only offices where isCurrier is 1
+        $offices = DB::table('Cust_Office')
+            ->select('ID', 'Name', 'Code')
+            ->where('IsCourier', 1)
+            ->get();
+
+        return response()->json($offices);
     }
 }
