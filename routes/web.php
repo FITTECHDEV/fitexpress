@@ -55,6 +55,7 @@ use Yajra\DataTables\Facades\DataTables;
 Route::get('/track', function () {
     return view('wordpress');
 });
+
 Auth::routes(['register' => false]);
 
 // Route::get('cache', function () {
@@ -117,7 +118,12 @@ Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_dat
 Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 
 Route::get('/bill/{id}', [SCMController::class, 'bill'])->middleware(['auth', 'web', 'signed'])->name('bill');
-Route::get('/reports', [SCMController::class, 'reports'])->name('reports');
+
+Route::get('/reports', [SCMController::class, 'getReports'])
+    ->middleware(['auth'])
+    ->name('reports');
+
+
 Route::post('/push-scm/{id}', [SCMController::class, 'pushSCM'])->middleware(['auth', 'web'])->name('push-scm');
 
 /**

@@ -1192,8 +1192,9 @@ class SCMController extends Controller
         }
     }
 
-    public function reports()
+    public function getReports()
     {
+       
 
         return view('reports.index');
     }

@@ -30,14 +30,17 @@
             </li>
         @endcan
 
-        {{-- @can('view-scm-Intergration') --}}
-            {{-- <li class="nav-item {{ \request()->is('/reports') ? 'active' : '' }}">
-                <a class="nav-link active" href="{{ route('reports') }}">
-                    <i class="mdi mdi-view-report menu-icon"></i>
+
+        @can('view-reports')
+            <!-- Replace 'view-reports' with the appropriate permission -->
+            <li class="nav-item {{ \request()->is('/reports') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ url('/reports') }}">
+                    <i class="mdi mdi-file menu-icon"></i>
                     <span class="menu-title">Reports</span>
                 </a>
-            </li> --}}
-        {{-- @endcan --}}
+            </li>
+        @endcan
+
 
 
         @can('add-fit-express-user')

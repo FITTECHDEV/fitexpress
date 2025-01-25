@@ -147,6 +147,37 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
 
     <script>
+        // $(document).ready(function() {
+        //     $("body").tooltip({
+        //         selector: '[data-toggle=tooltip]'
+        //     });
+
+        //     // Fetch offices via AJAX
+        //     $.ajax({
+        //         url: '/fetch-offices',
+        //         method: 'GET',
+        //         success: function(response) {
+        //             // Append fetched options to the dropdown
+        //             const dropdown = $('#SysCountryCode');
+        //             dropdown.empty(); // Clear existing options
+        //             response.forEach(function(office) {
+        //                 dropdown.append(
+        //                     `<option value="${office.Code}" id="${office.ID}" label ="${office.Name}">
+    //             ${office.Name} : ${office.Code}
+    //         </option>`
+        //                 );
+        //             });
+
+        //             // Select the default value from the session
+        //             const defaultOffice = "{{ Session::get('SysCountryCode') }}";
+        //             dropdown.val(defaultOffice);
+        //         },
+        //         error: function(xhr) {
+        //             console.error("Error fetching offices:", xhr.responseText);
+        //         }
+        //     });
+        // });
+
         $(document).ready(function() {
             $("body").tooltip({
                 selector: '[data-toggle=tooltip]'
@@ -160,17 +191,34 @@
                     // Append fetched options to the dropdown
                     const dropdown = $('#SysCountryCode');
                     dropdown.empty(); // Clear existing options
+
+                    // Loop through the response and append options
                     response.forEach(function(office) {
                         dropdown.append(
-                            `<option value="${office.Code}" id="${office.ID}" label ="${office.Name}">
-                    ${office.Name} : ${office.Code}
-                </option>`
+                            `<option value="${office.Code}" id="${office.ID}" label="${office.Name}">
+                        ${office.Name} : ${office.Code}
+                    </option>`
                         );
                     });
 
-                    // Select the default value from the session
-                    const defaultOffice = "{{ Session::get('SysCountryCode') }}";
-                    dropdown.val(defaultOffice);
+                    // Get the default values from the session
+                    const defaultOfficeCode = "{{ Session::get('SysCountryCode') }}";
+                    const defaultCountryId = "{{ Session::get('CountryId') }}";
+                    
+                    console.log(" Default Country Code:", defaultOfficeCode);
+
+                    console.log("Default Country ID:", defaultCountryId);
+                                        
+
+                    // Set the default selected option
+                    if (defaultOfficeCode && defaultCountryId) {
+                        dropdown.find(
+                            `option[value="${defaultOfficeCode}"][id="${defaultCountryId}"]`
+                            ).prop('selected', true);
+                    } else if (defaultOfficeCode) {
+                        // Fallback: If only the office code is available
+                        dropdown.val(defaultOfficeCode);
+                    }
                 },
                 error: function(xhr) {
                     console.error("Error fetching offices:", xhr.responseText);

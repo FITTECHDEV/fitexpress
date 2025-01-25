@@ -238,8 +238,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                                                <span aria-hidden="true">&times;</span>
-                                                                                            </button> -->
+                                                                                                    <span aria-hidden="true">&times;</span>
+                                                                                                </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
@@ -287,8 +287,8 @@
                             <div class="modal-header">
                                 <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
                                 <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                                                <span aria-hidden="true">&times;</span>
-                                                                                            </button> -->
+                                                                                                    <span aria-hidden="true">&times;</span>
+                                                                                                </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="importManualWaybillForm">
@@ -367,6 +367,7 @@
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_' + today,
                     },
+
                 ],
                 columns: [{
                         data: 'ShipmentNo',
@@ -621,6 +622,15 @@
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_' + today,
                     },
+                    {
+                        text: '<i class="fa fa-lg fa-file-text" title="View Report"></i>',
+                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-report ttip',
+                        action: function(e, dt, node, config) {
+                            window.location.href =
+                            '/reports'; // Replace with your report view route
+                        }
+                    },
+
                     /*{
                         text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
                         extend: 'copy',
@@ -850,7 +860,7 @@
             //Import Manual
             $('#proceedImport').click(function() {
                 let waybillno = $('#importManualWaybillNo').val();
-                waybillno  = waybillno.toUpperCase();
+                waybillno = waybillno.toUpperCase();
                 $('#importManualWaybillNo').val(waybillno);
 
                 manualLocalWaybillNo
