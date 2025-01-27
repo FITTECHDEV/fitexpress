@@ -32,28 +32,32 @@ class ReportController extends Controller
             'GoodsDescription' => 'nullable|string|max:100',
         ]);
 
-        // Stored procedure parameters
+        // Prepare stored procedure parameters
         $params = [
-            $request->input('ShipmentNumber') ?? '',
+            $request->input('ShipmentNumber') ?? null,  // Pass NULL for empty values
             $request->input('FromDate'),
             $request->input('ToDate'),
-            $request->input('ServiceType') ?? '',
-            $request->input('DocumentType') ?? '',
-            $request->input('Shipper') ?? '',
-            $request->input('Consignee') ?? '',
-            $request->input('Origin') ?? '',
-            $request->input('Destination') ?? '',
-            $request->input('ServiceProvider') ?? '',
-            $request->input('ChargeableWeight') ?? '',
-            $request->input('Status') ?? '',
-            $request->input('GoodsDescription') ?? ''
+            $request->input('ServiceType') ?? null,
+            $request->input('DocumentType') ?? null,
+            $request->input('Shipper') ?? null,
+            $request->input('Consignee') ?? null,
+            $request->input('Origin') ?? null,
+            $request->input('Destination') ?? null,
+            $request->input('ServiceProvider') ?? null,
+            $request->input('ChargeableWeight') ?? null,
+            $request->input('Status') ?? null,
+            $request->input('GoodsDescription') ?? null,
         ];
 
         try {
             // Execute the stored procedure
             $reportData = DB::select('SET NOCOUNT ON; EXEC sp_FITExpressReport ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?', $params);
 
-            // Check if the stored procedure returned an error
+            // Check if the stored procedure returned an error or empty result
+            if (empty($reportData)) {
+                return back()->with('error', 'No data available for the provided criteria.');
+            }
+
             if (isset($reportData[0]->ErrorMessage)) {
                 return back()->with('error', $reportData[0]->ErrorMessage);
             }
@@ -61,6 +65,9 @@ class ReportController extends Controller
             // Generate and download Excel file
             return Excel::download(new DynamicReportExport($reportData), 'FITExpressReport.xlsx');
         } catch (\Exception $e) {
+            // Log the error for debugging (optional)
+            \Log::error('Report generation failed: ' . $e->getMessage());
+
             // Handle unexpected errors
             return back()->with('error', 'An unexpected error occurred: ' . $e->getMessage());
         }
