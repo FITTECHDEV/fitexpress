@@ -89,6 +89,12 @@
                     <label for="status">Status</label>
                     <select class="form-control" id="status" name="Status">
                         <option value=""></option>
+                        <option value="Pending">Pending</option>
+                        <option value="Pending Submition">Pending Submition</option>
+                        <option value="Submitted">Submitted</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Pending Cancellation">Pending Cancellation</option>
+                        <option value="Cancelled">Cancelled</option>
                     </select>
                 </div>
                 <div class="col-md-3">
