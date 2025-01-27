@@ -42,13 +42,14 @@
             <div class="row mb-3">
                 <div class="col-md-3">
                     <label for="origin">Origin</label>
-                    <select class="form-control" id="origin" name="Origin">
+                    <select class="form-control" id="origin-country" name="Origin">
                         <option value=""></option>
                     </select>
+
                 </div>
                 <div class="col-md-3">
                     <label for="destination">Destination</label>
-                    <select class="form-control" id="destination" name="Destination">
+                    <select class="form-control" id="destination-country" name="Destination">
                         <option value=""></option>
                     </select>
                 </div>
@@ -102,4 +103,44 @@
             </div>
         </form>
     </div>
+@endsection
+
+@section('scripts')
+    <script>
+        $(document).ready(function() {
+            const defaultCode = ""; // Example default country code
+            countryList("#origin-country", defaultCode); // Populate the first dropdown
+            countryList("#destination-country", defaultCode); // Populate another dropdown
+        });
+
+        function countryList(selector, code) {
+            // Append an empty option at the beginning
+            $(selector).append('<option value=""></option>');
+            // Clear existing options except the first one
+            $(`${selector} option:not(:first)`).remove();
+
+            $.ajax({
+                url: "/country/list",
+                type: "GET",
+                success: function(response) {
+                    response.forEach((element) => {
+                        // Determine if the current country should be selected
+                        let selected = element.CountCode == code ? "selected" : "";
+
+                        // Append the option with country name
+                        $(selector).append(
+                            `<option value="${element.CountryName}" ${selected}>
+                        ${element.CountryName}
+                    </option>`
+                        );
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error fetching country list:", error);
+                },
+            });
+        }
+    </script>
+
+
 @endsection
