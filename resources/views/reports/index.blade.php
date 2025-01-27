@@ -4,13 +4,19 @@
 
 @section('content')
     <div class="mb-3">Provide the Following Data to Generate a Report</div>
+    @if (session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div>
-        <form role="form" method="POST" action="" enctype="multipart/form-data">
+        <form role="form" method="POST" action="{{ route('reports.generate') }}" enctype="multipart/form-data">
             @csrf <!-- Include CSRF token for security -->
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label for="fromDate">From Date <span style="color: red;">*</span></label>
-                    <input type="date" class="form-control" id="fromDate" name="FromDate" required />
+                    <input type="date" class="form-control" id="fromDate" name="FromDate" />
                 </div>
                 <div class="col-md-6">
                     <label for="toDate">To Date <span style="color: red;">*</span></label>
@@ -37,13 +43,13 @@
                 <div class="col-md-3">
                     <label for="origin">Origin</label>
                     <select class="form-control" id="origin" name="Origin">
-                        <option value="Default Country">Default Country</option>
+                        <option value=""></option>
                     </select>
                 </div>
                 <div class="col-md-3">
                     <label for="destination">Destination</label>
                     <select class="form-control" id="destination" name="Destination">
-                        <option value="Default Country">Default Country</option>
+                        <option value=""></option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -57,10 +63,11 @@
                 <div class="col-md-3">
                     <label for="documentType">Document Type</label>
                     <select class="form-control" id="documentType" name="DocumentType">
-                        <option value="ExpSaver">ExpSaver</option>
+                        <option value=""></option>
+                        {{-- <option value="ExpSaver">ExpSaver</option>
                         <option value="ExpSaverL">ExpSaverL</option>
                         <option value="ExpSaverD">ExpSaverD</option>
-                        <option value="ExpSaverLEO">ExpSaverLEO</option>
+                        <option value="ExpSaverLEO">ExpSaverLEO</option> --}}
                     </select>
                 </div>
             </div>
@@ -69,7 +76,7 @@
                 <div class="col-md-3">
                     <label for="serviceProvider">Service Provider</label>
                     <select class="form-control" id="serviceProvider" name="ServiceProvider">
-                        <option value="Default Service Provider">Default Service Provider</option>
+                        <option value=""></option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -79,7 +86,7 @@
                 <div class="col-md-3">
                     <label for="status">Status</label>
                     <select class="form-control" id="status" name="Status">
-                        <option value="Default Status">Default Status</option>
+                        <option value=""></option>
                     </select>
                 </div>
                 <div class="col-md-3">

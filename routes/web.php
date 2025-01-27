@@ -17,6 +17,7 @@ use App\Models\FIT_ExpressPaymentDetail;
 use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
+use App\Http\Controllers\ReportController;
 use App\Models\Mpesa;
 use App\Models\SCMAPI;
 use App\Models\Surcharge;
@@ -64,7 +65,7 @@ Auth::routes(['register' => false]);
 // });
 
 Route::get('/login', function () {
-    if (config('app.env') == 'Local'){
+    if (config('app.env') == 'Local') {
         return view('auth.login');
     }
     return view('auth.azure.login');
@@ -119,9 +120,11 @@ Route::get('send-quote', [ShipmentController::class, 'sendQuote']);
 
 Route::get('/bill/{id}', [SCMController::class, 'bill'])->middleware(['auth', 'web', 'signed'])->name('bill');
 
-Route::get('/reports', [SCMController::class, 'getReports'])
+Route::get('/reports', [ReportController::class, 'getReports'])
     ->middleware(['auth'])
     ->name('reports');
+
+Route::post('/reports/generate', [ReportController::class, 'generateReport'])->name('reports.generate');
 
 
 Route::post('/push-scm/{id}', [SCMController::class, 'pushSCM'])->middleware(['auth', 'web'])->name('push-scm');
@@ -1302,22 +1305,22 @@ Route::get('shipment_test', function () {
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         }
     )->join(
-        'FIT_ExpressPartyDetails AS ST',
-        function ($shipToJoin) {
-            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-        }
-    )->join(
-        'FIT_ExpressPaymentDetails AS PD',
-        function ($paymentDetailsJoin) {
-            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-        }
-    )->join(
-        'FIT_ExpressProductDetails AS PRD',
-        function ($productDetailsJoin) {
-            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-        }
-    )
+            'FIT_ExpressPartyDetails AS ST',
+            function ($shipToJoin) {
+                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+            }
+        )->join(
+            'FIT_ExpressPaymentDetails AS PD',
+            function ($paymentDetailsJoin) {
+                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+            }
+        )->join(
+            'FIT_ExpressProductDetails AS PRD',
+            function ($productDetailsJoin) {
+                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+            }
+        )
         ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1517,7 +1520,7 @@ Route::get('shipment_test', function () {
                 'prepaid',
                 (object) array(
                     "AccountNumber" =>
-                    $account->userProfile->ShippingAccount
+                        $account->userProfile->ShippingAccount
                 )
             )
         );
@@ -1699,22 +1702,22 @@ Route::get('/localreceipt', function () {
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         }
     )->join(
-        'FIT_ExpressPartyDetails AS ST',
-        function ($shipToJoin) {
-            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-        }
-    )->join(
-        'FIT_ExpressPaymentDetails AS PD',
-        function ($paymentDetailsJoin) {
-            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-        }
-    )->join(
-        'FIT_ExpressProductDetails AS PRD',
-        function ($productDetailsJoin) {
-            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-        }
-    )
+            'FIT_ExpressPartyDetails AS ST',
+            function ($shipToJoin) {
+                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+            }
+        )->join(
+            'FIT_ExpressPaymentDetails AS PD',
+            function ($paymentDetailsJoin) {
+                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+            }
+        )->join(
+            'FIT_ExpressProductDetails AS PRD',
+            function ($productDetailsJoin) {
+                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+            }
+        )
         ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1885,7 +1888,7 @@ Route::get('/localreceipt', function () {
             <tr>
                 <td colspan="2"><b>Declared Value: </b>
                     ' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
-            number_format($shipment->DeclaredValue, 2) . '/-') .
+        number_format($shipment->DeclaredValue, 2) . '/-') .
         '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
                         ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
                             checked="' . ($shipment->IsInsured ? " checked" : "") . '" readonly="true" /> </td>
@@ -2260,7 +2263,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
                 'shipper' => [
                     'name' => 'Steve',
                     'email' => 'email@users.companies',
-                    'phone'      => '+123456789982',
+                    'phone' => '+123456789982',
                     'cell_phone' => '+321654987789',
                     'country_code' => 'US',
                     'city' => 'New York',
@@ -2272,7 +2275,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
                 'consignee' => [
                     'name' => 'Steve',
                     'email' => 'email@users.companies',
-                    'phone'      => '+123456789982',
+                    'phone' => '+123456789982',
                     'cell_phone' => '+321654987789',
                     'country_code' => 'US',
                     'city' => 'New York',
