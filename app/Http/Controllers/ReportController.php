@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\DynamicReportExport;
+use Carbon\Carbon;
 class ReportController extends Controller
 {
     public function getReports()
@@ -63,7 +64,7 @@ class ReportController extends Controller
             }
 
             // Generate and download Excel file
-            return Excel::download(new DynamicReportExport($reportData), 'FITExpressReport.xlsx');
+            return Excel::download(new DynamicReportExport($reportData), 'FITExpressReport_' . Carbon::now()->format('Y-m-d_H-i-s') . '.xlsx');
         } catch (\Exception $e) {
             // Log the error for debugging (optional)
             \Log::error('Report generation failed: ' . $e->getMessage());
