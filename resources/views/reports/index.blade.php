@@ -111,6 +111,8 @@
             const defaultCode = ""; // Example default country code
             countryList("#origin-country", defaultCode); // Populate the first dropdown
             countryList("#destination-country", defaultCode); // Populate another dropdown
+
+            populateServiceProviders();
         });
 
         function countryList(selector, code) {
@@ -137,6 +139,34 @@
                 },
                 error: function(xhr, status, error) {
                     console.error("Error fetching country list:", error);
+                },
+            });
+        }
+
+        function populateServiceProviders() {
+            const selector = "#serviceProvider";
+
+            // Append an empty option at the beginning
+            $(selector).append('<option value=""></option>');
+
+            // Clear existing options except the first one
+            $(`${selector} option:not(:first)`).remove();
+
+            $.ajax({
+                url: "/get-service-providers", 
+                type: "GET",
+                success: function(response) {
+                    response.forEach((provider) => {
+                        // Append the provider data as options
+                        $(selector).append(
+                            `<option value="${provider.Name}">
+                        ${provider.Name}
+                    </option>`
+                        );
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error fetching service providers:", error);
                 },
             });
         }
