@@ -56,6 +56,7 @@
                 <div class="col-md-3">
                     <label for="serviceType">Service Type</label>
                     <select class="form-control" id="serviceType" name="ServiceType">
+                        <option value=""></option>
                         <option value="Export">Export</option>
                         <option value="Import">Import</option>
                         <option value="Local">Local</option>
@@ -65,10 +66,10 @@
                     <label for="documentType">Document Type</label>
                     <select class="form-control" id="documentType" name="DocumentType">
                         <option value=""></option>
-                        {{-- <option value="ExpSaver">ExpSaver</option>
+                        <option value="ExpSaver">ExpSaver</option>
                         <option value="ExpSaverL">ExpSaverL</option>
                         <option value="ExpSaverD">ExpSaverD</option>
-                        <option value="ExpSaverLEO">ExpSaverLEO</option> --}}
+                        <option value="ExpSaverLEO">ExpSaverLEO</option>
                     </select>
                 </div>
             </div>
@@ -153,7 +154,7 @@
             $(`${selector} option:not(:first)`).remove();
 
             $.ajax({
-                url: "/get-service-providers", 
+                url: "/get-service-providers",
                 type: "GET",
                 success: function(response) {
                     response.forEach((provider) => {
