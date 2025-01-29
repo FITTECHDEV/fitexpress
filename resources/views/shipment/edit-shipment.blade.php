@@ -1334,12 +1334,44 @@
                                     <span class="float-right fscTblDisp"></span>
                                 </td>
                             </tr>
-                            {{-- <tr>
-                                                <td class="text-left">AREA SURCHARGE</td>
-                                                <td>
-                                                    <span class="float-right surchargeTblDisp"></span>
-                                                </td>
-                                            </tr> --}}
+                            <tr>
+                                <td class="text-left">SURCHARGE QUANTITY</td>
+                                <td>
+                                    <span class="float-right surchargeQty"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">SURCHARGE RATES</td>
+                                <td>
+                                    <span class="float-right surchargeRate"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">SURCHARGE</td>
+                                <td>
+                                    <span class="float-right surchargeTblDisp"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">HOLDING CHARGE QUANTITY</td>
+                                <td>
+                                    <span class="float-right holdingChgQty"></span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="text-left">HOLDING CHARGE RATE</td>
+                                <td>
+                                    <span class="float-right holdingChgRate"></span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="text-left">HOLDING CHARGE</td>
+                                <td>
+                                    <span class="float-right holdingChgBase"></span>
+                                </td>
+                            </tr>
                             <tr>
                                 <td class="text-left">INSURANCE</td>
                                 <td>

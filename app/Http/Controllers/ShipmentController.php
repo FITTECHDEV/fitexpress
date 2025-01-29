@@ -917,7 +917,7 @@ class ShipmentController extends Controller
             @FreightType = :FreightType,
             @OfficeID = :OfficeID,
             @PackageType = :PackageType;
-    ";
+        ";
 
         try {
             // Execute the SQL query with parameter binding
@@ -1842,9 +1842,9 @@ class ShipmentController extends Controller
                                                                     </span>
                                                                 </td>
                                                                 <td>
-                                                                    <span style="font-size:8px;">Declared Value in '. $shipment->DeclaredValueCurr .':</span>
+                                                                    <span style="font-size:8px;">Declared Value in ' . $shipment->DeclaredValueCurr . ':</span>
                                                                     <span style="font-size:10px;">
-                                                                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' :" $shipment->DeclaredValueCurr " .
+                                                                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : " $shipment->DeclaredValueCurr " .
                 number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
@@ -3846,8 +3846,8 @@ class ShipmentController extends Controller
 
         $user = Auth::user();
         // Retrieve the OfficeID from the session
-    $officeId = session('CountryId');
-// dd($officeId);
+        $officeId = session('CountryId');
+        // dd($officeId);
         $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_UPSClientList] @Office = ?,@Filter = ?", [$officeId, $query]);
         $response = [];
         if (count($results) > 0) {

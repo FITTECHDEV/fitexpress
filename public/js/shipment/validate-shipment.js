@@ -1705,6 +1705,8 @@ function formatCurrency(value) {
 
 // Function to populate details table
 function populateDetailsTable(details, serviceClass) {
+    console.log("Details:-",details);
+
     $(".freightTblDisp").text(formatCurrency(details.FRTBe));
     $(".fscTblDisp").text(formatCurrency(details.FSCBe));
 
@@ -1720,6 +1722,14 @@ function populateDetailsTable(details, serviceClass) {
     $("#freight").text(formatCurrency(details.FRTBe));
     $("#freight_base").text(formatCurrency(details.FRTBe));
     $("#fsc").text(formatCurrency(details.FSCBe));
+    $(".surchargeTblDisp").text(formatCurrency(details.SurChgBase));
+    $(".surchargeQty").text(formatCurrency(details.SurChgQty));
+    $(".surchargeRate").text(formatCurrency(details.SurChgRate));
+
+    $(".holdingChgQty").text(formatCurrency(details.HldChgQty));
+    $(".holdingChgRate").text(formatCurrency(details.HldChgRate));
+    $(".holdingChgBase").text(formatCurrency(details.HldChgBase));
+
 
     // Initialize Hidden inputs
     $("#totalPayable").val(details.TotalPayable);

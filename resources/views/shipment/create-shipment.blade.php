@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -938,14 +938,18 @@
                                                                     <strong>{{ $message }}</strong>
                                                                 </span>
                                                             @enderror
-                                                            <input type="hidden" id="declaredValueForCarriageCurr" name="declaredValueForCarriageCurr">
+                                                            <input type="hidden" id="declaredValueForCarriageCurr"
+                                                                name="declaredValueForCarriageCurr">
                                                         </div>
 
                                                         <div class="col-md-3">
                                                             <div class="form-group">
-                                                                <label for="currency" style="font-size: 14px" class="pb-0 mb-0">Currency</label><br>
+                                                                <label for="currency" style="font-size: 14px"
+                                                                    class="pb-0 mb-0">Currency</label><br>
                                                                 <label for="currency"> &nbsp;</label>
-                                                                <input type="text" class="form-control form-control-sm" name='Currency' id="currency-input" placeholder="Search Currency">
+                                                                <input type="text" class="form-control form-control-sm"
+                                                                    name='Currency' id="currency-input"
+                                                                    placeholder="Search Currency">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
@@ -1291,12 +1295,45 @@
                                         <span class="float-right fscTblDisp"></span>
                                     </td>
                                 </tr>
-                                {{-- <tr>
-                                                    <td class="text-left">AREA SURCHARGE</td>
-                                                    <td>
-                                                        <span class="float-right surchargeTblDisp"></span>
-                                                    </td>
-                                                </tr> --}}
+                                <tr>
+                                    <td class="text-left">SURCHARGE QUANTITY</td>
+                                    <td>
+                                        <span class="float-right surchargeQty"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">SURCHARGE RATES</td>
+                                    <td>
+                                        <span class="float-right surchargeRate"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">SURCHARGE</td>
+                                    <td>
+                                        <span class="float-right surchargeTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">HOLDING CHARGE QUANTITY</td>
+                                    <td>
+                                        <span class="float-right holdingChgQty"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td class="text-left">HOLDING CHARGE RATE</td>
+                                    <td>
+                                        <span class="float-right holdingChgRate"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td class="text-left">HOLDING CHARGE</td>
+                                    <td>
+                                        <span class="float-right holdingChgBase"></span>
+                                    </td>
+                                </tr>
+
                                 <tr>
                                     <td class="text-left">INSURANCE</td>
                                     <td>
