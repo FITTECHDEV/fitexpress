@@ -305,43 +305,103 @@ class SCMController extends Controller
         }
     }
 
+    // public function getMilestone($shipmentNo)
+    // {
+    //     // Generate the token first
+    //     $tokenResponse = $this->generateToken();
+
+    //     if (!$tokenResponse['status']) {
+    //         return response()->json($tokenResponse['data'], 500);
+    //     }
+
+    //     // If token generation is successful, proceed to execute the stored procedure
+    //     try {
+    //         // Execute the stored procedure and retrieve the output parameters
+    //         $output = DB::select('
+    //         DECLARE @Status VARCHAR(10),
+    //                 @Remark VARCHAR(100),
+    //                 @JsonQuery NVARCHAR(MAX);
+
+    //         EXEC [FITSCMUAT].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
+
+    //         SELECT @Status AS Status, @Remark AS Remark, @JsonQuery AS JsonQuery;
+    //     ', [
+    //             'shipmentNo' => $shipmentNo
+    //         ]);
+
+    //         // Extract the JsonQuery value from the output
+    //         $milestoneDetails = $output[0]->JsonQuery;
+
+    //         // Validate the JSON format
+    //         $decodedJson = json_decode($milestoneDetails, true);
+    //         if (json_last_error() !== JSON_ERROR_NONE) {
+    //             // JSON is invalid, return an error response
+    //             return response()->json(['status' => 'Failed', 'remark' => 'Invalid JSON format'], 500);
+    //         }
+
+    //         // Return the milestoneDetails as JSON directly
+    //         return response()->json(json_decode($milestoneDetails));
+    //     } catch (\Exception $e) {
+    //         return response()->json(['status' => 'Failed', 'remark' => $e->getMessage()], 500);
+    //     }
+    // }
+
     public function getMilestone($shipmentNo)
     {
-        // Generate the token first
+        // Validate the shipment number
+        if (empty($shipmentNo)) {
+            return response()->json(['status' => 'Failed', 'remark' => 'Shipment number is required'], 400);
+        }
+
+        // Generate the token
         $tokenResponse = $this->generateToken();
 
         if (!$tokenResponse['status']) {
+            Log::error('Token generation failed', ['response' => $tokenResponse]);
             return response()->json($tokenResponse['data'], 500);
         }
 
-        // If token generation is successful, proceed to execute the stored procedure
         try {
-            // Execute the stored procedure and retrieve the output parameters
+            // Execute the stored procedure
             $output = DB::select('
             DECLARE @Status VARCHAR(10),
                     @Remark VARCHAR(100),
                     @JsonQuery NVARCHAR(MAX);
 
-            EXEC dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
+            EXEC [FITSCMUAT].dbo.sp_Milestone :shipmentNo, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @JsonQuery = @JsonQuery OUTPUT;
 
             SELECT @Status AS Status, @Remark AS Remark, @JsonQuery AS JsonQuery;
         ', [
                 'shipmentNo' => $shipmentNo
             ]);
 
+            // Check if output is empty or invalid
+            if (empty($output)) {
+                Log::error('Stored procedure returned no output', ['shipmentNo' => $shipmentNo]);
+                return response()->json(['status' => 'Failed', 'remark' => 'No data returned from the stored procedure'], 500);
+            }
+
             // Extract the JsonQuery value from the output
             $milestoneDetails = $output[0]->JsonQuery;
+
+            // Handle null or empty JsonQuery
+            if (is_null($milestoneDetails) || empty($milestoneDetails)) {
+                Log::warning('Milestone details are null or empty', ['shipmentNo' => $shipmentNo]);
+                return response()->json(['status' => 'Failed', 'remark' => 'No milestone details found for the given shipment number'], 404);
+            }
 
             // Validate the JSON format
             $decodedJson = json_decode($milestoneDetails, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
-                // JSON is invalid, return an error response
+                Log::error('Invalid JSON format returned from stored procedure', ['shipmentNo' => $shipmentNo, 'json' => $milestoneDetails]);
                 return response()->json(['status' => 'Failed', 'remark' => 'Invalid JSON format'], 500);
             }
 
             // Return the milestoneDetails as JSON directly
-            return response()->json(json_decode($milestoneDetails));
+            return response()->json($decodedJson);
+
         } catch (\Exception $e) {
+            Log::error('Error fetching milestone details', ['shipmentNo' => $shipmentNo, 'error' => $e->getMessage()]);
             return response()->json(['status' => 'Failed', 'remark' => $e->getMessage()], 500);
         }
     }
@@ -1192,5 +1252,5 @@ class SCMController extends Controller
         }
     }
 
-    
+
 }
