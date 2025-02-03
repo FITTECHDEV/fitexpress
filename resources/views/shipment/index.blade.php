@@ -622,7 +622,7 @@
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_' + today,
                     },
-                    {
+                    /* {
                         text: '<i class="fa fa-lg fa-file-text" title="View Report"></i>',
                         className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-report ttip',
                         action: function(e, dt, node, config) {
@@ -631,7 +631,7 @@
                         }
                     },
 
-                    /*{
+                   {
                         text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
                         extend: 'copy',
                         className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-copy ttip'
