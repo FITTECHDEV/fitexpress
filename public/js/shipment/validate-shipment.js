@@ -849,7 +849,7 @@ $("#shipToCountryOrTerritory").on("change", function () {
             country_code: shipToCountryCode,
         },
         success: function (data) {
-            console.log("Port:-", data);
+            // console.log("Port TO:-", data);
             if (data.status === 'success') {
                 // Populate input fields with response data
                 $('#shipToPODCode').val(data.port_code);
@@ -1544,7 +1544,7 @@ $.ajax({
         country_code: countryCode,
     },
     success: function (data) {
-        console.log("Port:-", data);
+        // console.log("Port:-", data);
         if (data.status === 'success') {
             // Populate input fields with response data
             $('#shipFromPOLCode').val(data.port_code);

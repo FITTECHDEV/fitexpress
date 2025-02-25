@@ -5469,7 +5469,7 @@ class ShipmentController extends Controller
                 // Example: Assign the first row values to variables
                 $portCode = $responseData->PortCode ?? null;
                 $portName = $responseData->PortName ?? null;
-                $portId = $responseData->portid ?? null;
+                $portId = $responseData->PortID ?? null;
 
                 return response()->json([
                     'status' => 'success',
