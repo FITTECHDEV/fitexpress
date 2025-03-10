@@ -1055,10 +1055,10 @@ class SCMController extends Controller
         ];
 
 
-        if (empty($bill_Data['cost']) && empty($bill_Data['Revenue'])) {
-            Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: ' . $shipmentData[0]->ServiceProviderCode);
-            return redirect()->back();
-        }
+        // if (empty($bill_Data['cost']) && empty($bill_Data['Revenue'])) {
+        //     Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: ' . $shipmentData[0]->ServiceProviderCode);
+        //     return redirect()->back();
+        // }
 
         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
             ->update($bill_Data);
