@@ -47,14 +47,14 @@ function addPackage() {
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolume: parseFloat(
                 parseFloat($("#packageHeight").val()) *
-                parseFloat($("#packageWidth").val()) *
-                parseFloat($("#packageLength").val()) || 0
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val()) || 0
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolumeWeight:
                 parseFloat(
                     parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val()) || 0
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val()) || 0
                 ).toFixed(2) / 5000, // Provide a default value (0) if NaN
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -126,14 +126,14 @@ function updatePackage(pkg_array_id) {
             ).toFixed(2),
             packageVolume: Number(
                 parseFloat($("#packageHeight").val()) *
-                parseFloat($("#packageWidth").val()) *
-                parseFloat($("#packageLength").val())
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val())
             ).toFixed(2),
             packageVolumeWeight:
                 Number(
                     parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val())
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val())
                 ).toFixed(2) / 5000,
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -772,19 +772,29 @@ function play() {
 //         $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
 
 // Listen for changes in the Ship From Country or Territory dropdown
-$('#shipFromCountryOrTerritory').change(function () {
+$("#shipFromCountryOrTerritory").change(function () {
     // Get the selected option from Ship From Country or Territory
-    let shipFromCountryOrTerritoryOption = $('#shipFromCountryOrTerritory option:selected');
+    let shipFromCountryOrTerritoryOption = $(
+        "#shipFromCountryOrTerritory option:selected"
+    );
 
     // Extract the ISD code and country code from the selected option
-    let isdCode = shipFromCountryOrTerritoryOption.attr('isd');
-    let countryCode = shipFromCountryOrTerritoryOption.attr('code');
+    let isdCode = shipFromCountryOrTerritoryOption.attr("isd");
+    let countryCode = shipFromCountryOrTerritoryOption.attr("code");
 
     // Clear the existing options in Ship From Phone Number Code dropdown
-    $('#shipFromPhoneNumberCode').empty();
+    $("#shipFromPhoneNumberCode").empty();
 
     // Append the new option with the ISD code and country code
-    $('#shipFromPhoneNumberCode').append('<option value="' + isdCode + '" selected>' + isdCode + ' ' + countryCode + '</option>');
+    $("#shipFromPhoneNumberCode").append(
+        '<option value="' +
+            isdCode +
+            '" selected>' +
+            isdCode +
+            " " +
+            countryCode +
+            "</option>"
+    );
 });
 
 /*get selected shipto country*/
@@ -850,18 +860,18 @@ $("#shipToCountryOrTerritory").on("change", function () {
         },
         success: function (data) {
             // console.log("Port TO:-", data);
-            if (data.status === 'success') {
+            if (data.status === "success") {
                 // Populate input fields with response data
-                $('#shipToPODCode').val(data.port_code);
-                $('#shipToPOD').val(data.port_name);
-                $('#shipToPODId').val(data.port_id);
+                $("#shipToPODCode").val(data.port_code);
+                $("#shipToPOD").val(data.port_name);
+                $("#shipToPODId").val(data.port_id);
             } else {
                 alert(data.message); // Show error message
             }
         },
         error: function () {
             alert("Failed to retrieve Default Port.");
-        }
+        },
     });
 });
 
@@ -927,10 +937,10 @@ function surchargeCheck(countrycode, zipcode) {
                         /*$('#surchargeTblRow').removeClass('d-none');*/
                         $("#areaTblSurcharge").html(
                             "<span>" +
-                            (response.type ?? "") +
-                            " " +
-                            response.remark +
-                            "</span>"
+                                (response.type ?? "") +
+                                " " +
+                                response.remark +
+                                "</span>"
                         );
                         $("#surchargeRequired").val(response.surcharge);
                         $("#surchargeType").val(response.type);
@@ -992,14 +1002,14 @@ function setCountryPhoneCode(code) {
                 /*Append the list to the shipto selecte*/
                 $("#shipToPhoneNumberCode").append(
                     "<option value=" +
-                    element.ISDCode +
-                    " " +
-                    selected +
-                    ">" +
-                    element.ISDCode +
-                    " " +
-                    element.CountCode +
-                    "</option>"
+                        element.ISDCode +
+                        " " +
+                        selected +
+                        ">" +
+                        element.ISDCode +
+                        " " +
+                        element.CountCode +
+                        "</option>"
                 );
             });
         },
@@ -1108,10 +1118,15 @@ $("#smartwizard").on(
         }
         // SHIP-TO VALIDATION
         if (currentStepIndex == 1 && stepDirection === "forward") {
-            let validStepTwo = validateStepTwo();
-            if (!validStepTwo) {
-                return false;
-            }
+            // let validStepTwo = validateStepTwo();
+            // if (!validStepTwo) {
+            //     return false;
+            // }
+
+    console.log('Step 2 validation bypassed. Proceeding to Step 3.');
+
+
+
             //     else {
             //         /**TODO: only check surcharge for export*/
             //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
@@ -1398,18 +1413,25 @@ let shipFromPOL = $("#shipFromPOL").val();
 const shipToPODInput = document.getElementById("shipToPOD");
 const shipFromPOLInput = document.getElementById("shipFromPOL");
 
-
 // Check if serviceType is 'Local' and hide the Port of Discharge if true
-if (serviceType === 'Local') {
+if (serviceType === "Local") {
     document.getElementById("portOfDischargeContainer").style.display = "none";
     document.getElementById("portOfLoadingContainer").style.display = "none";
 
     // Adjust City and Province columns to col-md-6
-    document.getElementById("shipToCityCol").classList.replace("col-md-4", "col-md-6");
-    document.getElementById("shipToProvinceStateCol").classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipToCityCol")
+        .classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipToProvinceStateCol")
+        .classList.replace("col-md-4", "col-md-6");
 
-    document.getElementById("shipFromCityCol").classList.replace("col-md-4", "col-md-6");
-    document.getElementById("shipFromProviceStateCol").classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipFromCityCol")
+        .classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipFromProviceStateCol")
+        .classList.replace("col-md-4", "col-md-6");
     // Remove name attribute to exclude from form submission
     shipToPODInput.removeAttribute("name");
     shipFromPOLInput.removeAttribute("name");
@@ -1481,12 +1503,13 @@ $.ajax({
     url: "/get-service-providers", // Route to fetch data
     type: "GET",
     success: function (data) {
-
         // Clear existing options
         $("#serviceProviders").empty();
 
         // Append default "Select a provider" option
-        $("#serviceProviders").append('<option value="">Select a provider</option>');
+        $("#serviceProviders").append(
+            '<option value="">Select a provider</option>'
+        );
 
         // Counter for providers with 'Import' in ServiceType
         let providersWithImport = 0;
@@ -1494,16 +1517,19 @@ $.ajax({
         // Loop through the data and populate the dropdown
         $.each(data, function (key, provider) {
             if (provider.ServiceType.includes("Import")) {
-                let isSelected = provider.Id === savedServiceProviderId ? "selected" : "";
+                let isSelected =
+                    provider.Id === savedServiceProviderId ? "selected" : "";
 
                 $("#serviceProviders").append(
                     '<option value="' +
-                    provider.Id +
-                    '" code="' +
-                    provider.Code +
-                    '" ' + isSelected + '>' +
-                    provider.Name +
-                    "</option>"
+                        provider.Id +
+                        '" code="' +
+                        provider.Code +
+                        '" ' +
+                        isSelected +
+                        ">" +
+                        provider.Name +
+                        "</option>"
                 );
                 providersWithImport++;
             }
@@ -1522,20 +1548,21 @@ $.ajax({
         // Set hidden input fields when a service provider is selected
         $("#serviceProviders").change(function () {
             let selectedProviderId = $(this).val(); // Get the selected provider ID
-            let selectedProviderCode = $(this).find("option:selected").attr("code"); // Get the provider code
+            let selectedProviderCode = $(this)
+                .find("option:selected")
+                .attr("code"); // Get the provider code
 
             // Set the hidden input fields
             $("#hiddenServiceProviderId").val(selectedProviderId);
             $("#hiddenServiceProviderCode").val(selectedProviderCode);
-
         });
     },
     error: function () {
         alert("Failed to retrieve service providers.");
-    }
+    },
 });
 
-let countryCode = $('#shipFromCountryCode').val();
+let countryCode = $("#shipFromCountryCode").val();
 //Get Ports
 $.ajax({
     url: "/default_port", // Route to fetch data
@@ -1545,24 +1572,22 @@ $.ajax({
     },
     success: function (data) {
         // console.log("Port:-", data);
-        if (data.status === 'success') {
+        if (data.status === "success") {
             // Populate input fields with response data
-            $('#shipFromPOLCode').val(data.port_code);
-            $('#shipFromPOL').val(data.port_name);
-            $('#shipFromPOLId').val(data.port_id);
+            $("#shipFromPOLCode").val(data.port_code);
+            $("#shipFromPOL").val(data.port_name);
+            $("#shipFromPOLId").val(data.port_id);
         } else {
             alert(data.message); // Show error message
         }
     },
     error: function () {
         alert("Failed to retrieve Default Port.");
-    }
+    },
 });
 
 function get_fit_express_rates(data) {
-
     let serviceType = $("#serviceType").val();
-
 
     // Check if service type is "import", show the dropdown if true, hide otherwise
     if (serviceType.toLowerCase() === "import") {
@@ -1705,7 +1730,7 @@ function formatCurrency(value) {
 
 // Function to populate details table
 function populateDetailsTable(details, serviceClass) {
-    console.log("Details:-",details);
+    console.log("Details:-", details);
 
     $(".freightTblDisp").text(formatCurrency(details.FRTBe));
     $(".fscTblDisp").text(formatCurrency(details.FSCBe));
@@ -1729,7 +1754,6 @@ function populateDetailsTable(details, serviceClass) {
     $(".holdingChgQty").text(formatCurrency(details.HldChgQty));
     $(".holdingChgRate").text(formatCurrency(details.HldChgRate));
     $(".holdingChgBase").text(formatCurrency(details.HldChgBase));
-
 
     // Initialize Hidden inputs
     $("#totalPayable").val(details.TotalPayable);
@@ -1979,7 +2003,11 @@ function validateStepOne(step = null, isEditMode = false) {
         if (shipFromAddressLineOneVal.val().length > 35) {
             validation = false;
             shipFromAddressLineOneVal.addClass("is-invalid");
-            notice("Alert", "Ship From Address Should not be more than 35 characters.", "warning");
+            notice(
+                "Alert",
+                "Ship From Address Should not be more than 35 characters.",
+                "warning"
+            );
         }
         shipFromAddressLineOneVal.removeClass("is-invalid");
     }
@@ -1994,8 +2022,12 @@ function validateStepOne(step = null, isEditMode = false) {
 
     /* Ship from province/state validation */
     let attr = shipFromProvinceStateVal.attr("required");
-    if ((shipFromProvinceStateVal.val() == "" || shipFromProvinceStateVal.val() == null) &&
-        typeof attr !== "undefined" && attr !== false) {
+    if (
+        (shipFromProvinceStateVal.val() == "" ||
+            shipFromProvinceStateVal.val() == null) &&
+        typeof attr !== "undefined" &&
+        attr !== false
+    ) {
         validation = false;
         shipFromProvinceStateVal.addClass("is-invalid");
     } else {
@@ -2004,7 +2036,11 @@ function validateStepOne(step = null, isEditMode = false) {
 
     /* Ship from postal or state code validation */
     let attrCode = shipFromPostalZipCodeVal.attr("required");
-    if (shipFromPostalZipCodeVal.val() == "" && typeof attrCode !== "undefined" && attrCode !== false) {
+    if (
+        shipFromPostalZipCodeVal.val() == "" &&
+        typeof attrCode !== "undefined" &&
+        attrCode !== false
+    ) {
         validation = false;
         shipFromPostalZipCodeVal.addClass("is-invalid");
     } else {
@@ -2034,15 +2070,15 @@ function notice(title, message, type) {
 }
 
 // Initialize autocomplete for #shipFromPOL
-$('#shipFromPOL').autocomplete({
+$("#shipFromPOL").autocomplete({
     source: function (request, response) {
         // Dynamically get the latest shipFromCountryCode value each time a request is made
         const shipFromCountryCode = $("#shipFromCountryCode").val();
 
         // Perform AJAX request
         $.ajax({
-            url: '/get-pol-pod/air',
-            dataType: 'json',
+            url: "/get-pol-pod/air",
+            dataType: "json",
             data: {
                 query: request.term,
                 includeCountry: 1,
@@ -2053,7 +2089,7 @@ $('#shipFromPOL').autocomplete({
             },
             error: function (xhr, status, error) {
                 console.error(error);
-            }
+            },
         });
     },
     minLength: 1, // Minimum input length before triggering the request
@@ -2061,121 +2097,257 @@ $('#shipFromPOL').autocomplete({
         // console.log("Selected Location:", ui.item); // Handle the selected item
 
         // Set hidden input values based on the selected item
-        $('#shipFromPOLCode').val(ui.item.code);
-        $('#shipFromPOLId').val(ui.item.id);
-    }
+        $("#shipFromPOLCode").val(ui.item.code);
+        $("#shipFromPOLId").val(ui.item.id);
+    },
 });
 
 //Currrency input Initialization
-$('#currency-input').autocomplete({
+$("#currency-input").autocomplete({
     source: function (request, response) {
         $.ajax({
-            url: '/currency-autocomplete',
-            type: 'GET',
+            url: "/currency-autocomplete",
+            type: "GET",
             data: { filter: request.term },
             success: function (data) {
-                response(data);  // Pass the data array to the autocomplete response
+                response(data); // Pass the data array to the autocomplete response
             },
             error: function () {
                 console.log("Error fetching data.");
-            }
+            },
         });
     },
     minLength: 1, // Minimum characters before search
     select: function (event, ui) {
         // Handle selection of a suggestion if needed
         console.log("Selected: " + ui.item.label);
-        $('#declaredValueForCarriageCurr').val(ui.item.value);
-    }
+        $("#declaredValueForCarriageCurr").val(ui.item.value);
+    },
 });
 // Initialize visible input with hidden value
-const initialValue = $('#declaredValueForCarriageCurr').val();
-$('#currency-input').val(initialValue);
+const initialValue = $("#declaredValueForCarriageCurr").val();
+$("#currency-input").val(initialValue);
 
 /*Validate step two */
+// function validateStepTwo(step = null) {
+//     /*Variable declaration*/
+//     let validation = true;
+//     let shipToNameVal = $("#shipToName");
+//     let shipToAddressLineOneVal = $("#shipToAddressLineOne");
+//     /*let shipToCountryOrTerritoryVal = $('#shipToCountryOrTerritory option:selected');*/
+//     let shipToCityVal = $("#shipToCity");
+//     let shipToProvinceStateVal = $("#shipToProvinceState");
+//     let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
+//     let shipToPhoneNumberVal = $("#shipToPhoneNumber");
+//     let shipToPOD = $("#shipToPOD");
+
+//     let shipToEmailVal = $("#shipToEmail");
+
+//     /*Validate Email*/
+//     if (shipToEmailVal.val() != "" || shipToEmailVal.val() != undefined) {
+//         if (!validateEmail(shipToEmailVal.val())) {
+//             validation = false;
+//             $("#shipToEmail").addClass("is-invalid");
+//         } else {
+//             $("#shipToEmail").removeClass("is-invalid");
+//         }
+//     }
+//     /*Ship ToName validation*/
+//     if (shipToNameVal.val() == "") {
+//         validation = false;
+//         shipToNameVal.addClass("is-invalid");
+//         /*$('#msg_ship_to_name').text('This Field is Required.');*/
+//     } else {
+//         shipToNameVal.removeClass("is-invalid");
+//         /*validation = true;$('#msg_ship_to_name').text('');*/
+//     }
+
+//     //Validate POD
+//     if (shipToPOD.val() == "") {
+//         validation = false;
+//         shipToPOD.addClass("is-invalid");
+//     } else {
+//         shipToPOD.removeClass("is-invalid");
+//     }
+
+//     /*Ship To AddressLine1 validation*/
+//     if (shipToAddressLineOneVal.val() == "") {
+//         validation = false;
+//         shipToAddressLineOneVal.addClass("is-invalid");
+//         /*$('#msg_ship_to_address_line_one').text('This Field is Required.');*/
+//     } else {
+//         shipToAddressLineOneVal.removeClass("is-invalid");
+//         if (shipToAddressLineOneVal.val().length > 35) {
+//             validation = false;
+//             shipToAddressLineOneVal.addClass("is-invalid");
+//             notice(
+//                 "Alert",
+//                 "Ship To Address Should not be more than 35 characters.",
+//                 "warning"
+//             );
+//         }
+//         /*validation = true;$('#msg_ship_to_address_line_one').text('');*/
+//     }
+
+//     /*Ship To country or territory validation*/
+//     if (
+//         $("#shipToCountryOrTerritory option:selected").val().length == 0 ||
+//         $("#shipToCountryOrTerritory option:selected").val().length == ""
+//     ) {
+//         validation = false;
+//         $("#shipToCountryOrTerritory").addClass("is-invalid");
+//         /*$('#msg_ship_to_country_territory').text('This Field is Required.');*/
+//     } else {
+//         $("#shipToCountryOrTerritory").removeClass("is-invalid");
+//         /*validation = true;$('#msg_ship_to_country_territory').text('');*/
+//     }
+
+//     /*Ship To city validation*/
+//     if (shipToCityVal.val() == "") {
+//         validation = false;
+//         shipToCityVal.addClass("is-invalid");
+//         /*$('#msg_ship_to_city').text('This Field is Required.');*/
+//     } else {
+//         shipToCityVal.removeClass("is-invalid");
+//         /* validation = true;$('#msg_ship_to_city').text('');*/
+//     }
+//     /*Ship To province/state validation*/
+//     let attr = shipToProvinceStateVal.attr("required");
+//     if (
+//         (shipToProvinceStateVal.val() == "" ||
+//             shipToProvinceStateVal.val() == null) &&
+//         typeof attr !== "undefined" &&
+//         attr !== false
+//     ) {
+//         validation = false;
+//         shipToProvinceStateVal.addClass("is-invalid");
+//         /*$('#msg_ship_to_state_province').text('This Field is Required.');*/
+//     } else {
+//         shipToProvinceStateVal.removeClass("is-invalid");
+//         /*validation = true;$('#msg_ship_to_state_province').text('');*/
+//     }
+
+//     /*Ship To postal or state code validation*/
+//     let attrCode = shipToPostalZipCodeVal.attr("required");
+//     if (
+//         shipToPostalZipCodeVal.val() == "" &&
+//         typeof attr !== "undefined" &&
+//         attrCode !== false
+//     ) {
+//         validation = false;
+//         shipToPostalZipCodeVal.addClass("is-invalid");
+//         /*$('#msg_ship_to_postal_code').text('This Field is Required.');*/
+//     } else {
+//         shipToPostalZipCodeVal.removeClass("is-invalid");
+//         /*validation = true;$('#msg_ship_to_postal_code').text('');*/
+//     }
+//     /*max min validation*/
+//     // let minVal = shipToPostalZipCodeVal.prop('min');
+//     // let maxVal = shipToPostalZipCodeVal.prop('max');
+//     // let inputCodeVal = shipToPostalZipCodeVal.val().length;
+//     // if (minVal > 0 || maxVal > 0) {
+//     //     if ((inputCodeVal < minVal) || (inputCodeVal > maxVal)) {
+//     //         validation = false;
+//     //         shipToPostalZipCodeVal.addClass('is-invalid');
+//     //         $('#msg_ship_to_postal_code').html('<small>Min length: ' + minVal + ' Max length: ' + maxVal + '</small>');
+//     //     } else {
+//     //         shipToPostalZipCodeVal.removeClass('is-invalid');
+//     //         $('#msg_ship_to_postal_code').text('');
+//     //     }
+//     // }
+
+//     /*Ship to phoneno validation*/
+//     if (shipToPhoneNumberVal.val() == "") {
+//         validation = false;
+//         shipToPhoneNumberVal.addClass("is-invalid");
+//         /*$('#msg_ship_to_phone').text('This Field is Required.');*/
+//     } else {
+//         shipToPhoneNumberVal.removeClass("is-invalid");
+//         /*validation = true;$('#msg_ship_to_phone').text('');*/
+//     }
+
+//     return validation;
+// }
 function validateStepTwo(step = null) {
-    /*Variable declaration*/
     let validation = true;
     let shipToNameVal = $("#shipToName");
     let shipToAddressLineOneVal = $("#shipToAddressLineOne");
-    /*let shipToCountryOrTerritoryVal = $('#shipToCountryOrTerritory option:selected');*/
     let shipToCityVal = $("#shipToCity");
     let shipToProvinceStateVal = $("#shipToProvinceState");
     let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
     let shipToPhoneNumberVal = $("#shipToPhoneNumber");
     let shipToPOD = $("#shipToPOD");
-
     let shipToEmailVal = $("#shipToEmail");
+    let serviceType = $("#serviceType").val();
 
-    /*Validate Email*/
-    if (shipToEmailVal.val() != "" || shipToEmailVal.val() != undefined) {
+    // Email validation (optional, only if provided)
+    if (shipToEmailVal.val() != "" && shipToEmailVal.val() != undefined) {
         if (!validateEmail(shipToEmailVal.val())) {
             validation = false;
             $("#shipToEmail").addClass("is-invalid");
+            console.log("Invalid email:", shipToEmailVal.val());
         } else {
             $("#shipToEmail").removeClass("is-invalid");
         }
     }
-    /*Ship ToName validation*/
+
+    // Ship To Name validation
     if (shipToNameVal.val() == "") {
         validation = false;
         shipToNameVal.addClass("is-invalid");
-        /*$('#msg_ship_to_name').text('This Field is Required.');*/
+        console.log("Ship To Name is empty");
     } else {
         shipToNameVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_name').text('');*/
     }
 
-    //Validate POD
-    if (shipToPOD.val() == "") {
-        validation = false;
-        shipToPOD.addClass("is-invalid");
-    } else {
-        shipToPOD.removeClass("is-invalid");
+    // Ship To POD validation (skip for Local or LocalD)
+    if (serviceType !== 'Local' && serviceType !== 'LocalD') {
+        if (shipToPOD.val() == "") {
+            validation = false;
+            shipToPOD.addClass("is-invalid");
+            console.log("Ship To POD is empty");
+        } else {
+            shipToPOD.removeClass("is-invalid");
+        }
     }
 
-    /*Ship To AddressLine1 validation*/
+    // Ship To Address Line 1 validation
     if (shipToAddressLineOneVal.val() == "") {
         validation = false;
         shipToAddressLineOneVal.addClass("is-invalid");
-        /*$('#msg_ship_to_address_line_one').text('This Field is Required.');*/
+        console.log("Ship To Address Line 1 is empty");
     } else {
         shipToAddressLineOneVal.removeClass("is-invalid");
         if (shipToAddressLineOneVal.val().length > 35) {
             validation = false;
             shipToAddressLineOneVal.addClass("is-invalid");
-            notice(
-                "Alert",
-                "Ship To Address Should not be more than 35 characters.",
-                "warning"
-            );
+            notice("Alert", "Ship To Address Should not be more than 35 characters.", "warning");
+            console.log("Ship To Address Line 1 exceeds 35 characters");
         }
-        /*validation = true;$('#msg_ship_to_address_line_one').text('');*/
     }
 
-    /*Ship To country or territory validation*/
-    if (
-        $("#shipToCountryOrTerritory option:selected").val().length == 0 ||
-        $("#shipToCountryOrTerritory option:selected").val().length == ""
-    ) {
+    // Ship To Country or Territory validation
+    let countryVal = serviceType === 'Local' || serviceType === 'LocalD'
+        ? $("#shipToCountryOrTerritoryHidden").val()
+        : $("#shipToCountryOrTerritory option:selected").val();
+    if (!countryVal || countryVal.length == 0) {
         validation = false;
         $("#shipToCountryOrTerritory").addClass("is-invalid");
-        /*$('#msg_ship_to_country_territory').text('This Field is Required.');*/
+        console.log("Ship To Country is empty");
     } else {
         $("#shipToCountryOrTerritory").removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_country_territory').text('');*/
     }
 
-    /*Ship To city validation*/
+    // Ship To City validation
     if (shipToCityVal.val() == "") {
         validation = false;
         shipToCityVal.addClass("is-invalid");
-        /*$('#msg_ship_to_city').text('This Field is Required.');*/
+        console.log("Ship To City is empty");
     } else {
         shipToCityVal.removeClass("is-invalid");
-        /* validation = true;$('#msg_ship_to_city').text('');*/
     }
-    /*Ship To province/state validation*/
+
+    // Ship To Province/State validation
     let attr = shipToProvinceStateVal.attr("required");
     if (
         (shipToProvinceStateVal.val() == "" ||
@@ -2185,54 +2357,40 @@ function validateStepTwo(step = null) {
     ) {
         validation = false;
         shipToProvinceStateVal.addClass("is-invalid");
-        /*$('#msg_ship_to_state_province').text('This Field is Required.');*/
+        console.log("Ship To Province/State is empty");
     } else {
         shipToProvinceStateVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_state_province').text('');*/
     }
 
-    /*Ship To postal or state code validation*/
+    // Ship To Postal/Zip Code validation
     let attrCode = shipToPostalZipCodeVal.attr("required");
     if (
         shipToPostalZipCodeVal.val() == "" &&
-        typeof attr !== "undefined" &&
+        typeof attrCode !== "undefined" &&
         attrCode !== false
     ) {
         validation = false;
         shipToPostalZipCodeVal.addClass("is-invalid");
-        /*$('#msg_ship_to_postal_code').text('This Field is Required.');*/
+        console.log("Ship To Postal/Zip Code is empty");
     } else {
         shipToPostalZipCodeVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_postal_code').text('');*/
     }
-    /*max min validation*/
-    // let minVal = shipToPostalZipCodeVal.prop('min');
-    // let maxVal = shipToPostalZipCodeVal.prop('max');
-    // let inputCodeVal = shipToPostalZipCodeVal.val().length;
-    // if (minVal > 0 || maxVal > 0) {
-    //     if ((inputCodeVal < minVal) || (inputCodeVal > maxVal)) {
-    //         validation = false;
-    //         shipToPostalZipCodeVal.addClass('is-invalid');
-    //         $('#msg_ship_to_postal_code').html('<small>Min length: ' + minVal + ' Max length: ' + maxVal + '</small>');
-    //     } else {
-    //         shipToPostalZipCodeVal.removeClass('is-invalid');
-    //         $('#msg_ship_to_postal_code').text('');
-    //     }
-    // }
 
-    /*Ship to phoneno validation*/
+    // Ship To Phone Number validation
     if (shipToPhoneNumberVal.val() == "") {
         validation = false;
         shipToPhoneNumberVal.addClass("is-invalid");
-        /*$('#msg_ship_to_phone').text('This Field is Required.');*/
+        console.log("Ship To Phone Number is empty");
     } else {
         shipToPhoneNumberVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_phone').text('');*/
+    }
+
+    if (!validation) {
+        console.log("Step 2 validation failed");
     }
 
     return validation;
 }
-
 /*validate step three*/
 function validateStepThree(step = null) {
     let validation = true;
@@ -2469,7 +2627,7 @@ $("#packageWeight").on("change", function () {
 /* Initialize the step Content event*/
 $("#smartwizard").on(
     "stepContent",
-    function (e, anchorObject, stepIndex, stepDirection) { }
+    function (e, anchorObject, stepIndex, stepDirection) {}
 );
 /* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
 
@@ -2569,35 +2727,33 @@ $("#shipToProvinceState").autocomplete({
     },
 });
 
-$('#shipToPOD').autocomplete({
+$("#shipToPOD").autocomplete({
     source: function (request, response) {
         // Dynamically get the latest shipToCountryCode value each time a request is made
         const shipToCountryCode = $("#shipToCountryCode").val();
 
         $.ajax({
-            url: '/get-pol-pod/air',
-            dataType: 'json',
+            url: "/get-pol-pod/air",
+            dataType: "json",
             data: {
                 query: request.term,
                 includeCountry: 1,
                 includeCode: shipToCountryCode,
             },
             success: function (data) {
-
                 response(data);
             },
             error: function (xhr, status, error) {
                 console.error("AJAX error:", error);
-            }
+            },
         });
     },
     minLength: 1, // Minimum input length before triggering the request
     select: function (event, ui) {
-
         // Set hidden input values based on the selected item
-        $('#shipToPODCode').val(ui.item.code);
-        $('#shipToPODId').val(ui.item.id);
-    }
+        $("#shipToPODCode").val(ui.item.code);
+        $("#shipToPODId").val(ui.item.id);
+    },
 });
 
 /*  $("#shipToCity").autocomplete({
@@ -2772,10 +2928,10 @@ $("#shippersAccountNumber")
         },
     })
     .autocomplete("instance")._renderItem = function (ul, item) {
-        return $("<li>")
-            .append("<div>" + item.Code + " - " + item.Name + "</div>")
-            .appendTo(ul);
-    };
+    return $("<li>")
+        .append("<div>" + item.Code + " - " + item.Name + "</div>")
+        .appendTo(ul);
+};
 
 /*set currency*/
 $("#currency").val($("#declaredValueForCarriageCurr").val());
@@ -2841,7 +2997,6 @@ const dateInput = document.getElementById("submitionDate");
 // Get today's date
 const today = new Date();
 today.setHours(0, 0, 0, 0); // Clear time portion
-
 
 // Calculate the min and max date strings
 const maxDate = today.toISOString().split("T")[0]; // today

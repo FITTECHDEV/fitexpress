@@ -36,29 +36,54 @@
     <div class="container-fluid">
         <div class="row">
             @if (!$user->can('process-shipment'))
-                <div class="col-md-2 mb-3  transparent">
+                <div class="col-md-2 mb-3 transparent">
                     <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
                         <div class="card-body p-0">
                             <p class="mb-1">Pending</p>
                             <p>
-                                <span class="fs-30">{{ number_format($shipments['Pending']) ?? 0 }}</span>
-                                <span
-                                    class="badge badge-secondary">({{ number_format(($shipments['Pending'] / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                    %)</span>
+                                <span class="fs-30">{{ number_format($shipments['Pending'] ?? 0) }}</span>
+                                <span class="badge badge-secondary">
+                                    @php
+                                        $pending = $shipments['Pending'] ?? 0;
+                                        $totalValue = $total ?? 0;
+                                        if (!is_numeric($pending) || !is_numeric($totalValue)) {
+                                            \Log::error('Non-numeric value in Pending card percentage', [
+                                                'pending' => $pending,
+                                                'total' => $totalValue
+                                            ]);
+                                            $percentage = 0;
+                                        } else {
+                                            $percentage = ($totalValue == 0 ? 0 : ($pending / $totalValue) * 100);
+                                        }
+                                    @endphp
+                                    ({{ number_format($percentage, 2) }} %)
+                                </span>
                             </p>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-2 mb-3  transparent">
+                <div class="col-md-2 mb-3 transparent">
                     <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
                         <div class="card-body p-0 text-light">
-                            <p class="mb-1">Submitted
-                            </p>
+                            <p class="mb-1">Submitted</p>
                             <p>
-                                <span class="fs-30">{{ number_format($shipments['Submitted']) ?? 0 }}</span>
-                                <span
-                                    class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                    %)</span>
+                                <span class="fs-30">{{ number_format($shipments['Submitted'] ?? 0) }}</span>
+                                <span class="badge badge-secondary">
+                                    @php
+                                        $submitted = $shipments['Submitted'] ?? 0;
+                                        $totalValue = $total ?? 0;
+                                        if (!is_numeric($submitted) || !is_numeric($totalValue)) {
+                                            \Log::error('Non-numeric value in Submitted card percentage', [
+                                                'submitted' => $submitted,
+                                                'total' => $totalValue
+                                            ]);
+                                            $percentage = 0;
+                                        } else {
+                                            $percentage = ($totalValue == 0 ? 0 : ($submitted / $totalValue) * 100);
+                                        }
+                                    @endphp
+                                    ({{ number_format($percentage, 2) }} %)
+                                </span>
                             </p>
                         </div>
                     </div>
@@ -68,91 +93,180 @@
                     <div class="card table-responsive bg-warning p-1 mb-2" style="" id="pending">
                         <div class="d-flex flex-row justify-content-between">
                             <div class="col-*">Pending</div>
-                            <div class="col-*">{{ number_format($shipments['Pending']) ?? 0 }}</div>
+                            <div class="col-*">{{ number_format($shipments['Pending'] ?? 0) }}</div>
                             <div class="col-*">
-                                <span style="cursor:pointer;"
-                                    class="badge badge-secondary">({{ number_format(($shipments['Pending'] / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                    %)</span>
+                                <span style="cursor:pointer;" class="badge badge-secondary">
+                                    @php
+                                        $pending = $shipments['Pending'] ?? 0;
+                                        $totalValue = $total ?? 0;
+                                        if (!is_numeric($pending) || !is_numeric($totalValue)) {
+                                            \Log::error('Non-numeric value in Pending card percentage', [
+                                                'pending' => $pending,
+                                                'total' => $totalValue
+                                            ]);
+                                            $percentage = 0;
+                                        } else {
+                                            $percentage = ($totalValue == 0 ? 0 : ($pending / $totalValue) * 100);
+                                        }
+                                    @endphp
+                                    ({{ number_format($percentage, 2) }} %)
+                                </span>
                             </div>
                         </div>
                     </div>
                     <div class="card bg-primary text-white p-1" style="" id="pendingSubmission">
                         <div class="d-flex flex-row justify-content-between">
                             <div class="col-*">Pending Sub</div>
-                            <div class="col-*">{{ number_format($shipments['PendingSubmission']) ?? 0 }}</div>
+                            <div class="col-*">{{ number_format($shipments['PendingSubmission'] ?? 0) }}</div>
                             <div class="col-*">
                                 <span style="cursor:pointer;" class="badge badge-secondary">
-                                    ({{ number_format(($shipments['PendingSubmission'] / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                    %)
+                                    @php
+                                        $pendingSubmission = $shipments['PendingSubmission'] ?? 0;
+                                        $totalValue = $total ?? 0;
+                                        if (!is_numeric($pendingSubmission) || !is_numeric($totalValue)) {
+                                            \Log::error('Non-numeric value in PendingSubmission card percentage', [
+                                                'pendingSubmission' => $pendingSubmission,
+                                                'total' => $totalValue
+                                            ]);
+                                            $percentage = 0;
+                                        } else {
+                                            $percentage = ($totalValue == 0 ? 0 : ($pendingSubmission / $totalValue) * 100);
+                                        }
+                                    @endphp
+                                    ({{ number_format($percentage, 2) }} %)
                                 </span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-2 mb-3  transparent">
+                <div class="col-md-2 mb-3 transparent">
                     <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
                         <div class="card-body p-0 text-light">
-                            <p class="mb-1">Submitted
-                            </p>
+                            <p class="mb-1">Submitted</p>
                             <p>
-                                <span
-                                    class="fs-30">{{ number_format($shipments['Submitted']) - number_format($shipments['PendingSubmission']) ?? 0 }}</span>
-                                <span
-                                    class="badge badge-secondary">({{ number_format((($shipments['Submitted'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                    %)</span>
+                                @php
+                                    $submitted = $shipments['Submitted'] ?? 0;
+                                    $pendingSubmission = $shipments['PendingSubmission'] ?? 0;
+                                    if (!is_numeric($submitted) || !is_numeric($pendingSubmission)) {
+                                        \Log::error('Non-numeric value in Submitted card subtraction', [
+                                            'submitted' => $submitted,
+                                            'pendingSubmission' => $pendingSubmission
+                                        ]);
+                                        $submittedCount = 0;
+                                    } else {
+                                        $submittedCount = $submitted - $pendingSubmission;
+                                    }
+                                    $totalValue = $total ?? 0;
+                                    if (!is_numeric($submitted) || !is_numeric($totalValue)) {
+                                        \Log::error('Non-numeric value in Submitted card percentage', [
+                                            'submitted' => $submitted,
+                                            'total' => $totalValue
+                                        ]);
+                                        $percentage = 0;
+                                    } else {
+                                        $percentage = ($totalValue == 0 ? 0 : ($submitted / $totalValue) * 100);
+                                    }
+                                @endphp
+                                <span class="fs-30">{{ number_format($submittedCount) }}</span>
+                                <span class="badge badge-secondary">({{ number_format($percentage, 2) }} %)</span>
                             </p>
                         </div>
                     </div>
                 </div>
             @endif
 
-            <div class="col-md-2 mb-3  transparent">
+            <div class="col-md-2 mb-3 transparent">
                 <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
                     <div class="card-body p-0 text-light">
                         <p class="mb-1">Delivered</p>
                         <p>
-                            <span class="fs-30">{{ number_format($shipments['Delivered']) ?? 0 }}</span>
-                            <span
-                                class="badge badge-secondary">({{ number_format((($shipments['Delivered'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                %)</span>
+                            <span class="fs-30">{{ number_format($shipments['Delivered'] ?? 0) }}</span>
+                            <span class="badge badge-secondary">
+                                @php
+                                    $delivered = $shipments['Delivered'] ?? 0;
+                                    $totalValue = $total ?? 0;
+                                    if (!is_numeric($delivered) || !is_numeric($totalValue)) {
+                                        \Log::error('Non-numeric value in Delivered card percentage', [
+                                            'delivered' => $delivered,
+                                            'total' => $totalValue
+                                        ]);
+                                        $percentage = 0;
+                                    } else {
+                                        $percentage = ($totalValue == 0 ? 0 : ($delivered / $totalValue) * 100);
+                                    }
+                                @endphp
+                                ({{ number_format($percentage, 2) }} %)
+                            </span>
                         </p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-2 mb-3  transparent">
+            <div class="col-md-2 mb-3 transparent">
                 <div class="card bg-secondary p-1" id="pendingCancel" style="cursor:pointer">
                     <div class="card-body p-0">
                         <p class="mb-1 text-white">Pending Cancel</p>
                         <p>
-                            <span class="fs-30 text-white">{{ number_format($shipments['PendingCancel']) ?? 0 }}</span>
-                            <span
-                                class="badge badge-secondary">({{ number_format((($shipments['PendingCancel'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                %)</span>
+                            <span class="fs-30 text-white">{{ number_format($shipments['PendingCancel'] ?? 0) }}</span>
+                            <span class="badge badge-secondary">
+                                @php
+                                    $pendingCancel = $shipments['PendingCancel'] ?? 0;
+                                    $totalValue = $total ?? 0;
+                                    if (!is_numeric($pendingCancel) || !is_numeric($totalValue)) {
+                                        \Log::error('Non-numeric value in PendingCancel card percentage', [
+                                            'pendingCancel' => $pendingCancel,
+                                            'total' => $totalValue
+                                        ]);
+                                        $percentage = 0;
+                                    } else {
+                                        $percentage = ($totalValue == 0 ? 0 : ($pendingCancel / $totalValue) * 100);
+                                    }
+                                @endphp
+                                ({{ number_format($percentage, 2) }} %)
+                            </span>
                         </p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-2 mb-3  transparent">
+            <div class="col-md-2 mb-3 transparent">
                 <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
                     <div class="card-body p-0">
-                        <p class="mb-1">Cancelled </p>
+                        <p class="mb-1">Cancelled</p>
                         <p>
-                            <span class="fs-30">{{ number_format($shipments['Cancelled']) ?? 0 }}</span>
-                            <span
-                                class="badge badge-secondary">({{ number_format((($shipments['Cancelled'] ?? 0) / ($total == 0 ? 1 : $total)) * 100, 2) }}
-                                %)</span>
+                            <span class="fs-30">{{ number_format($shipments['Cancelled'] ?? 0) }}</span>
+                            <span class="badge badge-secondary">
+                                @php
+                                    $cancelled = $shipments['Cancelled'] ?? 0;
+                                    $totalValue = $total ?? 0;
+                                    if (!is_numeric($cancelled) || !is_numeric($totalValue)) {
+                                        \Log::error('Non-numeric value in Cancelled card percentage', [
+                                            'cancelled' => $cancelled,
+                                            'total' => $totalValue
+                                        ]);
+                                        $percentage = 0;
+                                    } else {
+                                        $percentage = ($totalValue == 0 ? 0 : ($cancelled / $totalValue) * 100);
+                                    }
+                                @endphp
+                                ({{ number_format($percentage, 2) }} %)
+                            </span>
                         </p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-2 mb-3  transparent">
+            <div class="col-md-2 mb-3 transparent">
                 <div class="card card-tale p-1" id="all" style="cursor:pointer">
                     <div class="card-body p-0">
                         <p class="mb-1">All Shipment</p>
                         <p>
-                            <span class="fs-30">{{ number_format($total) }}</span>
+                            @php
+                                $totalValue = $total ?? 0;
+                                if (!is_numeric($totalValue)) {
+                                    \Log::error('Non-numeric value in All Shipment card', ['total' => $totalValue]);
+                                    $totalValue = 0;
+                                }
+                            @endphp
+                            <span class="fs-30">{{ number_format($totalValue) }}</span>
                         </p>
-
                     </div>
                 </div>
             </div>
@@ -202,7 +316,7 @@
                                     <span id="trackingNumber"></span>
                                 </h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
+                                    <span aria-hidden="true">×</span>
                                 </button>
                             </div>
                             <div class="modal-body text-wrap ">
@@ -219,7 +333,6 @@
                                         <tbody id="trackingData"></tbody>
                                     </table>
                                 </div>
-
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-info btn-sm" data-dismiss="modal">
@@ -237,9 +350,6 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
-                                <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                                                    <span aria-hidden="true">&times;</span>
-                                                                                                </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="manualWaybillForm">
@@ -286,9 +396,6 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
-                                <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                                                    <span aria-hidden="true">&times;</span>
-                                                                                                </button> -->
                             </div>
                             <div class="modal-body">
                                 <form id="importManualWaybillForm">
@@ -311,7 +418,6 @@
         <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
         <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
     </div>
-    </div>
 @endsection
 
 @section('scripts')
@@ -324,7 +430,6 @@
             } else {
                 $('#lmb').show();
             }
-
 
             let today = new Date();
             let dd = String(today.getDate()).padStart(2, '0');
@@ -340,7 +445,6 @@
                     [11, 'desc']
                 ],
                 processing: true,
-                // serverSide: true,
                 stateSave: true,
                 scrollX: true,
                 autoWidth: true,
@@ -360,14 +464,12 @@
                         columnText: function(dt, idx, title) {
                             return title;
                         },
-
                     },
                     {
                         text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png"/>',
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_' + today,
                     },
-
                 ],
                 columns: [{
                         data: 'ShipmentNo',
@@ -469,25 +571,22 @@
                                     @endif
                                     @if (Auth::User()->can('create-local-manual-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        {{-- TODO: permission for local M --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Local']) }}" data-toggle="modal" data-target="#localManual"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Manual</a>
                                     @endif
                                     @if (Auth::User()->can('create-local-digital-waybill'))
                                         <div class="dropdown-divider"></div>
-                                        {{-- TODO: permission for local D --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
                                     @if (Auth::User()->can('create-import-waybill'))
                                         <div class="dropdown-divider"></div>
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Import']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
                                     @endif
-                                    </div>
+                                </div>
                             </div>`
                         );
                     }
                 }
             });
-
 
             function track(response) {
                 $('.overlay').hide();
@@ -527,7 +626,7 @@
                     } else {
                         $.each(response.track, function(index, value) {
                             $('#trackingData').append('<tr><td>' + value.TrackingLocation + '</td><td>' +
-                                value.TrackingEventName + '</td><td>' + value.TrackingDate +
+                                value.TrackingResult + '</td><td>' + value.TrackingDateTime +
                                 '</td></tr>');
                         });
                     }
@@ -542,31 +641,19 @@
                         });
                     }
                 } else if (response.provider === 'UPS') {
-
-                    // Check if activities are available in response.track
                     if (Array.isArray(response.track) && response.track.length > 0) {
-                        // Loop through each activity in the tracking response
-                        response.track.forEach(activity => {
+                        response.track.forEach(function(activity) {
                             const location = activity.location.address ?
                                 `${activity.location.address.city}, ${activity.location.address.countryCode}` :
                                 'Location Unknown';
-
                             const statusDescription = activity.status ?
-                                activity.status.description :
-                                'Status Unknown';
-
+                                activity.status.description : 'Status Unknown';
                             const date = activity.date || 'N/A';
                             const time = activity.time || 'N/A';
-
-                            // Format date and time
                             const formattedDate = date !== 'N/A' ?
-                                `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}` :
-                                date;
+                                `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}` : date;
                             const formattedTime = time !== 'N/A' ?
-                                `${time.slice(0, 2)}:${time.slice(2, 4)}:${time.slice(4)}` :
-                                time;
-
-                            // Append each row to the trackingData table
+                                `${time.slice(0, 2)}:${time.slice(2, 4)}:${time.slice(4)}` : time;
                             $('#trackingData').append('<tr><td>' + location + '</td><td>' +
                                 statusDescription + '</td><td>' +
                                 formattedDate + ' ' + formattedTime + '</td></tr>');
@@ -576,9 +663,7 @@
                             '<tr><td colspan="3">No tracking information available.</td></tr>');
                     }
                 }
-
             }
-
 
             shipmentTable.on('click', '.track', function() {
                 let tracking_number = $(this).attr('id');
@@ -586,7 +671,7 @@
                 $.ajax({
                     url: '/tracking/' + tracking_number,
                     type: 'GET',
-                    dataType: 'json', // Corrected 'datatype' to 'dataType'
+                    dataType: 'json',
                     success: function(response) {
                         track(response);
                     },
@@ -596,17 +681,13 @@
                 });
             });
 
-
-
             function convertTZ(date, tzString) {
                 return new Date((typeof date === "string" ? new Date(date) : date).toLocaleString("en-US", {
                     timeZone: tzString
                 }));
             }
 
-            /**Export file name */
             let export_filename = 'Search-' + today;
-            /* Configure Export Buttons*/
             new $.fn.dataTable.Buttons(shipmentTable, {
                 buttons: [{
                         extend: 'colvis',
@@ -615,65 +696,23 @@
                         columnText: function(dt, idx, title) {
                             return title;
                         },
-
                     },
                     {
                         text: '<img src="https://img.icons8.com/fluency/20/000000/microsoft-excel-2019.png"/>',
                         extend: 'excel',
                         title: 'FIT_EXPRESS_REPORT_' + today,
                     },
-                    /* {
-                        text: '<i class="fa fa-lg fa-file-text" title="View Report"></i>',
-                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-report ttip',
-                        action: function(e, dt, node, config) {
-                            window.location.href =
-                            '/reports'; // Replace with your report view route
-                        }
-                    },
-
-                   {
-                        text: '<i class="fa fa-lg fa-clipboard" title="Copy"></i>',
-                        extend: 'copy',
-                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-copy ttip'
-                    },
-                    {
-                        text: '<i class="fa fa-lg fa-file-text-o"  title="CSV"></i>',
-                        extend: 'csv',
-                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-csv ttip',
-                        title: export_filename,
-                        extension: '.csv'
-                    },*/
-                    /*{
-                        text: '<i class="fa fa-lg fa-file-excel-o"  title="Excel"></i>',
-                        extend: 'excel',
-                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-xls ttip',
-                        title: export_filename,
-                        extension: '.xls'
-                    },
-                     {
-                        text: '<i class="fa fa-lg fa-file-pdf-o" title="Pdf"></i>',
-                        extend: 'pdf',
-                        className: 'btn btn-xs btn-primary p-2 m-0 width-35 assets-export-btn export-pdf ttip',
-                        title: export_filename,
-                        extension: '.pdf',
-                        orientation: 'landscape',
-                        pageSize: 'A4'
-                    }*/
                 ]
             });
 
-            /* Add the Export buttons to the toolbox*/
             shipmentTable.buttons(0, null).container().addClass('ml-1').appendTo('#shipmentTable_length');
 
-            // setTimeout(() => {
             let process_shipment = `{{ $user->can('process-shipment') }}`;
             if (process_shipment) {
                 searchTable('PendingSubmission');
             } else {
                 searchTable('Pending');
             }
-            // }, 6000);
-            /**/
 
             $('#all').on('click', function() {
                 searchTable('');
@@ -684,7 +723,6 @@
             });
 
             $('#pendingSubmission').on('click', function() {
-
                 searchTable('PendingSubmission');
             });
 
@@ -702,8 +740,7 @@
             });
 
             function searchTable(param) {
-                shipmentTable.column(11).search(param, true, true, true)
-                    .draw();
+                shipmentTable.column(11).search(param, true, true, true).draw();
             }
 
             $('input[search]').addClass('form-control form-control-sm');
@@ -713,45 +750,6 @@
                 }
             });
 
-            /*$('.pay').each(function () {
-                $(this).on('click', function () {
-                    var id = $(this).attr('id');
-                    /* send request for processing *
-                    $.ajax({
-                        url: '{{ route('processShipment') }}',
-                        type: 'POST',
-                        data: {
-                            'shipmentID': id
-                        },
-                        success: function (response) {
-                            if (response.success) {
-                                swal({
-                                    title: "Success",
-                                    text: "Shipment Created",
-                                    icon: "success",
-                                });
-                                location.reload();
-                            } else {
-                                swal({
-                                    title: "Error !",
-                                    text:  response.error,
-                                    icon: "warning",
-                                });
-                            }
-                        },
-                        beforeSend: function () {
-                            $('.overlay').show();
-                        },
-                        complete: function () {
-                            $('.overlay').hide();
-                        },
-                        error: function (err) {
-                            console.log(err);
-                        }
-                    });
-                });
-            });*/
-            // local manual
             $('#proceed').click(function() {
                 let waybillno = $('#manualWaybillNo').val();
                 waybillno = waybillno.toUpperCase();
@@ -785,13 +783,12 @@
                         data: {
                             'waybillID': waybillno
                         },
-                        datatype: 'json',
+                        dataType: 'json',
                         success: function(response) {
                             $('#manualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/ExportManual/?waybillno=' +
-                                    waybillno;
+                                location.href = '/shipment/create/ExportManual/?waybillno=' + waybillno;
                             } else {
                                 $('#proceed').prop('disable', false);
                                 $('#waybillError').html(response[1]);
@@ -802,9 +799,8 @@
                         }
                     });
                 }
-
             });
-            // local manual
+
             $('#proceedLocal').click(function() {
                 const waybillno = $('#manualLocalWaybillNo').val();
                 const regex = /^KED\d*$/;
@@ -828,7 +824,7 @@
                 } else {
                     $('#manualLocalWaybillNo').removeClass('is-invalid').prop('disabled', 'true');
                     $('#localWaybillError').removeClass('d-none').html('Validating ...');
-                    $('#proceed').prop('disable', true);
+                    $('#proceedLocal').prop('disable', true);
 
                     $.ajax({
                         url: `{{ route('validate.manualWaybill') }}`,
@@ -836,14 +832,12 @@
                         data: {
                             'waybillID': waybillno
                         },
-                        datatype: 'json',
+                        dataType: 'json',
                         success: function(response) {
-                            console.log(response)
                             $('#manualLocalWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/Local/?waybillno=' +
-                                    waybillno;
+                                location.href = '/shipment/create/Local/?waybillno=' + waybillno;
                             } else {
                                 $('#proceedLocal').prop('disable', false);
                                 $('#localWaybillError').html(response[1]);
@@ -854,16 +848,13 @@
                         }
                     });
                 }
-
             });
 
-            //Import Manual
             $('#proceedImport').click(function() {
                 let waybillno = $('#importManualWaybillNo').val();
                 waybillno = waybillno.toUpperCase();
                 $('#importManualWaybillNo').val(waybillno);
 
-                manualLocalWaybillNo
                 const regex = /^.{1,18}$/;
                 let testMatch = regex.test(waybillno);
 
@@ -873,7 +864,7 @@
                         '<span class="text-helper text-sm text-danger">Waybill Number is required</span>'
                     );
                 } else if (waybillno.length < 8) {
-                    $('#imporManualWaybillNo').addClass('is-invalid');
+                    $('#importManualWaybillNo').addClass('is-invalid');
                     $('#importwaybillError').removeClass('d-none').html(
                         '<span class="text-helper text-sm text-danger">Kindly recheck the waybill number.</span>'
                     );
@@ -893,13 +884,12 @@
                         data: {
                             'waybillID': waybillno
                         },
-                        datatype: 'json',
+                        dataType: 'json',
                         success: function(response) {
                             $('#importManualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/Import/?waybillno=' +
-                                    waybillno;
+                                location.href = '/shipment/create/Import/?waybillno=' + waybillno;
                             } else {
                                 $('#proceedImport').prop('disable', false);
                                 $('#importwaybillError').html(response[1]);
@@ -918,7 +908,6 @@
                 $('#importwaybillError').addClass('d-none').html('');
                 $('#proceedImport').prop('disable', false);
             });
-
         });
     </script>
 @endsection
