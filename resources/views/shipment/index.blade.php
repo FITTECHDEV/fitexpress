@@ -477,10 +477,10 @@
                                         {{-- TODO: permission for local D --}}
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'LocalD']) }}"><i class="mdi mdi-truck-delivery" style="font-size: 18px; padding-right: 10px;"></i> Local Digital</a>
                                     @endif
-                                    @if (Auth::User()->can('create-import-waybill'))
+                                     @if (Auth::User()->can('create-import-waybill'))
                                         <div class="dropdown-divider"></div>
                                         <a class="dropdown-item pt-0 pb-3" href="{{ URL::SignedRoute('shipment.create', ['shipmentType' => 'Import']) }}" data-toggle="modal" data-target="#importManual"><i class="mdi mdi-airplane-landing" style="font-size: 18px; padding-right: 10px;"></i> Import Manual</a>
-                                    @endif
+                                @endif
                                     </div>
                             </div>`
                         );

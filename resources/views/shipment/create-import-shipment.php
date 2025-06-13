@@ -1305,6 +1305,7 @@
     </div>
 </form>
 @endsection
+
 @section('styles')
 <style>
     .freight th {
@@ -1324,7 +1325,9 @@
     type="text/css" />
 <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 @endsection
+
 @section('scripts')
+
 {{--
 <script>
     document.getElementById('shipFromCountryOrTerritory').addEventListener('change', function () {
