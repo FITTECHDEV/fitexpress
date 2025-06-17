@@ -105,7 +105,6 @@ class ShipmentController extends Controller
         $this->upsBaseUrl = env("UPS_BASE_URL");
         $this->upsUserName = env('UPS_USERNAME');
         $this->upsPassword = env('UPS_PASSWORD');
-
     }
 
     /**
@@ -813,7 +812,6 @@ class ShipmentController extends Controller
                 Log::notice(ucfirst($request->serviceType) . ' Shipment Updated in ' . $datetime1->diffInSeconds(Carbon::now()) . ' Seconds ');
                 toast()->success('Shipement Saved');
             }
-
         }
         return redirect()->route('shipment.index');
     }
@@ -2139,8 +2137,7 @@ class ShipmentController extends Controller
                     $fitExpressProductDetails->Height = (float) ($package->packageHeight);
 
                     $fitExpressProductDetails->Volume = (float) ($package->packageVolume); //FIXME: get package volume
-                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight;
-                    ; //FIXME: change to package volume
+                    $fitExpressProductDetails->VolumeWeight = isset($package->packageVolumeWeight) ? (float) ($package->packageVolumeWeight) : (float) $package->volumetricWeight;; //FIXME: change to package volume
                     $fitExpressProductDetails->ChgWeight = (float) ($package->chargeableWeight);
                     $fitExpressProductDetails->DeclaredValue = (float) ($package->declaredValueForCarriage);
                     $fitExpressProductDetails->DeclaredValueCurr = $request->declaredValueForCarriageCurr; //FIXME: Get from request
@@ -2193,63 +2190,63 @@ class ShipmentController extends Controller
             //* update party FROM
             FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipFrom')->update([
-                        'UPSCode' => $request->shippersAccountNumber,
-                        'UPSAccountNumber' => $request->shippersAccountNumber,
-                        'UPSID' => str::uuid(),
-                        'CompanyName' => $request->shipFromName,
-                        'VATNumber' => $request->shippersVATNo,
-                        'ShipFromAttentionName' => $request->shipFromAttentionName,
-                        'AddressLine1' => $request->shipFromAddressLineOne,
-                        'AddressLine2' => $request->shipFromAddressLineTwo,
-                        'City' => $request->shipFromCity ?? '',
-                        'Province' => $request->shipFromProvinceState ?? '',
-                        'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
-                        'ProvinceID' => $request->shipFromProvinceStateID,
-                        'PortName' => $request->shipFromPOL,
-                        'PortCode' => $request->shipFromPOLCode,
-                        'PortID' => $request->shipFromPOLId,
-                        'PinCode' => $request->shipFromPostalZipCode,
-                        'Country' => $request->shipFromCountryOrTerritory,
-                        'CountryCode' => $request->shipFromCountryCode,
-                        'CountryID' => $request->shipFromCountryId,
-                        'ContactPerson' => $request->shipFromAttentionName,
-                        'ContactPhoneNo' => $request->shipFromPhoneNumber,
-                        'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
-                        'ContractEmailID' => $request->shipFromEmail,
-                        'ReferenceNo' => $request->shipFromPhoneNumber,
-                        'LastModifiedBy' => $full_name,
-                    ]);
+                    'UPSCode' => $request->shippersAccountNumber,
+                    'UPSAccountNumber' => $request->shippersAccountNumber,
+                    'UPSID' => str::uuid(),
+                    'CompanyName' => $request->shipFromName,
+                    'VATNumber' => $request->shippersVATNo,
+                    'ShipFromAttentionName' => $request->shipFromAttentionName,
+                    'AddressLine1' => $request->shipFromAddressLineOne,
+                    'AddressLine2' => $request->shipFromAddressLineTwo,
+                    'City' => $request->shipFromCity ?? '',
+                    'Province' => $request->shipFromProvinceState ?? '',
+                    'ProvinceCode' => $request->shipFromProvinceStateCode ?? '',
+                    'ProvinceID' => $request->shipFromProvinceStateID,
+                    'PortName' => $request->shipFromPOL,
+                    'PortCode' => $request->shipFromPOLCode,
+                    'PortID' => $request->shipFromPOLId,
+                    'PinCode' => $request->shipFromPostalZipCode,
+                    'Country' => $request->shipFromCountryOrTerritory,
+                    'CountryCode' => $request->shipFromCountryCode,
+                    'CountryID' => $request->shipFromCountryId,
+                    'ContactPerson' => $request->shipFromAttentionName,
+                    'ContactPhoneNo' => $request->shipFromPhoneNumber,
+                    'ContactPhoneNoCode' => $request->shipFromPhoneNumberCode,
+                    'ContractEmailID' => $request->shipFromEmail,
+                    'ReferenceNo' => $request->shipFromPhoneNumber,
+                    'LastModifiedBy' => $full_name,
+                ]);
 
             //* update party TO
             FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment)
                 ->where('PartyType', 'shipTo')->update([
-                        'UPSCode' => $request->receiversAccountNumber,
-                        'UPSAccountNumber' => $request->receiversAccountNumber,
-                        'UPSID' => str::uuid(),
-                        //TODO: get the right id
-                        'CompanyName' => $request->shipToName,
-                        'VATNumber' => $request->receiversVATNo,
-                        'ShipFromAttentionName' => $request->shipToAttentionName,
-                        'AddressLine1' => $request->shipToAddressLineOne,
-                        'AddressLine2' => $request->shipToAddressLineTwo,
-                        'City' => $request->shipToCity,
-                        'Province' => $request->shipToProvinceState,
-                        'ProvinceCode' => $request->shipToProvinceStateCode,
-                        'ProvinceID' => $request->shipToProvinceStateID,
-                        'PortName' => $request->shipToPOD,
-                        'PortCode' => $request->shipToPODCode,
-                        'PortID' => $request->shipToPODId,
-                        'PinCode' => $request->shipToPostalZipCode,
-                        'Country' => $request->shipToCountryOrTerritory,
-                        'CountryCode' => $request->shipToCountryCode,
-                        'CountryID' => $request->shipToCountryID,
-                        'ContactPerson' => $request->shipToAttentionName,
-                        'ContactPhoneNo' => $request->shipToPhoneNumber,
-                        'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
-                        'ContractEmailID' => $request->shipToEmail,
-                        'ReferenceNo' => $request->shipToPhoneNumber,
-                        'LastModifiedBy' => $full_name,
-                    ]);
+                    'UPSCode' => $request->receiversAccountNumber,
+                    'UPSAccountNumber' => $request->receiversAccountNumber,
+                    'UPSID' => str::uuid(),
+                    //TODO: get the right id
+                    'CompanyName' => $request->shipToName,
+                    'VATNumber' => $request->receiversVATNo,
+                    'ShipFromAttentionName' => $request->shipToAttentionName,
+                    'AddressLine1' => $request->shipToAddressLineOne,
+                    'AddressLine2' => $request->shipToAddressLineTwo,
+                    'City' => $request->shipToCity,
+                    'Province' => $request->shipToProvinceState,
+                    'ProvinceCode' => $request->shipToProvinceStateCode,
+                    'ProvinceID' => $request->shipToProvinceStateID,
+                    'PortName' => $request->shipToPOD,
+                    'PortCode' => $request->shipToPODCode,
+                    'PortID' => $request->shipToPODId,
+                    'PinCode' => $request->shipToPostalZipCode,
+                    'Country' => $request->shipToCountryOrTerritory,
+                    'CountryCode' => $request->shipToCountryCode,
+                    'CountryID' => $request->shipToCountryID,
+                    'ContactPerson' => $request->shipToAttentionName,
+                    'ContactPhoneNo' => $request->shipToPhoneNumber,
+                    'ContactPhoneNoCode' => $request->shipToPhoneNumberCode,
+                    'ContractEmailID' => $request->shipToEmail,
+                    'ReferenceNo' => $request->shipToPhoneNumber,
+                    'LastModifiedBy' => $full_name,
+                ]);
             // dd($request->serviceClass, $request->all());
 
             $data = [];
@@ -3211,7 +3208,6 @@ class ShipmentController extends Controller
             // Log error if token retrieval failed
             \Log::error('UPS Token Request Failed: ' . $response->body());
             return null;
-
         } catch (\Exception $e) {
             // Log any exception that occurred during the token request
             \Log::error('UPS Token Request Failed: ' . $e->getMessage());
@@ -4346,9 +4342,9 @@ class ShipmentController extends Controller
                     'X-locale' => 'en_US',
                     'Content-Type' => 'application/json'
                 ])->post(
-                        config('fedex.tracking_multipiece_url'),
-                        $tracking_data
-                    );
+                    config('fedex.tracking_multipiece_url'),
+                    $tracking_data
+                );
                 // response object
                 $response_obj = $response->object();
                 // dd($tracking_data,$response_obj);
@@ -4525,8 +4521,6 @@ class ShipmentController extends Controller
                     'title' => "TRACKING COMPLETE",
                     'message' => "Track Details Appended",
                 ]);
-
-
         }
 
 
@@ -4706,9 +4700,9 @@ class ShipmentController extends Controller
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $token[1],
             ])->put(
-                    config('fedex.cancel_url'),
-                    $cancel_data
-                );
+                config('fedex.cancel_url'),
+                $cancel_data
+            );
 
             if (!$response->ok()) {
                 return response()->json(['ResponseStatusCode' => 0, 'ResponseStatusDescription' => $response->object()->errors[0]->code]);
@@ -5069,9 +5063,7 @@ class ShipmentController extends Controller
         return [$xml_array_response, $httpCode];
     }
 
-    public function voidShipmentSCM($tracking_no)
-    {
-    }
+    public function voidShipmentSCM($tracking_no) {}
 
     public function confirmLocalWaybilID($waybillID = null)
     {

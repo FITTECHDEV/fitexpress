@@ -1559,36 +1559,190 @@ $.ajax({
     }
 });
 
-function get_fit_express_rates(data) {
+//function get_fit_express_rates(data) {
 
-    let serviceType = $("#serviceType").val();
+
+   // let serviceType = $("#serviceType").val();
 
 
     // Check if service type is "import", show the dropdown if true, hide otherwise
+   // if (serviceType.toLowerCase() === "import") {
+    //    $("#serviceProviders").show();
+    //    $("#serviceRates").hide();
+    //} else {
+   //     $("#serviceProviders").hide(); // Hide the dropdown
+ //   }
+
+    // return $.ajax({
+    //     url: "/get-fitexpress-rates",
+    //     type: "get",
+    //     async: true,
+    //     data: data,
+    //     dataType: "json",
+    //     beforeSend: function () {
+    //         console.log("beforeSend: Showing loader");
+    //         // Show the loader
+    //         $("#loader").show();
+    //     },
+    //     success: function (response) {
+    //         console.log("success: Hiding loader");
+    //         // Hide the loader
+    //         $("#loader").hide();
+
+    //         if (response.Status === "Failed") {
+    //             swal({
+    //                 title: response.Status,
+    //                 text: response.Remark,
+    //                 icon: "warning",
+    //                 button: "Okay",
+    //             });
+    //             return false;
+    //         } else {
+    //             let html = "";
+    //             $.each(response, function (index, provider) {
+    //                 let providerDisplayName =
+    //                     provider.ServiceProviderName +
+    //                     " (" +
+    //                     provider.ServiceClass +
+    //                     ")";
+
+    //                 html +=
+    //                     '<div class="form-check d-flex align-items-center">';
+    //                 html +=
+    //                     '<input class="form-check-input" type="radio" name="spchangePreferredProviderCode" value="' +
+    //                     provider.ServiceProviderCode +
+    //                     "\" data-details='" +
+    //                     JSON.stringify(provider) +
+    //                     "' data-serviceclass=\"" +
+    //                     provider.ServiceClass +
+    //                     '" data-serviceproviderid="' +
+    //                     provider.ServiceProviderID +
+    //                     '">';
+
+    //                 html +=
+    //                     '<label class="form-check-label font-weight-500">' +
+    //                     providerDisplayName +
+    //                     "</label>";
+    //                 html +=
+    //                     '<div class="ml-auto">' +
+    //                     provider.BaseCurr +
+    //                     " " +
+    //                     formatCurrency(provider.TotalPayable) + // Apply currency formatting
+    //                     "</div>";
+    //                 html += "</div>";
+    //             });
+    //             $("#service-providers").html(html);
+    //             $("#paymentTermsDisp").val(
+    //                 $("#paymentTerms option:selected").text()
+    //             );
+    //             $("#accountNo").val($("#shippersAccountNumber").val());
+    //             $("#countryOfDestination").val(
+    //                 $("#shipToCountryOrTerritory").val()
+    //             );
+
+    //             if ($("#hiddenServiceProviderId").length === 0) {
+    //                 $("#service-providers").after(
+    //                     '<input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID">'
+    //                 );
+    //             }
+
+    //             if ($("#hiddenServiceProviderCode").length === 0) {
+    //                 $("#service-providers").after(
+    //                     '<input type="hidden" id="hiddenServiceProviderCode" name="ServiceProviderCode">'
+    //                 );
+    //             }
+
+    //             $('input[name="spchangePreferredProviderCode"]').change(
+    //                 function () {
+    //                     let details = JSON.parse($(this).attr("data-details"));
+    //                     let serviceClass = $(this)
+    //                         .attr("data-serviceclass")
+    //                         .toUpperCase();
+
+    //                     let serviceProviderId =
+    //                         $(this).data("serviceproviderid");
+    //                     $("#hiddenServiceProviderId").val(serviceProviderId);
+
+    //                     populateDetailsTable(details, serviceClass);
+
+    //                     let serviceClassForPackage =
+    //                         getServiceClass(serviceClass);
+    //                     let serviceClassForDoc = getDocumentType(serviceClass);
+
+    //                     packageSummary(serviceClass);
+
+    //                     // Format TotalPayable with separators
+    //                     $("#totalPayable").val(
+    //                         formatCurrency(details.TotalPayable)
+    //                     );
+    //                 }
+    //             );
+    //         }
+    //     },
+    //     complete: function () {
+    //         console.log("complete: Hiding loader");
+    //         // Ensure loader is hidden if success callback does not execute
+    //         $("#loader").hide();
+    //     },
+    //     error: function (err) {
+    //         console.log("error: Hiding loader");
+    //         // Hide loader on error
+    //         $("#loader").hide();
+    //         console.error(err);
+    //     },
+    // });
+
+
+
+// Utility function to format currency with commas
+
+function get_fit_express_rates(data) {
+    console.log("get_fit_express_rates: Function called with data:", data);
+
+    let serviceType = $("#serviceType").val();
+    console.log("get_fit_express_rates: serviceType:", serviceType);
+
+    // Check if service type is "import", show the dropdown if true, hide otherwise
     if (serviceType.toLowerCase() === "import") {
+        console.log("get_fit_express_rates: Showing #serviceProviders dropdown");
         $("#serviceProviders").show();
         $("#serviceRates").hide();
     } else {
+        console.log("get_fit_express_rates: Hiding #serviceProviders dropdown");
         $("#serviceProviders").hide(); // Hide the dropdown
     }
 
+    // Check if jQuery is loaded
+    if (typeof $ === "undefined") {
+        console.error("get_fit_express_rates: jQuery not loaded!");
+        return;
+    }
+
+    console.log("get_fit_express_rates: Initiating AJAX call to /get-fitexpress-rates");
     return $.ajax({
         url: "/get-fitexpress-rates",
         type: "get",
         async: true,
         data: data,
         dataType: "json",
-        beforeSend: function () {
+        beforeSend: function (jqXHR, settings) {
+            console.log("beforeSend: Request data:", data);
+            console.log("beforeSend: AJAX settings:", {
+                url: settings.url,
+                type: settings.type,
+                data: settings.data
+            });
             console.log("beforeSend: Showing loader");
-            // Show the loader
             $("#loader").show();
         },
         success: function (response) {
+            console.log("success: Response:", response);
+            console.log("success: Number of providers:", response.length || (response.Status ? 0 : "N/A"));
             console.log("success: Hiding loader");
-            // Hide the loader
             $("#loader").hide();
 
             if (response.Status === "Failed") {
+                console.log("success: Failed response with remark:", response.Remark);
                 swal({
                     title: response.Status,
                     text: response.Remark,
@@ -1599,6 +1753,7 @@ function get_fit_express_rates(data) {
             } else {
                 let html = "";
                 $.each(response, function (index, provider) {
+                    console.log("success: Processing provider:", provider);
                     let providerDisplayName =
                         provider.ServiceProviderName +
                         " (" +
@@ -1626,26 +1781,32 @@ function get_fit_express_rates(data) {
                         '<div class="ml-auto">' +
                         provider.BaseCurr +
                         " " +
-                        formatCurrency(provider.TotalPayable) + // Apply currency formatting
+                        formatCurrency(provider.TotalPayable) +
                         "</div>";
                     html += "</div>";
                 });
+                console.log("success: Generated HTML for #service-providers:", html);
                 $("#service-providers").html(html);
                 $("#paymentTermsDisp").val(
                     $("#paymentTerms option:selected").text()
                 );
+                console.log("success: Set #paymentTermsDisp to:", $("#paymentTermsDisp").val());
                 $("#accountNo").val($("#shippersAccountNumber").val());
+                console.log("success: Set #accountNo to:", $("#accountNo").val());
                 $("#countryOfDestination").val(
                     $("#shipToCountryOrTerritory").val()
                 );
+                console.log("success: Set #countryOfDestination to:", $("#countryOfDestination").val());
 
                 if ($("#hiddenServiceProviderId").length === 0) {
+                    console.log("success: Adding hidden input #hiddenServiceProviderId");
                     $("#service-providers").after(
                         '<input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID">'
                     );
                 }
 
                 if ($("#hiddenServiceProviderCode").length === 0) {
+                    console.log("success: Adding hidden input #hiddenServiceProviderCode");
                     $("#service-providers").after(
                         '<input type="hidden" id="hiddenServiceProviderCode" name="ServiceProviderCode">'
                     );
@@ -1657,42 +1818,53 @@ function get_fit_express_rates(data) {
                         let serviceClass = $(this)
                             .attr("data-serviceclass")
                             .toUpperCase();
+                        let serviceProviderId = $(this).data("serviceproviderid");
+                        console.log("change: Selected provider details:", details);
+                        console.log("change: Service class:", serviceClass);
+                        console.log("change: Service provider ID:", serviceProviderId);
 
-                        let serviceProviderId =
-                            $(this).data("serviceproviderid");
                         $("#hiddenServiceProviderId").val(serviceProviderId);
+                        console.log("change: Set #hiddenServiceProviderId to:", serviceProviderId);
 
                         populateDetailsTable(details, serviceClass);
+                        console.log("change: Populated details table");
 
-                        let serviceClassForPackage =
-                            getServiceClass(serviceClass);
+                        let serviceClassForPackage = getServiceClass(serviceClass);
                         let serviceClassForDoc = getDocumentType(serviceClass);
+                        console.log("change: Service class for package:", serviceClassForPackage);
+                        console.log("change: Service class for document:", serviceClassForDoc);
 
                         packageSummary(serviceClass);
+                        console.log("change: Updated package summary");
 
-                        // Format TotalPayable with separators
                         $("#totalPayable").val(
                             formatCurrency(details.TotalPayable)
                         );
+                        console.log("change: Set #totalPayable to:", $("#totalPayable").val());
                     }
                 );
             }
         },
         complete: function () {
             console.log("complete: Hiding loader");
-            // Ensure loader is hidden if success callback does not execute
             $("#loader").hide();
         },
-        error: function (err) {
+        error: function (jqXHR, textStatus, errorThrown) {
+            console.error("error: AJAX failed:", {
+                status: jqXHR.status,
+                statusText: textStatus,
+                responseText: jqXHR.responseText,
+                errorThrown: errorThrown
+            });
             console.log("error: Hiding loader");
-            // Hide loader on error
             $("#loader").hide();
-            console.error(err);
         },
     });
 }
 
-// Utility function to format currency with commas
+
+
+
 function formatCurrency(value) {
     if (value === undefined || value === null || isNaN(value)) {
         return "0";
