@@ -100,6 +100,13 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
+        'scm' => [
+            'driver' => 'custom',
+            'via' => \App\Logging\CreateCustomLogger::class,
+            'path' => storage_path('logs/scm.log'),
+            'level' => 'debug',
+        ],
+
     ],
 
 ];

@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -821,7 +821,7 @@
                                             <div class="card-header fs-6 p-1">Package Details
                                                 <div class="float-right">
                                                     <a href="#" class="btn btn-sm btn-outline-info" id="addPackage">
-                                                        <i class="icofont-plus-circle"></i> Add Package</a>
+                                                        <i class="icofont-plus-circle"></i> Add Packageeeeee</a>
                                                 </div>
                                             </div>
                                             <div class="card-body pt-1 pb-0">
@@ -1059,6 +1059,10 @@
                     <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
                         <input type="hidden" name="serviceType" id="serviceType" class="form-control form-control-sm"
                             value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
+                        {{-- Didcount inputs --}}
+                        <input type="hidden" name="discountAmount" id="discountAmount" value="0.00">
+                        <input type="hidden" name="discountType" id="hiddenDiscountType" value="">
+                        <input type="hidden" name="discountValue" id="hiddenDiscountValue" value="0.00">
 
                         <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm" readonly>
                         <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm" readonly>
@@ -1250,8 +1254,8 @@
                     <div class="col-md-12">
                         <div class="input-group hdtuto control-group lst increment">
                             <input type="file" name="attachmentNames[]" class="myfrm form-control form-control-sm mr-1">
-                            <input type="text" name="attachmentDescription[]" class="myfrm form-control form-control-sm"
-                                placeholder="Description">
+                            <input type="text" name="attachmentDescription[]"
+                                class="myfrm form-control form-control-sm" placeholder="Description">
                         </div>
                         <div id="attachClone"></div>
                         <div class="clone d-none">
@@ -1348,6 +1352,22 @@
                                         <span class="float-right font-weight-bold subTotalTblDisp"></span>
                                     </td>
                                 </tr>
+                                <tr id="discountTr">
+                                    <td class="text-left">
+                                        <label><input type="checkbox" id="applyDiscount"> APPLY DISCOUNT</label>
+                                        <div id="discountOptions" style="display: none;">
+                                            <select id="discountType" class="form-control form-control-sm">
+                                                <option value="flat">Flat Amount</option>
+                                                <option value="percentage">Percentage</option>
+                                            </select>
+                                            <input type="number" id="discountValue" class="form-control form-control-sm"
+                                                placeholder="Enter discount" min="0" step="0.01" required>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="float-right discountAmount">0.00</span>
+                                    </td>
+                                </tr>
                                 <tr>
                                     <td class="text-left">VAT</td>
                                     <td>
@@ -1422,6 +1442,7 @@
         type="text/css" />
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 @endsection
+
 @section('scripts')
     {{-- <script>
             document.getElementById('shipFromCountryOrTerritory').addEventListener('change', function() {
@@ -1910,4 +1931,61 @@
         $(".tab-content").css("overflow", "visible"); /**/
         $("#step-3").css("overflow", "visible"); /**/
     </script>
+<script>
+$(document).ready(function () {
+    // Initialize discount options as hidden
+    $('#discountOptions').hide();
+
+    // Toggle discount options visibility
+    $('#applyDiscount').on('change', function () {
+        const isChecked = $(this).is(':checked');
+        $('#discountOptions').toggle(isChecked);
+        if (isChecked) {
+            $('#discountType').val('flat');
+            $('#hiddenDiscountType').val('flat');
+            $('#discountValue').val('');
+            $('#hiddenDiscountValue').val('0.00');
+            $('#discountAmount').val('0.00');
+            $('.discountAmount').text('0.00');
+        } else {
+            $('#discountType').val('');
+            $('#hiddenDiscountType').val('');
+            $('#discountValue').val('');
+            $('#hiddenDiscountValue').val('0.00');
+            $('#discountAmount').val('0.00');
+            $('.discountAmount').text('0.00');
+        }
+    });
+
+    // Update discount data on type/value change
+    $('#discountType, #discountValue').on('change input', function () {
+        if ($('#applyDiscount').is(':checked')) {
+            const discountType = $('#discountType').val();
+            const discountValue = parseFloat($('#discountValue').val()) || 0.00;
+            const subTotal = parseFloat($('#subTotal').val()) || 0.00;
+            let discountAmount = 0.00;
+
+            // Calculate discountAmount client-side
+            if (discountType === 'flat') {
+                discountAmount = discountValue;
+            } else if (discountType === 'percentage') {
+                discountAmount = (discountValue / 100) * subTotal;
+            }
+
+            // Cap discount at subTotal
+            if (discountAmount > subTotal) {
+            // Update hidden inputs and UI
+            $('#hiddenDiscountType').val(discountType);
+            $('#hiddenDiscountValue').val(discountValue.toFixed(2));
+            $('#discountAmount').val(discountAmount.toFixed(2));
+                discountAmount = subTotal;
+                $('#discountValue').val(discountType === 'flat' ? subTotal : 100);
+            }
+
+            $('.discountAmount').text(discountAmount.toFixed(2));
+        }
+    });
+});
+</script>
+
 @endsection

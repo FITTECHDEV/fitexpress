@@ -229,11 +229,11 @@ class SCMIntegration extends Command
                 Log::notice(json_encode($xml_array_response));
                 DB::table('FIT_ExpressShipmentInfo')
                     ->where('Id', $booking_shipment->Id)->update([
-                            "SCMBookingNO" => $xml_array_response['Transaction']['ID'],
-                            "SCMBookingID" => $xml_array_response['Transaction']['TransactionId'],
-                            "LastModifiedBy" => 'System',
-                            "LastModifiedOn" => Carbon::now(),
-                        ]);
+                        "SCMBookingNO" => $xml_array_response['Transaction']['ID'],
+                        "SCMBookingID" => $xml_array_response['Transaction']['TransactionId'],
+                        "LastModifiedBy" => 'System',
+                        "LastModifiedOn" => Carbon::now(),
+                    ]);
 
                 $process_update = DB::select(
                     "SET NOCOUNT ON;
@@ -348,20 +348,27 @@ class SCMIntegration extends Command
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082#fitbooking',
+                CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082UAT',
                 CURLOPT_HTTPHEADER => array('Content-Type: application/x-www-form-urlencoded'),
             )
         );
 
         $response = curl_exec($curl);
 
-        if (curl_errno($curl)) {
-            $error_msg = curl_error($curl);
-        }
         curl_close($curl);
+
         if (isset($error_msg)) {
             return ['status' => false, 'data' => $error_msg];
         }
-        return ['status' => true, 'data' => json_decode($response)->access_token];
+
+        $responseObj = json_decode($response);
+
+        // Log the raw response if needed
+        if (!isset($responseObj->access_token)) {
+            Log::error('SCM token response missing access_token', ['response' => $response]);
+            return ['status' => false, 'data' => 'Missing access_token in response'];
+        }
+
+        return ['status' => true, 'data' => $responseObj->access_token];
     }
 }

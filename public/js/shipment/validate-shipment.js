@@ -47,14 +47,14 @@ function addPackage() {
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolume: parseFloat(
                 parseFloat($("#packageHeight").val()) *
-                parseFloat($("#packageWidth").val()) *
-                parseFloat($("#packageLength").val()) || 0
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val()) || 0
             ).toFixed(2), // Provide a default value (0) if NaN
             packageVolumeWeight:
                 parseFloat(
                     parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val()) || 0
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val()) || 0
                 ).toFixed(2) / 5000, // Provide a default value (0) if NaN
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -126,14 +126,14 @@ function updatePackage(pkg_array_id) {
             ).toFixed(2),
             packageVolume: Number(
                 parseFloat($("#packageHeight").val()) *
-                parseFloat($("#packageWidth").val()) *
-                parseFloat($("#packageLength").val())
+                    parseFloat($("#packageWidth").val()) *
+                    parseFloat($("#packageLength").val())
             ).toFixed(2),
             packageVolumeWeight:
                 Number(
                     parseFloat($("#packageHeight").val()) *
-                    parseFloat($("#packageWidth").val()) *
-                    parseFloat($("#packageLength").val())
+                        parseFloat($("#packageWidth").val()) *
+                        parseFloat($("#packageLength").val())
                 ).toFixed(2) / 5000,
             isInsured: $("#insuranceCheckBox").is(":checked") ? 1 : 0,
             barcodeIndicator: $("#barcodeIndicator").is(":checked") ? 1 : 0,
@@ -772,19 +772,29 @@ function play() {
 //         $('#shipFromPhoneNumberCode').append('<option value='+shipFromCountryOrTerritoryoption.attr('isd')+' selected>'+shipFromCountryOrTerritoryoption.attr('isd')+' '+shipFromCountryOrTerritoryoption.attr('code')+'</option>');
 
 // Listen for changes in the Ship From Country or Territory dropdown
-$('#shipFromCountryOrTerritory').change(function () {
+$("#shipFromCountryOrTerritory").change(function () {
     // Get the selected option from Ship From Country or Territory
-    let shipFromCountryOrTerritoryOption = $('#shipFromCountryOrTerritory option:selected');
+    let shipFromCountryOrTerritoryOption = $(
+        "#shipFromCountryOrTerritory option:selected"
+    );
 
     // Extract the ISD code and country code from the selected option
-    let isdCode = shipFromCountryOrTerritoryOption.attr('isd');
-    let countryCode = shipFromCountryOrTerritoryOption.attr('code');
+    let isdCode = shipFromCountryOrTerritoryOption.attr("isd");
+    let countryCode = shipFromCountryOrTerritoryOption.attr("code");
 
     // Clear the existing options in Ship From Phone Number Code dropdown
-    $('#shipFromPhoneNumberCode').empty();
+    $("#shipFromPhoneNumberCode").empty();
 
     // Append the new option with the ISD code and country code
-    $('#shipFromPhoneNumberCode').append('<option value="' + isdCode + '" selected>' + isdCode + ' ' + countryCode + '</option>');
+    $("#shipFromPhoneNumberCode").append(
+        '<option value="' +
+            isdCode +
+            '" selected>' +
+            isdCode +
+            " " +
+            countryCode +
+            "</option>"
+    );
 });
 
 /*get selected shipto country*/
@@ -850,18 +860,18 @@ $("#shipToCountryOrTerritory").on("change", function () {
         },
         success: function (data) {
             // console.log("Port TO:-", data);
-            if (data.status === 'success') {
+            if (data.status === "success") {
                 // Populate input fields with response data
-                $('#shipToPODCode').val(data.port_code);
-                $('#shipToPOD').val(data.port_name);
-                $('#shipToPODId').val(data.port_id);
+                $("#shipToPODCode").val(data.port_code);
+                $("#shipToPOD").val(data.port_name);
+                $("#shipToPODId").val(data.port_id);
             } else {
                 alert(data.message); // Show error message
             }
         },
         error: function () {
             alert("Failed to retrieve Default Port.");
-        }
+        },
     });
 });
 
@@ -927,10 +937,10 @@ function surchargeCheck(countrycode, zipcode) {
                         /*$('#surchargeTblRow').removeClass('d-none');*/
                         $("#areaTblSurcharge").html(
                             "<span>" +
-                            (response.type ?? "") +
-                            " " +
-                            response.remark +
-                            "</span>"
+                                (response.type ?? "") +
+                                " " +
+                                response.remark +
+                                "</span>"
                         );
                         $("#surchargeRequired").val(response.surcharge);
                         $("#surchargeType").val(response.type);
@@ -992,14 +1002,14 @@ function setCountryPhoneCode(code) {
                 /*Append the list to the shipto selecte*/
                 $("#shipToPhoneNumberCode").append(
                     "<option value=" +
-                    element.ISDCode +
-                    " " +
-                    selected +
-                    ">" +
-                    element.ISDCode +
-                    " " +
-                    element.CountCode +
-                    "</option>"
+                        element.ISDCode +
+                        " " +
+                        selected +
+                        ">" +
+                        element.ISDCode +
+                        " " +
+                        element.CountCode +
+                        "</option>"
                 );
             });
         },
@@ -1398,18 +1408,25 @@ let shipFromPOL = $("#shipFromPOL").val();
 const shipToPODInput = document.getElementById("shipToPOD");
 const shipFromPOLInput = document.getElementById("shipFromPOL");
 
-
 // Check if serviceType is 'Local' and hide the Port of Discharge if true
-if (serviceType === 'Local') {
+if (serviceType === "Local") {
     document.getElementById("portOfDischargeContainer").style.display = "none";
     document.getElementById("portOfLoadingContainer").style.display = "none";
 
     // Adjust City and Province columns to col-md-6
-    document.getElementById("shipToCityCol").classList.replace("col-md-4", "col-md-6");
-    document.getElementById("shipToProvinceStateCol").classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipToCityCol")
+        .classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipToProvinceStateCol")
+        .classList.replace("col-md-4", "col-md-6");
 
-    document.getElementById("shipFromCityCol").classList.replace("col-md-4", "col-md-6");
-    document.getElementById("shipFromProviceStateCol").classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipFromCityCol")
+        .classList.replace("col-md-4", "col-md-6");
+    document
+        .getElementById("shipFromProviceStateCol")
+        .classList.replace("col-md-4", "col-md-6");
     // Remove name attribute to exclude from form submission
     shipToPODInput.removeAttribute("name");
     shipFromPOLInput.removeAttribute("name");
@@ -1481,12 +1498,13 @@ $.ajax({
     url: "/get-service-providers", // Route to fetch data
     type: "GET",
     success: function (data) {
-
         // Clear existing options
         $("#serviceProviders").empty();
 
         // Append default "Select a provider" option
-        $("#serviceProviders").append('<option value="">Select a provider</option>');
+        $("#serviceProviders").append(
+            '<option value="">Select a provider</option>'
+        );
 
         // Counter for providers with 'Import' in ServiceType
         let providersWithImport = 0;
@@ -1494,16 +1512,19 @@ $.ajax({
         // Loop through the data and populate the dropdown
         $.each(data, function (key, provider) {
             if (provider.ServiceType.includes("Import")) {
-                let isSelected = provider.Id === savedServiceProviderId ? "selected" : "";
+                let isSelected =
+                    provider.Id === savedServiceProviderId ? "selected" : "";
 
                 $("#serviceProviders").append(
                     '<option value="' +
-                    provider.Id +
-                    '" code="' +
-                    provider.Code +
-                    '" ' + isSelected + '>' +
-                    provider.Name +
-                    "</option>"
+                        provider.Id +
+                        '" code="' +
+                        provider.Code +
+                        '" ' +
+                        isSelected +
+                        ">" +
+                        provider.Name +
+                        "</option>"
                 );
                 providersWithImport++;
             }
@@ -1522,20 +1543,21 @@ $.ajax({
         // Set hidden input fields when a service provider is selected
         $("#serviceProviders").change(function () {
             let selectedProviderId = $(this).val(); // Get the selected provider ID
-            let selectedProviderCode = $(this).find("option:selected").attr("code"); // Get the provider code
+            let selectedProviderCode = $(this)
+                .find("option:selected")
+                .attr("code"); // Get the provider code
 
             // Set the hidden input fields
             $("#hiddenServiceProviderId").val(selectedProviderId);
             $("#hiddenServiceProviderCode").val(selectedProviderCode);
-
         });
     },
     error: function () {
         alert("Failed to retrieve service providers.");
-    }
+    },
 });
 
-let countryCode = $('#shipFromCountryCode').val();
+let countryCode = $("#shipFromCountryCode").val();
 //Get Ports
 $.ajax({
     url: "/default_port", // Route to fetch data
@@ -1545,156 +1567,154 @@ $.ajax({
     },
     success: function (data) {
         // console.log("Port:-", data);
-        if (data.status === 'success') {
+        if (data.status === "success") {
             // Populate input fields with response data
-            $('#shipFromPOLCode').val(data.port_code);
-            $('#shipFromPOL').val(data.port_name);
-            $('#shipFromPOLId').val(data.port_id);
+            $("#shipFromPOLCode").val(data.port_code);
+            $("#shipFromPOL").val(data.port_name);
+            $("#shipFromPOLId").val(data.port_id);
         } else {
             alert(data.message); // Show error message
         }
     },
     error: function () {
         alert("Failed to retrieve Default Port.");
-    }
+    },
 });
 
-//function get_fit_express_rates(data) {
+//  function get_fit_express_rates(data) {
+
+//    let serviceType = $("#serviceType").val();
+
+//     //Check if service type is "import", show the dropdown if true, hide otherwise
+
+//    if (serviceType.toLowerCase() === "import") {
+//        $("#serviceProviders").show();
+//        $("#serviceRates").hide();
+//     } else {
+//        $("#serviceProviders").hide(); // Hide the dropdown
+//    }
+
+//     return $.ajax({
+//         url: "/get-fitexpress-rates",
+//         type: "get",
+//         async: true,
+//         data: data,
+//         dataType: "json",
+//         beforeSend: function () {
+//             console.log("beforeSend: Showing loader");
+//             // Show the loader
+//             $("#loader").show();
+//         },
+//         success: function (response) {
+//             console.log("success: Hiding loader");
+//             // Hide the loader
+//             $("#loader").hide();
+
+//             if (response.Status === "Failed") {
+//                 swal({
+//                     title: response.Status,
+//                     text: response.Remark,
+//                     icon: "warning",
+//                     button: "Okay",
+//                 });
+//                 return false;
+//             } else {
+//                 let html = "";
+//                 $.each(response, function (index, provider) {
+//                     let providerDisplayName =
+//                         provider.ServiceProviderName +
+//                         " (" +
+//                         provider.ServiceClass +
+//                         ")";
+
+//                     html +=
+//                         '<div class="form-check d-flex align-items-center">';
+//                     html +=
+//                         '<input class="form-check-input" type="radio" name="spchangePreferredProviderCode" value="' +
+//                         provider.ServiceProviderCode +
+//                         "\" data-details='" +
+//                         JSON.stringify(provider) +
+//                         "' data-serviceclass=\"" +
+//                         provider.ServiceClass +
+//                         '" data-serviceproviderid="' +
+//                         provider.ServiceProviderID +
+//                         '">';
+
+//                     html +=
+//                         '<label class="form-check-label font-weight-500">' +
+//                         providerDisplayName +
+//                         "</label>";
+//                     html +=
+//                         '<div class="ml-auto">' +
+//                         provider.BaseCurr +
+//                         " " +
+//                         formatCurrency(provider.TotalPayable) + // Apply currency formatting
+//                         "</div>";
+//                     html += "</div>";
+//                 });
+//                 $("#service-providers").html(html);
+//                 $("#paymentTermsDisp").val(
+//                     $("#paymentTerms option:selected").text()
+//                 );
+//                 $("#accountNo").val($("#shippersAccountNumber").val());
+//                 $("#countryOfDestination").val(
+//                     $("#shipToCountryOrTerritory").val()
+//                 );
+
+//                 if ($("#hiddenServiceProviderId").length === 0) {
+//                     $("#service-providers").after(
+//                         '<input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID">'
+//                     );
+//                 }
+
+//                 if ($("#hiddenServiceProviderCode").length === 0) {
+//                     $("#service-providers").after(
+//                         '<input type="hidden" id="hiddenServiceProviderCode" name="ServiceProviderCode">'
+//                     );
+//                 }
+
+//                 $('input[name="spchangePreferredProviderCode"]').change(
+//                     function () {
+//                         let details = JSON.parse($(this).attr("data-details"));
+//                         let serviceClass = $(this)
+//                             .attr("data-serviceclass")
+//                             .toUpperCase();
+
+//                         let serviceProviderId =
+//                             $(this).data("serviceproviderid");
+//                         $("#hiddenServiceProviderId").val(serviceProviderId);
+
+//                         populateDetailsTable(details, serviceClass);
+
+//                         let serviceClassForPackage =
+//                             getServiceClass(serviceClass);
+//                         let serviceClassForDoc = getDocumentType(serviceClass);
+
+//                         packageSummary(serviceClass);
+
+//                         // Format TotalPayable with separators
+//                         $("#totalPayable").val(
+//                             formatCurrency(details.TotalPayable)
+//                         );
+//                     }
+//                 );
+//             }
+//         },
+//         complete: function () {
+//             console.log("complete: Hiding loader");
+//             // Ensure loader is hidden if success callback does not execute
+//             $("#loader").hide();
+//         },
+//         error: function (err) {
+//             console.log("error: Hiding loader");
+//             // Hide loader on error
+//             $("#loader").hide();
+//             console.error(err);
+//         },
+//     });
 
 
-   // let serviceType = $("#serviceType").val();
 
-
-    // Check if service type is "import", show the dropdown if true, hide otherwise
-   // if (serviceType.toLowerCase() === "import") {
-    //    $("#serviceProviders").show();
-    //    $("#serviceRates").hide();
-    //} else {
-   //     $("#serviceProviders").hide(); // Hide the dropdown
- //   }
-
-    // return $.ajax({
-    //     url: "/get-fitexpress-rates",
-    //     type: "get",
-    //     async: true,
-    //     data: data,
-    //     dataType: "json",
-    //     beforeSend: function () {
-    //         console.log("beforeSend: Showing loader");
-    //         // Show the loader
-    //         $("#loader").show();
-    //     },
-    //     success: function (response) {
-    //         console.log("success: Hiding loader");
-    //         // Hide the loader
-    //         $("#loader").hide();
-
-    //         if (response.Status === "Failed") {
-    //             swal({
-    //                 title: response.Status,
-    //                 text: response.Remark,
-    //                 icon: "warning",
-    //                 button: "Okay",
-    //             });
-    //             return false;
-    //         } else {
-    //             let html = "";
-    //             $.each(response, function (index, provider) {
-    //                 let providerDisplayName =
-    //                     provider.ServiceProviderName +
-    //                     " (" +
-    //                     provider.ServiceClass +
-    //                     ")";
-
-    //                 html +=
-    //                     '<div class="form-check d-flex align-items-center">';
-    //                 html +=
-    //                     '<input class="form-check-input" type="radio" name="spchangePreferredProviderCode" value="' +
-    //                     provider.ServiceProviderCode +
-    //                     "\" data-details='" +
-    //                     JSON.stringify(provider) +
-    //                     "' data-serviceclass=\"" +
-    //                     provider.ServiceClass +
-    //                     '" data-serviceproviderid="' +
-    //                     provider.ServiceProviderID +
-    //                     '">';
-
-    //                 html +=
-    //                     '<label class="form-check-label font-weight-500">' +
-    //                     providerDisplayName +
-    //                     "</label>";
-    //                 html +=
-    //                     '<div class="ml-auto">' +
-    //                     provider.BaseCurr +
-    //                     " " +
-    //                     formatCurrency(provider.TotalPayable) + // Apply currency formatting
-    //                     "</div>";
-    //                 html += "</div>";
-    //             });
-    //             $("#service-providers").html(html);
-    //             $("#paymentTermsDisp").val(
-    //                 $("#paymentTerms option:selected").text()
-    //             );
-    //             $("#accountNo").val($("#shippersAccountNumber").val());
-    //             $("#countryOfDestination").val(
-    //                 $("#shipToCountryOrTerritory").val()
-    //             );
-
-    //             if ($("#hiddenServiceProviderId").length === 0) {
-    //                 $("#service-providers").after(
-    //                     '<input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID">'
-    //                 );
-    //             }
-
-    //             if ($("#hiddenServiceProviderCode").length === 0) {
-    //                 $("#service-providers").after(
-    //                     '<input type="hidden" id="hiddenServiceProviderCode" name="ServiceProviderCode">'
-    //                 );
-    //             }
-
-    //             $('input[name="spchangePreferredProviderCode"]').change(
-    //                 function () {
-    //                     let details = JSON.parse($(this).attr("data-details"));
-    //                     let serviceClass = $(this)
-    //                         .attr("data-serviceclass")
-    //                         .toUpperCase();
-
-    //                     let serviceProviderId =
-    //                         $(this).data("serviceproviderid");
-    //                     $("#hiddenServiceProviderId").val(serviceProviderId);
-
-    //                     populateDetailsTable(details, serviceClass);
-
-    //                     let serviceClassForPackage =
-    //                         getServiceClass(serviceClass);
-    //                     let serviceClassForDoc = getDocumentType(serviceClass);
-
-    //                     packageSummary(serviceClass);
-
-    //                     // Format TotalPayable with separators
-    //                     $("#totalPayable").val(
-    //                         formatCurrency(details.TotalPayable)
-    //                     );
-    //                 }
-    //             );
-    //         }
-    //     },
-    //     complete: function () {
-    //         console.log("complete: Hiding loader");
-    //         // Ensure loader is hidden if success callback does not execute
-    //         $("#loader").hide();
-    //     },
-    //     error: function (err) {
-    //         console.log("error: Hiding loader");
-    //         // Hide loader on error
-    //         $("#loader").hide();
-    //         console.error(err);
-    //     },
-    // });
-
-
-
-// Utility function to format currency with commas
 
 function get_fit_express_rates(data) {
     console.log("get_fit_express_rates: Function called with data:", data);
@@ -1704,7 +1724,9 @@ function get_fit_express_rates(data) {
 
     // Check if service type is "import", show the dropdown if true, hide otherwise
     if (serviceType.toLowerCase() === "import") {
-        console.log("get_fit_express_rates: Showing #serviceProviders dropdown");
+        console.log(
+            "get_fit_express_rates: Showing #serviceProviders dropdown"
+        );
         $("#serviceProviders").show();
         $("#serviceRates").hide();
     } else {
@@ -1718,7 +1740,9 @@ function get_fit_express_rates(data) {
         return;
     }
 
-    console.log("get_fit_express_rates: Initiating AJAX call to /get-fitexpress-rates");
+    console.log(
+        "get_fit_express_rates: Initiating AJAX call to /get-fitexpress-rates"
+    );
     return $.ajax({
         url: "/get-fitexpress-rates",
         type: "get",
@@ -1730,19 +1754,25 @@ function get_fit_express_rates(data) {
             console.log("beforeSend: AJAX settings:", {
                 url: settings.url,
                 type: settings.type,
-                data: settings.data
+                data: settings.data,
             });
             console.log("beforeSend: Showing loader");
             $("#loader").show();
         },
         success: function (response) {
             console.log("success: Response:", response);
-            console.log("success: Number of providers:", response.length || (response.Status ? 0 : "N/A"));
+            console.log(
+                "success: Number of providers:",
+                response.length || (response.Status ? 0 : "N/A")
+            );
             console.log("success: Hiding loader");
             $("#loader").hide();
 
             if (response.Status === "Failed") {
-                console.log("success: Failed response with remark:", response.Remark);
+                console.log(
+                    "success: Failed response with remark:",
+                    response.Remark
+                );
                 swal({
                     title: response.Status,
                     text: response.Remark,
@@ -1785,28 +1815,44 @@ function get_fit_express_rates(data) {
                         "</div>";
                     html += "</div>";
                 });
-                console.log("success: Generated HTML for #service-providers:", html);
+                console.log(
+                    "success: Generated HTML for #service-providers:",
+                    html
+                );
                 $("#service-providers").html(html);
                 $("#paymentTermsDisp").val(
                     $("#paymentTerms option:selected").text()
                 );
-                console.log("success: Set #paymentTermsDisp to:", $("#paymentTermsDisp").val());
+                console.log(
+                    "success: Set #paymentTermsDisp to:",
+                    $("#paymentTermsDisp").val()
+                );
                 $("#accountNo").val($("#shippersAccountNumber").val());
-                console.log("success: Set #accountNo to:", $("#accountNo").val());
+                console.log(
+                    "success: Set #accountNo to:",
+                    $("#accountNo").val()
+                );
                 $("#countryOfDestination").val(
                     $("#shipToCountryOrTerritory").val()
                 );
-                console.log("success: Set #countryOfDestination to:", $("#countryOfDestination").val());
+                console.log(
+                    "success: Set #countryOfDestination to:",
+                    $("#countryOfDestination").val()
+                );
 
                 if ($("#hiddenServiceProviderId").length === 0) {
-                    console.log("success: Adding hidden input #hiddenServiceProviderId");
+                    console.log(
+                        "success: Adding hidden input #hiddenServiceProviderId"
+                    );
                     $("#service-providers").after(
                         '<input type="hidden" id="hiddenServiceProviderId" name="ServiceProviderID">'
                     );
                 }
 
                 if ($("#hiddenServiceProviderCode").length === 0) {
-                    console.log("success: Adding hidden input #hiddenServiceProviderCode");
+                    console.log(
+                        "success: Adding hidden input #hiddenServiceProviderCode"
+                    );
                     $("#service-providers").after(
                         '<input type="hidden" id="hiddenServiceProviderCode" name="ServiceProviderCode">'
                     );
@@ -1818,21 +1864,38 @@ function get_fit_express_rates(data) {
                         let serviceClass = $(this)
                             .attr("data-serviceclass")
                             .toUpperCase();
-                        let serviceProviderId = $(this).data("serviceproviderid");
-                        console.log("change: Selected provider details:", details);
+                        let serviceProviderId =
+                            $(this).data("serviceproviderid");
+                        console.log(
+                            "change: Selected provider details:",
+                            details
+                        );
                         console.log("change: Service class:", serviceClass);
-                        console.log("change: Service provider ID:", serviceProviderId);
+                        console.log(
+                            "change: Service provider ID:",
+                            serviceProviderId
+                        );
 
                         $("#hiddenServiceProviderId").val(serviceProviderId);
-                        console.log("change: Set #hiddenServiceProviderId to:", serviceProviderId);
+                        console.log(
+                            "change: Set #hiddenServiceProviderId to:",
+                            serviceProviderId
+                        );
 
                         populateDetailsTable(details, serviceClass);
                         console.log("change: Populated details table");
 
-                        let serviceClassForPackage = getServiceClass(serviceClass);
+                        let serviceClassForPackage =
+                            getServiceClass(serviceClass);
                         let serviceClassForDoc = getDocumentType(serviceClass);
-                        console.log("change: Service class for package:", serviceClassForPackage);
-                        console.log("change: Service class for document:", serviceClassForDoc);
+                        console.log(
+                            "change: Service class for package:",
+                            serviceClassForPackage
+                        );
+                        console.log(
+                            "change: Service class for document:",
+                            serviceClassForDoc
+                        );
 
                         packageSummary(serviceClass);
                         console.log("change: Updated package summary");
@@ -1840,7 +1903,10 @@ function get_fit_express_rates(data) {
                         $("#totalPayable").val(
                             formatCurrency(details.TotalPayable)
                         );
-                        console.log("change: Set #totalPayable to:", $("#totalPayable").val());
+                        console.log(
+                            "change: Set #totalPayable to:",
+                            $("#totalPayable").val()
+                        );
                     }
                 );
             }
@@ -1854,7 +1920,7 @@ function get_fit_express_rates(data) {
                 status: jqXHR.status,
                 statusText: textStatus,
                 responseText: jqXHR.responseText,
-                errorThrown: errorThrown
+                errorThrown: errorThrown,
             });
             console.log("error: Hiding loader");
             $("#loader").hide();
@@ -1862,9 +1928,7 @@ function get_fit_express_rates(data) {
     });
 }
 
-
-
-
+// Utility function to format currency with commas
 function formatCurrency(value) {
     if (value === undefined || value === null || isNaN(value)) {
         return "0";
@@ -1877,7 +1941,7 @@ function formatCurrency(value) {
 
 // Function to populate details table
 function populateDetailsTable(details, serviceClass) {
-    console.log("Details:-",details);
+    console.log("Details:-", details);
 
     $(".freightTblDisp").text(formatCurrency(details.FRTBe));
     $(".fscTblDisp").text(formatCurrency(details.FSCBe));
@@ -1901,7 +1965,6 @@ function populateDetailsTable(details, serviceClass) {
     $(".holdingChgQty").text(formatCurrency(details.HldChgQty));
     $(".holdingChgRate").text(formatCurrency(details.HldChgRate));
     $(".holdingChgBase").text(formatCurrency(details.HldChgBase));
-
 
     // Initialize Hidden inputs
     $("#totalPayable").val(details.TotalPayable);
@@ -2151,7 +2214,11 @@ function validateStepOne(step = null, isEditMode = false) {
         if (shipFromAddressLineOneVal.val().length > 35) {
             validation = false;
             shipFromAddressLineOneVal.addClass("is-invalid");
-            notice("Alert", "Ship From Address Should not be more than 35 characters.", "warning");
+            notice(
+                "Alert",
+                "Ship From Address Should not be more than 35 characters.",
+                "warning"
+            );
         }
         shipFromAddressLineOneVal.removeClass("is-invalid");
     }
@@ -2166,8 +2233,12 @@ function validateStepOne(step = null, isEditMode = false) {
 
     /* Ship from province/state validation */
     let attr = shipFromProvinceStateVal.attr("required");
-    if ((shipFromProvinceStateVal.val() == "" || shipFromProvinceStateVal.val() == null) &&
-        typeof attr !== "undefined" && attr !== false) {
+    if (
+        (shipFromProvinceStateVal.val() == "" ||
+            shipFromProvinceStateVal.val() == null) &&
+        typeof attr !== "undefined" &&
+        attr !== false
+    ) {
         validation = false;
         shipFromProvinceStateVal.addClass("is-invalid");
     } else {
@@ -2176,7 +2247,11 @@ function validateStepOne(step = null, isEditMode = false) {
 
     /* Ship from postal or state code validation */
     let attrCode = shipFromPostalZipCodeVal.attr("required");
-    if (shipFromPostalZipCodeVal.val() == "" && typeof attrCode !== "undefined" && attrCode !== false) {
+    if (
+        shipFromPostalZipCodeVal.val() == "" &&
+        typeof attrCode !== "undefined" &&
+        attrCode !== false
+    ) {
         validation = false;
         shipFromPostalZipCodeVal.addClass("is-invalid");
     } else {
@@ -2206,15 +2281,15 @@ function notice(title, message, type) {
 }
 
 // Initialize autocomplete for #shipFromPOL
-$('#shipFromPOL').autocomplete({
+$("#shipFromPOL").autocomplete({
     source: function (request, response) {
         // Dynamically get the latest shipFromCountryCode value each time a request is made
         const shipFromCountryCode = $("#shipFromCountryCode").val();
 
         // Perform AJAX request
         $.ajax({
-            url: '/get-pol-pod/air',
-            dataType: 'json',
+            url: "/get-pol-pod/air",
+            dataType: "json",
             data: {
                 query: request.term,
                 includeCountry: 1,
@@ -2225,7 +2300,7 @@ $('#shipFromPOL').autocomplete({
             },
             error: function (xhr, status, error) {
                 console.error(error);
-            }
+            },
         });
     },
     minLength: 1, // Minimum input length before triggering the request
@@ -2233,36 +2308,36 @@ $('#shipFromPOL').autocomplete({
         // console.log("Selected Location:", ui.item); // Handle the selected item
 
         // Set hidden input values based on the selected item
-        $('#shipFromPOLCode').val(ui.item.code);
-        $('#shipFromPOLId').val(ui.item.id);
-    }
+        $("#shipFromPOLCode").val(ui.item.code);
+        $("#shipFromPOLId").val(ui.item.id);
+    },
 });
 
 //Currrency input Initialization
-$('#currency-input').autocomplete({
+$("#currency-input").autocomplete({
     source: function (request, response) {
         $.ajax({
-            url: '/currency-autocomplete',
-            type: 'GET',
+            url: "/currency-autocomplete",
+            type: "GET",
             data: { filter: request.term },
             success: function (data) {
-                response(data);  // Pass the data array to the autocomplete response
+                response(data); // Pass the data array to the autocomplete response
             },
             error: function () {
                 console.log("Error fetching data.");
-            }
+            },
         });
     },
     minLength: 1, // Minimum characters before search
     select: function (event, ui) {
         // Handle selection of a suggestion if needed
         console.log("Selected: " + ui.item.label);
-        $('#declaredValueForCarriageCurr').val(ui.item.value);
-    }
+        $("#declaredValueForCarriageCurr").val(ui.item.value);
+    },
 });
 // Initialize visible input with hidden value
-const initialValue = $('#declaredValueForCarriageCurr').val();
-$('#currency-input').val(initialValue);
+const initialValue = $("#declaredValueForCarriageCurr").val();
+$("#currency-input").val(initialValue);
 
 /*Validate step two */
 function validateStepTwo(step = null) {
@@ -2641,7 +2716,7 @@ $("#packageWeight").on("change", function () {
 /* Initialize the step Content event*/
 $("#smartwizard").on(
     "stepContent",
-    function (e, anchorObject, stepIndex, stepDirection) { }
+    function (e, anchorObject, stepIndex, stepDirection) {}
 );
 /* console.log($('#shipFromCountryOrTerritory option:selected').prop('code'));*/
 
@@ -2741,35 +2816,33 @@ $("#shipToProvinceState").autocomplete({
     },
 });
 
-$('#shipToPOD').autocomplete({
+$("#shipToPOD").autocomplete({
     source: function (request, response) {
         // Dynamically get the latest shipToCountryCode value each time a request is made
         const shipToCountryCode = $("#shipToCountryCode").val();
 
         $.ajax({
-            url: '/get-pol-pod/air',
-            dataType: 'json',
+            url: "/get-pol-pod/air",
+            dataType: "json",
             data: {
                 query: request.term,
                 includeCountry: 1,
                 includeCode: shipToCountryCode,
             },
             success: function (data) {
-
                 response(data);
             },
             error: function (xhr, status, error) {
                 console.error("AJAX error:", error);
-            }
+            },
         });
     },
     minLength: 1, // Minimum input length before triggering the request
     select: function (event, ui) {
-
         // Set hidden input values based on the selected item
-        $('#shipToPODCode').val(ui.item.code);
-        $('#shipToPODId').val(ui.item.id);
-    }
+        $("#shipToPODCode").val(ui.item.code);
+        $("#shipToPODId").val(ui.item.id);
+    },
 });
 
 /*  $("#shipToCity").autocomplete({
@@ -2944,10 +3017,10 @@ $("#shippersAccountNumber")
         },
     })
     .autocomplete("instance")._renderItem = function (ul, item) {
-        return $("<li>")
-            .append("<div>" + item.Code + " - " + item.Name + "</div>")
-            .appendTo(ul);
-    };
+    return $("<li>")
+        .append("<div>" + item.Code + " - " + item.Name + "</div>")
+        .appendTo(ul);
+};
 
 /*set currency*/
 $("#currency").val($("#declaredValueForCarriageCurr").val());
@@ -3013,7 +3086,6 @@ const dateInput = document.getElementById("submitionDate");
 // Get today's date
 const today = new Date();
 today.setHours(0, 0, 0, 0); // Clear time portion
-
 
 // Calculate the min and max date strings
 const maxDate = today.toISOString().split("T")[0]; // today
