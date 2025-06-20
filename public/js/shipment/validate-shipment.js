@@ -1943,34 +1943,219 @@ function formatCurrency(value) {
 function populateDetailsTable(details, serviceClass) {
     console.log("Details:-", details);
 
+    // Always update these display fields
     $(".freightTblDisp").text(formatCurrency(details.FRTBe));
     $(".fscTblDisp").text(formatCurrency(details.FSCBe));
-
-    $(".surchargeTblDisp").text(formatCurrency(details.Surcharge));
-    $(".insuranceVal").text(formatCurrency(details.INS));
-
-    $(".vatTblDisp").text(formatCurrency(details.VATBe));
-    $(".subTotalTblDisp").text(formatCurrency(details.SubTotal));
-    $(".totalPayableTblDisp").text(formatCurrency(details.Total));
-
-    $(".roundTblDisp").text(formatCurrency(details.RoundOff));
-    $(".totalAmntroundTblDisp").text(formatCurrency(details.TotalPayable));
-    $("#freight").text(formatCurrency(details.FRTBe));
-    $("#freight_base").text(formatCurrency(details.FRTBe));
-    $("#fsc").text(formatCurrency(details.FSCBe));
     $(".surchargeTblDisp").text(formatCurrency(details.SurChgBase));
     $(".surchargeQty").text(formatCurrency(details.SurChgQty));
     $(".surchargeRate").text(formatCurrency(details.SurChgRate));
-
+    $(".insuranceVal").text(formatCurrency(details.INS));
     $(".holdingChgQty").text(formatCurrency(details.HldChgQty));
     $(".holdingChgRate").text(formatCurrency(details.HldChgRate));
     $(".holdingChgBase").text(formatCurrency(details.HldChgBase));
 
-    // Initialize Hidden inputs
-    $("#totalPayable").val(details.TotalPayable);
-    $("#roundAmnt").val(details.RoundOff);
-    $("#vat").val(details.VAT);
-    $("#subTotal").val(details.SubTotal);
+    // Update original values with backend data
+    originalSubTotal = parseFloat(details.SubTotal) || 0.00;
+    originalVat = parseFloat(details.VATBe) || 0.00;
+    originalTotal = parseFloat(details.Total) || 0.00;
+    originalRoundedTotal = parseFloat(details.TotalPayable) || 0.00;
+
+    console.log("✅ Updated original values from backend:", {
+        originalSubTotal,
+        originalVat,
+        originalTotal,
+        originalRoundedTotal,
+    });
+
+    // Update fields that are not discount-sensitive
+    $("#freight").text(formatCurrency(details.FRTBe));
+    $("#freight_base").text(formatCurrency(details.FRTBe));
+    $("#fsc").text(formatCurrency(details.FSCBe));
+    $("#fsc").val(details.FSCBe);
+    $("#fsc_rates").val(details.FSCRate);
+    $("#netAmountPayable").val(details.TotalPayable);
+    $("#freight").val(details.FRT);
+    $("#freight_base").val(details.FRTBe);
+    $("#frt_qty").val(details.FrtQty);
+    $("#frt_rates").val(details.FRTRate);
+    $("#insurance").val(details.INSBe);
+    $("#insurance_rates").val(details.INSRate);
+    $("#insurance_qty").val(details.INSQty);
+    $("#chgWeightDisp").val($("#totalPackageWeight").text());
+    $("#ServiceLevel").val(serviceClass);
+    $("#currency").val(details.ChargCurr);
+
+    // If discount is active, reapply it; otherwise, update totals
+    if ($('#applyDiscount').is(':checked')) {
+        console.log("✅ Discount is active, reapplying discount...");
+        applyDiscount();
+    } else {
+        console.log("✅ No discount active, updating totals with backend values");
+        $(".vatTblDisp").text(formatCurrency(details.VATBe));
+        $(".subTotalTblDisp").text(formatCurrency(details.SubTotal));
+        $(".totalPayableTblDisp").text(formatCurrency(details.Total));
+        $(".roundTblDisp").text(formatCurrency(details.RoundOff));
+        $(".totalAmntroundTblDisp").text(formatCurrency(details.TotalPayable));
+
+        $("#totalPayable").val(details.TotalPayable);
+        $("#roundAmnt").val(details.RoundOff);
+        $("#vat").val(details.VAT);
+        $("#subTotal").val(details.SubTotal);
+    }
+}
+// === GLOBAL VARIABLES ===
+let originalSubTotal = 0.00;
+let originalVat = 0.00;
+let originalTotal = 0.00;
+let originalRoundedTotal = 0.00;
+
+// === DISCOUNT SCRIPT ===
+$(document).ready(function () {
+    // Hide discount section initially
+    $('#discountOptions').hide();
+
+    // Toggle discount form
+    $('#applyDiscount').on('change', function () {
+        const isChecked = $(this).is(':checked');
+        $('#discountOptions').toggle(isChecked);
+
+        if (isChecked) {
+            $('#discountType').val('flat');
+            $('#discountValue').val('');
+            $('.discountAmount').text('0.00');
+            $('#hiddenDiscountType').val('flat');
+            $('#hiddenDiscountValue').val('0.00');
+            $('#discountAmount').val('0.00');
+            applyDiscount();
+        } else {
+            resetToOriginalValues();
+        }
+    });
+
+    $('#discountType, #discountValue').on('input change', function () {
+        if ($('#applyDiscount').is(':checked')) {
+            applyDiscount();
+        }
+    });
+});
+
+function applyDiscount() {
+    const discountType = $('#discountType').val();
+    const discountValue = parseFloat($('#discountValue').val()) || 0;
+
+    let discountAmount = 0;
+    if (originalSubTotal === 0) {
+        console.log("⚠️ Original subtotal is 0, setting discount to 0");
+        discountAmount = 0;
+    } else if (discountType === 'flat') {
+        discountAmount = discountValue;
+    } else if (discountType === 'percentage') {
+        discountAmount = (discountValue / 100) * originalSubTotal;
+    }
+
+    discountAmount = Math.min(discountAmount, originalSubTotal);
+    const newSubTotal = originalSubTotal - discountAmount;
+    const vatAmount = originalSubTotal ? (originalVat / originalSubTotal) * newSubTotal : 0;
+    const newTotal = newSubTotal + vatAmount;
+    const newRounded = Math.round(newTotal);
+
+    // Update display
+    $('.discountAmount').text(formatCurrency(discountAmount));
+    $('.subTotalTblDisp').text(formatCurrency(newSubTotal));
+    $('.vatTblDisp').text(formatCurrency(vatAmount));
+    $('.totalPayableTblDisp').text(formatCurrency(newTotal));
+    $('.totalAmntroundTblDisp').text(formatCurrency(newRounded));
+
+    // Update hidden inputs
+    $('#subTotal').val(newSubTotal.toFixed(2));
+    $('#vat').val(vatAmount.toFixed(2));
+    $('#totalPayable').val(newTotal.toFixed(2));
+    $('#roundAmnt').val(newRounded.toFixed(2));
+    $('#discountAmount').val(discountAmount.toFixed(2));
+    $('#hiddenDiscountType').val(discountType);
+    $('#hiddenDiscountValue').val(discountValue.toFixed(2));
+
+    console.log("✅ Discount applied before VAT:", {
+        discountType,
+        discountValue,
+        discountAmount,
+        newSubTotal,
+        vatAmount,
+        newTotal,
+        newRounded,
+    });
+}
+
+function resetToOriginalValues() {
+    $('.subTotalTblDisp').text(originalSubTotal.toFixed(2));
+    $('.vatTblDisp').text(originalVat.toFixed(2));
+    $('.totalPayableTblDisp').text(originalTotal.toFixed(2));
+    $('.totalAmntroundTblDisp').text(originalRoundedTotal.toFixed(2));
+    $('.discountAmount').text('0.00');
+
+    $('#subTotal').val(originalSubTotal.toFixed(2));
+    $('#vat').val(originalVat.toFixed(2));
+    $('#totalPayable').val(originalTotal.toFixed(2));
+    $('#roundAmnt').val(originalRoundedTotal.toFixed(2));
+    $('#discountAmount').val('0.00');
+    $('#hiddenDiscountType').val('');
+    $('#hiddenDiscountValue').val('0.00');
+
+    console.log("🔁 Reset to original values:", {
+        originalSubTotal,
+        originalVat,
+        originalTotal,
+        originalRoundedTotal
+    });
+}
+
+// === DETAILS POPULATION SCRIPT ===
+function populateDetailsTable(details, serviceClass) {
+    console.log("Details:-", details);
+
+    // Always update these display fields
+    $(".freightTblDisp").text(formatCurrency(details.FRTBe));
+    $(".fscTblDisp").text(formatCurrency(details.FSCBe));
+    $(".surchargeTblDisp").text(formatCurrency(details.SurChgBase));
+    $(".surchargeQty").text(formatCurrency(details.SurChgQty));
+    $(".surchargeRate").text(formatCurrency(details.SurChgRate));
+    $(".insuranceVal").text(formatCurrency(details.INS));
+    $(".holdingChgQty").text(formatCurrency(details.HldChgQty));
+    $(".holdingChgRate").text(formatCurrency(details.HldChgRate));
+    $(".holdingChgBase").text(formatCurrency(details.HldChgBase));
+
+    if (!$('#applyDiscount').is(':checked')) {
+        $(".vatTblDisp").text(formatCurrency(details.VATBe));
+        $(".subTotalTblDisp").text(formatCurrency(details.SubTotal));
+        $(".totalPayableTblDisp").text(formatCurrency(details.Total));
+        $(".roundTblDisp").text(formatCurrency(details.RoundOff));
+        $(".totalAmntroundTblDisp").text(formatCurrency(details.TotalPayable));
+
+        $("#totalPayable").val(details.TotalPayable);
+        $("#roundAmnt").val(details.RoundOff);
+        $("#vat").val(details.VAT);
+        $("#subTotal").val(details.SubTotal);
+
+        // Store original values
+        originalSubTotal = parseFloat(details.SubTotal) || 0.00;
+        originalVat = parseFloat(details.VATBe) || 0.00;
+        originalTotal = parseFloat(details.Total) || 0.00;
+        originalRoundedTotal = parseFloat(details.TotalPayable) || 0.00;
+
+        console.log("✅ Captured original values from backend:", {
+            originalSubTotal,
+            originalVat,
+            originalTotal,
+            originalRoundedTotal
+        });
+    } else {
+        console.log("⏩ Skipping overwrite of totals – discount is active");
+    }
+
+    // Safe updates
+    $("#freight").text(formatCurrency(details.FRTBe));
+    $("#freight_base").text(formatCurrency(details.FRTBe));
+    $("#fsc").text(formatCurrency(details.FSCBe));
     $("#fsc").val(details.FSCBe);
     $("#fsc_rates").val(details.FSCRate);
     $("#netAmountPayable").val(details.TotalPayable);
@@ -1985,6 +2170,16 @@ function populateDetailsTable(details, serviceClass) {
     $("#ServiceLevel").val(serviceClass);
     $("#currency").val(details.ChargCurr);
 }
+
+// === Helper ===
+function formatCurrency(value) {
+    return parseFloat(value || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+
 
 /* Initialize the showStep event*/
 $("#smartwizard").on(

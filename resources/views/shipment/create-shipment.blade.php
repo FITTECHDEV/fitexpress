@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1060,9 +1060,7 @@
                         <input type="hidden" name="serviceType" id="serviceType" class="form-control form-control-sm"
                             value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
                         {{-- Didcount inputs --}}
-                        <input type="hidden" name="discountAmount" id="discountAmount" value="0.00">
-                        <input type="hidden" name="discountType" id="hiddenDiscountType" value="">
-                        <input type="hidden" name="discountValue" id="hiddenDiscountValue" value="0.00">
+
 
                         <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm" readonly>
                         <input type="hidden" name="packageId" id="packageId" class="form-control form-control-sm" readonly>
@@ -1109,6 +1107,10 @@
                             id="totalPayable" readonly>
                         <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt"
                             id="roundAmnt" readonly>
+
+                        <input type="hidden" name="discountAmount" id="discountAmount" value="0.00">
+                        <input type="hidden" name="discountType" id="hiddenDiscountType" value="">
+                        <input type="hidden" name="discountValue" id="hiddenDiscountValue" value="0.00">
 
                         {{-- transactionamount, netpayable --}}
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
@@ -1423,6 +1425,7 @@
             </div>
         </form>
     @endsection
+
 @section('styles')
     <style>
         .freight th {
@@ -1457,6 +1460,7 @@
                 document.getElementById('shipFromCountryCode').value = countryCode;
             });
         </script> --}}
+
     <script>
         window.user_shipping_account = `{{ Auth::user()->userProfile->ShippingAccount }}`;
         window.user_account_type = `{{ Auth::user()->userProfile->AccountType }}`;
@@ -1470,6 +1474,123 @@
     <script src="{{ asset('js/shipment/jquery.number.min.js') }}"></script>
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
     <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
+
+    {{-- <script>
+        let originalSubTotal = 0.00;
+            let originalVat = 0.00;
+            let originalTotal = 0.00;
+            let originalRoundedTotal = 0.00;
+
+        $(document).ready(function() {
+
+            // Capture initial values from hidden input and DOM
+            function captureOriginalTotals() {
+                const totalVal = $('#totalPayable').val().replace(/,/g, '') || "0";
+                const roundedVal = $('#roundAmnt').val().replace(/,/g, '') || "0";
+
+                originalTotal = parseFloat(totalVal);
+                originalRounded = parseFloat(roundedVal);
+
+                console.log('Captured totals:', {
+                    originalTotal,
+                    originalRounded
+                });
+            }
+
+            // Call on load and delay once for async content
+            captureOriginalTotals();
+            setTimeout(captureOriginalTotals, 1000);
+
+            // Show/hide discount UI
+            $('#applyDiscount').on('change', function() {
+                const checked = $(this).is(':checked');
+                $('#discountOptions').toggle(checked);
+
+                if (checked) {
+                    $('#discountType').val('flat');
+                    $('#discountValue').val('');
+                    applyDiscount();
+                } else {
+                    resetTotals();
+                }
+            });
+
+            // Recalculate on input
+            $('#discountType, #discountValue').on('input change', function() {
+                if ($('#applyDiscount').is(':checked')) {
+                    applyDiscount();
+                }
+            });
+
+            // Apply discount logic
+            function applyDiscount() {
+                const discountType = $('#discountType').val();
+                const discountValue = parseFloat($('#discountValue').val()) || 0;
+
+                let discountAmount = 0;
+
+                if (discountType === 'flat') {
+                    discountAmount = discountValue;
+                } else if (discountType === 'percentage') {
+                    discountAmount = (discountValue / 100) * originalTotal;
+                }
+
+                // Cap at original total
+                discountAmount = Math.min(discountAmount, originalTotal);
+                const newTotal = originalTotal - discountAmount;
+                const newRounded = Math.round(newTotal);
+
+                // Display
+                $('.discountAmount').text(discountAmount.toFixed(2));
+                $('.totalPayableTblDisp').text(newTotal.toLocaleString(undefined, {
+                    minimumFractionDigits: 2
+                }));
+                $('.totalAmntroundTblDisp').text(newRounded.toLocaleString());
+
+                // Hidden inputs
+                $('#totalPayable').val(newTotal.toFixed(2));
+                $('#roundAmnt').val(newRounded.toFixed(2));
+                $('#discountAmount').val(discountAmount.toFixed(2));
+                $('#hiddenDiscountType').val(discountType);
+                $('#hiddenDiscountValue').val(discountValue.toFixed(2));
+
+                console.log('Discount applied:', {
+                    discountType,
+                    discountValue,
+                    discountAmount,
+                    newTotal,
+                    newRounded
+                });
+            }
+
+            // Reset totals
+            function resetTotals() {
+                $('.discountAmount').text('0.00');
+                $('.totalPayableTblDisp').text(originalTotal.toLocaleString(undefined, {
+                    minimumFractionDigits: 2
+                }));
+                $('.totalAmntroundTblDisp').text(originalRounded.toLocaleString());
+
+                $('#totalPayable').val(originalTotal.toFixed(2));
+                $('#roundAmnt').val(originalRounded.toFixed(2));
+                $('#discountAmount').val('0.00');
+                $('#hiddenDiscountType').val('');
+                $('#hiddenDiscountValue').val('0.00');
+
+                console.log('Reset to original:', {
+                    originalTotal,
+                    originalRounded
+                });
+            }
+        });
+    </script> --}}
+
+
+
+
+
+
+
     <script>
         let oldPackages = {!! json_encode(old('packages') ?? []) !!};
         let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
@@ -1931,61 +2052,61 @@
         $(".tab-content").css("overflow", "visible"); /**/
         $("#step-3").css("overflow", "visible"); /**/
     </script>
-<script>
-$(document).ready(function () {
-    // Initialize discount options as hidden
-    $('#discountOptions').hide();
+    <script>
+        $(document).ready(function() {
+            // Initialize discount options as hidden
+            $('#discountOptions').hide();
 
-    // Toggle discount options visibility
-    $('#applyDiscount').on('change', function () {
-        const isChecked = $(this).is(':checked');
-        $('#discountOptions').toggle(isChecked);
-        if (isChecked) {
-            $('#discountType').val('flat');
-            $('#hiddenDiscountType').val('flat');
-            $('#discountValue').val('');
-            $('#hiddenDiscountValue').val('0.00');
-            $('#discountAmount').val('0.00');
-            $('.discountAmount').text('0.00');
-        } else {
-            $('#discountType').val('');
-            $('#hiddenDiscountType').val('');
-            $('#discountValue').val('');
-            $('#hiddenDiscountValue').val('0.00');
-            $('#discountAmount').val('0.00');
-            $('.discountAmount').text('0.00');
-        }
-    });
+            // Toggle discount options visibility
+            $('#applyDiscount').on('change', function() {
+                const isChecked = $(this).is(':checked');
+                $('#discountOptions').toggle(isChecked);
+                if (isChecked) {
+                    $('#discountType').val('flat');
+                    $('#hiddenDiscountType').val('flat');
+                    $('#discountValue').val('');
+                    $('#hiddenDiscountValue').val('0.00');
+                    $('#discountAmount').val('0.00');
+                    $('.discountAmount').text('0.00');
+                } else {
+                    $('#discountType').val('');
+                    $('#hiddenDiscountType').val('');
+                    $('#discountValue').val('');
+                    $('#hiddenDiscountValue').val('0.00');
+                    $('#discountAmount').val('0.00');
+                    $('.discountAmount').text('0.00');
+                }
+            });
 
-    // Update discount data on type/value change
-    $('#discountType, #discountValue').on('change input', function () {
-        if ($('#applyDiscount').is(':checked')) {
-            const discountType = $('#discountType').val();
-            const discountValue = parseFloat($('#discountValue').val()) || 0.00;
-            const subTotal = parseFloat($('#subTotal').val()) || 0.00;
-            let discountAmount = 0.00;
+            // // Update discount data on type/value change
+            // $('#discountType, #discountValue').on('change input', function() {
+            //     if ($('#applyDiscount').is(':checked')) {
+            //         const discountType = $('#discountType').val();
+            //         const discountValue = parseFloat($('#discountValue').val()) || 0.00;
+            //         const subTotal = parseFloat($('#subTotal').val()) || 0.00;
+            //         let discountAmount = 0.00;
 
-            // Calculate discountAmount client-side
-            if (discountType === 'flat') {
-                discountAmount = discountValue;
-            } else if (discountType === 'percentage') {
-                discountAmount = (discountValue / 100) * subTotal;
-            }
+            //         // Calculate discountAmount client-side
+            //         if (discountType === 'flat') {
+            //             discountAmount = discountValue;
+            //         } else if (discountType === 'percentage') {
+            //             discountAmount = (discountValue / 100) * subTotal;
+            //         }
 
-            // Cap discount at subTotal
-            if (discountAmount > subTotal) {
-            // Update hidden inputs and UI
-            $('#hiddenDiscountType').val(discountType);
-            $('#hiddenDiscountValue').val(discountValue.toFixed(2));
-            $('#discountAmount').val(discountAmount.toFixed(2));
-                discountAmount = subTotal;
-                $('#discountValue').val(discountType === 'flat' ? subTotal : 100);
-            }
+            //         // Cap discount at subTotal
+            //         if (discountAmount > subTotal) {
+            //             // Update hidden inputs and UI
+            //             $('#hiddenDiscountType').val(discountType);
+            //             $('#hiddenDiscountValue').val(discountValue.toFixed(2));
+            //             $('#discountAmount').val(discountAmount.toFixed(2));
+            //             discountAmount = subTotal;
+            //             $('#discountValue').val(discountType === 'flat' ? subTotal : 100);
+            //         }
 
-            $('.discountAmount').text(discountAmount.toFixed(2));
-        }
-    });
-});
-</script>
+            //         $('.discountAmount').text(discountAmount.toFixed(2));
+            //     }
+            // });
+        });
+    </script>
 
 @endsection

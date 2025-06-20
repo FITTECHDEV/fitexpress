@@ -27,7 +27,7 @@
                                             id="shipFromCountryCode">
                                             <option value="" selected disabled>Select From Country</option>
                                             @forelse ($countries as $country)
-                                                {{-- <!-- $country->CountCode --> --}}
+
                                                 <option value="{{ $country->CountCode }}"
                                                     @if (old('shipFromCountryCode', $country->CountCode) == 'KE') selected @endif>
                                                     {{ $country->CountryName }}</option>
@@ -544,7 +544,7 @@
             });
 
             $('#shareQuote').on('click', function() {
-              
+
                 if (!data.totCharge || !data.orgCountry || !data.dstCountry) {
                     Swal.fire({
                         icon: 'warning',
