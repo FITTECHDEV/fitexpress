@@ -1059,7 +1059,7 @@
                     <div id="step-4" class="tab-pane" role="tabpanel" aria-labelledby="step-4">
                         <input type="hidden" name="serviceType" id="serviceType" class="form-control form-control-sm"
                             value="{{ ucfirst($shipmentConfig['ServiceType']) }}" readonly>
-                        {{-- Didcount inputs --}}
+
 
 
                         <input type="hidden" name="accountNo" id="accountNo" class="form-control form-control-sm" readonly>
@@ -1108,9 +1108,14 @@
                         <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt"
                             id="roundAmnt" readonly>
 
+                         {{-- Didcount inputs --}}
                         <input type="hidden" name="discountAmount" id="discountAmount" value="0.00">
                         <input type="hidden" name="discountType" id="hiddenDiscountType" value="">
                         <input type="hidden" name="discountValue" id="hiddenDiscountValue" value="0.00">
+                        <input type="hidden" id="discountedTotal" name="DiscountedTotal" value="0.00">
+                        
+
+
 
                         {{-- transactionamount, netpayable --}}
                         <input type="hidden" class="form-control form-control-sm number_input num_input"
@@ -1286,128 +1291,130 @@
                             @endforeach
                         </span>
                         <div class="card-body pt-0">
-                            <table class="table freight table-md">
-                                <tr>
-                                    <td class="text-left">FREIGHT</td>
-                                    <td>
-                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                        <span class="float-right freightTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">FSC</td>
-                                    <td>
-                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                        <span class="float-right fscTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">SURCHARGE QUANTITY</td>
-                                    <td>
-                                        <span class="float-right surchargeQty"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">SURCHARGE RATES</td>
-                                    <td>
-                                        <span class="float-right surchargeRate"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">SURCHARGE</td>
-                                    <td>
-                                        <span class="float-right surchargeTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">HOLDING CHARGE QUANTITY</td>
-                                    <td>
-                                        <span class="float-right holdingChgQty"></span>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td class="text-left">HOLDING CHARGE RATE</td>
-                                    <td>
-                                        <span class="float-right holdingChgRate"></span>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td class="text-left">HOLDING CHARGE</td>
-                                    <td>
-                                        <span class="float-right holdingChgBase"></span>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td class="text-left">INSURANCE</td>
-                                    <td>
-                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                        <span class="float-right insuranceVal"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>SUB TOTAL</th>
-                                    <td>
-                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                        <span class="float-right font-weight-bold subTotalTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr id="discountTr">
-                                    <td class="text-left">
-                                        <label><input type="checkbox" id="applyDiscount"> APPLY DISCOUNT</label>
-                                        <div id="discountOptions" style="display: none;">
-                                            <select id="discountType" class="form-control form-control-sm">
-                                                <option value="flat">Flat Amount</option>
-                                                <option value="percentage">Percentage</option>
-                                            </select>
-                                            <input type="number" id="discountValue" class="form-control form-control-sm"
-                                                placeholder="Enter discount" min="0" step="0.01" required>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="float-right discountAmount">0.00</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">VAT</td>
-                                    <td>
-                                        {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                        <span class="float-right vatTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>TOTAL</th>
-                                    <td>
-                                        {{-- <span class="font-weight-bold float-left bilcurr"></span> --}}
-                                        <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr id="bankTr" class="d-none">
-                                    <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span>
-                                    </td>
-                                    <td>
-                                        <span class="float-right  cardChargeTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">ROUND</td>
-                                    <td>
-                                        <span class="float-right  roundTblDisp"></span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
-                                    <td style="font-size:18px">
-                                        <b>
-                                            @foreach ($currency as $curr)
-                                                {{ $curr->BaseCurrencyCode }}
-                                            @endforeach
-                                        </b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
-                                    </td>
-                                </tr>
-                            </table>
+                           <table class="table freight table-md">
+    <tr>
+        <td class="text-left">FREIGHT</td>
+        <td>
+            <span class="float-right freightTblDisp"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">FSC</td>
+        <td>
+            <span class="float-right fscTblDisp"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">SURCHARGE QUANTITY</td>
+        <td>
+            <span class="float-right surchargeQty"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">SURCHARGE RATES</td>
+        <td>
+            <span class="float-right surchargeRate"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">SURCHARGE</td>
+        <td>
+            <span class="float-right surchargeTblDisp"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">HOLDING CHARGE QUANTITY</td>
+        <td>
+            <span class="float-right holdingChgQty"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">HOLDING CHARGE RATE</td>
+        <td>
+            <span class="float-right holdingChgRate"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">HOLDING CHARGE</td>
+        <td>
+            <span class="float-right holdingChgBase"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">INSURANCE</td>
+        <td>
+            <span class="float-right insuranceVal"></span>
+        </td>
+    </tr>
+    <tr>
+        <th>SUB TOTAL</th>
+        <td>
+            <span class="float-right font-weight-bold subTotalTblDisp"></span>
+        </td>
+    </tr>
+  <tr id="discountTr">
+    <td class="text-left">
+        <label><input type="checkbox" id="applyDiscount"> APPLY DISCOUNT</label>
+        <div id="discountOptions" style="display: none;">
+            <div class="row align-items-center">
+                <div class="col-6">
+                    <select id="discountType" class="form-control form-control-sm">
+                        <option value="flat">Flat Amount</option>
+                        <option value="percentage">Percentage</option>
+                    </select>
+                </div>
+                <div class="col-6">
+                    <input type="number" id="discountValue" class="form-control form-control-sm"
+                        placeholder="Enter discount" min="0" step="0.01" required>
+                </div>
+            </div>
+        </div>
+    </td>
+    <td>
+        <span class="float-right discountAmount">0.00</span>
+    </td>
+</tr>
+    <tr id="discountedTotalTr">
+        <th>DISCOUNTED TOTAL</th>
+        <td>
+            <span class="float-right font-weight-bold discountedTotalTblDisp"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">VAT</td>
+        <td>
+            <span class="float-right vatTblDisp"></span>
+        </td>
+    </tr>
+    <tr>
+        <th>TOTAL</th>
+        <td>
+            <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+        </td>
+    </tr>
+    <tr id="bankTr" class="d-none">
+        <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span></td>
+        <td>
+            <span class="float-right cardChargeTblDisp"></span>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-left">ROUND</td>
+        <td>
+            <span class="float-right roundTblDisp"></span>
+        </td>
+    </tr>
+    <tr>
+        <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+        <td style="font-size:18px">
+            <b>
+                @foreach ($currency as $curr)
+                    {{ $curr->BaseCurrencyCode }}
+                @endforeach
+            </b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+        </td>
+    </tr>
+</table>
                         </div>
                     </div>
                 </div>
@@ -1475,115 +1482,7 @@
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
     <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
 
-    {{-- <script>
-        let originalSubTotal = 0.00;
-            let originalVat = 0.00;
-            let originalTotal = 0.00;
-            let originalRoundedTotal = 0.00;
 
-        $(document).ready(function() {
-
-            // Capture initial values from hidden input and DOM
-            function captureOriginalTotals() {
-                const totalVal = $('#totalPayable').val().replace(/,/g, '') || "0";
-                const roundedVal = $('#roundAmnt').val().replace(/,/g, '') || "0";
-
-                originalTotal = parseFloat(totalVal);
-                originalRounded = parseFloat(roundedVal);
-
-                console.log('Captured totals:', {
-                    originalTotal,
-                    originalRounded
-                });
-            }
-
-            // Call on load and delay once for async content
-            captureOriginalTotals();
-            setTimeout(captureOriginalTotals, 1000);
-
-            // Show/hide discount UI
-            $('#applyDiscount').on('change', function() {
-                const checked = $(this).is(':checked');
-                $('#discountOptions').toggle(checked);
-
-                if (checked) {
-                    $('#discountType').val('flat');
-                    $('#discountValue').val('');
-                    applyDiscount();
-                } else {
-                    resetTotals();
-                }
-            });
-
-            // Recalculate on input
-            $('#discountType, #discountValue').on('input change', function() {
-                if ($('#applyDiscount').is(':checked')) {
-                    applyDiscount();
-                }
-            });
-
-            // Apply discount logic
-            function applyDiscount() {
-                const discountType = $('#discountType').val();
-                const discountValue = parseFloat($('#discountValue').val()) || 0;
-
-                let discountAmount = 0;
-
-                if (discountType === 'flat') {
-                    discountAmount = discountValue;
-                } else if (discountType === 'percentage') {
-                    discountAmount = (discountValue / 100) * originalTotal;
-                }
-
-                // Cap at original total
-                discountAmount = Math.min(discountAmount, originalTotal);
-                const newTotal = originalTotal - discountAmount;
-                const newRounded = Math.round(newTotal);
-
-                // Display
-                $('.discountAmount').text(discountAmount.toFixed(2));
-                $('.totalPayableTblDisp').text(newTotal.toLocaleString(undefined, {
-                    minimumFractionDigits: 2
-                }));
-                $('.totalAmntroundTblDisp').text(newRounded.toLocaleString());
-
-                // Hidden inputs
-                $('#totalPayable').val(newTotal.toFixed(2));
-                $('#roundAmnt').val(newRounded.toFixed(2));
-                $('#discountAmount').val(discountAmount.toFixed(2));
-                $('#hiddenDiscountType').val(discountType);
-                $('#hiddenDiscountValue').val(discountValue.toFixed(2));
-
-                console.log('Discount applied:', {
-                    discountType,
-                    discountValue,
-                    discountAmount,
-                    newTotal,
-                    newRounded
-                });
-            }
-
-            // Reset totals
-            function resetTotals() {
-                $('.discountAmount').text('0.00');
-                $('.totalPayableTblDisp').text(originalTotal.toLocaleString(undefined, {
-                    minimumFractionDigits: 2
-                }));
-                $('.totalAmntroundTblDisp').text(originalRounded.toLocaleString());
-
-                $('#totalPayable').val(originalTotal.toFixed(2));
-                $('#roundAmnt').val(originalRounded.toFixed(2));
-                $('#discountAmount').val('0.00');
-                $('#hiddenDiscountType').val('');
-                $('#hiddenDiscountValue').val('0.00');
-
-                console.log('Reset to original:', {
-                    originalTotal,
-                    originalRounded
-                });
-            }
-        });
-    </script> --}}
 
 
 
@@ -2052,61 +1951,39 @@
         $(".tab-content").css("overflow", "visible"); /**/
         $("#step-3").css("overflow", "visible"); /**/
     </script>
-    <script>
-        $(document).ready(function() {
-            // Initialize discount options as hidden
-            $('#discountOptions').hide();
+   {{-- <script>
+    $(document).ready(function () {
+        // Remove hiding — keep visible at all times
+        // $('#discountOptions').hide(); ← REMOVE THIS LINE
 
-            // Toggle discount options visibility
-            $('#applyDiscount').on('change', function() {
-                const isChecked = $(this).is(':checked');
-                $('#discountOptions').toggle(isChecked);
-                if (isChecked) {
-                    $('#discountType').val('flat');
-                    $('#hiddenDiscountType').val('flat');
-                    $('#discountValue').val('');
-                    $('#hiddenDiscountValue').val('0.00');
-                    $('#discountAmount').val('0.00');
-                    $('.discountAmount').text('0.00');
-                } else {
-                    $('#discountType').val('');
-                    $('#hiddenDiscountType').val('');
-                    $('#discountValue').val('');
-                    $('#hiddenDiscountValue').val('0.00');
-                    $('#discountAmount').val('0.00');
-                    $('.discountAmount').text('0.00');
-                }
-            });
+        // On page load, make inputs inside #discountOptions readonly
+        $('#discountOptions input, #discountOptions select').prop('readonly', true).prop('disabled', true);
 
-            // // Update discount data on type/value change
-            // $('#discountType, #discountValue').on('change input', function() {
-            //     if ($('#applyDiscount').is(':checked')) {
-            //         const discountType = $('#discountType').val();
-            //         const discountValue = parseFloat($('#discountValue').val()) || 0.00;
-            //         const subTotal = parseFloat($('#subTotal').val()) || 0.00;
-            //         let discountAmount = 0.00;
+        // Toggle readonly/disabled state based on checkbox
+        $('#applyDiscount').on('change', function () {
+            const isChecked = $(this).is(':checked');
 
-            //         // Calculate discountAmount client-side
-            //         if (discountType === 'flat') {
-            //             discountAmount = discountValue;
-            //         } else if (discountType === 'percentage') {
-            //             discountAmount = (discountValue / 100) * subTotal;
-            //         }
+            // Enable or disable input fields
+            $('#discountOptions input, #discountOptions select').prop('readonly', !isChecked).prop('disabled', !isChecked);
 
-            //         // Cap discount at subTotal
-            //         if (discountAmount > subTotal) {
-            //             // Update hidden inputs and UI
-            //             $('#hiddenDiscountType').val(discountType);
-            //             $('#hiddenDiscountValue').val(discountValue.toFixed(2));
-            //             $('#discountAmount').val(discountAmount.toFixed(2));
-            //             discountAmount = subTotal;
-            //             $('#discountValue').val(discountType === 'flat' ? subTotal : 100);
-            //         }
-
-            //         $('.discountAmount').text(discountAmount.toFixed(2));
-            //     }
-            // });
+            if (isChecked) {
+                $('#discountType').val('flat');
+                $('#hiddenDiscountType').val('flat');
+                $('#discountValue').val('');
+                $('#hiddenDiscountValue').val('0.00');
+                $('#discountAmount').val('0.00');
+                $('.discountAmount').text('0.00');
+            } else {
+                $('#discountType').val('');
+                $('#hiddenDiscountType').val('');
+                $('#discountValue').val('');
+                $('#hiddenDiscountValue').val('0.00');
+                $('#discountAmount').val('0.00');
+                $('.discountAmount').text('0.00');
+            }
         });
-    </script>
+    });
+</script> --}}
+
 
 @endsection
