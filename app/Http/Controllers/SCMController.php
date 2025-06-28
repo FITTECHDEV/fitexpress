@@ -1004,67 +1004,133 @@ class SCMController extends Controller
         return redirect()->back();
     }
 
+    // public function bill($ship_id)
+    // {
+    //     // dd($ship_id);
+    //     $fitex = new FIT_ExpressShipmentInfo;
+    //     // dd($fitex);
+    //     $shipmentData = $this->shipmentData($ship_id);
+
+    //     // dd($shipmentData);
+    //     if (!$shipmentData[0]) {
+    //         Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
+    //         return redirect()->back();
+    //     }
+    //     $data = [];
+    //     $data['billcode'] = $shipmentData[0]->BillToPartyCode;
+    //     $data['org_code'] = $shipmentData[1]->CountryCode;
+    //     $data['dest_code'] = $shipmentData[2]->CountryCode;
+    //     $data['doc_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'ExpSaverO' : 'ExpSaver';
+    //     $data['service_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'Local' : $shipmentData[0]->ServiceType;
+    //     $data['tot_chg'] = $shipmentData[0]->TotalChgWeight;
+    //     // dd($shipmentData);
+    //     $data['tot_decl_val'] = ($shipmentData[0]->IsInsured == 0) ? 0 : $shipmentData[0]->TotalDeclaredValue;
+
+    //     $data['tot_decl_val_curr'] = $shipmentData[0]->TotalDeclaredValueCurr;
+    //     $data['chg_type'] = 'Cost';
+    //     $data['payment_terms'] = 'Prepaid';
+    //     $data['office_id'] = Auth::user()->ID;
+    //     $data['provider'] = $shipmentData[0]->ServiceProviderCode;
+    //     //    dd($data);
+    //     $cost = $fitex->GetRate($data);
+
+    //     $cost_total = array_sum(array_map(function ($c) {
+    //         return $c->BaseAmount;
+    //     }, $cost));
+
+    //     $data['chg_type'] = 'Revenue';
+
+    //     $revenue = $fitex->GetRate($data);
+
+    //     $revenue_total = array_sum(array_map(function ($c) {
+    //         return $c->BaseAmount;
+    //     }, $revenue));
+
+    //     $bill_Data = [
+    //         "SubmissionStatus" => 'Ready_For_Billing',
+    //         "Revenue" => (float) number_format($revenue_total, 2),
+    //         "Cost" => (float) number_format($cost_total, 2),
+    //         "LastModifiedBy" => Auth::user()->full_name,
+    //         "LastModifiedOn" => Carbon::now(),
+    //     ];
+
+
+    //     // if (empty($bill_Data['cost']) && empty($bill_Data['Revenue'])) {
+    //     //     Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: ' . $shipmentData[0]->ServiceProviderCode);
+    //     //     return redirect()->back();
+    //     // }
+
+    //     FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
+    //         ->update($bill_Data);
+
+    //     return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
+    // }
     public function bill($ship_id)
-    {
-        // dd($ship_id);
+{
+    try {
         $fitex = new FIT_ExpressShipmentInfo;
-        // dd($fitex);
         $shipmentData = $this->shipmentData($ship_id);
 
-        // dd($shipmentData);
         if (!$shipmentData[0]) {
+            Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
             Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
             return redirect()->back();
         }
-        $data = [];
-        $data['billcode'] = $shipmentData[0]->BillToPartyCode;
-        $data['org_code'] = $shipmentData[1]->CountryCode;
-        $data['dest_code'] = $shipmentData[2]->CountryCode;
-        $data['doc_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'ExpSaverO' : 'ExpSaver';
-        $data['service_type'] = (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'Local' : $shipmentData[0]->ServiceType;
-        $data['tot_chg'] = $shipmentData[0]->TotalChgWeight;
-        // dd($shipmentData);
-        $data['tot_decl_val'] = ($shipmentData[0]->IsInsured == 0) ? 0 : $shipmentData[0]->TotalDeclaredValue;
 
-        $data['tot_decl_val_curr'] = $shipmentData[0]->TotalDeclaredValueCurr;
-        $data['chg_type'] = 'Cost';
-        $data['payment_terms'] = 'Prepaid';
-        $data['office_id'] = Auth::user()->ID;
-        $data['provider'] = $shipmentData[0]->ServiceProviderCode;
-        //    dd($data);
-        $cost = $fitex->GetRate($data);
-
-        $cost_total = array_sum(array_map(function ($c) {
-            return $c->BaseAmount;
-        }, $cost));
-
-        $data['chg_type'] = 'Revenue';
-
-        $revenue = $fitex->GetRate($data);
-
-        $revenue_total = array_sum(array_map(function ($c) {
-            return $c->BaseAmount;
-        }, $revenue));
-
-        $bill_Data = [
-            "SubmissionStatus" => 'Ready_For_Billing',
-            "Revenue" => (float) number_format($revenue_total, 2),
-            "Cost" => (float) number_format($cost_total, 2),
-            "LastModifiedBy" => Auth::user()->full_name,
-            "LastModifiedOn" => Carbon::now(),
+        $data = [
+            'billcode' => $shipmentData[0]->BillToPartyCode,
+            'org_code' => $shipmentData[1]->CountryCode,
+            'dest_code' => $shipmentData[2]->CountryCode,
+            'doc_type' => (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'ExpSaverO' : 'ExpSaver',
+            'service_type' => (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'Local' : $shipmentData[0]->ServiceType,
+            'tot_chg' => $shipmentData[0]->TotalChgWeight,
+            'tot_decl_val' => ($shipmentData[0]->IsInsured == 0) ? 0 : $shipmentData[0]->TotalDeclaredValue,
+            'tot_decl_val_curr' => $shipmentData[0]->TotalDeclaredValueCurr,
+            'chg_type' => 'Cost',
+            'payment_terms' => 'Prepaid',
+            'office_id' => Auth::user()->ID,
+            'provider' => $shipmentData[0]->ServiceProviderCode,
         ];
 
+        Log::info('GetRate Input Parameters (Cost):', ['data' => $data]);
 
-        // if (empty($bill_Data['cost']) && empty($bill_Data['Revenue'])) {
-        //     Alert::info('Be Informed !!', 'Both Cost and Revenue are not set for: ' . $shipmentData[0]->ServiceProviderCode);
-        //     return redirect()->back();
-        // }
+        $cost = $fitex->GetRate($data);
+        $cost_total = empty($cost) ? 0 : array_sum(array_map(function ($c) {
+            return $c->BaseAmount;
+        }, $cost));
+        Log::info('GetRate Cost Output:', ['cost' => $cost, 'cost_total' => $cost_total]);
+
+        $data['chg_type'] = 'Revenue';
+        Log::info('GetRate Input Parameters (Revenue):', ['data' => $data]);
+
+        $revenue = $fitex->GetRate($data);
+        $revenue_total = empty($revenue) ? 0 : array_sum(array_map(function ($c) {
+            return $c->BaseAmount;
+        }, $revenue));
+        Log::info('GetRate Revenue Output:', ['revenue' => $revenue, 'revenue_total' => $revenue_total]);
+
+        if ($cost_total == 0 && $revenue_total == 0) {
+            Log::warning('Both cost and revenue are 0 for shipment:', ['ship_id' => $ship_id, 'provider' => $data['provider']]);
+            Alert::warning('Billing Issue', 'Both Cost and Revenue are not set for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+        }
+
+        $bill_Data = [
+            'SubmissionStatus' => 'Ready_For_Billing',
+            'Revenue' => (float) number_format($revenue_total, 2),
+            'Cost' => (float) number_format($cost_total, 2),
+            'LastModifiedBy' => Auth::user()->full_name,
+            'LastModifiedOn' => Carbon::now(),
+        ];
 
         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
             ->update($bill_Data);
 
         return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
+    } catch (\Exception $e) {
+        Log::error('Error in bill method:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'ship_id' => $ship_id]);
+        return redirect()->back()->with('error', 'Failed to load bill: ' . $e->getMessage());
     }
+}
 
 
     public function shipmentData($shipment)

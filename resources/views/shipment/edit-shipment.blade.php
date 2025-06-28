@@ -1334,7 +1334,7 @@
                                     <span class="float-right fscTblDisp"></span>
                                 </td>
                             </tr>
-                            <tr>
+                            {{-- <tr>
                                 <td class="text-left">SURCHARGE QUANTITY</td>
                                 <td>
                                     <span class="float-right surchargeQty"></span>
@@ -1372,7 +1372,7 @@
                                     <span class="float-right holdingChgBase"></span>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr> --}}
                                 <td class="text-left">INSURANCE</td>
                                 <td>
                                     {{-- <span class="text-muted float-left bilcurr"></span> --}}
@@ -1386,13 +1386,42 @@
                                     <span class="float-right font-weight-bold subTotalTblDisp"></span>
                                 </td>
                             </tr>
-                            <tr>
-                                <td class="text-left">VAT</td>
-                                <td>
-                                    {{-- <span class="text-muted float-left bilcurr"></span> --}}
-                                    <span class="float-right vatTblDisp"></span>
-                                </td>
-                            </tr>
+                            <tr id="discountTr">
+                                    <td class="text-left">
+                                        <label><input type="checkbox" id="applyDiscount"> APPLY DISCOUNT</label>
+                                        <div id="discountOptions" style="display: none;">
+                                            <div class="row align-items-center">
+                                                <div class="col-6">
+                                                    <select id="discountType" class="form-control form-control-sm">
+                                                        <option value="flat">Flat Amount</option>
+                                                        <option value="percentage">Percentage</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <input type="number" id="discountValue"
+                                                        class="form-control form-control-sm" placeholder="Enter discount"
+                                                        min="0" step="0.01" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="float-right discountAmount">0.00</span>
+                                    </td>
+                                </tr>
+                                <tr id="discountedTotalTr">
+                                    <th>DISCOUNTED TOTAL</th>
+                                    <td>
+                                        <span class="float-right font-weight-bold discountedTotalTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">VAT</td>
+                                    <td>
+                                        <span class="float-right vatTblDisp"></span>
+                                    </td>
+                                </tr>
+                               
                             <tr>
                                 <th>TOTAL</th>
                                 <td>

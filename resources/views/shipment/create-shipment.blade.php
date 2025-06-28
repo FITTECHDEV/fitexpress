@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1108,12 +1108,12 @@
                         <input type="hidden" class="form-control form-control-sm number_input num_input" name="roundAmnt"
                             id="roundAmnt" readonly>
 
-                         {{-- Didcount inputs --}}
+                        {{-- Didcount inputs --}}
                         <input type="hidden" name="discountAmount" id="discountAmount" value="0.00">
                         <input type="hidden" name="discountType" id="hiddenDiscountType" value="">
                         <input type="hidden" name="discountValue" id="hiddenDiscountValue" value="0.00">
                         <input type="hidden" id="discountedTotal" name="DiscountedTotal" value="0.00">
-                        
+
 
 
 
@@ -1260,7 +1260,8 @@
                     </div>
                     <div class="col-md-12">
                         <div class="input-group hdtuto control-group lst increment">
-                            <input type="file" name="attachmentNames[]" class="myfrm form-control form-control-sm mr-1">
+                            <input type="file" name="attachmentNames[]"
+                                class="myfrm form-control form-control-sm mr-1">
                             <input type="text" name="attachmentDescription[]"
                                 class="myfrm form-control form-control-sm" placeholder="Description">
                         </div>
@@ -1291,20 +1292,22 @@
                             @endforeach
                         </span>
                         <div class="card-body pt-0">
-                           <table class="table freight table-md">
-    <tr>
-        <td class="text-left">FREIGHT</td>
-        <td>
-            <span class="float-right freightTblDisp"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">FSC</td>
-        <td>
-            <span class="float-right fscTblDisp"></span>
-        </td>
-    </tr>
-    <tr>
+                            <table class="table freight table-md">
+                                <tr>
+                                    <td class="text-left">FREIGHT</td>
+                                    <td>
+                                        <span class="float-right freightTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">FSC</td>
+                                    <td>
+                                        <span class="float-right fscTblDisp"></span>
+                                    </td>
+                                </tr>
+
+
+                                {{-- <tr>
         <td class="text-left">SURCHARGE QUANTITY</td>
         <td>
             <span class="float-right surchargeQty"></span>
@@ -1339,82 +1342,83 @@
         <td>
             <span class="float-right holdingChgBase"></span>
         </td>
-    </tr>
-    <tr>
-        <td class="text-left">INSURANCE</td>
-        <td>
-            <span class="float-right insuranceVal"></span>
-        </td>
-    </tr>
-    <tr>
-        <th>SUB TOTAL</th>
-        <td>
-            <span class="float-right font-weight-bold subTotalTblDisp"></span>
-        </td>
-    </tr>
-  <tr id="discountTr">
-    <td class="text-left">
-        <label><input type="checkbox" id="applyDiscount"> APPLY DISCOUNT</label>
-        <div id="discountOptions" style="display: none;">
-            <div class="row align-items-center">
-                <div class="col-6">
-                    <select id="discountType" class="form-control form-control-sm">
-                        <option value="flat">Flat Amount</option>
-                        <option value="percentage">Percentage</option>
-                    </select>
-                </div>
-                <div class="col-6">
-                    <input type="number" id="discountValue" class="form-control form-control-sm"
-                        placeholder="Enter discount" min="0" step="0.01" required>
-                </div>
-            </div>
-        </div>
-    </td>
-    <td>
-        <span class="float-right discountAmount">0.00</span>
-    </td>
-</tr>
-    <tr id="discountedTotalTr">
-        <th>DISCOUNTED TOTAL</th>
-        <td>
-            <span class="float-right font-weight-bold discountedTotalTblDisp"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">VAT</td>
-        <td>
-            <span class="float-right vatTblDisp"></span>
-        </td>
-    </tr>
-    <tr>
-        <th>TOTAL</th>
-        <td>
-            <span class="float-right font-weight-bold totalPayableTblDisp"></span>
-        </td>
-    </tr>
-    <tr id="bankTr" class="d-none">
-        <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span></td>
-        <td>
-            <span class="float-right cardChargeTblDisp"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">ROUND</td>
-        <td>
-            <span class="float-right roundTblDisp"></span>
-        </td>
-    </tr>
-    <tr>
-        <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
-        <td style="font-size:18px">
-            <b>
-                @foreach ($currency as $curr)
-                    {{ $curr->BaseCurrencyCode }}
-                @endforeach
-            </b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
-        </td>
-    </tr>
-</table>
+    </tr> --}}
+                                <tr>
+                                    <td class="text-left">INSURANCE</td>
+                                    <td>
+                                        <span class="float-right insuranceVal"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>SUB TOTAL</th>
+                                    <td>
+                                        <span class="float-right font-weight-bold subTotalTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr id="discountTr">
+                                    <td class="text-left">
+                                        <label><input type="checkbox" id="applyDiscount"> APPLY DISCOUNT</label>
+                                        <div id="discountOptions" style="display: none;">
+                                            <div class="row align-items-center">
+                                                <div class="col-6">
+                                                    <select id="discountType" class="form-control form-control-sm">
+                                                        <option value="flat">Flat Amount</option>
+                                                        <option value="percentage">Percentage</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <input type="number" id="discountValue"
+                                                        class="form-control form-control-sm" placeholder="Enter discount"
+                                                        min="0" step="0.01" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="float-right discountAmount">0.00</span>
+                                    </td>
+                                </tr>
+                                <tr id="discountedTotalTr">
+                                    <th>DISCOUNTED TOTAL</th>
+                                    <td>
+                                        <span class="float-right font-weight-bold discountedTotalTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">VAT</td>
+                                    <td>
+                                        <span class="float-right vatTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>TOTAL</th>
+                                    <td>
+                                        <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr id="bankTr" class="d-none">
+                                    <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span></td>
+                                    <td>
+                                        <span class="float-right cardChargeTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">ROUND</td>
+                                    <td>
+                                        <span class="float-right roundTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                    <td style="font-size:18px">
+                                        <b>
+                                            @foreach ($currency as $curr)
+                                                {{ $curr->BaseCurrencyCode }}
+                                            @endforeach
+                                        </b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                    </td>
+                                </tr>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -1951,39 +1955,7 @@
         $(".tab-content").css("overflow", "visible"); /**/
         $("#step-3").css("overflow", "visible"); /**/
     </script>
-   {{-- <script>
-    $(document).ready(function () {
-        // Remove hiding — keep visible at all times
-        // $('#discountOptions').hide(); ← REMOVE THIS LINE
 
-        // On page load, make inputs inside #discountOptions readonly
-        $('#discountOptions input, #discountOptions select').prop('readonly', true).prop('disabled', true);
-
-        // Toggle readonly/disabled state based on checkbox
-        $('#applyDiscount').on('change', function () {
-            const isChecked = $(this).is(':checked');
-
-            // Enable or disable input fields
-            $('#discountOptions input, #discountOptions select').prop('readonly', !isChecked).prop('disabled', !isChecked);
-
-            if (isChecked) {
-                $('#discountType').val('flat');
-                $('#hiddenDiscountType').val('flat');
-                $('#discountValue').val('');
-                $('#hiddenDiscountValue').val('0.00');
-                $('#discountAmount').val('0.00');
-                $('.discountAmount').text('0.00');
-            } else {
-                $('#discountType').val('');
-                $('#hiddenDiscountType').val('');
-                $('#discountValue').val('');
-                $('#hiddenDiscountValue').val('0.00');
-                $('#discountAmount').val('0.00');
-                $('.discountAmount').text('0.00');
-            }
-        });
-    });
-</script> --}}
 
 
 @endsection

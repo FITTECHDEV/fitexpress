@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @method static select(string $string)
@@ -205,34 +206,70 @@ class FIT_ExpressShipmentInfo extends Model
         }
     }
 
-    public function GetRate($data)
-    {
-        // dd($data);
-        // [
-        //     '3WW877', 'KE', 'in', 'ExpSaver',
-        //     'Export', 20, 300, 'USD', 'Cost', 'Prepaid'
-        // ]
-        $values = array_values($data);
-        $response = [];
-        // dd($values);
+    // public function GetRate($data)
+    // {
+    //     // dd($data);
+    //     // [
+    //     //     '3WW877', 'KE', 'in', 'ExpSaver',
+    //     //     'Export', 20, 300, 'USD', 'Cost', 'Prepaid'
+    //     // ]
+    //     $values = array_values($data);
+    //     $response = [];
+    //     // dd($values);
+    //     if ($data['chg_type'] == 'Revenue') {
+    //         return DB::select("Select * from dbo.[Get_FITExpressRateTabular] (?,?,?,?,?,?,?,?,?,?)", $values);
+    //     }
+
+    //     switch ($data['provider']) {
+    //         case 'FED':
+    //             $response = DB::select("Select * from dbo.[Get_FEDRate] (?,?,?,?,?,?,?,?,?,?)", $values);
+    //             break;
+    //         case 'ARA':
+    //             $response = DB::select("Select * from dbo.[Get_ARARate] (?,?,?,?,?,?,?,?,?,?)", $values);
+    //             break;
+    //         default:
+    //             $response = DB::select("Select * from dbo.[Get_NATRate] (?,?,?,?,?,?,?,?,?,?)", $values);
+    //             break;
+    //     }
+
+    //     return $response;
+    // }
+public function GetRate($data)
+{
+    $values = array_slice(array_values($data), 0, 10); // Take only the first 10 parameters
+    $response = [];
+
+    try {
         if ($data['chg_type'] == 'Revenue') {
-            return DB::select("Select * from dbo.[Get_FITExpressRateTabular] (?,?,?,?,?,?,?,?,?,?)", $values);
+            // Call table-valued function for revenue
+            return DB::select("SELECT * FROM dbo.[Get_FITExpressRateTabular](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
         }
 
         switch ($data['provider']) {
             case 'FED':
-                $response = DB::select("Select * from dbo.[Get_FEDRate] (?,?,?,?,?,?,?,?,?,?)", $values);
+                // Call table-valued function for FedEx cost
+                $response = DB::select("SELECT * FROM dbo.[Get_FEDRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
                 break;
             case 'ARA':
-                $response = DB::select("Select * from dbo.[Get_ARARate] (?,?,?,?,?,?,?,?,?,?)", $values);
+                // Call table-valued function for Aramex cost
+                $response = DB::select("SELECT * FROM dbo.[Get_ARARate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
                 break;
             default:
-                $response = DB::select("Select * from dbo.[Get_NATRate] (?,?,?,?,?,?,?,?,?,?)", $values);
+                // Call table-valued function for other providers (EMX)
+                $response = DB::select("SELECT * FROM dbo.[Get_NATRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
                 break;
         }
-
-        return $response;
+    } catch (\Exception $e) {
+        Log::error('GetRate Error:', ['message' => $e->getMessage(), 'data' => $data]);
+        return [];
     }
+
+    return $response;
+}
+
+
+
+
 
     public function Get_FITExpressRate($data)
     {
