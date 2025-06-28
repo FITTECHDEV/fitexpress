@@ -16,16 +16,18 @@
     </style>
 
     <style>
-        /* Add to your CSS */
         .modal-lg {
             max-width: 900px;
-            /* keep modal wide enough */
         }
 
         .modal-body {
-            max-height: calc(100vh - 250px);
-            /* dynamically fits screen */
+            max-height: calc(100vh - 170px);
+            /* Reduced from 180px to give more form space */
             overflow-y: auto;
+            margin-bottom: 0 !important;
+            padding: 0.4rem;
+            margin-top: 0.1rem;
+            /* Added to minimize gap above body */
         }
 
         .modal-content {
@@ -35,10 +37,123 @@
 
         .modal.fade .modal-dialog {
             display: block;
-            margin: 20px auto;
-            /* Adjust top space here */
+            margin: 8px auto;
+        }
+
+        .modal-header {
+            padding: 0.15rem 0.5rem;
+            /* Reduced from 0.2rem 0.6rem */
+            margin-bottom: 0.1rem;
+            /* Reduced from 0.15rem */
+        }
+
+        .modal-footer {
+            padding: 0.15rem 0.5rem;
+            /* Reduced from 0.2rem 0.6rem */
+            margin-top: 0.1rem;
+            /* Added to minimize gap below body */
+            margin-bottom: 0;
+        }
+
+        .modal-title {
+            font-size: 1rem;
+            /* Reduced from 1.1rem */
+        }
+
+        .form-label {
+            font-size: 0.8rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .form-control,
+        .form-select {
+            font-size: 0.85rem;
+            padding: 0.25rem;
+            height: auto;
+        }
+
+        .mb-3 {
+            margin-bottom: 0.4rem !important;
+        }
+
+        .form-check {
+            margin-bottom: 0.3rem;
+        }
+
+        .form-check-label {
+            font-size: 0.8rem;
+        }
+
+        .text-muted {
+            font-size: 0.75rem;
+        }
+
+        .btn {
+            font-size: 0.8rem;
+            /* Reduced from 0.85rem */
+            padding: 0.2rem 0.4rem;
+            /* Reduced from 0.25rem 0.5rem */
+        }
+
+        /* Media query for screens <720px */
+        @media (max-height: 720px) {
+            .modal-body {
+                max-height: calc(100vh - 150px);
+                /* Further reduced from 160px */
+                padding: 0.3rem;
+                margin-top: 0.05rem;
+                /* Tighter gap above body */
+            }
+
+            .modal-header {
+                padding: 0.1rem 0.4rem;
+                /* Tighter padding */
+                margin-bottom: 0.05rem;
+                /* Tighter gap below header */
+            }
+
+            .modal-footer {
+                padding: 0.1rem 0.4rem;
+                margin-top: 0.05rem;
+                /* Tighter gap above footer */
+            }
+
+            .modal-title {
+                font-size: 0.9rem;
+                /* Further reduced */
+            }
+
+            .form-label {
+                font-size: 0.75rem;
+            }
+
+            .form-control,
+            .form-select {
+                font-size: 0.8rem;
+                padding: 0.2rem;
+            }
+
+            .mb-3 {
+                margin-bottom: 0.3rem !important;
+            }
+
+            .form-check-label {
+                font-size: 0.75rem;
+            }
+
+            .btn {
+                font-size: 0.75rem;
+                /* Further reduced */
+                padding: 0.15rem 0.3rem;
+                /* Tighter padding */
+            }
+
+            .text-muted {
+                font-size: 0.7rem;
+            }
         }
     </style>
+
 @endsection
 
 
@@ -443,6 +558,7 @@
                 </div>
             </div>
         </div>
+
         <!-- Add Charges Modal -->
         <div class="modal fade" id="addChargesModal" tabindex="-1" aria-labelledby="addChargesModalLabel"
             aria-hidden="true">
@@ -453,20 +569,17 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-
                         <form id="addChargesForm">
-                            <div class="row mb-3">
-                                <div class="col-12">
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="chargeType" id="revenue"
-                                            value="revenue" checked>
-                                        <label class="form-check-label" for="revenue">Revenue</label>
-                                    </div>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" name="chargeType" id="cost"
-                                            value="cost">
-                                        <label class="form-check-label" for="cost">Cost</label>
-                                    </div>
+                            <div class="mb-3">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="chargeType" id="revenue"
+                                        value="revenue" checked>
+                                    <label class="form-check-label" for="revenue">Revenue</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="chargeType" id="cost"
+                                        value="cost">
+                                    <label class="form-check-label" for="cost">Cost</label>
                                 </div>
                             </div>
 
@@ -500,9 +613,9 @@
                                         <div class="col-6">
                                             <label for="rate" class="form-label">Rate</label>
                                             <div class="input-group">
-                                                <input type="number" class="form-control" id="rate" step="0.01"
-                                                    style="max-width: 50%;">
-                                                <select class="form-select" id="rateCurrency" style="max-width: 50%;">
+                                                <input type="number" class="form-control" id="rate"
+                                                    step="0.01">
+                                                <select class="form-select" id="rateCurrency">
                                                     <option value="KES">KES</option>
                                                     <option value="USD">USD</option>
                                                     <option value="EUR">EUR</option>
@@ -521,7 +634,7 @@
                                             <label for="exchangeRate" class="form-label"><span
                                                     class="text-danger">*</span> Exchange Rate</label>
                                             <input type="number" class="form-control" id="exchangeRate" value="1"
-                                                required step="0.01">
+                                                required step="r">
                                         </div>
                                         <div class="col-6">
                                             <label for="amountInBaseCurrency" class="form-label text-nowrap">Amount in
@@ -554,11 +667,7 @@
                                 </div>
                             </div>
                         </form>
-
-
-
                     </div>
-
                     <div class="modal-footer">
                         <button type="button" class="btn btn-success" id="saveCharges">Save</button>
                         <button type="button" class="btn btn-primary" id="saveAndAddMore">Save & Add More</button>
@@ -567,6 +676,8 @@
                 </div>
             </div>
         </div>
+
+    </div>
 
 
 
