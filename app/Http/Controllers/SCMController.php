@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\URL;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class SCMController extends Controller
@@ -399,7 +400,6 @@ class SCMController extends Controller
 
             // Return the milestoneDetails as JSON directly
             return response()->json($decodedJson);
-
         } catch (\Exception $e) {
             Log::error('Error fetching milestone details', ['shipmentNo' => $shipmentNo, 'error' => $e->getMessage()]);
             return response()->json(['status' => 'Failed', 'remark' => $e->getMessage()], 500);
@@ -1065,55 +1065,94 @@ class SCMController extends Controller
 
     //     return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
     // }
-    public function bill($ship_id)
+
+
+
+
+
+public function bill($ship_id)
 {
     try {
-        $fitex = new FIT_ExpressShipmentInfo;
+        Log::info('bill function called:', ['ship_id' => $ship_id]);
+
+        // Retrieve shipment data
         $shipmentData = $this->shipmentData($ship_id);
 
         if (!$shipmentData[0]) {
             Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
             Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
-            return redirect()->back();
+            return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Shipment Information Not Found');
         }
 
-        $data = [
-            'billcode' => $shipmentData[0]->BillToPartyCode,
-            'org_code' => $shipmentData[1]->CountryCode,
-            'dest_code' => $shipmentData[2]->CountryCode,
-            'doc_type' => (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'ExpSaverO' : 'ExpSaver',
-            'service_type' => (str_starts_with($shipmentData[0]->ServiceType, 'Local')) ? 'Local' : $shipmentData[0]->ServiceType,
-            'tot_chg' => $shipmentData[0]->TotalChgWeight,
-            'tot_decl_val' => ($shipmentData[0]->IsInsured == 0) ? 0 : $shipmentData[0]->TotalDeclaredValue,
-            'tot_decl_val_curr' => $shipmentData[0]->TotalDeclaredValueCurr,
-            'chg_type' => 'Cost',
-            'payment_terms' => 'Prepaid',
-            'office_id' => Auth::user()->ID,
-            'provider' => $shipmentData[0]->ServiceProviderCode,
-        ];
+        // Call stored procedure for Cost
+        Log::info('Calling sp_FITExpressRateCharge for Cost:', ['ship_id' => $ship_id]);
+        try {
+            $cost = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                $ship_id, // @RequestID
+                'Cost'    // @RevenueCost
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            Log::warning('sp_FITExpressRateCharge failed for Cost (empty result or error):', [
+                'ship_id' => $ship_id,
+                'error' => $e->getMessage()
+            ]);
+            Alert::warning('Billing Issue', 'No cost data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+            $cost = [];
+            $cost_total = 0;
+        }
 
-        Log::info('GetRate Input Parameters (Cost):', ['data' => $data]);
+        // Check for errors in the result
+        if (!empty($cost) && isset($cost[0]->Remarks) && str_contains($cost[0]->Remarks, 'Failed')) {
+            Log::warning('sp_FITExpressRateCharge failed for Cost:', ['ship_id' => $ship_id, 'remarks' => $cost[0]->Remarks]);
+            Alert::warning('Billing Issue', $cost[0]->Remarks)->persistent(true, true);
+            $cost = [];
+            $cost_total = 0;
+        } else {
+            // Calculate total cost
+            $cost_total = empty($cost) || (isset($cost[0]->Remarks) && empty($cost[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
+                return $c->BaseAmount;
+            }, $cost));
+        }
+        Log::info('sp_FITExpressRateCharge Cost Output:', ['cost' => $cost, 'cost_total' => $cost_total]);
 
-        $cost = $fitex->GetRate($data);
-        $cost_total = empty($cost) ? 0 : array_sum(array_map(function ($c) {
-            return $c->BaseAmount;
-        }, $cost));
-        Log::info('GetRate Cost Output:', ['cost' => $cost, 'cost_total' => $cost_total]);
+        // Call stored procedure for Revenue
+        Log::info('Calling sp_FITExpressRateCharge for Revenue:', ['ship_id' => $ship_id]);
+        try {
+            $revenue = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                $ship_id, // @RequestID
+                'Revenue' // @RevenueCost
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            Log::warning('sp_FITExpressRateCharge failed for Revenue (empty result or error):', [
+                'ship_id' => $ship_id,
+                'error' => $e->getMessage()
+            ]);
+            Alert::warning('Billing Issue', 'No revenue data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+            $revenue = [];
+            $revenue_total = 0;
+        }
 
-        $data['chg_type'] = 'Revenue';
-        Log::info('GetRate Input Parameters (Revenue):', ['data' => $data]);
+        // Check for errors in the result
+        if (!empty($revenue) && isset($revenue[0]->Remarks) && str_contains($revenue[0]->Remarks, 'Failed')) {
+            Log::warning('sp_FITExpressRateCharge failed for Revenue:', ['ship_id' => $ship_id, 'remarks' => $revenue[0]->Remarks]);
+            Alert::warning('Billing Issue', $revenue[0]->Remarks)->persistent(true, true);
+            $revenue = [];
+            $revenue_total = 0;
+        } else {
+            // Calculate total revenue
+            $revenue_total = empty($revenue) || (isset($revenue[0]->Remarks) && empty($revenue[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
+                return $c->BaseAmount;
+            }, $revenue));
+        }
+        Log::info('sp_FITExpressRateCharge Revenue Output:', ['revenue' => $revenue, 'revenue_total' => $revenue_total]);
 
-        $revenue = $fitex->GetRate($data);
-        $revenue_total = empty($revenue) ? 0 : array_sum(array_map(function ($c) {
-            return $c->BaseAmount;
-        }, $revenue));
-        Log::info('GetRate Revenue Output:', ['revenue' => $revenue, 'revenue_total' => $revenue_total]);
-
+        // Check for zero cost and revenue
         if ($cost_total == 0 && $revenue_total == 0) {
-            Log::warning('Both cost and revenue are 0 for shipment:', ['ship_id' => $ship_id, 'provider' => $data['provider']]);
+            Log::warning('Both cost and revenue are 0 for shipment:', ['ship_id' => $ship_id, 'provider' => $shipmentData[0]->ServiceProviderCode]);
             Alert::warning('Billing Issue', 'Both Cost and Revenue are not set for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
         }
 
+        // Update the database
         $bill_Data = [
             'SubmissionStatus' => 'Ready_For_Billing',
             'Revenue' => (float) number_format($revenue_total, 2),
@@ -1125,12 +1164,23 @@ class SCMController extends Controller
         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
             ->update($bill_Data);
 
+        // Return the bill view
         return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
     } catch (\Exception $e) {
         Log::error('Error in bill method:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'ship_id' => $ship_id]);
-        return redirect()->back()->with('error', 'Failed to load bill: ' . $e->getMessage());
+        return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
     }
 }
+
+
+
+
+
+
+
+
+
+
 
 
     public function shipmentData($shipment)
@@ -1319,4 +1369,373 @@ class SCMController extends Controller
     }
 
 
+    public function getChargeCodes(Request $request)
+    {
+        try {
+            $officeCode = $request->query('officeCode', 'KE');
+            $chargeType = $request->query('chargeType');
+            $filter = $request->query('filter', '');
+
+            // Validate inputs
+            if (empty($officeCode)) {
+                return response()->json(['error' => 'Failed - Office Code cannot be blank.'], 400);
+            }
+
+            if (empty($chargeType) || !in_array($chargeType, ['Revenue', 'Cost'])) {
+                return response()->json(['error' => 'Failed - Charge Type must be Revenue or Cost.'], 400);
+            }
+
+            // Execute stored procedure with SET NOCOUNT ON
+            $results = DB::connection('sqlsrv')->select('SET NOCOUNT ON; EXEC sp_ChargeCode ?, ?, ?', [
+                $officeCode,
+                $chargeType,
+                $filter
+            ]);
+
+            if (empty($results)) {
+                return response()->json([]); // 200 OK, but empty array
+            }
+
+            $firstRow = (array) $results[0];
+            $firstKey = array_key_first($firstRow);
+
+            if (stripos($firstKey, 'Failed') !== false) {
+                return response()->json(['error' => $firstRow[$firstKey]], 400);
+            }
+
+            $chargeCodes = array_map(function ($item) {
+                return [
+                    'Id' => $item->Id ?? '',
+                    'Code' => $item->Code ?? '',
+                    'Name' => $item->Name ?? '',
+                    'Curr' => $item->Curr ?? '',
+                    'VAT' => $item->VAT ?? ''
+                ];
+            }, $results);
+
+            return response()->json($chargeCodes);
+        } catch (\Exception $e) {
+            Log::error('ChargeCode Fetch Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'stack' => $e->getTraceAsString(),
+                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+                'query' => "EXEC sp_ChargeCode '$officeCode', '$chargeType', '$filter'"
+            ]);
+
+            return response()->json([
+                'error' => 'Failed - Error Message = ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    public function getLegalEntities(Request $request)
+    {
+        try {
+            $officeCode = $request->query('officeCode', 'KE');
+            $chargeType = $request->query('chargeType', '');
+            $filter = $request->query('filter', '');
+
+            // Validate inputs
+            if (empty($officeCode)) {
+                return response()->json(['error' => 'Failed - Office Code cannot be blank.'], 400);
+            }
+
+            if (empty($chargeType) || !in_array($chargeType, ['Revenue', 'Cost'])) {
+                return response()->json(['error' => 'Failed - Charge Type must be Revenue or Cost.'], 400);
+            }
+
+            // Execute stored procedure with SET NOCOUNT ON
+            $results = DB::connection('sqlsrv')->select('SET NOCOUNT ON; EXEC [dbo].[sp_LegalEntityList] ?, ?, ?', [
+                $officeCode,
+                $chargeType,
+                $filter
+            ]);
+
+            // Log raw results for debugging
+            Log::info('sp_LegalEntityList Raw Results:', ['results' => $results]);
+
+            if (empty($results)) {
+                return response()->json(['error' => 'No legal entities found.'], 400);
+            }
+
+            $firstRow = (array) $results[0];
+            $firstKey = array_key_first($firstRow);
+
+            // Check for error message
+            if (stripos($firstKey, 'Failed') !== false) {
+                return response()->json(['error' => $firstRow[$firstKey]], 400);
+            }
+
+            // Structure the successful response
+            $entities = array_map(function ($item) {
+                return [
+                    'Id' => $item->Id ?? '',
+                    'Code' => $item->Code ?? '',
+                    'Name' => $item->Name ?? ''
+                ];
+            }, $results);
+
+            return response()->json($entities);
+        } catch (\Exception $e) {
+            Log::error('LegalEntity Fetch Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'stack' => $e->getTraceAsString(),
+                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+                'query' => "EXEC [dbo].[sp_LegalEntityList] '$officeCode', '$chargeType', '$filter'"
+            ]);
+
+            return response()->json([
+                'error' => 'Failed - Error Message = ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getChargecodeBasedOn(Request $request)
+    {
+        try {
+            $officeCode = $request->query('officeCode', 'KE'); // Consistent with other endpoints
+
+            // Validate inputs
+            if (empty($officeCode)) {
+                return response()->json(['error' => 'Failed - Office Code cannot be blank.'], 400);
+            }
+
+            // Query the Cust_ChargecodeBasedOn table
+            $results = DB::connection('sqlsrv')->select('
+            SELECT Id, Code, Name
+            FROM Cust_ChargecodeBasedOn WITH (NOLOCK)
+            WHERE IsActive = 1
+            ORDER BY Name
+        ');
+
+            // Log raw results for debugging
+            Log::info('Cust_ChargecodeBasedOn Raw Results:', ['results' => $results]);
+
+            if (empty($results)) {
+                return response()->json(['error' => 'No based on options found.'], 400);
+            }
+
+            // Structure the response
+            $basedOnOptions = array_map(function ($item) {
+                return [
+                    'Id' => $item->Id ?? '',
+                    'Code' => $item->Code ?? '',
+                    'Name' => $item->Name ?? ''
+                ];
+            }, $results);
+
+            return response()->json($basedOnOptions);
+        } catch (\Exception $e) {
+            Log::error('ChargecodeBasedOn Fetch Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'stack' => $e->getTraceAsString(),
+                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+                'query' => 'SELECT Id, Code, Name FROM Cust_ChargecodeBasedOn WHERE IsActive = 1'
+            ]);
+
+            return response()->json([
+                'error' => 'Failed - Error Message = ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+    public function getUOMOptions(Request $request)
+    {
+        Log::info('getUOMOptions called with basedOn: ' . $request->input('basedOn'));
+
+        $request->validate([
+            'basedOn' => 'required|string|in:Chargeable,GrossWt,NetWt,VolumeWt,Volume,PerPackage,Quantity,Shipment,ProductCount,CommercialInvoice,AssessableValue,Fixed'
+        ]);
+
+        $basedOn = $request->input('basedOn');
+
+        try {
+            $results = DB::select("SET NOCOUNT ON; EXEC [dbo].[sp_ChargeBasedOnUOM] @BasedON = ?", [$basedOn]);
+            Log::info('sp_ChargeBasedOnUOM results: ', (array) $results);
+
+            // Check for stored procedure error message
+            if (!empty($results) && isset($results[0]) && str_contains($results[0]->{'Failed - Error Message = '} ?? '', 'Failed')) {
+                Log::error('sp_ChargeBasedOnUOM failed: ' . $results[0]->{'Failed - Error Message = '});
+                return response()->json(['error' => $results[0]->{'Failed - Error Message = '}], 400);
+            }
+
+            // Map results to desired format, or return empty array if no results
+            $uomOptions = empty($results) ? [] : array_map(function ($item) {
+                return [
+                    'id' => $item->Id,
+                    'code' => $item->Code,
+                    'name' => $item->Name
+                ];
+            }, $results);
+
+            return response()->json($uomOptions);
+        } catch (\Exception $e) {
+            Log::warning('sp_ChargeBasedOnUOM returned no fields for basedOn: ' . $basedOn . '. Returning empty array.');
+            // Handle cases where the stored procedure returns no fields (e.g., empty result set)
+            return response()->json([]);
+        }
+    }
+
+
+    public function getCurrencies(Request $request)
+    {
+        try {
+            $officeId = $request->query('officeId');
+            $filter = $request->query('filter', '');
+
+            if (empty($officeId)) {
+                return response()->json(['error' => 'Office ID is required'], 400);
+            }
+
+            // Validate that officeId is a valid UUID
+            if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $officeId)) {
+                return response()->json(['error' => 'Invalid Office ID format'], 400);
+            }
+
+            // Execute stored procedure with SET NOCOUNT ON
+            $query = 'SET NOCOUNT ON; EXEC [FITSYSUAT].dbo.sp_CurrencyList @OfficeID = ?, @Filter = ?';
+            $currencies = DB::connection('sqlsrv')->select($query, [$officeId, $filter]);
+
+            // Log raw results for debugging
+            Log::info('sp_CurrencyList Raw Results', [
+                'officeId' => $officeId,
+                'filter' => $filter,
+                'results' => $currencies
+            ]);
+
+            // Check for empty result or error message
+            if (empty($currencies)) {
+                Log::warning('sp_CurrencyList returned no results', [
+                    'officeId' => $officeId,
+                    'filter' => $filter
+                ]);
+                return response()->json([], 200); // Return empty array for JavaScript to handle
+            }
+
+            // Check for error message in the result
+            if (isset($currencies[0]->Err_Message)) {
+                Log::error('sp_CurrencyList error', [
+                    'officeId' => $officeId,
+                    'filter' => $filter,
+                    'error' => $currencies[0]->Err_Message
+                ]);
+                return response()->json(['error' => $currencies[0]->Err_Message], 400);
+            }
+
+            // Ensure the result has expected fields
+            if (!isset($currencies[0]->CurrencyID) || !isset($currencies[0]->CurrencyCode)) {
+                Log::warning('sp_CurrencyList returned unexpected result structure', [
+                    'officeId' => $officeId,
+                    'filter' => $filter,
+                    'results' => $currencies
+                ]);
+                return response()->json([], 200); // Return empty array for JavaScript to handle
+            }
+
+            // Map results to ensure consistent structure
+            $formattedCurrencies = array_map(function ($item) {
+                return [
+                    'CurrencyID' => $item->CurrencyID,
+                    'CurrencyCode' => $item->CurrencyCode
+                ];
+            }, $currencies);
+
+            return response()->json($formattedCurrencies);
+        } catch (\Exception $e) {
+            Log::error('Currency Fetch Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'stack' => $e->getTraceAsString(),
+                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+                'query' => "EXEC [FITSYSUAT].dbo.sp_CurrencyList @OfficeID = '$officeId', @Filter = '$filter'"
+            ]);
+
+            return response()->json(['error' => 'Failed to fetch currencies: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function getExchangeRate(Request $request)
+    {
+        try {
+            $officeCode = trim(strtoupper($request->query('officeCode')));
+            $fromCurrency = trim(strtoupper($request->query('fromCurrency')));
+
+            if (empty($officeCode)) {
+                return response()->json(['error' => 'Office Code is required'], 400);
+            }
+
+            if (empty($fromCurrency)) {
+                return response()->json(['error' => 'From Currency is required'], 400);
+            }
+
+            // Log inputs and database for debugging
+            Log::info('Calling sp_GetCurrentExchangeRateUsingCode', [
+                'officeCode' => $officeCode,
+                'fromCurrency' => $fromCurrency,
+                'database' => DB::connection('sqlsrv')->getDatabaseName()
+            ]);
+
+            // Execute stored procedure with SET NOCOUNT ON
+            $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(50), @Remark VARCHAR(100), @ExRate DECIMAL(18,5); ' .
+                'EXEC [FITSYSUAT].dbo.sp_GetCurrentExchangeRateUsingCode ' .
+                '@OfficeCode = ?, @FromCurrency = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @ExRate = @ExRate OUTPUT; ' .
+                'SELECT @Status AS Status, @Remark AS Remark, @ExRate AS ExRate;';
+
+            $result = DB::connection('sqlsrv')->select($query, [
+                $officeCode,
+                $fromCurrency
+            ]);
+
+            // Extract output parameters
+            $status = $result[0]->Status ?? null;
+            $remark = $result[0]->Remark ?? null;
+            $exRate = $result[0]->ExRate ?? null;
+
+            // Log results
+            Log::info('sp_GetCurrentExchangeRateUsingCode Results', [
+                'officeCode' => $officeCode,
+                'fromCurrency' => $fromCurrency,
+                'status' => $status,
+                'remark' => $remark,
+                'exRate' => $exRate,
+                'database' => DB::connection('sqlsrv')->getDatabaseName()
+            ]);
+
+            if ($exRate === null) {
+                Log::warning('No valid exchange rate returned', [
+                    'officeCode' => $officeCode,
+                    'fromCurrency' => $fromCurrency,
+                    'status' => $status,
+                    'remark' => $remark
+                ]);
+                return response()->json([
+                    'error' => $remark ?? 'No valid exchange rate found for ' . $fromCurrency
+                ], 400);
+            }
+
+            return response()->json([
+                'status' => $status,
+                'remark' => $remark,
+                'exRate' => (float) $exRate
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Exchange Rate Fetch Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'stack' => $e->getTraceAsString(),
+                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+                'query' => "EXEC [FITSYSUAT].dbo.sp_GetCurrentExchangeRateUsingCode @OfficeCode = '$officeCode', @FromCurrency = '$fromCurrency'"
+            ]);
+
+            return response()->json(['error' => 'Failed to fetch exchange rate: ' . $e->getMessage()], 500);
+        }
+    }
 }

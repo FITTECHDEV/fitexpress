@@ -3,31 +3,26 @@
 @section('title', 'SCM Dashboard')
 
 @section('styles')
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous">
-    </script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://code.jquery.com/ui/1.13.2/themes/smoothness/jquery-ui.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <style>
         .accordion-button {
             color: white;
-            background-color: rgb(68, 114, 196)
+            background-color: rgb(68, 114, 196);
         }
-    </style>
 
-    <style>
         .modal-lg {
             max-width: 900px;
         }
 
         .modal-body {
             max-height: calc(100vh - 170px);
-            /* Reduced from 180px to give more form space */
             overflow-y: auto;
             margin-bottom: 0 !important;
             padding: 0.4rem;
             margin-top: 0.1rem;
-            /* Added to minimize gap above body */
         }
 
         .modal-content {
@@ -42,22 +37,17 @@
 
         .modal-header {
             padding: 0.15rem 0.5rem;
-            /* Reduced from 0.2rem 0.6rem */
             margin-bottom: 0.1rem;
-            /* Reduced from 0.15rem */
         }
 
         .modal-footer {
             padding: 0.15rem 0.5rem;
-            /* Reduced from 0.2rem 0.6rem */
             margin-top: 0.1rem;
-            /* Added to minimize gap below body */
             margin-bottom: 0;
         }
 
         .modal-title {
             font-size: 1rem;
-            /* Reduced from 1.1rem */
         }
 
         .form-label {
@@ -90,37 +80,28 @@
 
         .btn {
             font-size: 0.8rem;
-            /* Reduced from 0.85rem */
             padding: 0.2rem 0.4rem;
-            /* Reduced from 0.25rem 0.5rem */
         }
 
-        /* Media query for screens <720px */
         @media (max-height: 720px) {
             .modal-body {
                 max-height: calc(100vh - 150px);
-                /* Further reduced from 160px */
                 padding: 0.3rem;
                 margin-top: 0.05rem;
-                /* Tighter gap above body */
             }
 
             .modal-header {
                 padding: 0.1rem 0.4rem;
-                /* Tighter padding */
                 margin-bottom: 0.05rem;
-                /* Tighter gap below header */
             }
 
             .modal-footer {
                 padding: 0.1rem 0.4rem;
                 margin-top: 0.05rem;
-                /* Tighter gap above footer */
             }
 
             .modal-title {
                 font-size: 0.9rem;
-                /* Further reduced */
             }
 
             .form-label {
@@ -143,30 +124,48 @@
 
             .btn {
                 font-size: 0.75rem;
-                /* Further reduced */
                 padding: 0.15rem 0.3rem;
-                /* Tighter padding */
             }
 
             .text-muted {
                 font-size: 0.7rem;
             }
         }
-    </style>
 
+        .ui-autocomplete {
+            position: absolute !important;
+            z-index: 9999 !important;
+            max-height: 200px;
+            overflow-y: auto;
+            background-color: #fff !important;
+            border: 1px solid #ccc !important;
+            list-style: none;
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .ui-autocomplete .ui-menu-item {
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .ui-autocomplete .ui-menu-item:hover,
+        .ui-autocomplete .ui-state-active {
+            background-color: #f0f0f0 !important;
+            color: #000 !important;
+        }
+    </style>
 @endsection
 
-
 @section('content')
-
     <div class="row">
         <div class="col-md-4">
             <div class="card card-body text-center">
-                <a target="__blank" href="{{ URL::SignedRoute('shipment.show', [$shipmentData[0]->Id]) }}"
+                <a target="_blank" href="{{ URL::signedRoute('shipment.show', [$shipmentData[0]->Id]) }}"
                     class="h3">{{ $shipmentData[0]->UPSShipmentNo }}</a>
             </div>
             <div class="accordion mt-2" id="leftAccordion">
-                {{-- package info --}}
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -196,7 +195,7 @@
                                     </tr>
                                     <tr>
                                         <th>Total Declared Value</th>
-                                        <td>{{ $shipmentData[0]->TotalDeclaredValueCurr }} &nbsp;
+                                        <td>{{ $shipmentData[0]->TotalDeclaredValueCurr }}
                                             {{ number_format($shipmentData[0]->TotalDeclaredValue, 2) }}</td>
                                     </tr>
                                     <tr>
@@ -210,7 +209,6 @@
                         </div>
                     </div>
                 </div>
-                {{-- Shipment Movement --}}
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#origin"
@@ -250,7 +248,6 @@
                         </div>
                     </div>
                 </div>
-                {{-- Service provider --}}
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -269,45 +266,37 @@
                                     <th>Service Type</th>
                                     <td>{{ $shipmentData[0]->ServiceLevel ?? 'Economy' }}</td>
                                 </tr>
-                                <th>Freight Type</th>
-                                <td>{{ $shipmentData[0]->PaymentTermsName ?? 'Prepaid' }}</td>
+                                <tr>
+                                    <th>Freight Type</th>
+                                    <td>{{ $shipmentData[0]->PaymentTermsName ?? 'Prepaid' }}</td>
                                 </tr>
                             </table>
                         </div>
                     </div>
                 </div>
-                {{-- intergration-report --}}
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                             data-bs-target="#intergration-report" aria-expanded="false" aria-controls="intergration-report">
-                            INTERGRATION REPORT
+                            INTEGRATION REPORT
                         </button>
                     </h2>
                     <div id="intergration-report" class="accordion-collapse collapse" data-bs-parent="#leftAccordion">
                         <div class="accordion-body table-responsive">
                             <table class="table table-bordered">
                                 <tr>
-                                    <th>
-                                        SHIPMENT
-                                    </th>
-                                    <td>
-                                        {{ $shipmentData[3]->FileRespondReceived ?? 'Not Intergrated' }}
-                                    </td>
-                                    <td>
-
-                                    </td>
+                                    <th>SHIPMENT</th>
+                                    <td>{{ $shipmentData[3]->FileRespondReceived ?? 'Not Integrated' }}</td>
+                                    <td></td>
                                 </tr>
                                 <tr>
-                                    <th>
-                                        CHARGES
-                                    </th>
+                                    <th>CHARGES</th>
                                     <td>
                                         @if (
-                                            !(str_contains($shipmentData[3]->AddChargeRespond, 'Sucessfully') ||
+                                            !(str_contains($shipmentData[3]->AddChargeRespond, 'Successfully') ||
                                                 str_contains($shipmentData[3]->AddChargeRespond, 'Success')
                                             ))
-                                            {{ $shipmentData[3]->AddChargeRespond == null ? 'Not Intergrated' : 'Failed' }}
+                                            {{ $shipmentData[3]->AddChargeRespond == null ? 'Not Integrated' : 'Failed' }}
                                         @else
                                             Success
                                         @endif
@@ -315,9 +304,8 @@
                                     <td>
                                         @if (str_contains($shipmentData[3]->FileRespondReceived, 'Success') ||
                                                 str_contains($shipmentData[3]->FileRespondReceived, 'Successfully'))
-
                                             @if (
-                                                !(str_contains($shipmentData[3]->AddChargeRespond, 'Sucessfully') ||
+                                                !(str_contains($shipmentData[3]->AddChargeRespond, 'Successfully') ||
                                                     str_contains($shipmentData[3]->AddChargeRespond, 'Success')
                                                 ))
                                                 <a href="#" id="errors" code="{{ $shipmentData[3]->Id }}"
@@ -327,36 +315,32 @@
                                                 </a>
                                                 <small>
                                                     <a
-                                                        href='{{ URL::signedRoute('push-charges', [$shipmentData[0]->Id]) }}'>
+                                                        href="{{ URL::signedRoute('push-charges', [$shipmentData[0]->Id]) }}">
                                                         <i class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
                                                             title="Re-Trigger"></i>
                                                     </a>
                                                 </small>
                                             @endif
-
                                         @endif
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th>
-                                        DOCUMENTS
-                                    </th>
+                                    <th>DOCUMENTS</th>
                                     <td>
-
                                         @if (
-                                            !(str_contains($shipmentData[3]->DocumentRespond, 'Sucessfully') ||
+                                            !(str_contains($shipmentData[3]->DocumentRespond, 'Successfully') ||
                                                 str_contains($shipmentData[3]->DocumentRespond, 'Success')
                                             ))
-                                            {{ $shipmentData[3]->DocumentRespond == null ? 'Not Intergrated' : 'Failed' }}
+                                            {{ $shipmentData[3]->DocumentRespond == null ? 'Not Integrated' : 'Failed' }}
                                         @else
                                             Success
                                         @endif
                                     </td>
                                     <td>
-                                        @if (str_contains($shipmentData[3]->AddChargeRespond, 'Sucessfully') ||
+                                        @if (str_contains($shipmentData[3]->AddChargeRespond, 'Successfully') ||
                                                 str_contains($shipmentData[3]->AddChargeRespond, 'Success'))
                                             @if (
-                                                !(str_contains($shipmentData[3]->DocumentRespond, 'Sucessfully') ||
+                                                !(str_contains($shipmentData[3]->DocumentRespond, 'Successfully') ||
                                                     str_contains($shipmentData[3]->DocumentRespond, 'Success')
                                                 ))
                                                 <a href="#" id="errors" code="{{ $shipmentData[3]->Id }}"
@@ -366,9 +350,10 @@
                                                 </a>
                                                 <small>
                                                     <a
-                                                        href='{{ URL::signedRoute('push-documents', [$shipmentData[0]->Id]) }}'><i
-                                                            class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
-                                                            title="Re-Trigger"></i></a>
+                                                        href="{{ URL::signedRoute('push-documents', [$shipmentData[0]->Id]) }}">
+                                                        <i class="fa fa-refresh" aria-hidden="true" data-toggle="tooltip"
+                                                            title="Re-Trigger"></i>
+                                                    </a>
                                                 </small>
                                             @endif
                                         @endif
@@ -378,18 +363,14 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
-
-
-        {{-- right section --}}
 
         <div class="col-md-8">
             <div class="card card-body">
                 <div class="accordion accordion-flush" id="accordionExample">
-                    <div class="accordion-item ">
-                        <h2 class="accordion-header ">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
                             <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
                                 BILLING HEADER
@@ -398,10 +379,10 @@
                         <div id="collapseThree" class="accordion-collapse collapse show"
                             data-bs-parent="#accordionExample">
                             <div class="accordion-body table-responsive">
-                                <table class="table table-striped table-sm ">
+                                <table class="table table-striped table-sm">
                                     <tbody>
                                         <tr>
-                                            <th>Client Name </th>
+                                            <th>Client Name</th>
                                             <td>{{ $shipmentData[1]->CompanyName }}</td>
                                             <th>Code</th>
                                             <td>{{ $shipmentData[1]->UPSCode }}</td>
@@ -427,7 +408,7 @@
                         <h2 class="accordion-header">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                REVENUE <span class="ml-3">{{ $revenue_total }}</span>
+                                REVENUE <span class="ms-3">{{ $revenue_total }}</span>
                             </button>
                         </h2>
                         <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
@@ -437,12 +418,12 @@
                                         @foreach ($revenue as $item)
                                             <tr>
                                                 <th>{{ $item->ChargeName }}</th>
-                                                <td class="float-end">{{ number_format($item->BaseAmount, 2) }}</td>
+                                                <td class="text-end">{{ number_format($item->BaseAmount, 2) }}</td>
                                             </tr>
                                         @endforeach
                                         <tr>
                                             <th class="text-uppercase">Total Revenue</th>
-                                            <td class="fs-4 float-end">{{ number_format($revenue_total, 2) }}</td>
+                                            <td class="fs-4 text-end">{{ number_format($revenue_total, 2) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -453,7 +434,7 @@
                         <h2 class="accordion-header">
                             <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                COST <span class="ml-5"> {{ $cost_total }}</span>
+                                COST <span class="ms-5">{{ $cost_total }}</span>
                             </button>
                         </h2>
                         <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
@@ -463,23 +444,21 @@
                                         @foreach ($cost as $item)
                                             <tr>
                                                 <th>{{ $item->ChargeName }}</th>
-                                                <td class="float-end">{{ number_format($item->BaseAmount, 2) }}</td>
+                                                <td class="text-end">{{ number_format($item->BaseAmount, 2) }}</td>
                                             </tr>
                                         @endforeach
                                         <tr>
                                             <th class="text-uppercase">Total Cost</th>
-                                            <td class="fs-4 float-end">{{ number_format($cost_total, 2) }}</td>
+                                            <td class="fs-4 text-end">{{ number_format($cost_total, 2) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
-
                     <br>
                     <div class="row">
                         <div class="col-md-6">
-                            <!-- Add Charges Button on the left -->
                             <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
                                 data-bs-target="#addChargesModal">
                                 Add Charges <i class="mdi mdi-plus"></i>
@@ -496,7 +475,7 @@
                                             ? '<span class="text-bold" style="color: green">PROFIT</span>'
                                             : '<span class="text-bold" style="color:red">LOSS</span>' !!}
                                     </th>
-                                    <td class="fs-4 float-end">
+                                    <td class="fs-4 text-end">
                                         {!! $return > 0
                                             ? '<span class="text-bold" style="color: green">' .
                                                 abs((float) number_format(($return / ($cost_total <= 0 ? 1 : $cost_total)) * 100, 2)) .
@@ -505,7 +484,7 @@
                                                 abs((float) number_format(($return / ($cost_total <= 0 ? 1 : $cost_total)) * 100, 2)) .
                                                 '%</span>' !!}
                                     </td>
-                                    <td class="float-end fs-4 pr-4">
+                                    <td class="fs-4 text-end pe-4">
                                         {!! $return > 0
                                             ? '<span class="text-bold" style="color: green">' . $return . '</span>'
                                             : '<span class="text-bold" style="color: red">' . $return . '</span>' !!}
@@ -516,18 +495,14 @@
                                     <td class="d-none" id="progress">
                                         <img src="{{ asset('images/progress.gif') }}" alt="">
                                     </td>
-                                    <td class="float-end" id="buttonsTD">
+                                    <td class="text-end" id="buttonsTD">
                                         <input type="hidden" id="billId" value="{{ $shipmentData[0]->Id }}">
                                         <button class="btn btn-info btn-sm" id="buttonId">
                                             Show All Sections <i class="mdi mdi-eye"></i>
                                         </button>
                                         @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
                                             <button class="btn btn-outline-success btn-sm" id="bill">
-                                                {{ $shipmentData[3]
-                                                    ? (str_contains($shipmentData[3]->FileRespondReceived, 'Success')
-                                                        ? 'Retrigger'
-                                                        : 'Submit')
-                                                    : 'Submit' }}
+                                                {{ $shipmentData[3] ? (str_contains($shipmentData[3]->FileRespondReceived, 'Success') ? 'Retrigger' : 'Submit') : 'Submit' }}
                                                 <i class="mdi mdi-check-all"></i>
                                             </button>
                                         @endif
@@ -539,7 +514,6 @@
                 </div>
             </div>
         </div>
-        {{-- error modal --}}
         <div class="modal fade" tabindex="-1" id="errorModal">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -552,14 +526,14 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="mdi mdi-close-circle-outline"></i>Close
+                            <i class="mdi mdi-close-circle-outline"></i> Close
                         </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Add Charges Modal -->
+        {{-- Add Charges Modal --}}
         <div class="modal fade" id="addChargesModal" tabindex="-1" aria-labelledby="addChargesModalLabel"
             aria-hidden="true">
             <div class="modal-dialog modal-lg">
@@ -582,9 +556,7 @@
                                     <label class="form-check-label" for="cost">Cost</label>
                                 </div>
                             </div>
-
                             <div class="row">
-                                <!-- Left Column -->
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="chargeCode" class="form-label"><span class="text-danger">*</span>
@@ -601,14 +573,12 @@
                                             On</label>
                                         <select class="form-select" id="basedOn" required>
                                             <option value="">Select</option>
-                                            <option value="table">Table</option>
                                         </select>
                                     </div>
                                     <div class="mb-3">
                                         <label for="quantity" class="form-label">Quantity</label>
                                         <input type="number" class="form-control" id="quantity" step="0.01">
                                     </div>
-                                    <!-- Rate and Amount -->
                                     <div class="row mb-3">
                                         <div class="col-6">
                                             <label for="rate" class="form-label">Rate</label>
@@ -616,51 +586,46 @@
                                                 <input type="number" class="form-control" id="rate"
                                                     step="0.01">
                                                 <select class="form-select" id="rateCurrency">
-                                                    <option value="KES">KES</option>
-                                                    <option value="USD">USD</option>
-                                                    <option value="EUR">EUR</option>
+                                                    <option value="">Select</option>
+
                                                 </select>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <label for="amount" class="form-label">Amount</label>
                                             <input type="number" class="form-control" id="amount" step="0.01"
-                                                readonly value="0.00">
+                                                value="0.00" readonly>
                                         </div>
                                     </div>
-                                    <!-- Exchange Rate and Amount in Base Currency -->
                                     <div class="row mb-3">
                                         <div class="col-6">
                                             <label for="exchangeRate" class="form-label"><span
                                                     class="text-danger">*</span> Exchange Rate</label>
-                                            <input type="number" class="form-control" id="exchangeRate" value="1"
-                                                required step="r">
+                                            <input type="number" class="form-control" id="exchangeRate" readonly>
                                         </div>
                                         <div class="col-6">
                                             <label for="amountInBaseCurrency" class="form-label text-nowrap">Amount in
                                                 Base Currency <span class="text-muted">(KES)</span></label>
                                             <input type="number" class="form-control" id="amountInBaseCurrency"
-                                                step="0.01" readonly value="0.00">
+                                                step="0.01" value="0.00" readonly>
                                         </div>
                                     </div>
                                 </div>
-
-                                <!-- Right Column -->
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="description" class="form-label">Description</label>
-                                        <input type="text" class="form-control" id="description">
+                                        <input type="text" class="form-control" id="description" readonly>
                                     </div>
                                     <div class="mb-3">
                                         <label for="taxApplicable" class="form-label">Tax Applicable</label>
-                                        <input type="number" class="form-control" id="taxApplicable" step="0.01">
+                                        <input type="number" class="form-control" id="taxApplicable" step="0.01"
+                                            readonly>
                                     </div>
                                     <div class="mb-3">
                                         <label for="basedOn2" class="form-label"><span class="text-danger">*</span> Based
-                                            On</label>
+                                            On UOM</label>
                                         <select class="form-select" id="basedOn2" required>
                                             <option value="">Select</option>
-                                            <option value="table">Table</option>
                                         </select>
                                     </div>
                                     <p class="text-muted">Base Currency: <strong>KES</strong></p>
@@ -669,279 +634,690 @@
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-success" id="saveCharges">Save</button>
-                        <button type="button" class="btn btn-primary" id="saveAndAddMore">Save & Add More</button>
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-success" id="saveCharges">Save</butt>Save & Add More</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dison>
+                        <button type="button" class="btn btn-primary" id="saveAndAddMore"miss="modal">Cancel</button>
                     </div>
                 </div>
             </div>
         </div>
-
     </div>
-
-
-
-
-    </div>
+    
 @endsection
-
-@section('styles')
-
-    <style>
-        /* Add to your CSS */
-        .modal-lg {
-            max-width: 900px;
-            /* keep modal wide enough */
-        }
-
-        .modal-body {
-            max-height: calc(100vh - 250px);
-            /* dynamically fits screen */
-            overflow-y: auto;
-        }
-
-        .modal-content {
-            max-height: 90vh;
-            overflow: hidden;
-        }
-    </style>
-@endsection
-
-
 
 @section('scripts')
+   @section('scripts')
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
     <script>
-        /** Errors view*/
-        $(document.body).on('click', "a[id='errors']", function(e) {
-            e.preventDefault();
-            let submissionId = $(this).attr('code');
-            let sucmissionCriteria = $(this).attr('criteria');
-
-            $('.overlay').show();
-            $.ajax({
-                url: '/submission_errors/' + sucmissionCriteria + '/' + submissionId,
-                type: 'GET',
-                success: function(response) {
-                    $('#errorModal').modal('show');
-                    $('#errorValue').empty();
-                    $('#errorValue').append(response);
-                },
-                error: function(error) {
-                    console.log(error);
-                }
-            });
-            $('.overlay').hide();
-        });
-        /**
-         * Exec billing
-         */
-        function bill(id) {
-            return $.ajax({
-                url: `/push-scm/` + id,
-                type: 'POST',
-                data: {
-                    'revenue': @json($revenue),
-                    'cost': @json($cost)
-                },
-                dataType: 'json',
-                async: true,
-            });
-        }
-        //   ui formatter
-        function toggelProcessing(status) {
-            switch (status) {
-                case 'processing':
-                    $('#buttonsTD').addClass('d-none');
-                    $('#progress').removeClass('d-none');
-                    break;
-                case 'failed':
-                    $('#buttonsTD').removeClass('d-none');
-                    $('#progress').addClass('d-none');
-                    break;
-                case 'success':
-                    $('#buttonsTD').addClass('d-none');
-                    $('#progress').addClass('d-none');
-                    break;
-                default:
-                    $('#buttonsTD').removeClass('d-none');
-                    $('#progress').addClass('d-none');
-                    break;
-            }
-        }
-        //  begin the intergration process
-        $('#bill').click(function() {
-
-            let id = $('#billId').val();
-            toggelProcessing('processing')
-
-            let response = bill(id);
-
-            response.then(resp => {
-
-                console.log(resp);
-
-                if (resp.status) {
-                    toggelProcessing('success')
-                    swal({
-                        title: resp.title,
-                        text: resp.message,
-                        icon: "success",
-                        button: "Okay",
-                    }).then(function() {
-                        window.location.reload();
-                    });
-                    // redirect / refresh page
-                } else {
-                    toggelProcessing('failed')
-                    swal({
-                        title: resp.title,
-                        text: resp.message,
-                        icon: "warning",
-                        button: "Okay",
-                    }).then(function() {
-                        window.location.reload();
-                    });
-                }
-
-
-            }).catch(err => {
-                toggelProcessing('failed')
-                console.log(err)
-                swal({
-                    title: resp.title,
-                    text: resp.message,
-                    icon: "danger",
-                    button: "Okay",
-                });
-            })
-        });
-
-
-
-
-        $("#buttonId").click(function() {
-            console.log($("#buttonId").text().trim());
-            $(".accordion-button").each(function() {
-                if ($("#buttonId").text().trim() === "Show All") {
-                    $(this).removeClass("collapsed")
-                    $(this).attr("aria-expanded", true);
-                }
-                if ($("#buttonId").text().trim() === "Hide All") {
-                    $(this).addClass("collapsed")
-                    $(this).attr("aria-expanded", false);
-                }
-            });
-
-            $(".accordion-collapse").each(function() {
-                if ($("#buttonId").text().trim() === "Show All") {
-                    $(this).addClass('show');
-                } else {
-                    $(this).removeClass('show');
-                }
-            });
-
-            if ($("#buttonId").text().trim() === "Show All") {
-                // upadte the button to hide all
-                $("#buttonId").html('Hide All <i class="mdi mdi mdi-eye-off"></i>');
-            } else {
-                // upadte the button to hide all
-                $("#buttonId").html('Show All <i class="mdi mdi mdi-eye"></i>');
-            }
-
-        });
+        // Pass Blade variables to JavaScript
+        window.App = {
+            SysCountryCode: '{{ Session::get("SysCountryCode", "UPS") }}',
+            CountryId: '{{ Session::get("CountryId", "") }}',
+            revenue: @json($revenue),
+            cost: @json($cost),
+            shipmentId: '{{ $shipmentData[0]->Id }}'
+        };
     </script>
+    <script src="{{ asset('js/billing/scm-dashboard.js') }}"></script>
 
     <script>
-        // Handle Save Charges button click
-        $('#saveCharges').click(function() {
-            submitForm(false);
-        });
-
-        // Handle Save & Add More button click
-        $('#saveAndAddMore').click(function() {
-            submitForm(true);
-        });
-
-        // Function to submit the form
-        function submitForm(addMore) {
-            let chargeType = $('input[name="chargeType"]:checked').val();
-            let chargeCode = $('#chargeCode').val();
-            let billToParty = $('#billToParty').val();
-            let basedOn = $('#basedOn').val();
-            let quantity = $('#quantity').val() || 0;
-            let rate = $('#rate').val() || 0;
-            let exchangeRate = $('#exchangeRate').val() || 1;
-            let description = $('#description').val();
-            let taxApplicable = $('#taxApplicable').val() || 0;
-            let discountAmount = $('#discountAmount').val() || 0;
-            let amountInBaseCurrency = $('#amountInBaseCurrency').val() || 0;
-
-            if (!chargeCode || !billToParty || !basedOn || !exchangeRate) {
+        $(document).ready(function() {
+            // Verify jQuery UI is loaded
+            if (typeof $.fn.autocomplete === 'undefined') {
+                console.error('jQuery UI Autocomplete is not loaded.');
                 Swal.fire({
-                    title: 'Warning',
-                    text: 'Please fill in all required fields.',
-                    icon: 'warning',
-                    button: 'Okay'
+                    title: 'Error',
+                    text: 'Autocomplete functionality is unavailable. Check console for errors.',
+                    icon: 'error',
+                    confirmButtonText: 'Okay'
                 });
                 return;
             }
 
+            // Set up CSRF token for AJAX requests
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+
+            // Fetch office map for Code-to-ID mapping
+            let officeMap = null;
             $.ajax({
-                url: '/add-charges', // Replace with your actual endpoint
-                type: 'POST',
-                data: {
-                    shipmentId: $('#billId').val(),
-                    chargeType: chargeType,
-                    chargeCode: chargeCode,
-                    billToParty: billToParty,
-                    basedOn: basedOn,
-                    quantity: quantity,
-                    rate: rate,
-                    exchangeRate: exchangeRate,
-                    description: description,
-                    taxApplicable: taxApplicable,
-                    discountAmount: discountAmount,
-                    amountInBaseCurrency: amountInBaseCurrency,
-                    _token: '{{ csrf_token() }}'
+                url: 'https://fitexpressuat.freightintime.com/fetch-offices',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    if (Array.isArray(data) && data.length > 0) {
+                        officeMap = {};
+                        data.forEach(office => {
+                            officeMap[office.Code] = office.ID;
+                        });
+                        console.log('Office map loaded:', officeMap);
+                    } else {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'No offices found.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    }
                 },
-                success: function(response) {
-                    $('#addChargesModal').modal('hide');
-                    Swal.fire({
-                        title: 'Success',
-                        text: 'Charges added successfully!',
-                        icon: 'success',
-                        button: 'Okay'
-                    }).then(function() {
-                        if (!addMore) {
-                            window.location.reload(); // Refresh to reflect changes
-                        } else {
-                            $('#addChargesForm')[0].reset(); // Reset form for adding more
-                            $('#addChargesModal').modal('show'); // Show modal again
-                        }
-                    });
-                },
-                error: function(error) {
+                error: function(xhr) {
                     Swal.fire({
                         title: 'Error',
-                        text: 'Failed to add charges.',
+                        text: xhr.responseJSON?.error || 'Failed to fetch offices.',
                         icon: 'error',
-                        button: 'Okay'
+                        confirmButtonText: 'Okay'
                     });
                 }
             });
-        }
 
-        // Calculate Amount in Base Currency dynamically
-        $('#quantity, #rate, #discountAmount, #exchangeRate').on('input', function() {
-            let quantity = parseFloat($('#quantity').val()) || 0;
-            let rate = parseFloat($('#rate').val()) || 0;
-            let discountAmount = parseFloat($('#discountAmount').val()) || 0;
-            let exchangeRate = parseFloat($('#exchangeRate').val()) || 1;
-            let amount = (quantity * rate - discountAmount) * exchangeRate;
-            $('#amountInBaseCurrency').val(amount.toFixed(2));
+            // Initialize autocompletes and dropdowns when modal is shown
+            $('#addChargesModal').on('shown.bs.modal', function() {
+                console.log('Modal shown, initializing autocompletes and dropdowns');
+
+                // Ensure essential inputs exist
+                if ($('#chargeCode').length === 0 || $('#billToParty').length === 0 || $('#rateCurrency')
+                    .length === 0) {
+                    console.error('Missing input(s):', {
+                        chargeCode: $('#chargeCode').length,
+                        billToParty: $('#billToParty').length,
+                        rateCurrency: $('#rateCurrency').length
+                    });
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Required inputs (Charge Code, Bill to Party, or Rate Currency) not found.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                // Helper to get chargeType
+                function getChargeType() {
+                    let chargeType = $('input[name="chargeType"]:checked').val();
+                    if (!chargeType) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Please select a charge type (Revenue or Cost).',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                        return null;
+                    }
+                    return chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase();
+                }
+
+                // Helper to get OfficeID and OfficeCode
+                function getOfficeId() {
+                    const $selectedOption = $('#SysCountryCode option:selected');
+                    let officeCode = $selectedOption.length ? $selectedOption.val() :
+                        '{{ Session::get('SysCountryCode', 'UPS') }}';
+                    let officeId = $selectedOption.length ? $selectedOption.attr('id') :
+                        '{{ Session::get('CountryId', '') }}';
+
+                    // Use officeMap to get OfficeID
+                    if (officeMap && officeMap[officeCode]) {
+                        officeId = officeMap[officeCode];
+                    }
+
+                    // Fallback to default OfficeID if officeCode is invalid
+                    if (!officeId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                        .test(officeId)) {
+                        officeCode = 'UPS';
+                        officeId = officeMap && officeMap['UPS'] ? officeMap['UPS'] :
+                            '3392D0A1-6882-4060-8F3E-AB4400A46C57';
+                        console.warn('Invalid or missing OfficeID, falling back to UPS:', officeId);
+                    }
+
+                    return {
+                        officeId,
+                        officeCode
+                    };
+                }
+
+                // Charge Code Autocomplete
+                $('#chargeCode').autocomplete({
+                    appendTo: "#addChargesModal",
+                    source: function(request, response) {
+                        const chargeType = getChargeType();
+                        if (!chargeType) return response([]);
+
+                        const {
+                            officeId,
+                            officeCode
+                        } = getOfficeId();
+                        if (!officeId) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'No valid Office ID found for office code: ' +
+                                    officeCode,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return response([]);
+                        }
+
+                        $.ajax({
+                            url: '/api/chargecodes',
+                            method: 'GET',
+                            data: {
+                                officeCode: officeCode,
+                                chargeType: chargeType,
+                                filter: request.term
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                console.log('Charge Codes Response:',
+                                data); // Debug log
+                                if (Array.isArray(data) && data.length > 0) {
+                                    response(data.map(item => ({
+                                        label: item.Code + ' - ' +
+                                            item.Name,
+                                        value: item.Code,
+                                        name: item.Name,
+                                        currency: item.Curr,
+                                        vat: item.VAT
+                                    })));
+                                } else {
+                                    // Silently return empty array for autocomplete
+                                    response([]);
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('Charge Codes API Error:', xhr
+                                    .responseJSON);
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: xhr.responseJSON?.error ||
+                                        'Failed to fetch charge codes: ' +
+                                        error,
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                                response([]);
+                            }
+                        });
+                    },
+                    select: function(event, ui) {
+                        $('#chargeCode').val(ui.item.value);
+                        $('#description').val(ui.item.name);
+                        $('#taxApplicable').val(ui.item.vat ? parseFloat(ui.item.vat.split('@')[
+                            1]) || 0 : 0);
+                        $('#rateCurrency').val(ui.item.currency);
+                        return false;
+                    },
+                    minLength: 1,
+                    delay: 300
+                }).on('focus', function() {
+                    $(this).autocomplete('search', $(this).val());
+                });
+
+                // Bill To Party Autocomplete
+                $('#billToParty').autocomplete({
+                    appendTo: "#addChargesModal",
+                    source: function(request, response) {
+                        const chargeType = getChargeType();
+                        if (!chargeType) return response([]);
+
+                        const {
+                            officeId,
+                            officeCode
+                        } = getOfficeId();
+                        if (!officeId) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'No valid Office ID found for office code: ' +
+                                    officeCode,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return response([]);
+                        }
+
+                        $.ajax({
+                            url: '/api/legalentities',
+                            method: 'GET',
+                            data: {
+                                officeCode: officeCode,
+                                chargeType,
+                                filter: request.term
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                if (Array.isArray(data) && data.length > 0) {
+                                    response(data.map(item => ({
+                                        label: item.Code + ' - ' +
+                                            item.Name,
+                                        value: item.Code,
+                                        name: item.Name
+                                    })));
+                                } else {
+                                    Swal.fire({
+                                        title: 'Error',
+                                        text: data.error ||
+                                            'No legal entities found.',
+                                        icon: 'error'
+                                    });
+                                    response([]);
+                                }
+                            },
+                            error: function(xhr) {
+                                response([]);
+                            }
+                        });
+                    },
+                    select: function(event, ui) {
+                        $('#billToParty').val(ui.item.value);
+                        return false;
+                    },
+                    minLength: 1,
+                    delay: 300
+                }).on('focus', function() {
+                    $(this).autocomplete('search', $(this).val());
+                });
+
+                // Populate Based On dropdown
+                const {
+                    officeId,
+                    officeCode
+                } = getOfficeId();
+                if (!officeId) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'No valid Office ID found for office code: ' + officeCode,
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                $.ajax({
+                    url: '/api/chargecode-based-on',
+                    method: 'GET',
+                    data: {
+                        officeCode: officeCode
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                        const $basedOn = $('#basedOn');
+                        $basedOn.empty().append('<option value="">Select</option>');
+                        if (Array.isArray(data) && data.length > 0) {
+                            data.forEach(item => {
+                                $basedOn.append($('<option></option>').val(item.Code)
+                                    .text(item.Name));
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: data.error || 'No based on options found.',
+                                icon: 'error'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: xhr.responseJSON?.error ||
+                                'Error fetching based on options.',
+                            icon: 'error'
+                        });
+                    }
+                });
+
+                // Populate Currency dropdown
+                $.ajax({
+                    url: '/api/currencies',
+                    method: 'GET',
+                    data: {
+                        officeId: officeId
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                        console.log('Currency API Response:', data);
+                        const $dropdown = $('#rateCurrency');
+                        $dropdown.empty().append('<option value="">Select</option>');
+                        if (Array.isArray(data) && data.length > 0) {
+                            data.forEach(currency => {
+                                $dropdown.append(
+                                    `<option value="${currency.CurrencyID}" data-code="${currency.CurrencyCode}">${currency.CurrencyCode}</option>`
+                                );
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'No Currencies Available',
+                                text: 'No currencies are available for the selected office. Defaulting to KES.',
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            });
+                            $dropdown.append(
+                                '<option value="28F69677-E4F1-44A2-89E4-E8698433750E" data-code="KES">KES</option>'
+                            );
+                            $dropdown.val('28F69677-E4F1-44A2-89E4-E8698433750E');
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Currency API Error:', xhr.responseJSON);
+                        Swal.fire({
+                            title: 'Error',
+                            text: xhr.responseJSON?.error ||
+                                'Error fetching currencies.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    }
+                });
+
+                // Fetch exchange rate when currency changes
+                $('#rateCurrency').on('change', function() {
+                    const currencyCode = $(this).find('option:selected').data('code');
+                    const {
+                        officeCode
+                    } = getOfficeId();
+
+                    if (!currencyCode || !officeCode) {
+                        $('#exchangeRate').val('1.00000');
+                        Swal.fire({
+                            title: 'Warning',
+                            text: 'Invalid office or currency selected.',
+                            icon: 'warning',
+                            confirmButtonText: 'Okay'
+                        });
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '/api/exchange-rate',
+                        method: 'GET',
+                        data: {
+                            officeCode: officeCode,
+                            fromCurrency: currencyCode
+                        },
+                        dataType: 'json',
+                        success: function(data) {
+                            console.log('Exchange Rate Response:', data);
+                            // Use exRate if it's a valid number, regardless of status or remark
+                            if (data.exRate !== null && data.exRate !== undefined && !
+                                isNaN(data.exRate)) {
+                                $('#exchangeRate').val(data.exRate.toFixed(5));
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: data.error || data.remark ||
+                                        'No valid exchange rate returned.',
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                                $('#exchangeRate').val('1.00000');
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error('Exchange Rate API Error:', xhr.responseJSON);
+                            Swal.fire({
+                                title: 'Error',
+                                text: xhr.responseJSON?.error ||
+                                    'Error fetching exchange rate.',
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            $('#exchangeRate').val('1.00000');
+                        }
+                    });
+                });
+                $('#rateCurrency').on('change', function() {
+                    const currencyCode = $(this).find('option:selected').data('code');
+                    const {
+                        officeCode
+                    } = getOfficeId();
+
+                    if (!currencyCode || !officeCode) {
+                        $('#exchangeRate').val('');
+                        Swal.fire({
+                            title: 'Warning',
+                            text: 'Please select a valid office and currency.',
+                            icon: 'warning',
+                            confirmButtonText: 'Okay'
+                        });
+                        return;
+                    }
+
+                    console.log('Sending officeCode:', officeCode, 'fromCurrency:', currencyCode);
+                    $.ajax({
+                        url: '/api/exchange-rate',
+                        method: 'GET',
+                        data: {
+                            officeCode: officeCode,
+                            fromCurrency: currencyCode
+                        },
+                        dataType: 'json',
+                        success: function(data) {
+                            console.log('Exchange Rate Response:', data);
+                            if (data.exRate !== null && data.exRate !== undefined && !
+                                isNaN(data.exRate)) {
+                                $('#exchangeRate').val(data.exRate.toFixed(5));
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: data.error || data.remark ||
+                                        `No valid exchange rate found for ${currencyCode}.`,
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                                $('#exchangeRate').val('');
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error('Exchange Rate API Error:', xhr.responseJSON);
+                            Swal.fire({
+                                title: 'Error',
+                                text: xhr.responseJSON?.error ||
+                                    `Failed to fetch exchange rate for ${currencyCode}.`,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            $('#exchangeRate').val('');
+                        }
+                    });
+                });
+
+                // Handle BasedOn -> UOM dropdown if basedOn2 exists
+                if ($('#basedOn2').length > 0) {
+                    $('#basedOn').on('change', function() {
+                        const basedOnValue = $(this).val();
+                        const $basedOn2 = $('#basedOn2');
+
+                        if (!basedOnValue) {
+                            $basedOn2.empty().append('<option value="">Select</option>');
+                            return;
+                        }
+
+                        $.ajax({
+                            url: '/api/uom',
+                            method: 'GET',
+                            data: {
+                                basedOn: basedOnValue
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                $basedOn2.empty().append(
+                                    '<option value="">Select</option>');
+                                if (Array.isArray(data) && data.length > 0) {
+                                    $.each(data, function(index, item) {
+                                        $basedOn2.append(
+                                            $('<option></option>').val(item
+                                                .code).text(item.name)
+                                        );
+                                    });
+                                    $basedOn2.prop('disabled', false);
+                                    console.log('UOM options loaded:', data);
+                                } else {
+                                    $basedOn2.prop('disabled', true);
+                                    Swal.fire({
+                                        title: 'No UOMs Found',
+                                        text: 'There are no Unit of Measure options for the selected "Based On" value.',
+                                        icon: 'warning',
+                                        confirmButtonText: 'Okay'
+                                    });
+                                }
+                            },
+                            error: function(xhr) {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: xhr.responseJSON?.error ||
+                                        'Error fetching UOMs.',
+                                    icon: 'error'
+                                });
+                                $basedOn2.empty().append(
+                                    '<option value="">Select</option>');
+                            }
+                        });
+                    });
+
+                    if ($('#basedOn').val()) {
+                        $('#basedOn').trigger('change');
+                    }
+                } else {
+                    console.warn('#basedOn2 not found, skipping UOM population logic');
+                }
+            });
+
+            // Reset form on modal close
+            $('#addChargesModal').on('hidden.bs.modal', function() {
+                console.log('Modal hidden, resetting form');
+                $('#addChargesForm')[0].reset();
+                $('#chargeCode').val('');
+                $('#billToParty').val('');
+                $('#description').val('');
+                $('#taxApplicable').val('');
+                $('#rateCurrency').val('');
+                $('#exchangeRate').val('1.00000');
+            });
+
+            // Error modal handling
+            $(document.body).on('click', 'a[id="errors"]', function(e) {
+                e.preventDefault();
+                let submissionId = $(this).attr('code');
+                let submissionCriteria = $(this).attr('criteria');
+                $('.overlay').show();
+                $.ajax({
+                    url: '/submission_errors/' + submissionCriteria + '/' + submissionId,
+                    type: 'GET',
+                    success: function(response) {
+                        $('#errorModal').modal('show');
+                        $('#errorValue').empty().append(response);
+                    },
+                    error: function(error) {
+                        console.error('Error Modal AJAX Error:', error);
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Failed to load error details.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    },
+                    complete: function() {
+                        $('.overlay').hide();
+                    }
+                });
+            });
+
+            // Billing function
+            function bill(id) {
+                return $.ajax({
+                    url: `/push-scm/` + id,
+                    type: 'POST',
+                    data: {
+                        'revenue': @json($revenue),
+                        'cost': @json($cost)
+                    },
+                    dataType: 'json',
+                    async: true
+                });
+            }
+
+            // Toggle processing UI
+            function toggleProcessing(status) {
+                switch (status) {
+                    case 'processing':
+                        $('#buttonsTD').addClass('d-none');
+                        $('#progress').removeClass('d-none');
+                        break;
+                    case 'failed':
+                        $('#buttonsTD').removeClass('d-none');
+                        $('#progress').addClass('d-none');
+                        break;
+                    case 'success':
+                        $('#buttonsTD').addClass('d-none');
+                        $('#progress').addClass('d-none');
+                        break;
+                    default:
+                        $('#buttonsTD').removeClass('d-none');
+                        $('#progress').addClass('d-none');
+                        break;
+                }
+            }
+
+            // Billing button click
+            $('#bill').click(function() {
+                let id = $('#billId').val();
+                toggleProcessing('processing');
+                let response = bill(id);
+                response.then(resp => {
+                    console.log('Bill Response:', resp);
+                    if (resp.status) {
+                        toggleProcessing('success');
+                        Swal.fire({
+                            title: resp.title,
+                            text: resp.message,
+                            icon: 'success',
+                            confirmButtonText: 'Okay'
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        toggleProcessing('failed');
+                        Swal.fire({
+                            title: resp.title,
+                            text: resp.message,
+                            icon: 'warning',
+                            confirmButtonText: 'Okay'
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    }
+                }).catch(err => {
+                    toggleProcessing('failed');
+                    console.error('Bill Error:', err);
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Failed to process billing.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                });
+            });
+
+            // Accordion toggle button
+            $('#buttonId').click(function() {
+                const isShowAll = $(this).text().trim() === 'Show All Sections';
+                console.log('Accordion Toggle:', isShowAll ? 'Show All' : 'Hide All');
+                $('.accordion-button').each(function() {
+                    if (isShowAll) {
+                        $(this).removeClass('collapsed').attr('aria-expanded', 'true');
+                    } else {
+                        $(this).addClass('collapsed').attr('aria-expanded', 'false');
+                    }
+                });
+                $('.accordion-collapse').each(function() {
+                    $(this).toggleClass('show', isShowAll);
+                });
+                $(this).html(isShowAll ? 'Hide All <i class="mdi mdi-eye-off"></i>' :
+                    'Show All Sections <i class="mdi mdi-eye"></i>');
+            });
         });
     </script>
-
-
-
 @endsection

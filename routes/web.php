@@ -2475,3 +2475,4 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
         }
     );
 });
+// Route::get('/chargecodes', [SCMController::class, 'getChargeCodes']);

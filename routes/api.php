@@ -55,3 +55,14 @@ Route::get('/tracking-data/{trackingOrShipmentNo}', [TrackingDataController::cla
 // });
 
 Route::get('/milestone/{shipmentNo}', [SCMController::class, 'getMilestone']);
+Route::get('/chargecodes', [SCMController::class, 'getChargeCodes']);
+Route::get('/legalentities', [SCMController::class, 'getLegalEntities'])->name('legalentities.index');
+Route::get('/chargecode-based-on', [SCMController::class, 'getChargecodeBasedOn']);
+Route::get('/uom', [SCMController::class, 'getUOMOptions']);
+Route::get('/currencies', [SCMController::class, 'getCurrencyOptions']);
+Route::get('/currencies', [SCMController::class, 'getCurrencies']);
+Route::get('/exchange-rate', [SCMController::class, 'getExchangeRate']);
+
+
+
+

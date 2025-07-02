@@ -89,7 +89,7 @@
         <thead>
             <th>Reference Number</th>
             <th>Service Type</th>
-            <th>Shipper</th>
+            <th>Shipperrrr</th>
             <th>Consignee</th>
             <th>Origin</th>
             <th>Destination</th>
