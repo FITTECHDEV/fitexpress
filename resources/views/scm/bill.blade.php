@@ -567,6 +567,7 @@
                                         <label for="billToParty" class="form-label"><span class="text-danger">*</span>
                                             Bill to Party</label>
                                         <input type="text" class="form-control" id="billToParty" required>
+                                        <input type="hidden" class="form-control" id="billToPartyCode" name="PartyCode" />
                                     </div>
                                     <div class="mb-3">
                                         <label for="basedOn" class="form-label"><span class="text-danger">*</span> Based
@@ -634,19 +635,19 @@
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-success" id="saveCharges">Save</butt>Save & Add More</button>
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dison>
-                        <button type="button" class="btn btn-primary" id="saveAndAddMore"miss="modal">Cancel</button>
+                        <button type="button" class="btn btn-success" id="saveCharges">Save</button>
+                        <button type="button" class="btn btn-primary" id="saveAndAddMore">Save & Add More</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                     </div>
+
                 </div>
             </div>
         </div>
     </div>
-    
+
 @endsection
 
-@section('scripts')
-   @section('scripts')
+{{-- @section('scripts')
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -654,8 +655,8 @@
     <script>
         // Pass Blade variables to JavaScript
         window.App = {
-            SysCountryCode: '{{ Session::get("SysCountryCode", "UPS") }}',
-            CountryId: '{{ Session::get("CountryId", "") }}',
+            SysCountryCode: '{{ Session::get('SysCountryCode', 'UPS') }}',
+            CountryId: '{{ Session::get('CountryId', '') }}',
             revenue: @json($revenue),
             cost: @json($cost),
             shipmentId: '{{ $shipmentData[0]->Id }}'
@@ -780,6 +781,57 @@
                     };
                 }
 
+                // Currency mapping for charge code
+                let currencyMap = {};
+
+                // Populate Currency dropdown
+                $.ajax({
+                    url: '/api/currencies',
+                    method: 'GET',
+                    data: {
+                        officeId: getOfficeId().officeId
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                        console.log('Currency API Response:', data);
+                        const $dropdown = $('#rateCurrency');
+                        $dropdown.empty().append('<option value="">Select</option>');
+                        if (Array.isArray(data) && data.length > 0) {
+                            currencyMap = {};
+                            data.forEach(currency => {
+                                currencyMap[currency.CurrencyCode] = currency
+                                    .CurrencyID;
+                                $dropdown.append(
+                                    `<option value="${currency.CurrencyID}" data-code="${currency.CurrencyCode}">${currency.CurrencyCode}</option>`
+                                );
+                            });
+                            console.log('Currency map created:', currencyMap);
+                        } else {
+                            Swal.fire({
+                                title: 'No Currencies Available',
+                                text: 'No currencies are available for the selected office. Defaulting to KES.',
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            });
+                            $dropdown.append(
+                                '<option value="28F69677-E4F1-44A2-89E4-E8698433750E" data-code="KES">KES</option>'
+                            );
+                            $dropdown.val('28F69677-E4F1-44A2-89E4-E8698433750E');
+                            currencyMap['KES'] = '28F69677-E4F1-44A2-89E4-E8698433750E';
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Currency API Error:', xhr.responseJSON);
+                        Swal.fire({
+                            title: 'Error',
+                            text: xhr.responseJSON?.error ||
+                                'Error fetching currencies.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    }
+                });
+
                 // Charge Code Autocomplete
                 $('#chargeCode').autocomplete({
                     appendTo: "#addChargesModal",
@@ -812,8 +864,7 @@
                             },
                             dataType: 'json',
                             success: function(data) {
-                                console.log('Charge Codes Response:',
-                                data); // Debug log
+                                console.log('Charge Codes Response:', data);
                                 if (Array.isArray(data) && data.length > 0) {
                                     response(data.map(item => ({
                                         label: item.Code + ' - ' +
@@ -824,7 +875,6 @@
                                         vat: item.VAT
                                     })));
                                 } else {
-                                    // Silently return empty array for autocomplete
                                     response([]);
                                 }
                             },
@@ -848,7 +898,26 @@
                         $('#description').val(ui.item.name);
                         $('#taxApplicable').val(ui.item.vat ? parseFloat(ui.item.vat.split('@')[
                             1]) || 0 : 0);
-                        $('#rateCurrency').val(ui.item.currency);
+
+                        // Set rateCurrency using currencyMap
+                        const currencyCode = ui.item.currency;
+                        const currencyId = currencyMap[currencyCode];
+                        if (currencyId && $('#rateCurrency option[value="' + currencyId + '"]')
+                            .length > 0) {
+                            $('#rateCurrency').val(currencyId);
+                            console.log('Set rateCurrency to:', currencyId,
+                                'for currency code:', currencyCode);
+                            $('#rateCurrency').trigger('change');
+                        } else {
+                            console.warn('Currency not found for:', currencyCode);
+                            $('#rateCurrency').val('');
+                            Swal.fire({
+                                title: 'Warning',
+                                text: `Currency ${currencyCode} not available. Please select a currency manually.`,
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            });
+                        }
                         return false;
                     },
                     minLength: 1,
@@ -912,7 +981,7 @@
                         });
                     },
                     select: function(event, ui) {
-                        $('#billToParty').val(ui.item.value);
+                        $('#billToParty').val(ui.item.name);
                         return false;
                     },
                     minLength: 1,
@@ -969,105 +1038,7 @@
                     }
                 });
 
-                // Populate Currency dropdown
-                $.ajax({
-                    url: '/api/currencies',
-                    method: 'GET',
-                    data: {
-                        officeId: officeId
-                    },
-                    dataType: 'json',
-                    success: function(data) {
-                        console.log('Currency API Response:', data);
-                        const $dropdown = $('#rateCurrency');
-                        $dropdown.empty().append('<option value="">Select</option>');
-                        if (Array.isArray(data) && data.length > 0) {
-                            data.forEach(currency => {
-                                $dropdown.append(
-                                    `<option value="${currency.CurrencyID}" data-code="${currency.CurrencyCode}">${currency.CurrencyCode}</option>`
-                                );
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'No Currencies Available',
-                                text: 'No currencies are available for the selected office. Defaulting to KES.',
-                                icon: 'warning',
-                                confirmButtonText: 'Okay'
-                            });
-                            $dropdown.append(
-                                '<option value="28F69677-E4F1-44A2-89E4-E8698433750E" data-code="KES">KES</option>'
-                            );
-                            $dropdown.val('28F69677-E4F1-44A2-89E4-E8698433750E');
-                        }
-                    },
-                    error: function(xhr) {
-                        console.error('Currency API Error:', xhr.responseJSON);
-                        Swal.fire({
-                            title: 'Error',
-                            text: xhr.responseJSON?.error ||
-                                'Error fetching currencies.',
-                            icon: 'error',
-                            confirmButtonText: 'Okay'
-                        });
-                    }
-                });
-
                 // Fetch exchange rate when currency changes
-                $('#rateCurrency').on('change', function() {
-                    const currencyCode = $(this).find('option:selected').data('code');
-                    const {
-                        officeCode
-                    } = getOfficeId();
-
-                    if (!currencyCode || !officeCode) {
-                        $('#exchangeRate').val('1.00000');
-                        Swal.fire({
-                            title: 'Warning',
-                            text: 'Invalid office or currency selected.',
-                            icon: 'warning',
-                            confirmButtonText: 'Okay'
-                        });
-                        return;
-                    }
-
-                    $.ajax({
-                        url: '/api/exchange-rate',
-                        method: 'GET',
-                        data: {
-                            officeCode: officeCode,
-                            fromCurrency: currencyCode
-                        },
-                        dataType: 'json',
-                        success: function(data) {
-                            console.log('Exchange Rate Response:', data);
-                            // Use exRate if it's a valid number, regardless of status or remark
-                            if (data.exRate !== null && data.exRate !== undefined && !
-                                isNaN(data.exRate)) {
-                                $('#exchangeRate').val(data.exRate.toFixed(5));
-                            } else {
-                                Swal.fire({
-                                    title: 'Error',
-                                    text: data.error || data.remark ||
-                                        'No valid exchange rate returned.',
-                                    icon: 'error',
-                                    confirmButtonText: 'Okay'
-                                });
-                                $('#exchangeRate').val('1.00000');
-                            }
-                        },
-                        error: function(xhr) {
-                            console.error('Exchange Rate API Error:', xhr.responseJSON);
-                            Swal.fire({
-                                title: 'Error',
-                                text: xhr.responseJSON?.error ||
-                                    'Error fetching exchange rate.',
-                                icon: 'error',
-                                confirmButtonText: 'Okay'
-                            });
-                            $('#exchangeRate').val('1.00000');
-                        }
-                    });
-                });
                 $('#rateCurrency').on('change', function() {
                     const currencyCode = $(this).find('option:selected').data('code');
                     const {
@@ -1145,6 +1116,7 @@
                             success: function(data) {
                                 $basedOn2.empty().append(
                                     '<option value="">Select</option>');
+
                                 if (Array.isArray(data) && data.length > 0) {
                                     $.each(data, function(index, item) {
                                         $basedOn2.append(
@@ -1155,13 +1127,9 @@
                                     $basedOn2.prop('disabled', false);
                                     console.log('UOM options loaded:', data);
                                 } else {
-                                    $basedOn2.prop('disabled', true);
-                                    Swal.fire({
-                                        title: 'No UOMs Found',
-                                        text: 'There are no Unit of Measure options for the selected "Based On" value.',
-                                        icon: 'warning',
-                                        confirmButtonText: 'Okay'
-                                    });
+                                    $basedOn2.prop('disabled',
+                                    true); // ❤ Just disable silently
+                                    console.log('No UOMs found for selected Based On');
                                 }
                             },
                             error: function(xhr) {
@@ -1172,9 +1140,12 @@
                                     icon: 'error'
                                 });
                                 $basedOn2.empty().append(
-                                    '<option value="">Select</option>');
+                                    '<option value="">Select</option>').prop(
+                                    'disabled', true);
                             }
                         });
+
+
                     });
 
                     if ($('#basedOn').val()) {
@@ -1317,6 +1288,839 @@
                 });
                 $(this).html(isShowAll ? 'Hide All <i class="mdi mdi-eye-off"></i>' :
                     'Show All Sections <i class="mdi mdi-eye"></i>');
+            });
+        });
+    </script>
+@endsection --}}
+
+@section('scripts')
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+    <script>
+        // Pass Blade variables to JavaScript
+        window.App = {
+            SysCountryCode: '{{ Session::get('SysCountryCode', 'UPS') }}',
+            CountryId: '{{ Session::get('CountryId', '') }}',
+            revenue: @json($revenue),
+            cost: @json($cost),
+            shipmentId: '{{ $shipmentData[0]->Id }}'
+        };
+    </script>
+    <script src="{{ asset('js/billing/scm-dashboard.js') }}"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Verify jQuery UI is loaded
+            if (typeof $.fn.autocomplete === 'undefined') {
+                console.error('jQuery UI Autocomplete is not loaded.');
+                Swal.fire({
+                    title: 'Error',
+                    text: 'Autocomplete functionality is unavailable. Check console for errors.',
+                    icon: 'error',
+                    confirmButtonText: 'Okay'
+                });
+                return;
+            }
+
+            // Set up CSRF token for AJAX requests
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+
+            // Fetch office map for Code-to-ID mapping
+            let officeMap = null;
+            $.ajax({
+                url: 'https://fitexpressuat.freightintime.com/fetch-offices',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    if (Array.isArray(data) && data.length > 0) {
+                        officeMap = {};
+                        data.forEach(office => {
+                            officeMap[office.Code] = office.ID;
+                        });
+                        console.log('Office map loaded:', officeMap);
+                    } else {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'No offices found.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: xhr.responseJSON?.error || 'Failed to fetch offices.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                }
+            });
+
+            // Define getOfficeId in outer scope
+            function getOfficeId() {
+                const $selectedOption = $('#SysCountryCode option:selected');
+                let officeCode = $selectedOption.length ? $selectedOption.val() : '{{ Session::get('SysCountryCode', 'UPS') }}';
+                let officeId = $selectedOption.length ? $selectedOption.attr('id') : '{{ Session::get('CountryId', '') }}';
+
+                if (officeMap && officeMap[officeCode]) {
+                    officeId = officeMap[officeCode];
+                }
+
+                if (!officeId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(officeId)) {
+                    officeCode = 'UPS';
+                    officeId = officeMap && officeMap['UPS'] ? officeMap['UPS'] : '3392D0A1-6882-4060-8F3E-AB4400A46C57';
+                    console.warn('Invalid or missing OfficeID, falling back to UPS:', officeId);
+                }
+
+                return { officeId, officeCode };
+            }
+
+            // Initialize autocompletes and dropdowns when modal is shown
+            $('#addChargesModal').on('shown.bs.modal', function() {
+                console.log('Modal shown, initializing autocompletes and dropdowns');
+
+                // Ensure essential inputs exist
+                if ($('#chargeCode').length === 0 || $('#billToParty').length === 0 || $('#rateCurrency').length === 0) {
+                    console.error('Missing input(s):', {
+                        chargeCode: $('#chargeCode').length,
+                        billToParty: $('#billToParty').length,
+                        rateCurrency: $('#rateCurrency').length
+                    });
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Required inputs (Charge Code, Bill to Party, or Rate Currency) not found.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                // Helper to get chargeType
+                function getChargeType() {
+                    let chargeType = $('input[name="chargeType"]:checked').val();
+                    if (!chargeType) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Please select a charge type (Revenue or Cost).',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                        return null;
+                    }
+                    return chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase();
+                }
+
+                // Currency mapping for charge code
+                let currencyMap = {};
+
+                // Populate Currency dropdown
+                $.ajax({
+                    url: '/api/currencies',
+                    method: 'GET',
+                    data: { officeId: getOfficeId().officeId },
+                    dataType: 'json',
+                    success: function(data) {
+                        console.log('Currency API Response:', data);
+                        const $dropdown = $('#rateCurrency');
+                        $dropdown.empty().append('<option value="">Select</option>');
+                        if (Array.isArray(data) && data.length > 0) {
+                            currencyMap = {};
+                            data.forEach(currency => {
+                                currencyMap[currency.CurrencyCode] = currency.CurrencyID;
+                                $dropdown.append(
+                                    `<option value="${currency.CurrencyID}" data-code="${currency.CurrencyCode}">${currency.CurrencyCode}</option>`
+                                );
+                            });
+                            console.log('Currency map created:', currencyMap);
+                        } else {
+                            Swal.fire({
+                                title: 'No Currencies Available',
+                                text: 'No currencies are available for the selected office. Defaulting to KES.',
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            });
+                            $dropdown.append('<option value="28F69677-E4F1-44A2-89E4-E8698433750E" data-code="KES">KES</option>');
+                            $dropdown.val('28F69677-E4F1-44A2-89E4-E8698433750E');
+                            currencyMap['KES'] = '28F69677-E4F1-44A2-89E4-E8698433750E';
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Currency API Error:', xhr.responseJSON);
+                        Swal.fire({
+                            title: 'Error',
+                            text: xhr.responseJSON?.error || 'Error fetching currencies.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    }
+                });
+
+                // Charge Code Autocomplete
+                $('#chargeCode').autocomplete({
+                    appendTo: "#addChargesModal",
+                    source: function(request, response) {
+                        const chargeType = getChargeType();
+                        if (!chargeType) return response([]);
+
+                        const { officeId, officeCode } = getOfficeId();
+                        if (!officeId) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'No valid Office ID found for office code: ' + officeCode,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return response([]);
+                        }
+
+                        $.ajax({
+                            url: '/api/chargecodes',
+                            method: 'GET',
+                            data: {
+                                officeCode: officeCode,
+                                chargeType: chargeType,
+                                filter: request.term
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                console.log('Charge Codes Response:', data);
+                                if (Array.isArray(data) && data.length > 0) {
+                                    response(data.map(item => ({
+                                        label: item.Code + ' - ' + item.Name,
+                                        value: item.Code,
+                                        name: item.Name,
+                                        currency: item.Curr,
+                                        vat: item.VAT
+                                    })));
+                                } else {
+                                    response([]);
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('Charge Codes API Error:', xhr.responseJSON);
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: xhr.responseJSON?.error || 'Failed to fetch charge codes: ' + error,
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                                response([]);
+                            }
+                        });
+                    },
+                    select: function(event, ui) {
+                        $('#chargeCode').val(ui.item.value);
+                        $('#description').val(ui.item.name);
+                        $('#taxApplicable').val(ui.item.vat ? parseFloat(ui.item.vat.split('@')[1]) || 0 : 0);
+
+                        const currencyCode = ui.item.currency;
+                        const currencyId = currencyMap[currencyCode];
+                        if (currencyId && $('#rateCurrency option[value="' + currencyId + '"]').length > 0) {
+                            $('#rateCurrency').val(currencyId);
+                            console.log('Set rateCurrency to:', currencyId, 'for currency code:', currencyCode);
+                            $('#rateCurrency').trigger('change');
+                        } else {
+                            console.warn('Currency not found for:', currencyCode);
+                            $('#rateCurrency').val('');
+                            Swal.fire({
+                                title: 'Warning',
+                                text: `Currency ${currencyCode} not available. Please select a currency manually.`,
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            });
+                        }
+                        return false;
+                    },
+                    minLength: 1,
+                    delay: 300
+                }).on('focus', function() {
+                    $(this).autocomplete('search', $(this).val());
+                });
+
+                // Bill To Party Autocomplete
+                $('#billToParty').autocomplete({
+                    appendTo: "#addChargesModal",
+                    source: function(request, response) {
+                        const chargeType = getChargeType();
+                        if (!chargeType) return response([]);
+
+                        const { officeId, officeCode } = getOfficeId();
+                        if (!officeId) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'No valid Office ID found for office code: ' + officeCode,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return response([]);
+                        }
+
+                        $.ajax({
+                            url: '/api/legalentities',
+                            method: 'GET',
+                            data: {
+                                officeCode: officeCode,
+                                chargeType,
+                                filter: request.term
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                if (Array.isArray(data) && data.length > 0) {
+                                    response(data.map(item => ({
+                                        label: item.Code + ' - ' + item.Name,
+                                        value: item.Code,
+                                        name: item.Name
+                                    })));
+                                } else {
+                                    Swal.fire({
+                                        title: 'Error',
+                                        text: data.error || 'No legal entities found.',
+                                        icon: 'error'
+                                    });
+                                    response([]);
+                                }
+                            },
+                            error: function(xhr) {
+                                response([]);
+                            }
+                        });
+                    },
+                    select: function(event, ui) {
+                        $('#billToParty').val(ui.item.value);
+                        return false;
+                    },
+                    minLength: 1,
+                    delay: 300
+                }).on('focus', function() {
+                    $(this).autocomplete('search', $(this).val());
+                });
+
+                // Populate Based On dropdown
+                const { officeId, officeCode } = getOfficeId();
+                if (!officeId) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'No valid Office ID found for office code: ' + officeCode,
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                $.ajax({
+                    url: '/api/chargecode-based-on',
+                    method: 'GET',
+                    data: { officeCode: officeCode },
+                    dataType: 'json',
+                    success: function(data) {
+                        const $basedOn = $('#basedOn');
+                        $basedOn.empty().append('<option value="">Select</option>');
+                        if (Array.isArray(data) && data.length > 0) {
+                            data.forEach(item => {
+                                $basedOn.append($('<option></option>').val(item.Code).text(item.Name));
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: data.error || 'No based on options found.',
+                                icon: 'error'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: xhr.responseJSON?.error || 'Error fetching based on options.',
+                            icon: 'error'
+                        });
+                    }
+                });
+
+                // Fetch exchange rate when currency changes
+                $('#rateCurrency').on('change', function() {
+                    const currencyCode = $(this).find('option:selected').data('code');
+                    const { officeCode } = getOfficeId();
+
+                    if (!currencyCode || !officeCode) {
+                        $('#exchangeRate').val('');
+                        Swal.fire({
+                            title: 'Warning',
+                            text: 'Please select a valid office and currency.',
+                            icon: 'warning',
+                            confirmButtonText: 'Okay'
+                        });
+                        return;
+                    }
+
+                    console.log('Sending officeCode:', officeCode, 'fromCurrency:', currencyCode);
+                    $.ajax({
+                        url: '/api/exchange-rate',
+                        method: 'GET',
+                        data: {
+                            officeCode: officeCode,
+                            fromCurrency: currencyCode
+                        },
+                        dataType: 'json',
+                        success: function(data) {
+                            console.log('Exchange Rate Response:', data);
+                            if (data.exRate !== null && data.exRate !== undefined && !isNaN(data.exRate)) {
+                                $('#exchangeRate').val(data.exRate.toFixed(6)); // Match stored procedure precision
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: data.error || data.remark || `No valid exchange rate found for ${currencyCode}.`,
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                                $('#exchangeRate').val('');
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error('Exchange Rate API Error:', xhr.responseJSON);
+                            Swal.fire({
+                                title: 'Error',
+                                text: xhr.responseJSON?.error || `Failed to fetch exchange rate for ${currencyCode}.`,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            $('#exchangeRate').val('');
+                        }
+                    });
+                });
+
+                // Handle BasedOn -> UOM dropdown
+                if ($('#basedOn2').length > 0) {
+                    $('#basedOn').on('change', function() {
+                        const basedOnValue = $(this).val();
+                        const $basedOn2 = $('#basedOn2');
+
+                        if (!basedOnValue) {
+                            $basedOn2.empty().append('<option value="">Select</option>');
+                            return;
+                        }
+
+                        $.ajax({
+                            url: '/api/uom',
+                            method: 'GET',
+                            data: { basedOn: basedOnValue },
+                            dataType: 'json',
+                            success: function(data) {
+                                $basedOn2.empty().append('<option value="">Select</option>');
+                                if (Array.isArray(data) && data.length > 0) {
+                                    $.each(data, function(index, item) {
+                                        $basedOn2.append($('<option></option>').val(item.code).text(item.name));
+                                    });
+                                    $basedOn2.prop('disabled', false);
+                                    console.log('UOM options loaded:', data);
+                                } else {
+                                    $basedOn2.prop('disabled', true);
+                                    console.log('No UOMs found for selected Based On');
+                                }
+                            },
+                            error: function(xhr) {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: xhr.responseJSON?.error || 'Error fetching UOMs.',
+                                    icon: 'error'
+                                });
+                                $basedOn2.empty().append('<option value="">Select</option>').prop('disabled', true);
+                            }
+                        });
+                    });
+
+                    if ($('#basedOn').val()) {
+                        $('#basedOn').trigger('change');
+                    }
+                } else {
+                    console.warn('#basedOn2 not found, skipping UOM population logic');
+                }
+
+                // Calculate Amount and Amount in Base Currency
+                function calculateAmounts() {
+                    const quantity = parseFloat($('#quantity').val()) || 0;
+                    const rate = parseFloat($('#rate').val()) || 0;
+                    const exchangeRate = parseFloat($('#exchangeRate').val()) || 1;
+
+                    const amount = quantity * rate;
+                    const amountInBaseCurrency = amount * exchangeRate;
+
+                    $('#amount').val(amount.toFixed(2));
+                    $('#amountInBaseCurrency').val(amountInBaseCurrency.toFixed(2));
+                }
+
+                $('#quantity, #rate, #exchangeRate').on('input change', calculateAmounts);
+            });
+
+            // Reset form on modal close
+            $('#addChargesModal').on('hidden.bs.modal', function() {
+                console.log('Modal hidden, resetting form');
+                $('#addChargesForm')[0].reset();
+                $('#chargeCode').val('');
+                $('#billToParty').val('');
+                $('#description').val('');
+                $('#taxApplicable').val('');
+                $('#rateCurrency').val('');
+                $('#exchangeRate').val('1.000000');
+                $('#amount').val('0.00');
+                $('#amountInBaseCurrency').val('0.00');
+            });
+
+            // Error modal handling
+            $(document.body).on('click', 'a[id="errors"]', function(e) {
+                e.preventDefault();
+                let submissionId = $(this).attr('code');
+                let submissionCriteria = $(this).attr('criteria');
+                $('.overlay').show();
+                $.ajax({
+                    url: '/submission_errors/' + submissionCriteria + '/' + submissionId,
+                    type: 'GET',
+                    success: function(response) {
+                        $('#errorModal').modal('show');
+                        $('#errorValue').empty().append(response);
+                    },
+                    error: function(error) {
+                        console.error('Error Modal AJAX Error:', error);
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Failed to load error details.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    },
+                    complete: function() {
+                        $('.overlay').hide();
+                    }
+                });
+            });
+
+            // Function to call stored procedure for adding charges
+            function addCharge(saveAndAddMore = false) {
+                const chargeType = $('input[name="chargeType"]:checked').val();
+                if (!chargeType) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Please select a charge type (Revenue or Cost).',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                const { officeId, officeCode } = getOfficeId();
+                if (!officeId) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'No valid Office ID found for office code: ' + officeCode,
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                const formData = {
+                    FitShipmentID: window.App.shipmentId,
+                    PartyCode: $('#billToParty').val(),
+                    RevenueOrCost: chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase(),
+                    ChargeCode: $('#chargeCode').val(),
+                    Quantity: parseFloat($('#quantity').val()) || 0,
+                    Rate: parseFloat($('#rate').val()) || 0,
+                    AmtInChgCurr: parseFloat($('#amount').val()) || 0,
+                    AmtInBaseCurr: parseFloat($('#amountInBaseCurrency').val()) || 0,
+                    ExChangeRate: parseFloat($('#exchangeRate').val()) || 1,
+                    ChgCurr: $('#rateCurrency').find('option:selected').data('code') || '',
+                    BasedOnCode: $('#basedOn').val(),
+                    BasedOnUOM: $('#basedOn2').val() || '',
+                    ChargeRemark: $('#description').val(),
+                    UserID: '{{ auth()->user()->email ?? 'system' }}' // Adjust as needed
+                };
+
+                // Client-side validation to match stored procedure checks
+                if (!formData.FitShipmentID) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Shipment ID cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.PartyCode) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Bill To Party Code cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.RevenueOrCost || !['Revenue', 'Cost'].includes(formData.RevenueOrCost)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Type must be Revenue or Cost.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.ChargeCode) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Code cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.Quantity <= 0 || isNaN(formData.Quantity)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Quantity must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.Rate <= 0 || isNaN(formData.Rate)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Rate must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.AmtInChgCurr <= 0 || isNaN(formData.AmtInChgCurr)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Amount in Charge Currency must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.AmtInBaseCurr <= 0 || isNaN(formData.AmtInBaseCurr)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Amount in Base Currency must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.ExChangeRate <= 0 || isNaN(formData.ExChangeRate)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Exchange Rate must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.ChgCurr) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Currency cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.BasedOnCode) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Based On cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.BasedOnUOM) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Based On UOM cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.UserID) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'User ID cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                $.ajax({
+                    url: '/api/add-manual-charge',
+                    method: 'POST',
+                    data: formData,
+                    dataType: 'json',
+                    beforeSend: function() {
+                        $('#saveCharges, #saveAndAddMore').prop('disabled', true);
+                        $('.overlay').show();
+                    },
+                    success: function(response) {
+                        console.log('Add Manual Charge Response:', response);
+                        if (response.Status === 'Success') {
+                            Swal.fire({
+                                title: 'Success',
+                                text: response.Remark || 'Charge added successfully.',
+                                icon: 'success',
+                                confirmButtonText: 'Okay'
+                            }).then(() => {
+                                if (!saveAndAddMore) {
+                                    $('#addChargesModal').modal('hide');
+                                    window.location.reload(); // Refresh to update revenue/cost tables
+                                } else {
+                                    $('#addChargesForm')[0].reset();
+                                    $('#chargeCode').val('');
+                                    $('#billToParty').val('');
+                                    $('#description').val('');
+                                    $('#taxApplicable').val('');
+                                    $('#rateCurrency').val('');
+                                    $('#exchangeRate').val('1.000000');
+                                    $('#amount').val('0.00');
+                                    $('#amountInBaseCurrency').val('0.00');
+                                    // Ensure modal remains open
+                                    $('#addChargesModal').modal('show');
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: response.Remark || 'Failed to add charge.',
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Add Manual Charge API Error:', xhr.responseJSON);
+                        Swal.fire({
+                            title: 'Error',
+                            text: xhr.responseJSON?.Remark || xhr.responseJSON?.error || 'Failed to add charge.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    },
+                    complete: function() {
+                        $('#saveCharges, #saveAndAddMore').prop('disabled', false);
+                        $('.overlay').hide();
+                    }
+                });
+            }
+
+            // Save Charges button
+            $('#saveCharges').click(function() {
+                addCharge(false);
+            });
+
+            // Save and Add More button
+            $('#saveAndAddMore').click(function() {
+                addCharge(true);
+            });
+
+            // Billing function
+            function bill(id) {
+                return $.ajax({
+                    url: `/push-scm/` + id,
+                    type: 'POST',
+                    data: {
+                        'revenue': @json($revenue),
+                        'cost': @json($cost)
+                    },
+                    dataType: 'json',
+                    async: true
+                });
+            }
+
+            // Toggle processing UI
+            function toggleProcessing(status) {
+                switch (status) {
+                    case 'processing':
+                        $('#buttonsTD').addClass('d-none');
+                        $('#progress').removeClass('d-none');
+                        break;
+                    case 'failed':
+                        $('#buttonsTD').removeClass('d-none');
+                        $('#progress').addClass('d-none');
+                        break;
+                    case 'success':
+                        $('#buttonsTD').addClass('d-none');
+                        $('#progress').addClass('d-none');
+                        break;
+                    default:
+                        $('#buttonsTD').removeClass('d-none');
+                        $('#progress').addClass('d-none');
+                        break;
+                }
+            }
+
+            // Billing button click
+            $('#bill').click(function() {
+                let id = $('#billId').val();
+                toggleProcessing('processing');
+                let response = bill(id);
+                response.then(resp => {
+                    console.log('Bill Response:', resp);
+                    if (resp.status) {
+                        toggleProcessing('success');
+                        Swal.fire({
+                            title: resp.title,
+                            text: resp.message,
+                            icon: 'success',
+                            confirmButtonText: 'Okay'
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        toggleProcessing('failed');
+                        Swal.fire({
+                            title: resp.title,
+                            text: resp.message,
+                            icon: 'warning',
+                            confirmButtonText: 'Okay'
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    }
+                }).catch(err => {
+                    toggleProcessing('failed');
+                    console.error('Bill Error:', err);
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Failed to process billing.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                });
+            });
+
+            // Accordion toggle button
+            $('#buttonId').click(function() {
+                const isShowAll = $(this).text().trim() === 'Show All Sections';
+                console.log('Accordion Toggle:', isShowAll ? 'Show All' : 'Hide All');
+                $('.accordion-button').each(function() {
+                    if (isShowAll) {
+                        $(this).removeClass('collapsed').attr('aria-expanded', 'true');
+                    } else {
+                        $(this).addClass('collapsed').attr('aria-expanded', 'false');
+                    }
+                });
+                $('.accordion-collapse').each(function() {
+                    $(this).toggleClass('show', isShowAll);
+                });
+                $(this).html(isShowAll ? 'Hide All <i class="mdi mdi-eye-off"></i>' : 'Show All Sections <i class="mdi mdi-eye"></i>');
             });
         });
     </script>

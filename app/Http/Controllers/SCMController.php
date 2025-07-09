@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\URL;
 use RealRashid\SweetAlert\Facades\Alert;
+use Illuminate\Support\Facades\Validator;
 
 class SCMController extends Controller
 {
@@ -1070,116 +1071,107 @@ class SCMController extends Controller
 
 
 
-public function bill($ship_id)
-{
-    try {
-        Log::info('bill function called:', ['ship_id' => $ship_id]);
-
-        // Retrieve shipment data
-        $shipmentData = $this->shipmentData($ship_id);
-
-        if (!$shipmentData[0]) {
-            Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
-            Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
-            return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Shipment Information Not Found');
-        }
-
-        // Call stored procedure for Cost
-        Log::info('Calling sp_FITExpressRateCharge for Cost:', ['ship_id' => $ship_id]);
+    public function bill($ship_id)
+    {
         try {
-            $cost = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
-                $ship_id, // @RequestID
-                'Cost'    // @RevenueCost
-            ]);
-        } catch (\Illuminate\Database\QueryException $e) {
-            Log::warning('sp_FITExpressRateCharge failed for Cost (empty result or error):', [
-                'ship_id' => $ship_id,
-                'error' => $e->getMessage()
-            ]);
-            Alert::warning('Billing Issue', 'No cost data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
-            $cost = [];
-            $cost_total = 0;
+            Log::info('bill function called:', ['ship_id' => $ship_id]);
+
+            // Retrieve shipment data
+            $shipmentData = $this->shipmentData($ship_id);
+
+            if (!$shipmentData[0]) {
+                Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
+                Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
+                return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Shipment Information Not Found');
+            }
+
+            // Call stored procedure for Cost
+            Log::info('Calling sp_FITExpressRateCharge for Cost:', ['ship_id' => $ship_id]);
+            try {
+                $cost = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                    $ship_id, // @RequestID
+                    'Cost'    // @RevenueCost
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                Log::warning('sp_FITExpressRateCharge failed for Cost (empty result or error):', [
+                    'ship_id' => $ship_id,
+                    'error' => $e->getMessage()
+                ]);
+                Alert::warning('Billing Issue', 'No cost data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+                $cost = [];
+                $cost_total = 0;
+            }
+
+            // Check for errors in the result
+            if (!empty($cost) && isset($cost[0]->Remarks) && str_contains($cost[0]->Remarks, 'Failed')) {
+                Log::warning('sp_FITExpressRateCharge failed for Cost:', ['ship_id' => $ship_id, 'remarks' => $cost[0]->Remarks]);
+                Alert::warning('Billing Issue', $cost[0]->Remarks)->persistent(true, true);
+                $cost = [];
+                $cost_total = 0;
+            } else {
+                // Calculate total cost
+                $cost_total = empty($cost) || (isset($cost[0]->Remarks) && empty($cost[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
+                    return $c->BaseAmount;
+                }, $cost));
+            }
+            Log::info('sp_FITExpressRateCharge Cost Output:', ['cost' => $cost, 'cost_total' => $cost_total]);
+
+            // Call stored procedure for Revenue
+            Log::info('Calling sp_FITExpressRateCharge for Revenue:', ['ship_id' => $ship_id]);
+            try {
+                $revenue = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                    $ship_id, // @RequestID
+                    'Revenue' // @RevenueCost
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                Log::warning('sp_FITExpressRateCharge failed for Revenue (empty result or error):', [
+                    'ship_id' => $ship_id,
+                    'error' => $e->getMessage()
+                ]);
+                Alert::warning('Billing Issue', 'No revenue data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+                $revenue = [];
+                $revenue_total = 0;
+            }
+
+            // Check for errors in the result
+            if (!empty($revenue) && isset($revenue[0]->Remarks) && str_contains($revenue[0]->Remarks, 'Failed')) {
+                Log::warning('sp_FITExpressRateCharge failed for Revenue:', ['ship_id' => $ship_id, 'remarks' => $revenue[0]->Remarks]);
+                Alert::warning('Billing Issue', $revenue[0]->Remarks)->persistent(true, true);
+                $revenue = [];
+                $revenue_total = 0;
+            } else {
+                // Calculate total revenue
+                $revenue_total = empty($revenue) || (isset($revenue[0]->Remarks) && empty($revenue[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
+                    return $c->BaseAmount;
+                }, $revenue));
+            }
+            Log::info('sp_FITExpressRateCharge Revenue Output:', ['revenue' => $revenue, 'revenue_total' => $revenue_total]);
+
+            // Check for zero cost and revenue
+            if ($cost_total == 0 && $revenue_total == 0) {
+                Log::warning('Both cost and revenue are 0 for shipment:', ['ship_id' => $ship_id, 'provider' => $shipmentData[0]->ServiceProviderCode]);
+                Alert::warning('Billing Issue', 'Both Cost and Revenue are not set for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+            }
+
+            // Update the database
+            $bill_Data = [
+                'SubmissionStatus' => 'Ready_For_Billing',
+                'Revenue' => (float) number_format($revenue_total, 2),
+                'Cost' => (float) number_format($cost_total, 2),
+                'LastModifiedBy' => Auth::user()->full_name,
+                'LastModifiedOn' => Carbon::now(),
+            ];
+
+            FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
+                ->update($bill_Data);
+
+            // Return the bill view
+            return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
+        } catch (\Exception $e) {
+            Log::error('Error in bill method:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'ship_id' => $ship_id]);
+            return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
         }
-
-        // Check for errors in the result
-        if (!empty($cost) && isset($cost[0]->Remarks) && str_contains($cost[0]->Remarks, 'Failed')) {
-            Log::warning('sp_FITExpressRateCharge failed for Cost:', ['ship_id' => $ship_id, 'remarks' => $cost[0]->Remarks]);
-            Alert::warning('Billing Issue', $cost[0]->Remarks)->persistent(true, true);
-            $cost = [];
-            $cost_total = 0;
-        } else {
-            // Calculate total cost
-            $cost_total = empty($cost) || (isset($cost[0]->Remarks) && empty($cost[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
-                return $c->BaseAmount;
-            }, $cost));
-        }
-        Log::info('sp_FITExpressRateCharge Cost Output:', ['cost' => $cost, 'cost_total' => $cost_total]);
-
-        // Call stored procedure for Revenue
-        Log::info('Calling sp_FITExpressRateCharge for Revenue:', ['ship_id' => $ship_id]);
-        try {
-            $revenue = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
-                $ship_id, // @RequestID
-                'Revenue' // @RevenueCost
-            ]);
-        } catch (\Illuminate\Database\QueryException $e) {
-            Log::warning('sp_FITExpressRateCharge failed for Revenue (empty result or error):', [
-                'ship_id' => $ship_id,
-                'error' => $e->getMessage()
-            ]);
-            Alert::warning('Billing Issue', 'No revenue data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
-            $revenue = [];
-            $revenue_total = 0;
-        }
-
-        // Check for errors in the result
-        if (!empty($revenue) && isset($revenue[0]->Remarks) && str_contains($revenue[0]->Remarks, 'Failed')) {
-            Log::warning('sp_FITExpressRateCharge failed for Revenue:', ['ship_id' => $ship_id, 'remarks' => $revenue[0]->Remarks]);
-            Alert::warning('Billing Issue', $revenue[0]->Remarks)->persistent(true, true);
-            $revenue = [];
-            $revenue_total = 0;
-        } else {
-            // Calculate total revenue
-            $revenue_total = empty($revenue) || (isset($revenue[0]->Remarks) && empty($revenue[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
-                return $c->BaseAmount;
-            }, $revenue));
-        }
-        Log::info('sp_FITExpressRateCharge Revenue Output:', ['revenue' => $revenue, 'revenue_total' => $revenue_total]);
-
-        // Check for zero cost and revenue
-        if ($cost_total == 0 && $revenue_total == 0) {
-            Log::warning('Both cost and revenue are 0 for shipment:', ['ship_id' => $ship_id, 'provider' => $shipmentData[0]->ServiceProviderCode]);
-            Alert::warning('Billing Issue', 'Both Cost and Revenue are not set for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
-        }
-
-        // Update the database
-        $bill_Data = [
-            'SubmissionStatus' => 'Ready_For_Billing',
-            'Revenue' => (float) number_format($revenue_total, 2),
-            'Cost' => (float) number_format($cost_total, 2),
-            'LastModifiedBy' => Auth::user()->full_name,
-            'LastModifiedOn' => Carbon::now(),
-        ];
-
-        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
-            ->update($bill_Data);
-
-        // Return the bill view
-        return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
-    } catch (\Exception $e) {
-        Log::error('Error in bill method:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'ship_id' => $ship_id]);
-        return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
     }
-}
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1372,7 +1364,7 @@ public function bill($ship_id)
     public function getChargeCodes(Request $request)
     {
         try {
-            $officeCode = $request->query('officeCode', 'KE');
+            $officeCode = $request->query('officeCode', 'UPS');
             $chargeType = $request->query('chargeType');
             $filter = $request->query('filter', '');
 
@@ -1736,6 +1728,108 @@ public function bill($ship_id)
             ]);
 
             return response()->json(['error' => 'Failed to fetch exchange rate: ' . $e->getMessage()], 500);
+        }
+    }
+
+   public function addManualCharge(Request $request)
+    {
+        try {
+            $params = $request->only([
+                'FitShipmentID',
+                'PartyCode',
+                'RevenueOrCost',
+                'ChargeCode',
+                'Quantity',
+                'Rate',
+                'AmtInChgCurr',
+                'AmtInBaseCurr',
+                'ExChangeRate',
+                'ChgCurr',
+                'BasedOnCode',
+                'BasedOnUOM',
+                'ChargeRemark',
+                'UserID'
+            ]);
+
+            // Validate required parameters
+            $validator = Validator::make($params, [
+                'FitShipmentID' => 'required|uuid',
+                'PartyCode' => 'required|string|max:50',
+                'RevenueOrCost' => 'required|string|in:Revenue,Cost',
+                'ChargeCode' => 'required|string|max:25',
+                'Quantity' => 'required|numeric|min:0',
+                'Rate' => 'required|numeric|min:0',
+                'AmtInChgCurr' => 'required|numeric|min:0',
+                'AmtInBaseCurr' => 'required|numeric|min:0',
+                'ExChangeRate' => 'required|numeric|min:0',
+                'ChgCurr' => 'required|string|max:3',
+                'BasedOnCode' => 'required|string|max:50',
+                'BasedOnUOM' => 'required|string|max:50',
+                'ChargeRemark' => 'nullable|string|max:1000',
+                'UserID' => 'required|string|max:500'
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'Status' => 'Failed',
+                    'Remark' => $validator->errors()->first()
+                ], 400);
+            }
+
+            // Execute stored procedure with SET NOCOUNT ON and capture output parameters
+            $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(10), @Remark VARCHAR(100); ' .
+                     'EXEC [FITSYSUAT].dbo.sp_AddManualCharge ' .
+                     '@FitShipmentID = ?, @PartyCode = ?, @RevenueOrCost = ?, @ChargeCode = ?, ' .
+                     '@Quantity = ?, @Rate = ?, @AmtInChgCurr = ?, @AmtInBaseCurr = ?, ' .
+                     '@ExChangeRate = ?, @ChgCurr = ?, @BasedOnCode = ?, @BasedOnUOM = ?, ' .
+                     '@ChargeRemark = ?, @UserID = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT; ' .
+                     'SELECT @Status AS Status, @Remark AS Remark;';
+
+            $result = DB::connection('sqlsrv')->select($query, [
+                $params['FitShipmentID'],
+                $params['PartyCode'],
+                $params['RevenueOrCost'],
+                $params['ChargeCode'],
+                $params['Quantity'],
+                $params['Rate'],
+                $params['AmtInChgCurr'],
+                $params['AmtInBaseCurr'],
+                $params['ExChangeRate'],
+                $params['ChgCurr'],
+                $params['BasedOnCode'],
+                $params['BasedOnUOM'],
+                $params['ChargeRemark'] ?? '',
+                $params['UserID']
+            ]);
+
+            // Extract output parameters
+            $response = $result[0] ?? (object) ['Status' => 'Failed', 'Remark' => 'No response from stored procedure'];
+
+            // Log results for debugging
+            Log::info('sp_AddManualCharge Results', [
+                'params' => $params,
+                'status' => $response->Status,
+                'remark' => $response->Remark
+            ]);
+
+            return response()->json([
+                'Status' => $response->Status,
+                'Remark' => $response->Remark
+            ]);
+        } catch (\Exception $e) {
+            Log::error('sp_AddManualCharge Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'stack' => $e->getTraceAsString(),
+                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+                'params' => $params
+            ]);
+
+            return response()->json([
+                'Status' => 'Failed',
+                'Remark' => 'Error executing stored procedure: ' . $e->getMessage()
+            ], 500);
         }
     }
 }

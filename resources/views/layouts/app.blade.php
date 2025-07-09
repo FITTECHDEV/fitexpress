@@ -10,6 +10,8 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="icon" href="{{ asset('images/logo2.png') }}" />
 
     <!-- Styles -->
@@ -204,11 +206,11 @@
                     // Get the default values from the session
                     const defaultOfficeCode = "{{ Session::get('SysCountryCode') }}";
                     const defaultCountryId = "{{ Session::get('CountryId') }}";
-                    
+
                     console.log(" Default Country Code:", defaultOfficeCode);
 
                     console.log("Default Country ID:", defaultCountryId);
-                                        
+
 
                     // Set the default selected option
                     if (defaultOfficeCode && defaultCountryId) {

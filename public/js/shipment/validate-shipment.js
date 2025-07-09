@@ -1951,11 +1951,15 @@ function populateDetailsTable(details, serviceClass) {
     $(".holdingChgRate").text(formatCurrency(details.HldChgRate));
     $(".holdingChgBase").text(formatCurrency(details.HldChgBase));
 
-    // Update original values with backend data
-    originalSubTotal = parseFloat(details.SubTotal) || 0.0;
-    originalVat = parseFloat(details.VATBe) || 0.0;
-    originalTotal = parseFloat(details.Total) || 0.0;
-    originalRoundedTotal = parseFloat(details.TotalPayable) || 0.0;
+    // Update original values with backend data, rounded to 2 decimal places
+    originalSubTotal = parseFloat(
+        parseFloat(details.SubTotal || 0.0).toFixed(2)
+    );
+    originalVat = parseFloat(parseFloat(details.VATBe || 0.0).toFixed(2));
+    originalTotal = parseFloat(parseFloat(details.Total || 0.0).toFixed(2));
+    originalRoundedTotal = parseFloat(
+        parseFloat(details.TotalPayable || 0.0).toFixed(2)
+    );
 
     console.log("✅ Updated original values from backend:", {
         originalSubTotal,
@@ -1995,11 +1999,11 @@ function populateDetailsTable(details, serviceClass) {
         $(".roundTblDisp").text(formatCurrency(details.RoundOff));
         $(".totalAmntroundTblDisp").text(formatCurrency(details.TotalPayable));
 
-        $("#totalPayable").val(details.TotalPayable);
-        $("#roundAmnt").val(details.RoundOff);
-        $("#vat").val(details.VAT);
-        $("#subTotal").val(details.SubTotal);
-        $("#netAmountPayable").val(details.TotalPayable); // Moved here to avoid overwriting discount
+        $("#totalPayable").val(parseFloat(details.TotalPayable).toFixed(2));
+        $("#roundAmnt").val(parseFloat(details.RoundOff).toFixed(2));
+        $("#vat").val(parseFloat(details.VAT).toFixed(2));
+        $("#subTotal").val(parseFloat(details.SubTotal).toFixed(2));
+        $("#netAmountPayable").val(parseFloat(details.TotalPayable).toFixed(2));
     }
 }
 // === GLOBAL VARIABLES ===
@@ -2024,15 +2028,15 @@ $(document).ready(function () {
         $("#discountOptions select").prop("disabled", !isChecked);
 
         if (isChecked) {
-            $("#discountType").val("flat").prop("disabled", false); // Ensure select is enabled
+            $("#discountType").val("percentage").prop("disabled", false); // Ensure select is enabled
             $("#discountValue").val("").prop("readonly", false); // Ensure input is editable
             $(".discountAmount").text("0.00");
-            $("#hiddenDiscountType").val("flat");
+            $("#hiddenDiscountType").val("percentage");
             $("#hiddenDiscountValue").val("0.00");
             $("#discountAmount").val("0.00");
             applyDiscount();
         } else {
-            $("#discountType").val("flat").prop("disabled", true); // Disable select
+            $("#discountType").val("percentage").prop("disabled", true); // Disable select
             $("#discountValue").val("").prop("readonly", true); // Disable input
             $(".discountAmount").text("0.00");
             $("#hiddenDiscountType").val("");
@@ -2058,21 +2062,17 @@ function applyDiscount() {
     if (originalSubTotal === 0) {
         console.log("⚠️ Original subtotal is 0, setting discount to 0");
         discountAmount = 0;
-    } else if (discountType === "flat") {
-        discountAmount = discountValue;
     } else if (discountType === "percentage") {
-        discountAmount = (discountValue / 100) * originalSubTotal;
+        discountAmount = parseFloat(((discountValue / 100) * originalSubTotal).toFixed(2));
     }
 
-    discountAmount = Math.min(discountAmount, originalSubTotal);
-    const discountedTotal = originalSubTotal - discountAmount;
-    const vatAmount = originalSubTotal
-        ? (originalVat / originalSubTotal) * discountedTotal
-        : 0;
- const newTotal = discountedTotal + vatAmount;
-const newRounded = Math.ceil(newTotal); // Always round UP
-const roundDifference = newRounded - newTotal; // Show how much was added
-
+    // Ensure discount doesn't exceed original subtotal
+    discountAmount = parseFloat(Math.min(discountAmount, originalSubTotal).toFixed(2));
+    const discountedTotal = parseFloat((originalSubTotal - discountAmount).toFixed(2));
+    const vatAmount = originalSubTotal ? parseFloat(((originalVat / originalSubTotal) * discountedTotal).toFixed(2)) : 0;
+    const newTotal = parseFloat((discountedTotal + vatAmount).toFixed(2));
+    const newRounded = Math.ceil(newTotal); // Always round UP
+    const roundDifference = parseFloat((newRounded - newTotal).toFixed(2)); // Show how much was added
 
     // Update display
     $(".discountAmount").text(formatCurrency(discountAmount));
@@ -2086,8 +2086,7 @@ const roundDifference = newRounded - newTotal; // Show how much was added
     $("#vat").val(vatAmount.toFixed(2));
     $("#totalPayable").val(newTotal.toFixed(2));
     $(".roundTblDisp").text(formatCurrency(roundDifference));
-$("#roundAmnt").val(roundDifference.toFixed(2));
-
+    $("#roundAmnt").val(roundDifference.toFixed(2));
     $("#discountAmount").val(discountAmount.toFixed(2));
     $("#hiddenDiscountType").val(discountType);
     $("#hiddenDiscountValue").val(discountValue.toFixed(2));
@@ -2102,15 +2101,18 @@ $("#roundAmnt").val(roundDifference.toFixed(2));
         vatAmount,
         newTotal,
         newRounded,
+        roundDifference,
     });
 }
 
 function resetToOriginalValues() {
-    let roundDifference = Math.ceil(originalTotal) - originalTotal;
+    let roundDifference = parseFloat(
+        (Math.ceil(originalTotal) - originalTotal).toFixed(2)
+    );
 
     // Prevent showing 1 when originalTotal is already whole
     if (roundDifference >= 1 || roundDifference < 0.01) {
-        roundDifference = 0.00;
+        roundDifference = 0.0;
     }
 
     $(".subTotalTblDisp").text(formatCurrency(originalSubTotal));
@@ -2124,28 +2126,21 @@ function resetToOriginalValues() {
     $("#discountedTotal").val(originalSubTotal.toFixed(2));
     $("#vat").val(originalVat.toFixed(2));
     $("#totalPayable").val(originalTotal.toFixed(2));
-
-    // Round difference display
     $("#roundAmnt").val(roundDifference.toFixed(2));
     $(".roundTblDisp").text(formatCurrency(roundDifference));
-
     $("#discountAmount").val("0.00");
     $("#hiddenDiscountType").val("");
     $("#hiddenDiscountValue").val("0.00");
-
-    // Final rounded total to be paid
-    $("#netAmountPayable").val(Math.ceil(originalRoundedTotal));
+    $("#netAmountPayable").val(originalRoundedTotal.toFixed(2));
 
     console.log("🔁 Reset to original values:", {
         originalSubTotal,
         originalVat,
         originalTotal,
         originalRoundedTotal,
-        roundDifference
+        roundDifference,
     });
 }
-
-
 
 // === DETAILS POPULATION SCRIPT ===
 // function resetToOriginalValues() {

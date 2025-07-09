@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -821,7 +821,7 @@
                                             <div class="card-header fs-6 p-1">Package Details
                                                 <div class="float-right">
                                                     <a href="#" class="btn btn-sm btn-outline-info" id="addPackage">
-                                                        <i class="icofont-plus-circle"></i> Add Packageeeeee</a>
+                                                        <i class="icofont-plus-circle"></i> Add Package</a>
                                                 </div>
                                             </div>
                                             <div class="card-body pt-1 pb-0">
@@ -1282,7 +1282,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
+
+            {{-- <div class="col-md-6">
                 <div class="pricing card-deck flex-column flex-md-row mb-3">
                     <div class="card card-pricing popular shadow text-center px-3 mb-4">
                         <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment
@@ -1307,42 +1308,7 @@
                                 </tr>
 
 
-                                {{-- <tr>
-        <td class="text-left">SURCHARGE QUANTITY</td>
-        <td>
-            <span class="float-right surchargeQty"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">SURCHARGE RATES</td>
-        <td>
-            <span class="float-right surchargeRate"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">SURCHARGE</td>
-        <td>
-            <span class="float-right surchargeTblDisp"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">HOLDING CHARGE QUANTITY</td>
-        <td>
-            <span class="float-right holdingChgQty"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">HOLDING CHARGE RATE</td>
-        <td>
-            <span class="float-right holdingChgRate"></span>
-        </td>
-    </tr>
-    <tr>
-        <td class="text-left">HOLDING CHARGE</td>
-        <td>
-            <span class="float-right holdingChgBase"></span>
-        </td>
-    </tr> --}}
+
                                 <tr>
                                     <td class="text-left">INSURANCE</td>
                                     <td>
@@ -1422,8 +1388,110 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
 
+            <div class="col-md-6">
+                <div class="pricing card-deck flex-column flex-md-row mb-3">
+                    <div class="card card-pricing popular shadow text-center px-3 mb-4">
+                        <span class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Payment Summary
+                            In
+                            @foreach ($currency as $curr)
+                                {{ $curr->BaseCurrencyCode }}
+                            @endforeach
+                        </span>
+                        <div class="card-body pt-0">
+                            <table class="table freight table-md">
+                                <tr>
+                                    <td class="text-left">FREIGHT</td>
+                                    <td>
+                                        <span class="float-right freightTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">FSC</td>
+                                    <td>
+                                        <span class="float-right fscTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">INSURANCE</td>
+                                    <td>
+                                        <span class="float-right insuranceVal"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>SUB TOTAL</th>
+                                    <td>
+                                        <span class="float-right font-weight-bold subTotalTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr id="discountTr">
+                                    <td class="text-left">
+                                        <label><input type="checkbox" id="applyDiscount"> APPLY DISCOUNT</label>
+                                        <div id="discountOptions" style="display: none;">
+                                            <div class="row align-items-center">
+                                                <div class="col-6">
+                                                    <select id="discountType" class="form-control form-control-sm">
+                                                        <option value="percentage">Percentage</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <input type="number" id="discountValue"
+                                                        class="form-control form-control-sm" placeholder="Enter discount"
+                                                        min="0" step="0.01" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="float-right discountAmount">0.00</span>
+                                    </td>
+                                </tr>
+                                <tr id="discountedTotalTr">
+                                    <th>DISCOUNTED TOTAL</th>
+                                    <td>
+                                        <span class="float-right font-weight-bold discountedTotalTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">VAT</td>
+                                    <td>
+                                        <span class="float-right vatTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>TOTAL</th>
+                                    <td>
+                                        <span class="float-right font-weight-bold totalPayableTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr id="bankTr" class="d-none">
+                                    <td class="text-left">TRANSACTION CHARGES <span id="cardRate"></span></td>
+                                    <td>
+                                        <span class="float-right cardChargeTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">ROUND</td>
+                                    <td>
+                                        <span class="float-right roundTblDisp"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th style="font-size:18px">TOTAL AMOUNT PAYABLE</th>
+                                    <td style="font-size:18px">
+                                        <b>
+                                            @foreach ($currency as $curr)
+                                                {{ $curr->BaseCurrencyCode }}
+                                            @endforeach
+                                        </b> <span class="float-right font-weight-bold totalAmntroundTblDisp"></span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
             </div>
             </div>
             </div>
