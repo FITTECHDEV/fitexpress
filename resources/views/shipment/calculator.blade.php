@@ -282,7 +282,8 @@
                         <div class="pricing card-deck flex-column  mb-3">
                             <div class="card card-pricing px-3 mb-4" style="">
                                 <span
-                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Rates In KES</span>
+                                    class="h6 w-60 mx-auto px-4 py-1 rounded-bottom bg-primary text-white shadow-sm">Rates
+                                    In KES</span>
                                 <div class="card-body pt-0 ">
                                     <input type="hidden" name="shippersAccountNumber" id="shippersAccountNumber"
                                         value="{{ Auth::user()->userProfile->ClientCode }}">
@@ -319,6 +320,7 @@
         type="text/css" />
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" />
 @endsection
+
 @section('scripts')
     <script>
         /*Strictly number input*/
@@ -373,7 +375,7 @@
                     // 'surchargeType': surchargeType,
                     'ZipCode': $('#cityZipCode').val() ?? '',
                     'Criteria': $('#shipToCountryCode option:selected').attr('surcharge_criteria') ?? '',
-                    'PackageType' : packageType,
+                    'PackageType': packageType,
                 },
                 calculations = {};
 
@@ -725,20 +727,102 @@
             });
 
             /*Process contract details*/
+            // function calculate(param = null) {
+            //     let status = true;
+            //     console.log(data);
+            //     $.ajax({
+            //         url: '/get-fitexpress-rates',
+            //         type: 'get',
+            //         async: false,
+            //         data: data,
+            //         dataType: 'json',
+            //         success: function(response) {
+            //             calculations = response;
+            //             console.log('Full API Response:', response); // Log the entire response
+            //             if (response.Status === "Failed") {
+            //                 swal({
+            //                     title: response.Status,
+            //                     text: response.Remark,
+            //                     icon: "warning",
+            //                     button: "Okay",
+            //                 });
+            //                 return false;
+            //             } else {
+            //                 let html = "";
+            //                 $.each(response, function(index, provider) {
+            //                     console.log('Provider:', provider); // Log each provider object
+            //                     let providerDisplayName =
+            //                         provider.ServiceProviderName +
+            //                         " (" +
+            //                         provider.ServiceClass +
+            //                         ")";
+
+            //                     html +=
+            //                         '<div class="form-check d-flex align-items-center">';
+            //                     html +=
+            //                         '<input class="form-check-input" type="radio" name="spchangePreferredProviderCode" value="' +
+            //                         provider.ServiceProviderCode +
+            //                         "\" data-details='" +
+            //                         JSON.stringify(provider) +
+            //                         "' data-serviceclass=\"" +
+            //                         provider.ServiceClass +
+            //                         '" data-serviceproviderid="' +
+            //                         provider.ServiceProviderID +
+            //                         '">';
+
+            //                     html +=
+            //                         '<label class="form-check-label font-weight-500">' +
+            //                         providerDisplayName +
+            //                         "</label>";
+            //                     html +=
+            //                         '<div class="ml-auto">' +
+            //                         provider.ChargCurr +
+            //                         " " +
+            //                         formatCurrency(provider.TotalPayable) +
+            //                         // Apply currency formatting
+            //                         "</div>";
+            //                     html += "</div>";
+            //                 });
+            //                 $("#service-providers-rates").html(html);
+
+            //             }
+
+            //         },
+            //         error: function(error) {
+            //             console.log(error);
+            //         }
+            //     });
+            //     stop();
+
+            //     return status;
+            // }
+
+
             function calculate(param = null) {
                 let status = true;
-                console.log(data);
+                const packageTypeMap = {
+                    'ExpSaverL': 'Express Envelope',
+                    'ExpSaverD': 'Document',
+                    'ExpSaver': 'My Packaging',
+                    'ExpSavero': 'My Packaging'
+                };
+                data.PackageType = packageTypeMap[data.ServiceClass] || 'My Packaging';
+                console.log('Request Data:', JSON.stringify(data));
                 $.ajax({
                     url: '/get-fitexpress-rates',
                     type: 'get',
-                    async: false,
+                    async: true,
                     data: data,
                     dataType: 'json',
+                    beforeSend: function() {
+                        console.log('beforeSend: Showing loader');
+                        start();
+                    },
                     success: function(response) {
+                        console.log('Full API Response:', JSON.stringify(response));
                         calculations = response;
-                        console.log(calculations);
                         if (response.Status === "Failed") {
-                            swal({
+                            Swal.fire({
                                 title: response.Status,
                                 text: response.Remark,
                                 icon: "warning",
@@ -748,49 +832,37 @@
                         } else {
                             let html = "";
                             $.each(response, function(index, provider) {
-                                let providerDisplayName =
-                                    provider.ServiceProviderName +
-                                    " (" +
-                                    provider.ServiceClass +
-                                    ")";
-
-                                html +=
-                                    '<div class="form-check d-flex align-items-center">';
+                                console.log('Provider:', provider);
+                                let providerDisplayName = provider.ServiceClass ?
+                                    provider.ServiceProviderName + " (" + provider
+                                    .ServiceClass + ")" :
+                                    provider.ServiceProviderName;
+                                html += '<div class="form-check d-flex align-items-center">';
                                 html +=
                                     '<input class="form-check-input" type="radio" name="spchangePreferredProviderCode" value="' +
-                                    provider.ServiceProviderCode +
-                                    "\" data-details='" +
-                                    JSON.stringify(provider) +
-                                    "' data-serviceclass=\"" +
-                                    provider.ServiceClass +
-                                    '" data-serviceproviderid="' +
-                                    provider.ServiceProviderID +
+                                    provider.ServiceProviderCode + '" data-details=\'' + JSON
+                                    .stringify(provider) +
+                                    '\' data-serviceclass="' + (provider.ServiceClass || '') +
+                                    '" data-serviceproviderid="' + provider.ServiceProviderID +
                                     '">';
-
-                                html +=
-                                    '<label class="form-check-label font-weight-500">' +
-                                    providerDisplayName +
-                                    "</label>";
-                                html +=
-                                    '<div class="ml-auto">' +
-                                    provider.ChargCurr +
-                                    " " +
-                                    formatCurrency(provider.TotalPayable) +
-                                    // Apply currency formatting
-                                    "</div>";
+                                html += '<label class="form-check-label font-weight-500">' +
+                                    providerDisplayName + "</label>";
+                                html += '<div class="ml-auto">' + provider.ChargCurr + " " +
+                                    formatCurrency(provider.TotalPayable) + "</div>";
                                 html += "</div>";
                             });
                             $("#service-providers-rates").html(html);
-
                         }
-
+                    },
+                    complete: function() {
+                        console.log('complete: Hiding loader');
+                        stop();
                     },
                     error: function(error) {
-                        console.log(error);
+                        console.error('API Error:', error);
+                        stop();
                     }
                 });
-                stop();
-
                 return status;
             }
 

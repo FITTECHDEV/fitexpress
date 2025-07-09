@@ -3,6 +3,7 @@
 @section('title', 'Create Shipment')
 
 @section('content')
+
 <div class="row">
     <div class="col-md-12 text-center">
         <span id="form-errors"></span>

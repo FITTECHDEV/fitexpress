@@ -8,7 +8,7 @@ use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Octw\Aramex\Aramex;
-use DB;
+use Illuminate\Support\Facades\DB;
 
 class UpdateAramexDeliveryStatus extends Command
 {
