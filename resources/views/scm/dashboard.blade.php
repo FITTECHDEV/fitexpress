@@ -3,211 +3,194 @@
 @section('title', 'SCM Dashboard')
 
 @section('styles')
-    <style>
-        /* General Dashboard Styling */
-        .transparent {
-            background: transparent !important;
-        }
+<style>
+    /* General Dashboard Styling */
+    .transparent {
+        background: transparent !important;
+    }
 
-        .card {
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+    .card {
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
 
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
 
-        .card-body {
-            padding: 1.5rem;
-        }
+    .card-body {
+        padding: 1.5rem;
+    }
 
-        .fs-30 {
-            font-size: 1.75rem;
-            font-weight: bold;
-        }
+    .fs-30 {
+        font-size: 1.75rem;
+        font-weight: bold;
+    }
 
-        .badge-secondary {
-            background-color: #6c757d;
-            color: white;
-            padding: 0.4rem 0.8rem;
-            border-radius: 10px;
-            font-size: 0.85rem;
-        }
+    .badge-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+    }
 
-        /* Status Icons */
-        .status-icon {
-            margin-right: 0.5rem;
-            font-size: 1.2rem;
-            vertical-align: middle;
-        }
+    /* Status Icons */
+    .status-icon {
+        margin-right: 0.5rem;
+        font-size: 1.2rem;
+        vertical-align: middle;
+    }
 
-        /* Table Styling */
-        #dashboardTable {
-            font-size: 0.9rem;
-            border-collapse: separate;
-            border-spacing: 0;
-        }
+    /* Table Styling */
+    #dashboardTable {
+        font-size: 0.9rem;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
 
+    #dashboardTable th,
+    #dashboardTable td {
+        white-space: nowrap;
+        padding: 0.75rem;
+        vertical-align: middle;
+    }
+
+    #dashboardTable th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        color: #343a40;
+    }
+
+    #dashboardTable tbody tr:hover {
+        background-color: #35597e;
+        transform: translateY(-1px);
+    }
+
+    /* Status Badges */
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .status-badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-success { background-color: #d4edda; color: #155724; }
+    .status-failed { background-color: #f8d7da; color: #721c24; }
+    .status-pending { background-color: #fff3cd; color: #856404; }
+    .status-ready { background-color: #cce5ff; color: #004085; }
+    .status-invoiced { background-color: #d1ecf1; color: #0c5460; }
+
+    /* Error Alert */
+    .alert-container { margin-bottom: 1.5rem; }
+    .alert { border-radius: 8px; }
+
+    /* Modal Styling */
+    .modal-content {
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .modal-body {
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    /* Loading Spinner */
+    .overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1050;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        width: 40px; height: 40px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* DataTables Controls Styling */
+    .dataTables_length,
+    .dt-buttons {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 1rem;
+    }
+
+    .dt-buttons { margin-bottom: 0 !important; }
+
+    .dataTables_length label {
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+
+    .dataTables_length select {
+        margin-left: 0.5rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        font-size: 0.9rem;
+    }
+
+    .dt-button {
+        background-color: #007bff;
+        color: white;
+        border-radius: 4px;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.9rem;
+        margin-right: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .dt-button:hover {
+        background-color: #0056b3;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .card { margin-bottom: 1.5rem; }
+        .fs-30 { font-size: 1.5rem; }
+        #dashboardTable { font-size: 0.8rem; }
         #dashboardTable th,
-        #dashboardTable td {
-            white-space: nowrap;
-            overflow: visible;
-            text-overflow: initial;
-            padding: 0.75rem;
-            vertical-align: middle;
-        }
+        #dashboardTable td { padding: 0.5rem; }
+    }
 
-        #dashboardTable th {
-            background-color: #f8f9fa;
-            font-weight: 600;
-            color: #343a40;
-        }
-
-        #dashboardTable tr {
-            transition: background-color 0.2s, transform 0.2s;
-        }
-
-        #dashboardTable tbody tr:hover {
-            background-color: #35597e;
-            /* Light blue */
-            transform: translateY(-1px);
-        }
-
-        /* Status Badges */
+    @media (max-width: 576px) {
+        .card-body { padding: 1rem; }
+        .fs-30 { font-size: 1.25rem; }
         .status-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 0.75rem;
+            padding: 0.4rem 0.8rem;
         }
-
-        .status-badge:hover {
-            transform: scale(1.05);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .status-success {
-            background-color: #d4edda;
-            color: #155724;
-        }
-
-        .status-failed {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-
-        .status-pending {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-
-        .status-ready {
-            background-color: #cce5ff;
-            color: #004085;
-        }
-
-        .status-invoiced {
-            background-color: #d1ecf1;
-            color: #0c5460;
-        }
-
-        /* Error Alert */
-        .alert-container {
-            margin-bottom: 1.5rem;
-        }
-
-        .alert {
-            border-radius: 8px;
-        }
-
-        /* Modal Styling */
-        .modal-content {
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-
-        .modal-header {
-            background-color: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
-        }
-
-        .modal-body {
-            font-size: 0.9rem;
-            line-height: 1.6;
-        }
-
-        /* Loading Spinner */
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1050;
-            display: none;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Responsive Adjustments */
-        @media (max-width: 768px) {
-            .card {
-                margin-bottom: 1.5rem;
-            }
-
-            .fs-30 {
-                font-size: 1.5rem;
-            }
-
-            #dashboardTable {
-                font-size: 0.8rem;
-            }
-
-            #dashboardTable th,
-            #dashboardTable td {
-                padding: 0.5rem;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .card-body {
-                padding: 1rem;
-            }
-
-            .fs-30 {
-                font-size: 1.25rem;
-            }
-
-            .status-badge {
-                font-size: 0.75rem;
-                padding: 0.4rem 0.8rem;
-            }
-        }
-    </style>
+    }
+</style>
 @endsection
+
 
 @section('content')
     <div class="container-fluid">
@@ -324,7 +307,7 @@
                             @forelse ($subDetails as $subDetail)
                                 <tr>
                                     <td>
-                                        <a target="_blank"
+                                        <a target="bill"
                                             href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}"
                                             class="text-primary">
                                             {{ $subDetail->ReferenceNo }}
@@ -439,7 +422,7 @@
                                     <td>
                                         <div class="btn-group" role="group" aria-label="Shipment Actions">
                                             <a href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}"
-                                                target="_blank" class="btn btn-sm btn-outline-primary" title="View Bill"
+                                                target="bill" class="btn btn-sm btn-outline-primary" title="View Bill"
                                                 aria-label="View Bill">
                                                 <i class="fas fa-eye"></i>
                                             </a>
@@ -504,7 +487,7 @@
                     scrollX: true,
                     autoWidth: true,
                     caseInsensitive: true, // Case-insensitive searching
-                    pageLength: 10,
+                    pageLength: 25,
                     lengthMenu: [10, 25, 50, 100],
                     buttons: [{
                             extend: 'colvis',
@@ -522,7 +505,7 @@
                         targets: [0, 16],
                         className: 'noVis'
                     }],
-                    dom: 'Bfrtip',
+                    dom: 'Blfrtip', //dom: 'Blfrtip',
                     initComplete: function() {
                         // Log Submission Status column data (raw and rendered)
                         let rawData = this.api().column(12).data().toArray();

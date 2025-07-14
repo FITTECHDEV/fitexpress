@@ -162,7 +162,7 @@
     <div class="row">
         <div class="col-md-4">
             <div class="card card-body text-center">
-                <a target="_blank" href="{{ URL::signedRoute('shipment.show', [$shipmentData[0]->Id]) }}"
+                <a target="billTab" href="{{ URL::signedRoute('shipment.show', [$shipmentData[0]->Id]) }}"
                     class="h3">{{ $shipmentData[0]->UPSShipmentNo }}</a>
             </div>
             <div class="accordion mt-2" id="leftAccordion">
