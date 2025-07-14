@@ -2142,31 +2142,6 @@ function resetToOriginalValues() {
     });
 }
 
-// === DETAILS POPULATION SCRIPT ===
-// function resetToOriginalValues() {
-//     $('.subTotalTblDisp').text(formatCurrency(originalSubTotal));
-//     $('.discountedTotalTblDisp').text(formatCurrency(originalSubTotal));
-//     $('.vatTblDisp').text(formatCurrency(originalVat));
-//     $('.totalPayableTblDisp').text(formatCurrency(originalTotal));
-//     $('.totalAmntroundTblDisp').text(formatCurrency(originalRoundedTotal));
-//     $('.discountAmount').text('0.00');
-
-//     $('#subTotal').val(originalSubTotal.toFixed(2));
-//     $('#discountedTotal').val(originalSubTotal.toFixed(2));
-//     $('#vat').val(originalVat.toFixed(2));
-//     $('#totalPayable').val(originalTotal.toFixed(2));
-//     $('#roundAmnt').val(originalRoundedTotal.toFixed(2));
-//     $('#discountAmount').val('0.00');
-//     $('#hiddenDiscountType').val('');
-//     $('#hiddenDiscountValue').val('0.00');
-
-//     console.log("🔁 Reset to original values:", {
-//         originalSubTotal,
-//         originalVat,
-//         originalTotal,
-//         originalRoundedTotal,
-//     });
-// }
 // === Helper ===
 function formatCurrency(value) {
     return parseFloat(value || 0).toLocaleString("en-US", {

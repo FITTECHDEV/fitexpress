@@ -241,6 +241,7 @@ class SCMController extends Controller
         // Return the view with data
         return view('scm.dashboard', compact('subDetails', 'final_stats', 'totalShipmentsLast3Months'));
     }
+
     public function stats()
     {
         return [
@@ -1731,7 +1732,7 @@ class SCMController extends Controller
         }
     }
 
-   public function addManualCharge(Request $request)
+    public function addManualCharge(Request $request)
     {
         try {
             $params = $request->only([
@@ -1763,8 +1764,7 @@ class SCMController extends Controller
                 'AmtInBaseCurr' => 'required|numeric|min:0',
                 'ExChangeRate' => 'required|numeric|min:0',
                 'ChgCurr' => 'required|string|max:3',
-                'BasedOnCode' => 'required|string|max:50',
-                'BasedOnUOM' => 'required|string|max:50',
+   //             'BasedOnUOM' => 'required|string|max:50',
                 'ChargeRemark' => 'nullable|string|max:1000',
                 'UserID' => 'required|string|max:500'
             ]);
@@ -1776,14 +1776,25 @@ class SCMController extends Controller
                 ], 400);
             }
 
-            // Execute stored procedure with SET NOCOUNT ON and capture output parameters
+            // Fetch OfficeID for logging
+            $officeId = DB::connection('sqlsrv')
+                ->selectOne('SELECT OfficeID FROM FIT_ExpressShipmentInfo WHERE Id = ?', [$params['FitShipmentID']])
+                ?->OfficeID;
+
+            // Log OfficeID
+            Log::info('sp_AddManualCharge OfficeID', [
+                'FitShipmentID' => $params['FitShipmentID'],
+                'OfficeID' => $officeId ?? 'Not found'
+            ]);
+
+            // Execute stored procedure
             $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(10), @Remark VARCHAR(100); ' .
-                     'EXEC [FITSYSUAT].dbo.sp_AddManualCharge ' .
-                     '@FitShipmentID = ?, @PartyCode = ?, @RevenueOrCost = ?, @ChargeCode = ?, ' .
-                     '@Quantity = ?, @Rate = ?, @AmtInChgCurr = ?, @AmtInBaseCurr = ?, ' .
-                     '@ExChangeRate = ?, @ChgCurr = ?, @BasedOnCode = ?, @BasedOnUOM = ?, ' .
-                     '@ChargeRemark = ?, @UserID = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT; ' .
-                     'SELECT @Status AS Status, @Remark AS Remark;';
+                'EXEC [FITSYSUAT].dbo.sp_AddManualCharge ' .
+                '@FitShipmentID = ?, @PartyCode = ?, @RevenueOrCost = ?, @ChargeCode = ?, ' .
+                '@Quantity = ?, @Rate = ?, @AmtInChgCurr = ?, @AmtInBaseCurr = ?, ' .
+                '@ExChangeRate = ?, @ChgCurr = ?, @BasedOnCode = ?, @BasedOnUOM = ?, ' .
+                '@ChargeRemark = ?, @UserID = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT; ' .
+                'SELECT @Status AS Status, @Remark AS Remark;';
 
             $result = DB::connection('sqlsrv')->select($query, [
                 $params['FitShipmentID'],
@@ -1809,12 +1820,14 @@ class SCMController extends Controller
             Log::info('sp_AddManualCharge Results', [
                 'params' => $params,
                 'status' => $response->Status,
-                'remark' => $response->Remark
+                'remark' => $response->Remark,
+                'office_id' => $officeId ?? 'Not found'
             ]);
 
             return response()->json([
                 'Status' => $response->Status,
-                'Remark' => $response->Remark
+                'Remark' => $response->Remark,
+                'OfficeID' => $officeId ?? null
             ]);
         } catch (\Exception $e) {
             Log::error('sp_AddManualCharge Error', [
@@ -1823,7 +1836,8 @@ class SCMController extends Controller
                 'line' => $e->getLine(),
                 'stack' => $e->getTraceAsString(),
                 'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
-                'params' => $params
+                'params' => $params,
+                'office_id' => $officeId ?? 'Not found'
             ]);
 
             return response()->json([

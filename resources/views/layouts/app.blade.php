@@ -102,6 +102,7 @@
 
 <body class="sidebar-icon-only">
     <div id="app">
+           <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <div class="overlay"></div>
         {{-- <div id="load"></div> --}}
 
@@ -125,6 +126,7 @@
     <!-- Scripts -->
     <script src="{{ asset('js/app.js') }}"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+   
 
     {{-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script> --}}
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta/js/bootstrap.min.js"></script> --}}

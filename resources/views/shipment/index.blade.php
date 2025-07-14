@@ -49,11 +49,11 @@
                                         if (!is_numeric($pending) || !is_numeric($totalValue)) {
                                             \Log::error('Non-numeric value in Pending card percentage', [
                                                 'pending' => $pending,
-                                                'total' => $totalValue
+                                                'total' => $totalValue,
                                             ]);
                                             $percentage = 0;
                                         } else {
-                                            $percentage = ($totalValue == 0 ? 0 : ($pending / $totalValue) * 100);
+                                            $percentage = $totalValue == 0 ? 0 : ($pending / $totalValue) * 100;
                                         }
                                     @endphp
                                     ({{ number_format($percentage, 2) }} %)
@@ -75,11 +75,11 @@
                                         if (!is_numeric($submitted) || !is_numeric($totalValue)) {
                                             \Log::error('Non-numeric value in Submitted card percentage', [
                                                 'submitted' => $submitted,
-                                                'total' => $totalValue
+                                                'total' => $totalValue,
                                             ]);
                                             $percentage = 0;
                                         } else {
-                                            $percentage = ($totalValue == 0 ? 0 : ($submitted / $totalValue) * 100);
+                                            $percentage = $totalValue == 0 ? 0 : ($submitted / $totalValue) * 100;
                                         }
                                     @endphp
                                     ({{ number_format($percentage, 2) }} %)
@@ -102,11 +102,11 @@
                                         if (!is_numeric($pending) || !is_numeric($totalValue)) {
                                             \Log::error('Non-numeric value in Pending card percentage', [
                                                 'pending' => $pending,
-                                                'total' => $totalValue
+                                                'total' => $totalValue,
                                             ]);
                                             $percentage = 0;
                                         } else {
-                                            $percentage = ($totalValue == 0 ? 0 : ($pending / $totalValue) * 100);
+                                            $percentage = $totalValue == 0 ? 0 : ($pending / $totalValue) * 100;
                                         }
                                     @endphp
                                     ({{ number_format($percentage, 2) }} %)
@@ -126,11 +126,12 @@
                                         if (!is_numeric($pendingSubmission) || !is_numeric($totalValue)) {
                                             \Log::error('Non-numeric value in PendingSubmission card percentage', [
                                                 'pendingSubmission' => $pendingSubmission,
-                                                'total' => $totalValue
+                                                'total' => $totalValue,
                                             ]);
                                             $percentage = 0;
                                         } else {
-                                            $percentage = ($totalValue == 0 ? 0 : ($pendingSubmission / $totalValue) * 100);
+                                            $percentage =
+                                                $totalValue == 0 ? 0 : ($pendingSubmission / $totalValue) * 100;
                                         }
                                     @endphp
                                     ({{ number_format($percentage, 2) }} %)
@@ -150,7 +151,7 @@
                                     if (!is_numeric($submitted) || !is_numeric($pendingSubmission)) {
                                         \Log::error('Non-numeric value in Submitted card subtraction', [
                                             'submitted' => $submitted,
-                                            'pendingSubmission' => $pendingSubmission
+                                            'pendingSubmission' => $pendingSubmission,
                                         ]);
                                         $submittedCount = 0;
                                     } else {
@@ -160,11 +161,11 @@
                                     if (!is_numeric($submitted) || !is_numeric($totalValue)) {
                                         \Log::error('Non-numeric value in Submitted card percentage', [
                                             'submitted' => $submitted,
-                                            'total' => $totalValue
+                                            'total' => $totalValue,
                                         ]);
                                         $percentage = 0;
                                     } else {
-                                        $percentage = ($totalValue == 0 ? 0 : ($submitted / $totalValue) * 100);
+                                        $percentage = $totalValue == 0 ? 0 : ($submitted / $totalValue) * 100;
                                     }
                                 @endphp
                                 <span class="fs-30">{{ number_format($submittedCount) }}</span>
@@ -188,11 +189,11 @@
                                     if (!is_numeric($delivered) || !is_numeric($totalValue)) {
                                         \Log::error('Non-numeric value in Delivered card percentage', [
                                             'delivered' => $delivered,
-                                            'total' => $totalValue
+                                            'total' => $totalValue,
                                         ]);
                                         $percentage = 0;
                                     } else {
-                                        $percentage = ($totalValue == 0 ? 0 : ($delivered / $totalValue) * 100);
+                                        $percentage = $totalValue == 0 ? 0 : ($delivered / $totalValue) * 100;
                                     }
                                 @endphp
                                 ({{ number_format($percentage, 2) }} %)
@@ -214,11 +215,11 @@
                                     if (!is_numeric($pendingCancel) || !is_numeric($totalValue)) {
                                         \Log::error('Non-numeric value in PendingCancel card percentage', [
                                             'pendingCancel' => $pendingCancel,
-                                            'total' => $totalValue
+                                            'total' => $totalValue,
                                         ]);
                                         $percentage = 0;
                                     } else {
-                                        $percentage = ($totalValue == 0 ? 0 : ($pendingCancel / $totalValue) * 100);
+                                        $percentage = $totalValue == 0 ? 0 : ($pendingCancel / $totalValue) * 100;
                                     }
                                 @endphp
                                 ({{ number_format($percentage, 2) }} %)
@@ -240,11 +241,11 @@
                                     if (!is_numeric($cancelled) || !is_numeric($totalValue)) {
                                         \Log::error('Non-numeric value in Cancelled card percentage', [
                                             'cancelled' => $cancelled,
-                                            'total' => $totalValue
+                                            'total' => $totalValue,
                                         ]);
                                         $percentage = 0;
                                     } else {
-                                        $percentage = ($totalValue == 0 ? 0 : ($cancelled / $totalValue) * 100);
+                                        $percentage = $totalValue == 0 ? 0 : ($cancelled / $totalValue) * 100;
                                     }
                                 @endphp
                                 ({{ number_format($percentage, 2) }} %)
@@ -254,22 +255,44 @@
                 </div>
             </div>
             <div class="col-md-2 mb-3 transparent">
-                <div class="card card-tale p-1" id="all" style="cursor:pointer">
+                <div class="card card-tale p-1" id="all" style="cursor:pointer" onclick="checkShipmentCount()">
                     <div class="card-body p-0">
                         <p class="mb-1">All Shipment</p>
                         <p>
                             @php
                                 $totalValue = $total ?? 0;
-                                if (!is_numeric($totalValue)) {
-                                    \Log::error('Non-numeric value in All Shipment card', ['total' => $totalValue]);
-                                    $totalValue = 0;
-                                }
                             @endphp
-                            <span class="fs-30">{{ number_format($totalValue) }}</span>
+                            <span class="fs-30" id="totalValueDisplay">{{ number_format($totalValue) }}</span>
                         </p>
                     </div>
                 </div>
             </div>
+
+            <script>
+                function checkShipmentCount() {
+                    try {
+                        const totalDisplayed = parseInt(@json($totalValue));
+                        const table = document.querySelector('#shipmentTable'); // update selector if different
+                        const noRecordsText = table?.querySelector('td')?.textContent?.toLowerCase();
+
+                        if (!table) {
+                            console.error('Shipment table not found in DOM');
+                            return;
+                        }
+
+                        const hasNoRecords = noRecordsText?.includes('no records');
+
+                        if (totalDisplayed > 0 && hasNoRecords) {
+                            console.error(
+                                `Mismatch detected: card shows ${totalDisplayed} shipments, but table shows "no records found".`
+                                );
+                        }
+                    } catch (error) {
+                        console.error('Error checking shipment count vs table:', error);
+                    }
+                }
+            </script>
+
         </div>
     </div>
     <div id="export-shipments"></div>
@@ -788,7 +811,8 @@
                             $('#manualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/ExportManual/?waybillno=' + waybillno;
+                                location.href = '/shipment/create/ExportManual/?waybillno=' +
+                                    waybillno;
                             } else {
                                 $('#proceed').prop('disable', false);
                                 $('#waybillError').html(response[1]);
@@ -837,7 +861,8 @@
                             $('#manualLocalWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/Local/?waybillno=' + waybillno;
+                                location.href = '/shipment/create/Local/?waybillno=' +
+                                waybillno;
                             } else {
                                 $('#proceedLocal').prop('disable', false);
                                 $('#localWaybillError').html(response[1]);
@@ -889,7 +914,8 @@
                             $('#importManualWaybillNo').prop('disabled', false);
 
                             if (response[0]) {
-                                location.href = '/shipment/create/Import/?waybillno=' + waybillno;
+                                location.href = '/shipment/create/Import/?waybillno=' +
+                                    waybillno;
                             } else {
                                 $('#proceedImport').prop('disable', false);
                                 $('#importwaybillError').html(response[1]);

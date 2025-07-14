@@ -70,8 +70,9 @@
             transition: background-color 0.2s, transform 0.2s;
         }
 
-        #dashboardTable tr:hover {
-            background-color: #f1f3f5;
+        #dashboardTable tbody tr:hover {
+            background-color: #35597e;
+            /* Light blue */
             transform: translateY(-1px);
         }
 
@@ -162,8 +163,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         /* Responsive Adjustments */
@@ -205,12 +211,15 @@
 
 @section('content')
     <div class="container-fluid">
-        <!-- Loading Overlay -->
+        <!-- Debug final_stats -->
+        <script>
+            console.log('final_stats:', @json($final_stats));
+            console.log('totalShipmentsLast3Months:', {{ $totalShipmentsLast3Months ?? 'null' }});
+        </script>
+
         <div class="overlay">
             <div class="spinner"></div>
         </div>
-
-        <!-- Error Alert -->
         @if (session('error'))
             <div class="alert-container">
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -222,27 +231,56 @@
 
         <!-- Stats Cards -->
         <div class="row justify-content-center mb-4">
-            @foreach ($final_stats as $key => $item)
-                <div class="col-md-3 col-sm-6 mb-3">
-                    <div class="card bg-{{ $item['Color'] }} text-white">
-                        <div class="card-body text-center" style="cursor: pointer;" data-status="{{ Str::lower($key) }}">
-                            <h6 class="card-title mb-1">
-                                <i class="fa {{ $key === 'pending_billing' ? 'fa-hourglass-half' : ($key === 'ready_for_billing' ? 'fa-check-circle' : 'fa-file-invoice') }} status-icon"></i>
-                                {{ Str::upper(str_replace('_', ' ', $key)) }}
-                            </h6>
-                            <p class="mb-0">
-                                <span class="fs-30">{{ $item['StatusCount'] }}</span>
-                                <span class="badge badge-secondary ms-2">{{ $item['Percentage'] }}%</span>
-                            </p>
-                        </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center" style="cursor: pointer;" data-status="pending_billing">
+                        <h6 class="card-title mb-1">
+                            <i class="fas fa-hourglass-half status-icon"></i>
+                            PENDING BILLING
+                        </h6>
+                        <p class="mb-0">
+                            <span class="fs-30">{{ $final_stats['Pending_Billing']['StatusCount'] ?? 0 }}</span>
+                            <span
+                                class="badge badge-secondary ms-2">{{ $final_stats['Pending_Billing']['Percentage'] ?? 0 }}%</span>
+                        </p>
                     </div>
                 </div>
-            @endforeach
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center" style="cursor: pointer;" data-status="ready_for_billing">
+                        <h6 class="card-title mb-1">
+                            <i class="fas fa-check-circle status-icon"></i>
+                            READY FOR BILLING
+                        </h6>
+                        <p class="mb-0">
+                            <span class="fs-30">{{ $final_stats['Ready_For_Billing']['StatusCount'] ?? 0 }}</span>
+                            <span
+                                class="badge badge-secondary ms-2">{{ $final_stats['Ready_For_Billing']['Percentage'] ?? 0 }}%</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center" style="cursor: pointer;" data-status="invoiced">
+                        <h6 class="card-title mb-1">
+                            <i class="fas fa-receipt status-icon fa-2x"></i>
+                            INVOICED
+                        </h6>
+                        <p class="mb-0">
+                            <span class="fs-30">{{ $final_stats['Invoiced']['StatusCount'] ?? 0 }}</span>
+                            <span
+                                class="badge badge-secondary ms-2">{{ $final_stats['Invoiced']['Percentage'] ?? 0 }}%</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
             <div class="col-md-3 col-sm-6 mb-3">
                 <div class="card bg-info text-white">
                     <div class="card-body text-center" style="cursor: pointer;" data-status="all">
                         <h6 class="card-title mb-1">
-                            <i class="fa fa-shipping-fast status-icon"></i>
+                            <i class="fas fa-shipping-fast status-icon"></i>
                             ALL SHIPMENTS
                         </h6>
                         <p class="mb-0">
@@ -253,7 +291,7 @@
             </div>
         </div>
 
-        <!-- Data Table -->
+        <!-- Rest of the content (DataTable, Error Modal) remains unchanged -->
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">Shipment Details</h5>
@@ -293,9 +331,7 @@
                                         </a>
                                     </td>
                                     <td>{{ $subDetail->ServiceType ?? 'Not Updated' }}</td>
-                                    <td>{{
-
- $subDetail->Shipper ?? 'Not Updated' }}</td>
+                                    <td>{{ $subDetail->Shipper ?? 'Not Updated' }}</td>
                                     <td>{{ $subDetail->Consignee ?? 'Not Updated' }}</td>
                                     <td>{{ $subDetail->Origin ?? 'Not Updated' }}</td>
                                     <td>{{ $subDetail->Destination ?? 'Not Updated' }}</td>
@@ -318,11 +354,11 @@
                                             @if (str_contains($subDetail->FileRespondReceived, 'Success') ||
                                                     str_contains($subDetail->FileRespondReceived, 'Successfully'))
                                                 <span class="status-success status-badge">
-                                                    <i class="fa fa-check-circle status-icon"></i> Success
+                                                    <i class="fas fa-check-circle status-icon"></i> Success
                                                 </span>
                                             @else
                                                 <span class="status-failed status-badge">
-                                                    <i class="fa fa-exclamation-circle status-icon"></i> Failed
+                                                    <i class="fas fa-exclamation-circle status-icon"></i> Failed
                                                 </span>
                                                 <a href="#" class="errors text-danger ms-1"
                                                     data-code="{{ $subDetail->Id }}" data-criteria="FileRespondReceived"
@@ -332,7 +368,7 @@
                                             @endif
                                         @else
                                             <span class="status-pending status-badge">
-                                                <i class="fa fa-hourglass-half status-icon"></i> Pending Billing
+                                                <i class="fas fa-hourglass-half status-icon"></i> Pending Billing
                                             </span>
                                         @endisset
                                     </td>
@@ -340,11 +376,11 @@
                                         @isset($subDetail->AddChargeRespond)
                                             @if (str_contains($subDetail->AddChargeRespond, 'Success') || str_contains($subDetail->AddChargeRespond, 'Sucessfully'))
                                                 <span class="status-success status-badge">
-                                                    <i class="fa fa-check-circle status-icon"></i> Success
+                                                    <i class="fas fa-check-circle status-icon"></i> Success
                                                 </span>
                                             @else
                                                 <span class="status-failed status-badge">
-                                                    <i class="fa fa-exclamation-circle status-icon"></i> Failed
+                                                    <i class="fas fa-exclamation-circle status-icon"></i> Failed
                                                 </span>
                                                 <a href="#" class="errors text-danger ms-1"
                                                     data-code="{{ $subDetail->Id }}" data-criteria="AddChargeRespond"
@@ -354,7 +390,7 @@
                                             @endif
                                         @else
                                             <span class="status-pending status-badge">
-                                                <i class="fa fa-hourglass-half status-icon"></i> Pending Billing
+                                                <i class="fas fa-hourglass-half status-icon"></i> Pending Billing
                                             </span>
                                         @endisset
                                     </td>
@@ -362,11 +398,11 @@
                                         @isset($subDetail->DocumentRespond)
                                             @if (str_contains($subDetail->DocumentRespond, 'Success') || str_contains($subDetail->DocumentRespond, 'Sucessfully'))
                                                 <span class="status-success status-badge">
-                                                    <i class="fa fa-check-circle status-icon"></i> Success
+                                                    <i class="fas fa-check-circle status-icon"></i> Success
                                                 </span>
                                             @else
                                                 <span class="status-failed status-badge">
-                                                    <i class="fa fa-exclamation-circle status-icon"></i> Failed
+                                                    <i class="fas fa-exclamation-circle status-icon"></i> Failed
                                                 </span>
                                                 <a href="#" class="errors text-danger ms-1"
                                                     data-code="{{ $subDetail->Id }}" data-criteria="DocumentRespond"
@@ -376,22 +412,22 @@
                                             @endif
                                         @else
                                             <span class="status-pending status-badge">
-                                                <i class="fa fa-hourglass-half status-icon"></i> Pending Billing
+                                                <i class="fas fa-hourglass-half status-icon"></i> Pending Billing
                                             </span>
                                         @endisset
                                     </td>
                                     <td>
                                         @if ($subDetail->SubmissionStatus == 'pending_billing')
                                             <span class="status-pending status-badge">
-                                                <i class="fa fa-hourglass-half status-icon"></i> Pending Billing
+                                                <i class="fas fa-hourglass-half status-icon"></i> Pending Billing
                                             </span>
                                         @elseif ($subDetail->SubmissionStatus == 'ready_for_billing')
                                             <span class="status-ready status-badge">
-                                                <i class="fa fa-check-circle status-icon"></i> Ready for Billing
+                                                <i class="fas fa-check-circle status-icon"></i> Ready For Billing
                                             </span>
                                         @elseif ($subDetail->SubmissionStatus == 'invoiced')
                                             <span class="status-invoiced status-badge">
-                                                <i class="fa fa-file-invoice status-icon"></i> Invoiced
+                                                <i class="fas fa-file-invoice status-icon"></i> Invoiced
                                             </span>
                                         @else
                                             {{ str_replace('_', ' ', $subDetail->SubmissionStatus) }}
@@ -405,11 +441,11 @@
                                             <a href="{{ URL::signedRoute('bill', [$subDetail->ExpressShipmentInfoID]) }}"
                                                 target="_blank" class="btn btn-sm btn-outline-primary" title="View Bill"
                                                 aria-label="View Bill">
-                                                <i class="fa fa-eye"></i>
+                                                <i class="fas fa-eye"></i>
                                             </a>
                                             <a href="#" class="btn btn-sm btn-outline-secondary" title="Download"
                                                 aria-label="Download">
-                                                <i class="fa fa-download"></i>
+                                                <i class="fas fa-download"></i>
                                             </a>
                                         </div>
                                     </td>
@@ -447,71 +483,128 @@
     </div>
 @endsection
 
+
 @section('scripts')
     <script>
         $(document).ready(function() {
+            // Verify jQuery and DataTables
+            if (typeof $ === 'undefined' || typeof $.fn.dataTable === 'undefined') {
+                console.error(
+                    'jQuery or DataTables is not loaded. Ensure both libraries are included in layouts.app.');
+                alert('Error: jQuery or DataTables is missing.');
+                return;
+            }
+
             // Initialize DataTables
-            let dashboardTable = $('#dashboardTable').DataTable({
-                order: [
-                    [13, 'desc']
-                ], // Sort by Submitted On
-                scrollX: true,
-                autoWidth: true,
-                pageLength: 10,
-                lengthMenu: [10, 25, 50, 100],
-                buttons: [{
-                        extend: 'colvis',
-                        text: 'Column Visibility',
-                        columns: ':not(.noVis)',
-                    },
-                    {
-                        extend: 'excel',
-                        text: '<i class="mdi mdi-file-excel"></i> Export to Excel',
-                        title: 'FIT_EXPRESS_REPORT_' + new Date().toISOString().slice(0, 10).replace(
-                            /-/g, '_'),
-                    },
-                ],
-                columnDefs: [{
+            try {
+                let dashboardTable = $('#dashboardTable').DataTable({
+                    order: [
+                        [13, 'desc']
+                    ], // Sort by Submitted On
+                    scrollX: true,
+                    autoWidth: true,
+                    caseInsensitive: true, // Case-insensitive searching
+                    pageLength: 10,
+                    lengthMenu: [10, 25, 50, 100],
+                    buttons: [{
+                            extend: 'colvis',
+                            text: 'Column Visibility',
+                            columns: ':not(.noVis)',
+                        },
+                        {
+                            extend: 'excel',
+                            text: '<i class="mdi mdi-file-excel"></i> Export to Excel',
+                            title: 'FIT_EXPRESS_REPORT_' + new Date().toISOString().slice(0, 10)
+                                .replace(/-/g, '_'),
+                        },
+                    ],
+                    columnDefs: [{
                         targets: [0, 16],
                         className: 'noVis'
-                    }, // Hide Reference Number and Options from column visibility
-                ],
-                dom: 'Bfrtip', // Place buttons at the top
-            });
-
-            // Card click handlers for filtering
-            $('.card[data-status]').on('click', function() {
-                let status = $(this).data('status');
-                let searchTerm = status === 'all' ? '' : str_replace('_', ' ', status.toUpperCase());
-                dashboardTable.columns(12).search(searchTerm).draw();
-            });
-
-            // Error modal handler
-            $(document).on('click', '.errors', function(e) {
-                e.preventDefault();
-                let submissionId = $(this).data('code');
-                let criteria = $(this).data('criteria');
-                $('.overlay').show();
-
-                $.ajax({
-                    url: '/submission_errors/' + criteria + '/' + submissionId,
-                    type: 'GET',
-                    success: function(response) {
-                        $('#errorModal').modal('show');
-                        $('#errorValue').html(response);
-                        $('.overlay').hide();
-                    },
-                    error: function(error) {
-                        console.error('Error fetching submission errors:', error);
-                        $('.overlay').hide();
-                        alert('Failed to load error details. Please try again.');
+                    }],
+                    dom: 'Bfrtip',
+                    initComplete: function() {
+                        // Log Submission Status column data (raw and rendered)
+                        let rawData = this.api().column(12).data().toArray();
+                        let renderedData = this.api().column(12).nodes().toArray().map(node => $(node)
+                            .text().trim());
+                        // console.log('Raw Submission Status data:', rawData);
+                        // console.log('Rendered Submission Status data:', renderedData);
                     }
                 });
-            });
 
-            // String replace helper
-            function str_replace(search, replace, subject) {
-                return subject.replace(new RegExp(search, 'g'), replace);
+                // Verify stat cards
+                let statCards = $('.card-body[data-status]');
+                console.log('Found ' + statCards.length + ' stat cards with data-status.');
+
+                // Card click handlers
+                statCards.on('click', function() {
+                    let status = $(this).data('status');
+                    let searchTerm = '';
+                    let fallbackTerm = '';
+
+                    // Map data-status to search terms
+                    if (status === 'all') {
+                        searchTerm = '';
+                    } else if (status === 'pending_billing') {
+                        searchTerm = 'Pending Billing';
+                        fallbackTerm = 'pending_billing';
+                    } else if (status === 'ready_for_billing') {
+                        searchTerm = 'Ready For Billing'; // Match console data
+                        fallbackTerm = 'ready_for_billing';
+                    } else if (status === 'invoiced') {
+                        searchTerm = 'Invoiced';
+                        fallbackTerm = 'invoiced';
+                    }
+
+                    console.log('Clicked card:', status, 'Search term:', searchTerm, 'Fallback:',
+                        fallbackTerm);
+
+                    // Try primary search term
+                    try {
+                        dashboardTable.columns(12).search(searchTerm).draw();
+                        // Check if filter returned results
+                        setTimeout(() => {
+                            if (dashboardTable.rows({
+                                    search: 'applied'
+                                }).count() === 0 && status !== 'all') {
+                                console.warn('No results for', searchTerm, 'trying fallback:',
+                                    fallbackTerm);
+                                dashboardTable.columns(12).search(fallbackTerm).draw();
+                            }
+                        }, 100);
+                    } catch (error) {
+                        console.error('Error applying filter:', error);
+                    }
+                });
+
+                // Error modal handler
+                $(document).on('click', '.errors', function(e) {
+                    e.preventDefault();
+                    let submissionId = $(this).data('code');
+                    let criteria = $(this).data('criteria');
+                    console.log('Fetching errors for submissionId:', submissionId, 'Criteria:', criteria);
+                    $('.overlay').show();
+
+                    $.ajax({
+                        url: '/submission_errors/' + criteria + '/' + submissionId,
+                        type: 'GET',
+                        success: function(response) {
+                            $('#errorModal').modal('show');
+                            $('#errorValue').html(response);
+                            $('.overlay').hide();
+                        },
+                        error: function(error) {
+                            console.error('Error fetching submission errors:', error);
+                            $('.overlay').hide();
+                            alert('Failed to load error details. Please try again.');
+                        }
+                    });
+                });
+
+            } catch (error) {
+                console.error('Error initializing DataTable:', error);
+                alert('Error initializing DataTable. Check console for details.');
             }
         });
     </script>

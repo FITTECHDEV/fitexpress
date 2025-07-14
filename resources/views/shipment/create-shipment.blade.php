@@ -1492,6 +1492,7 @@
                     </div>
                 </div>
             </div>
+
             </div>
             </div>
             </div>
@@ -1527,11 +1528,10 @@
 
 @section('scripts')
     {{-- <script>
-            document.getElementById('shipFromCountryOrTerritory').addEventListener('change', function() {
-                const selectedOption = this.options[this.selectedIndex];
-
-                // Get id and code attributes from the selected option
-                const countryId = selectedOption.getAttribute('id');
+            document.getElementById('').addEventListener('change', function() {
+                const selectedOption = this.options[this.shipFromCountryOrTerritoryselectedIndex];ted option
+                const countryId = selectedOption.getAttribute('id')
+                // Get id and code attributes from the selec;
                 const countryCode = selectedOption.getAttribute('code');
 
                 // Set hidden inputs with the selected option's values

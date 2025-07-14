@@ -1393,7 +1393,7 @@
                                             <div class="row align-items-center">
                                                 <div class="col-6">
                                                     <select id="discountType" class="form-control form-control-sm">
-                                                        <option value="flat">Flat Amount</option>
+                                                        {{-- <option value="flat">Flat Amount</option> --}}
                                                         <option value="percentage">Percentage</option>
                                                     </select>
                                                 </div>
@@ -1421,7 +1421,7 @@
                                         <span class="float-right vatTblDisp"></span>
                                     </td>
                                 </tr>
-                               
+
                             <tr>
                                 <th>TOTAL</th>
                                 <td>
