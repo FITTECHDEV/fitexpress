@@ -1592,7 +1592,7 @@ class SCMController extends Controller
             }
 
             // Execute stored procedure with SET NOCOUNT ON
-            $query = 'SET NOCOUNT ON; EXEC [FITSYSUAT].dbo.sp_CurrencyList @OfficeID = ?, @Filter = ?';
+            $query = 'SET NOCOUNT ON; EXEC sp_CurrencyList @OfficeID = ?, @Filter = ?';
             $currencies = DB::connection('sqlsrv')->select($query, [$officeId, $filter]);
 
             // Log raw results for debugging
@@ -1647,7 +1647,7 @@ class SCMController extends Controller
                 'line' => $e->getLine(),
                 'stack' => $e->getTraceAsString(),
                 'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
-                'query' => "EXEC [FITSYSUAT].dbo.sp_CurrencyList @OfficeID = '$officeId', @Filter = '$filter'"
+                'query' => "EXEC .dbo.sp_CurrencyList @OfficeID = '$officeId', @Filter = '$filter'"
             ]);
 
             return response()->json(['error' => 'Failed to fetch currencies: ' . $e->getMessage()], 500);
@@ -1677,7 +1677,7 @@ class SCMController extends Controller
 
             // Execute stored procedure with SET NOCOUNT ON
             $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(50), @Remark VARCHAR(100), @ExRate DECIMAL(18,5); ' .
-                'EXEC [FITSYSUAT].dbo.sp_GetCurrentExchangeRateUsingCode ' .
+                'EXEC dbo.sp_GetCurrentExchangeRateUsingCode ' .
                 '@OfficeCode = ?, @FromCurrency = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @ExRate = @ExRate OUTPUT; ' .
                 'SELECT @Status AS Status, @Remark AS Remark, @ExRate AS ExRate;';
 
@@ -1725,7 +1725,7 @@ class SCMController extends Controller
                 'line' => $e->getLine(),
                 'stack' => $e->getTraceAsString(),
                 'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
-                'query' => "EXEC [FITSYSUAT].dbo.sp_GetCurrentExchangeRateUsingCode @OfficeCode = '$officeCode', @FromCurrency = '$fromCurrency'"
+                'query' => "EXEC dbo.sp_GetCurrentExchangeRateUsingCode @OfficeCode = '$officeCode', @FromCurrency = '$fromCurrency'"
             ]);
 
             return response()->json(['error' => 'Failed to fetch exchange rate: ' . $e->getMessage()], 500);
@@ -1764,7 +1764,7 @@ class SCMController extends Controller
                 'AmtInBaseCurr' => 'required|numeric|min:0',
                 'ExChangeRate' => 'required|numeric|min:0',
                 'ChgCurr' => 'required|string|max:3',
-   //             'BasedOnUOM' => 'required|string|max:50',
+                //             'BasedOnUOM' => 'required|string|max:50',
                 'ChargeRemark' => 'nullable|string|max:1000',
                 'UserID' => 'required|string|max:500'
             ]);
@@ -1789,7 +1789,7 @@ class SCMController extends Controller
 
             // Execute stored procedure
             $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(10), @Remark VARCHAR(100); ' .
-                'EXEC [FITSYSUAT].dbo.sp_AddManualCharge ' .
+                'EXEC dbo.sp_AddManualCharge ' .
                 '@FitShipmentID = ?, @PartyCode = ?, @RevenueOrCost = ?, @ChargeCode = ?, ' .
                 '@Quantity = ?, @Rate = ?, @AmtInChgCurr = ?, @AmtInBaseCurr = ?, ' .
                 '@ExChangeRate = ?, @ChgCurr = ?, @BasedOnCode = ?, @BasedOnUOM = ?, ' .
