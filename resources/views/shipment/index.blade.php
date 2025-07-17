@@ -116,7 +116,7 @@
                     </div>
                     <div class="card bg-primary text-white p-1" style="" id="pendingSubmission">
                         <div class="d-flex flex-row justify-content-between">
-                            <div class="col-*">Pending Sub</div>
+                            <div class="col-*">Pending Subbbb</div>
                             <div class="col-*">{{ number_format($shipments['PendingSubmission'] ?? 0) }}</div>
                             <div class="col-*">
                                 <span style="cursor:pointer;" class="badge badge-secondary">

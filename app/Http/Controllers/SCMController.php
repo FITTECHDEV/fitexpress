@@ -1732,118 +1732,135 @@ class SCMController extends Controller
         }
     }
 
-    public function addManualCharge(Request $request)
-    {
-        try {
-            $params = $request->only([
-                'FitShipmentID',
-                'PartyCode',
-                'RevenueOrCost',
-                'ChargeCode',
-                'Quantity',
-                'Rate',
-                'AmtInChgCurr',
-                'AmtInBaseCurr',
-                'ExChangeRate',
-                'ChgCurr',
-                'BasedOnCode',
-                'BasedOnUOM',
-                'ChargeRemark',
-                'UserID'
+public function addManualCharge(Request $request)
+{
+    try {
+        $params = $request->only([
+            'FitShipmentID',
+            'PartyCode',
+            'RevenueOrCost',
+            'ChargeCode',
+            'Quantity',
+            'Rate',
+            'AmtInChgCurr',
+            'AmtInBaseCurr',
+            'ExChangeRate',
+            'ChgCurr',
+            'BasedOnCode',
+            'BasedOnUOM',
+            'ChargeRemark',
+            'UserID'
+        ]);
+
+        // Validate required parameters
+        $validator = Validator::make($params, [
+            'FitShipmentID' => 'required|uuid',
+            'PartyCode' => 'required|string|max:50',
+            'RevenueOrCost' => 'required|string|in:Revenue,Cost',
+            'ChargeCode' => 'required|string|max:25',
+            'Quantity' => 'required|numeric|min:0',
+            'Rate' => 'required|numeric|min:0',
+            'AmtInChgCurr' => 'required|numeric|min:0',
+            'AmtInBaseCurr' => 'required|numeric|min:0',
+            'ExChangeRate' => 'required|numeric|min:0',
+            'ChgCurr' => 'required|string|max:3',
+            'BasedOnCode' => 'required|string|max:50',
+            'BasedOnUOM' => 'nullable|string|max:50',
+            'ChargeRemark' => 'nullable|string|max:1000',
+            'UserID' => 'required|string|max:500'
+        ]);
+
+        if ($validator->fails()) {
+            Log::warning('Validation failed for addManualCharge', [
+                'errors' => $validator->errors()->toArray(),
+                'params' => $params
             ]);
-
-            // Validate required parameters
-            $validator = Validator::make($params, [
-                'FitShipmentID' => 'required|uuid',
-                'PartyCode' => 'required|string|max:50',
-                'RevenueOrCost' => 'required|string|in:Revenue,Cost',
-                'ChargeCode' => 'required|string|max:25',
-                'Quantity' => 'required|numeric|min:0',
-                'Rate' => 'required|numeric|min:0',
-                'AmtInChgCurr' => 'required|numeric|min:0',
-                'AmtInBaseCurr' => 'required|numeric|min:0',
-                'ExChangeRate' => 'required|numeric|min:0',
-                'ChgCurr' => 'required|string|max:3',
-                //             'BasedOnUOM' => 'required|string|max:50',
-                'ChargeRemark' => 'nullable|string|max:1000',
-                'UserID' => 'required|string|max:500'
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'Status' => 'Failed',
-                    'Remark' => $validator->errors()->first()
-                ], 400);
-            }
-
-            // Fetch OfficeID for logging
-            $officeId = DB::connection('sqlsrv')
-                ->selectOne('SELECT OfficeID FROM FIT_ExpressShipmentInfo WHERE Id = ?', [$params['FitShipmentID']])
-                ?->OfficeID;
-
-            // Log OfficeID
-            Log::info('sp_AddManualCharge OfficeID', [
-                'FitShipmentID' => $params['FitShipmentID'],
-                'OfficeID' => $officeId ?? 'Not found'
-            ]);
-
-            // Execute stored procedure
-            $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(10), @Remark VARCHAR(100); ' .
-                'EXEC dbo.sp_AddManualCharge ' .
-                '@FitShipmentID = ?, @PartyCode = ?, @RevenueOrCost = ?, @ChargeCode = ?, ' .
-                '@Quantity = ?, @Rate = ?, @AmtInChgCurr = ?, @AmtInBaseCurr = ?, ' .
-                '@ExChangeRate = ?, @ChgCurr = ?, @BasedOnCode = ?, @BasedOnUOM = ?, ' .
-                '@ChargeRemark = ?, @UserID = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT; ' .
-                'SELECT @Status AS Status, @Remark AS Remark;';
-
-            $result = DB::connection('sqlsrv')->select($query, [
-                $params['FitShipmentID'],
-                $params['PartyCode'],
-                $params['RevenueOrCost'],
-                $params['ChargeCode'],
-                $params['Quantity'],
-                $params['Rate'],
-                $params['AmtInChgCurr'],
-                $params['AmtInBaseCurr'],
-                $params['ExChangeRate'],
-                $params['ChgCurr'],
-                $params['BasedOnCode'],
-                $params['BasedOnUOM'],
-                $params['ChargeRemark'] ?? '',
-                $params['UserID']
-            ]);
-
-            // Extract output parameters
-            $response = $result[0] ?? (object) ['Status' => 'Failed', 'Remark' => 'No response from stored procedure'];
-
-            // Log results for debugging
-            Log::info('sp_AddManualCharge Results', [
-                'params' => $params,
-                'status' => $response->Status,
-                'remark' => $response->Remark,
-                'office_id' => $officeId ?? 'Not found'
-            ]);
-
-            return response()->json([
-                'Status' => $response->Status,
-                'Remark' => $response->Remark,
-                'OfficeID' => $officeId ?? null
-            ]);
-        } catch (\Exception $e) {
-            Log::error('sp_AddManualCharge Error', [
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'stack' => $e->getTraceAsString(),
-                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
-                'params' => $params,
-                'office_id' => $officeId ?? 'Not found'
-            ]);
-
             return response()->json([
                 'Status' => 'Failed',
-                'Remark' => 'Error executing stored procedure: ' . $e->getMessage()
-            ], 500);
+                'Remark' => $validator->errors()->first()
+            ], 400);
         }
+
+        // Fetch OfficeID for logging and validation
+        $officeId = DB::connection('sqlsrv')
+            ->selectOne('SELECT OfficeID FROM FIT_ExpressShipmentInfo WHERE Id = ?', [$params['FitShipmentID']])
+            ?->OfficeID;
+
+        if (!$officeId) {
+            Log::warning('OfficeID not found for FitShipmentID', [
+                'FitShipmentID' => $params['FitShipmentID']
+            ]);
+            return response()->json([
+                'Status' => 'Failed',
+                'Remark' => 'Invalid Shipment ID: Office not found.'
+            ], 400);
+        }
+
+        // Log input parameters
+        Log::info('sp_AddManualCharge Input', [
+            'FitShipmentID' => $params['FitShipmentID'],
+            'OfficeID' => $officeId,
+            'PartyCode' => $params['PartyCode']
+        ]);
+
+        // Execute stored procedure
+        $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(10), @Remark VARCHAR(100); ' .
+            'EXEC dbo.sp_AddManualCharge ' .
+            '@FitShipmentID = ?, @PartyCode = ?, @RevenueOrCost = ?, @ChargeCode = ?, ' .
+            '@Quantity = ?, @Rate = ?, @AmtInChgCurr = ?, @AmtInBaseCurr = ?, ' .
+            '@ExChangeRate = ?, @ChgCurr = ?, @BasedOnCode = ?, @BasedOnUOM = ?, ' .
+            '@ChargeRemark = ?, @UserID = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT; ' .
+            'SELECT @Status AS Status, @Remark AS Remark;';
+
+        $result = DB::connection('sqlsrv')->select($query, [
+            $params['FitShipmentID'],
+            $params['PartyCode'],
+            $params['RevenueOrCost'],
+            $params['ChargeCode'],
+            $params['Quantity'],
+            $params['Rate'],
+            $params['AmtInChgCurr'],
+            $params['AmtInBaseCurr'],
+            $params['ExChangeRate'],
+            $params['ChgCurr'],
+            $params['BasedOnCode'],
+            $params['BasedOnUOM'] ?? '',
+            $params['ChargeRemark'] ?? '',
+            $params['UserID']
+        ]);
+
+        // Extract output parameters
+        $response = $result[0] ?? (object) ['Status' => 'Failed', 'Remark' => 'No response from stored procedure'];
+
+        // Log results for debugging
+        Log::info('sp_AddManualCharge Results', [
+            'params' => $params,
+            'status' => $response->Status,
+            'remark' => $response->Remark,
+            'office_id' => $officeId
+        ]);
+
+        return response()->json([
+            'Status' => $response->Status,
+            'Remark' => $response->Remark,
+            'OfficeID' => $officeId
+        ]);
+    } catch (\Exception $e) {
+        Log::error('sp_AddManualCharge Error', [
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'stack' => $e->getTraceAsString(),
+            'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+            'params' => $params,
+            'office_id' => $officeId ?? 'Not found'
+        ]);
+
+        return response()->json([
+            'Status' => 'Failed',
+            'Remark' => 'Error executing stored procedure: ' . $e->getMessage()
+        ], 500);
     }
+}
+
 }

@@ -501,10 +501,16 @@
                                 .replace(/-/g, '_'),
                         },
                     ],
-                    columnDefs: [{
-                        targets: [0, 16],
-                        className: 'noVis'
-                    }],
+                    columnDefs: [
+                        {
+                            targets: [0, 16], // Reference Number and Options (noVis)
+                            className: 'noVis'
+                        },
+                        {
+                            targets: [12, 13, 14, 15], // Submission Status, Submitted On, Triggered By, Triggered On
+                            visible: false // Hide these columns by default
+                        }
+                    ],
                     dom: 'Blfrtip', //dom: 'Blfrtip',
                     initComplete: function() {
                         // Log Submission Status column data (raw and rendered)
