@@ -250,16 +250,17 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Revenue Accordion -->
                     <div class="accordion-item">
                         <h2 class="accordion-header">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                REVENUE <span class="ms-3">{{ $revenue_total }}</span>
+                                REVENUE <span class="ms-3" id="revenueTotal">{{ $revenue_total }}</span>
                             </button>
                         </h2>
                         <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                             <div class="accordion-body">
-                                <table class="table table-striped table-sm">
+                                <table class="table table-striped table-sm" id="revenueTable">
                                     <tbody>
                                         @foreach ($revenue as $item)
                                             <tr>
@@ -269,23 +270,26 @@
                                         @endforeach
                                         <tr>
                                             <th class="text-uppercase">Total Revenue</th>
-                                            <td class="fs-4 text-end">{{ number_format($revenue_total, 2) }}</td>
+                                            <td class="fs-4 text-end" id="revenueTotalFooter">
+                                                {{ number_format($revenue_total, 2) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
+
+                    <!-- Cost Accordion -->
                     <div class="accordion-item">
                         <h2 class="accordion-header">
                             <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                COST <span class="ms-5">{{ $cost_total }}</span>
+                                COST <span class="ms-5" id="costTotal">{{ $cost_total }}</span>
                             </button>
                         </h2>
                         <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                             <div class="accordion-body">
-                                <table class="table table-striped table-sm">
+                                <table class="table table-striped table-sm" id="costTable">
                                     <tbody>
                                         @foreach ($cost as $item)
                                             <tr>
@@ -295,13 +299,15 @@
                                         @endforeach
                                         <tr>
                                             <th class="text-uppercase">Total Cost</th>
-                                            <td class="fs-4 text-end">{{ number_format($cost_total, 2) }}</td>
+                                            <td class="fs-4 text-end" id="costTotalFooter">
+                                                {{ number_format($cost_total, 2) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
+
                     <br>
                     <div class="row">
                         <div class="col-md-6">
@@ -390,6 +396,8 @@
                     </div>
                     <div class="modal-body">
                         <form id="addChargesForm">
+                            <input type="hidden" id="chargeId" name="ChargeID" />
+                            <!-- Added hidden field for ChargeID -->
                             <div class="mb-3">
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="chargeType" id="revenue"
@@ -435,7 +443,6 @@
                                                     step="0.01">
                                                 <select class="form-select" id="rateCurrency">
                                                     <option value="">Select</option>
-
                                                 </select>
                                             </div>
                                         </div>
@@ -490,7 +497,6 @@
                         <button type="button" class="btn btn-primary" id="saveAndAddMore">Save & Add More</button>
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -556,6 +562,15 @@
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
+
+            // Function to generate UUID
+            function generateUUID() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    var r = Math.random() * 16 | 0,
+                        v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                }).toUpperCase();
+            }
 
             // Fetch office map for Code-to-ID mapping
             let officeMap = null;
@@ -814,7 +829,6 @@
                 });
 
                 // Bill To Party Autocomplete
-                // Bill To Party Autocomplete
                 $('#billToParty').autocomplete({
                     appendTo: "#addChargesModal",
                     source: function(request, response) {
@@ -850,11 +864,11 @@
                                     response(data.map(item => ({
                                         label: item.Code + ' - ' +
                                             item
-                                            .Name, // Displayed in dropdown
+                                            .Name,
                                         value: item
-                                            .Name, // Set input field to name
+                                            .Name,
                                         code: item
-                                            .Code // Store code for submission
+                                            .Code
                                     })));
                                 } else {
                                     Swal.fire({
@@ -874,16 +888,15 @@
                         });
                     },
                     select: function(event, ui) {
-                        $('#billToParty').val(ui.item.value); // Set input to name
-                        $('#billToPartyCode').val(ui.item.code); // Set hidden input to code
-                        return false; // Prevent default behavior
+                        $('#billToParty').val(ui.item.value);
+                        $('#billToPartyCode').val(ui.item.code);
+                        return false;
                     },
                     minLength: 1,
                     delay: 300
                 }).on('focus', function() {
                     $(this).autocomplete('search', $(this).val());
                 }).on('change', function() {
-                    // Clear hidden input if the visible input is cleared or modified
                     if (!$(this).val()) {
                         $('#billToPartyCode').val('');
                     }
@@ -1074,7 +1087,7 @@
                 $('#addChargesForm')[0].reset();
                 $('#chargeCode').val('');
                 $('#billToParty').val('');
-                $('#billToPartyCode').val(''); // Clear hidden input
+                $('#billToPartyCode').val('');
                 $('#description').val('');
                 $('#taxApplicable').val('');
                 $('#rateCurrency').val('');
@@ -1112,6 +1125,49 @@
                 });
             });
 
+            // Function to update the accordion UI
+            function updateAccordionUI(chargeData, chargeType) {
+                const tableId = chargeType === 'Revenue' ? '#revenueTable' : '#costTable';
+                const totalId = chargeType === 'Revenue' ? '#revenueTotal' : '#costTotal';
+                const totalFooterId = chargeType === 'Revenue' ? '#revenueTotalFooter' : '#costTotalFooter';
+
+                // Append new charge to the table
+                const $tableBody = $(`${tableId} tbody`);
+                const $totalRow = $tableBody.find('tr:last');
+                const chargeRow = `
+                    <tr>
+                        <th>${chargeData.ChargeName || chargeData.ChargeCode}</th>
+                        <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr).toFixed(2)}</td>
+                    </tr>
+                `;
+                $totalRow.before(chargeRow);
+
+                // Update total
+                let currentTotal = parseFloat($(totalId).text().replace(/,/g, '')) || 0;
+                currentTotal += parseFloat(chargeData.AmtInBaseCurr) || 0;
+                $(totalId).text(currentTotal.toFixed(2));
+                $(totalFooterId).text(currentTotal.toFixed(2));
+
+                // Update profit/loss
+                const revenueTotal = parseFloat($('#revenueTotal').text().replace(/,/g, '')) || 0;
+                const costTotal = parseFloat($('#costTotal').text().replace(/,/g, '')) || 0;
+                const returnValue = revenueTotal - costTotal;
+                const percentage = costTotal <= 0 ? 0 : (returnValue / costTotal) * 100;
+
+                const $profitLossRow = $('tr.fs-4.border.bg-white');
+                $profitLossRow.find('th').html(returnValue > 0 ?
+                    '<span class="text-bold" style="color: green">PROFIT</span>' :
+                    '<span class="text-bold" style="color: red">LOSS</span>'
+                );
+                $profitLossRow.find('td:eq(0)').html(
+                    `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${Math.abs(percentage).toFixed(2)}%</span>`
+                );
+                $profitLossRow.find('td:eq(1)').html(
+                    `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
+                );
+            }
+
+
             // Function to call stored procedure for adding charges
             function addCharge(saveAndAddMore = false) {
                 const chargeType = $('input[name="chargeType"]:checked').val();
@@ -1139,9 +1195,14 @@
                     return;
                 }
 
+                // Set ChargeID in the hidden form field
+                $('#chargeId').val(generateUUID());
+
                 const formData = {
+                    Action: 'Add',
+                    ChargeID: $('#chargeId').val(),
                     FitShipmentID: window.App.shipmentId,
-                    PartyCode: $('#billToPartyCode').val(), // Use hidden input for code
+                    PartyCode: $('#billToPartyCode').val(),
                     RevenueOrCost: chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase(),
                     ChargeCode: $('#chargeCode').val(),
                     Quantity: parseFloat($('#quantity').val()) || 0,
@@ -1153,12 +1214,12 @@
                     BasedOnCode: $('#basedOn').val(),
                     BasedOnUOM: $('#basedOn2').val() || '',
                     ChargeRemark: $('#remark').val(),
-                    UserID: window.App.authUser.userId || '' // Temporary UUID fallback
+                    UserID: window.App.authUser.userId || ''
                 };
 
-                console.log('formData:', formData); // Debug formData
+                console.log('formData:', formData);
 
-                // Client-side validation to match stored procedure checks
+                // Client-side validation
                 if (!formData.FitShipmentID) {
                     Swal.fire({
                         title: 'Error',
@@ -1258,10 +1319,10 @@
                     });
                     return;
                 }
-                if (formData.ChargeRemark.length > 30) {
+                if (formData.ChargeRemark.length > 1000) {
                     Swal.fire({
                         title: 'Error',
-                        text: 'Remark cannot exceed 30 characters.',
+                        text: 'Remark cannot exceed 1000 characters.',
                         icon: 'error',
                         confirmButtonText: 'Okay'
                     });
@@ -1295,13 +1356,21 @@
                                 icon: 'success',
                                 confirmButtonText: 'Okay'
                             }).then(() => {
+                                // Update UI with new charge
+                                updateAccordionUI({
+                                    ChargeName: $('#description').val() || formData
+                                        .ChargeCode,
+                                    AmtInBaseCurr: formData.AmtInBaseCurr
+                                }, formData.RevenueOrCost);
+
                                 if (!saveAndAddMore) {
                                     $('#addChargesModal').modal('hide');
-                                    window.location.reload();
                                 } else {
                                     $('#addChargesForm')[0].reset();
+                                    $('#chargeId').val(''); // Reset ChargeID
                                     $('#chargeCode').val('');
                                     $('#billToParty').val('');
+                                    $('#billToPartyCode').val('');
                                     $('#description').val('');
                                     $('#taxApplicable').val('');
                                     $('#rateCurrency').val('');
@@ -1337,7 +1406,6 @@
                     }
                 });
             }
-
             // Save Charges button
             $('#saveCharges').click(function() {
                 console.log('Save Charges button clicked');
