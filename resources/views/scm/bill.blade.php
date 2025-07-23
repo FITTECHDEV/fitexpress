@@ -263,15 +263,30 @@
                                 <table class="table table-striped table-sm" id="revenueTable">
                                     <tbody>
                                         @foreach ($revenue as $item)
-                                            <tr>
+                                            <tr data-charge='@json($item)' data-type="Revenue"
+                                                data-charge-id="{{ $item->Id ?? ($item->ChargeID ?? '') }}">
                                                 <th>{{ $item->ChargeName }}</th>
                                                 <td class="text-end">{{ number_format($item->BaseAmount, 2) }}</td>
+                                                <td>
+                                                    <!-- Placeholder: Replace with actual manual charge condition -->
+                                                    @if ($item->IsManual ?? false)
+                                                        <button class="btn btn-sm btn-primary edit-charge"
+                                                            title="Edit Charge">
+                                                            <i class="mdi mdi-pencil"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-danger delete-charge"
+                                                            title="Delete Charge">
+                                                            <i class="mdi mdi-trash-can"></i>
+                                                        </button>
+                                                    @endif
+                                                </td>
                                             </tr>
                                         @endforeach
                                         <tr>
                                             <th class="text-uppercase">Total Revenue</th>
                                             <td class="fs-4 text-end" id="revenueTotalFooter">
                                                 {{ number_format($revenue_total, 2) }}</td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -292,15 +307,30 @@
                                 <table class="table table-striped table-sm" id="costTable">
                                     <tbody>
                                         @foreach ($cost as $item)
-                                            <tr>
+                                            <tr data-charge='@json($item)' data-type="Cost"
+                                                data-charge-id="{{ $item->Id ?? ($item->ChargeID ?? '') }}">
                                                 <th>{{ $item->ChargeName }}</th>
                                                 <td class="text-end">{{ number_format($item->BaseAmount, 2) }}</td>
+                                                <td>
+                                                    <!-- Placeholder: Replace with actual manual charge condition -->
+                                                    @if ($item->IsManual ?? false)
+                                                        <button class="btn btn-sm btn-primary edit-charge"
+                                                            title="Edit Charge">
+                                                            <i class="mdi mdi-pencil"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-danger delete-charge"
+                                                            title="Delete Charge">
+                                                            <i class="mdi mdi-trash-can"></i>
+                                                        </button>
+                                                    @endif
+                                                </td>
                                             </tr>
                                         @endforeach
                                         <tr>
                                             <th class="text-uppercase">Total Cost</th>
                                             <td class="fs-4 text-end" id="costTotalFooter">
                                                 {{ number_format($cost_total, 2) }}</td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -538,6 +568,8 @@
 
     <script>
         $(document).ready(function() {
+            let currencyMap = {};
+
             if (typeof $ === 'undefined') {
                 console.error('jQuery is not loaded');
                 alert('jQuery is not loaded. Please check the script includes.');
@@ -606,7 +638,7 @@
                 }
             });
 
-            // Define getOfficeId in outer scope
+            // Define getOfficeId
             function getOfficeId() {
                 const $selectedOption = $('#SysCountryCode option:selected');
                 let officeCode = $selectedOption.length ? $selectedOption.val() :
@@ -684,8 +716,8 @@
                     return chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase();
                 }
 
-                // Currency mapping for charge code
-                let currencyMap = {};
+                // Currency mapping
+                //             let currencyMap = {};
 
                 // Populate Currency dropdown
                 $.ajax({
@@ -700,15 +732,20 @@
                         const $dropdown = $('#rateCurrency');
                         $dropdown.empty().append('<option value="">Select</option>');
                         if (Array.isArray(data) && data.length > 0) {
-                            currencyMap = {};
+                            currencyMap = {}; // Reset currencyMap
                             data.forEach(currency => {
                                 currencyMap[currency.CurrencyCode] = currency
-                                    .CurrencyID;
+                                .CurrencyID;
                                 $dropdown.append(
                                     `<option value="${currency.CurrencyID}" data-code="${currency.CurrencyCode}">${currency.CurrencyCode}</option>`
                                 );
                             });
-                            console.log('Currency map created:', currencyMap);
+                            console.log('Currency map updated:', currencyMap);
+                            // Trigger change if in edit mode and currency is pre-selected
+                            if ($('#addChargesModal').data('edit-mode') && $('#rateCurrency')
+                                .val()) {
+                                $('#rateCurrency').trigger('change');
+                            }
                         } else {
                             Swal.fire({
                                 title: 'No Currencies Available',
@@ -863,12 +900,9 @@
                                 if (Array.isArray(data) && data.length > 0) {
                                     response(data.map(item => ({
                                         label: item.Code + ' - ' +
-                                            item
-                                            .Name,
-                                        value: item
-                                            .Name,
-                                        code: item
-                                            .Code
+                                            item.Name,
+                                        value: item.Name,
+                                        code: item.Code
                                     })));
                                 } else {
                                     Swal.fire({
@@ -1085,6 +1119,7 @@
             $('#addChargesModal').on('hidden.bs.modal', function() {
                 console.log('Modal hidden, resetting form');
                 $('#addChargesForm')[0].reset();
+                $('#chargeId').val('');
                 $('#chargeCode').val('');
                 $('#billToParty').val('');
                 $('#billToPartyCode').val('');
@@ -1095,6 +1130,15 @@
                 $('#amount').val('0.00');
                 $('#amountInBaseCurrency').val('0.00');
                 $('#remark').val('');
+                $('#basedOn').val('');
+                $('#basedOn2').val('');
+                $('#addChargesModalLabel').text('Add Charges');
+                $('#addChargesModal').data('edit-mode', false);
+                $('#saveAndAddMore').prop('disabled', false);
+                $('#saveCharges').off('click').on('click', function() {
+                    console.log('Save Charges button clicked');
+                    addCharge(false);
+                });
             });
 
             // Error modal handling
@@ -1125,7 +1169,7 @@
                 });
             });
 
-            // Function to update the accordion UI
+            // Update accordion UI
             function updateAccordionUI(chargeData, chargeType) {
                 const tableId = chargeType === 'Revenue' ? '#revenueTable' : '#costTable';
                 const totalId = chargeType === 'Revenue' ? '#revenueTotal' : '#costTotal';
@@ -1135,9 +1179,17 @@
                 const $tableBody = $(`${tableId} tbody`);
                 const $totalRow = $tableBody.find('tr:last');
                 const chargeRow = `
-                    <tr>
+                    <tr data-charge='${JSON.stringify(chargeData)}' data-type="${chargeType}" data-charge-id="${chargeData.Id || ''}">
                         <th>${chargeData.ChargeName || chargeData.ChargeCode}</th>
                         <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr).toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
+                                <i class="mdi mdi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-charge" title="Delete Charge">
+                                <i class="mdi mdi-trash-can"></i>
+                            </button>
+                        </td>
                     </tr>
                 `;
                 $totalRow.before(chargeRow);
@@ -1167,8 +1219,7 @@
                 );
             }
 
-
-            // Function to call stored procedure for adding charges
+            // Add Charge
             function addCharge(saveAndAddMore = false) {
                 const chargeType = $('input[name="chargeType"]:checked').val();
                 if (!chargeType) {
@@ -1195,7 +1246,7 @@
                     return;
                 }
 
-                // Set ChargeID in the hidden form field
+                // Set ChargeID
                 $('#chargeId').val(generateUUID());
 
                 const formData = {
@@ -1217,7 +1268,7 @@
                     UserID: window.App.authUser.userId || ''
                 };
 
-                console.log('formData:', formData);
+                console.log('addCharge formData:', formData);
 
                 // Client-side validation
                 if (!formData.FitShipmentID) {
@@ -1358,16 +1409,29 @@
                             }).then(() => {
                                 // Update UI with new charge
                                 updateAccordionUI({
+                                    Id: response.OutChargeID,
                                     ChargeName: $('#description').val() || formData
                                         .ChargeCode,
-                                    AmtInBaseCurr: formData.AmtInBaseCurr
+                                    ChargeCode: formData.ChargeCode,
+                                    AmtInBaseCurr: formData.AmtInBaseCurr,
+                                    PartyCode: formData.PartyCode,
+                                    PartyName: $('#billToParty').val(),
+                                    Quantity: formData.Quantity,
+                                    EstChargeRate: formData.Rate,
+                                    EstChargeAmount: formData.AmtInChgCurr,
+                                    BaseExchRate: formData.ExChangeRate,
+                                    ChgCurr: formData.ChgCurr,
+                                    BasedOnCode: formData.BasedOnCode,
+                                    BasedOnUOM: formData.BasedOnUOM,
+                                    Remarks: formData.ChargeRemark,
+                                    IsManual: true
                                 }, formData.RevenueOrCost);
 
                                 if (!saveAndAddMore) {
                                     $('#addChargesModal').modal('hide');
                                 } else {
                                     $('#addChargesForm')[0].reset();
-                                    $('#chargeId').val(''); // Reset ChargeID
+                                    $('#chargeId').val('');
                                     $('#chargeCode').val('');
                                     $('#billToParty').val('');
                                     $('#billToPartyCode').val('');
@@ -1378,6 +1442,8 @@
                                     $('#amount').val('0.00');
                                     $('#amountInBaseCurrency').val('0.00');
                                     $('#remark').val('');
+                                    $('#basedOn').val('');
+                                    $('#basedOn2').val('');
                                     $('#addChargesModal').modal('show');
                                 }
                             });
@@ -1406,10 +1472,505 @@
                     }
                 });
             }
+
+            // Delete Charge
+            $(document).on('click', '.delete-charge', function() {
+                const $row = $(this).closest('tr');
+                const chargeData = $row.data('charge');
+                const chargeType = $row.data('type');
+                const chargeId = $row.data('charge-id');
+
+                if (!chargeId || !window.App.shipmentId) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Missing Charge ID or Shipment ID.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Confirm Delete',
+                    text: `Are you sure you want to delete the charge "${chargeData.ChargeName || chargeData.ChargeCode || 'Unknown'}"?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Delete',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '/api/add-manual-charge',
+                            method: 'POST',
+                            data: {
+                                Action: 'Delete',
+                                ChargeID: chargeId,
+                                FitShipmentID: window.App.shipmentId,
+                                UserID: window.App.authUser.userId
+                            },
+                            dataType: 'json',
+                            beforeSend: function() {
+                                $('.overlay').show();
+                            },
+                            success: function(response) {
+                                console.log('Delete Charge Response:', response);
+                                if (response.Status === 'Success') {
+                                    Swal.fire({
+                                        title: 'Success',
+                                        text: response.Remark ||
+                                            'Charge deleted successfully.',
+                                        icon: 'success',
+                                        confirmButtonText: 'Okay'
+                                    }).then(() => {
+                                        // Remove the row
+                                        $row.remove();
+
+                                        // Update totals
+                                        const tableId = chargeType ===
+                                            'Revenue' ? '#revenueTable' :
+                                            '#costTable';
+                                        const totalId = chargeType ===
+                                            'Revenue' ? '#revenueTotal' :
+                                            '#costTotal';
+                                        const totalFooterId = chargeType ===
+                                            'Revenue' ? '#revenueTotalFooter' :
+                                            '#costTotalFooter';
+
+                                        let currentTotal = parseFloat($(totalId)
+                                            .text().replace(/,/g, '')) || 0;
+                                        currentTotal -= parseFloat(chargeData
+                                            .BaseAmount) || 0;
+                                        $(totalId).text(currentTotal.toFixed(
+                                            2));
+                                        $(totalFooterId).text(currentTotal
+                                            .toFixed(2));
+
+                                        // Update profit/loss
+                                        const revenueTotal = parseFloat($(
+                                                '#revenueTotal').text()
+                                            .replace(/,/g, '')) || 0;
+                                        const costTotal = parseFloat($(
+                                                '#costTotal').text()
+                                            .replace(/,/g, '')) || 0;
+                                        const returnValue = revenueTotal -
+                                            costTotal;
+                                        const percentage = costTotal <= 0 ? 0 :
+                                            (returnValue / costTotal) * 100;
+
+                                        const $profitLossRow = $(
+                                            'tr.fs-4.border.bg-white');
+                                        $profitLossRow.find('th').html(
+                                            returnValue > 0 ?
+                                            '<span class="text-bold" style="color: green">PROFIT</span>' :
+                                            '<span class="text-bold" style="color: red">LOSS</span>'
+                                        );
+                                        $profitLossRow.find('td:eq(0)').html(
+                                            `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${Math.abs(percentage).toFixed(2)}%</span>`
+                                        );
+                                        $profitLossRow.find('td:eq(1)').html(
+                                            `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
+                                        );
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        title: 'Error',
+                                        text: response.Remark ||
+                                            'Failed to delete charge.',
+                                        icon: 'error',
+                                        confirmButtonText: 'Okay'
+                                    });
+                                }
+                            },
+                            error: function(xhr) {
+                                console.error('Delete Charge API Error:', xhr
+                                    .responseJSON);
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: xhr.responseJSON?.Remark || xhr
+                                        .responseJSON?.error ||
+                                        'Failed to delete charge.',
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                            },
+                            complete: function() {
+                                $('.overlay').hide();
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Edit Charge
+            $(document).on('click', '.edit-charge', function() {
+                const $row = $(this).closest('tr');
+                const chargeData = $row.data('charge');
+                const chargeType = $row.data('type');
+                const chargeId = $row.data('charge-id');
+
+                console.log('Edit Charge Data:', chargeData); // Debug: Log chargeData
+
+                if (!chargeId || !window.App.shipmentId) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Missing Charge ID or Shipment ID.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                // Set edit mode
+                $('#addChargesModal').data('edit-mode', true);
+                $('#addChargesModal').data('charge-row', $row);
+                $('#addChargesModal').data('charge-type', chargeType);
+                $('#addChargesModalLabel').text('Edit Charge');
+                $('#saveAndAddMore').prop('disabled', true);
+
+                // Populate form fields using chargeData properties
+                $('#chargeId').val(chargeId);
+                $('#chargeCode').val(chargeData.ChargeCode || '');
+                $('#description').val(chargeData.ChargeName || '');
+                $('#billToParty').val(chargeData.PartyName || '');
+                $('#billToPartyCode').val(chargeData.PartyCode || '');
+                $('#quantity').val(chargeData.Quantity || 0);
+                $('#rate').val(chargeData.EstChargeRate || 0);
+                $('#amount').val(chargeData.EstChargeAmount || 0);
+                $('#amountInBaseCurrency').val(chargeData.AmtInBaseCurr || 0);
+                $('#exchangeRate').val(chargeData.BaseExchRate || 1);
+                $('#basedOn').val(chargeData.BasedOnCode || '');
+                $('#basedOn2').val(chargeData.BasedOnUOM || '');
+                $('#remark').val(chargeData.Remarks || '');
+                $('#taxApplicable').val(chargeData.VAT ? parseFloat(chargeData.VAT.split('@')[1]) || 0 : 0);
+                $(`input[name="chargeType"][value="${chargeType.toLowerCase()}"]`).prop('checked', true);
+
+                // Open modal first to trigger currency population
+                $('#addChargesModal').modal('show');
+
+                // Set currency after modal is shown and currencies are loaded
+                $('#addChargesModal').one('shown.bs.modal', function() {
+                    if (chargeData.ChgCurr && currencyMap[chargeData.ChgCurr]) {
+                        $('#rateCurrency').val(currencyMap[chargeData.ChgCurr]);
+                        $('#rateCurrency').trigger('change');
+                    } else {
+                        $('#rateCurrency').val('');
+                        console.warn('Currency not found for ChgCurr:', chargeData.ChgCurr);
+                        Swal.fire({
+                            title: 'Warning',
+                            text: `Currency ${chargeData.ChgCurr || 'unknown'} not available. Please select a currency.`,
+                            icon: 'warning',
+                            confirmButtonText: 'Okay'
+                        });
+                    }
+                    $('#basedOn').trigger('change');
+                });
+
+                // Update Save button
+                $('#saveCharges').off('click').on('click', function() {
+                    console.log('Save Charges (Edit) button clicked');
+                    editCharge();
+                });
+            });
+
+            // Edit Charge Function
+            function editCharge() {
+                const chargeType = $('input[name="chargeType"]:checked').val();
+                if (!chargeType) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Please select a charge type (Revenue or Cost).',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                const {
+                    officeId,
+                    officeCode
+                } = getOfficeId();
+                if (!officeId) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'No valid Office ID found for office code: ' + officeCode,
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                const formData = {
+                    Action: 'Edit',
+                    ChargeID: $('#chargeId').val(),
+                    FitShipmentID: window.App.shipmentId,
+                    PartyCode: $('#billToPartyCode').val(),
+                    RevenueOrCost: chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase(),
+                    ChargeCode: $('#chargeCode').val(),
+                    Quantity: parseFloat($('#quantity').val()) || 0,
+                    Rate: parseFloat($('#rate').val()) || 0,
+                    AmtInChgCurr: parseFloat($('#amount').val()) || 0,
+                    AmtInBaseCurr: parseFloat($('#amountInBaseCurrency').val()) || 0,
+                    ExChangeRate: parseFloat($('#exchangeRate').val()) || 1,
+                    ChgCurr: $('#rateCurrency').find('option:selected').data('code') || '',
+                    BasedOnCode: $('#basedOn').val(),
+                    BasedOnUOM: $('#basedOn2').val() || '',
+                    ChargeRemark: $('#remark').val(),
+                    UserID: window.App.authUser.userId || ''
+                };
+
+                console.log('editCharge formData:', formData);
+
+                // Client-side validation
+                if (!formData.ChargeID) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge ID cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.FitShipmentID) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Shipment ID cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.PartyCode) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Bill To Party Code cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.RevenueOrCost || !['Revenue', 'Cost'].includes(formData.RevenueOrCost)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Type must be Revenue or Cost.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.ChargeCode) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Code cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.Quantity <= 0 || isNaN(formData.Quantity)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Quantity must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.Rate <= 0 || isNaN(formData.Rate)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Rate must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.AmtInChgCurr <= 0 || isNaN(formData.AmtInChgCurr)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Amount in Charge Currency must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.AmtInBaseCurr <= 0 || isNaN(formData.AmtInBaseCurr)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Amount in Base Currency must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.ExChangeRate <= 0 || isNaN(formData.ExChangeRate)) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Exchange Rate must be a positive number.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.ChgCurr) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Currency cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.BasedOnCode) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Charge Based On cannot be blank.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (formData.ChargeRemark.length > 1000) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Remark cannot exceed 1000 characters.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+                if (!formData.UserID) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'User ID cannot be blank. Please ensure you are logged in.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                $.ajax({
+                    url: '/api/add-manual-charge',
+                    method: 'POST',
+                    data: formData,
+                    dataType: 'json',
+                    beforeSend: function() {
+                        $('#saveCharges, #saveAndAddMore').prop('disabled', true);
+                        $('.overlay').show();
+                    },
+                    success: function(response) {
+                        console.log('Edit Charge Response:', response);
+                        if (response.Status === 'Success') {
+                            Swal.fire({
+                                title: 'Success',
+                                text: response.Remark || 'Charge updated successfully.',
+                                icon: 'success',
+                                confirmButtonText: 'Okay'
+                            }).then(() => {
+                                // Update the row
+                                const $row = $('#addChargesModal').data('charge-row');
+                                const chargeType = $('#addChargesModal').data('charge-type');
+                                const oldAmount = parseFloat($row.data('charge').BaseAmount) ||
+                                    0;
+
+                                // Update row data
+                                $row.data('charge', {
+                                    Id: formData.ChargeID,
+                                    ChargeCode: formData.ChargeCode,
+                                    ChargeName: $('#description').val() || formData
+                                        .ChargeCode,
+                                    Description: $('#description').val() || formData
+                                        .ChargeCode,
+                                    BaseAmount: formData.AmtInBaseCurr,
+                                    PartyCode: formData.PartyCode,
+                                    PartyName: $('#billToParty').val(),
+                                    Quantity: formData.Quantity,
+                                    EstChargeRate: formData.Rate,
+                                    EstChargeAmount: formData.AmtInChgCurr,
+                                    BaseExchRate: formData.ExChangeRate,
+                                    ChgCurr: formData.ChgCurr,
+                                    BasedOnCode: formData.BasedOnCode,
+                                    BasedOnUOM: formData.BasedOnUOM,
+                                    Remarks: formData.ChargeRemark,
+                                    IsManual: true
+                                });
+                                $row.find('th').text($('#description').val() || formData
+                                    .ChargeCode);
+                                $row.find('td:eq(0)').text(parseFloat(formData.AmtInBaseCurr)
+                                    .toFixed(2));
+
+                                // Update totals
+                                const tableId = chargeType === 'Revenue' ? '#revenueTable' :
+                                    '#costTable';
+                                const totalId = chargeType === 'Revenue' ? '#revenueTotal' :
+                                    '#costTotal';
+                                const totalFooterId = chargeType === 'Revenue' ?
+                                    '#revenueTotalFooter' : '#costTotalFooter';
+
+                                let currentTotal = parseFloat($(totalId).text().replace(/,/g,
+                                    '')) || 0;
+                                currentTotal = currentTotal - oldAmount + parseFloat(formData
+                                    .AmtInBaseCurr);
+                                $(totalId).text(currentTotal.toFixed(2));
+                                $(totalFooterId).text(currentTotal.toFixed(2));
+
+                                // Update profit/loss
+                                const revenueTotal = parseFloat($('#revenueTotal').text()
+                                    .replace(/,/g, '')) || 0;
+                                const costTotal = parseFloat($('#costTotal').text().replace(
+                                    /,/g, '')) || 0;
+                                const returnValue = revenueTotal - costTotal;
+                                const percentage = costTotal <= 0 ? 0 : (returnValue /
+                                    costTotal) * 100;
+
+                                const $profitLossRow = $('tr.fs-4.border.bg-white');
+                                $profitLossRow.find('th').html(returnValue > 0 ?
+                                    '<span class="text-bold" style="color: green">PROFIT</span>' :
+                                    '<span class="text-bold" style="color: red">LOSS</span>'
+                                );
+                                $profitLossRow.find('td:eq(0)').html(
+                                    `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${Math.abs(percentage).toFixed(2)}%</span>`
+                                );
+                                $profitLossRow.find('td:eq(1)').html(
+                                    `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
+                                );
+
+                                $('#addChargesModal').modal('hide');
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: response.Remark || 'Failed to update charge.',
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Edit Charge API Error:', xhr.responseJSON);
+                        Swal.fire({
+                            title: 'Error',
+                            text: xhr.responseJSON?.Remark || xhr.responseJSON?.error ||
+                                'Failed to update charge.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    },
+                    complete: function() {
+                        $('#saveCharges, #saveAndAddMore').prop('disabled', false);
+                        $('.overlay').hide();
+                    }
+                });
+            }
+
             // Save Charges button
             $('#saveCharges').click(function() {
-                console.log('Save Charges button clicked');
-                addCharge(false);
+                console.log('Save Charges button clicked, edit mode:', $('#addChargesModal').data(
+                    'edit-mode'));
+                if ($('#addChargesModal').data('edit-mode')) {
+                    editCharge();
+                } else {
+                    addCharge(false);
+                }
             });
 
             // Save and Add More button

@@ -1669,6 +1669,7 @@ class SCMController extends Controller
             return response()->json(['error' => 'Failed to fetch exchange rate: ' . $e->getMessage()], 500);
         }
     }
+
     public function addManualCharge(Request $request)
     {
         try {
@@ -1692,25 +1693,34 @@ class SCMController extends Controller
                 'UserID'
             ]);
 
-            // Validate required parameters
-            $validator = Validator::make($params, [
+            // Define validation rules
+            $rules = [
                 'Action' => 'required|string|in:Add,Edit,Delete',
-                'ChargeID' => 'required|uuid',
                 'FitShipmentID' => 'required|uuid',
-                'PartyCode' => 'required|string|max:50',
-                'RevenueOrCost' => 'required|string|in:Revenue,Cost',
-                'ChargeCode' => 'required|string|max:25',
-                'Quantity' => 'required|numeric|min:0',
-                'Rate' => 'required|numeric|min:0',
-                'AmtInChgCurr' => 'required|numeric|min:0',
-                'AmtInBaseCurr' => 'required|numeric|min:0',
-                'ExChangeRate' => 'required|numeric|min:0',
-                'ChgCurr' => 'required|string|max:3',
-                'BasedOnCode' => 'required|string|max:50',
-                'BasedOnUOM' => 'nullable|string|max:50',
-                'ChargeRemark' => 'nullable|string|max:1000',
                 'UserID' => 'required|string|max:500'
-            ]);
+            ];
+
+            if ($params['Action'] === 'Delete') {
+                $rules['ChargeID'] = 'required|uuid';
+            } else {
+                $rules = array_merge($rules, [
+                    'ChargeID' => 'required|uuid',
+                    'PartyCode' => 'required|string|max:50',
+                    'RevenueOrCost' => 'required|string|in:Revenue,Cost',
+                    'ChargeCode' => 'required|string|max:25',
+                    'Quantity' => 'required|numeric|min:0',
+                    'Rate' => 'required|numeric|min:0',
+                    'AmtInChgCurr' => 'required|numeric|min:0',
+                    'AmtInBaseCurr' => 'required|numeric|min:0',
+                    'ExChangeRate' => 'required|numeric|min:0',
+                    'ChgCurr' => 'required|string|max:3',
+                    'BasedOnCode' => 'required|string|max:50',
+                    'BasedOnUOM' => 'nullable|string|max:50',
+                    'ChargeRemark' => 'nullable|string|max:1000'
+                ]);
+            }
+
+            $validator = Validator::make($params, $rules);
 
             if ($validator->fails()) {
                 Log::warning('Validation failed for addManualCharge', [
@@ -1744,7 +1754,7 @@ class SCMController extends Controller
                 'ChargeID' => $params['ChargeID'],
                 'FitShipmentID' => $params['FitShipmentID'],
                 'OfficeID' => $officeId,
-                'PartyCode' => $params['PartyCode']
+                'PartyCode' => $params['PartyCode'] ?? null
             ]);
 
             // Execute stored procedure
@@ -1758,27 +1768,27 @@ class SCMController extends Controller
 
             $result = DB::connection('sqlsrv')->select($query, [
                 $params['Action'],
-                $params['ChargeID'],
+                $params['ChargeID'] ?? null,
                 $params['FitShipmentID'],
-                $params['PartyCode'],
-                $params['RevenueOrCost'],
-                $params['ChargeCode'],
-                $params['Quantity'],
-                $params['Rate'],
-                $params['AmtInChgCurr'],
-                $params['AmtInBaseCurr'],
-                $params['ExChangeRate'],
-                $params['ChgCurr'],
-                $params['BasedOnCode'],
-                $params['BasedOnUOM'] ?? '',
-                $params['ChargeRemark'] ?? '',
+                $params['PartyCode'] ?? null,
+                $params['RevenueOrCost'] ?? null,
+                $params['ChargeCode'] ?? null,
+                $params['Quantity'] ?? 0,
+                $params['Rate'] ?? 0,
+                $params['AmtInChgCurr'] ?? 0,
+                $params['AmtInBaseCurr'] ?? 0,
+                $params['ExChangeRate'] ?? 0,
+                $params['ChgCurr'] ?? null,
+                $params['BasedOnCode'] ?? null,
+                $params['BasedOnUOM'] ?? null,
+                $params['ChargeRemark'] ?? null,
                 $params['UserID']
             ]);
 
             // Extract output parameters
             $response = $result[0] ?? (object) ['Status' => 'Failed', 'Remark' => 'No response from stored procedure', 'OutChargeID' => null];
 
-            // Log results for debugging
+            // Log results
             Log::info('sp_AddManualCharge Results', [
                 'params' => $params,
                 'status' => $response->Status,
