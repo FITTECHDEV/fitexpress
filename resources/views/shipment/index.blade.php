@@ -4,10 +4,212 @@
 
 @section('styles')
     <style>
+        /* General Dashboard Styling */
+        .transparent {
+            background: transparent !important;
+        }
+
+        .card {
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .fs-30 {
+            font-size: 1.75rem;
+            font-weight: bold;
+        }
+
+        .badge-secondary {
+            background-color: #6c757d;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+
+        /* Status Icons */
+        .status-icon {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+            vertical-align: middle;
+        }
+
+        /* Table Styling */
+        #shipmentTable {
+            font-size: 0.9rem;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        #shipmentTable th,
+        #shipmentTable td {
+            white-space: nowrap;
+            padding: 0.75rem;
+            vertical-align: middle;
+        }
+
+        #shipmentTable th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #343a40;
+        }
+
+        #shipmentTable tbody tr:hover {
+            background-color: #35597e;
+            transform: translateY(-1px);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-submitted {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-delivered {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending-cancel {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Error Alert */
+        .alert-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .alert {
+            border-radius: 8px;
+        }
+
+        /* Modal Styling */
         .modal-lg {
             max-width: 80% !important;
         }
 
+        .modal-content {
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .modal-body {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Loading Spinner */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* DataTables Controls Styling */
+        .dataTables_length,
+        .dt-buttons {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 1rem;
+        }
+
+        .dt-buttons {
+            margin-bottom: 0 !important;
+        }
+
+        .dataTables_length label {
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+
+        .dataTables_length select {
+            margin-left: 0.5rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+
+        .dt-button {
+            background-color: #007bff;
+            color: white;
+            border-radius: 4px;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .dt-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Retain Second Dashboard's Button Styling */
         .btn-secondary {
             color: #212529;
             background-color: #f5f6f724;
@@ -22,13 +224,56 @@
             text-decoration: none;
         }
 
-        select[name='shipmentTable_length'] {
-            /* padding:0; */
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .card {
+                margin-bottom: 1.5rem;
+            }
+
+            .fs-30 {
+                font-size: 1.5rem;
+            }
+
+            #shipmentTable {
+                font-size: 0.8rem;
+            }
+
+            #shipmentTable th,
+            #shipmentTable td {
+                padding: 0.5rem;
+            }
         }
 
-        .card:hover {
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 1rem;
+            }
+
+            .fs-30 {
+                font-size: 1.25rem;
+            }
+
+            .status-badge {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.8rem;
+            }
         }
+          @media (max-width: 768px) {
+        .card { margin-bottom: 1.5rem; }
+        .fs-30 { font-size: 1.5rem; }
+        #dashboardTable { font-size: 0.8rem; }
+        #dashboardTable th,
+        #dashboardTable td { padding: 0.5rem; }
+    }
+
+    @media (max-width: 576px) {
+        .card-body { padding: 1rem; }
+        .fs-30 { font-size: 1.25rem; }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.4rem 0.8rem;
+        }
+    }
     </style>
 @endsection
 
@@ -39,7 +284,7 @@
                 <div class="col-md-2 mb-3 transparent">
                     <div class="card card-tale p-1 bg-warning" id="pending" style="cursor:pointer">
                         <div class="card-body p-0">
-                            <p class="mb-1">Pending</p>
+                            <p class="mb-1"><i class="fas fa-hourglass-half status-icon"></i>Pending</p>
                             <p>
                                 <span class="fs-30">{{ number_format($shipments['Pending'] ?? 0) }}</span>
                                 <span class="badge badge-secondary">
@@ -63,9 +308,9 @@
                     </div>
                 </div>
                 <div class="col-md-2 mb-3 transparent">
-                    <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
+                    <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #146450">
                         <div class="card-body p-0 text-light">
-                            <p class="mb-1">Submitted</p>
+                            <p class="mb-1"><i class="fas fa-check-circle status-icon"></i>Submitted</p>
                             <p>
                                 <span class="fs-30">{{ number_format($shipments['Submitted'] ?? 0) }}</span>
                                 <span class="badge badge-secondary">
@@ -92,7 +337,7 @@
                 <div class="col-md-2 transparent p-0">
                     <div class="card table-responsive bg-warning p-1 mb-2" style="" id="pending">
                         <div class="d-flex flex-row justify-content-between">
-                            <div class="col-*">Pending</div>
+                            <div class="col-*"><i class="fas fa-hourglass-half status-icon"></i>Pending</div>
                             <div class="col-*">{{ number_format($shipments['Pending'] ?? 0) }}</div>
                             <div class="col-*">
                                 <span style="cursor:pointer;" class="badge badge-secondary">
@@ -116,7 +361,7 @@
                     </div>
                     <div class="card bg-primary text-white p-1" style="" id="pendingSubmission">
                         <div class="d-flex flex-row justify-content-between">
-                            <div class="col-*">Pending Subbbb</div>
+                            <div class="col-*"><i class="fas fa-hourglass-half status-icon"></i>Pending Sub</div>
                             <div class="col-*">{{ number_format($shipments['PendingSubmission'] ?? 0) }}</div>
                             <div class="col-*">
                                 <span style="cursor:pointer;" class="badge badge-secondary">
@@ -143,7 +388,7 @@
                 <div class="col-md-2 mb-3 transparent">
                     <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #06CF9C">
                         <div class="card-body p-0 text-light">
-                            <p class="mb-1">Submitted</p>
+                            <p class="mb-1"><i class="fas fa-check-circle status-icon"></i>Submitted</p>
                             <p>
                                 @php
                                     $submitted = $shipments['Submitted'] ?? 0;
@@ -179,7 +424,7 @@
             <div class="col-md-2 mb-3 transparent">
                 <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
                     <div class="card-body p-0 text-light">
-                        <p class="mb-1">Delivered</p>
+                        <p class="mb-1"><i class="fas fa-check-circle status-icon"></i>Delivered</p>
                         <p>
                             <span class="fs-30">{{ number_format($shipments['Delivered'] ?? 0) }}</span>
                             <span class="badge badge-secondary">
@@ -205,7 +450,7 @@
             <div class="col-md-2 mb-3 transparent">
                 <div class="card bg-secondary p-1" id="pendingCancel" style="cursor:pointer">
                     <div class="card-body p-0">
-                        <p class="mb-1 text-white">Pending Cancel</p>
+                        <p class="mb-1 text-white"><i class="fas fa-exclamation-circle status-icon"></i>Pending Cancel</p>
                         <p>
                             <span class="fs-30 text-white">{{ number_format($shipments['PendingCancel'] ?? 0) }}</span>
                             <span class="badge badge-secondary">
@@ -231,7 +476,7 @@
             <div class="col-md-2 mb-3 transparent">
                 <div class="card card-light-danger p-1" id="cancelled" style="cursor:pointer">
                     <div class="card-body p-0">
-                        <p class="mb-1">Cancelled</p>
+                        <p class="mb-1"><i class="fas fa-times-circle status-icon"></i>Cancelled</p>
                         <p>
                             <span class="fs-30">{{ number_format($shipments['Cancelled'] ?? 0) }}</span>
                             <span class="badge badge-secondary">
@@ -257,7 +502,7 @@
             <div class="col-md-2 mb-3 transparent">
                 <div class="card card-tale p-1" id="all" style="cursor:pointer" onclick="checkShipmentCount()">
                     <div class="card-body p-0">
-                        <p class="mb-1">All Shipment</p>
+                        <p class="mb-1"><i class="fas fa-shipping-fast status-icon"></i>All Shipment</p>
                         <p>
                             @php
                                 $totalValue = $total ?? 0;
@@ -272,7 +517,7 @@
                 function checkShipmentCount() {
                     try {
                         const totalDisplayed = parseInt(@json($totalValue));
-                        const table = document.querySelector('#shipmentTable'); // update selector if different
+                        const table = document.querySelector('#shipmentTable');
                         const noRecordsText = table?.querySelector('td')?.textContent?.toLowerCase();
 
                         if (!table) {
@@ -285,7 +530,7 @@
                         if (totalDisplayed > 0 && hasNoRecords) {
                             console.error(
                                 `Mismatch detected: card shows ${totalDisplayed} shipments, but table shows "no records found".`
-                                );
+                            );
                         }
                     } catch (error) {
                         console.error('Error checking shipment count vs table:', error);
@@ -295,149 +540,145 @@
 
         </div>
     </div>
+
     <div id="export-shipments"></div>
     <div class="" id="pills-tabContent">
-        <div>
-            <div class="table-responsive">
-                <table class="table table-sm table-hover table-striped table-condensed" id="shipmentTable">
-                    <thead>
-                        <th>ShipmentNo</th>
-                        <th>TrackingNo</th>
-                        {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
-                        <th>Shipper</th>
-                        {{-- @endif --}}
-                        <th>Consignee</th>
-                        <th>Chg Weight</th>
-                        {{-- @if ($user->userProfile->AccountType == 'Agent') --}}
-                        <th>From</th>
-                        {{-- @endif --}}
-                        <th>To</th>
-                        <th>ReceiptNo</th>
-                        <th>Mode Of Pay</th>
-                        <th>Transaction ID</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Service Type</th>
-                        {{-- @if ($user->userProfile->isAdmin()) --}}
-                        <th>Created By</th>
-                        {{-- @if (auth()->user()->can('process-shipment')) --}}
-                        <th id="lmb">Submitted By</th>
-                        {{-- @endif --}}
-                        {{-- @endif --}}
-                        <th>Functions</th>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover table-striped table-condensed" id="shipmentTable">
+                        <thead>
+                            <th>ShipmentNo</th>
+                            <th>TrackingNo</th>
+                            <th>Shipper</th>
+                            <th>Consignee</th>
+                            <th>Chg Weight</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>ReceiptNo</th>
+                            <th>Mode Of Pay</th>
+                            <th>Transaction ID</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Service Type</th>
+                            <th>Created By</th>
+                            <th id="lmb">Submitted By</th>
+                            <th>Functions</th>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
 
-                <!-- Modal -->
-                <div class="modal fade" id="trackingModal" tabindex="-1" aria-labelledby="exampleModalLabel"
-                    aria-hidden="true">
-                    <div class="modal-dialog modal-lg" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header" style="word-break: break-all;">
-                                <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment :
-                                    <span id="trackingNumber"></span>
-                                </h5>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">×</span>
-                                </button>
-                            </div>
-                            <div class="modal-body text-wrap ">
-                                <div id="trackingMessage"></div>
-                                <div class="table-responsive table-sm">
-                                    <table class="table display responsive">
-                                        <thead>
-                                            <tr>
-                                                <th>Location</th>
-                                                <th>Status Description</th>
-                                                <th>Date & Time</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="trackingData"></tbody>
-                                    </table>
+                    <!-- Modal -->
+                    <div class="modal fade" id="trackingModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+                        aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header" style="word-break: break-all;">
+                                    <h5 class="modal-title" id="exampleModalLabel">Tracking Shipment :
+                                        <span id="trackingNumber"></span>
+                                    </h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">×</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body text-wrap ">
+                                    <div id="trackingMessage"></div>
+                                    <div class="table-responsive table-sm">
+                                        <table class="table display responsive">
+                                            <thead>
+                                                <tr>
+                                                    <th>Location</th>
+                                                    <th>Status Description</th>
+                                                    <th>Date & Time</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="trackingData"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-info btn-sm" data-dismiss="modal">
+                                        Close
+                                    </button>
                                 </div>
                             </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-info btn-sm" data-dismiss="modal">
-                                    Close
-                                </button>
-                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Modal for export Manual Shipment-->
-                <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog"
-                    aria-labelledby="exportManualLabel" aria-hidden="true">
-                    <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
-                            </div>
-                            <div class="modal-body">
-                                <form id="manualWaybillForm">
-                                    <input type="text" name="manualWaybillNo" id="manualWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KED23...">
-                                </form>
-                                <div id="waybillError" class="d-none"></div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
-                                    id="close">Close</button>
-                                <button type="button" class="btn btn-success" id="proceed">Proceed</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Modal for local Manual Shipment-->
-                <div class="modal fade" id="localManual" tabindex="-1" data-backdrop="static" role="dialog"
-                    aria-labelledby="localManualLabel" aria-hidden="true">
-                    <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="localManualLabel">Enter Local Manual Waybill Number</h5>
-                            </div>
-                            <div class="modal-body">
-                                <form id="manualLocalWaybillForm">
-                                    <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
-                                        class="form-control form-control-sm" placeholder="e.g. KED23...">
-                                </form>
-                                <div id="localWaybillError" class="d-none"></div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
-                                    id="close">Close</button>
-                                <button type="button" class="btn btn-success" id="proceedLocal">Proceed</button>
+                    <!-- Modal for export Manual Shipment-->
+                    <div class="modal fade" id="exportManual" tabindex="-1" data-backdrop="static" role="dialog"
+                        aria-labelledby="exportManualLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="manualWaybillForm">
+                                        <input type="text" name="manualWaybillNo" id="manualWaybillNo"
+                                            class="form-control form-control-sm" placeholder="e.g. KED23...">
+                                    </form>
+                                    <div id="waybillError" class="d-none"></div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                        id="close">Close</button>
+                                    <button type="button" class="btn btn-success" id="proceed">Proceed</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <!-- Modal for import Manual Shipment-->
-                <div class="modal fade" id="importManual" tabindex="-1" data-backdrop="static" role="dialog"
-                    aria-labelledby="importManualLabel" aria-hidden="true">
-                    <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
+                    <!-- Modal for local Manual Shipment-->
+                    <div class="modal fade" id="localManual" tabindex="-1" data-backdrop="static" role="dialog"
+                        aria-labelledby="localManualLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="localManualLabel">Enter Local Manual Waybill Number</h5>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="manualLocalWaybillForm">
+                                        <input type="text" name="manualLocalWaybillNo" id="manualLocalWaybillNo"
+                                            class="form-control form-control-sm" placeholder="e.g. KED23...">
+                                    </form>
+                                    <div id="localWaybillError" class="d-none"></div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                        id="close">Close</button>
+                                    <button type="button" class="btn btn-success" id="proceedLocal">Proceed</button>
+                                </div>
                             </div>
-                            <div class="modal-body">
-                                <form id="importManualWaybillForm">
-                                    <input type="text" name="importManualWaybillNo" id="importManualWaybillNo"
-                                        class="form-control form-control-sm"
-                                        placeholder="e.g. KEI23...0r ARI123 or 7689123">
-                                </form>
-                                <div id="importwaybillError" class="d-none"></div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
-                                    id="close">Close</button>
-                                <button type="button" class="btn btn-success" id="proceedImport">Proceed</button>
+                        </div>
+                    </div>
+                    <!-- Modal for import Manual Shipment-->
+                    <div class="modal fade" id="importManual" tabindex="-1" data-backdrop="static" role="dialog"
+                        aria-labelledby="importManualLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="importManualWaybillForm">
+                                        <input type="text" name="importManualWaybillNo" id="importManualWaybillNo"
+                                            class="form-control form-control-sm"
+                                            placeholder="e.g. KEI23...0r ARI123 or 7689123">
+                                    </form>
+                                    <div id="importwaybillError" class="d-none"></div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                        id="close">Close</button>
+                                    <button type="button" class="btn btn-success" id="proceedImport">Proceed</button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
         <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
         <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
     </div>
@@ -862,7 +1103,7 @@
 
                             if (response[0]) {
                                 location.href = '/shipment/create/Local/?waybillno=' +
-                                waybillno;
+                                    waybillno;
                             } else {
                                 $('#proceedLocal').prop('disable', false);
                                 $('#localWaybillError').html(response[1]);
