@@ -1704,8 +1704,8 @@ class SCMController extends Controller
                 $rules['ChargeID'] = 'required|uuid';
             } else {
                 $rules = array_merge($rules, [
-                    'ChargeID' => 'required|uuid',
-                    'PartyCode' => 'required|string|max:50',
+                    'ChargeID' => 'nullable|uuid',
+                    'PartyCode' => 'nullable|string|max:50',
                     'RevenueOrCost' => 'required|string|in:Revenue,Cost',
                     'ChargeCode' => 'required|string|max:25',
                     'Quantity' => 'required|numeric|min:0',

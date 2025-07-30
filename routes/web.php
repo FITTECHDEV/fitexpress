@@ -1007,7 +1007,7 @@ Route::get('/scm', function () {
     $booking_shipments = DB::select('SET NOCOUNT ON; Exec [dbo].[sp_SCMBookingPendingList]');
     dd($booking_shipments);
     if (count($booking_shipments) > 0) {
-        // get shipment booking data from peding list
+        // get shipment booking data from pending list
         foreach ($booking_shipments as $key => $booking_shipment) {
             $booking_data = DB::select(
                 'SET NOCOUNT ON;

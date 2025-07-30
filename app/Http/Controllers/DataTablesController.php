@@ -149,6 +149,7 @@ class DataTablesController extends Controller
                 }
 
                 $text = $row->Status;
+                
 
 
                 if ($user->can('process-shipment') && $row->ProcessingStatus == 'PendingSubmission') {
