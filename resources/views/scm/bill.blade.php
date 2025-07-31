@@ -261,11 +261,19 @@
                         </h2>
                         <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                             <div class="accordion-body">
-                                <table class="table table-hover table-sm align-middle" id="revenueTable">
+                                <table class="table custom-table table-hover table-sm align-middle" id="revenueTable">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Charge Name</th>
+                                            <th>Description</th>
+                                            <th class="text-end">Quantity</th>
+                                            <th>Based On</th>
+                                            <th>UOM</th>
+                                            <th class="text-end">Rate</th>
+                                            <th>Currency</th>
                                             <th class="text-end">Amount</th>
+                                            {{-- <th>Base Currency</th> --}}
+                                            <th class="text-end">Base Amount</th>
                                             <th class="text-center" style="width: 100px;">Actions</th>
                                         </tr>
                                     </thead>
@@ -273,10 +281,21 @@
                                         @foreach ($revenue as $item)
                                             <tr data-charge='@json($item)' data-type="Revenue"
                                                 data-charge-id="{{ $item->Id ?? ($item->ChargeID ?? '') }}">
-                                                <td class="align-middle">{{ $item->ChargeName }}</td>
+                                                <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
+                                                <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
                                                 <td class="text-end align-middle">
-                                                    {{ number_format($item->BaseAmount, 2) }}</td>
-                                                <td class="text-center align-middle" style="vertical-align: middle;">
+                                                    {{ number_format($item->Quantity ?? 0, 2) }}</td>
+                                                <td class="align-middle">{{ $item->BasedOnCode ?? '' }}</td>
+                                                <td class="align-middle">{{ $item->BasedOnUOM ?? '' }}</td>
+                                                <td class="text-end align-middle">
+                                                    {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
+                                                <td class="align-middle">{{ $item->ChgCurr ?? '' }}</td>
+                                                <td class="text-end align-middle">
+                                                    {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
+                                                {{-- <td class="align-middle">KES</td> <!-- Assuming base currency is KES --> --}}
+                                                <td class="text-end align-middle">
+                                                    {{ number_format($item->AmtInBaseCurr ?? 0, 2) }}</td>
+                                                <td class="text-center align-middle">
                                                     @if ($item->IsManual ?? false)
                                                         <div class="btn-group btn-group-sm" role="group">
                                                             <button class="btn btn-outline-primary edit-charge"
@@ -294,9 +313,9 @@
                                                 </td>
                                             </tr>
                                         @endforeach
-
                                         <tr class="table-active fw-bold">
                                             <td class="text-uppercase">Total Revenue</td>
+                                            <td colspan="8"></td>
                                             <td class="text-end fs-5" id="revenueTotalFooter">
                                                 {{ number_format($revenue_total, 2) }}</td>
                                             <td></td>
@@ -312,18 +331,27 @@
                         <h2 class="accordion-header">
                             <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                COSTTTT <span class="ms-auto badge bg-danger fs-6"
+                                COST <span class="ms-auto badge bg-danger fs-6"
                                     id="costTotal">{{ number_format($cost_total, 2) }}</span>
                             </button>
                         </h2>
                         <div id="collapseOne" class="accordion-collapse collapse show"
                             data-bs-parent="#accordionExample">
                             <div class="accordion-body">
-                                <table class="table table-hover table-sm align-middle" id="costTable">
+                                <table class="table custom-table table-hover table-sm align-middle" id="costTable">
+
                                     <thead class="table-light">
                                         <tr>
                                             <th>Charge Name</th>
+                                            <th>Description</th>
+                                            <th class="text-end">Quantity</th>
+                                            <th>Based On</th>
+                                            <th>UOM</th>
+                                            <th class="text-end">Rate</th>
+                                            <th>Currency</th>
                                             <th class="text-end">Amount</th>
+                                            {{-- <th>Base Currency</th> --}}
+                                            <th class="text-end">Base Amount</th>
                                             <th class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -331,9 +359,21 @@
                                         @foreach ($cost as $item)
                                             <tr data-charge='@json($item)' data-type="Cost"
                                                 data-charge-id="{{ $item->Id ?? ($item->ChargeID ?? '') }}">
-                                                <td>{{ $item->ChargeName }}</td>
-                                                <td class="text-end">{{ number_format($item->BaseAmount, 2) }}</td>
-                                                <td class="text-center">
+                                                <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
+                                                <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
+                                                <td class="text-end align-middle">
+                                                    {{ number_format($item->Quantity ?? 0, 2) }}</td>
+                                                <td class="align-middle">{{ $item->BasedOnCode ?? '' }}</td>
+                                                <td class="align-middle">{{ $item->BasedOnUOM ?? '' }}</td>
+                                                <td class="text-end align-middle">
+                                                    {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
+                                                <td class="align-middle">{{ $item->ChgCurr ?? '' }}</td>
+                                                <td class="text-end align-middle">
+                                                    {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
+                                                {{-- <td class="align-middle">KES</td> <!-- Assuming base currency is KES --> --}}
+                                                <td class="text-end align-middle">
+                                                    {{ number_format($item->AmtInBaseCurr ?? 0, 2) }}</td>
+                                                <td class="text-center align-middle">
                                                     @if ($item->IsManual ?? false)
                                                         <div class="btn-group btn-group-sm" role="group">
                                                             <button class="btn btn-outline-primary edit-charge"
@@ -351,6 +391,7 @@
                                         @endforeach
                                         <tr class="table-active fw-bold">
                                             <td class="text-uppercase">Total Cost</td>
+                                            <td colspan="8"></td>
                                             <td class="text-end fs-5" id="costTotalFooter">
                                                 {{ number_format($cost_total, 2) }}</td>
                                             <td></td>
@@ -613,6 +654,65 @@
         select.form-select,
         textarea.form-control {
             border-width: 2px;
+        }
+
+        /* Styling for improved table readability */
+        .custom-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .custom-table thead th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            padding: 0.75rem;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .custom-table tbody td {
+            padding: 0.65rem 0.75rem;
+            border-top: 1px solid #dee2e6;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .custom-table tbody tr:nth-child(even) {
+            background-color: #fdfdfd;
+        }
+
+        .custom-table tbody tr.table-active {
+            background-color: #e9ecef !important;
+        }
+
+        .custom-table td.text-end,
+        .custom-table th.text-end {
+            text-align: right;
+        }
+
+        .custom-table td.text-center,
+        .custom-table th.text-center {
+            text-align: center;
+        }
+
+        /* Button spacing in actions */
+        .custom-table .btn-group .btn {
+            padding: 0.25rem 0.5rem;
+        }
+
+        /* Badge spacing inside accordion header */
+        .accordion-button .badge {
+            margin-left: auto;
+        }
+
+        /* Accordion tweaks for tighter spacing */
+        .accordion-button {
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
         }
     </style>
 
@@ -1351,23 +1451,68 @@
             });
 
             // Update accordion UI
+            // Update accordion UI
             function updateAccordionUI(chargeData, chargeType, isSecondary = false, isReimbursed = false,
                 isAccrued = false) {
+                // Validate chargeType
+                if (!['Revenue', 'Cost'].includes(chargeType)) {
+                    console.error('Invalid chargeType:', chargeType);
+                    Swal.fire({
+                        title: 'Error',
+                        text: `Invalid charge type: ${chargeType}. Charge not added.`,
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                // Log parameters for debugging
+                console.log('updateAccordionUI - Parameters:', {
+                    chargeType,
+                    isSecondary,
+                    isReimbursed,
+                    isAccrued,
+                    chargeData
+                });
+
+                // Determine table based on chargeType
                 const tableId = chargeType === 'Revenue' ? '#revenueTable' : '#costTable';
                 const totalId = chargeType === 'Revenue' ? '#revenueTotal' : '#costTotal';
                 const totalFooterId = chargeType === 'Revenue' ? '#revenueTotalFooter' : '#costTotalFooter';
 
-                let chargeName = chargeData.ChargeName || chargeData.ChargeCode;
-                if (isReimbursed) chargeName += ' (Reimbursed)';
-                if (isAccrued) chargeName += ' (Accrued)';
+                // Ensure chargeName reflects secondary charge status
+                let chargeName = chargeData.ChargeName || chargeData.ChargeCode || 'Unknown';
+                if (isSecondary) {
+                    chargeName += isReimbursed ? ' (Reimbursed)' : isAccrued ? ' (Accrued)' : ' (Secondary)';
+                }
 
+                // Validate chargeData
+                if (!chargeData || !chargeData.AmtInBaseCurr || !chargeData.Quantity || !chargeData.EstChargeRate) {
+                    console.error('Invalid chargeData:', chargeData);
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Invalid charge data provided. Check console for details.',
+                        icon: 'error',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                // Add the charge row
                 const $tableBody = $(`${tableId} tbody`);
                 const $totalRow = $tableBody.find('tr:last');
                 const chargeRow = `
         <tr data-charge='${JSON.stringify(chargeData)}' data-type="${chargeType}" data-charge-id="${chargeData.Id || ''}" data-is-secondary="${isSecondary}">
-            <th>${chargeName}</th>
-            <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr).toFixed(2)}</td>
-            <td>
+            <td>${chargeName}</td>
+            <td>${chargeData.Remarks || ''}</td>
+            <td class="text-end">${parseFloat(chargeData.Quantity || 0).toFixed(2)}</td>
+            <td>${chargeData.BasedOnCode || ''}</td>
+            <td>${chargeData.BasedOnUOM || ''}</td>
+            <td class="text-end">${parseFloat(chargeData.EstChargeRate || 0).toFixed(2)}</td>
+            <td>${chargeData.ChgCurr || ''}</td>
+            <td class="text-end">${parseFloat(chargeData.EstChargeAmount || 0).toFixed(2)}</td>
+            <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
+            <td class="text-center">
                 <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
                     <i class="mdi mdi-pencil"></i>
                 </button>
@@ -1376,7 +1521,7 @@
                 </button>
             </td>
         </tr>
-     `;
+    `;
                 $totalRow.before(chargeRow);
 
                 // Update total
@@ -1384,6 +1529,21 @@
                 currentTotal += parseFloat(chargeData.AmtInBaseCurr) || 0;
                 $(totalId).text(currentTotal.toFixed(2));
                 $(totalFooterId).text(currentTotal.toFixed(2));
+
+                // Add corresponding charge if applicable
+                if (chargeType === 'Revenue' && isAccrued && !isSecondary) {
+                    // Create a similar Cost charge
+                    const costChargeData = {
+                        ...chargeData
+                    }; // Clone chargeData
+                    updateAccordionUI(costChargeData, 'Cost', true, false, true);
+                } else if (chargeType === 'Cost' && isReimbursed && !isSecondary) {
+                    // Create a similar Revenue charge
+                    const revenueChargeData = {
+                        ...chargeData
+                    }; // Clone chargeData
+                    updateAccordionUI(revenueChargeData, 'Revenue', true, true, false);
+                }
 
                 // Update profit/loss
                 const revenueTotal = parseFloat($('#revenueTotal').text().replace(/,/g, '')) || 0;
@@ -1420,6 +1580,14 @@
                 const isReimbursed = chargeType === 'cost' && $('#isReimbursed').is(':checked');
                 const isAccrued = chargeType === 'revenue' && $('#isAccrued').is(':checked');
 
+                console.log('addCharge - Input States:', {
+                    chargeType,
+                    isReimbursed,
+                    isAccrued,
+                    isAccruedChecked: $('#isAccrued').is(':checked'),
+                    isReimbursedChecked: $('#isReimbursed').is(':checked')
+                });
+
                 const {
                     officeId,
                     officeCode
@@ -1434,7 +1602,6 @@
                     return;
                 }
 
-                // Generate a single ChargeID for both primary and secondary charges
                 const chargeId = generateUUID();
 
                 const formData = {
@@ -1458,7 +1625,7 @@
                     IsAccrued: isAccrued
                 };
 
-                console.log('addCharge formData:', formData);
+                console.log('addCharge - formData:', formData);
 
                 // Client-side validation
                 if (!formData.FitShipmentID) {
@@ -1579,8 +1746,11 @@
                     return;
                 }
 
-                // Function to submit charge
                 function submitCharge(chargeData, isSecondary = false, callback) {
+                    console.log('Submitting charge:', {
+                        isSecondary,
+                        chargeData
+                    });
                     $.ajax({
                         url: '/api/add-manual-charge',
                         method: 'POST',
@@ -1593,7 +1763,6 @@
                         success: function(response) {
                             console.log('Add Manual Charge Response:', response);
                             if (response.Status === 'Success') {
-                                // Update UI with new charge
                                 updateAccordionUI({
                                         Id: response.OutChargeID,
                                         ChargeName: $('#description').val() || chargeData
@@ -1649,20 +1818,22 @@
                 submitCharge(formData, false, function(primaryResponse) {
                     if (!primaryResponse) return;
 
-                    // If isReimbursed or isAccrued, submit secondary charge
-                    if (isReimbursed || isAccrued) {
+                    // Submit secondary charge only if explicitly required
+                    if ((chargeType === 'revenue' && isAccrued) || (chargeType === 'cost' &&
+                            isReimbursed)) {
                         const secondaryFormData = {
                             ...formData,
-                            PartyCode: null, // Secondary charges do not have a PartyCode
+                            PartyCode: null,
+                            RevenueOrCost: chargeType === 'revenue' ? 'Cost' : 'Revenue',
+                            IsReimbursed: chargeType === 'cost' && isReimbursed,
+                            IsAccrued: chargeType === 'revenue' && isAccrued
                         };
-                        secondaryFormData.RevenueOrCost = isReimbursed ? 'Revenue' : 'Cost';
-                        secondaryFormData.IsReimbursed = isReimbursed;
-                        secondaryFormData.IsAccrued = isAccrued;
+                        console.log('Submitting secondary charge:', secondaryFormData);
                         submitCharge(secondaryFormData, true, function(secondaryResponse) {
                             if (secondaryResponse) {
                                 Swal.fire({
                                     title: 'Success',
-                                    text: `Primary and secondary (${isReimbursed ? 'Revenue' : 'Cost'}) charges added successfully.`,
+                                    text: `Primary and secondary (${chargeType === 'revenue' ? 'Cost' : 'Revenue'}) charges added successfully.`,
                                     icon: 'success',
                                     confirmButtonText: 'Okay'
                                 }).then(() => {
@@ -1683,9 +1854,12 @@
                                         $('#remark').val('');
                                         $('#basedOn').val('');
                                         $('#basedOn2').val('');
-                                        $('#isReimbursed').prop('checked', false);
-                                        $('#isAccrued').prop('checked', false);
+                                        $('#isReimbursed').prop('checked', false).closest(
+                                            '.form-check').hide();
+                                        $('#isAccrued').prop('checked', false).closest(
+                                            '.form-check').hide();
                                         $('#addChargesModal').modal('show');
+                                        $('input[name="chargeType"]').trigger('change');
                                     }
                                 });
                             }
@@ -1714,9 +1888,12 @@
                                 $('#remark').val('');
                                 $('#basedOn').val('');
                                 $('#basedOn2').val('');
-                                $('#isReimbursed').prop('checked', false);
-                                $('#isAccrued').prop('checked', false);
+                                $('#isReimbursed').prop('checked', false).closest('.form-check')
+                                    .hide();
+                                $('#isAccrued').prop('checked', false).closest('.form-check')
+                                    .hide();
                                 $('#addChargesModal').modal('show');
+                                $('input[name="chargeType"]').trigger('change');
                             }
                         });
                     }
@@ -1930,6 +2107,7 @@
                 });
             });
 
+
             // Edit Charge Function
             function editCharge() {
                 const chargeType = $('input[name="chargeType"]:checked').val();
@@ -1999,15 +2177,6 @@
                     Swal.fire({
                         title: 'Error',
                         text: 'Shipment ID cannot be blank.',
-                        icon: 'error',
-                        confirmButtonText: 'Okay'
-                    });
-                    return;
-                }
-                if (!formData.PartyCode) {
-                    Swal.fire({
-                        title: 'Error',
-                        text: 'Bill To Party Code cannot be blank.',
                         icon: 'error',
                         confirmButtonText: 'Okay'
                     });
@@ -2159,12 +2328,12 @@
                 submitCharge(formData, isSecondary, function(response) {
                     if (!response) return;
 
-                    // Update the charge row
-                    const $row = $('#addChargesModal').data('charge-row');
+                    // Prepare updated charge data
                     const chargeType = $('#addChargesModal').data('charge-type');
+                    const $row = $('#addChargesModal').data('charge-row');
                     const oldAmount = parseFloat($row.data('charge').AmtInBaseCurr) || 0;
 
-                    $row.data('charge', {
+                    const updatedChargeData = {
                         Id: formData.ChargeID,
                         ChargeCode: formData.ChargeCode,
                         ChargeName: $('#description').val() || formData.ChargeCode,
@@ -2182,11 +2351,40 @@
                         IsManual: true,
                         IsReimbursed: formData.IsReimbursed,
                         IsAccrued: formData.IsAccrued
-                    });
-                    $row.find('th').text(($('#description').val() || formData.ChargeCode) +
-                        (formData.IsReimbursed ? ' (Reimbursed)' : formData.IsAccrued ? ' (Accrued)' :
-                            ''));
-                    $row.find('td:eq(0)').text(parseFloat(formData.AmtInBaseCurr).toFixed(2));
+                    };
+
+                    // Create new row HTML
+                    let chargeName = updatedChargeData.ChargeName || updatedChargeData.ChargeCode ||
+                        'Unknown';
+                    if (isSecondary) {
+                        chargeName += formData.IsReimbursed ? ' (Reimbursed)' : formData.IsAccrued ?
+                            ' (Accrued)' : ' (Secondary)';
+                    }
+
+                    const newRow = `
+            <tr data-charge='${JSON.stringify(updatedChargeData)}' data-type="${chargeType}" data-charge-id="${updatedChargeData.Id || ''}" data-is-secondary="${isSecondary}">
+                <td>${chargeName}</td>
+                <td>${updatedChargeData.Remarks || ''}</td>
+                <td class="text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
+                <td>${updatedChargeData.BasedOnCode || ''}</td>
+                <td>${updatedChargeData.BasedOnUOM || ''}</td>
+                <td class="text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
+                <td>${updatedChargeData.ChgCurr || ''}</td>
+                <td class="text-end">${parseFloat(updatedChargeData.EstChargeAmount || 0).toFixed(2)}</td>
+                <td class="text-end">${parseFloat(updatedChargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
+                <td class="text-center">
+                    <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
+                        <i class="mdi mdi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger delete-charge" title="Delete Charge">
+                        <i class="mdi mdi-trash-can"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+
+                    // Replace the existing row
+                    $row.replaceWith(newRow);
 
                     // Update totals
                     const tableId = chargeType === 'Revenue' ? '#revenueTable' : '#costTable';
@@ -2227,7 +2425,6 @@
                     });
                 });
             }
-
             // Save Charges button
             $('#saveCharges').click(function() {
                 console.log('Save Charges button clicked, edit mode:', $('#addChargesModal').data(

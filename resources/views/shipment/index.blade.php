@@ -308,7 +308,7 @@
                     </div>
                 </div>
                 <div class="col-md-2 mb-3 transparent">
-                    <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #146450">
+                    <div class="card p-1" id="submitted" style="cursor:pointer; background-color: #046d04">
                         <div class="card-body p-0 text-light">
                             <p class="mb-1"><i class="fas fa-check-circle status-icon"></i>Submitted</p>
                             <p>

@@ -69,7 +69,7 @@ class SCMIntegration extends Command
                 $this->pushXMLToSCM($booking_shipment);
             }
         } else {
-            Log::notice('No Data for pushing to SCM');
+            // Log::notice('No Data for pushing to SCM');
             return false;
         }
         Log::info('SCM Push XML Ended.');
