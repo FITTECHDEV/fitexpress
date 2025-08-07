@@ -111,8 +111,9 @@ Route::get('/get-pol-pod/{locationType}', [ShipmentController::class, 'getPOLPOD
 Route::get('/currency-autocomplete', [ShipmentController::class, 'getCurrency'])->name('currency.autocomplete');
 
 
-Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
-Route::get('/scm/re-trigger-all', [SCMController::class, 'reTrigger'])->middleware(['auth']);
+// Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
+Route::post('/push-scm/{id}', [SCMController::class, 'handleSubmit'])->name('push.scm');
+Route::get('/push-scm/{id}', [SCMController::class, 'reTrigger'])->middleware(['auth']);
 Route::get('/scm-dashboard', [SCMController::class, 'index'])->name('scm_dashboard')->middleware(['auth', 'signed']);
 Route::get('/scm-data', [DataTablesController::class, 'scmData'])->name('scm_data')->middleware(['auth']);
 

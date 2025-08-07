@@ -136,6 +136,8 @@ return [
     | this array to grant expanded functionality to your applications.
     |
     */
+   // 'scm_push_charges' => env('SCM_PUSH_CHARGES', false),
+    // Other config setting
 
     'providers' => [
 

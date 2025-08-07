@@ -253,75 +253,115 @@
                     <!-- Revenue Accordion -->
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                REVENUE <span class="ms-auto badge bg-success fs-6"
-                                    id="revenueTotal">{{ number_format($revenue_total, 2) }}</span>
+                            <button class="accordion-button collapsed fw-bold position-relative" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false"
+                                aria-controls="collapseTwo">
+                                REVENUE
+                                <span class="position-absolute end-0 me-3 badge bg-light text-dark fs-6"
+                                    id="revenueTotal">
+                                    {{ number_format($revenue_total, 2) }}
+                                </span>
                             </button>
+
+
                         </h2>
                         <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                             <div class="accordion-body">
-                                <table class="table custom-table table-hover table-sm align-middle" id="revenueTable">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Charge Name</th>
-                                            <th>Description</th>
-                                            <th class="text-end">Quantity</th>
-                                            <th>Based On</th>
-                                            <th>UOM</th>
-                                            <th class="text-end">Rate</th>
-                                            <th>Currency</th>
-                                            <th class="text-end">Amount</th>
-                                            {{-- <th>Base Currency</th> --}}
-                                            <th class="text-end">Base Amount</th>
-                                            <th class="text-center" style="width: 100px;">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($revenue as $item)
-                                            <tr data-charge='@json($item)' data-type="Revenue"
-                                                data-charge-id="{{ $item->Id ?? ($item->ChargeID ?? '') }}">
-                                                <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
-                                                <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->Quantity ?? 0, 2) }}</td>
-                                                <td class="align-middle">{{ $item->BasedOnCode ?? '' }}</td>
-                                                <td class="align-middle">{{ $item->BasedOnUOM ?? '' }}</td>
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
-                                                <td class="align-middle">{{ $item->ChgCurr ?? '' }}</td>
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
-                                                {{-- <td class="align-middle">KES</td> <!-- Assuming base currency is KES --> --}}
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->AmtInBaseCurr ?? 0, 2) }}</td>
-                                                <td class="text-center align-middle">
-                                                    @if ($item->IsManual ?? false)
-                                                        <div class="btn-group btn-group-sm" role="group">
-                                                            <button class="btn btn-outline-primary edit-charge"
-                                                                title="Edit">
-                                                                <i class="mdi mdi-pencil"></i>
-                                                            </button>
-                                                            <button class="btn btn-outline-danger delete-charge"
-                                                                title="Delete">
-                                                                <i class="mdi mdi-trash-can"></i>
-                                                            </button>
-                                                        </div>
-                                                    @else
-                                                        <span class="text-muted">—</span>
-                                                    @endif
-                                                </td>
+                                <div class="d-flex justify-content-end mb-2">
+                                    <button
+                                        class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 toggle-columns"
+                                        data-table="revenueTable" style="font-weight: 500;" aria-expanded="false"
+                                        aria-controls="revenueTable">
+                                        <span class="toggle-label">Show More</span>
+                                        <i class="mdi mdi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table custom-table table-hover table-sm align-middle" id="revenueTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Charge Name</th>
+                                                <th>Bill to Party</th>
+                                                <th>Description</th> <!-- Removed optional-column -->
+                                                <th class="optional-column text-end">Quantity</th>
+                                                <th class="optional-column">Based On</th>
+                                                <th class="optional-column">UOM</th>
+                                                <th class="optional-column text-end">Rate</th>
+                                                <th>Currency</th> <!-- Removed optional-column -->
+                                                <th class="text-end">Amount</th>
+                                                <th class="text-end">Base Amount</th>
+                                                <th class="text-center" style="width: 100px; min-width: 100px;">Actions
+                                                </th>
                                             </tr>
-                                        @endforeach
-                                        <tr class="table-active fw-bold">
-                                            <td class="text-uppercase">Total Revenue</td>
-                                            <td colspan="8"></td>
-                                            <td class="text-end fs-5" id="revenueTotalFooter">
-                                                {{ number_format($revenue_total, 2) }}</td>
-                                            <td></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($revenue as $item)
+                                                @php
+                                                    $basedOnCode =
+                                                        $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
+                                                            ? 'Chargeable'
+                                                            : ($item->BasedOnId ===
+                                                            'F84684EC-8FFA-47D3-A61D-78F783103F54'
+                                                                ? 'Fixed'
+                                                                : '');
+                                                    $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KG' : '';
+                                                    $chgCurr =
+                                                        $item->EstChargeCurrencyId ===
+                                                        '28F69677-E4F1-44A2-89E4-E8698433750E'
+                                                            ? 'KES'
+                                                            : '';
+                                                    $amtInBaseCurr = $item->BaseAmount ?? 0;
+                                                    $item->BasedOnCode = $basedOnCode;
+                                                    $item->BasedOnUOM = $basedOnUOM;
+                                                    $item->ChgCurr = $chgCurr;
+                                                    $item->AmtInBaseCurr = $amtInBaseCurr;
+                                                @endphp
+                                                <tr data-charge='@json($item)' data-type="Revenue"
+                                                    data-charge-id="{{ $item->ChargeCodeId ?? '' }}">
+                                                    <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
+                                                    <td class="align-middle">{{ $item->PartyName ?? '' }}</td>
+                                                    <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
+                                                    <!-- Removed optional-column -->
+                                                    <td class="optional-column text-end align-middle">
+                                                        {{ number_format($item->Quantity ?? 0, 2) }}</td>
+                                                    <td class="optional-column align-middle">{{ $basedOnCode }}</td>
+                                                    <td class="optional-column align-middle">{{ $basedOnUOM }}</td>
+                                                    <td class="optional-column text-end align-middle">
+                                                        {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
+                                                    <td class="align-middle">{{ $chgCurr }}</td>
+                                                    <!-- Removed optional-column -->
+                                                    <td class="text-end align-middle">
+                                                        {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
+                                                    <td class="text-end align-middle">
+                                                        {{ number_format($amtInBaseCurr, 2) }}</td>
+                                                    <td class="text-center align-middle">
+                                                        @if ($item->IsManual ?? false)
+                                                            <div class="btn-group btn-group-sm" role="group">
+                                                                <button class="btn btn-outline-primary edit-charge"
+                                                                    title="Edit">
+                                                                    <i class="mdi mdi-pencil"></i>
+                                                                </button>
+                                                                <button class="btn btn-outline-danger delete-charge"
+                                                                    title="Delete">
+                                                                    <i class="mdi mdi-trash-can"></i>
+                                                                </button>
+                                                            </div>
+                                                        @else
+                                                            <span class="text-muted">—</span>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                            <tr class="table-active fw-bold">
+                                                <td class="text-uppercase">Total Revenue</td>
+                                                <td colspan="8"></td> <!-- Adjusted colspan from 9 to 8 -->
+                                                <td class="text-end fs-5" id="revenueTotalFooter">
+                                                    {{ number_format($revenue_total, 2) }}</td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -329,79 +369,117 @@
                     <!-- Cost Accordion -->
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                COST <span class="ms-auto badge bg-danger fs-6"
-                                    id="costTotal">{{ number_format($cost_total, 2) }}</span>
+                            <button class="accordion-button fw-bold position-relative" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true"
+                                aria-controls="collapseOne">
+                                COST
+                                <span class="position-absolute end-0 me-3 badge bg-light text-dark fs-6" id="costTotal">
+                                    {{ number_format($cost_total, 2) }}
+                                </span>
                             </button>
+
                         </h2>
                         <div id="collapseOne" class="accordion-collapse collapse show"
                             data-bs-parent="#accordionExample">
                             <div class="accordion-body">
-                                <table class="table custom-table table-hover table-sm align-middle" id="costTable">
-
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Charge Name</th>
-                                            <th>Description</th>
-                                            <th class="text-end">Quantity</th>
-                                            <th>Based On</th>
-                                            <th>UOM</th>
-                                            <th class="text-end">Rate</th>
-                                            <th>Currency</th>
-                                            <th class="text-end">Amount</th>
-                                            {{-- <th>Base Currency</th> --}}
-                                            <th class="text-end">Base Amount</th>
-                                            <th class="text-center">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($cost as $item)
-                                            <tr data-charge='@json($item)' data-type="Cost"
-                                                data-charge-id="{{ $item->Id ?? ($item->ChargeID ?? '') }}">
-                                                <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
-                                                <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->Quantity ?? 0, 2) }}</td>
-                                                <td class="align-middle">{{ $item->BasedOnCode ?? '' }}</td>
-                                                <td class="align-middle">{{ $item->BasedOnUOM ?? '' }}</td>
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
-                                                <td class="align-middle">{{ $item->ChgCurr ?? '' }}</td>
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
-                                                {{-- <td class="align-middle">KES</td> <!-- Assuming base currency is KES --> --}}
-                                                <td class="text-end align-middle">
-                                                    {{ number_format($item->AmtInBaseCurr ?? 0, 2) }}</td>
-                                                <td class="text-center align-middle">
-                                                    @if ($item->IsManual ?? false)
-                                                        <div class="btn-group btn-group-sm" role="group">
-                                                            <button class="btn btn-outline-primary edit-charge"
-                                                                title="Edit">
-                                                                <i class="mdi mdi-pencil"></i>
-                                                            </button>
-                                                            <button class="btn btn-outline-danger delete-charge"
-                                                                title="Delete">
-                                                                <i class="mdi mdi-trash-can"></i>
-                                                            </button>
-                                                        </div>
-                                                    @endif
-                                                </td>
+                                <div class="d-flex justify-content-end mb-2">
+                                    <button
+                                        class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 toggle-columns"
+                                        data-table="costTable" style="font-weight: 500;" aria-expanded="false"
+                                        aria-controls="costTable">
+                                        <span class="toggle-label">Show More</span>
+                                        <i class="mdi mdi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table custom-table table-hover table-sm align-middle" id="costTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Charge Name</th>
+                                                <th>Bill to Party</th>
+                                                <th>Description</th> <!-- Removed optional-column -->
+                                                <th class="optional-column text-end">Quantity</th>
+                                                <th class="optional-column">Based On</th>
+                                                <th class="optional-column">UOM</th>
+                                                <th class="optional-column text-end">Rate</th>
+                                                <th>Currency</th> <!-- Removed optional-column -->
+                                                <th class="text-end">Amount</th>
+                                                <th class="text-end">Base Amount</th>
+                                                <th class="text-center" style="width: 100px; min-width: 100px;">Actions
+                                                </th>
                                             </tr>
-                                        @endforeach
-                                        <tr class="table-active fw-bold">
-                                            <td class="text-uppercase">Total Cost</td>
-                                            <td colspan="8"></td>
-                                            <td class="text-end fs-5" id="costTotalFooter">
-                                                {{ number_format($cost_total, 2) }}</td>
-                                            <td></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($cost as $item)
+                                                @php
+                                                    $basedOnCode =
+                                                        $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
+                                                            ? 'Chargeable'
+                                                            : ($item->BasedOnId ===
+                                                            'F84684EC-8FFA-47D3-A61D-78F783103F54'
+                                                                ? 'Fixed'
+                                                                : '');
+                                                    $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KG' : '';
+                                                    $chgCurr =
+                                                        $item->EstChargeCurrencyId ===
+                                                        '28F69677-E4F1-44A2-89E4-E8698433750E'
+                                                            ? 'KES'
+                                                            : '';
+                                                    $amtInBaseCurr = $item->BaseAmount ?? 0;
+                                                    $item->BasedOnCode = $basedOnCode;
+                                                    $item->BasedOnUOM = $basedOnUOM;
+                                                    $item->ChgCurr = $chgCurr;
+                                                    $item->AmtInBaseCurr = $amtInBaseCurr;
+                                                @endphp
+                                                <tr data-charge='@json($item)' data-type="Cost"
+                                                    data-charge-id="{{ $item->ChargeCodeId ?? '' }}">
+                                                    <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
+                                                    <td class="align-middle">{{ $item->PartyName ?? '' }}</td>
+                                                    <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
+                                                    <!-- Removed optional-column -->
+                                                    <td class="optional-column text-end align-middle">
+                                                        {{ number_format($item->Quantity ?? 0, 2) }}</td>
+                                                    <td class="optional-column align-middle">{{ $basedOnCode }}</td>
+                                                    <td class="optional-column align-middle">{{ $basedOnUOM }}</td>
+                                                    <td class="optional-column text-end align-middle">
+                                                        {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
+                                                    <td class="align-middle">{{ $chgCurr }}</td>
+                                                    <!-- Removed optional-column -->
+                                                    <td class="text-end align-middle">
+                                                        {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
+                                                    <td class="text-end align-middle">
+                                                        {{ number_format($amtInBaseCurr, 2) }}</td>
+                                                    <td class="text-center align-middle">
+                                                        @if ($item->IsManual ?? false)
+                                                            <div class="btn-group btn-group-sm" role="group">
+                                                                <button class="btn btn-outline-primary edit-charge"
+                                                                    title="Edit">
+                                                                    <i class="mdi mdi-pencil"></i>
+                                                                </button>
+                                                                <button class="btn btn-outline-danger delete-charge"
+                                                                    title="Delete">
+                                                                    <i class="mdi mdi-trash-can"></i>
+                                                                </button>
+                                                            </div>
+                                                        @else
+                                                            <span class="text-muted">—</span>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                            <tr class="table-active fw-bold">
+                                                <td class="text-uppercase">Total Cost</td>
+                                                <td colspan="8"></td> <!-- Adjusted colspan -->
+                                                <td class="text-end fs-5" id="costTotalFooter">
+                                                    {{ number_format($cost_total, 2) }}</td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
-
 
                     <br>
                     <div class="row">
@@ -447,12 +525,12 @@
                                         <button class="btn btn-info btn-sm" id="buttonId">
                                             Show All Sections <i class="mdi mdi-eye"></i>
                                         </button>
-                                        @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
+                                        {{-- @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success')) --}}
                                             <button class="btn btn-outline-success btn-sm" id="bill">
                                                 {{ $shipmentData[3] ? (str_contains($shipmentData[3]->FileRespondReceived, 'Success') ? 'Retrigger' : 'Submit') : 'Submit' }}
                                                 <i class="mdi mdi-check-all"></i>
                                             </button>
-                                        @endif
+                                        {{-- @endif --}}
                                     </td>
                                 </tr>
                             </table>
@@ -640,6 +718,7 @@
     <link href="https://code.jquery.com/ui/1.13.2/themes/smoothness/jquery-ui.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/billing/styles.css') }}">
+
     <style>
         input.form-control:focus,
         select.form-select:focus {
@@ -655,6 +734,7 @@
         textarea.form-control {
             border-width: 2px;
         }
+
 
         /* Styling for improved table readability */
         .custom-table {
@@ -713,6 +793,45 @@
         .accordion-button {
             padding: 0.75rem 1rem;
             font-size: 1rem;
+        }
+
+        /* Hide optional columns by default */
+        .optional-column {
+            display: none;
+        }
+
+        /* Show optional columns when toggled */
+        .show-optional .optional-column {
+            display: table-cell;
+        }
+
+        /* Sticky Actions column */
+        #revenueTable th:nth-child(11),
+        #costTable th:nth-child(11),
+        #revenueTable td:nth-child(11),
+        #costTable td:nth-child(11) {
+            position: sticky;
+            right: 0;
+            background-color: #fff;
+            /* Adjust if custom-table has a different background */
+            z-index: 1;
+            min-width: 100px;
+            width: 100px;
+        }
+
+        /* Ensure table-responsive works */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        /* Compact columns */
+        #revenueTable th,
+        #revenueTable td,
+        #costTable th,
+        #costTable td {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
     </style>
 
@@ -1450,8 +1569,6 @@
                 });
             });
 
-            // Update accordion UI
-            // Update accordion UI
             function updateAccordionUI(chargeData, chargeType, isSecondary = false, isReimbursed = false,
                 isAccrued = false) {
                 // Validate chargeType
@@ -1504,12 +1621,13 @@
                 const chargeRow = `
         <tr data-charge='${JSON.stringify(chargeData)}' data-type="${chargeType}" data-charge-id="${chargeData.Id || ''}" data-is-secondary="${isSecondary}">
             <td>${chargeName}</td>
-            <td>${chargeData.Remarks || ''}</td>
-            <td class="text-end">${parseFloat(chargeData.Quantity || 0).toFixed(2)}</td>
-            <td>${chargeData.BasedOnCode || ''}</td>
-            <td>${chargeData.BasedOnUOM || ''}</td>
-            <td class="text-end">${parseFloat(chargeData.EstChargeRate || 0).toFixed(2)}</td>
-            <td>${chargeData.ChgCurr || ''}</td>
+            <td>${isSecondary ? '' : (chargeData.PartyName || '')}</td> <!-- Skip PartyName for secondary charges -->
+            <td>${chargeData.Remarks || ''}</td> <!-- Removed optional-column -->
+            <td class="optional-column text-end">${parseFloat(chargeData.Quantity || 0).toFixed(2)}</td>
+            <td class="optional-column">${chargeData.BasedOnCode || ''}</td>
+            <td class="optional-column">${chargeData.BasedOnUOM || ''}</td>
+            <td class="optional-column text-end">${parseFloat(chargeData.EstChargeRate || 0).toFixed(2)}</td>
+            <td>${chargeData.ChgCurr || ''}</td> <!-- Removed optional-column -->
             <td class="text-end">${parseFloat(chargeData.EstChargeAmount || 0).toFixed(2)}</td>
             <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
             <td class="text-center">
@@ -1529,21 +1647,6 @@
                 currentTotal += parseFloat(chargeData.AmtInBaseCurr) || 0;
                 $(totalId).text(currentTotal.toFixed(2));
                 $(totalFooterId).text(currentTotal.toFixed(2));
-
-                // Add corresponding charge if applicable
-                if (chargeType === 'Revenue' && isAccrued && !isSecondary) {
-                    // Create a similar Cost charge
-                    const costChargeData = {
-                        ...chargeData
-                    }; // Clone chargeData
-                    updateAccordionUI(costChargeData, 'Cost', true, false, true);
-                } else if (chargeType === 'Cost' && isReimbursed && !isSecondary) {
-                    // Create a similar Revenue charge
-                    const revenueChargeData = {
-                        ...chargeData
-                    }; // Clone chargeData
-                    updateAccordionUI(revenueChargeData, 'Revenue', true, true, false);
-                }
 
                 // Update profit/loss
                 const revenueTotal = parseFloat($('#revenueTotal').text().replace(/,/g, '')) || 0;
@@ -2353,7 +2456,7 @@
                         IsAccrued: formData.IsAccrued
                     };
 
-                    // Create new row HTML
+                    // Create new row HTML matching the table structure
                     let chargeName = updatedChargeData.ChargeName || updatedChargeData.ChargeCode ||
                         'Unknown';
                     if (isSecondary) {
@@ -2364,11 +2467,12 @@
                     const newRow = `
             <tr data-charge='${JSON.stringify(updatedChargeData)}' data-type="${chargeType}" data-charge-id="${updatedChargeData.Id || ''}" data-is-secondary="${isSecondary}">
                 <td>${chargeName}</td>
+                <td>${updatedChargeData.PartyName || ''}</td>
                 <td>${updatedChargeData.Remarks || ''}</td>
-                <td class="text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
-                <td>${updatedChargeData.BasedOnCode || ''}</td>
-                <td>${updatedChargeData.BasedOnUOM || ''}</td>
-                <td class="text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
+                <td class="optional-column text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
+                <td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>
+                <td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>
+                <td class="optional-column text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
                 <td>${updatedChargeData.ChgCurr || ''}</td>
                 <td class="text-end">${parseFloat(updatedChargeData.EstChargeAmount || 0).toFixed(2)}</td>
                 <td class="text-end">${parseFloat(updatedChargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
@@ -2425,6 +2529,8 @@
                     });
                 });
             }
+
+
             // Save Charges button
             $('#saveCharges').click(function() {
                 console.log('Save Charges button clicked, edit mode:', $('#addChargesModal').data(
@@ -2479,8 +2585,30 @@
                 }
             }
 
+
+            // Toggle show more/less columns
+            $(document).on('click', '.toggle-columns', function() {
+                const tableId = $(this).data('table');
+                const $table = $(`#${tableId}`);
+                const isShowingMore = $table.hasClass('show-optional');
+                console.log('Toggle button clicked for table:', tableId, 'isShowingMore:', isShowingMore,
+                    'Table found:', $table.length ? 'Yes' : 'No', 'Optional columns:', $table.find(
+                        '.optional-column').length);
+
+                if (isShowingMore) {
+                    $table.removeClass('show-optional');
+                    $(this).html(
+                        '<span class="toggle-label">Show More</span><i class="mdi mdi-chevron-down"></i>'
+                    );
+                } else {
+                    $table.addClass('show-optional');
+                    $(this).html(
+                        '<span class="toggle-label">Show Less</span><i class="mdi mdi-chevron-up"></i>');
+                }
+            });
+
             // Billing button click
-            // Billing button click (from original code, adapted to SweetAlert2)
+
             $('#bill').click(function() {
                 let id = $('#billId').val();
                 toggleProcessing('processing');

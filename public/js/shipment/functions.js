@@ -12,7 +12,7 @@ $("#create_shipment_btn").on('click', function(e) {
             }
         });
         $.ajax({
-            url: '{{ route('shipment.store') }}',
+           url: "{{ route('shipment.store') }}",
             type: 'POST',
             dataType: 'json',
             data: form_data,

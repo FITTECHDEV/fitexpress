@@ -262,6 +262,7 @@ class SCMController extends Controller
             ],
         ];
     }
+
     public function generateToken(): array
     {
         // dd(config('scm.token_url'), config('scm.auth_string'));
@@ -408,221 +409,258 @@ class SCMController extends Controller
         }
     }
 
-    public function generateAndPushXML($data = null)
+    // public function generateAndPushXML($data = null)
+    // {
+    //     // generate token
+    //     $token = $this->generateToken();
+    //     // dd($token);
+    //     if (!$token['status']) {
+    //         return ['status' => $token['status'], 'message' => $token['data']['custom'], 'title' => 'Intergration Token'];
+    //     }
+    //     // Get data from the DB.
+    //     $booking_data = DB::select(
+    //         'SET NOCOUNT ON;
+    //                     Declare @ShipmentID as Uniqueidentifier
+    //                         Exec [dbo].[sp_SCMBookingIntegration]
+    //                     @ShipmentID = ?',
+    //         [$data]
+    //     );
+    //     // dd(count($booking_data));
+    //     if ($booking_data == null || !isset($data)) {
+    //         return ['status' => false, 'message' => 'Shipment Data Not Found.', 'title' => 'Shipment Data'];
+    //     }
+
+    //     $submission_exists = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $data)->exists();
+
+    //     // create xml
+    //     $booking_xml_data = $this->bookingXMLData($booking_data);
+
+    //     // dd($booking_data, $booking_xml_data[1]);
+
+    //     $xml = explode("\n", $booking_xml_data[1]); // xml file
+
+    //     /**
+    //      * if xml validation fails
+    //      */
+    //     if (!$booking_xml_data[0]) {
+    //         $data = [
+    //             "ReferenceNo" => $booking_data[0]->BookingNo,
+    //             "FileRespondSend" => $booking_xml_data[1],
+    //             "FileRespondReceived" => json_encode($booking_xml_data[2]),
+    //             "AddChargeRespond" => 'XML Error',
+    //             "DocumentRespond" => 'XML Error',
+    //         ];
+
+    //         if ($submission_exists) {
+    //             $data["shipID"] = $booking_data[0]->ShipmentID;
+    //             $this->updateStoreSubmissionDetails($data, 'update');
+    //         } else {
+    //             $data['Id'] = Str::uuid();
+    //             $this->updateStoreSubmissionDetails($data, 'create');
+    //         }
+    //         return ['status' => false, 'message' => 'Shipment XML File Validation Error.', 'title' => 'Shipment Data Validation'];
+    //     }
+
+    //     // dd($booking_xml_data[1], $token['data']['actual']);
+
+    //     /** @var
+    //      * push xml to SCM
+    //      */
+    //     $curl = curl_init();
+    //     curl_setopt_array(
+    //         $curl,
+    //         array(
+    //             CURLOPT_URL => config('scm.booking_url'),
+    //             CURLOPT_RETURNTRANSFER => true,
+    //             CURLOPT_ENCODING => '',
+    //             CURLOPT_MAXREDIRS => 10,
+    //             CURLOPT_TIMEOUT => 0,
+    //             CURLOPT_FOLLOWLOCATION => true,
+    //             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+    //             CURLOPT_CUSTOMREQUEST => 'POST',
+    //             CURLOPT_POSTFIELDS => $booking_xml_data[1],
+    //             CURLOPT_HTTPHEADER => array(
+    //                 'Content-Type: application/xml; php=utf-8',
+    //                 'Authorization: Bearer ' . $token['data']['actual'],
+    //                 "Content-Length: " . strlen($booking_xml_data[1]),
+    //                 "Connection: keep-alive",
+    //                 "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    //             ),
+    //         )
+    //     );
+    //     // dd($curl);
+    //     $response = curl_exec($curl);
+    //     // dd(nl2br(curl_getinfo($curl, CURLINFO_HEADER_OUT)));
+
+    //     // dd($response);
+
+    //     // Handle the cURL error
+    //     if ($response === false) {
+    //         $error = curl_error($curl);
+    //         $errorCode = curl_errno($curl);
+    //         // return ['status' => false, 'data' => ['actual' => $errorCode . ": " . $error, 'custom' => 'SCM Access Token Error.']];
+    //         return ['status' => false, 'message' => $error, 'title' => $errorCode . ": Intergration Error"];
+    //     }
+    //     // Process the response
+    //     curl_close($curl);
+
+    //     $xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
+    //     $json = json_encode($xml);
+    //     // Log::notice($json);
+    //     $xml_array_response = json_decode($json, TRUE);
+    //     // dd('count not here', $xml_array_response);
+    //     //  handle scm response
+    //     if ($xml_array_response == false) {
+    //     }
+    //     if (count($xml_array_response) == 1 && in_array('Message', array_keys($xml_array_response))) {
+
+    //         Log::warning(json_encode($xml_array_response['Message']));
+
+    //         $xml_resp = json_encode($xml_array_response['Message']);
+
+    //         // return ['status' => false, 'data' => ['actual' => $xml_resp, 'custom' => 'SCM Intergration Error.']];
+    //         return ['status' => false, 'message' => $xml_resp, 'title' => 'SCM Intergration Error.'];
+    //     }
+
+    //     // On Scm intergration Fail status and message is exists ? push charges & push documents
+    //     if ($xml_array_response['Transaction']['Status'] == 'Fail') {
+    //         // UNDONE: update db log on the fail response
+    //         $erro = array();
+    //         foreach ($xml_array_response['Transaction']['Errors']['Error'] as $key => $value) {
+    //             if (is_numeric($key)) {
+    //                 array_push($erro, $value['Description']);
+    //             } else {
+    //                 array_push($erro, $xml_array_response['Transaction']['Errors']['Error']['Description']);
+    //                 break;
+    //             }
+    //         }
+
+    //         $error_response = ['TransactionID' => $xml_array_response['Transaction']['ID'], 'Errors' => $erro];
+    //         $error_string = json_encode($error_response);
+
+    //         Log::error("XML Push Errors For321: " . $xml_array_response['Transaction']['ID'] . " " . $error_string);
+
+    //         $scm_exists = false;
+    //         foreach ($erro as $item) {
+    //             if (strpos($item, "already exists") !== false) {
+    //                 $error = "Successfully Pushed";
+    //                 $scm_exists = true;
+    //             } else {
+    //                 $error = $erro;
+    //             }
+    //         }
+
+    //         if ($submission_exists) {
+    //             $this->updateStoreSubmissionDetails([
+    //                 "shipID" => $booking_data[0]->ShipmentID,
+    //                 "FileRespondSend" => $booking_xml_data[1],
+    //                 "FileRespondReceived" => json_encode($error),
+    //             ], 'update');
+    //         } else {
+    //             $this->updateStoreSubmissionDetails([
+    //                 "Id" => Str::uuid(),
+    //                 "ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
+    //                 "ReferenceNo" => $booking_data[0]->BookingNo,
+    //                 "FileRespondSend" => $booking_xml_data[1],
+    //                 "FileRespondReceived" => $error,
+    //             ], 'create');
+    //         }
+
+    //         if ($scm_exists) {
+    //             // if shipment exists push charges and docs
+    //             $charges = $this->pushCharges($booking_data[0]->ShipmentID);
+
+    //             if (!$charges[0]) {
+    //                 return ['status' => false, 'message' => $charges[1], 'title' => 'Charges Intergration'];
+    //             }
+
+    //             $documents = $this->pushDocuments($booking_data[0]->ShipmentID);
+
+    //             if (!$documents[0]) {
+    //                 return ['status' => false, 'message' => $charges[1], 'title' => 'Documents Intergration'];
+    //             }
+    //         }
+    //     } else {
+    //         // save response from scm push into the db
+    //         Log::notice('Shipment batch321 ' . date('Y-m-d H:i:s') . ' pushed Successful');
+
+    //         //  update submission details / scm file upload
+    //         if ($submission_exists) {
+    //             $this->updateStoreSubmissionDetails([
+    //                 "shipID" => $booking_data[0]->ShipmentID,
+    //                 "ReferenceNo" => $booking_data[0]->BookingNo,
+    //                 "FileRespondSend" => $booking_xml_data[1],
+    //                 "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
+    //             ], 'update');
+    //         } else {
+    //             $this->updateStoreSubmissionDetails([
+    //                 "Id" => Str::uuid(),
+    //                 "ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
+    //                 "ReferenceNo" => $booking_data[0]->BookingNo,
+    //                 "FileRespondSend" => $booking_xml_data[1],
+    //                 "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
+    //             ], 'create');
+    //         }
+
+
+    //         DB::table('FIT_ExpressShipmentInfo')->where('Id', $booking_data[0]->ShipmentID)->update([
+    //             'SCMBookingNO' => $xml_array_response['Transaction']['ID'],
+    //             'SCMBookingID' => $xml_array_response['Transaction']['TransactionId'],
+    //         ]);
+
+    //         //  push charges
+
+    //         $charges = $this->pushCharges($booking_data[0]->ShipmentID);
+
+    //         if (!$charges[0]) {
+    //             return ['status' => false, 'message' => $charges[1], 'title' => 'Charges Intergration'];
+    //         }
+    //         // push documents
+    //         $documents = $this->pushDocuments($booking_data[0]->ShipmentID);
+
+    //         if (!$documents[0]) {
+    //             return ['status' => false, 'message' => $charges[1], 'title' => 'Documents Intergration'];
+    //         }
+    //     }
+
+    //     return ['status' => true, 'message' => 'All Intergration Was successful.', 'title' => 'Shipment Status'];
+    // }
+
+    public function handleSubmit(Request $request, $shipment_id)
     {
-        // generate token
-        $token = $this->generateToken();
-        // dd($token);
-        if (!$token['status']) {
-            return ['status' => $token['status'], 'message' => $token['data']['custom'], 'title' => 'Intergration Token'];
-        }
-        // Get data from the DB.
-        $booking_data = DB::select(
-            'SET NOCOUNT ON;
-                        Declare @ShipmentID as Uniqueidentifier
-                            Exec [dbo].[sp_SCMBookingIntegration]
-                        @ShipmentID = ?',
-            [$data]
-        );
-        // dd(count($booking_data));
-        if ($booking_data == null || !isset($data)) {
-            return ['status' => false, 'message' => 'Shipment Data Not Found.', 'title' => 'Shipment Data'];
-        }
+        Log::info('handleSubmit called', ['shipment_id' => $shipment_id]);
 
-        $submission_exists = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $data)->exists();
-
-        // create xml
-        $booking_xml_data = $this->bookingXMLData($booking_data);
-
-        // dd($booking_data, $booking_xml_data[1]);
-
-        $xml = explode("\n", $booking_xml_data[1]); // xml file
-
-        /**
-         * if xml validation fails
-         */
-        if (!$booking_xml_data[0]) {
-            $data = [
-                "ReferenceNo" => $booking_data[0]->BookingNo,
-                "FileRespondSend" => $booking_xml_data[1],
-                "FileRespondReceived" => json_encode($booking_xml_data[2]),
-                "AddChargeRespond" => 'XML Error',
-                "DocumentRespond" => 'XML Error',
-            ];
-
-            if ($submission_exists) {
-                $data["shipID"] = $booking_data[0]->ShipmentID;
-                $this->updateStoreSubmissionDetails($data, 'update');
-            } else {
-                $data['Id'] = Str::uuid();
-                $this->updateStoreSubmissionDetails($data, 'create');
-            }
-            return ['status' => false, 'message' => 'Shipment XML File Validation Error.', 'title' => 'Shipment Data Validation'];
-        }
-
-        // dd($booking_xml_data[1], $token['data']['actual']);
-
-        /** @var
-         * push xml to SCM
-         */
-        $curl = curl_init();
-        curl_setopt_array(
-            $curl,
-            array(
-                CURLOPT_URL => config('scm.booking_url'),
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => $booking_xml_data[1],
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/xml; php=utf-8',
-                    'Authorization: Bearer ' . $token['data']['actual'],
-                    "Content-Length: " . strlen($booking_xml_data[1]),
-                    "Connection: keep-alive",
-                    "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-                ),
-            )
-        );
-        // dd($curl);
-        $response = curl_exec($curl);
-        // dd(nl2br(curl_getinfo($curl, CURLINFO_HEADER_OUT)));
-
-        // dd($response);
-
-        // Handle the cURL error
-        if ($response === false) {
-            $error = curl_error($curl);
-            $errorCode = curl_errno($curl);
-            // return ['status' => false, 'data' => ['actual' => $errorCode . ": " . $error, 'custom' => 'SCM Access Token Error.']];
-            return ['status' => false, 'message' => $error, 'title' => $errorCode . ": Intergration Error"];
-        }
-        // Process the response
-        curl_close($curl);
-
-        $xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
-        $json = json_encode($xml);
-        // Log::notice($json);
-        $xml_array_response = json_decode($json, TRUE);
-        // dd('count not here', $xml_array_response);
-        //  handle scm response
-        if ($xml_array_response == false) {
-        }
-        if (count($xml_array_response) == 1 && in_array('Message', array_keys($xml_array_response))) {
-
-            Log::warning(json_encode($xml_array_response['Message']));
-
-            $xml_resp = json_encode($xml_array_response['Message']);
-
-            // return ['status' => false, 'data' => ['actual' => $xml_resp, 'custom' => 'SCM Intergration Error.']];
-            return ['status' => false, 'message' => $xml_resp, 'title' => 'SCM Intergration Error.'];
-        }
-
-        // On Scm intergration Fail status and message is exists ? push charges & push documents
-        if ($xml_array_response['Transaction']['Status'] == 'Fail') {
-            // UNDONE: update db log on the fail response
-            $erro = array();
-            foreach ($xml_array_response['Transaction']['Errors']['Error'] as $key => $value) {
-                if (is_numeric($key)) {
-                    array_push($erro, $value['Description']);
-                } else {
-                    array_push($erro, $xml_array_response['Transaction']['Errors']['Error']['Description']);
-                    break;
-                }
-            }
-
-            $error_response = ['TransactionID' => $xml_array_response['Transaction']['ID'], 'Errors' => $erro];
-            $error_string = json_encode($error_response);
-
-            Log::error("XML Push Errors For: " . $xml_array_response['Transaction']['ID'] . " " . $error_string);
-
-            $scm_exists = false;
-            foreach ($erro as $item) {
-                if (strpos($item, "already exists") !== false) {
-                    $error = "Successfully Pushed";
-                    $scm_exists = true;
-                } else {
-                    $error = $erro;
-                }
-            }
-
-            if ($submission_exists) {
-                $this->updateStoreSubmissionDetails([
-                    "shipID" => $booking_data[0]->ShipmentID,
-                    "FileRespondSend" => $booking_xml_data[1],
-                    "FileRespondReceived" => json_encode($error),
-                ], 'update');
-            } else {
-                $this->updateStoreSubmissionDetails([
-                    "Id" => Str::uuid(),
-                    "ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
-                    "ReferenceNo" => $booking_data[0]->BookingNo,
-                    "FileRespondSend" => $booking_xml_data[1],
-                    "FileRespondReceived" => $error,
-                ], 'create');
-            }
-
-            if ($scm_exists) {
-                // if shipment exists push charges and docs
-                $charges = $this->pushCharges($booking_data[0]->ShipmentID);
-
-                if (!$charges[0]) {
-                    return ['status' => false, 'message' => $charges[1], 'title' => 'Charges Intergration'];
-                }
-
-                $documents = $this->pushDocuments($booking_data[0]->ShipmentID);
-
-                if (!$documents[0]) {
-                    return ['status' => false, 'message' => $charges[1], 'title' => 'Documents Intergration'];
-                }
-            }
-        } else {
-            // save response from scm push into the db
-            Log::notice('Shipment batch ' . date('Y-m-d H:i:s') . ' pushed Successful');
-
-            //  update submission details / scm file upload
-            if ($submission_exists) {
-                $this->updateStoreSubmissionDetails([
-                    "shipID" => $booking_data[0]->ShipmentID,
-                    "ReferenceNo" => $booking_data[0]->BookingNo,
-                    "FileRespondSend" => $booking_xml_data[1],
-                    "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
-                ], 'update');
-            } else {
-                $this->updateStoreSubmissionDetails([
-                    "Id" => Str::uuid(),
-                    "ExpressShipmentInfoID" => $booking_data[0]->ShipmentID,
-                    "ReferenceNo" => $booking_data[0]->BookingNo,
-                    "FileRespondSend" => $booking_xml_data[1],
-                    "FileRespondReceived" => $xml_array_response['Transaction']['Status'],
-                ], 'create');
-            }
-
-
-            DB::table('FIT_ExpressShipmentInfo')->where('Id', $booking_data[0]->ShipmentID)->update([
-                'SCMBookingNO' => $xml_array_response['Transaction']['ID'],
-                'SCMBookingID' => $xml_array_response['Transaction']['TransactionId'],
+        try {
+            $exitCode = Artisan::call('SCM:Integration', ['shipment_id' => $shipment_id]);
+            $output = Artisan::output();
+            Log::info('SCM:Integration command executed', [
+                'shipment_id' => $shipment_id,
+                'exit_code' => $exitCode,
+                'output' => $output,
             ]);
 
-            //  push charges
-
-            $charges = $this->pushCharges($booking_data[0]->ShipmentID);
-
-            if (!$charges[0]) {
-                return ['status' => false, 'message' => $charges[1], 'title' => 'Charges Intergration'];
+            if ($exitCode !== 0) {
+                Log::error('SCM:Integration command failed', [
+                    'shipment_id' => $shipment_id,
+                    'exit_code' => $exitCode,
+                    'output' => $output,
+                ]);
+                throw new \Exception('SCM Integration failed: ' . $output);
             }
-            // push documents
-            $documents = $this->pushDocuments($booking_data[0]->ShipmentID);
 
-            if (!$documents[0]) {
-                return ['status' => false, 'message' => $charges[1], 'title' => 'Documents Intergration'];
-            }
+            return [
+                'status' => true,
+                'message' => 'Check INTEGRATION REPORT for XML errors for ' . $shipment_id,
+                'title' => 'SCM Integration'
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error in handleSubmit', [
+                'shipment_id' => $shipment_id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw new \Exception('Failed to trigger SCM Integration: ' . $e->getMessage());
         }
-
-        return ['status' => true, 'message' => 'All Intergration Was successful.', 'title' => 'Shipment Status'];
     }
 
     public function pushCharges($shipmentId)
@@ -719,6 +757,9 @@ class SCMController extends Controller
                 break;
         }
     }
+
+
+
 
     public function bookingXMLData($booking_data)
     {
@@ -1008,8 +1049,6 @@ class SCMController extends Controller
 
 
 
-
-
     public function bill($ship_id)
     {
         try {
@@ -1105,13 +1144,18 @@ class SCMController extends Controller
                 ->update($bill_Data);
 
             // Return the bill view
-            return view('scm.bill', compact(['shipmentData', 'cost', 'revenue', 'cost_total', 'revenue_total']));
+            return view('scm.bill', compact([
+                'shipmentData',
+                'cost',
+                'revenue',
+                'cost_total',
+                'revenue_total'
+            ]));
         } catch (\Exception $e) {
             Log::error('Error in bill method:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'ship_id' => $ship_id]);
             return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
         }
     }
-
 
 
     public function shipmentData($shipment)
@@ -1223,52 +1267,64 @@ class SCMController extends Controller
 
     public function pushSCM(Request $request, string $shipment_id)
     {
+        Log::info('pushSCM called', ['shipment_id' => $shipment_id]);
 
-        $costs = $request->cost;
-        $revenues = $request->revenue;
-
-        // save cost
-        $ship_exists = FIT_ExpressChargeSheet::where('ExpressShipmentInfoID', $shipment_id)->exists();
-        // dd($ship_exists,$costs,$revenues);
-
-        if (!$ship_exists) {
-            // create new cost records
-            if (!empty($cost)) {
-                foreach ($costs as $key => $cost) {
-                    $cost['ExpressShipmentInfoID'] = $shipment_id;
-                    $this->save_update_cost_revenue($cost, 'cost');
-                }
-            }
-
-            // create new revenue records
-            if (!empty($revenues)) {
-                foreach ($revenues as $key => $revenue) {
-                    $revenue['ExpressShipmentInfoID'] = $shipment_id;
-                    $this->save_update_cost_revenue($revenue, 'revenue');
-                }
-            }
-        }
-
-        // update shipment to ready for billing
-        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $shipment_id)
-            ->update([
-                "SubmissionStatus" => 'Ready_For_Billing',
-                "LastModifiedBy" => Auth::user()->full_name,
-                "LastModifiedOn" => Carbon::now(),
-            ]);
-
+        $costs = $request->input('cost', []);
+        $revenues = $request->input('revenue', []);
 
         try {
+            // Save cost
+            $ship_exists = FIT_ExpressChargeSheet::where('ExpressShipmentInfoID', $shipment_id)->exists();
+            Log::info('Checked shipment existence', ['shipment_id' => $shipment_id, 'exists' => $ship_exists]);
 
-            $resp = $this->generateAndPushXML($shipment_id);
+            if (!$ship_exists) {
+                if (!empty($costs)) {
+                    foreach ($costs as $key => $cost) {
+                        $cost['ExpressShipmentInfoID'] = $shipment_id;
+                        $this->save_update_cost_revenue($cost, 'cost');
+                        Log::info('Saved cost', ['shipment_id' => $shipment_id, 'cost' => $cost]);
+                    }
+                }
 
-            return response()->json(['status' => $resp['status'], 'message' => $resp['message'], 'title' => $resp['title']]);
+                if (!empty($revenues)) {
+                    foreach ($revenues as $key => $revenue) {
+                        $revenue['ExpressShipmentInfoID'] = $shipment_id;
+                        $this->save_update_cost_revenue($revenue, 'revenue');
+                        Log::info('Saved revenue', ['shipment_id' => $shipment_id, 'revenue' => $revenue]);
+                    }
+                }
+            }
+
+            // Update shipment to ready for billing
+            FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $shipment_id)
+                ->update([
+                    'SubmissionStatus' => 'Ready_For_Billing',
+                    'LastModifiedBy' => Auth::user() ? Auth::user()->full_name : 'System',
+                    'LastModifiedOn' => Carbon::now(),
+                ]);
+            Log::info('Updated shipment status to Ready_For_Billing', ['shipment_id' => $shipment_id]);
+
+            $resp = $this->handleSubmit($request, $shipment_id);
+            Log::info('handleSubmit response', ['shipment_id' => $shipment_id, 'response' => $resp]);
+
+            return response()->json([
+                'status' => $resp['status'],
+                'message' => $resp['message'],
+                'title' => $resp['title']
+            ]);
         } catch (Exception $e) {
-
-            return response()->json(['status' => false, 'message' => $e->getMessage()]);
+            Log::error('Error in pushSCM', [
+                'shipment_id' => $shipment_id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'status' => false,
+                'message' => 'SCM Integration failed for shipment ' . $shipment_id . ': ' . $e->getMessage(),
+                'title' => 'SCM Integration Error'
+            ], 500);
         }
     }
-
     public function save_update_cost_revenue($data, $type)
     {
 

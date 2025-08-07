@@ -17,6 +17,8 @@ class PushSCMDocument extends Command
      */
     protected $signature = 'SCM:PushDocument';
 
+    
+
     /**
      * The console command description.
      *
