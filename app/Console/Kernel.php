@@ -36,7 +36,7 @@ class Kernel extends ConsoleKernel
         //  $schedule->command('File:Upload')->everyMinute();
         if (App::environment() == "PRODUCTION") {
            // $schedule->command('SCM:PushXML')->dailyAt('18:00')->withoutOverlapping();
-            $schedule->command('SCM:Integration')->everyMinute()->withoutOverlapping();
+          //  $schedule->command('SCM:Integration')->cron('*/49 * * * *')->withoutOverlapping();
             $schedule->command('Shipment:UpdateAramexDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
             // $schedule->command('Shipment:UpdateUPSDeliveryStatus')->dailyAt('18:00')->withoutOverlapping();
             $schedule->command('track:skynet-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
@@ -46,7 +46,7 @@ class Kernel extends ConsoleKernel
         }else{
             // $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
             // $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
-            $schedule->command('SCM:Integration')->everyMinute()->withoutOverlapping();
+           $schedule->command('SCM:Integration')->cron('*/49 * * * *')->withoutOverlapping();
             $schedule->command('track:skynet-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
             $schedule->command('track:fedex-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
             $schedule->command('track:aramex-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();

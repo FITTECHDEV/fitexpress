@@ -998,7 +998,7 @@ class SCMController extends Controller
 
     public function reTrigger()
     {
-         Artisan::call('SCM:PushXML');
+       //  Artisan::call('SCM:PushXML');
         Artisan::call('SCM:Integration');
         Alert::warning('Success', 'Retriggering process started')->persistent(true, false);
         return redirect()->back();
