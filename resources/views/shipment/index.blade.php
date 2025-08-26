@@ -116,25 +116,37 @@
             border-radius: 8px;
         }
 
-        /* Modal Styling */
-        .modal-lg {
-            max-width: 80% !important;
-        }
+     /* Modal Styling */
+.modal-lg {
+    max-width: 80% !important;
+}
 
-        .modal-content {
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
+.modal-content {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
 
-        .modal-header {
-            background-color: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
-        }
+.modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
 
-        .modal-body {
-            font-size: 0.9rem;
-            line-height: 1.6;
-        }
+.modal-body {
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Backdrop fully opaque to prevent background flicker */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.85) !important;
+}
+
+/* Prevent background hover effects while modal is open */
+body.modal-open > *:not(.modal) {
+    pointer-events: none !important;
+}
+
+
 
         /* Loading Spinner */
         .overlay {
@@ -223,6 +235,8 @@
         .btn-secondary a {
             text-decoration: none;
         }
+
+
 
         /* Responsive Adjustments */
         @media (max-width: 768px) {
@@ -675,6 +689,7 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>

@@ -138,21 +138,22 @@
                                 <tr>
                                     <th>CHARGES</th>
                                     <td>
-                                        @if (
-                                            !(str_contains($shipmentData[3]->AddChargeRespond, 'Successfully') ||
-                                                str_contains($shipmentData[3]->AddChargeRespond, 'Success')
-                                            ))
-                                            {{ $shipmentData[3]->AddChargeRespond == null ? 'Not Integrated' : 'Failed' }}
-                                        @else
+                                        @if (str_contains(strtolower($shipmentData[3]->AddChargeRespond), 'Sucessfully') ||
+                                                str_contains(strtolower($shipmentData[3]->AddChargeRespond), 'Success') ||
+                                                $shipmentData[3]->Status == 'Completed' /* Adjust based on actual Status value */)
                                             Success
+                                        @else
+                                            {{ $shipmentData[3]->AddChargeRespond == null ? 'Not Integrated' : 'Failed' }}
                                         @endif
+
                                     </td>
                                     <td>
                                         @if (str_contains($shipmentData[3]->FileRespondReceived, 'Success') ||
-                                                str_contains($shipmentData[3]->FileRespondReceived, 'Successfully'))
+                                                str_contains($shipmentData[3]->FileRespondReceived, 'Sucessfully'))
                                             @if (
-                                                !(str_contains($shipmentData[3]->AddChargeRespond, 'Successfully') ||
-                                                    str_contains($shipmentData[3]->AddChargeRespond, 'Success')
+                                                !(str_contains(strtolower($shipmentData[3]->AddChargeRespond), 'Sucessfully') ||
+                                                    str_contains(strtolower($shipmentData[3]->AddChargeRespond), 'Success') ||
+                                                    $shipmentData[3]->Status == 'Completed'
                                                 ))
                                                 <a href="#" id="errors" code="{{ $shipmentData[3]->Id }}"
                                                     criteria="AddChargeRespond" data-toggle="tooltip" title="View">
@@ -174,7 +175,7 @@
                                     <th>DOCUMENTS</th>
                                     <td>
                                         @if (
-                                            !(str_contains($shipmentData[3]->DocumentRespond, 'Successfully') ||
+                                            !(str_contains($shipmentData[3]->DocumentRespond, 'Sucessfully') ||
                                                 str_contains($shipmentData[3]->DocumentRespond, 'Success')
                                             ))
                                             {{ $shipmentData[3]->DocumentRespond == null ? 'Not Integrated' : 'Failed' }}
@@ -183,10 +184,10 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if (str_contains($shipmentData[3]->AddChargeRespond, 'Successfully') ||
+                                        @if (str_contains($shipmentData[3]->AddChargeRespond, 'Sucessfully') ||
                                                 str_contains($shipmentData[3]->AddChargeRespond, 'Success'))
                                             @if (
-                                                !(str_contains($shipmentData[3]->DocumentRespond, 'Successfully') ||
+                                                !(str_contains($shipmentData[3]->DocumentRespond, 'Sucessfully') ||
                                                     str_contains($shipmentData[3]->DocumentRespond, 'Success')
                                                 ))
                                                 <a href="#" id="errors" code="{{ $shipmentData[3]->Id }}"
@@ -215,17 +216,30 @@
         <div class="col-md-8">
             <div class="card card-body">
                 <div class="accordion accordion-flush" id="accordionExample">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
+                    {{-- Billing Header --}}
+                    <div class="accordion-item position-relative">
+                        <h2 class="accordion-header d-flex justify-content-between align-items-center">
                             <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
                                 BILLING HEADER
+
+                                <span>
+                                    <button type="button" class="btn btn-sm btn-outline-primary ms-2"
+                                        id="editBillPartyBtn">
+                                        Edit
+                                    </button>
+                                </span>
                             </button>
+                            <!-- Edit Button aligned to the left of the icon -->
+                            {{-- <button type="button" class="btn btn-sm btn-outline-primary ms-2" id="editBillPartyBtn">
+                                Edit
+                            </button> --}}
                         </h2>
+
                         <div id="collapseThree" class="accordion-collapse collapse show"
                             data-bs-parent="#accordionExample">
                             <div class="accordion-body table-responsive">
-                                <table class="table table-striped table-sm">
+                                <table class="table table-striped table-sm align-middle">
                                     <tbody>
                                         <tr>
                                             <th>Client Name</th>
@@ -235,9 +249,16 @@
                                         </tr>
                                         <tr>
                                             <th>Bill Party</th>
-                                            <td>{{ $shipmentData[0]->BillTo }}</td>
+                                            <td>
+                                                <span id="billPartyDisplay">{{ $shipmentData[0]->BillTo }}</span>
+                                                <input type="text" id="billingHeaderBillParty"
+                                                    class="form-control form-control-sm d-none mt-1"
+                                                    value="{{ $shipmentData[0]->BillTo }}">
+                                                <input type="hidden" id="billingHeaderBillPartyCode"
+                                                    value="{{ $shipmentData[0]->BillToPartyCode }}">
+                                            </td>
                                             <th>Code</th>
-                                            <td>{{ $shipmentData[0]->BillToPartyCode }}</td>
+                                            <td id="billPartyCodeDisplay">{{ $shipmentData[0]->BillToPartyCode }}</td>
                                         </tr>
                                         <tr>
                                             <th>Shipper</th>
@@ -250,6 +271,9 @@
                             </div>
                         </div>
                     </div>
+
+
+
                     <!-- Revenue Accordion -->
                     <div class="accordion-item">
                         <h2 class="accordion-header">
@@ -262,8 +286,6 @@
                                     {{ number_format($revenue_total, 2) }}
                                 </span>
                             </button>
-
-
                         </h2>
                         <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                             <div class="accordion-body">
@@ -282,12 +304,12 @@
                                             <tr>
                                                 <th>Charge Name</th>
                                                 <th>Bill to Party</th>
-                                                <th>Description</th> <!-- Removed optional-column -->
+                                                <th>Description</th>
                                                 <th class="optional-column text-end">Quantity</th>
                                                 <th class="optional-column">Based On</th>
                                                 <th class="optional-column">UOM</th>
                                                 <th class="optional-column text-end">Rate</th>
-                                                <th>Currency</th> <!-- Removed optional-column -->
+                                                <th>Currency</th>
                                                 <th class="text-end">Amount</th>
                                                 <th class="text-end">Base Amount</th>
                                                 <th class="text-center" style="width: 100px; min-width: 100px;">Actions
@@ -297,31 +319,37 @@
                                         <tbody>
                                             @foreach ($revenue as $item)
                                                 @php
-                                                    $basedOnCode =
-                                                        $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
-                                                            ? 'Chargeable'
-                                                            : ($item->BasedOnId ===
-                                                            'F84684EC-8FFA-47D3-A61D-78F783103F54'
-                                                                ? 'Fixed'
-                                                                : '');
-                                                    $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KG' : '';
+                                                    if ($item->IsManual ?? false) {
+                                                        // For manual charges, use provided BasedOnCode and BasedOnUOM
+                                                        $basedOnCode = $item->BasedOnCode ?? 'Unknown';
+                                                        $basedOnUOM = $item->BasedOnUOM ?? 'Unknown';
+                                                    } else {
+                                                        // For auto charges, use hardcoded BasedOnId logic
+                                                        $basedOnCode =
+                                                            $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
+                                                                ? 'Chargeable'
+                                                                : ($item->BasedOnId ===
+                                                                'F84684EC-8FFA-47D3-A61D-78F783103F54'
+                                                                    ? 'Fixed'
+                                                                    : 'Unknown');
+                                                        $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KG' : '';
+                                                    }
                                                     $chgCurr =
                                                         $item->EstChargeCurrencyId ===
                                                         '28F69677-E4F1-44A2-89E4-E8698433750E'
                                                             ? 'KES'
                                                             : '';
                                                     $amtInBaseCurr = $item->BaseAmount ?? 0;
-                                                    $item->BasedOnCode = $basedOnCode;
-                                                    $item->BasedOnUOM = $basedOnUOM;
                                                     $item->ChgCurr = $chgCurr;
                                                     $item->AmtInBaseCurr = $amtInBaseCurr;
                                                 @endphp
                                                 <tr data-charge='@json($item)' data-type="Revenue"
-                                                    data-charge-id="{{ $item->ChargeCodeId ?? '' }}">
+                                                    data-charge-id="{{ $item->Id ?? '' }}">
                                                     <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
-                                                    <td class="align-middle">{{ $item->PartyName ?? '' }}</td>
+                                                    <td class="align-middle bill-to-party"
+                                                        data-party-code="{{ $item->PartyCode ?? '' }}">
+                                                        {{ $item->PartyName ?? '' }}</td>
                                                     <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
-                                                    <!-- Removed optional-column -->
                                                     <td class="optional-column text-end align-middle">
                                                         {{ number_format($item->Quantity ?? 0, 2) }}</td>
                                                     <td class="optional-column align-middle">{{ $basedOnCode }}</td>
@@ -329,7 +357,6 @@
                                                     <td class="optional-column text-end align-middle">
                                                         {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
                                                     <td class="align-middle">{{ $chgCurr }}</td>
-                                                    <!-- Removed optional-column -->
                                                     <td class="text-end align-middle">
                                                         {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
                                                     <td class="text-end align-middle">
@@ -354,7 +381,7 @@
                                             @endforeach
                                             <tr class="table-active fw-bold">
                                                 <td class="text-uppercase">Total Revenue</td>
-                                                <td colspan="8"></td> <!-- Adjusted colspan from 9 to 8 -->
+                                                <td colspan="8"></td>
                                                 <td class="text-end fs-5" id="revenueTotalFooter">
                                                     {{ number_format($revenue_total, 2) }}</td>
                                                 <td></td>
@@ -377,7 +404,6 @@
                                     {{ number_format($cost_total, 2) }}
                                 </span>
                             </button>
-
                         </h2>
                         <div id="collapseOne" class="accordion-collapse collapse show"
                             data-bs-parent="#accordionExample">
@@ -397,12 +423,12 @@
                                             <tr>
                                                 <th>Charge Name</th>
                                                 <th>Bill to Party</th>
-                                                <th>Description</th> <!-- Removed optional-column -->
+                                                <th>Description</th>
                                                 <th class="optional-column text-end">Quantity</th>
                                                 <th class="optional-column">Based On</th>
                                                 <th class="optional-column">UOM</th>
                                                 <th class="optional-column text-end">Rate</th>
-                                                <th>Currency</th> <!-- Removed optional-column -->
+                                                <th>Currency</th>
                                                 <th class="text-end">Amount</th>
                                                 <th class="text-end">Base Amount</th>
                                                 <th class="text-center" style="width: 100px; min-width: 100px;">Actions
@@ -412,31 +438,39 @@
                                         <tbody>
                                             @foreach ($cost as $item)
                                                 @php
-                                                    $basedOnCode =
-                                                        $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
-                                                            ? 'Chargeable'
-                                                            : ($item->BasedOnId ===
-                                                            'F84684EC-8FFA-47D3-A61D-78F783103F54'
-                                                                ? 'Fixed'
-                                                                : '');
-                                                    $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KG' : '';
+                                                    if ($item->IsManual ?? false) {
+                                                        // For manual charges, use provided BasedOnCode and BasedOnUOM
+                                                        $basedOnCode = $item->BasedOnCode ?? 'Unknown';
+                                                        $basedOnUOM = $item->BasedOnUOM ?? 'Unknown';
+                                                    } else {
+                                                        // For auto charges, use hardcoded BasedOnId logic
+                                                        $basedOnCode =
+                                                            $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
+                                                                ? 'Chargeable'
+                                                                : ($item->BasedOnId ===
+                                                                'F84684EC-8FFA-47D3-A61D-78F783103F54'
+                                                                    ? 'Fixed'
+                                                                    : 'Unknown');
+                                                        $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KG' : '';
+                                                    }
                                                     $chgCurr =
                                                         $item->EstChargeCurrencyId ===
                                                         '28F69677-E4F1-44A2-89E4-E8698433750E'
                                                             ? 'KES'
                                                             : '';
                                                     $amtInBaseCurr = $item->BaseAmount ?? 0;
-                                                    $item->BasedOnCode = $basedOnCode;
-                                                    $item->BasedOnUOM = $basedOnUOM;
                                                     $item->ChgCurr = $chgCurr;
                                                     $item->AmtInBaseCurr = $amtInBaseCurr;
                                                 @endphp
                                                 <tr data-charge='@json($item)' data-type="Cost"
-                                                    data-charge-id="{{ $item->ChargeCodeId ?? '' }}">
+                                                    data-charge-id="{{ $item->Id ?? '' }}">
                                                     <td class="align-middle">{{ $item->ChargeName ?? '' }}</td>
-                                                    <td class="align-middle">{{ $item->PartyName ?? '' }}</td>
+                                                    <td class="align-middle bill-to-party"
+                                                        data-party-code="{{ $item->PartyCode ?? '' }}">
+                                                        {{ $item->PartyName ?? '' }}
+                                                    </td>
+
                                                     <td class="align-middle">{{ $item->Remarks ?? '' }}</td>
-                                                    <!-- Removed optional-column -->
                                                     <td class="optional-column text-end align-middle">
                                                         {{ number_format($item->Quantity ?? 0, 2) }}</td>
                                                     <td class="optional-column align-middle">{{ $basedOnCode }}</td>
@@ -444,7 +478,6 @@
                                                     <td class="optional-column text-end align-middle">
                                                         {{ number_format($item->EstChargeRate ?? 0, 2) }}</td>
                                                     <td class="align-middle">{{ $chgCurr }}</td>
-                                                    <!-- Removed optional-column -->
                                                     <td class="text-end align-middle">
                                                         {{ number_format($item->EstChargeAmount ?? 0, 2) }}</td>
                                                     <td class="text-end align-middle">
@@ -469,7 +502,7 @@
                                             @endforeach
                                             <tr class="table-active fw-bold">
                                                 <td class="text-uppercase">Total Cost</td>
-                                                <td colspan="8"></td> <!-- Adjusted colspan -->
+                                                <td colspan="8"></td>
                                                 <td class="text-end fs-5" id="costTotalFooter">
                                                     {{ number_format($cost_total, 2) }}</td>
                                                 <td></td>
@@ -484,10 +517,14 @@
                     <br>
                     <div class="row">
                         <div class="col-md-6">
+
+                            {{-- @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success')) --}}
                             <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
                                 data-bs-target="#addChargesModal">
                                 Add Charges <i class="mdi mdi-plus"></i>
                             </button>
+                            {{-- @endif --}}
+
                         </div>
                         <div class="col-md-6">
                             <table class="table table-sm table-striped w-100">
@@ -525,20 +562,28 @@
                                         <button class="btn btn-info btn-sm" id="buttonId">
                                             Show All Sections <i class="mdi mdi-eye"></i>
                                         </button>
+
+                                        {{-- Save Charges button --}}
+                                        <button class="btn btn-warning btn-sm" id="saveAllCharges">
+                                            Save Charges <i class="mdi mdi-content-save"></i>
+                                        </button>
+
                                         {{-- @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success')) --}}
-                                            <button class="btn btn-outline-success btn-sm" id="bill">
-                                                {{ $shipmentData[3] ? (str_contains($shipmentData[3]->FileRespondReceived, 'Success') ? 'Retrigger' : 'Submit') : 'Submit' }}
-                                                <i class="mdi mdi-check-all"></i>
-                                            </button>
+                                        <button class="btn btn-outline-success btn-sm" id="bill">
+                                            {{ $shipmentData[3] ? (str_contains($shipmentData[3]->FileRespondReceived, 'Success') ? 'Retrigger' : 'Submit') : 'Submit' }}
+                                            <i class="mdi mdi-check-all"></i>
+                                        </button>
                                         {{-- @endif --}}
                                     </td>
                                 </tr>
+
                             </table>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
         <div class="modal fade" tabindex="-1" id="errorModal">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -693,6 +738,8 @@
                                                 Is Accrued <small class="text-muted">(Adds to Cost)</small>
                                             </label>
                                         </div>
+                                        <div class="mb-3">
+                                      
                                     </div>
                                 </div>
                             </div>
@@ -861,6 +908,7 @@
             '{{ auth()->check() && auth()->user()->userProfile ? 'Authenticated: UserID=' . auth()->user()->userProfile->Id : 'Not authenticated or no userProfile' }}'
         );
     </script>
+
     <script src="{{ asset('js/billing/scm-dashboard.js') }}"></script>
 
     <script>
@@ -964,7 +1012,289 @@
                     officeCode
                 };
             }
-            // Handle chargeType radio button toggle
+
+
+
+            // Billing Header Bill Party Autocomplete
+            $('#billingHeaderBillParty').autocomplete({
+                source: function(request, response) {
+                    const {
+                        officeId,
+                        officeCode
+                    } = getOfficeId();
+                    if (!officeId) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'No valid Office ID found for office code: ' + officeCode,
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                        response([]);
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '/api/legalentities',
+                        method: 'GET',
+                        data: {
+                            officeCode: officeCode,
+                            chargeType: 'Revenue', // Adjust if needed
+                            filter: request.term
+                        },
+                        dataType: 'json',
+                        success: function(data) {
+                            console.log('Legal Entities Response:', data);
+                            if (Array.isArray(data) && data.length > 0) {
+                                response(data.map(item => ({
+                                    label: item.Code + ' - ' + item.Name,
+                                    value: item.Name,
+                                    code: item.Code
+                                })));
+                            } else {
+                                Swal.fire({
+                                    title: 'No Results',
+                                    text: 'No legal entities found for the given criteria.',
+                                    icon: 'warning',
+                                    confirmButtonText: 'Okay'
+                                });
+                                response([]);
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error('Legal Entities API Error:', xhr.responseJSON);
+                            Swal.fire({
+                                title: 'Error',
+                                text: xhr.responseJSON?.error ||
+                                    'Failed to fetch legal entities.',
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            response([]);
+                        }
+                    });
+                },
+                select: function(event, ui) {
+                    $('#billingHeaderBillParty').val(ui.item.value);
+                    $('#billingHeaderBillPartyCode').val(ui.item.code);
+                    $('#billPartyDisplay').text(ui.item.value);
+                    $('#billPartyCodeDisplay').text(ui.item.code);
+                    return false;
+                },
+                minLength: 1,
+                delay: 300
+            }).on('focus', function() {
+                $(this).autocomplete('search', $(this).val());
+            }).on('change', function() {
+                if (!$(this).val()) {
+                    $('#billingHeaderBillPartyCode').val('');
+                    $('#billPartyDisplay').text($('#billPartyDisplay').data('original-value') || '');
+                    $('#billPartyCodeDisplay').text($('#billPartyCodeDisplay').data('original-code') || '');
+                }
+            });
+
+
+            // Toggle Edit/Save for Bill Party
+            $('#editBillPartyBtn').on('click', function() {
+                const $input = $('#billingHeaderBillParty');
+                const $display = $('#billPartyDisplay');
+                const $codeDisplay = $('#billPartyCodeDisplay');
+                const isEditing = !$input.hasClass('d-none');
+
+                if (isEditing) {
+                    // Save mode: Save changes to FIT_ExpressShipmentInfo
+                    const billParty = $input.val();
+                    const billPartyCode = $('#billingHeaderBillPartyCode').val();
+                    const {
+                        officeId,
+                        officeCode
+                    } = getOfficeId();
+                    const shipmentId = window.App.shipmentId;
+                    const userId = window.App.authUser.userId;
+
+                    if (!billParty || !billPartyCode || !officeId || !shipmentId || !userId) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Missing required fields: Bill Party, Bill Party Code, Office, Shipment ID, or User ID.',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '{{ route('api.saveShipmentInfo') }}',
+                        method: 'POST',
+                        data: {
+                            billParty: billParty,
+                            billPartyCode: billPartyCode,
+                            officeCode: officeCode,
+                            shipmentId: shipmentId,
+                            userId: userId
+                        },
+                        dataType: 'json',
+                        beforeSend: function() {
+                            $('.overlay').show(); // Show loading overlay
+                        },
+                        // success: function(response) {
+                        //     if (response.status === 'Success') {
+                        //         Swal.fire({
+                        //             title: 'Success',
+                        //             text: response.message ||
+                        //                 'Billing information saved successfully!',
+                        //             icon: 'success',
+                        //             confirmButtonText: 'Okay'
+                        //         }).then(() => {
+                        //             // Update display with saved values
+                        //             $display.text(billParty);
+                        //             $codeDisplay.text(billPartyCode);
+                        //             $display.data('original-value', billParty);
+                        //             $codeDisplay.data('original-code', billPartyCode);
+
+                        //             // Switch back to display mode
+                        //             $display.removeClass('d-none');
+                        //             $input.addClass('d-none');
+                        //             $('#editBillPartyBtn').text('Edit');
+                        //         });
+                        //     } else {
+                        //         Swal.fire({
+                        //             title: 'Error',
+                        //             text: response.message ||
+                        //                 'Failed to save billing information.',
+                        //             icon: 'error',
+                        //             confirmButtonText: 'Okay'
+                        //         });
+                        //     }
+                        // },
+                        success: function(response) {
+                            if (response.status === 'Success') {
+                                Swal.fire({
+                                    title: 'Success',
+                                    text: response.message ||
+                                        'Billing information saved successfully!',
+                                    icon: 'success',
+                                    confirmButtonText: 'Okay'
+                                }).then(() => {
+                                    // Update display with saved values
+                                    $display.text(billParty);
+                                    $codeDisplay.text(billPartyCode);
+                                    $display.data('original-value', billParty);
+                                    $codeDisplay.data('original-code', billPartyCode);
+
+                                    // Switch back to display mode
+                                    $display.removeClass('d-none');
+                                    $input.addClass('d-none');
+                                    $('#editBillPartyBtn').text('Edit');
+
+                                    // Update non-manual charges in UI and window.App
+                                    updateNonManualCharges(billParty, billPartyCode);
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: response.message ||
+                                        'Failed to save billing information.',
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error('Save Shipment Info Error:', xhr.responseJSON);
+                            Swal.fire({
+                                title: 'Error',
+                                text: xhr.responseJSON?.error?.message ||
+                                    'Failed to save billing information.',
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                        },
+                        complete: function() {
+                            $('.overlay').hide(); // Hide loading overlay
+                        }
+                    });
+                } else {
+                    // Edit mode: Store original values and show input
+                    $display.data('original-value', $display.text());
+                    $codeDisplay.data('original-code', $codeDisplay.text());
+
+                    $input.val($display.text()).removeClass('d-none');
+                    $display.addClass('d-none');
+                    $('#editBillPartyBtn').text('Save');
+                    $input.focus();
+                }
+            });
+
+
+            // Function to update non-manual charges in UI and window.App arrays
+
+            function updateNonManualCharges(billParty, billPartyCode) {
+                console.log('updateNonManualCharges called at ' + new Date().toLocaleString('en-US', {
+                    timeZone: 'Africa/Nairobi'
+                }), {
+                    billParty,
+                    billPartyCode
+                });
+                console.log('Before update - window.App.revenue:', JSON.stringify(window.App.revenue, null, 2));
+
+                // Update table UI and data attributes
+                ['revenueTable', 'costTable'].forEach(tableId => {
+                    $(`#${tableId} tbody tr`).each(function() {
+                        const chargeData = $(this).data('charge');
+                        if (chargeData && !chargeData.IsManual) {
+                            $(this).find('.bill-to-party')
+                                .text(billParty)
+                                .attr('data-party-code', billPartyCode);
+                            chargeData.PartyName = billParty;
+                            chargeData.PartyCode = billPartyCode;
+                            $(this).data('charge', chargeData);
+                            console.log(`Updated row in ${tableId}:`, {
+                                ChargeName: chargeData.ChargeName,
+                                PartyName: chargeData.PartyName,
+                                PartyCode: chargeData.PartyCode
+                            });
+                        }
+                    });
+                });
+
+                // Update window.App.revenue and window.App.cost
+                window.App.revenue = (window.App.revenue || []).map(item => {
+                    if (!item.IsManual) {
+                        console.log('Updating revenue charge:', {
+                            ChargeName: item.ChargeName,
+                            OldPartyCode: item.PartyCode,
+                            NewPartyCode: billPartyCode
+                        });
+                        return {
+                            ...item,
+                            PartyName: billParty,
+                            PartyCode: billPartyCode
+                        };
+                    }
+                    return item;
+                });
+
+                window.App.cost = (window.App.cost || []).map(item => {
+                    if (!item.IsManual) {
+                        console.log('Updating cost charge:', {
+                            ChargeName: item.ChargeName,
+                            OldPartyCode: item.PartyCode,
+                            NewPartyCode: billPartyCode
+                        });
+                        return {
+                            ...item,
+                            PartyName: billParty,
+                            PartyCode: billPartyCode
+                        };
+                    }
+                    return item;
+                });
+
+                console.log('After update - window.App.revenue:', JSON.stringify(window.App.revenue, null, 2));
+                console.log('After update - window.App.cost:', JSON.stringify(window.App.cost, null, 2));
+            }
+
+
+            // Handle chargeType radio button toggle for is reimbursed/accrued
             $('input[name="chargeType"]').off('change').on('change', function() {
                 const chargeType = $(this).val();
 
@@ -980,7 +1310,6 @@
                     $('#isReimbursed').closest('.form-check').hide();
                 }
             });
-
 
 
             // Initialize autocompletes and dropdowns when modal is shown
@@ -1015,6 +1344,13 @@
                     });
                     return;
                 }
+
+                // Copy bill party details from billing header to modal
+                $('#billToParty').val($('#billingHeaderBillParty').val() || '');
+                $('#billToPartyCode').val($('#billingHeaderBillPartyCode').val() || '');
+
+
+
                 const isEditMode = $('#addChargesModal').data('edit-mode');
                 const currentBasedOn = $('#basedOn').val(); // Store current Based On selection
                 const currentBasedOnUOM = $('#basedOn2').val();
@@ -1619,27 +1955,27 @@
                 const $tableBody = $(`${tableId} tbody`);
                 const $totalRow = $tableBody.find('tr:last');
                 const chargeRow = `
-        <tr data-charge='${JSON.stringify(chargeData)}' data-type="${chargeType}" data-charge-id="${chargeData.Id || ''}" data-is-secondary="${isSecondary}">
-            <td>${chargeName}</td>
-            <td>${isSecondary ? '' : (chargeData.PartyName || '')}</td> <!-- Skip PartyName for secondary charges -->
-            <td>${chargeData.Remarks || ''}</td> <!-- Removed optional-column -->
-            <td class="optional-column text-end">${parseFloat(chargeData.Quantity || 0).toFixed(2)}</td>
-            <td class="optional-column">${chargeData.BasedOnCode || ''}</td>
-            <td class="optional-column">${chargeData.BasedOnUOM || ''}</td>
-            <td class="optional-column text-end">${parseFloat(chargeData.EstChargeRate || 0).toFixed(2)}</td>
-            <td>${chargeData.ChgCurr || ''}</td> <!-- Removed optional-column -->
-            <td class="text-end">${parseFloat(chargeData.EstChargeAmount || 0).toFixed(2)}</td>
-            <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
-            <td class="text-center">
-                <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
+                 <tr data-charge='${JSON.stringify(chargeData)}' data-type="${chargeType}" data-charge-id="${chargeData.Id || ''}" data-is-secondary="${isSecondary}">
+                 <td>${chargeName}</td>
+                 <td>${isSecondary ? '' : (chargeData.PartyName || '')}</td> <!-- Skip PartyName for secondary charges -->
+                 <td>${chargeData.Remarks || ''}</td> <!-- Removed optional-column -->
+                 <td class="optional-column text-end">${parseFloat(chargeData.Quantity || 0).toFixed(2)}</td>
+                  <td class="optional-column">${chargeData.BasedOnCode || ''}</td>
+                 <td class="optional-column">${chargeData.BasedOnUOM || ''}</td>
+                 <td class="optional-column text-end">${parseFloat(chargeData.EstChargeRate || 0).toFixed(2)}</td>
+                  <td>${chargeData.ChgCurr || ''}</td> <!-- Removed optional-column -->
+                  <td class="text-end">${parseFloat(chargeData.EstChargeAmount || 0).toFixed(2)}</td>
+                  <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
+                  <td class="text-center">
+                  <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
                     <i class="mdi mdi-pencil"></i>
-                </button>
-                <button class="btn btn-sm btn-danger delete-charge" title="Delete Charge">
+                    </button>
+                  <button class="btn btn-sm btn-danger delete-charge" title="Delete Charge">
                     <i class="mdi mdi-trash-can"></i>
-                </button>
-            </td>
-        </tr>
-    `;
+                     </button>
+                     </td>
+                 </tr>
+                        `;
                 $totalRow.before(chargeRow);
 
                 // Update total
@@ -1713,6 +2049,7 @@
                     FitShipmentID: window.App.shipmentId,
                     PartyCode: $('#billToPartyCode').val(),
                     RevenueOrCost: chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase(),
+                    ChargeType: 'Manual', // Add ChargeType with value 'Manual'
                     ChargeCode: $('#chargeCode').val(),
                     Quantity: parseFloat($('#quantity').val()) || 0,
                     Rate: parseFloat($('#rate').val()) || 0,
@@ -1727,7 +2064,6 @@
                     IsReimbursed: isReimbursed,
                     IsAccrued: isAccrued
                 };
-
                 console.log('addCharge - formData:', formData);
 
                 // Client-side validation
@@ -1928,6 +2264,7 @@
                             ...formData,
                             PartyCode: null,
                             RevenueOrCost: chargeType === 'revenue' ? 'Cost' : 'Revenue',
+                            ChargeType: 'Manual', // Ensure ChargeType is 'Manual' for secondary charges
                             IsReimbursed: chargeType === 'cost' && isReimbursed,
                             IsAccrued: chargeType === 'revenue' && isAccrued
                         };
@@ -2249,6 +2586,7 @@
                     FitShipmentID: window.App.shipmentId,
                     PartyCode: $('#billToPartyCode').val(),
                     RevenueOrCost: chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase(),
+                    ChargeType: 'Manual', // Add ChargeType with value 'Manual'
                     ChargeCode: $('#chargeCode').val(),
                     Quantity: parseFloat($('#quantity').val()) || 0,
                     Rate: parseFloat($('#rate').val()) || 0,
@@ -2465,27 +2803,27 @@
                     }
 
                     const newRow = `
-            <tr data-charge='${JSON.stringify(updatedChargeData)}' data-type="${chargeType}" data-charge-id="${updatedChargeData.Id || ''}" data-is-secondary="${isSecondary}">
-                <td>${chargeName}</td>
-                <td>${updatedChargeData.PartyName || ''}</td>
-                <td>${updatedChargeData.Remarks || ''}</td>
-                <td class="optional-column text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
-                <td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>
-                <td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>
-                <td class="optional-column text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
-                <td>${updatedChargeData.ChgCurr || ''}</td>
-                <td class="text-end">${parseFloat(updatedChargeData.EstChargeAmount || 0).toFixed(2)}</td>
-                <td class="text-end">${parseFloat(updatedChargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
-                <td class="text-center">
-                    <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
-                        <i class="mdi mdi-pencil"></i>
-                    </button>
-                    <button class="btn btn-sm btn-danger delete-charge" title="Delete Charge">
-                        <i class="mdi mdi-trash-can"></i>
-                    </button>
-                </td>
-            </tr>
-        `;
+                    <tr data-charge='${JSON.stringify(updatedChargeData)}' data-type="${chargeType}" data-charge-id="${updatedChargeData.Id || ''}" data-is-secondary="${isSecondary}">
+                        <td>${chargeName}</td>
+                        <td>${updatedChargeData.PartyName || ''}</td>
+                        <td>${updatedChargeData.Remarks || ''}</td>
+                        <td class="optional-column text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
+                        <td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>
+                        <td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>
+                        <td class="optional-column text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
+                        <td>${updatedChargeData.ChgCurr || ''}</td>
+                        <td class="text-end">${parseFloat(updatedChargeData.EstChargeAmount || 0).toFixed(2)}</td>
+                        <td class="text-end">${parseFloat(updatedChargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
+                                <i class="mdi mdi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-charge" title="Delete Charge">
+                                <i class="mdi mdi-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                  `;
 
                     // Replace the existing row
                     $row.replaceWith(newRow);
@@ -2548,6 +2886,181 @@
                 addCharge(true);
             });
 
+            function collectAllCharges() {
+                console.log("📦 Collecting charges...");
+                console.log("Raw window.App.revenue:", window.App.revenue);
+                console.log("Raw window.App.cost:", window.App.cost);
+
+                // Collect charges that are not Manual (i.e., Contract charges)
+                const charges = [
+                    ...(window.App.revenue || [])
+                    .filter(item => {
+                        const chargeType = item.ChargeType || (item.IsManual ? 'Manual' : 'Contract');
+                        console.log("Revenue charge:", {
+                            ...item,
+                            ChargeType: chargeType
+                        });
+                        return !item.IsManual; // Collect non-manual charges
+                    })
+                    .map(item => ({
+                        Action: 'Add',
+                        ChargeID: item.Id || null,
+                        FitShipmentID: window.App.shipmentId,
+                        PartyCode: item.PartyCode ||
+                            null, // Use PartyCode directly, avoid fallback to PartyName
+                        RevenueOrCost: 'Revenue',
+                        ChargeType: 'Contract',
+                        ChargeCode: item.ChargeCode || item.ChargeName || '',
+                        Quantity: parseFloat(item.Quantity) || 0,
+                        Rate: parseFloat(item.EstChargeRate) || 0,
+                        AmtInChgCurr: parseFloat(item.EstChargeAmount) || 0,
+                        AmtInBaseCurr: parseFloat(item.BaseAmount) || parseFloat(item.AmtInBaseCurr) ||
+                            0,
+                        ExChangeRate: parseFloat(item.BaseExchRate) || 1,
+                        ChgCurr: item.ChgCurr || (item.EstChargeCurrencyId ===
+                            '28F69677-E4F1-44A2-89E4-E8698433750E' ? 'KES' : 'USD'),
+                        BasedOnCode: item.BasedOnCode || (item.BasedOnId ===
+                            'C2D05D30-2375-4B86-976E-E5A5845CD70F' ? 'Chargeable' : item
+                            .BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ? 'Fixed' : ''),
+                        BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KG' : ''),
+                        ChargeRemark: item.Remarks || '',
+                        UserID: window.App.authUser.userId || '',
+                        IsReimbursed: item.IsReimbursed || false,
+                        IsAccrued: item.IsAccrued || false
+                    })),
+                    ...(window.App.cost || [])
+                    .filter(item => {
+                        const chargeType = item.ChargeType || (item.IsManual ? 'Manual' : 'Contract');
+                        console.log("Cost charge:", {
+                            ...item,
+                            ChargeType: chargeType
+                        });
+                        return !item.IsManual; // Collect non-manual charges
+                    })
+                    .map(item => ({
+                        Action: 'Add',
+                        ChargeID: item.Id || null,
+                        FitShipmentID: window.App.shipmentId,
+                        PartyCode: item.PartyCode ||
+                            null, // Use PartyCode directly, avoid fallback to PartyName
+                        RevenueOrCost: 'Cost',
+                        ChargeType: 'Contract',
+                        ChargeCode: item.ChargeCode || item.ChargeName || '',
+                        Quantity: parseFloat(item.Quantity) || 0,
+                        Rate: parseFloat(item.EstChargeRate) || 0,
+                        AmtInChgCurr: parseFloat(item.EstChargeAmount) || 0,
+                        AmtInBaseCurr: parseFloat(item.BaseAmount) || parseFloat(item.AmtInBaseCurr) ||
+                            0,
+                        ExChangeRate: parseFloat(item.BaseExchRate) || 1,
+                        ChgCurr: item.ChgCurr || (item.EstChargeCurrencyId ===
+                            '28F69677-E4F1-44A2-89E4-E8698433750E' ? 'KES' : 'USD'),
+                        BasedOnCode: item.BasedOnCode || (item.BasedOnId ===
+                            'C2D05D30-2375-4B86-976E-E5A5845CD70F' ? 'Chargeable' : item
+                            .BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ? 'Fixed' : ''),
+                        BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KG' : ''),
+                        ChargeRemark: item.Remarks || '',
+                        UserID: window.App.authUser.userId || '',
+                        IsReimbursed: item.IsReimbursed || false,
+                        IsAccrued: item.IsAccrued || false
+                    }))
+                ];
+
+                console.log("➡️ Contract charges collected:", charges);
+                console.log("Charge codes and PartyCodes:", charges.map(c => ({
+                    ChargeCode: c.ChargeCode,
+                    PartyCode: c.PartyCode
+                })));
+
+                return charges;
+            }
+
+            $('#saveAllCharges').on('click', function() {
+                console.log("💾 Save All Charges button clicked");
+
+                const charges = collectAllCharges();
+
+                if (charges.length === 0) {
+                    console.warn("⚠️ No charges found to save.");
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No Charges',
+                        text: 'There are no charges to save.',
+                    });
+                    return;
+                }
+
+                console.log(`🚀 Sending ${charges.length} charges to API...`);
+
+                // Send each charge to the API
+                const savePromises = charges.map((charge, i) => {
+                    console.log(`➡️ Sending charge ${i + 1}:`, charge);
+                    return $.ajax({
+                        url: '/api/add-manual-charge',
+                        method: 'POST',
+                        data: JSON.stringify(charge),
+                        contentType: 'application/json',
+                        headers: {
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        }
+                    }).then(res => {
+                        console.log(`✅ Response for charge ${i + 1}:`, res);
+                        return res;
+                    }).catch(err => {
+                        console.error(`❌ Error for charge ${i + 1}:`, err);
+                        throw err;
+                    });
+                });
+
+                // Execute all AJAX requests and handle responses
+                Promise.all(savePromises)
+                    .then(responses => {
+                        console.log("📥 All API responses:", responses);
+
+                        const success = responses.every(res => res.Status === 'Success');
+                        if (success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: 'All charges saved successfully!',
+                            }).then(() => {
+                                console.log("🔄 Refreshing UI...");
+                                // Check if revenueTable and costTable are DataTables
+                                if ($.fn.DataTable.isDataTable('#revenueTable') && $.fn
+                                    .DataTable.isDataTable('#costTable')) {
+                                    console.log("Reloading DataTables...");
+                                    $('#revenueTable').DataTable().ajax.reload();
+                                    $('#costTable').DataTable().ajax.reload();
+                                } else {
+                                    console.log("Reloading page for static tables...");
+                                    window.location
+                                        .reload(); // Fallback to page reload for static tables
+                                }
+                            });
+                        } else {
+                            const errors = responses
+                                .filter(res => res.Status !== 'Success')
+                                .map(res => res.Remark)
+                                .join('; ');
+                            console.error("⚠️ Some charges failed:", errors);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Some charges failed to save: ' + errors,
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error("🔥 Fatal error while saving charges:", error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred while saving charges: ' + (error
+                                .responseJSON?.Remark || error.statusText),
+                        });
+                    });
+            });
+
+
             // Billing function (from original code, adapted to use window.App.revenue/cost)
             function bill(id) {
                 return $.ajax({
@@ -2561,7 +3074,6 @@
                     async: true
                 });
             }
-
 
             // Toggle processing UI
             function toggleProcessing(status) {

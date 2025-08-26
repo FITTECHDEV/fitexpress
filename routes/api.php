@@ -63,6 +63,7 @@ Route::get('/currencies', [SCMController::class, 'getCurrencyOptions']);
 Route::get('/currencies', [SCMController::class, 'getCurrencies']);
 Route::get('/exchange-rate', [SCMController::class, 'getExchangeRate']);
 Route::post('/add-manual-charge', [SCMController::class, 'addManualCharge'])->name('addManualCharge');
+Route::post('/saveShipmentInfo', [SCMController::class, 'saveShipmentInfo'])->name('api.saveShipmentInfo');
 
 
 

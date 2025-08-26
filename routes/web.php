@@ -152,7 +152,6 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
     if ($chargeID == null) {
         return false;
     }
-    // push  charges
     $charge_results = DB::select(
         'SET NOCOUNT ON;
         Declare
@@ -166,7 +165,12 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
         Select @Status as Status, @Remark as Remark',
         [$chargeID]
     );
-    // dd($charge_results);
+
+    Log::info('Stored Procedure Output', [
+        'Status' => $charge_results[0]->Status,
+        'Remark' => $charge_results[0]->Remark
+    ]);
+
     if ($charge_results[0]->Status != 'Failed') {
         Log::notice($chargeID . " Charges Pushed " . $charge_results[0]->Remark);
         Alert::success('Add Charges', $charge_results[0]->Remark)->persistent(true, false);
@@ -174,6 +178,7 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
         Log::warning($chargeID . " Charges Not Pushed " . $charge_results[0]->Remark);
         Alert::warning('Add Charges', $charge_results[0]->Remark)->persistent(true, false);
     }
+
     FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $chargeID)
         ->update([
             "AddChargeRespond" => $charge_results[0]->Remark,
@@ -181,6 +186,10 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
             "LastModifiedBy" => Auth::user()->full_name,
             "LastModifiedOn" => Carbon::now(),
         ]);
+
+    Log::info('Database Updated', [
+        'AddChargeRespond' => FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $chargeID)->value('AddChargeRespond')
+    ]);
 
     return redirect()->back();
 })->name('push-charges')->middleware(['auth', 'signed']);

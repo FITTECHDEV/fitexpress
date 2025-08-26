@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class SCMPushXML extends Command
 {
-    protected $signature = 'SCM:PushXMLDiabled {booking_info?}';
+    protected $signature = 'SCM:PushXML {booking_info?}';
     protected $description = 'Push XML Requests To SCM (Create Booking), Push Charges, and Documents';
 
     public function __construct()
@@ -61,50 +61,50 @@ class SCMPushXML extends Command
             Log::channel('scm')->notice('No Data for pushing to SCM');
             return false;
         }
-        Log::channel('scm')->info('SCM Push XML Ended.');
+        Log::channel('scm')->info('SCM Push XML Ended123.');
         return true;
     }
 
-    private function generateToken()
-    {
-        $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' : 'https://hhtuat.freightintime.com/token';
-        $username = env('SCM_USERNAME', 'fitexpress');
-        $password = env('SCM_PASSWORD', 'Forwarder@8082UAT');
+    // private function generateToken()
+    // {
+    //     $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' : 'https://hhtuat.freightintime.com/token';
+    //     $username = env('SCM_USERNAME', 'fitexpress');
+    //     $password = env('SCM_PASSWORD', 'Forwarder@8082UAT');
 
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => $scm_url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => "grant_type=password&username=$username&password=$password",
-            CURLOPT_HTTPHEADER => array('Content-Type: application/x-www-form-urlencoded'),
-        ));
+    //     $curl = curl_init();
+    //     curl_setopt_array($curl, array(
+    //         CURLOPT_URL => $scm_url,
+    //         CURLOPT_RETURNTRANSFER => true,
+    //         CURLOPT_ENCODING => '',
+    //         CURLOPT_MAXREDIRS => 10,
+    //         CURLOPT_TIMEOUT => 0,
+    //         CURLOPT_FOLLOWLOCATION => true,
+    //         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+    //         CURLOPT_CUSTOMREQUEST => 'POST',
+    //         CURLOPT_POSTFIELDS => "grant_type=password&username=$username&password=$password",
+    //         CURLOPT_HTTPHEADER => array('Content-Type: application/x-www-form-urlencoded'),
+    //     ));
 
-        $response = curl_exec($curl);
-        $error_msg = curl_error($curl);
-        curl_close($curl);
+    //     $response = curl_exec($curl);
+    //     $error_msg = curl_error($curl);
+    //     curl_close($curl);
 
-        if ($error_msg) {
-            Log::channel('scm')->error('SCM Token Fetch Failed', ['curl_error' => $error_msg]);
-            return ['status' => false, 'data' => $error_msg];
-        }
+    //     if ($error_msg) {
+    //         Log::channel('scm')->error('SCM Token Fetch Failed', ['curl_error' => $error_msg]);
+    //         return ['status' => false, 'data' => $error_msg];
+    //     }
 
-        $responseObj = json_decode($response);
-        if (json_last_error() !== JSON_ERROR_NONE || !isset($responseObj->access_token)) {
-            Log::channel('scm')->error('SCM Token Fetch Failed', [
-                'curl_response' => $response,
-                'json_error' => json_last_error_msg()
-            ]);
-            return ['status' => false, 'data' => 'Failed to retrieve access_token'];
-        }
+    //     $responseObj = json_decode($response);
+    //     if (json_last_error() !== JSON_ERROR_NONE || !isset($responseObj->access_token)) {
+    //         Log::channel('scm')->error('SCM Token Fetch Failed', [
+    //             'curl_response' => $response,
+    //             'json_error' => json_last_error_msg()
+    //         ]);
+    //         return ['status' => false, 'data' => 'Failed to retrieve access_token'];
+    //     }
 
-        return ['status' => true, 'data' => $responseObj->access_token];
-    }
+    //     return ['status' => true, 'data' => $responseObj->access_token];
+    // }
 
     private function generateAndPushXML($booking_shipment)
     {

@@ -1026,7 +1026,7 @@
 
                                     @can('view-shipment-attachments')
                                         <tr>
-                                            <th class="mb-0">Attachment(s) <br>
+                                            <th class="mb-0">Attachmentttttt(s) <br>
                                                 {{-- <small class="muted">
                                             <a class="addAttachment" type="" style="">
                                                 <i class="fldemo fa fa-md fa-plus"></i> Add Attachment

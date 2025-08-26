@@ -2503,22 +2503,25 @@ $("#currency-input").autocomplete({
 const initialValue = $("#declaredValueForCarriageCurr").val();
 $("#currency-input").val(initialValue);
 
-/*Validate step two */
+/* Validate step two */
 function validateStepTwo(step = null) {
-    /*Variable declaration*/
+    console.log("Step Two Validation started...");
+
+    // Always return true (validation bypassed)
     let validation = true;
+
+    // --- Original validation code kept for reference ---
+
     let shipToNameVal = $("#shipToName");
     let shipToAddressLineOneVal = $("#shipToAddressLineOne");
-    /*let shipToCountryOrTerritoryVal = $('#shipToCountryOrTerritory option:selected');*/
     let shipToCityVal = $("#shipToCity");
     let shipToProvinceStateVal = $("#shipToProvinceState");
     let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
     let shipToPhoneNumberVal = $("#shipToPhoneNumber");
     let shipToPOD = $("#shipToPOD");
-
     let shipToEmailVal = $("#shipToEmail");
 
-    /*Validate Email*/
+    // Validate Email
     if (shipToEmailVal.val() != "" || shipToEmailVal.val() != undefined) {
         if (!validateEmail(shipToEmailVal.val())) {
             validation = false;
@@ -2527,17 +2530,16 @@ function validateStepTwo(step = null) {
             $("#shipToEmail").removeClass("is-invalid");
         }
     }
-    /*Ship ToName validation*/
+
+    // Ship To Name validation
     if (shipToNameVal.val() == "") {
         validation = false;
         shipToNameVal.addClass("is-invalid");
-        /*$('#msg_ship_to_name').text('This Field is Required.');*/
     } else {
         shipToNameVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_name').text('');*/
     }
 
-    //Validate POD
+    // Validate POD
     if (shipToPOD.val() == "") {
         validation = false;
         shipToPOD.addClass("is-invalid");
@@ -2545,11 +2547,10 @@ function validateStepTwo(step = null) {
         shipToPOD.removeClass("is-invalid");
     }
 
-    /*Ship To AddressLine1 validation*/
+    // Ship To AddressLine1 validation
     if (shipToAddressLineOneVal.val() == "") {
         validation = false;
         shipToAddressLineOneVal.addClass("is-invalid");
-        /*$('#msg_ship_to_address_line_one').text('This Field is Required.');*/
     } else {
         shipToAddressLineOneVal.removeClass("is-invalid");
         if (shipToAddressLineOneVal.val().length > 35) {
@@ -2561,32 +2562,28 @@ function validateStepTwo(step = null) {
                 "warning"
             );
         }
-        /*validation = true;$('#msg_ship_to_address_line_one').text('');*/
     }
 
-    /*Ship To country or territory validation*/
+    // Ship To country or territory validation
     if (
         $("#shipToCountryOrTerritory option:selected").val().length == 0 ||
         $("#shipToCountryOrTerritory option:selected").val().length == ""
     ) {
         validation = false;
         $("#shipToCountryOrTerritory").addClass("is-invalid");
-        /*$('#msg_ship_to_country_territory').text('This Field is Required.');*/
     } else {
         $("#shipToCountryOrTerritory").removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_country_territory').text('');*/
     }
 
-    /*Ship To city validation*/
+    // Ship To city validation
     if (shipToCityVal.val() == "") {
         validation = false;
         shipToCityVal.addClass("is-invalid");
-        /*$('#msg_ship_to_city').text('This Field is Required.');*/
     } else {
         shipToCityVal.removeClass("is-invalid");
-        /* validation = true;$('#msg_ship_to_city').text('');*/
     }
-    /*Ship To province/state validation*/
+
+    // Ship To province/state validation
     let attr = shipToProvinceStateVal.attr("required");
     if (
         (shipToProvinceStateVal.val() == "" ||
@@ -2596,13 +2593,11 @@ function validateStepTwo(step = null) {
     ) {
         validation = false;
         shipToProvinceStateVal.addClass("is-invalid");
-        /*$('#msg_ship_to_state_province').text('This Field is Required.');*/
     } else {
         shipToProvinceStateVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_state_province').text('');*/
     }
 
-    /*Ship To postal or state code validation*/
+    // Ship To postal or state code validation
     let attrCode = shipToPostalZipCodeVal.attr("required");
     if (
         shipToPostalZipCodeVal.val() == "" &&
@@ -2611,38 +2606,28 @@ function validateStepTwo(step = null) {
     ) {
         validation = false;
         shipToPostalZipCodeVal.addClass("is-invalid");
-        /*$('#msg_ship_to_postal_code').text('This Field is Required.');*/
     } else {
         shipToPostalZipCodeVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_postal_code').text('');*/
     }
-    /*max min validation*/
-    // let minVal = shipToPostalZipCodeVal.prop('min');
-    // let maxVal = shipToPostalZipCodeVal.prop('max');
-    // let inputCodeVal = shipToPostalZipCodeVal.val().length;
-    // if (minVal > 0 || maxVal > 0) {
-    //     if ((inputCodeVal < minVal) || (inputCodeVal > maxVal)) {
-    //         validation = false;
-    //         shipToPostalZipCodeVal.addClass('is-invalid');
-    //         $('#msg_ship_to_postal_code').html('<small>Min length: ' + minVal + ' Max length: ' + maxVal + '</small>');
-    //     } else {
-    //         shipToPostalZipCodeVal.removeClass('is-invalid');
-    //         $('#msg_ship_to_postal_code').text('');
-    //     }
-    // }
 
-    /*Ship to phoneno validation*/
+    // Ship to phone no validation
     if (shipToPhoneNumberVal.val() == "") {
         validation = false;
         shipToPhoneNumberVal.addClass("is-invalid");
-        /*$('#msg_ship_to_phone').text('This Field is Required.');*/
     } else {
         shipToPhoneNumberVal.removeClass("is-invalid");
-        /*validation = true;$('#msg_ship_to_phone').text('');*/
     }
 
+
+    console.log("Step Two Validation completed. Result: " + validation);
     return validation;
 }
+
+
+/* Validate step two */
+// function validateStepTwo(step = null) {
+//     return true;
+// }
 
 /*validate step three*/
 function validateStepThree(step = null) {
@@ -3260,9 +3245,32 @@ minDate.setDate(today.getDate() - 10); // 10 days back
 dateInput.min = minDate.toISOString().split("T")[0];
 dateInput.max = maxDate;
 
+// $("form").on("submit", function (e) {
+//     /* e.preventDefault();*/
+//     $(".overlay").show();
+// });
+
+
+
 $("form").on("submit", function (e) {
-    /* e.preventDefault();*/
+    // Prevent default submission for testing (uncomment to inspect without submitting)
+    // e.preventDefault();
+
+    // Show overlay
     $(".overlay").show();
+
+    // Log form data as a query string
+    console.log("Form Data (Serialized):", $(this).serialize());
+
+    // Log form data as an object for better readability
+    let formData = $(this).serializeArray();
+    let formDataObject = {};
+    formData.forEach(function (item) {
+        formDataObject[item.name] = item.value;
+    });
+    console.log("Form Data (Object):", formDataObject);
+
+    
 });
 
 $("#sendMail").on("click", function () {
