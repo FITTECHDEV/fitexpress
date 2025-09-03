@@ -3,127 +3,135 @@
 @section('title', 'Dashboard')
 
 @section('styles')
+
     <style>
         /* General Dashboard Styling */
-        .transparent {
-            background: transparent !important;
-        }
+.transparent {
+    background: transparent;
+}
 
-        .card {
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+.card {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s; /* Only transition box-shadow */
+}
 
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
+.card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Removed transform to prevent blinking */
+}
 
-        .card-body {
-            padding: 1.5rem;
-        }
 
-        .fs-30 {
-            font-size: 1.75rem;
-            font-weight: bold;
-        }
 
-        .badge-secondary {
-            background-color: #6c757d;
-            color: white;
-            padding: 0.4rem 0.8rem;
-            border-radius: 10px;
-            font-size: 0.85rem;
-        }
+.card-body {
+    padding: 1.5rem;
+}
 
-        /* Status Icons */
-        .status-icon {
-            margin-right: 0.5rem;
-            font-size: 1.2rem;
-            vertical-align: middle;
-        }
+.fs-30 {
+    font-size: 1.75rem;
+    font-weight: bold;
+}
 
-        /* Table Styling */
-        #shipmentTable {
-            font-size: 0.9rem;
-            border-collapse: separate;
-            border-spacing: 0;
-        }
+.badge-secondary {
+    background-color: #6c757d;
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+}
 
-        #shipmentTable th,
-        #shipmentTable td {
-            white-space: nowrap;
-            padding: 0.75rem;
-            vertical-align: middle;
-        }
+/* Status Icons */
+.status-icon {
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+    vertical-align: middle;
+}
 
-        #shipmentTable th {
-            background-color: #f8f9fa;
-            font-weight: 600;
-            color: #343a40;
-        }
+/* Table Styling */
+#shipmentTable {
+    font-size: 0.9rem;
+    border-collapse: separate;
+    border-spacing: 0;
+}
 
-        #shipmentTable tbody tr:hover {
-            background-color: #35597e;
-            transform: translateY(-1px);
-        }
+#shipmentTable th,
+#shipmentTable td {
+    white-space: nowrap;
+    padding: 0.75rem;
+    vertical-align: middle;
+}
 
-        /* Status Badges */
-        .status-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+#shipmentTable th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #343a40;
+}
 
-        .status-badge:hover {
-            transform: scale(1.05);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-        }
+#shipmentTable tbody tr:hover {
+    background-color: #35597e;
+    transform: translateY(-1px);
+}
 
-        .status-pending {
-            background-color: #fff3cd;
-            color: #856404;
-        }
+/* Status Badges */
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
 
-        .status-submitted {
-            background-color: #d1ecf1;
-            color: #0c5460;
-        }
+.status-badge:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
 
-        .status-delivered {
-            background-color: #d4edda;
-            color: #155724;
-        }
+.status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
 
-        .status-pending-cancel {
-            background-color: #e2e3e5;
-            color: #383d41;
-        }
+.status-submitted {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
 
-        .status-cancelled {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
+.status-delivered {
+    background-color: #d4edda;
+    color: #155724;
+}
 
-        /* Error Alert */
-        .alert-container {
-            margin-bottom: 1.5rem;
-        }
+.status-pending-cancel {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
 
-        .alert {
-            border-radius: 8px;
-        }
+.status-cancelled {
+    background-color: #f8d7da;
+    color: #721c24;
+}
 
-     /* Modal Styling */
+/* Error Alert */
+.alert-container {
+    margin-bottom: 1.5rem;
+}
+
+.alert {
+    border-radius: 8px;
+}
+
+/* Modal Styling */
 .modal-lg {
-    max-width: 80% !important;
+    max-width: 80%;
+}
+
+.modal {
+    z-index: 1055;
 }
 
 .modal-content {
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    transform: translateZ(0); /* Optional: Force GPU acceleration */
 }
 
 .modal-header {
@@ -136,159 +144,159 @@
     line-height: 1.6;
 }
 
-/* Backdrop fully opaque to prevent background flicker */
 .modal-backdrop {
-    background-color: rgba(0, 0, 0, 0.85) !important;
+    z-index: 1050;
+    background-color: rgba(0, 0, 0, 0.85);
+    transition: opacity 0.3s linear;
 }
 
-/* Prevent background hover effects while modal is open */
-body.modal-open > *:not(.modal) {
-    pointer-events: none !important;
+/* Loading Spinner */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1050;
+    display: none;
+    justify-content: center;
+    align-items: center;
 }
 
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
 
-
-        /* Loading Spinner */
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1050;
-            display: none;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* DataTables Controls Styling */
-        .dataTables_length,
-        .dt-buttons {
-            display: inline-flex;
-            align-items: center;
-            margin-right: 1rem;
-        }
-
-        .dt-buttons {
-            margin-bottom: 0 !important;
-        }
-
-        .dataTables_length label {
-            margin-bottom: 0;
-            font-weight: 500;
-        }
-
-        .dataTables_length select {
-            margin-left: 0.5rem;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            font-size: 0.9rem;
-        }
-
-        .dt-button {
-            background-color: #007bff;
-            color: white;
-            border-radius: 4px;
-            padding: 0.4rem 0.75rem;
-            font-size: 0.9rem;
-            margin-right: 0.5rem;
-            border: none;
-            cursor: pointer;
-        }
-
-        .dt-button:hover {
-            background-color: #0056b3;
-        }
-
-        /* Retain Second Dashboard's Button Styling */
-        .btn-secondary {
-            color: #212529;
-            background-color: #f5f6f724;
-            border: 0;
-        }
-
-        .btn-secondary:hover {
-            background-color: #f5f6f724;
-        }
-
-        .btn-secondary a {
-            text-decoration: none;
-        }
-
-
-
-        /* Responsive Adjustments */
-        @media (max-width: 768px) {
-            .card {
-                margin-bottom: 1.5rem;
-            }
-
-            .fs-30 {
-                font-size: 1.5rem;
-            }
-
-            #shipmentTable {
-                font-size: 0.8rem;
-            }
-
-            #shipmentTable th,
-            #shipmentTable td {
-                padding: 0.5rem;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .card-body {
-                padding: 1rem;
-            }
-
-            .fs-30 {
-                font-size: 1.25rem;
-            }
-
-            .status-badge {
-                font-size: 0.75rem;
-                padding: 0.4rem 0.8rem;
-            }
-        }
-          @media (max-width: 768px) {
-        .card { margin-bottom: 1.5rem; }
-        .fs-30 { font-size: 1.5rem; }
-        #dashboardTable { font-size: 0.8rem; }
-        #dashboardTable th,
-        #dashboardTable td { padding: 0.5rem; }
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
     }
-
-    @media (max-width: 576px) {
-        .card-body { padding: 1rem; }
-        .fs-30 { font-size: 1.25rem; }
-        .status-badge {
-            font-size: 0.75rem;
-            padding: 0.4rem 0.8rem;
-        }
+    100% {
+        transform: rotate(360deg);
     }
+}
+
+/* DataTables Controls Styling */
+.dataTables_length,
+.dt-buttons {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 1rem;
+}
+
+.dt-buttons {
+    margin-bottom: 0;
+}
+
+.dataTables_length label {
+    margin-bottom: 0;
+    font-weight: 500;
+}
+
+.dataTables_length select {
+    margin-left: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+}
+
+.dt-button {
+    background-color: #007bff;
+    color: white;
+    border-radius: 4px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.9rem;
+    margin-right: 0.5rem;
+    border: none;
+    cursor: pointer;
+}
+
+.dt-button:hover {
+    background-color: #0056b3;
+}
+
+/* Retain Second Dashboard's Button Styling */
+.btn-secondary {
+    color: #212529;
+    background-color: #f5f6f724;
+    border: 0;
+}
+
+.btn-secondary:hover {
+    background-color: #f5f6f724;
+}
+
+.btn-secondary a {
+    text-decoration: none;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 1.5rem;
+    }
+    .fs-30 {
+        font-size: 1.5rem;
+    }
+    #shipmentTable {
+        font-size: 0.8rem;
+    }
+    #shipmentTable th,
+    #shipmentTable td {
+        padding: 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-body {
+        padding: 1rem;
+    }
+    .fs-30 {
+        font-size: 1.25rem;
+    }
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 1.5rem;
+    }
+    .fs-30 {
+        font-size: 1.5rem;
+    }
+    #dashboardTable {
+        font-size: 0.8rem;
+    }
+    #dashboardTable th,
+    #dashboardTable td {
+        padding: 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-body {
+        padding: 1rem;
+    }
+    .fs-30 {
+        font-size: 1.25rem;
+    }
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+}
     </style>
+
 @endsection
 
 @section('content')

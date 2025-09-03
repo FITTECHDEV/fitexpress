@@ -1117,29 +1117,29 @@ $("#smartwizard").on(
             }
         }
         // SHIP-TO VALIDATION
-        if (currentStepIndex == 1 && stepDirection === "forward") {
-            let validStepTwo = validateStepTwo();
-            if (!validStepTwo) {
-                return false;
-            }
-            //     else {
-            //         /**TODO: only check surcharge for export*/
-            //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
-            //         // $('#smartwizard').smartWizard("loader", "show");
-            //         // console.log("status " + getStatus());
-            //         /* Address validation ARAMEX*/
-            //         return validateAramexAddress(function (params) {
-            //             if (!params) {
-            //                 return false;
-            //             } else {
-            //                 e.preventDefault();
-            //                 e.stopPropagation();
-            //                 $('.save').removeClass('d-none');
-            //                 $('#smartwizard').smartWizard("goToStep", 2, true);
-            //             }
-            //         });
-            //     }
-        }
+        // if (currentStepIndex == 1 && stepDirection === "forward") {
+        //     let validStepTwo = validateStepTwo();
+        //     if (!validStepTwo) {
+        //         return false;
+        //     }
+        //     //     else {
+        //     //         /**TODO: only check surcharge for export*/
+        //     //         /* surchargeCheck($('#shipToCountryOrTerritory option:selected').attr('code'), $('#shipToPostalZipCode').val()); */
+        //     //         // $('#smartwizard').smartWizard("loader", "show");
+        //     //         // console.log("status " + getStatus());
+        //     //         /* Address validation ARAMEX*/
+        //     //         return validateAramexAddress(function (params) {
+        //     //             if (!params) {
+        //     //                 return false;
+        //     //             } else {
+        //     //                 e.preventDefault();
+        //     //                 e.stopPropagation();
+        //     //                 $('.save').removeClass('d-none');
+        //     //                 $('#smartwizard').smartWizard("goToStep", 2, true);
+        //     //             }
+        //     //         });
+        //     //     }
+        // }
 
         // SHOW THE COMPLETE BUTTON
         $(".complete").addClass("d-none");
@@ -2504,124 +2504,124 @@ const initialValue = $("#declaredValueForCarriageCurr").val();
 $("#currency-input").val(initialValue);
 
 /* Validate step two */
-function validateStepTwo(step = null) {
-    console.log("Step Two Validation started...");
+// function validateStepTwo(step = null) {
+//     console.log("Step Two Validation started...");
 
-    // Always return true (validation bypassed)
-    let validation = true;
+//     // Always return true (validation bypassed)
+//     let validation = true;
 
-    // --- Original validation code kept for reference ---
+//     // --- Original validation code kept for reference ---
 
-    let shipToNameVal = $("#shipToName");
-    let shipToAddressLineOneVal = $("#shipToAddressLineOne");
-    let shipToCityVal = $("#shipToCity");
-    let shipToProvinceStateVal = $("#shipToProvinceState");
-    let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
-    let shipToPhoneNumberVal = $("#shipToPhoneNumber");
-    let shipToPOD = $("#shipToPOD");
-    let shipToEmailVal = $("#shipToEmail");
+//     let shipToNameVal = $("#shipToName");
+//     let shipToAddressLineOneVal = $("#shipToAddressLineOne");
+//     let shipToCityVal = $("#shipToCity");
+//     let shipToProvinceStateVal = $("#shipToProvinceState");
+//     let shipToPostalZipCodeVal = $("#shipToPostalZipCode");
+//     let shipToPhoneNumberVal = $("#shipToPhoneNumber");
+//     let shipToPOD = $("#shipToPOD");
+//     let shipToEmailVal = $("#shipToEmail");
 
-    // Validate Email
-    if (shipToEmailVal.val() != "" || shipToEmailVal.val() != undefined) {
-        if (!validateEmail(shipToEmailVal.val())) {
-            validation = false;
-            $("#shipToEmail").addClass("is-invalid");
-        } else {
-            $("#shipToEmail").removeClass("is-invalid");
-        }
-    }
+//     // Validate Email
+//     if (shipToEmailVal.val() != "" || shipToEmailVal.val() != undefined) {
+//         if (!validateEmail(shipToEmailVal.val())) {
+//             validation = false;
+//             $("#shipToEmail").addClass("is-invalid");
+//         } else {
+//             $("#shipToEmail").removeClass("is-invalid");
+//         }
+//     }
 
-    // Ship To Name validation
-    if (shipToNameVal.val() == "") {
-        validation = false;
-        shipToNameVal.addClass("is-invalid");
-    } else {
-        shipToNameVal.removeClass("is-invalid");
-    }
+//     // Ship To Name validation
+//     if (shipToNameVal.val() == "") {
+//         validation = false;
+//         shipToNameVal.addClass("is-invalid");
+//     } else {
+//         shipToNameVal.removeClass("is-invalid");
+//     }
 
-    // Validate POD
-    if (shipToPOD.val() == "") {
-        validation = false;
-        shipToPOD.addClass("is-invalid");
-    } else {
-        shipToPOD.removeClass("is-invalid");
-    }
+//     // Validate POD
+//     if (shipToPOD.val() == "") {
+//         validation = false;
+//         shipToPOD.addClass("is-invalid");
+//     } else {
+//         shipToPOD.removeClass("is-invalid");
+//     }
 
-    // Ship To AddressLine1 validation
-    if (shipToAddressLineOneVal.val() == "") {
-        validation = false;
-        shipToAddressLineOneVal.addClass("is-invalid");
-    } else {
-        shipToAddressLineOneVal.removeClass("is-invalid");
-        if (shipToAddressLineOneVal.val().length > 35) {
-            validation = false;
-            shipToAddressLineOneVal.addClass("is-invalid");
-            notice(
-                "Alert",
-                "Ship To Address Should not be more than 35 characters.",
-                "warning"
-            );
-        }
-    }
+//     // Ship To AddressLine1 validation
+//     if (shipToAddressLineOneVal.val() == "") {
+//         validation = false;
+//         shipToAddressLineOneVal.addClass("is-invalid");
+//     } else {
+//         shipToAddressLineOneVal.removeClass("is-invalid");
+//         if (shipToAddressLineOneVal.val().length > 35) {
+//             validation = false;
+//             shipToAddressLineOneVal.addClass("is-invalid");
+//             notice(
+//                 "Alert",
+//                 "Ship To Address Should not be more than 35 characters.",
+//                 "warning"
+//             );
+//         }
+//     }
 
-    // Ship To country or territory validation
-    if (
-        $("#shipToCountryOrTerritory option:selected").val().length == 0 ||
-        $("#shipToCountryOrTerritory option:selected").val().length == ""
-    ) {
-        validation = false;
-        $("#shipToCountryOrTerritory").addClass("is-invalid");
-    } else {
-        $("#shipToCountryOrTerritory").removeClass("is-invalid");
-    }
+//     // Ship To country or territory validation
+//     if (
+//         $("#shipToCountryOrTerritory option:selected").val().length == 0 ||
+//         $("#shipToCountryOrTerritory option:selected").val().length == ""
+//     ) {
+//         validation = false;
+//         $("#shipToCountryOrTerritory").addClass("is-invalid");
+//     } else {
+//         $("#shipToCountryOrTerritory").removeClass("is-invalid");
+//     }
 
-    // Ship To city validation
-    if (shipToCityVal.val() == "") {
-        validation = false;
-        shipToCityVal.addClass("is-invalid");
-    } else {
-        shipToCityVal.removeClass("is-invalid");
-    }
+//     // Ship To city validation
+//     if (shipToCityVal.val() == "") {
+//         validation = false;
+//         shipToCityVal.addClass("is-invalid");
+//     } else {
+//         shipToCityVal.removeClass("is-invalid");
+//     }
 
-    // Ship To province/state validation
-    let attr = shipToProvinceStateVal.attr("required");
-    if (
-        (shipToProvinceStateVal.val() == "" ||
-            shipToProvinceStateVal.val() == null) &&
-        typeof attr !== "undefined" &&
-        attr !== false
-    ) {
-        validation = false;
-        shipToProvinceStateVal.addClass("is-invalid");
-    } else {
-        shipToProvinceStateVal.removeClass("is-invalid");
-    }
+//     // Ship To province/state validation
+//     let attr = shipToProvinceStateVal.attr("required");
+//     if (
+//         (shipToProvinceStateVal.val() == "" ||
+//             shipToProvinceStateVal.val() == null) &&
+//         typeof attr !== "undefined" &&
+//         attr !== false
+//     ) {
+//         validation = false;
+//         shipToProvinceStateVal.addClass("is-invalid");
+//     } else {
+//         shipToProvinceStateVal.removeClass("is-invalid");
+//     }
 
-    // Ship To postal or state code validation
-    let attrCode = shipToPostalZipCodeVal.attr("required");
-    if (
-        shipToPostalZipCodeVal.val() == "" &&
-        typeof attr !== "undefined" &&
-        attrCode !== false
-    ) {
-        validation = false;
-        shipToPostalZipCodeVal.addClass("is-invalid");
-    } else {
-        shipToPostalZipCodeVal.removeClass("is-invalid");
-    }
+//     // Ship To postal or state code validation
+//     let attrCode = shipToPostalZipCodeVal.attr("required");
+//     if (
+//         shipToPostalZipCodeVal.val() == "" &&
+//         typeof attr !== "undefined" &&
+//         attrCode !== false
+//     ) {
+//         validation = false;
+//         shipToPostalZipCodeVal.addClass("is-invalid");
+//     } else {
+//         shipToPostalZipCodeVal.removeClass("is-invalid");
+//     }
 
-    // Ship to phone no validation
-    if (shipToPhoneNumberVal.val() == "") {
-        validation = false;
-        shipToPhoneNumberVal.addClass("is-invalid");
-    } else {
-        shipToPhoneNumberVal.removeClass("is-invalid");
-    }
+//     // Ship to phone no validation
+//     if (shipToPhoneNumberVal.val() == "") {
+//         validation = false;
+//         shipToPhoneNumberVal.addClass("is-invalid");
+//     } else {
+//         shipToPhoneNumberVal.removeClass("is-invalid");
+//     }
 
 
-    console.log("Step Two Validation completed. Result: " + validation);
-    return validation;
-}
+//     console.log("Step Two Validation completed. Result: " + validation);
+//     return validation;
+// }
 
 
 /* Validate step two */
@@ -3270,7 +3270,7 @@ $("form").on("submit", function (e) {
     });
     console.log("Form Data (Object):", formDataObject);
 
-    
+
 });
 
 $("#sendMail").on("click", function () {

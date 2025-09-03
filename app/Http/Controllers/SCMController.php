@@ -1551,6 +1551,7 @@ public function bill($ship_id)
             ], 500);
         }
     }
+    
     public function save_update_cost_revenue($data, $type)
     {
 
@@ -1642,7 +1643,7 @@ public function bill($ship_id)
             ], 500);
         }
     }
-    
+
     public function getLegalEntities(Request $request)
     {
         try {

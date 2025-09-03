@@ -1315,22 +1315,22 @@ Route::get('shipment_test', function () {
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         }
     )->join(
-            'FIT_ExpressPartyDetails AS ST',
-            function ($shipToJoin) {
-                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-            }
-        )->join(
-            'FIT_ExpressPaymentDetails AS PD',
-            function ($paymentDetailsJoin) {
-                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-            }
-        )->join(
-            'FIT_ExpressProductDetails AS PRD',
-            function ($productDetailsJoin) {
-                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-            }
-        )
+        'FIT_ExpressPartyDetails AS ST',
+        function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        }
+    )->join(
+        'FIT_ExpressPaymentDetails AS PD',
+        function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        }
+    )->join(
+        'FIT_ExpressProductDetails AS PRD',
+        function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        }
+    )
         ->where('FIT_ExpressShipmentInfo.Id', $validated['shipmentID'])
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1530,7 +1530,7 @@ Route::get('shipment_test', function () {
                 'prepaid',
                 (object) array(
                     "AccountNumber" =>
-                        $account->userProfile->ShippingAccount
+                    $account->userProfile->ShippingAccount
                 )
             )
         );
@@ -1712,22 +1712,22 @@ Route::get('/localreceipt', function () {
             $shipFromJoin->where('SF.PartyType', '=', 'shipFrom');
         }
     )->join(
-            'FIT_ExpressPartyDetails AS ST',
-            function ($shipToJoin) {
-                $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
-                $shipToJoin->where('ST.PartyType', '=', 'shipTo');
-            }
-        )->join(
-            'FIT_ExpressPaymentDetails AS PD',
-            function ($paymentDetailsJoin) {
-                $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
-            }
-        )->join(
-            'FIT_ExpressProductDetails AS PRD',
-            function ($productDetailsJoin) {
-                $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
-            }
-        )
+        'FIT_ExpressPartyDetails AS ST',
+        function ($shipToJoin) {
+            $shipToJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'ST.ExpressShipmentInfoID');
+            $shipToJoin->where('ST.PartyType', '=', 'shipTo');
+        }
+    )->join(
+        'FIT_ExpressPaymentDetails AS PD',
+        function ($paymentDetailsJoin) {
+            $paymentDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PD.ExpressShipmentInfoID');
+        }
+    )->join(
+        'FIT_ExpressProductDetails AS PRD',
+        function ($productDetailsJoin) {
+            $productDetailsJoin->on('FIT_ExpressShipmentInfo.Id', '=', 'PRD.ExpressShipmentInfoID');
+        }
+    )
         ->where('FIT_ExpressShipmentInfo.Id', $shipmentID)
         ->whereNull('FIT_ExpressShipmentInfo.DeletedOn')
         ->where('FIT_ExpressShipmentInfo.IsDeleted', 0)
@@ -1898,7 +1898,7 @@ Route::get('/localreceipt', function () {
             <tr>
                 <td colspan="2"><b>Declared Value: </b>
                     ' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : 'KES ' .
-        number_format($shipment->DeclaredValue, 2) . '/-') .
+            number_format($shipment->DeclaredValue, 2) . '/-') .
         '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Is Insured (yes/no):</b>
                         ' . ($shipment->IsInsured ? "Yes" : "No") . '<input type="checkbox" name="box" value="1"
                             checked="' . ($shipment->IsInsured ? " checked" : "") . '" readonly="true" /> </td>

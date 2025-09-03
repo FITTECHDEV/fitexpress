@@ -20,62 +20,12 @@ class SCMIntegration extends Command
         parent::__construct();
     }
 
-    // public function handle()
-    // {
-    //     $this->info('SCM Push XML Started 123');
-
-    //     $shipmentId = $this->argument('shipment_id');
-
-    //     if ($shipmentId) {
-    //         // Fetch specific shipment
-    //         $pending_booking_shipments = DB::select('
-    //             SELECT FI.Id, FI.UPSShipmentNo, SD.FileRespondSend
-    //             FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)
-    //             INNER JOIN FIT_ExpressSubmissionDetails SD WITH (NOLOCK) ON SD.ExpressShipmentInfoID = FI.Id
-    //             WHERE FI.IsActive = 1
-    //             AND FI.IsDeleted = 0
-    //             AND FI.ShipmentStatus IN (\'Delivered\', \'Submitted\')
-    //             AND FI.ProcessingStatus = \'Processed\'
-    //             AND FI.SCMBookingID IS NULL
-    //             AND FI.Id = ?
-    //         ', [$shipmentId]);
-    //     } else {
-    //         // Fetch pending shipments with CreatedOn after 10 July 2024
-    //         $comparisonDate = '2024-08-10';
-    //         $pending_booking_shipments = DB::select('
-    //             SELECT FI.Id, FI.UPSShipmentNo, SD.FileRespondSend
-    //             FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)
-    //             INNER JOIN FIT_ExpressSubmissionDetails SD WITH (NOLOCK) ON SD.ExpressShipmentInfoID = FI.Id
-    //             WHERE FI.IsActive = 1
-    //             AND FI.IsDeleted = 0
-    //             AND FI.ShipmentStatus IN (\'Delivered\', \'Submitted\')
-    //             AND FI.ProcessingStatus = \'Processed\'
-    //             AND FI.SCMBookingID IS NULL
-    //             AND CAST(FI.CreatedOn AS DATE) > ?
-    //         ', [$comparisonDate]);
-    //     }
-
-    //     $this->info(count($pending_booking_shipments) . ' pending shipment(s) found.');
-    //     if (count($pending_booking_shipments) > 0) {
-    //         foreach ($pending_booking_shipments as $booking_shipment) {
-    //             $this->info($booking_shipment->Id);
-    //             $this->pushXMLToSCM($booking_shipment);
-    //         }
-    //     } else {
-    //         $this->error('No Data for pushing to SCM');
-    //         return 1; // Return non-zero to indicate failure
-    //     }
-    //     Log::info('SCM Push XML Ended345.');
-    //     return 0; // Return zero to indicate success
-    // }
-
     public function handle()
     {
         $this->info('⚡ Command started');
         Log::info('⚡ Command started');
 
         $startTime = microtime(true);
-        Log::info('SCM:Integration started123', ['timestamp' => now()->toDateTimeString()]);
 
         try {
             // Validate .env configuration
@@ -88,34 +38,149 @@ class SCMIntegration extends Command
                 }
             }
 
-            // Enable query logging
             DB::enableQueryLog();
 
-            // New query without the date filter and with additional fields
-            $pending_booking_shipments = DB::select("
-                SELECT Top 10 FI.Id, FI.UPSShipmentNo, SD.FileRespondSend, SD.SubmissionStatus
-                FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)
-                INNER JOIN FIT_ExpressSubmissionDetails SD WITH (NOLOCK)
-                    ON SD.ExpressShipmentInfoID = FI.Id
-                WHERE FI.IsActive = 1
-                AND FI.IsDeleted = 0
-                AND FI.ShipmentStatus IN ('Delivered', 'Submitted')
-                AND FI.ProcessingStatus = 'Processed'
-                AND FI.SCMBookingID IS NULL
-                AND SD.FileRespondSend IS NOT NULL
-                AND SD.FileRespondReceived IS NULL
-            ");
+            $shipmentId = $this->argument('shipment_id');
+            if ($shipmentId) {
+                $pending_booking_shipments = DB::select("
+                    SELECT FI.Id, FI.UPSShipmentNo, SD.FileRespondSend, SD.SubmissionStatus,
+                           FI.IsActive, FI.IsDeleted, FI.ShipmentStatus, FI.ProcessingStatus,
+                           FI.SCMBookingID, SD.FileRespondReceived
+                    FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)
+                    INNER JOIN FIT_ExpressSubmissionDetails SD WITH (NOLOCK)
+                        ON SD.ExpressShipmentInfoID = FI.Id
+                    WHERE FI.IsActive = 1
+                      AND FI.IsDeleted = 0
+                      AND FI.ShipmentStatus IN ('Delivered', 'Submitted')
+                      AND FI.ProcessingStatus = 'Processed'
+                      AND FI.SCMBookingID IS NULL
+                      AND SD.FileRespondReceived IS NULL
+                      AND FI.Id = ?
+                ", [$shipmentId]);
 
+                // Debug if no rows were returned
+                if (count($pending_booking_shipments) === 0) {
+                    $debugRow = DB::select("
+                        SELECT FI.Id, FI.UPSShipmentNo, FI.IsActive, FI.IsDeleted,
+                               FI.ShipmentStatus, FI.ProcessingStatus, FI.SCMBookingID,
+                               SD.FileRespondSend, SD.FileRespondReceived
+                        FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)
+                        LEFT JOIN FIT_ExpressSubmissionDetails SD WITH (NOLOCK)
+                            ON SD.ExpressShipmentInfoID = FI.Id
+                        WHERE FI.Id = ?
+                    ", [$shipmentId]);
+
+                    if ($debugRow) {
+                        $row = (array) $debugRow[0];
+
+                        $failedConditions = [];
+                        if ($row['IsActive'] != 1) $failedConditions[] = "IsActive != 1";
+                        if ($row['IsDeleted'] != 0) $failedConditions[] = "IsDeleted != 0";
+                        if (!in_array($row['ShipmentStatus'], ['Delivered', 'Submitted'])) $failedConditions[] = "ShipmentStatus not in (Delivered, Submitted)";
+                        if ($row['ProcessingStatus'] != 'Processed') $failedConditions[] = "ProcessingStatus != 'Processed'";
+                        if (!empty($row['SCMBookingID'])) $failedConditions[] = "SCMBookingID not null";
+                        if (!empty($row['FileRespondReceived'])) $failedConditions[] = "FileRespondReceived not null";
+
+                        Log::warning("Shipment {$shipmentId} did not meet pending conditions", [
+                            'row' => $row,
+                            'failed_conditions' => $failedConditions
+                        ]);
+
+                        $this->warn("Shipment {$shipmentId} found but excluded due to: " . implode(', ', $failedConditions));
+                    } else {
+                        $this->error("Shipment {$shipmentId} not found in FIT_ExpressShipmentInfo.");
+                    }
+                }
+            } else {
+                // Default: get TOP 10
+                $pending_booking_shipments = DB::select("
+                    SELECT TOP 10 FI.Id, FI.UPSShipmentNo, SD.FileRespondSend, SD.SubmissionStatus
+                    FROM FIT_ExpressShipmentInfo FI WITH (NOLOCK)
+                    INNER JOIN FIT_ExpressSubmissionDetails SD WITH (NOLOCK)
+                        ON SD.ExpressShipmentInfoID = FI.Id
+                    WHERE FI.IsActive = 1
+                      AND FI.IsDeleted = 0
+                      AND FI.ShipmentStatus IN ('Delivered', 'Submitted')
+                      AND FI.ProcessingStatus = 'Processed'
+                      AND FI.SCMBookingID IS NULL
+                      AND SD.FileRespondReceived IS NULL
+                ");
+            }
+
+            $this->info('Processing ' . count($pending_booking_shipments) . ' shipment(s)...');
             Log::info('Fetched pending shipments', [
                 'count' => count($pending_booking_shipments),
                 'shipment_ids' => array_column($pending_booking_shipments, 'Id'),
                 'queries' => DB::getQueryLog(),
             ]);
 
-            $this->info('Processing ' . count($pending_booking_shipments) . ' pending shipments...');
-
             foreach ($pending_booking_shipments as $booking_shipment) {
                 $this->info('Processing shipment ID: ' . $booking_shipment->Id);
+
+                // Check if FileRespondSend is null and generate XML if needed
+                if (is_null($booking_shipment->FileRespondSend)) {
+                    $this->info("FileRespondSend is null for shipment ID: {$booking_shipment->Id}. Generating XML via stored procedure.");
+
+                    // Execute the stored procedure to generate XML
+                    $sp_results = DB::select(
+                        "SET NOCOUNT ON;
+                        DECLARE @Status AS VARCHAR(15),
+                                @Remark AS VARCHAR(100),
+                                @XMLstring AS NVARCHAR(MAX);
+                        EXEC [dbo].[sp_SCMBookingIntegrationFORFitEx]
+                            @ShipmentID = ?,
+                            @Status = @Status OUTPUT,
+                            @Remark = @Remark OUTPUT,
+                            @XMLstring = @XMLstring OUTPUT;
+                        SELECT @Status AS Status, @Remark AS Remark, @XMLstring AS XMLstring;",
+                        [$booking_shipment->Id]
+                    );
+
+                    $sp_result = $sp_results[0];
+
+                    if ($sp_result->Status === 'Failed') {
+                        Log::error("Stored procedure failed for shipment ID: {$booking_shipment->Id}", [
+                            'remark' => $sp_result->Remark
+                        ]);
+                        $this->error("Failed to generate XML for shipment ID: {$booking_shipment->Id}. Remark: {$sp_result->Remark}");
+                        continue; // Skip to next shipment
+                    }
+
+                    if (empty($sp_result->XMLstring)) {
+                        Log::error("Stored procedure returned empty XML for shipment ID: {$booking_shipment->Id}");
+                        $this->error("No XML generated for shipment ID: {$booking_shipment->Id}");
+                        continue; // Skip to next shipment
+                    }
+
+                    // Assign the generated XML to FileRespondSend
+                    $booking_shipment->FileRespondSend = $sp_result->XMLstring;
+                    Log::info("XML generated for shipment ID: {$booking_shipment->Id}", [
+                        'xml_length' => strlen($sp_result->XMLstring)
+                    ]);
+
+                    // Update FIT_ExpressSubmissionDetails with the generated XML
+                    $submission_exists = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->Id)->exists();
+                    if ($submission_exists) {
+                        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->Id)
+                            ->update([
+                                'FileRespondSend' => $sp_result->XMLstring,
+                                'LastModifiedBy' => 'System',
+                                'LastModifiedOn' => Carbon::now(),
+                            ]);
+                    } else {
+                        FIT_ExpressSubmissionDetail::create([
+                            'Id' => Str::uuid(),
+                            'ExpressShipmentInfoID' => $booking_shipment->Id,
+                            'ReferenceNo' => $booking_shipment->UPSShipmentNo,
+                            'FileRespondSend' => $sp_result->XMLstring,
+                            'CreatedBy' => 'System',
+                            'LastModifiedBy' => 'System',
+                            'CreatedOn' => Carbon::now(),
+                            'LastModifiedOn' => Carbon::now(),
+                        ]);
+                    }
+                }
+
                 $this->pushXMLToSCM($booking_shipment);
             }
 
@@ -126,39 +191,20 @@ class SCMIntegration extends Command
             ]);
 
             return 0;
+
         } catch (\Throwable $e) {
             Log::error('SCM:Integration failed', [
-                'error' => method_exists($e, 'getMessage') ? $e->getMessage() : 'No message available',
+                'error' => $e->getMessage(),
                 'exception_class' => get_class($e),
                 'trace' => $e->getTraceAsString(),
                 'queries' => DB::getQueryLog(),
             ]);
-
-            try {
-                $schema = DB::select("SELECT COLUMN_NAME, DATA_TYPE
-                                      FROM INFORMATION_SCHEMA.COLUMNS
-                                      WHERE TABLE_NAME = 'FIT_ExpressShipmentInfo'");
-                $statuses = DB::select("SELECT DISTINCT ShipmentStatus
-                                        FROM FIT_ExpressShipmentInfo
-                                        WHERE IsActive = 1 AND IsDeleted = 0");
-                Log::info('Table schema and statuses', [
-                    'schema' => $schema,
-                    'statuses' => $statuses,
-                ]);
-            } catch (\Throwable $schemaError) {
-                Log::error('Failed to fetch schema', [
-                    'error' => method_exists($schemaError, 'getMessage') ? $schemaError->getMessage() : 'No message available',
-                    'exception_class' => get_class($schemaError),
-                ]);
-            }
-
-            $this->error('SCM:Integration failed: ' . (method_exists($e, 'getMessage') ? $e->getMessage() : 'Unknown error'));
+            $this->error('SCM:Integration failed: ' . $e->getMessage());
             return 1;
         } finally {
             DB::disableQueryLog();
         }
     }
-
 
     /**
      * Push XML to SCM.
@@ -180,7 +226,7 @@ class SCMIntegration extends Command
         if (!$doc) {
             $errors = libxml_get_errors();
             $errorMessages = array_map(fn($e) => $e->message, $errors);
-            $this->error('Invalid XML: ' . implode(', ', $errorMessages)); // 👈 This line
+            $this->error('Invalid XML: ' . implode(', ', $errorMessages));
 
             Log::error($errors);
             if ($submission_exists) {
@@ -248,11 +294,10 @@ class SCMIntegration extends Command
             curl_close($curl);
 
             if (isset($error_msg)) {
-                $this->error("cURL error: " . $error_msg); // 👈 Add this line
+                $this->error("cURL error: " . $error_msg);
                 Log::error('Curl Error');
                 return false;
             }
-
 
             $xml = simplexml_load_string($response, null, LIBXML_NOCDATA);
             $json = json_encode($xml);
@@ -315,7 +360,7 @@ class SCMIntegration extends Command
                 }
                 return false;
             } else {
-                Log::notice('Shipment batch123 ' . date('Y-m-d H:i:s') . ' pushed Successfully');
+                Log::notice('Shipment  ' . date('Y-m-d H:i:s') . ' pushed Successfully');
                 Log::notice(json_encode($xml_array_response));
                 $updateResult = DB::table('FIT_ExpressShipmentInfo')
                     ->where('Id', $booking_shipment->Id)->update([
@@ -421,14 +466,11 @@ class SCMIntegration extends Command
      *
      * @return array
      */
-
     private function generateToken()
     {
-        // $scm_url = (App::environment() == 'PRODUCTION') ? 'http://fit.hht.freightintime.com/token' :  'http://fitnewuat.hht.freightintime.com/token';
         $scm_url = (App::environment() == 'PRODUCTION') ? 'https://hhtapi.freightintime.com/token' : 'https://hhtuat.freightintime.com/token';
 
         $curl = curl_init();
-        // FIXME : move username and password to env
         curl_setopt_array(
             $curl,
             array(
@@ -455,7 +497,6 @@ class SCMIntegration extends Command
 
         $responseObj = json_decode($response);
 
-        // Log the raw response if needed
         if (!isset($responseObj->access_token)) {
             Log::error('SCM token response missing access_token', ['response' => $response]);
             return ['status' => false, 'data' => 'Missing access_token in response'];
