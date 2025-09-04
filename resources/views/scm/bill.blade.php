@@ -138,7 +138,7 @@
                                 <tr>
                                     <th>CHARGES</th>
                                     <td>
-                                        @if (str_contains(strtolower($shipmentData[3]->AddChargeRespond), 'Sucessfully') ||
+                                        @if (str_contains(strtolower($shipmentData[3]->AddChargeRespond), 'Successfully') ||
                                                 str_contains(strtolower($shipmentData[3]->AddChargeRespond), 'Success') ||
                                                 $shipmentData[3]->Status == 'Completed' /* Adjust based on actual Status value */)
                                             Success
@@ -1957,12 +1957,12 @@
                 $('#chargeCode').val('');
                 $('#billToParty').val('');
                 $('#billToPartyCode').val('');
-                $('#description').val('');
-                $('#taxApplicable').val('');
+                $('#description').val(''); // Reset value, keep readonly
+                $('#taxApplicable').val(''); // Reset value, keep readonly
                 $('#rateCurrency').val('');
-                $('#exchangeRate').val('1.000000');
-                $('#amount').val('0.00');
-                $('#amountInBaseCurrency').val('0.00');
+                $('#exchangeRate').val('1.000000'); // Reset value, keep readonly
+                $('#amount').val('0.00'); // Reset value, keep readonly
+                $('#amountInBaseCurrency').val('0.00'); // Reset value, keep readonly
                 $('#remark').val('');
                 $('#basedOn').val('');
                 $('#basedOn2').val('');
@@ -1975,8 +1975,13 @@
                     console.log('Save Charges button clicked');
                     addCharge(false);
                 });
-            });
 
+                // Fix: Re-enable fields, excluding always-readonly fields
+                $('#chargeCode, #quantity, #rate, #remark')
+                    .prop('readonly', false);
+                $('#basedOn, #basedOn2, #isReimbursed, #isAccrued, input[name="chargeType"]')
+                    .prop('disabled', false);
+            });
             // Error modal handling
             $(document.body).on('click', 'a[id="errors"]', function(e) {
                 e.preventDefault();
@@ -3089,7 +3094,7 @@
                         ChargeID: item.Id || null,
                         FitShipmentID: window.App.shipmentId,
                         PartyCode: item
-                        .PartyCode, // No fallback to null; PartyCode is guaranteed non-empty
+                            .PartyCode, // No fallback to null; PartyCode is guaranteed non-empty
                         RevenueOrCost: 'Revenue',
                         ChargeType: 'Contract',
                         ChargeCode: item.ChargeCode || item.ChargeName || '',
@@ -3125,7 +3130,7 @@
                         ChargeID: item.Id || null,
                         FitShipmentID: window.App.shipmentId,
                         PartyCode: item
-                        .PartyCode, // No fallback to null; PartyCode is guaranteed non-empty
+                            .PartyCode, // No fallback to null; PartyCode is guaranteed non-empty
                         RevenueOrCost: 'Cost',
                         ChargeType: 'Contract',
                         ChargeCode: item.ChargeCode || item.ChargeName || '',
@@ -3159,7 +3164,7 @@
                 if (charges.length < totalCharges) {
                     console.warn(
                         `⚠️ Filtered out ${totalCharges - charges.length} charges due to missing or invalid PartyCode.`
-                        );
+                    );
                 }
 
                 return charges;
@@ -3268,7 +3273,7 @@
 
             // Toggle processing UI
             function toggleProcessing(status) {
-                
+
                 switch (status) {
                     case 'processing':
                         $('#buttonsTD').addClass('d-none');
@@ -3287,7 +3292,7 @@
                         $('#progress').addClass('d-none');
                         break;
                 }
-             }
+            }
 
 
 

@@ -1410,8 +1410,8 @@ public function bill($ship_id)
             ->whereNull('DeletedOn')
             ->first();
 
-        $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
-        if (str_starts_with($shipment_package['ServiceType'], 'Local')) {
+            $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
+         if (str_starts_with($shipment_package['ServiceType'], 'Local')) {
             $ship_from_party_details = $ship_from_party_details->select(
                 "ProvinceCode as CountryCode",
                 "Country",
@@ -1551,7 +1551,7 @@ public function bill($ship_id)
             ], 500);
         }
     }
-    
+
     public function save_update_cost_revenue($data, $type)
     {
 

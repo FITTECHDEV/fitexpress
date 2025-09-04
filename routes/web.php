@@ -677,9 +677,9 @@ Route::get('create-submission/{id}', function ($id) {
         ->whereNull('DeletedOn')
         ->first();
 
-    // dd([
-    //     "Id" => Str::uuid(),
-    //     "Shipper" => $ship_from_party_details->CompanyName,
+     // dd([
+     //     "Id" => Str::uuid(),
+        //     "Shipper" => $ship_from_party_details->CompanyName,
     //     "Consignee" => $ship_to_party_details->CompanyName,
     //     "Destination" => $ship_to_party_details->Country,
     //     "Origin" => $ship_from_party_details->Country,
