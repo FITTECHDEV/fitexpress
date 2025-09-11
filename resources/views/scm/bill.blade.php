@@ -222,23 +222,23 @@
                             <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
                                 BILLING HEADER
-
-                                <span>
-                                    <button type="button" class="btn btn-sm btn-outline-primary ms-2"
-                                        id="editBillPartyBtn">
-                                        Edit
-                                    </button>
-                                </span>
                             </button>
-                            <!-- Edit Button aligned to the left of the icon -->
-                            {{-- <button type="button" class="btn btn-sm btn-outline-primary ms-2" id="editBillPartyBtn">
-                                Edit
-                            </button> --}}
                         </h2>
 
                         <div id="collapseThree" class="accordion-collapse collapse show"
                             data-bs-parent="#accordionExample">
                             <div class="accordion-body table-responsive">
+
+                                <!-- Button aligned to the right -->
+                                @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
+                                    <div class="d-flex justify-content-end mb-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                            id="editBillPartyBtn">
+                                            Edit
+                                        </button>
+                                    </div>
+                                @endif
+
                                 <table class="table table-striped table-sm align-middle">
                                     <tbody>
                                         <tr>
@@ -388,15 +388,20 @@
                                                         {{ number_format($amtInBaseCurr, 2) }}</td>
                                                     <td class="text-center align-middle">
                                                         <div class="btn-group btn-group-sm" role="group">
-                                                            <button class="btn btn-outline-primary edit-charge"
-                                                                title="Edit"
-                                                                data-edit-mode="{{ $item->IsManual ? 'full' : 'bill-to-party' }}">
-                                                                <i class="mdi mdi-pencil"></i>
-                                                            </button>
-                                                            <button class="btn btn-outline-danger delete-charge"
-                                                                title="Delete">
-                                                                <i class="mdi mdi-trash-can"></i>
-                                                            </button>
+                                                            @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
+                                                                <button class="btn btn-outline-primary edit-charge"
+                                                                    title="Edit"
+                                                                    data-edit-mode="{{ $item->IsManual ? 'full' : 'bill-to-party' }}">
+                                                                    <i class="mdi mdi-pencil"></i>
+                                                                </button>
+                                                            @endif
+
+                                                            @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
+                                                                <button class="btn btn-outline-danger delete-charge"
+                                                                    title="Delete">
+                                                                    <i class="mdi mdi-trash-can"></i>
+                                                                </button>
+                                                            @endif
                                                         </div>
                                                     </td>
 
@@ -530,15 +535,19 @@
                                                         {{ number_format($amtInBaseCurr, 2) }}</td>
                                                     <td class="text-center align-middle">
                                                         <div class="btn-group btn-group-sm" role="group">
-                                                            <button class="btn btn-outline-primary edit-charge"
-                                                                title="Edit"
-                                                                data-edit-mode="{{ $item->IsManual ? 'full' : 'bill-to-party' }}">
-                                                                <i class="mdi mdi-pencil"></i>
-                                                            </button>
-                                                            <button class="btn btn-outline-danger delete-charge"
-                                                                title="Delete">
-                                                                <i class="mdi mdi-trash-can"></i>
-                                                            </button>
+                                                            @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
+                                                                <button class="btn btn-outline-primary edit-charge"
+                                                                    title="Edit"
+                                                                    data-edit-mode="{{ $item->IsManual ? 'full' : 'bill-to-party' }}">
+                                                                    <i class="mdi mdi-pencil"></i>
+                                                                </button>
+                                                            @endif
+                                                            @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
+                                                                <button class="btn btn-outline-danger delete-charge"
+                                                                    title="Delete">
+                                                                    <i class="mdi mdi-trash-can"></i>
+                                                                </button>
+                                                            @endif
                                                         </div>
                                                     </td>
 
@@ -562,12 +571,12 @@
                     <div class="row">
                         <div class="col-md-6">
 
-                            {{-- @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success')) --}}
-                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
-                                data-bs-target="#addChargesModal">
-                                Add Charges <i class="mdi mdi-plus"></i>
-                            </button>
-                            {{-- @endif --}}
+                            @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                                    data-bs-target="#addChargesModal">
+                                    Add Charges <i class="mdi mdi-plus"></i>
+                                </button>
+                            @endif
 
                         </div>
                         <div class="col-md-6">
@@ -604,7 +613,7 @@
                                     <td class="text-end" id="buttonsTD">
                                         <input type="hidden" id="billId" value="{{ $shipmentData[0]->Id }}">
                                         <button class="btn btn-info btn-sm" id="buttonId">
-                                            Show All Sections <i class="mdi mdi-eye"></i>
+                                            Show All <i class="mdi mdi-eye"></i>
                                         </button>
 
                                         {{-- Save Charges button --}}
@@ -612,13 +621,19 @@
                                             Save Charges <i class="mdi mdi-content-save"></i>
                                         </button>
 
+
                                         {{-- @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success')) --}}
+
                                         <button class="btn btn-outline-success btn-sm" id="bill">
                                             {{ $shipmentData[3] ? (str_contains($shipmentData[3]->FileRespondReceived, 'Success') ? 'Retrigger' : 'Submit') : 'Submit' }}
                                             <i class="mdi mdi-check-all"></i>
                                         </button>
                                         {{-- @endif --}}
                                     </td>
+                                    <small id="bill-hint" class="text-muted d-block mt-1">
+                                        Please save charges first before submitting.
+                                    </small>
+                                    <br>
                                 </tr>
 
                             </table>
@@ -1066,71 +1081,6 @@
                 };
             }
 
-            // Secondary Bill To Party Autocomplete
-            $('#secondaryBillToParty').autocomplete({
-                appendTo: "#addChargesModal",
-                source: function(request, response) {
-                    const {
-                        officeId,
-                        officeCode
-                    } = getOfficeId();
-                    if (!officeId) {
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'No valid Office ID found for office code: ' + officeCode,
-                            icon: 'error',
-                            confirmButtonText: 'Okay'
-                        });
-                        return response([]);
-                    }
-
-                    $.ajax({
-                        url: '/api/legalentities',
-                        method: 'GET',
-                        data: {
-                            officeCode: officeCode,
-                            chargeType: 'Revenue', // 🔒 Hardcoded here
-                            filter: request.term
-                        },
-                        dataType: 'json',
-                        success: function(data) {
-                            if (Array.isArray(data) && data.length > 0) {
-                                response(data.map(item => ({
-                                    label: item.Code + ' - ' + item.Name,
-                                    value: item.Name,
-                                    code: item.Code
-                                })));
-                            } else {
-                                Swal.fire({
-                                    title: 'No Results',
-                                    text: 'No legal entities found for the given criteria.',
-                                    icon: 'warning'
-                                });
-                                response([]);
-                            }
-                        },
-                        error: function(xhr) {
-                            console.error('Legal Entities API Error:', xhr.responseJSON);
-                            response([]);
-                        }
-                    });
-                },
-                select: function(event, ui) {
-                    $('#secondaryBillToParty').val(ui.item.value);
-                    $('#secondaryBillToPartyCode').val(ui.item.code);
-                    return false;
-                },
-                minLength: 1,
-                delay: 300
-            }).on('focus', function() {
-                $(this).autocomplete('search', $(this).val());
-            }).on('change', function() {
-                if (!$(this).val()) {
-                    $('#secondaryBillToPartyCode').val('');
-                }
-            });
-
-
             // Billing Header Bill Party Autocomplete
             $('#billingHeaderBillParty').autocomplete({
                 source: function(request, response) {
@@ -1161,11 +1111,15 @@
                         success: function(data) {
                             console.log('Legal Entities Response:', data);
                             if (Array.isArray(data) && data.length > 0) {
-                                response(data.map(item => ({
+                                const mappedData = data.map(item => ({
                                     label: item.Code + ' - ' + item.Name,
                                     value: item.Name,
                                     code: item.Code
-                                })));
+                                }));
+                                // Store valid options for validation
+                                $('#billingHeaderBillParty').data('validOptions',
+                                    mappedData);
+                                response(mappedData);
                             } else {
                                 Swal.fire({
                                     title: 'No Results',
@@ -1173,6 +1127,7 @@
                                     icon: 'warning',
                                     confirmButtonText: 'Okay'
                                 });
+                                $('#billingHeaderBillParty').data('validOptions', []);
                                 response([]);
                             }
                         },
@@ -1185,6 +1140,7 @@
                                 icon: 'error',
                                 confirmButtonText: 'Okay'
                             });
+                            $('#billingHeaderBillParty').data('validOptions', []);
                             response([]);
                         }
                     });
@@ -1194,18 +1150,45 @@
                     $('#billingHeaderBillPartyCode').val(ui.item.code);
                     $('#billPartyDisplay').text(ui.item.value);
                     $('#billPartyCodeDisplay').text(ui.item.code);
+                    // Mark the input as valid
+                    $('#billingHeaderBillParty').data('isValid', true);
                     return false;
+                },
+                change: function(event, ui) {
+                    const inputValue = $(this).val();
+                    const validOptions = $(this).data('validOptions') || [];
+                    const isValidSelection = ui.item || validOptions.some(option => option.value ===
+                        inputValue);
+
+                    if (!isValidSelection) {
+                        // If the input doesn't match a valid option, clear all related fields
+                        $(this).val('');
+                        $('#billingHeaderBillPartyCode').val('');
+                        $('#billPartyDisplay').text($('#billPartyDisplay').data('original-value') ||
+                            '');
+                        $('#billPartyCodeDisplay').text($('#billPartyCodeDisplay').data(
+                            'original-code') || '');
+                        $('#billingHeaderBillParty').data('isValid', false);
+                        Swal.fire({
+                            title: 'Invalid Selection',
+                            text: 'Please select a Bill to Party from the dropdown.',
+                            icon: 'warning',
+                            confirmButtonText: 'Okay'
+                        });
+                    } else {
+                        // If ui.item exists (i.e., selected from dropdown), update all fields
+                        if (ui.item) {
+                            $('#billingHeaderBillPartyCode').val(ui.item.code);
+                            $('#billPartyDisplay').text(ui.item.value);
+                            $('#billPartyCodeDisplay').text(ui.item.code);
+                            $('#billingHeaderBillParty').data('isValid', true);
+                        }
+                    }
                 },
                 minLength: 1,
                 delay: 300
             }).on('focus', function() {
                 $(this).autocomplete('search', $(this).val());
-            }).on('change', function() {
-                if (!$(this).val()) {
-                    $('#billingHeaderBillPartyCode').val('');
-                    $('#billPartyDisplay').text($('#billPartyDisplay').data('original-value') || '');
-                    $('#billPartyCodeDisplay').text($('#billPartyCodeDisplay').data('original-code') || '');
-                }
             });
 
 
@@ -1251,36 +1234,7 @@
                         beforeSend: function() {
                             $('.overlay').show(); // Show loading overlay
                         },
-                        // success: function(response) {
-                        //     if (response.status === 'Success') {
-                        //         Swal.fire({
-                        //             title: 'Success',
-                        //             text: response.message ||
-                        //                 'Billing information saved successfully!',
-                        //             icon: 'success',
-                        //             confirmButtonText: 'Okay'
-                        //         }).then(() => {
-                        //             // Update display with saved values
-                        //             $display.text(billParty);
-                        //             $codeDisplay.text(billPartyCode);
-                        //             $display.data('original-value', billParty);
-                        //             $codeDisplay.data('original-code', billPartyCode);
 
-                        //             // Switch back to display mode
-                        //             $display.removeClass('d-none');
-                        //             $input.addClass('d-none');
-                        //             $('#editBillPartyBtn').text('Edit');
-                        //         });
-                        //     } else {
-                        //         Swal.fire({
-                        //             title: 'Error',
-                        //             text: response.message ||
-                        //                 'Failed to save billing information.',
-                        //             icon: 'error',
-                        //             confirmButtonText: 'Okay'
-                        //         });
-                        //     }
-                        // },
                         success: function(response) {
                             if (response.status === 'Success') {
                                 Swal.fire({
@@ -1352,27 +1306,25 @@
                 });
                 console.log('Before update - window.App.revenue:', JSON.stringify(window.App.revenue, null, 2));
 
-                // Update table UI and data attributes
-                ['revenueTable', 'costTable'].forEach(tableId => {
-                    $(`#${tableId} tbody tr`).each(function() {
-                        const chargeData = $(this).data('charge');
-                        if (chargeData && !chargeData.IsManual) {
-                            $(this).find('.bill-to-party')
-                                .text(billParty)
-                                .attr('data-party-code', billPartyCode);
-                            chargeData.PartyName = billParty;
-                            chargeData.PartyCode = billPartyCode;
-                            $(this).data('charge', chargeData);
-                            console.log(`Updated row in ${tableId}:`, {
-                                ChargeName: chargeData.ChargeName,
-                                PartyName: chargeData.PartyName,
-                                PartyCode: chargeData.PartyCode
-                            });
-                        }
-                    });
+                // Update only revenue table UI and data attributes
+                $('#revenueTable tbody tr').each(function() {
+                    const chargeData = $(this).data('charge');
+                    if (chargeData && !chargeData.IsManual) {
+                        $(this).find('.bill-to-party')
+                            .text(billParty)
+                            .attr('data-party-code', billPartyCode);
+                        chargeData.PartyName = billParty;
+                        chargeData.PartyCode = billPartyCode;
+                        $(this).data('charge', chargeData);
+                        console.log(`Updated row in revenueTable:`, {
+                            ChargeName: chargeData.ChargeName,
+                            PartyName: chargeData.PartyName,
+                            PartyCode: chargeData.PartyCode
+                        });
+                    }
                 });
 
-                // Update window.App.revenue and window.App.cost
+                // Update window.App.revenue only
                 window.App.revenue = (window.App.revenue || []).map(item => {
                     if (!item.IsManual) {
                         console.log('Updating revenue charge:', {
@@ -1389,26 +1341,9 @@
                     return item;
                 });
 
-                window.App.cost = (window.App.cost || []).map(item => {
-                    if (!item.IsManual) {
-                        console.log('Updating cost charge:', {
-                            ChargeName: item.ChargeName,
-                            OldPartyCode: item.PartyCode,
-                            NewPartyCode: billPartyCode
-                        });
-                        return {
-                            ...item,
-                            PartyName: billParty,
-                            PartyCode: billPartyCode
-                        };
-                    }
-                    return item;
-                });
-
                 console.log('After update - window.App.revenue:', JSON.stringify(window.App.revenue, null, 2));
-                console.log('After update - window.App.cost:', JSON.stringify(window.App.cost, null, 2));
+                console.log('window.App.cost left unchanged:', JSON.stringify(window.App.cost, null, 2));
             }
-
 
             // Handle chargeType radio button toggle for is reimbursed/accrued
             $('input[name="chargeType"]').off('change').on('change', function() {
@@ -1470,6 +1405,7 @@
                 const isEditMode = $('#addChargesModal').data('edit-mode');
                 const currentBasedOn = $('#basedOn').val(); // Store current Based On selection
                 const currentBasedOnUOM = $('#basedOn2').val();
+
                 // Helper to get chargeType
                 function getChargeType() {
                     let chargeType = $('input[name="chargeType"]:checked').val();
@@ -1699,12 +1635,16 @@
                             dataType: 'json',
                             success: function(data) {
                                 if (Array.isArray(data) && data.length > 0) {
-                                    response(data.map(item => ({
-                                        label: item.Code + ' - ' +
-                                            item.Name,
+                                    const mappedData = data.map(item => ({
+                                        label: item.Code + ' - ' + item
+                                            .Name,
                                         value: item.Name,
                                         code: item.Code
-                                    })));
+                                    }));
+                                    // Store valid options for validation
+                                    $('#billToParty').data('validOptions',
+                                        mappedData);
+                                    response(mappedData);
                                 } else {
                                     Swal.fire({
                                         title: 'Error',
@@ -1712,12 +1652,14 @@
                                             'No legal entities found.',
                                         icon: 'error'
                                     });
+                                    $('#billToParty').data('validOptions', []);
                                     response([]);
                                 }
                             },
                             error: function(xhr) {
                                 console.error('Legal Entities API Error:', xhr
                                     .responseJSON);
+                                $('#billToParty').data('validOptions', []);
                                 response([]);
                             }
                         });
@@ -1725,18 +1667,40 @@
                     select: function(event, ui) {
                         $('#billToParty').val(ui.item.value);
                         $('#billToPartyCode').val(ui.item.code);
+                        // Mark the input as valid
+                        $('#billToParty').data('isValid', true);
                         return false;
+                    },
+                    change: function(event, ui) {
+                        const inputValue = $(this).val();
+                        const validOptions = $(this).data('validOptions') || [];
+                        const isValidSelection = ui.item || validOptions.some(option => option
+                            .value === inputValue);
+
+                        if (!isValidSelection) {
+                            // If the input doesn't match a valid option, clear both fields
+                            $(this).val('');
+                            $('#billToPartyCode').val('');
+                            $('#billToParty').data('isValid', false);
+                            Swal.fire({
+                                title: 'Invalid Selection',
+                                text: 'Please select a Bill to Party from the dropdown.',
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            });
+                        } else {
+                            // If ui.item exists (i.e., selected from dropdown), update the code
+                            if (ui.item) {
+                                $('#billToPartyCode').val(ui.item.code);
+                                $('#billToParty').data('isValid', true);
+                            }
+                        }
                     },
                     minLength: 1,
                     delay: 300
                 }).on('focus', function() {
                     $(this).autocomplete('search', $(this).val());
-                }).on('change', function() {
-                    if (!$(this).val()) {
-                        $('#billToPartyCode').val('');
-                    }
                 });
-
 
                 // Populate Based On dropdown
                 const {
@@ -1801,6 +1765,112 @@
                         });
                     }
                 });
+
+
+                // Secondary Bill To Party Autocomplete
+                $('#secondaryBillToParty').autocomplete({
+                    appendTo: "#addChargesModal",
+                    source: function(request, response) {
+                        const {
+                            officeId,
+                            officeCode
+                        } = getOfficeId();
+                        if (!officeId) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'No valid Office ID found for office code: ' +
+                                    officeCode,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return response([]);
+                        }
+
+                        // Get primary charge type (Revenue or Cost)
+                        let chargeType = getChargeType();
+
+                        // Determine if secondary should flip
+                        if ($('#isAccrued').is(':checked') && chargeType === 'Revenue') {
+                            chargeType = 'Cost';
+                        } else if ($('#isReimbursed').is(':checked') && chargeType === 'Cost') {
+                            chargeType = 'Revenue';
+                        }
+
+                        $.ajax({
+                            url: '/api/legalentities',
+                            method: 'GET',
+                            data: {
+                                officeCode: officeCode,
+                                chargeType: chargeType, // dynamically resolved now
+                                filter: request.term
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                if (Array.isArray(data) && data.length > 0) {
+                                    const mappedData = data.map(item => ({
+                                        label: item.Code + ' - ' + item
+                                            .Name,
+                                        value: item.Name,
+                                        code: item.Code
+                                    }));
+                                    $('#secondaryBillToParty').data('validOptions',
+                                        mappedData);
+                                    response(mappedData);
+                                } else {
+                                    Swal.fire({
+                                        title: 'No Results',
+                                        text: 'No legal entities found for the given criteria.',
+                                        icon: 'warning'
+                                    });
+                                    $('#secondaryBillToParty').data('validOptions',
+                                        []);
+                                    response([]);
+                                }
+                            },
+                            error: function(xhr) {
+                                console.error('Legal Entities API Error:', xhr
+                                    .responseJSON);
+                                $('#secondaryBillToParty').data('validOptions', []);
+                                response([]);
+                            }
+                        });
+                    },
+                    select: function(event, ui) {
+                        $('#secondaryBillToParty').val(ui.item.value);
+                        $('#secondaryBillToPartyCode').val(ui.item.code);
+                        $('#secondaryBillToParty').data('isValid', true);
+                        return false;
+                    },
+                    change: function(event, ui) {
+                        const inputValue = $(this).val();
+                        const validOptions = $(this).data('validOptions') || [];
+                        const isValidSelection = ui.item || validOptions.some(option => option
+                            .value ===
+                            inputValue);
+
+                        if (!isValidSelection) {
+                            $(this).val('');
+                            $('#secondaryBillToPartyCode').val('');
+                            $('#secondaryBillToParty').data('isValid', false);
+                            Swal.fire({
+                                title: 'Invalid Selection',
+                                text: 'Please select a Secondary Bill to Party from the dropdown.',
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            });
+                        } else {
+                            if (ui.item) {
+                                $('#secondaryBillToPartyCode').val(ui.item.code);
+                                $('#secondaryBillToParty').data('isValid', true);
+                            }
+                        }
+                    },
+                    minLength: 1,
+                    delay: 300
+                }).on('focus', function() {
+                    $(this).autocomplete('search', $(this).val());
+                });
+
 
 
                 // Fetch exchange rate when currency changes
@@ -2466,8 +2536,6 @@
                 });
             }
 
-
-
             // Toggle secondary Bill To Party field visibility
             $('#isReimbursed, #isAccrued').off('change').on('change', function() {
                 const showSecondary = $('#isReimbursed').is(':checked') || $('#isAccrued').is(
@@ -2479,20 +2547,22 @@
             // Initialize modal visibility
             $('#addChargesModal').on('shown.bs.modal', function() {
                 console.log('addChargesModal shown event triggered');
+
+                // Determine the charge type, defaulting to 'revenue'
                 const chargeType = $('input[name="chargeType"]:checked').val() || 'revenue';
-                $('#isReimbursed').closest('.form-check').hide();
-                $('#isAccrued').closest('.form-check').hide();
-                if (chargeType === 'revenue') {
-                    $('#isAccrued').closest('.form-check').show();
-                } else if (chargeType === 'cost') {
-                    $('#isReimbursed').closest('.form-check').show();
-                }
+
+                // Ensure the correct radio button is checked
+                $(`input[name="chargeType"][value="${chargeType}"]`).prop('checked', true);
+
+                // Reset checkbox states and secondary bill-to-party fields
                 $('#isReimbursed').prop('checked', false);
                 $('#isAccrued').prop('checked', false);
                 $('#secondaryBillToPartyContainer').hide();
                 $('#secondaryBillToParty').val('');
                 $('#secondaryBillToPartyCode').val('');
-                $('input[name="chargeType"]').trigger('change');
+
+                // Trigger the chargeType change event to set visibility
+                // $('input[name="chargeType"]').trigger('change');
             });
 
 
@@ -2740,7 +2810,7 @@
                     // Restrict fields for auto charges
                     if (!isManual && editMode === 'bill-to-party') {
                         // Disable input fields
-                        $('#chargeCode, #description, #quantity, #rate, #amount, #amountInBaseCurrency, #exchangeRate, #remark, #taxApplicable')
+                        $('#chargeCode, #description, #quantity, #rate, #amount, #amountInBaseCurrency, #exchangeRate, #taxApplicable')
                             .prop('readonly', true);
                         // Disable select fields and checkboxes
                         $('#basedOn, #basedOn2, #isReimbursed, #isAccrued, input[name="chargeType"]').prop(
@@ -2942,7 +3012,7 @@
                         ChgCurr: isManual ? formData.ChgCurr : chargeData.ChgCurr,
                         BasedOnCode: isManual ? formData.BasedOnCode : chargeData.BasedOnCode,
                         BasedOnUOM: isManual ? formData.BasedOnUOM : chargeData.BasedOnUOM,
-                        Remarks: isManual ? formData.ChargeRemark : chargeData.Remarks,
+                        Remarks: formData.ChargeRemark,
                         IsManual: isManual,
                         IsReimbursed: isManual ? formData.IsReimbursed : chargeData.IsReimbursed,
                         IsAccrued: isManual ? formData.IsAccrued : chargeData.IsAccrued
@@ -2973,18 +3043,18 @@
                     }
 
                     const newRow = `
-             <tr data-charge='${JSON.stringify(updatedChargeData)}' data-type="${chargeType}" data-charge-id="${updatedChargeData.Id || updatedChargeData.ChargeCodeId}" data-is-secondary="${isSecondary}">
-                <td>${chargeName}</td>
-                <td class="bill-to-party" data-party-code="${updatedChargeData.PartyCode || ''}">${updatedChargeData.PartyName || ''}</td>
-                <td>${updatedChargeData.Remarks || ''}</td>
-                <td class="optional-column text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
-                <td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>
-                <td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>
-                <td class="optional-column text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
-                <td>${updatedChargeData.ChgCurr || ''}</td>
-                <td class="text-end">${parseFloat(updatedChargeData.EstChargeAmount || 0).toFixed(2)}</td>
-                <td class="text-end">${parseFloat(updatedChargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
-                <td class="text-center">
+                     <tr data-charge='${JSON.stringify(updatedChargeData)}' data-type="${chargeType}" data-charge-id="${updatedChargeData.Id || updatedChargeData.ChargeCodeId}" data-is-secondary="${isSecondary}">
+                     <td>${chargeName}</td>
+                   <td class="bill-to-party" data-party-code="${updatedChargeData.PartyCode || ''}">${updatedChargeData.PartyName || ''}</td>
+                    <td>${updatedChargeData.Remarks || ''}</td>
+                    <td class="optional-column text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
+                    <td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>
+                    <td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>
+                    <td class="optional-column text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
+                 <td>${updatedChargeData.ChgCurr || ''}</td>
+                 <td class="text-end">${parseFloat(updatedChargeData.EstChargeAmount || 0).toFixed(2)}</td>
+                 <td class="text-end">${parseFloat(updatedChargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
+                    <td class="text-center">
                     <div class="btn-group btn-group-sm" role="group">
                         <button class="btn btn-outline-primary edit-charge" title="${isManual ? 'Edit' : 'Edit Bill to Party'}" data-edit-mode="${isManual ? 'full' : 'bill-to-party'}">
                             <i class="mdi mdi-pencil"></i>
@@ -2994,7 +3064,7 @@
                         </button>
                     </div>
                  </td>
-                </tr>  `;
+                 </tr>  `;
 
 
                     // Replace the existing row
@@ -3170,6 +3240,11 @@
                 return charges;
             }
 
+            // Initially disable submit and show hint
+            // $("#bill").prop("disabled", true);
+            $("#bill-hint").show();
+
+            // Save Charges button handler
             $('#saveAllCharges').on('click', function() {
                 console.log("💾 Save All Charges button clicked");
 
@@ -3180,14 +3255,13 @@
                     Swal.fire({
                         icon: 'warning',
                         title: 'No Charges',
-                        text: 'There are no charges to save.',
+                        text: 'There are no contract charges with a valid Bill to Party to save.',
                     });
                     return;
                 }
 
                 console.log(`🚀 Sending ${charges.length} charges to API...`);
 
-                // Send each charge to the API
                 const savePromises = charges.map((charge, i) => {
                     console.log(`➡️ Sending charge ${i + 1}:`, charge);
                     return $.ajax({
@@ -3207,7 +3281,6 @@
                     });
                 });
 
-                // Execute all AJAX requests and handle responses
                 Promise.all(savePromises)
                     .then(responses => {
                         console.log("📥 All API responses:", responses);
@@ -3220,7 +3293,11 @@
                                 text: 'All charges saved successfully!',
                             }).then(() => {
                                 console.log("🔄 Refreshing UI...");
-                                // Check if revenueTable and costTable are DataTables
+
+                                // Enable the Submit button + hide hint
+                                $("#bill").prop("disabled", false);
+                                $("#bill-hint").hide();
+
                                 if ($.fn.DataTable.isDataTable('#revenueTable') && $.fn
                                     .DataTable.isDataTable('#costTable')) {
                                     console.log("Reloading DataTables...");
@@ -3228,8 +3305,7 @@
                                     $('#costTable').DataTable().ajax.reload();
                                 } else {
                                     console.log("Reloading page for static tables...");
-                                    window.location
-                                        .reload(); // Fallback to page reload for static tables
+                                    window.location.reload();
                                 }
                             });
                         } else {
@@ -3295,7 +3371,6 @@
             }
 
 
-
             // Toggle show more/less columns
             $(document).on('click', '.toggle-columns', function() {
                 const tableId = $(this).data('table');
@@ -3323,6 +3398,7 @@
                 let id = $('#billId').val();
                 toggleProcessing('processing');
                 let response = bill(id);
+
                 response.then(resp => {
                     console.log('Bill Response:', resp);
                     if (resp.status) {

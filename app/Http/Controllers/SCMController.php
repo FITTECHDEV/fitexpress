@@ -1079,308 +1079,387 @@ class SCMController extends Controller
     }
 
 
-public function bill($ship_id)
-{
-    try {
-        Log::info('bill function called:', ['ship_id' => $ship_id]);
-
-        // Retrieve shipment data
-        $shipmentData = $this->shipmentData($ship_id);
-
-        if (!$shipmentData[0]) {
-            Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
-            Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
-            return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Shipment Information Not Found');
-        }
-
-        // Call stored procedure for Cost
-        Log::info('Calling sp_FITExpressRateCharge for Cost:', ['ship_id' => $ship_id]);
+    public function bill($ship_id)
+    {
         try {
-            $cost = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
-                $ship_id, // @RequestID
-                'Cost'    // @RevenueCost
-            ]);
-        } catch (\Illuminate\Database\QueryException $e) {
-            Log::warning('sp_FITExpressRateCharge failed for Cost (empty result or error):', [
-                'ship_id' => $ship_id,
-                'error' => $e->getMessage()
-            ]);
-            Alert::warning('Billing Issue', 'No cost data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
-            $cost = [];
-            $cost_total = 0;
-        }
+            Log::info('bill function called:', ['ship_id' => $ship_id]);
 
-        // Check for errors in the result
-        if (!empty($cost) && isset($cost[0]->Remarks) && str_contains($cost[0]->Remarks, 'Failed')) {
-            Log::warning('sp_FITExpressRateCharge failed for Cost:', ['ship_id' => $ship_id, 'remarks' => $cost[0]->Remarks]);
-            Alert::warning('Billing Issue', $cost[0]->Remarks)->persistent(true, true);
-            $cost = [];
-            $cost_total = 0;
-        } else {
-            // Calculate total cost
-            $cost_total = empty($cost) || (isset($cost[0]->Remarks) && empty($cost[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
-                return $c->BaseAmount;
-            }, $cost));
-        }
-        Log::info('sp_FITExpressRateCharge Cost Output:', ['cost' => $cost, 'cost_total' => $cost_total]);
+            // Retrieve shipment data
+            $shipmentData = $this->shipmentData($ship_id);
 
-        // Call stored procedure for Revenue
-        Log::info('Calling sp_FITExpressRateCharge for Revenue:', ['ship_id' => $ship_id]);
-        try {
-            $revenue = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
-                $ship_id, // @RequestID
-                'Revenue' // @RevenueCost
-            ]);
-        } catch (\Illuminate\Database\QueryException $e) {
-            Log::warning('sp_FITExpressRateCharge failed for Revenue (empty result or error):', [
-                'ship_id' => $ship_id,
-                'error' => $e->getMessage()
-            ]);
-            Alert::warning('Billing Issue', 'No revenue data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
-            $revenue = [];
-            $revenue_total = 0;
-        }
+            if (!$shipmentData[0]) {
+                Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
+                Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
+                return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Shipment Information Not Found');
+            }
 
-        // Check for errors in the result
-        if (!empty($revenue) && isset($revenue[0]->Remarks) && str_contains($revenue[0]->Remarks, 'Failed')) {
-            Log::warning('sp_FITExpressRateCharge failed for Revenue:', ['ship_id' => $ship_id, 'remarks' => $revenue[0]->Remarks]);
-            Alert::warning('Billing Issue', $revenue[0]->Remarks)->persistent(true, true);
-            $revenue = [];
-            $revenue_total = 0;
-        } else {
-            // Calculate total revenue
-            $revenue_total = empty($revenue) || (isset($revenue[0]->Remarks) && empty($revenue[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
-                return $c->BaseAmount;
-            }, $revenue));
-        }
-        Log::info('sp_FITExpressRateCharge Revenue Output:', ['revenue' => $revenue, 'revenue_total' => $revenue_total]);
+            // Call stored procedure for Cost
+            Log::info('Calling sp_FITExpressRateCharge for Cost:', ['ship_id' => $ship_id]);
+            try {
+                $cost = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                    $ship_id, // @RequestID
+                    'Cost'    // @RevenueCost
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                Log::warning('sp_FITExpressRateCharge failed for Cost (empty result or error):', [
+                    'ship_id' => $ship_id,
+                    'error' => $e->getMessage()
+                ]);
+                Alert::warning('Billing Issue', 'No cost data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+                $cost = [];
+                $cost_total = 0;
+            }
 
-        // Call stored procedure for Manual Charges
-        Log::info('Calling sp_FITExpressChargeList for Manual Charges:', ['ship_id' => $ship_id]);
-        try {
-            $manual_charges = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressChargeList] ?', [$ship_id]);
-        } catch (\Illuminate\Database\QueryException $e) {
-            Log::warning('sp_FITExpressChargeList failed (empty result or error):', [
-                'ship_id' => $ship_id,
-                'error' => $e->getMessage()
-            ]);
-            Alert::warning('Billing Issue', 'No manual charges data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
-            $manual_charges = [];
-        }
+            // Check for errors in the result
+            if (!empty($cost) && isset($cost[0]->Remarks) && str_contains($cost[0]->Remarks, 'Failed')) {
+                Log::warning('sp_FITExpressRateCharge failed for Cost:', ['ship_id' => $ship_id, 'remarks' => $cost[0]->Remarks]);
+                Alert::warning('Billing Issue', $cost[0]->Remarks)->persistent(true, true);
+                $cost = [];
+                $cost_total = 0;
+            } else {
+                // Calculate total cost
+                $cost_total = empty($cost) || (isset($cost[0]->Remarks) && empty($cost[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
+                    return $c->BaseAmount;
+                }, $cost));
+            }
+            Log::info('sp_FITExpressRateCharge Cost Output:', ['cost' => $cost, 'cost_total' => $cost_total]);
 
-        // Check for errors or no charges in the result
-        if (empty($manual_charges)) {
-            Log::info('No manual charges found for shipment (empty result):', ['ship_id' => $ship_id]);
-            $manual_charges = [];
-        } elseif (isset($manual_charges[0]) && property_exists($manual_charges[0], 'ErrorMessage') && $manual_charges[0]->ErrorMessage === 'No Charges Present for the Shipment ID shared.............') {
-            Log::info('No manual charges found for shipment (message returned):', ['ship_id' => $ship_id]);
-            $manual_charges = [];
-        } elseif (isset($manual_charges[0]) && property_exists($manual_charges[0], 'ErrorMessage') && $manual_charges[0]->ErrorMessage === 'The Shipment ID shared does not exists..................') {
-            Log::warning('sp_FITExpressChargeList failed: Invalid Shipment ID', ['ship_id' => $ship_id]);
-            Alert::warning('Billing Issue', 'Invalid Shipment ID for manual charges')->persistent(true, true);
-            $manual_charges = [];
-        }
-        Log::info('sp_FITExpressChargeList Output:', ['manual_charges' => $manual_charges]);
+            // Call stored procedure for Revenue
+            Log::info('Calling sp_FITExpressRateCharge for Revenue:', ['ship_id' => $ship_id]);
+            try {
+                $revenue = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                    $ship_id, // @RequestID
+                    'Revenue' // @RevenueCost
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                Log::warning('sp_FITExpressRateCharge failed for Revenue (empty result or error):', [
+                    'ship_id' => $ship_id,
+                    'error' => $e->getMessage()
+                ]);
+                Alert::warning('Billing Issue', 'No revenue data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+                $revenue = [];
+                $revenue_total = 0;
+            }
 
-        // Only process manual charges if valid charge data is present
-        if (!empty($manual_charges)) {
-            // Define UOM mapping for manual charges
-            $uomMapping = [
-                'Quantity' => 'Unit',
-                'Volume' => 'CBM',
-                'Weight' => 'KG',
+            // Check for errors in the result
+            if (!empty($revenue) && isset($revenue[0]->Remarks) && str_contains($revenue[0]->Remarks, 'Failed')) {
+                Log::warning('sp_FITExpressRateCharge failed for Revenue:', ['ship_id' => $ship_id, 'remarks' => $revenue[0]->Remarks]);
+                Alert::warning('Billing Issue', $revenue[0]->Remarks)->persistent(true, true);
+                $revenue = [];
+                $revenue_total = 0;
+            } else {
+                // Calculate total revenue
+                $revenue_total = empty($revenue) || (isset($revenue[0]->Remarks) && empty($revenue[0]->ChargeCodeId)) ? 0 : array_sum(array_map(function ($c) {
+                    return $c->BaseAmount;
+                }, $revenue));
+            }
+            Log::info('sp_FITExpressRateCharge Revenue Output:', ['revenue' => $revenue, 'revenue_total' => $revenue_total]);
+
+            // Call stored procedure for Manual Charges
+            Log::info('Calling sp_FITExpressChargeList for Manual Charges:', ['ship_id' => $ship_id]);
+            try {
+                $manual_charges = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressChargeList] ?', [$ship_id]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                Log::warning('sp_FITExpressChargeList failed (empty result or error):', [
+                    'ship_id' => $ship_id,
+                    'error' => $e->getMessage()
+                ]);
+                Alert::warning('Billing Issue', 'No manual charges data available for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+                $manual_charges = [];
+            }
+
+            // Check for errors or no charges in the result
+            if (empty($manual_charges)) {
+                Log::info('No manual charges found for shipment (empty result):', ['ship_id' => $ship_id]);
+                $manual_charges = [];
+            } elseif (isset($manual_charges[0]) && property_exists($manual_charges[0], 'ErrorMessage') && $manual_charges[0]->ErrorMessage === 'No Charges Present for the Shipment ID shared.............') {
+                Log::info('No manual charges found for shipment (message returned):', ['ship_id' => $ship_id]);
+                $manual_charges = [];
+            } elseif (isset($manual_charges[0]) && property_exists($manual_charges[0], 'ErrorMessage') && $manual_charges[0]->ErrorMessage === 'The Shipment ID shared does not exists..................') {
+                Log::warning('sp_FITExpressChargeList failed: Invalid Shipment ID', ['ship_id' => $ship_id]);
+                Alert::warning('Billing Issue', 'Invalid Shipment ID for manual charges')->persistent(true, true);
+                $manual_charges = [];
+            }
+            Log::info('sp_FITExpressChargeList Output:', ['manual_charges' => $manual_charges]);
+
+            // Only process manual charges if valid charge data is present
+            if (!empty($manual_charges)) {
+                // UOMId → readable UOM mapping
+                $uomIdMapping = [
+                    '7A9DBCDB-E905-4099-A883-F8B49917CD01' => 'BAG',
+                    'B137F30A-BF2C-43B9-8C4E-D05AC225B374' => 'BARREL',
+                    '6BEE7D65-7C6C-41ED-834C-E506764BACB2' => 'BUNDLE',
+                    '037E18C8-31F2-460F-9469-23DA9CFFD116' => 'BALE',
+                    '4320E550-04E2-4E25-95A6-B5A73CE36178' => 'BOX',
+                    'D3CC3993-D03F-4030-B873-EEF3016F9FF5' => 'CELSIUS',
+                    'B8EA4A74-95ED-4599-8FC7-CDAFB757EC4A' => 'CAN',
+                    'E09CBE56-234A-42ED-9848-52955655C0F8' => 'CC',
+                    'E83B62F1-3CDF-442C-B525-6ECB99363C71' => 'CFT',
+                    '3A1757F3-9459-4DC5-8FAD-0B29E0D9674D' => 'CIN',
+                    '245E3A87-AED2-4ADE-9D57-AC54D83191AD' => 'CBM',
+                    'A17B5E1D-147A-4CAB-907D-A5545F3BF2C3' => 'CUBIC_YARD',
+                    'A1D0F785-4C55-4A31-AC54-63A8BB3FD2FC' => 'CM',
+                    'B105E39A-1A37-4CBB-924C-137D75AE5D5D' => 'COIL',
+                    'A2F77BDE-ACDB-4AD0-811F-86C296FA7E45' => 'CONE',
+                    '35DD366E-4B75-40A9-A340-B940BC7C4AAA' => 'CRATE',
+                    '41335D8E-CBCC-4FF1-8270-47BF70DF1759' => 'CARTON',
+                    '79043F28-D32C-47BC-B385-A9509FBB476B' => 'CARAT',
+                    '015C0FCA-FF56-4F55-9C0D-5D805C4C305D' => 'CYLINDER',
+                    '24925A9D-8AF1-486A-BF7A-5B3C0031A48E' => 'DAY',
+                    '41198517-C502-4033-8FC6-B6AE6FECE737' => 'DOZEN',
+                    '7F25DF12-BD71-4DC9-8D50-701BC4EC1DE8' => 'DRUM',
+                    'A1D0F780-4C55-4A31-AC54-63A8BB3FD2FC' => 'FAHRENHEIT',
+                    'BE7AB1CB-819F-482A-B455-11CF07ECD42B' => 'FIREDRUM',
+                    '3AFAE74D-ACFF-4D56-BB7D-D133F75535C1' => 'FLEXI_TANK',
+                    '6B4196AC-0C3C-48B1-9B81-E2D33F8A76CF' => 'FEET',
+                    '56E989EF-6BA0-4AEF-B927-4A9AE9981050' => 'GALLON',
+                    'D3CC3993-D03F-4030-B872-EEF3016F9FF5' => 'GRAM',
+                    '9D17B71B-5961-47FC-801B-99BFC8E24ADF' => 'HOUR',
+                    '37BFD06C-323F-42C4-B69F-0F92945BA32D' => 'INCH',
+                    'A0760724-FB80-44D8-B63D-7F7E07399CB7' => 'KELVIN',
+                    'EF5BE790-4F82-4F73-8044-963AF5E3F895' => 'KG',
+                    '4BA521FD-47AA-4506-AC63-52B2CB7B399F' => 'KM_PER_GALLON',
+                    '04D050B9-1058-4F15-96AE-424524381F18' => 'KM_PER_HOUR',
+                    'DF5F926D-E69C-4371-BBD4-3AC9D326E16D' => 'KM_PER_KG',
+                    '8CB41FAB-8DD9-4B4D-AD75-D558B4B26D70' => 'KM_PER_LITRE',
+                    '0D076E88-360A-46C7-AEFC-5FD6038A3C2B' => 'KM_PER_SECOND',
+                    '570DBFD9-D797-4DB2-B6FD-4C805F5ECE79' => 'KM',
+                    'AD2E685B-269D-41E7-9271-BC21AC7B97F8' => 'KNOT',
+                    '92BBD7E0-B2D6-4900-8FF6-BCB1FA214553' => 'POUND',
+                    '1A5EC807-9BC4-44C0-BE54-0BD8D9D54668' => 'LITRE',
+                    '5D015C26-B086-462A-87F3-0E2AE9B9AC26' => 'MINUTE',
+                    'F72292FB-39A0-4A87-B0C0-5F3CBA059A14' => 'MILE',
+                    '5959D052-1B5A-4891-A9B9-048C7C157E71' => 'MILE_PER_GALLON',
+                    'AEB63586-32EA-463D-A523-C1810020FE58' => 'MILE_PER_HOUR',
+                    '842EB17D-41AA-46B9-8ED2-1E2A3EE048DF' => 'MILE_PER_KG',
+                    '5AF9284B-076A-4649-A921-AFB3F879214D' => 'MILE_PER_LITRE',
+                    '98A0A093-FD49-408D-A104-1B761AEC1597' => 'MILE_PER_MINUTE',
+                    'E82A3E5A-C7C9-4A04-95A5-3C0142526D72' => 'MILE_PER_SECOND',
+                    'F37B9D3B-41BA-4C76-8091-56E2299BF4D0' => 'ML',
+                    'ADDEBEBF-811E-46B0-8775-B4C815C826A2' => 'METER_PER_HOUR',
+                    'B20CA25C-6576-4F7B-80D1-D79C63BF3240' => 'METER_PER_MINUTE',
+                    '950008AC-A4E4-4B9C-93B9-6430DB214E95' => 'METER_PER_SECOND',
+                    'D3CC3994-D03F-4030-B873-EEF3016F9FF5' => 'METER',
+                    '470BA662-616B-4390-987A-BC5B6837316C' => 'OUNCE',
+                    'A864F274-FD36-45FA-9B6F-44802107088F' => 'PAIL',
+                    '87201001-40FC-41EB-A61B-A0F1A41F0079' => 'PAIR',
+                    '9D0ED076-A501-4AC2-B2CF-1AC07CA5DF55' => 'PIECE',
+                    'BDBC6A5B-333F-4179-9E35-6B888CD5D26C' => 'PACKAGE',
+                    '116B8BFE-FD80-438C-87D5-75713046FC64' => 'PALLET',
+                    'A6F6A952-9A76-42CD-BCC4-2C521FE6924C' => 'POUCH',
+                    '91087D4B-8A7A-4E02-8331-B84188855CB3' => 'RACK',
+                    'E80D94F3-E840-48F8-9FF8-8DE8CAA884B3' => 'ROLL',
+                    '79098F2A-CFED-4493-846B-CEA7EC6EAC1D' => 'SET',
+                    '7EE18261-872F-4C0F-8781-733D11ED29E6' => 'SHEET',
+                    '2E4BA940-22A7-47F4-8B6F-A52AA731853F' => 'SPOOL',
+                    '2E4FDFD0-F689-47E6-854A-D0ECCBE8D3A6' => 'SQ_CM',
+                    '0483CBDF-C419-4541-88C5-585237CE61CB' => 'SQ_FT',
+                    '8BCD8D43-B78A-4AFD-86D5-3826634DD8BC' => 'SQ_INCH',
+                    '38AE8265-425B-4884-84B4-2EA28DE6ED2D' => 'SQ_METER',
+                    '895AAE5B-A0C9-4AC8-BD4D-29A1DC01D2CD' => 'SQ_YARD',
+                    'A4F55D9F-5E17-4709-A6B0-5B1B979EDA87' => 'SECOND',
+                    '45C168B5-C660-4257-AC8D-2EE312EDE78E' => 'STRIP',
+                    '1C449588-A9C9-440A-8FF1-38E2BBDA77FD' => 'TIN',
+                    'A1D0F780-4C55-4A31-AC50-63A8BB3FD2FC' => 'TON',
+                    'FA0E27BD-F8D8-454D-809B-BB702CC6812D' => 'TOTE',
+                    'A0C15EA3-9F97-46EB-9FC9-E338C812C3B7' => 'TRAY',
+                    'B6E832A1-6843-4AF4-AD7C-48674295A8EE' => 'UNIT',
+                    'DED81893-7367-4EE4-A4AC-2A319028EE11' => 'WOODEN_CASE',
+                    'BD7867D2-1A11-4B64-BFDA-506ECBE529E6' => 'YARD',
+                ];
+
+
+                foreach ($manual_charges as $charge) {
+                    // Skip if charge lacks required properties
+                    if (!property_exists($charge, 'ChargeID') || !property_exists($charge, 'Description') || !property_exists($charge, 'Quantity')) {
+                        Log::warning('Skipping invalid manual charge entry:', [
+                            'ship_id' => $ship_id,
+                            'charge' => (array)$charge
+                        ]);
+                        continue;
+                    }
+
+                    // Map fields to match expected structure
+                    $mapped_charge = (object) [
+                        'Id' => $charge->ChargeID,
+                        'ChargeCodeId' => $charge->ChargeCodeId,
+                        'ChargeName' => $charge->Description,
+                        'Quantity' => (float) $charge->Quantity,
+                        'BasedOnId' => $charge->BasedOnId ?? null,
+                        'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
+                        'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
+                        'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
+                        'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
+                        'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
+                        'BaseExchRate' => (float) ($charge->BaseExchRate ?? 0),
+                        'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
+                        'Remarks' => $charge->Remarks ?? null,
+                        'PartyName' => $charge->Debtor ?? null,
+                        'PartyCode' => null, // No DebtorCode in stored procedure
+                        'IsManual' => true,
+                        'ChgCurr' => $charge->EstCurrencyCode ?? null,
+
+                        // ✅ Keep BasedOnCode as it comes from SP
+                        'BasedOnCode' => $charge->Code ?? 'Unknown',
+
+                        // ✅ Use UOMId mapping for UOM (fall back to "Unit" if not found)
+                        'BasedOnUOM' => $uomIdMapping[$charge->UOMId] ?? '',
+                    ];
+
+                    // Log mapped charge for debugging
+                    Log::info('Mapped manual charge:', [
+                        'ship_id' => $ship_id,
+                        'charge_id' => $mapped_charge->Id,
+                        'charge_code_id' => $mapped_charge->ChargeCodeId,
+                        'charge' => $mapped_charge->ChargeName,
+                        'party_code' => $mapped_charge->PartyCode,
+                        'party_name' => $mapped_charge->PartyName,
+                        'BasedOnCode' => $mapped_charge->BasedOnCode,
+                        'BasedOnUOM' => $mapped_charge->BasedOnUOM,
+                        'IsRevenue' => $charge->IsRevenue,
+                    ]);
+
+                    // Map to revenue or cost based on IsRevenue
+                    if (isset($charge->IsRevenue) && $charge->IsRevenue == 1) {
+                        $revenue[] = $mapped_charge;
+                        $revenue_total += $mapped_charge->BaseAmount;
+                    } else {
+                        $cost[] = $mapped_charge;
+                        $cost_total += $mapped_charge->BaseAmount;
+                    }
+                }
+            } else {
+                Log::info('Skipping manual charges processing; using only sp_FITExpressRateCharge data:', [
+                    'ship_id' => $ship_id
+                ]);
+            }
+
+
+            // Process contract charges from sp_FITExpressRateCharge
+            if (!empty($cost)) {
+                foreach ($cost as &$charge) {
+                    if (!property_exists($charge, 'ChargeCodeId') || !property_exists($charge, 'Description') || !property_exists($charge, 'Quantity')) {
+                        Log::warning('Skipping invalid contract cost charge entry:', [
+                            'ship_id' => $ship_id,
+                            'charge' => (array)$charge
+                        ]);
+                        continue;
+                    }
+
+                    $charge = (object) [
+                        'Id' => $charge->ChargeID ?? null,
+                        'ChargeCodeId' => $charge->ChargeCodeId,
+                        'ChargeName' => $charge->Description,
+                        'Quantity' => (float) ($charge->Quantity ?? 0),
+                        'BasedOnId' => $charge->BasedOnId ?? null,
+                        'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
+                        'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
+                        'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
+                        'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
+                        'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
+                        'BaseExchRate' => (float) ($charge->BaseExchRate ?? 0),
+                        'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
+                        'Remarks' => $charge->Remarks ?? null,
+                        'PartyName' => $charge->Debtor ?? null,
+                        'PartyCode' => null, // No DebtorCode in stored procedure
+                        'IsManual' => false,
+                        'ChgCurr' => $charge->EstCurrencyCode ?? null,
+                        'BasedOnCode' => $charge->Code ?? 'Unknown',
+                        'BasedOnUOM' => $charge->UOMType ?? ($basedOnIdUomMapping[$charge->BasedOnId] ?? ($uomMapping[$charge->Code] ?? 'Unit')),
+                    ];
+
+                    Log::info('Mapped contract cost charge:', [
+                        'ship_id' => $ship_id,
+                        'charge_id' => $charge->Id,
+                        'charge_code_id' => $charge->ChargeCodeId,
+                        'charge' => $charge->ChargeName,
+                        'party_code' => $charge->PartyCode,
+                        'party_name' => $charge->PartyName,
+                        'BasedOnCode' => $charge->BasedOnCode,
+                        'BasedOnUOM' => $charge->BasedOnUOM,
+                        'IsRevenue' => false,
+                    ]);
+                }
+            }
+
+            if (!empty($revenue)) {
+                foreach ($revenue as &$charge) {
+                    if (!property_exists($charge, 'ChargeCodeId') || !property_exists($charge, 'Description') || !property_exists($charge, 'Quantity')) {
+                        Log::warning('Skipping invalid contract revenue charge entry:', [
+                            'ship_id' => $ship_id,
+                            'charge' => (array)$charge
+                        ]);
+                        continue;
+                    }
+
+                    $charge = (object) [
+                        'Id' => $charge->ChargeID ?? null,
+                        'ChargeCodeId' => $charge->ChargeCodeId,
+                        'ChargeName' => $charge->Description,
+                        'Quantity' => (float) ($charge->Quantity ?? 0),
+                        'BasedOnId' => $charge->BasedOnId ?? null,
+                        'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
+                        'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
+                        'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
+                        'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
+                        'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
+                        'BaseExchRate' => (float) ($charge->BaseExchRate ?? 0),
+                        'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
+                        'Remarks' => $charge->Remarks ?? null,
+                        'PartyName' => $charge->Debtor ?? null,
+                        'PartyCode' => null, // No DebtorCode in stored procedure
+                        'IsManual' => false,
+                        'ChgCurr' => $charge->EstCurrencyCode ?? null,
+                        'BasedOnCode' => $charge->Code ?? 'Unknown',
+                        'BasedOnUOM' => $charge->UOMType ?? ($basedOnIdUomMapping[$charge->BasedOnId] ?? ($uomMapping[$charge->Code] ?? 'Unit')),
+                    ];
+
+                    Log::info('Mapped contract revenue charge:', [
+                        'ship_id' => $ship_id,
+                        'charge_id' => $charge->Id,
+                        'charge_code_id' => $charge->ChargeCodeId,
+                        'charge' => $charge->ChargeName,
+                        'party_code' => $charge->PartyCode,
+                        'party_name' => $charge->PartyName,
+                        'BasedOnCode' => $charge->BasedOnCode,
+                        'BasedOnUOM' => $charge->BasedOnUOM,
+                        'IsRevenue' => true,
+                    ]);
+                }
+            }
+
+            // Check for zero cost and revenue
+            if ($cost_total == 0 && $revenue_total == 0) {
+                Log::warning('Both cost and revenue are 0 for shipment:', ['ship_id' => $ship_id, 'provider' => $shipmentData[0]->ServiceProviderCode]);
+                Alert::warning('Billing Issue', 'Both Cost and Revenue are not set for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
+            }
+
+            // Update the database
+            $bill_Data = [
+                'SubmissionStatus' => 'Ready_For_Billing',
+                'Revenue' => (float) number_format($revenue_total, 2),
+                'Cost' => (float) number_format($cost_total, 2),
+                'LastModifiedBy' => Auth::user()->full_name,
+                'LastModifiedOn' => Carbon::now(),
             ];
 
-            $basedOnIdUomMapping = [
-                'BB9F4D28-4D11-4C9B-A8A9-2E482661F17F' => 'Unit',
-                '425754C6-4263-4797-9F79-2E99B8E6CFC3' => 'CBM',
-                '39041DDB-AC44-4432-8B93-882233B34E4E' => 'Unit',
-            ];
+            FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
+                ->update($bill_Data);
 
-            foreach ($manual_charges as $charge) {
-                // Skip if charge lacks required properties
-                if (!property_exists($charge, 'ChargeID') || !property_exists($charge, 'Description') || !property_exists($charge, 'Quantity')) {
-                    Log::warning('Skipping invalid manual charge entry:', [
-                        'ship_id' => $ship_id,
-                        'charge' => (array)$charge
-                    ]);
-                    continue;
-                }
-
-                // Map fields to match expected structure
-                $mapped_charge = (object) [
-                    'Id' => $charge->ChargeID,
-                    'ChargeCodeId' => $charge->ChargeCodeId,
-                    'ChargeName' => $charge->Description,
-                    'Quantity' => (float) $charge->Quantity,
-                    'BasedOnId' => $charge->BasedOnId ?? null,
-                    'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
-                    'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
-                    'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
-                    'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
-                    'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
-                    'BaseExchRate' => (float) ($charge->BaseExchRate ?? 0),
-                    'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
-                    'Remarks' => $charge->Remarks ?? null,
-                    'PartyName' => $charge->Debtor ?? null,
-                    'PartyCode' => null, // No DebtorCode in stored procedure
-                    'IsManual' => true,
-                    'ChgCurr' => $charge->EstCurrencyCode ?? null,
-                    'BasedOnCode' => $charge->Code ?? 'Unknown',
-                    'BasedOnUOM' => $charge->UOMType ?? ($basedOnIdUomMapping[$charge->BasedOnId] ?? ($uomMapping[$charge->Code] ?? 'Unit')),
-                ];
-
-                // Log mapped charge for debugging
-                Log::info('Mapped manual charge:', [
-                    'ship_id' => $ship_id,
-                    'charge_id' => $mapped_charge->Id,
-                    'charge_code_id' => $mapped_charge->ChargeCodeId,
-                    'charge' => $mapped_charge->ChargeName,
-                    'party_code' => $mapped_charge->PartyCode,
-                    'party_name' => $mapped_charge->PartyName,
-                    'BasedOnCode' => $mapped_charge->BasedOnCode,
-                    'BasedOnUOM' => $mapped_charge->BasedOnUOM,
-                    'IsRevenue' => $charge->IsRevenue,
-                ]);
-
-                // Map to revenue or cost based on IsRevenue
-                if (isset($charge->IsRevenue) && $charge->IsRevenue == 1) {
-                    $revenue[] = $mapped_charge;
-                    $revenue_total += $mapped_charge->BaseAmount;
-                } else {
-                    $cost[] = $mapped_charge;
-                    $cost_total += $mapped_charge->BaseAmount;
-                }
-            }
-        } else {
-            Log::info('Skipping manual charges processing; using only sp_FITExpressRateCharge data:', ['ship_id' => $ship_id]);
+            // Return the bill view
+            return view('scm.bill', compact([
+                'shipmentData',
+                'cost',
+                'revenue',
+                'cost_total',
+                'revenue_total',
+                'manual_charges'
+            ]));
+        } catch (\Exception $e) {
+            Log::error('Error in bill method:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'ship_id' => $ship_id]);
+            return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
         }
-
-        // Process contract charges from sp_FITExpressRateCharge
-        if (!empty($cost)) {
-            foreach ($cost as &$charge) {
-                if (!property_exists($charge, 'ChargeCodeId') || !property_exists($charge, 'Description') || !property_exists($charge, 'Quantity')) {
-                    Log::warning('Skipping invalid contract cost charge entry:', [
-                        'ship_id' => $ship_id,
-                        'charge' => (array)$charge
-                    ]);
-                    continue;
-                }
-
-                $charge = (object) [
-                    'Id' => $charge->ChargeID ?? null,
-                    'ChargeCodeId' => $charge->ChargeCodeId,
-                    'ChargeName' => $charge->Description,
-                    'Quantity' => (float) ($charge->Quantity ?? 0),
-                    'BasedOnId' => $charge->BasedOnId ?? null,
-                    'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
-                    'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
-                    'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
-                    'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
-                    'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
-                    'BaseExchRate' => (float) ($charge->BaseExchRate ?? 0),
-                    'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
-                    'Remarks' => $charge->Remarks ?? null,
-                    'PartyName' => $charge->Debtor ?? null,
-                    'PartyCode' => null, // No DebtorCode in stored procedure
-                    'IsManual' => false,
-                    'ChgCurr' => $charge->EstCurrencyCode ?? null,
-                    'BasedOnCode' => $charge->Code ?? 'Unknown',
-                    'BasedOnUOM' => $charge->UOMType ?? ($basedOnIdUomMapping[$charge->BasedOnId] ?? ($uomMapping[$charge->Code] ?? 'Unit')),
-                ];
-
-                Log::info('Mapped contract cost charge:', [
-                    'ship_id' => $ship_id,
-                    'charge_id' => $charge->Id,
-                    'charge_code_id' => $charge->ChargeCodeId,
-                    'charge' => $charge->ChargeName,
-                    'party_code' => $charge->PartyCode,
-                    'party_name' => $charge->PartyName,
-                    'BasedOnCode' => $charge->BasedOnCode,
-                    'BasedOnUOM' => $charge->BasedOnUOM,
-                    'IsRevenue' => false,
-                ]);
-            }
-        }
-
-        if (!empty($revenue)) {
-            foreach ($revenue as &$charge) {
-                if (!property_exists($charge, 'ChargeCodeId') || !property_exists($charge, 'Description') || !property_exists($charge, 'Quantity')) {
-                    Log::warning('Skipping invalid contract revenue charge entry:', [
-                        'ship_id' => $ship_id,
-                        'charge' => (array)$charge
-                    ]);
-                    continue;
-                }
-
-                $charge = (object) [
-                    'Id' => $charge->ChargeID ?? null,
-                    'ChargeCodeId' => $charge->ChargeCodeId,
-                    'ChargeName' => $charge->Description,
-                    'Quantity' => (float) ($charge->Quantity ?? 0),
-                    'BasedOnId' => $charge->BasedOnId ?? null,
-                    'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
-                    'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
-                    'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
-                    'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
-                    'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
-                    'BaseExchRate' => (float) ($charge->BaseExchRate ?? 0),
-                    'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
-                    'Remarks' => $charge->Remarks ?? null,
-                    'PartyName' => $charge->Debtor ?? null,
-                    'PartyCode' => null, // No DebtorCode in stored procedure
-                    'IsManual' => false,
-                    'ChgCurr' => $charge->EstCurrencyCode ?? null,
-                    'BasedOnCode' => $charge->Code ?? 'Unknown',
-                    'BasedOnUOM' => $charge->UOMType ?? ($basedOnIdUomMapping[$charge->BasedOnId] ?? ($uomMapping[$charge->Code] ?? 'Unit')),
-                ];
-
-                Log::info('Mapped contract revenue charge:', [
-                    'ship_id' => $ship_id,
-                    'charge_id' => $charge->Id,
-                    'charge_code_id' => $charge->ChargeCodeId,
-                    'charge' => $charge->ChargeName,
-                    'party_code' => $charge->PartyCode,
-                    'party_name' => $charge->PartyName,
-                    'BasedOnCode' => $charge->BasedOnCode,
-                    'BasedOnUOM' => $charge->BasedOnUOM,
-                    'IsRevenue' => true,
-                ]);
-            }
-        }
-
-        // Check for zero cost and revenue
-        if ($cost_total == 0 && $revenue_total == 0) {
-            Log::warning('Both cost and revenue are 0 for shipment:', ['ship_id' => $ship_id, 'provider' => $shipmentData[0]->ServiceProviderCode]);
-            Alert::warning('Billing Issue', 'Both Cost and Revenue are not set for shipment: ' . $shipmentData[0]->UPSShipmentNo)->persistent(true, true);
-        }
-
-        // Update the database
-        $bill_Data = [
-            'SubmissionStatus' => 'Ready_For_Billing',
-            'Revenue' => (float) number_format($revenue_total, 2),
-            'Cost' => (float) number_format($cost_total, 2),
-            'LastModifiedBy' => Auth::user()->full_name,
-            'LastModifiedOn' => Carbon::now(),
-        ];
-
-        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
-            ->update($bill_Data);
-
-        // Return the bill view
-        return view('scm.bill', compact([
-            'shipmentData',
-            'cost',
-            'revenue',
-            'cost_total',
-            'revenue_total',
-            'manual_charges'
-        ]));
-    } catch (\Exception $e) {
-        Log::error('Error in bill method:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'ship_id' => $ship_id]);
-        return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
     }
-}
 
 
 
@@ -1410,8 +1489,8 @@ public function bill($ship_id)
             ->whereNull('DeletedOn')
             ->first();
 
-            $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
-         if (str_starts_with($shipment_package['ServiceType'], 'Local')) {
+        $ship_from_party_details = FIT_ExpressPartyDetail::where('ExpressShipmentInfoID', $shipment);
+        if (str_starts_with($shipment_package['ServiceType'], 'Local')) {
             $ship_from_party_details = $ship_from_party_details->select(
                 "ProvinceCode as CountryCode",
                 "Country",
