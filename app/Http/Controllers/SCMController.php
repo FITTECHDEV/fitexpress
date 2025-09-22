@@ -2188,6 +2188,155 @@ class SCMController extends Controller
         }
     }
 
+//     public function addManualCharge(Request $request)
+// {
+//     try {
+//         // Retrieve parameters from the request
+//         $params = $request->only([
+//             'Action',
+//             'ChargeID',
+//             'FitShipmentID',
+//             'PartyCode',
+//             'RevenueOrCost',
+//             'ChargeType',
+//             'ChargeCode',
+//             'Quantity',
+//             'Rate',
+//             'AmtInChgCurr',
+//             'AmtInBaseCurr',
+//             'ExChangeRate',
+//             'ChgCurr',
+//             'BasedOnCode',
+//             'BasedOnUOM',
+//             'ChargeRemark',
+//             'UserID',
+//             'OfficeID'   // 👈 OfficeID must come from frontend
+//         ]);
+
+//         // Define validation rules
+//         $rules = [
+//             'Action' => 'required|string|in:Add,Edit,Delete',
+//             'FitShipmentID' => 'required|uuid',
+//             'UserID' => 'required|string|max:500',
+//             'OfficeID' => 'required|uuid'   // 👈 enforce OfficeID
+//         ];
+
+//         if ($params['Action'] === 'Delete') {
+//             $rules['ChargeID'] = 'required|uuid';
+//         } else {
+//             $rules = array_merge($rules, [
+//                 'ChargeID' => 'nullable|uuid',
+//                 'PartyCode' => 'nullable|string|max:50',
+//                 'RevenueOrCost' => 'required|string|in:Revenue,Cost',
+//                 'ChargeType' => 'required|string|in:Contract,Manual',
+//                 'ChargeCode' => 'required|string|max:25',
+//                 'Quantity' => 'required|numeric|min:0',
+//                 'Rate' => 'required|numeric|min:0',
+//                 'AmtInChgCurr' => 'required|numeric|min:0',
+//                 'AmtInBaseCurr' => 'required|numeric|min:0',
+//                 'ExChangeRate' => 'required|numeric|min:0',
+//                 'ChgCurr' => 'required|string|max:3',
+//                 'BasedOnCode' => 'required|string|max:50',
+//                 'BasedOnUOM' => 'nullable|string|max:50',
+//                 'ChargeRemark' => 'nullable|string|max:1000'
+//             ]);
+//         }
+
+//         $validator = Validator::make($params, $rules);
+
+//         if ($validator->fails()) {
+//             Log::warning('Validation failed for addManualCharge', [
+//                 'errors' => $validator->errors()->toArray(),
+//                 'params' => $params
+//             ]);
+//             return response()->json([
+//                 'Status' => 'Failed',
+//                 'Remark' => $validator->errors()->first()
+//             ], 400);
+//         }
+
+//         $officeId = $params['OfficeID'];
+
+//         // Log input parameters
+//         Log::info('sp_FITExpressChargesAddorEdit Input', [
+//             'Action' => $params['Action'],
+//             'ChargeID' => $params['ChargeID'],
+//             'FitShipmentID' => $params['FitShipmentID'],
+//             'OfficeID' => $officeId,
+//             'PartyCode' => $params['PartyCode'] ?? null,
+//             'ChargeType' => $params['ChargeType'] ?? null
+//         ]);
+
+//         // Execute stored procedure
+//         $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(10), @Remark VARCHAR(100), @OutChargeID UNIQUEIDENTIFIER; ' .
+//             'EXEC dbo.sp_FITExpressChargesAddorEdit ' .
+//             '@Action = ?, @ChargeID = ?, @FitShipmentID = ?, @PartyCode = ?, @RevenueOrCost = ?, @ChargeType = ?, ' .
+//             '@ChargeCode = ?, @Quantity = ?, @Rate = ?, @AmtInChgCurr = ?, @AmtInBaseCurr = ?, ' .
+//             '@ExChangeRate = ?, @ChgCurr = ?, @BasedOnCode = ?, @BasedOnUOM = ?, ' .
+//             '@ChargeRemark = ?, @UserID = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @OutChargeID = @OutChargeID OUTPUT; ' .
+//             'SELECT @Status AS Status, @Remark AS Remark, @OutChargeID AS OutChargeID;';
+
+//         $result = DB::connection('sqlsrv')->select($query, [
+//             $params['Action'],
+//             $params['ChargeID'] ?? null,
+//             $params['FitShipmentID'],
+//             $params['PartyCode'] ?? null,
+//             $params['RevenueOrCost'] ?? null,
+//             $params['ChargeType'] ?? 'Manual',
+//             $params['ChargeCode'] ?? null,
+//             $params['Quantity'] ?? 0,
+//             $params['Rate'] ?? 0,
+//             $params['AmtInChgCurr'] ?? 0,
+//             $params['AmtInBaseCurr'] ?? 0,
+//             $params['ExChangeRate'] ?? 0,
+//             $params['ChgCurr'] ?? null,
+//             $params['BasedOnCode'] ?? null,
+//             $params['BasedOnUOM'] ?? null,
+//             $params['ChargeRemark'] ?? null,
+//             $params['UserID']
+//         ]);
+
+//         // Extract output parameters
+//         $response = $result[0] ?? (object) [
+//             'Status' => 'Failed',
+//             'Remark' => 'No response from stored procedure',
+//             'OutChargeID' => null
+//         ];
+
+//         // Log results
+//         Log::info('sp_FITExpressChargesAddorEdit Results', [
+//             'params' => $params,
+//             'status' => $response->Status,
+//             'remark' => $response->Remark,
+//             'outChargeId' => $response->OutChargeID,
+//             'office_id' => $officeId
+//         ]);
+
+//         return response()->json([
+//             'Status' => $response->Status,
+//             'Remark' => $response->Remark,
+//             'OutChargeID' => $response->OutChargeID,
+//             'OfficeID' => $officeId
+//         ]);
+//     } catch (Exception $e) {
+//         Log::error('sp_FITExpressChargesAddorEdit Error', [
+//             'message' => $e->getMessage(),
+//             'file' => $e->getFile(),
+//             'line' => $e->getLine(),
+//             'stack' => $e->getTraceAsString(),
+//             'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+//             'params' => $params ?? [],
+//             'office_id' => $params['OfficeID'] ?? 'Not provided'
+//         ]);
+
+//         return response()->json([
+//             'Status' => 'Failed',
+//             'Remark' => 'Error executing stored procedure: ' . $e->getMessage()
+//         ], 500);
+//     }
+// }
+
+
 
     public function saveShipmentInfo(Request $request)
     {

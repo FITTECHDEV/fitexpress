@@ -4040,6 +4040,14 @@ class ShipmentController extends Controller
         return $response;
     }
 
+    public function ajaxValidateReceiverAccount(Request $request)
+{
+    $accountNo = $request->input('query');
+    $accounts = $this->getShipper($accountNo); // Reuse getShipper method
+    $isValid = !empty($accounts) && collect($accounts)->contains('Code', $accountNo);
+
+    return response()->json(['valid' => $isValid]);
+}
 
     public function generateCashSale($invoiceShipmentData)
     {

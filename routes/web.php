@@ -2485,4 +2485,4 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
         }
     );
 });
-// Route::get('/chargecodes', [SCMController::class, 'getChargeCodes']);
+Route::post('/validate-receiver-account', [ShipmentController::class, 'ajaxValidateReceiverAccount'])->name('shipment.validateReceiverAccount');

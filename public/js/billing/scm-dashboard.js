@@ -70,8 +70,8 @@ $(document).ready(function () {
         });
 
         // Trigger initial calculation
-        console.log("Initial calculation triggered");
-        calculateAmount();
+        // console.log("Initial calculation triggered");
+        // calculateAmount();
     });
 
     // Reset calculated fields on modal close

@@ -567,7 +567,7 @@
                                     <input type="text"
                                         class="form-control form-control-sm @error('shipToName') is-invalid @enderror"
                                         name="shipToName" id="shipToName" value="{{ old('shipToName') }}"
-                                        aria-label="Ship To Name" placeholder="Full name or Company name" autofocus readonly>
+                                        aria-label="Ship To Name" placeholder="Full name or Company name" autofocus>
 
                                     <span id="msg_ship_to_name" class="text-danger text-sm"></span>
                                     @error('shipToName')
