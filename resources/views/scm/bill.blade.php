@@ -3542,7 +3542,6 @@
             }
 
 
-
             // Save Charges button
             $('#saveCharges').click(function() {
                 console.log('Save Charges button clicked, edit mode:', $('#addChargesModal').data(
