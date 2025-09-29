@@ -324,7 +324,8 @@
                                                     // Normalize BasedOnCode and BasedOnUOM
                                                     if ($item->IsManual ?? false) {
                                                         $basedOnCode = $item->BasedOnCode ?? 'Unknown';
-                                                        $basedOnUOM = $item->BasedOnUOM ?? 'Unknown';
+                                                        $basedOnUOM = $item->BasedOnUOM ?? ''; // CHANGED: Fallback to '' (blank) instead of 'Unknown'
+                                                        // OPTIONAL: If you want 'N/A' for clarity, use: $basedOnUOM = $item->BasedOnUOM ?? 'N/A';
                                                     } else {
                                                         $basedOnCode =
                                                             $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
@@ -332,7 +333,7 @@
                                                                 : ($item->BasedOnId ===
                                                                 'F84684EC-8FFA-47D3-A61D-78F783103F54'
                                                                     ? 'Fixed'
-                                                                    : 'Unknown');
+                                                                    : '');
                                                         $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KGS' : '';
                                                     }
                                                     $chgCurr =
@@ -360,9 +361,8 @@
                                                     $item->IsAccrued = $item->IsAccrued ?? false;
                                                     // Use ChargeCodeId for auto charges, Id for manual
                                                     $item->ChargeCodeId = $item->ChargeCodeId ?? '';
-                                                    $item->Id = $item->IsManual
-                                                        ? $item->Id ?? ''
-                                                        : $item->ChargeCodeId ?? '';
+                                                    // Do not overwrite Id for non-manual charges; preserve backend value or set to null
+                                                    $item->Id = $item->IsManual ? $item->Id ?? '' : $item->Id ?? null;
                                                 @endphp
                                                 <tr data-charge='@json($item)' data-type="Revenue"
                                                     data-charge-id="{{ $item->Id }}"
@@ -406,7 +406,6 @@
                                                             @endif
                                                         </div>
                                                     </td>
-
                                                 </tr>
                                             @endforeach
                                             <tr class="table-active fw-bold">
@@ -471,7 +470,8 @@
                                                     // Normalize BasedOnCode and BasedOnUOM
                                                     if ($item->IsManual ?? false) {
                                                         $basedOnCode = $item->BasedOnCode ?? 'Unknown';
-                                                        $basedOnUOM = $item->BasedOnUOM ?? 'Unknown';
+                                                        $basedOnUOM = $item->BasedOnUOM ?? ''; // CHANGED: Fallback to '' (blank) instead of 'Unknown'
+                                                        // OPTIONAL: If you want 'N/A' for clarity, use: $basedOnUOM = $item->BasedOnUOM ?? 'N/A';
                                                     } else {
                                                         $basedOnCode =
                                                             $item->BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F'
@@ -507,9 +507,8 @@
                                                     $item->IsAccrued = $item->IsAccrued ?? false;
                                                     // Use ChargeCodeId for auto charges, Id for manual
                                                     $item->ChargeCodeId = $item->ChargeCodeId ?? '';
-                                                    $item->Id = $item->IsManual
-                                                        ? $item->Id ?? ''
-                                                        : $item->ChargeCodeId ?? '';
+                                                    // Do not overwrite Id for non-manual charges; preserve backend value or set to null
+                                                    $item->Id = $item->IsManual ? $item->Id ?? '' : $item->Id ?? null;
                                                 @endphp
                                                 <tr data-charge='@json($item)' data-type="Cost"
                                                     data-charge-id="{{ $item->Id }}"
@@ -552,7 +551,6 @@
                                                             @endif
                                                         </div>
                                                     </td>
-
                                                 </tr>
                                             @endforeach
                                             <tr class="table-active fw-bold">
@@ -568,6 +566,7 @@
                             </div>
                         </div>
                     </div>
+
 
                     <br>
                     <div class="row">
@@ -622,6 +621,11 @@
                                         <button class="btn btn-warning btn-sm" id="saveAllCharges">
                                             Save Charges <i class="mdi mdi-content-save"></i>
                                         </button>
+                                        <div id="loader" style="display:none; text-align:center; margin-top:10px;">
+                                            <i class="fas fa-spinner fa-spin fa-3x"></i>
+                                            <p>Saving charges, please wait...</p>
+                                        </div>
+
 
 
                                         {{-- @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success')) --}}
@@ -676,7 +680,7 @@
                     </div>
                     <div class="modal-body">
                         <form id="addChargesForm">
-                            <input type="hidden" id="chargeId" name="ChargeID" />
+                            <input type="hidden" id="FITExpressChargeID" name="FITExpressChargeID" />
                             <!-- Top Row: Revenue/Cost + Base Currency -->
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <div>
@@ -1366,14 +1370,35 @@
             });
 
 
-            // Initialize autocompletes and dropdowns when modal is shown
-            $(document).off('shown.bs.modal', '#addChargesModal').on('shown.bs.modal', '#addChargesModal',
-            function() {
-                console.log('addChargesModal shown event triggered');
+            // Handle dependent fields only AFTER modal is fully shown
+            $('#addChargesModal').off('shown.bs.modal').on('shown.bs.modal', function() {
+                console.log('addChargesModal shown event triggered (first script)');
+
+                const modal = $(this);
+                const chargeData = modal.data('charge-data');
+                const chargeType = modal.data('charge-type') || $('input[name="chargeType"]:checked')
+                    .val() || 'revenue';
+                const isSecondary = modal.data('is-secondary');
+                const isManual = modal.data('is-manual');
+                const editMode = modal.data('edit-mode');
+
+                // Log modal data and initial charge type
+                console.log('Modal shown — binding dependent fields:', chargeData);
+                console.log('Initial charge type data:', {
+                    chargeType,
+                    isSecondary,
+                    editMode,
+                    isManual
+                });
+                console.log('Radio button state before adjustments:', {
+                    revenueChecked: $('input[name="chargeType"][value="revenue"]').is(':checked'),
+                    costChecked: $('input[name="chargeType"][value="cost"]').is(':checked')
+                });
 
                 // Prevent multiple bindings by unbinding first
                 $('#rateCurrency').off('change.rateCurrency');
                 $('#basedOn').off('change.basedOn');
+                $('input[name="chargeType"]').off('change.chargeType');
 
                 // Ensure essential inputs exist
                 if ($('#chargeCode').length === 0 || $('#billToParty').length === 0 || $('#rateCurrency')
@@ -1392,21 +1417,82 @@
                     return;
                 }
 
-                // Copy bill party details from billing header to modal only in add mode
-                const isEditMode = $('#addChargesModal').data('edit-mode');
-                if (!isEditMode) {
-                    $('#billToParty').val($('#billingHeaderBillParty').val() || '');
-                    $('#billToPartyCode').val($('#billingHeaderBillPartyCode').val() || '');
-                }
-
-                const isManual = $('#addChargesModal').data('is-manual');
-                const chargeData = $('#addChargesModal').data('charge-data');
-
                 // Set fields as read-only for both Add and Edit modes
                 $('#description, #amount, #amountInBaseCurrency, #taxApplicable').prop('readonly', true);
 
+                // Restrict fields based on mode
+                if (!isManual && editMode === 'bill-to-party') {
+                    $('#chargeCode, #description, #quantity, #rate, #amount, #amountInBaseCurrency, #exchangeRate, #taxApplicable, #billToPartyCode')
+                        .prop('readonly', true);
+                    $('#basedOn, #basedOn2, #isReimbursed, #isAccrued, input[name="chargeType"]').prop(
+                        'disabled', true);
+                    $('#billToParty, #remark').prop('readonly', false).prop('disabled', false);
+                } else {
+                    $('#description, #amount, #amountInBaseCurrency, #taxApplicable, #exchangeRate').prop(
+                        'readonly', true);
+                    $('#chargeCode, #quantity, #remark, #billToParty, #billToPartyCode').prop('readonly',
+                        false);
+                    $('#basedOn, #basedOn2, #isReimbursed, #isAccrued, input[name="chargeType"]').prop(
+                        'disabled', false);
+                }
+
+                // Adjust chargeType for secondary charges only if necessary
+                let effectiveChargeType = chargeType;
+                if (isSecondary) {
+                    effectiveChargeType = chargeType === 'Revenue' ? 'cost' : 'revenue';
+                    $(`input[name="chargeType"][value="${effectiveChargeType}"]`).prop('checked', true);
+                    $('input[name="chargeType"]').prop('disabled', true);
+                    console.log('Secondary charge detected, adjusted charge type:', effectiveChargeType);
+                } else {
+                    console.log('No secondary charge, retaining charge type:', effectiveChargeType);
+                    // Respect existing radio button state (set by second script)
+                    if (!$('input[name="chargeType"]:checked').val()) {
+                        $(`input[name="chargeType"][value="${effectiveChargeType}"]`).prop('checked', true);
+                    }
+                }
+                console.log('After charge type adjustment, radio button state:', {
+                    revenueChecked: $('input[name="chargeType"][value="revenue"]').is(':checked'),
+                    costChecked: $('input[name="chargeType"][value="cost"]').is(':checked')
+                });
+
+                // Log checkbox visibility after charge type setup
+                console.log('Checkbox visibility after setup:', {
+                    isAccruedVisible: $('#isAccrued').closest('.form-check').is(':visible'),
+                    isReimbursedVisible: $('#isReimbursed').closest('.form-check').is(':visible'),
+                    isAccruedDisplay: $('#isAccrued').closest('.form-check').css('display'),
+                    isReimbursedDisplay: $('#isReimbursed').closest('.form-check').css('display')
+                });
+
+                // Helper to get chargeType
+                function getChargeType() {
+                    let chargeType = $('input[name="chargeType"]:checked').val();
+                    if (!chargeType) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Please select a charge type (Revenue or Cost).',
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                        return null;
+                    }
+                    return chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase();
+                }
+
+                // Debounce function to limit API calls
+                function debounce(func, wait) {
+                    let timeout;
+                    return function executedFunction(...args) {
+                        const later = () => {
+                            clearTimeout(timeout);
+                            func(...args);
+                        };
+                        clearTimeout(timeout);
+                        timeout = setTimeout(later, wait);
+                    };
+                }
+
                 // Handle manual chargeCode population in edit mode
-                if (isEditMode && isManual && $('#chargeCode').val() === '' && chargeData && chargeData
+                if (editMode && isManual && $('#chargeCode').val() === '' && chargeData && chargeData
                     .ChargeCodeId) {
                     const chargeType = getChargeType();
                     if (!chargeType) return;
@@ -1472,53 +1558,16 @@
                     });
                 }
 
-                // Handle default UOM for Chargeable in manual edit
-                if (isEditMode && isManual && chargeData?.BasedOnCode === 'Chargeable' && !chargeData
-                    ?.BasedOnUOM) {
-                    $('#basedOn2').val('KGS');
-                    console.log('Set default UOM to KGS for Chargeable');
-                }
-
-                // Helper to get chargeType
-                function getChargeType() {
-                    let chargeType = $('input[name="chargeType"]:checked').val();
-                    if (!chargeType) {
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'Please select a charge type (Revenue or Cost).',
-                            icon: 'error',
-                            confirmButtonText: 'Okay'
-                        });
-                        return null;
-                    }
-                    return chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase();
-                }
-
-                // Trigger once on open
-                $('input[name="chargeType"]:checked').trigger('change');
-
-                // Debounce function to limit API calls
-                function debounce(func, wait) {
-                    let timeout;
-                    return function executedFunction(...args) {
-                        const later = () => {
-                            clearTimeout(timeout);
-                            func(...args);
-                        };
-                        clearTimeout(timeout);
-                        timeout = setTimeout(later, wait);
-                    };
-                }
 
                 // Populate Currency dropdown
                 const populateCurrencyDropdown = debounce(function() {
                     const $dropdown = $('#rateCurrency');
-                    if ($dropdown.data('populated') && isEditMode && $dropdown.find(
+                    if ($dropdown.data('populated') && editMode && $dropdown.find(
                             `option[value="${chargeData?.ChgCurr ? currencyMap[chargeData.ChgCurr] : ''}"]`
-                            ).length > 0) {
+                        ).length > 0) {
                         console.log(
                             'Currency dropdown already populated, setting value from chargeData'
-                            );
+                        );
                         if (chargeData?.ChgCurr && currencyMap[chargeData.ChgCurr]) {
                             $dropdown.val(currencyMap[chargeData.ChgCurr]);
                             $dropdown.trigger('change.rateCurrency', [true]);
@@ -1535,7 +1584,7 @@
                         success: function(data) {
                             console.log('Currency API Response:', data);
                             $dropdown.empty().append(
-                            '<option value="">Select</option>');
+                                '<option value="">Select</option>');
                             if (Array.isArray(data) && data.length > 0) {
                                 currencyMap = {};
                                 data.forEach(currency => {
@@ -1543,15 +1592,15 @@
                                         currency.CurrencyID;
                                     $dropdown.append(
                                         `<option value="${currency.CurrencyID}" data-code="${currency.CurrencyCode}">${currency.CurrencyCode}</option>`
-                                        );
+                                    );
                                 });
                                 console.log('Currency map updated:', currencyMap);
                                 $dropdown.data('populated', true);
-                                if (isEditMode && chargeData?.ChgCurr && currencyMap[
+                                if (editMode && chargeData?.ChgCurr && currencyMap[
                                         chargeData.ChgCurr]) {
                                     $dropdown.val(currencyMap[chargeData.ChgCurr]);
                                     $dropdown.trigger('change.rateCurrency', [true]);
-                                } else if (isEditMode) {
+                                } else if (editMode) {
                                     console.warn('Currency not found for ChgCurr:',
                                         chargeData?.ChgCurr);
                                     $dropdown.val('');
@@ -1565,11 +1614,11 @@
                                 });
                                 $dropdown.append(
                                     '<option value="28F69677-E4F1-44A2-89E4-E8698433750E" data-code="KES">KES</option>'
-                                    );
+                                );
                                 $dropdown.val('28F69677-E4F1-44A2-89E4-E8698433750E');
                                 currencyMap['KES'] =
                                     '28F69677-E4F1-44A2-89E4-E8698433750E';
-                                if (isEditMode && chargeData?.ChgCurr === 'KES') {
+                                if (editMode && chargeData?.ChgCurr === 'KES') {
                                     $dropdown.val(
                                         '28F69677-E4F1-44A2-89E4-E8698433750E');
                                     $dropdown.trigger('change.rateCurrency', [true]);
@@ -1579,11 +1628,11 @@
                         error: function(xhr) {
                             console.error('Currency API Error:', xhr.responseJSON);
                             $dropdown.empty().append(
-                            '<option value="">Select</option>');
-                            if (isEditMode && chargeData?.ChgCurr) {
+                                '<option value="">Select</option>');
+                            if (editMode && chargeData?.ChgCurr) {
                                 $dropdown.append(
                                     `<option value="${chargeData.ChgCurr}">${chargeData.ChgCurr}</option>`
-                                    );
+                                );
                                 $dropdown.val(chargeData.ChgCurr);
                                 $dropdown.trigger('change.rateCurrency', [true]);
                             }
@@ -1591,8 +1640,8 @@
                     });
                 }, 300);
 
-                // Populate Based On dropdown
-                const populateBasedOnDropdown = debounce(function() {
+                // Populate Based On dropdown with guard for UOM
+                const populateBasedOnDropdown = debounce(function(callback) {
                     const {
                         officeId,
                         officeCode
@@ -1607,13 +1656,14 @@
                         return;
                     }
                     const $basedOn = $('#basedOn');
-                    if ($basedOn.data('populated') && isEditMode && $basedOn.find(
+                    if ($basedOn.data('populated') && editMode && $basedOn.find(
                             `option[value="${chargeData?.BasedOnCode || ''}"]`).length > 0) {
                         console.log(
                             'Based On dropdown already populated, setting value from chargeData'
-                            );
+                        );
                         $basedOn.val(chargeData?.BasedOnCode || '');
                         $basedOn.trigger('change.basedOn', [true]);
+                        if (callback) callback();
                         return;
                     }
                     $.ajax({
@@ -1632,10 +1682,11 @@
                                         item.Code).text(item.Name));
                                 });
                                 $basedOn.data('populated', true);
-                                if (isEditMode && chargeData?.BasedOnCode) {
+                                if (editMode && chargeData?.BasedOnCode) {
                                     $basedOn.val(chargeData.BasedOnCode);
                                     $basedOn.trigger('change.basedOn', [true]);
                                 }
+                                if (callback) callback();
                             } else {
                                 Swal.fire({
                                     title: 'Error',
@@ -1643,13 +1694,14 @@
                                         'No based on options found.',
                                     icon: 'error'
                                 });
-                                if (isEditMode && chargeData?.BasedOnCode) {
+                                if (editMode && chargeData?.BasedOnCode) {
                                     $basedOn.append($('<option></option>').val(
                                         chargeData.BasedOnCode).text(chargeData
                                         .BasedOnCode));
                                     $basedOn.val(chargeData.BasedOnCode);
                                     $basedOn.trigger('change.basedOn', [true]);
                                 }
+                                if (callback) callback();
                             }
                         },
                         error: function(xhr) {
@@ -1660,15 +1712,158 @@
                                     'Error fetching based on options.',
                                 icon: 'error'
                             });
-                            if (isEditMode && chargeData?.BasedOnCode) {
+                            if (editMode && chargeData?.BasedOnCode) {
                                 $basedOn.append($('<option></option>').val(chargeData
                                     .BasedOnCode).text(chargeData.BasedOnCode));
                                 $basedOn.val(chargeData.BasedOnCode);
                                 $basedOn.trigger('change.basedOn', [true]);
                             }
+                            if (callback) callback();
                         }
                     });
                 }, 300);
+
+                // Handle BasedOn -> UOM dropdown
+                if ($('#basedOn2').length > 0) {
+                    $('#basedOn').on('change.basedOn', function(e, isProgrammatic = false) {
+                        if (isProgrammatic) {
+                            console.log('Programmatic Based On change, checking UOM');
+                        }
+                        const basedOnValue = $(this).val();
+                        const $basedOn2 = $('#basedOn2');
+                        if (!basedOnValue) {
+                            $basedOn2.empty().append('<option value="">Select</option>').val('');
+                            return;
+                        }
+                        $basedOn2.data('populated', false);
+                        $basedOn2.empty().append('<option value="">Select</option>');
+                        $.ajax({
+                            url: '/api/uom',
+                            method: 'GET',
+                            data: {
+                                basedOn: basedOnValue
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                console.log('UOM Response:', data);
+                                if (Array.isArray(data) && data.length > 0) {
+                                    $.each(data, function(index, item) {
+                                        $basedOn2.append($('<option></option>')
+                                            .val(item.code).text(item.name));
+                                    });
+                                    $basedOn2.prop('disabled', false);
+                                    $basedOn2.data('populated', true);
+                                    if (editMode && chargeData?.BasedOnUOM) {
+                                        let uomToSet = chargeData.BasedOnUOM;
+                                        if (uomToSet === 'KG' && $basedOn2.find(
+                                                `option[value="KGS"]`).length > 0) {
+                                            uomToSet = 'KGS';
+                                            console.log(
+                                                'Normalized UOM from KG to KGS');
+                                        }
+                                        if ($basedOn2.find(
+                                                `option[value="${uomToSet}"]`).length >
+                                            0) {
+                                            $basedOn2.val(uomToSet);
+                                            console.log(
+                                                `Set UOM from chargeData: ${uomToSet}`
+                                            );
+                                        } else {
+                                            let uomText = uomToSet;
+                                            if (uomToSet === 'KG' || uomToSet ===
+                                                'KGS') {
+                                                uomText = 'Kilograms';
+                                            }
+                                            $basedOn2.append($('<option></option>').val(
+                                                uomToSet).text(uomText));
+                                            $basedOn2.val(uomToSet);
+                                            console.log(
+                                                `Added and set UOM from chargeData: ${uomToSet} (${uomText})`
+                                            );
+                                        }
+                                    } else if (editMode && basedOnValue ===
+                                        'Chargeable' && !chargeData?.BasedOnUOM) {
+                                        if ($basedOn2.find(`option[value="KGS"]`)
+                                            .length > 0) {
+                                            $basedOn2.val('KGS');
+                                        } else {
+                                            $basedOn2.append($('<option></option>').val(
+                                                'KGS').text('Kilograms'));
+                                            $basedOn2.val('KGS');
+                                        }
+                                        console.log(
+                                            'Set default UOM to KGS for Chargeable');
+                                    }
+                                } else {
+                                    if (editMode && chargeData?.BasedOnUOM) {
+                                        let uomToSet = chargeData.BasedOnUOM;
+                                        if (uomToSet === 'KG' && basedOnValue ===
+                                            'Chargeable') {
+                                            uomToSet = 'KGS';
+                                        }
+                                        let uomText = uomToSet;
+                                        if (uomToSet === 'KG' || uomToSet === 'KGS') {
+                                            uomText = 'Kilograms';
+                                        }
+                                        $basedOn2.empty().append($('<option></option>')
+                                            .val(uomToSet).text(uomText));
+                                        $basedOn2.val(uomToSet);
+                                        $basedOn2.prop('disabled', false);
+                                        console.log(
+                                            `Set UOM from chargeData due to empty response: ${uomToSet} (${uomText})`
+                                        );
+                                    } else if (editMode && basedOnValue ===
+                                        'Chargeable') {
+                                        $basedOn2.empty().append($('<option></option>')
+                                            .val('KGS').text('Kilograms'));
+                                        $basedOn2.val('KGS');
+                                        $basedOn2.prop('disabled', false);
+                                        console.log(
+                                            'Set default UOM to KGS for Chargeable due to empty response'
+                                        );
+                                    } else {
+                                        $basedOn2.prop('disabled', true);
+                                    }
+                                }
+                            },
+                            error: function(xhr) {
+                                console.error('UOM API Error:', xhr.responseJSON);
+                                if (editMode && chargeData?.BasedOnUOM) {
+                                    let uomToSet = chargeData.BasedOnUOM;
+                                    if (uomToSet === 'KG' && basedOnValue ===
+                                        'Chargeable') {
+                                        uomToSet = 'KGS';
+                                    }
+                                    let uomText = uomToSet;
+                                    if (uomToSet === 'KG' || uomToSet === 'KGS') {
+                                        uomText = 'Kilograms';
+                                    }
+                                    $basedOn2.empty().append($('<option></option>').val(
+                                        uomToSet).text(uomText));
+                                    $basedOn2.val(uomToSet);
+                                    $basedOn2.prop('disabled', false);
+                                    console.log(
+                                        `Set UOM from chargeData due to API error: ${uomToSet} (${uomText})`
+                                    );
+                                } else if (editMode && basedOnValue === 'Chargeable') {
+                                    $basedOn2.empty().append($('<option></option>').val(
+                                        'KGS').text('Kilograms'));
+                                    $basedOn2.val('KGS');
+                                    $basedOn2.prop('disabled', false);
+                                    console.log(
+                                        'Set default UOM to KGS for Chargeable due to API error'
+                                    );
+                                } else {
+                                    $basedOn2.empty().append(
+                                        '<option value="">Select</option>').prop(
+                                        'disabled', true);
+                                }
+                            }
+                        });
+                    });
+                } else {
+                    console.warn('#basedOn2 not found, skipping UOM population logic');
+                }
 
                 // Charge Code Autocomplete
                 $('#chargeCode').autocomplete({
@@ -2003,112 +2198,6 @@
                     });
                 });
 
-                // Handle BasedOn -> UOM dropdown
-                if ($('#basedOn2').length > 0) {
-                    $('#basedOn').on('change.basedOn', function(e, isProgrammatic = false) {
-                        if (isProgrammatic) {
-                            console.log('Programmatic Based On change, checking UOM');
-                        }
-                        const basedOnValue = $(this).val();
-                        const $basedOn2 = $('#basedOn2');
-                        if (!basedOnValue) {
-                            $basedOn2.empty().append('<option value="">Select</option>').val('');
-                            return;
-                        }
-                        $basedOn2.data('populated', false);
-                        $basedOn2.empty().append('<option value="">Select</option>');
-                        $.ajax({
-                            url: '/api/uom',
-                            method: 'GET',
-                            data: {
-                                basedOn: basedOnValue
-                            },
-                            dataType: 'json',
-                            success: function(data) {
-                                console.log('UOM Response:', data);
-                                if (Array.isArray(data) && data.length > 0) {
-                                    $.each(data, function(index, item) {
-                                        $basedOn2.append($('<option></option>')
-                                            .val(item.code).text(item.name));
-                                    });
-                                    $basedOn2.prop('disabled', false);
-                                    $basedOn2.data('populated', true);
-                                    if (isEditMode && chargeData?.BasedOnUOM) {
-                                        if ($basedOn2.find(
-                                                `option[value="${chargeData.BasedOnUOM}"]`
-                                                ).length > 0) {
-                                            $basedOn2.val(chargeData.BasedOnUOM);
-                                        } else {
-                                            $basedOn2.append($('<option></option>').val(
-                                                chargeData.BasedOnUOM).text(
-                                                chargeData.BasedOnUOM));
-                                            $basedOn2.val(chargeData.BasedOnUOM);
-                                            console.log(
-                                                'Added and set UOM from chargeData:',
-                                                chargeData.BasedOnUOM);
-                                        }
-                                    } else if (isEditMode && basedOnValue ===
-                                        'Chargeable' && !chargeData?.BasedOnUOM) {
-                                        $basedOn2.val('KGS');
-                                        console.log(
-                                            'Set default UOM to KGS for Chargeable');
-                                    }
-                                } else {
-                                    if (isEditMode && chargeData?.BasedOnUOM) {
-                                        $basedOn2.empty().append($('<option></option>')
-                                            .val(chargeData.BasedOnUOM).text(
-                                                chargeData.BasedOnUOM));
-                                        $basedOn2.val(chargeData.BasedOnUOM);
-                                        $basedOn2.prop('disabled', false);
-                                        console.log(
-                                            'Set UOM from chargeData due to empty response:',
-                                            chargeData.BasedOnUOM);
-                                    } else if (isEditMode && basedOnValue ===
-                                        'Chargeable') {
-                                        $basedOn2.empty().append($('<option></option>')
-                                            .val('KGS').text('KGS'));
-                                        $basedOn2.val('KGS');
-                                        $basedOn2.prop('disabled', false);
-                                        console.log(
-                                            'Set default UOM to KGS for Chargeable due to empty response'
-                                            );
-                                    } else {
-                                        $basedOn2.prop('disabled', true);
-                                    }
-                                }
-                            },
-                            error: function(xhr) {
-                                console.error('UOM API Error:', xhr.responseJSON);
-                                if (isEditMode && chargeData?.BasedOnUOM) {
-                                    $basedOn2.empty().append($('<option></option>').val(
-                                        chargeData.BasedOnUOM).text(chargeData
-                                        .BasedOnUOM));
-                                    $basedOn2.val(chargeData.BasedOnUOM);
-                                    $basedOn2.prop('disabled', false);
-                                    console.log(
-                                        'Set UOM from chargeData due to API error:',
-                                        chargeData.BasedOnUOM);
-                                } else if (isEditMode && basedOnValue ===
-                                    'Chargeable') {
-                                    $basedOn2.empty().append($('<option></option>').val(
-                                        'KGS').text('KGS'));
-                                    $basedOn2.val('KGS');
-                                    $basedOn2.prop('disabled', false);
-                                    console.log(
-                                        'Set default UOM to KGS for Chargeable due to API error'
-                                        );
-                                } else {
-                                    $basedOn2.empty().append(
-                                        '<option value="">Select</option>').prop(
-                                        'disabled', true);
-                                }
-                            }
-                        });
-                    });
-                } else {
-                    console.warn('#basedOn2 not found, skipping UOM population logic');
-                }
-
                 // Calculate Amount and Amount in Base Currency
                 function calculateAmounts() {
                     const quantity = parseFloat($('#quantity').val()) || 0;
@@ -2122,18 +2211,30 @@
 
                 $('#quantity, #rate, #exchangeRate').on('input change', calculateAmounts);
 
-                // Trigger initial population
+                // Trigger initial population and set BasedOn/UOM with guard
                 populateCurrencyDropdown();
-                populateBasedOnDropdown();
-            });
+                if (chargeData?.BasedOnCode) {
+                    populateBasedOnDropdown(() => {
+                        if (chargeData?.BasedOnUOM) {
+                            $('#basedOn').val(chargeData.BasedOnCode).trigger('change.basedOn', [
+                                true
+                            ]);
+                        }
+                    });
+                } else {
+                    populateBasedOnDropdown();
+                }
 
+                // Avoid triggering change event to prevent overriding second script's setup
+                console.log('Skipping chargeType change trigger to preserve second script settings');
+            });
 
 
             // Reset form on modal close
             $('#addChargesModal').on('hidden.bs.modal', function() {
                 console.log('Modal hidden, resetting form');
                 $('#addChargesForm')[0].reset();
-                $('#chargeId').val('');
+                $('#FITExpressChargeID').val('');
                 $('#chargeCode').val('');
                 $('#billToParty').val('');
                 $('#billToPartyCode').val('');
@@ -2146,8 +2247,6 @@
                 $('#remark').val('');
                 $('#basedOn').val('');
                 $('#basedOn2').val('');
-                // $('#isReimbursed').prop('checked', false).css('display', 'none');
-                // $('#isAccrued').prop('checked', false).css('display', 'none');
                 $('#addChargesModalLabel').text('Add Charges');
                 $('#addChargesModal').data('edit-mode', false);
                 $('#saveAndAddMore').prop('disabled', false);
@@ -2161,6 +2260,34 @@
                     .prop('readonly', false);
                 $('#basedOn, #basedOn2, #isReimbursed, #isAccrued, input[name="chargeType"]')
                     .prop('disabled', false);
+
+                // CRITICAL ADDITIONS: Clear dropdown population cache and data
+                console.log('Clearing dropdown cache and data');
+
+                // Remove populated flags that prevent re-population
+                $('#rateCurrency').removeData('populated');
+                $('#basedOn').removeData('populated');
+                $('#basedOn2').removeData('populated');
+
+                // Clear autocomplete data
+                $('#billToParty').removeData('validOptions isValid');
+                $('#secondaryBillToParty').removeData('validOptions isValid');
+
+                // Clear ALL modal data to prevent contamination
+                $(this).removeData();
+
+                // Reset dropdowns to clean state with only default option
+                $('#rateCurrency').empty().append('<option value="">Select</option>');
+                $('#basedOn').empty().append('<option value="">Select</option>');
+                $('#basedOn2').empty().append('<option value="">Select</option>');
+
+                // Clear currencyMap if it exists globally (optional but recommended)
+                if (typeof currencyMap !== 'undefined') {
+                    currencyMap = {};
+                    console.log('Cleared currencyMap');
+                }
+
+                console.log('Modal cleanup completed - dropdowns reset to unpopulated state');
             });
             // Error modal handling
             $(document.body).on('click', 'a[id="errors"]', function(e) {
@@ -2189,6 +2316,7 @@
                     }
                 });
             });
+
 
             function updateAccordionUI(chargeData, chargeType, isSecondary = false, isReimbursed = false,
                 isAccrued = false) {
@@ -2236,30 +2364,39 @@
                     return;
                 }
 
+                // Normalize BasedOnUOM to 'KGS' if 'KG'
+                if (chargeData.BasedOnUOM === 'KG') {
+                    chargeData.BasedOnUOM = 'KGS';
+                    console.log('Normalized BasedOnUOM from KG to KGS in UI update');
+                }
+
+                // FIXED: Use chargeData.Id as-is; set data-charge-id to empty string if Id is null
+                const uniqueChargeId = chargeData.Id || '';
+
                 // Add the charge row
                 const $tableBody = $(`${tableId} tbody`);
                 const $totalRow = $tableBody.find('tr:last');
                 const chargeRow = `
-                 <tr data-charge='${JSON.stringify(chargeData)}' data-type="${chargeType}" data-charge-id="${chargeData.Id || ''}" data-is-secondary="${isSecondary}">
-                 <td>${chargeName}</td>
-                 <td>${chargeData.PartyName || ''}</td> <!-- Always show PartyName, even for secondary charges -->
-                  <td>${chargeData.Remarks || ''}</td> <!-- Removed optional-column -->
-                 <td class="optional-column text-end">${parseFloat(chargeData.Quantity || 0).toFixed(2)}</td>
-                 <td class="optional-column">${chargeData.BasedOnCode || ''}</td>
-                 <td class="optional-column">${chargeData.BasedOnUOM || ''}</td>
-                 <td class="optional-column text-end">${parseFloat(chargeData.EstChargeRate || 0).toFixed(2)}</td>
-                 <td>${chargeData.ChgCurr || ''}</td> <!-- Removed optional-column -->
+                <tr data-charge='${JSON.stringify(chargeData)}' data-type="${chargeType}" data-charge-id="${uniqueChargeId}" data-is-secondary="${isSecondary}">
+                <td>${chargeName}</td>
+                <td>${chargeData.PartyName || ''}</td> <!-- Always show PartyName, even for secondary charges -->
+                <td>${chargeData.Remarks || ''}</td> <!-- Removed optional-column -->
+                <td class="optional-column text-end">${parseFloat(chargeData.Quantity || 0).toFixed(2)}</td>
+                <td class="optional-column">${chargeData.BasedOnCode || ''}</td>
+                <td class="optional-column">${chargeData.BasedOnUOM || ''}</td>
+                <td class="optional-column text-end">${parseFloat(chargeData.EstChargeRate || 0).toFixed(2)}</td>
+                <td>${chargeData.ChgCurr || ''}</td> <!-- Removed optional-column -->
                 <td class="text-end">${parseFloat(chargeData.EstChargeAmount || 0).toFixed(2)}</td>
                 <td class="text-end">${parseFloat(chargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
                 <td class="text-center">
                 <button class="btn btn-sm btn-primary edit-charge" title="Edit Charge">
-                <i class="mdi mdi-pencil"></i>
+                    <i class="mdi mdi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-danger delete-charge" title="Delete Charge">
-                <i class="mdi mdi-trash-can"></i>
-              </button>
-              </td>
-             </tr>
+                    <i class="mdi mdi-trash-can"></i>
+                </button>
+                 </td>
+                </tr>
                 `;
                 $totalRow.before(chargeRow);
 
@@ -2288,7 +2425,9 @@
                 );
             }
 
-            // Add Charge
+
+            // Add Charge 2
+
             function addCharge(saveAndAddMore = false) {
                 const chargeType = $('input[name="chargeType"]:checked').val();
                 if (!chargeType) {
@@ -2304,15 +2443,6 @@
                 const isReimbursed = chargeType === 'cost' && $('#isReimbursed').is(':checked');
                 const isAccrued = chargeType === 'revenue' && $('#isAccrued').is(':checked');
 
-                console.log('addCharge - Input States:', {
-                    chargeType,
-                    isReimbursed,
-                    isAccrued,
-                    isAccruedChecked: $('#isAccrued').is(':checked'),
-                    isReimbursedChecked: $('#isReimbursed').is(':checked'),
-                    secondaryBillToPartyCode: $('#secondaryBillToPartyCode').val()
-                });
-
                 const {
                     officeId,
                     officeCode
@@ -2327,32 +2457,38 @@
                     return;
                 }
 
-                const chargeId = generateUUID();
+                // FIXED: Set Id to null instead of generating UUID
+                const FITExpressChargeID = null;
 
                 const formData = {
-                    Action: 'Add',
-                    ChargeID: null,
+                    Id: FITExpressChargeID, // Set Id to null
                     FitShipmentID: window.App.shipmentId,
                     PartyCode: $('#billToPartyCode').val(),
+                    PartyName: $('#billToParty').val(),
                     RevenueOrCost: chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase(),
                     ChargeType: 'Manual',
                     ChargeCode: $('#chargeCode').val(),
+                    ChargeName: $('#description').val() || $('#chargeCode').val(),
                     Quantity: parseFloat($('#quantity').val()) || 0,
-                    Rate: parseFloat($('#rate').val()) || 0,
-                    AmtInChgCurr: parseFloat($('#amount').val()) || 0,
+                    EstChargeRate: parseFloat($('#rate').val()) || 0,
+                    EstChargeAmount: parseFloat($('#amount').val()) || 0,
                     AmtInBaseCurr: parseFloat($('#amountInBaseCurrency').val()) || 0,
-                    ExChangeRate: parseFloat($('#exchangeRate').val()) || 1,
+                    BaseExchRate: parseFloat($('#exchangeRate').val()) || 1,
                     ChgCurr: $('#rateCurrency').find('option:selected').data('code') || '',
                     BasedOnCode: $('#basedOn').val(),
                     BasedOnUOM: $('#basedOn2').val() || '',
-                    ChargeRemark: $('#remark').val(),
+                    Remarks: $('#remark').val(),
                     UserID: window.App.authUser.userId || '',
                     IsReimbursed: isReimbursed,
-                    IsAccrued: isAccrued
+                    IsAccrued: isAccrued,
+                    IsManual: true
                 };
-                console.log('addCharge - formData:', formData);
 
-                // Client-side validation
+                if (formData.BasedOnUOM === 'KG') {
+                    formData.BasedOnUOM = 'KGS';
+                }
+
+                // Client-side validations
                 if (!formData.FitShipmentID) {
                     Swal.fire({
                         title: 'Error',
@@ -2398,7 +2534,7 @@
                     });
                     return;
                 }
-                if (formData.Rate <= 0 || isNaN(formData.Rate)) {
+                if (formData.EstChargeRate <= 0 || isNaN(formData.EstChargeRate)) {
                     Swal.fire({
                         title: 'Error',
                         text: 'Rate must be a positive number.',
@@ -2407,7 +2543,7 @@
                     });
                     return;
                 }
-                if (formData.AmtInChgCurr <= 0 || isNaN(formData.AmtInChgCurr)) {
+                if (formData.EstChargeAmount <= 0 || isNaN(formData.EstChargeAmount)) {
                     Swal.fire({
                         title: 'Error',
                         text: 'Amount in Charge Currency must be a positive number.',
@@ -2425,7 +2561,7 @@
                     });
                     return;
                 }
-                if (formData.ExChangeRate <= 0 || isNaN(formData.ExChangeRate)) {
+                if (formData.BaseExchRate <= 0 || isNaN(formData.BaseExchRate)) {
                     Swal.fire({
                         title: 'Error',
                         text: 'Exchange Rate must be a positive number.',
@@ -2452,7 +2588,7 @@
                     });
                     return;
                 }
-                if (formData.ChargeRemark.length > 1000) {
+                if (formData.Remarks.length > 1000) {
                     Swal.fire({
                         title: 'Error',
                         text: 'Remark cannot exceed 1000 characters.',
@@ -2470,7 +2606,6 @@
                     });
                     return;
                 }
-                // Validate secondary Bill To Party if isReimbursed or isAccrued is checked
                 if (isReimbursed || isAccrued) {
                     const secondaryPartyCode = $('#secondaryBillToPartyCode').val();
                     if (!secondaryPartyCode) {
@@ -2484,164 +2619,90 @@
                     }
                 }
 
-                function submitCharge(chargeData, isSecondary = false, callback) {
-                    console.log('Submitting charge:', {
-                        isSecondary,
-                        chargeData
-                    });
-                    $.ajax({
-                        url: '/api/add-manual-charge',
-                        method: 'POST',
-                        data: chargeData,
-                        dataType: 'json',
-                        beforeSend: function() {
-                            $('#saveCharges, #saveAndAddMore').prop('disabled', true);
-                            $('.overlay').show();
-                        },
-                        success: function(response) {
-                            console.log('Add Manual Charge Response:', response);
-                            if (response.Status === 'Success') {
-                                updateAccordionUI({
-                                        Id: response.OutChargeID,
-                                        ChargeName: $('#description').val() || chargeData
-                                            .ChargeCode,
-                                        ChargeCode: chargeData.ChargeCode,
-                                        AmtInBaseCurr: chargeData.AmtInBaseCurr,
-                                        PartyCode: chargeData.PartyCode,
-                                        PartyName: isSecondary ? $('#secondaryBillToParty').val() :
-                                            $('#billToParty').val(),
-                                        Quantity: chargeData.Quantity,
-                                        EstChargeRate: chargeData.Rate,
-                                        EstChargeAmount: chargeData.AmtInChgCurr,
-                                        BaseExchRate: chargeData.ExChangeRate,
-                                        ChgCurr: chargeData.ChgCurr,
-                                        BasedOnCode: chargeData.BasedOnCode,
-                                        BasedOnUOM: chargeData.BasedOnUOM,
-                                        Remarks: chargeData.ChargeRemark,
-                                        IsManual: true,
-                                        IsReimbursed: chargeData.IsReimbursed,
-                                        IsAccrued: chargeData.IsAccrued
-                                    }, chargeData.RevenueOrCost, isSecondary, chargeData
-                                    .IsReimbursed, chargeData.IsAccrued);
-                                callback(response);
-                            } else {
-                                Swal.fire({
-                                    title: 'Error',
-                                    text: response.Remark || 'Failed to add charge.',
-                                    icon: 'error',
-                                    confirmButtonText: 'Okay'
-                                });
-                                callback(null);
-                            }
-                        },
-                        error: function(xhr) {
-                            console.error('Add Manual Charge API Error:', xhr.responseJSON);
-                            Swal.fire({
-                                title: 'Error',
-                                text: xhr.responseJSON?.Remark || xhr.responseJSON?.error ||
-                                    'Failed to add charge.',
-                                icon: 'error',
-                                confirmButtonText: 'Okay'
-                            });
-                            callback(null);
-                        },
-                        complete: function() {
-                            $('#saveCharges, #saveAndAddMore').prop('disabled', false);
-                            $('.overlay').hide();
-                        }
-                    });
+                // Update window.App and UI for primary charge
+                if (formData.RevenueOrCost === 'Revenue') {
+                    window.App.revenue = window.App.revenue || [];
+                    window.App.revenue.push(formData);
+                    console.log('Added to window.App.revenue:', formData);
+                } else if (formData.RevenueOrCost === 'Cost') {
+                    window.App.cost = window.App.cost || [];
+                    window.App.cost.push(formData);
+                    console.log('Added to window.App.cost:', formData);
                 }
 
-                // Submit primary charge
-                submitCharge(formData, false, function(primaryResponse) {
-                    if (!primaryResponse) return;
+                updateAccordionUI(formData, formData.RevenueOrCost, false, isReimbursed, isAccrued);
 
-                    // Submit secondary charge only if explicitly required
-                    if ((chargeType === 'revenue' && isAccrued) || (chargeType === 'cost' &&
-                            isReimbursed)) {
-                        const secondaryFormData = {
-                            ...formData,
-                            PartyCode: $('#secondaryBillToPartyCode').val(),
-                            RevenueOrCost: chargeType === 'revenue' ? 'Cost' : 'Revenue',
-                            ChargeType: 'Manual',
-                            IsReimbursed: chargeType === 'cost' && isReimbursed,
-                            IsAccrued: chargeType === 'revenue' && isAccrued
-                        };
-                        console.log('Submitting secondary charge:', secondaryFormData);
-                        submitCharge(secondaryFormData, true, function(secondaryResponse) {
-                            if (secondaryResponse) {
-                                Swal.fire({
-                                    title: 'Success',
-                                    text: `Primary and secondary (${chargeType === 'revenue' ? 'Cost' : 'Revenue'}) charges added successfully.`,
-                                    icon: 'success',
-                                    confirmButtonText: 'Okay'
-                                }).then(() => {
-                                    if (!saveAndAddMore) {
-                                        $('#addChargesModal').modal('hide');
-                                    } else {
-                                        $('#addChargesForm')[0].reset();
-                                        $('#chargeId').val('');
-                                        $('#chargeCode').val('');
-                                        $('#billToParty').val('');
-                                        $('#billToPartyCode').val('');
-                                        $('#secondaryBillToParty').val('');
-                                        $('#secondaryBillToPartyCode').val('');
-                                        $('#description').val('');
-                                        $('#taxApplicable').val('');
-                                        $('#rateCurrency').val('');
-                                        $('#exchangeRate').val('1.000000');
-                                        $('#amount').val('0.00');
-                                        $('#amountInBaseCurrency').val('0.00');
-                                        $('#remark').val('');
-                                        $('#basedOn').val('');
-                                        $('#basedOn2').val('');
-                                        $('#isReimbursed').prop('checked', false);
-                                        $('#isAccrued').prop('checked', false);
-                                        $('#isReimbursed').closest('.form-check').hide();
-                                        $('#isAccrued').closest('.form-check').hide();
-                                        $('#secondaryBillToPartyContainer').hide();
-                                        $('#addChargesModal').modal('show');
-                                        $('input[name="chargeType"]').val(['revenue'])
-                                            .trigger('change');
-                                    }
-                                });
-                            }
-                        });
+                // Handle secondary charge (reimbursed or accrued)
+                if ((chargeType === 'revenue' && isAccrued) || (chargeType === 'cost' && isReimbursed)) {
+                    const secondaryFormData = {
+                        ...formData,
+                        Id: null, // FIXED: Set Id to null for secondary charge
+                        PartyCode: $('#secondaryBillToPartyCode').val(),
+                        PartyName: $('#secondaryBillToParty').val(),
+                        RevenueOrCost: chargeType === 'revenue' ? 'Cost' : 'Revenue',
+                        IsReimbursed: chargeType === 'cost' && isReimbursed,
+                        IsAccrued: chargeType === 'revenue' && isAccrued
+                    };
+
+                    if (secondaryFormData.BasedOnUOM === 'KG') {
+                        secondaryFormData.BasedOnUOM = 'KGS';
+                    }
+
+                    // Update window.App for secondary charge
+                    if (secondaryFormData.RevenueOrCost === 'Revenue') {
+                        window.App.revenue = window.App.revenue || [];
+                        window.App.revenue.push(secondaryFormData);
+                        console.log('Added secondary to window.App.revenue:', secondaryFormData);
+                    } else if (secondaryFormData.RevenueOrCost === 'Cost') {
+                        window.App.cost = window.App.cost || [];
+                        window.App.cost.push(secondaryFormData);
+                        console.log('Added secondary to window.App.cost:', secondaryFormData);
+                    }
+
+                    updateAccordionUI(secondaryFormData, secondaryFormData.RevenueOrCost, true, isReimbursed,
+                        isAccrued);
+                }
+
+                Swal.fire({
+                    title: 'Success',
+                    text: (isReimbursed || isAccrued) ?
+                        `Primary and secondary (${chargeType === 'revenue' ? 'Cost' : 'Revenue'}) charges added successfully.` :
+                        'Charge added successfully.',
+                    icon: 'success',
+                    confirmButtonText: 'Okay'
+                }).then(() => {
+                    if (!saveAndAddMore) {
+                        $('#addChargesModal').modal('hide');
                     } else {
-                        Swal.fire({
-                            title: 'Success',
-                            text: 'Charge added successfully.',
-                            icon: 'success',
-                            confirmButtonText: 'Okay'
-                        }).then(() => {
-                            if (!saveAndAddMore) {
-                                $('#addChargesModal').modal('hide');
-                            } else {
-                                $('#addChargesForm')[0].reset();
-                                $('#chargeId').val('');
-                                $('#chargeCode').val('');
-                                $('#billToParty').val('');
-                                $('#billToPartyCode').val('');
-                                $('#secondaryBillToParty').val('');
-                                $('#secondaryBillToPartyCode').val('');
-                                $('#description').val('');
-                                $('#taxApplicable').val('');
-                                $('#rateCurrency').val('');
-                                $('#exchangeRate').val('1.000000');
-                                $('#amount').val('0.00');
-                                $('#amountInBaseCurrency').val('0.00');
-                                $('#remark').val('');
-                                $('#basedOn').val('');
-                                $('#basedOn2').val('');
-                                $('#isReimbursed').prop('checked', false);
-                                $('#isAccrued').prop('checked', false);
-                                $('#isReimbursed').closest('.form-check').hide();
-                                $('#isAccrued').closest('.form-check').hide();
-                                $('#secondaryBillToPartyContainer').hide();
-                                $('#addChargesModal').modal('show');
-                                $('input[name="chargeType"]').val(['revenue']).trigger('change');
-                            }
-                        });
+                        $('#addChargesForm')[0].reset();
+                        $('#FITExpressChargeID').val('');
+                        $('#chargeCode').val('');
+                        $('#billToParty').val('');
+                        $('#billToPartyCode').val('');
+                        $('#description').val('');
+                        $('#taxApplicable').val('');
+                        $('#rateCurrency').val('');
+                        $('#exchangeRate').val('1.000000');
+                        $('#amount').val('0.00');
+                        $('#amountInBaseCurrency').val('0.00');
+                        $('#remark').val('');
+                        $('#basedOn').val('');
+                        $('#basedOn2').val('');
+                        $('#isReimbursed').prop('checked', false);
+                        $('#isAccrued').prop('checked', false);
+                        $('#secondaryBillToPartyContainer').hide();
+                        $('#secondaryBillToParty').val('');
+                        $('#secondaryBillToPartyCode').val('');
+                        $('#rateCurrency').removeData('populated');
+                        $('#basedOn').removeData('populated');
+                        $('#basedOn2').removeData('populated');
+                        $('#billToParty').removeData('validOptions isValid');
+                        $('#secondaryBillToParty').removeData('validOptions isValid');
+                        $('#rateCurrency').empty().append('<option value="">Select</option>');
+                        $('#basedOn').empty().append('<option value="">Select</option>');
+                        $('#basedOn2').empty().append('<option value="">Select</option>');
+                        populateCurrencyDropdown();
+                        populateBasedOnDropdown();
                     }
                 });
             }
@@ -2656,13 +2717,38 @@
 
             // Initialize modal visibility
             $('#addChargesModal').on('shown.bs.modal', function() {
-                console.log('addChargesModal shown event triggered');
+                console.log('addChargesModal shown event triggered (second script)');
+
+                // Log modal data attributes
+                const modal = $(this);
+                console.log('Modal data attributes:', {
+                    chargeType: modal.data('charge-type'),
+                    isSecondary: modal.data('is-secondary'),
+                    editMode: modal.data('edit-mode')
+                });
+
+                // Set a flag to prevent immediate change events from overriding initial setup
+                let isInitialSetup = true;
+                console.log('Initial setup flag set:', isInitialSetup);
 
                 // Determine the charge type, defaulting to 'revenue'
-                const chargeType = $('input[name="chargeType"]:checked').val() || 'revenue';
+                let chargeType = $('input[name="chargeType"]:checked').val() || 'revenue';
+                console.log('Initial charge type from radio or default:', chargeType);
 
                 // Ensure the correct radio button is checked
                 $(`input[name="chargeType"][value="${chargeType}"]`).prop('checked', true);
+                console.log('After setting radio button, checked state:', {
+                    revenueChecked: $('input[name="chargeType"][value="revenue"]').is(':checked'),
+                    costChecked: $('input[name="chargeType"][value="cost"]').is(':checked')
+                });
+
+                // Log presence of checkboxes
+                console.log('Checkbox elements presence:', {
+                    isAccruedExists: $('#isAccrued').length,
+                    isReimbursedExists: $('#isReimbursed').length,
+                    isAccruedParent: $('#isAccrued').closest('.form-check').length,
+                    isReimbursedParent: $('#isReimbursed').closest('.form-check').length
+                });
 
                 // Reset checkbox states and secondary bill-to-party fields
                 $('#isReimbursed').prop('checked', false);
@@ -2670,28 +2756,84 @@
                 $('#secondaryBillToPartyContainer').hide();
                 $('#secondaryBillToParty').val('');
                 $('#secondaryBillToPartyCode').val('');
+                console.log('After reset, checkbox checked state:', {
+                    isAccruedChecked: $('#isAccrued').is(':checked'),
+                    isReimbursedChecked: $('#isReimbursed').is(':checked')
+                });
 
-                // Trigger the chargeType change event to set visibility
-                // $('input[name="chargeType"]').trigger('change');
+                // Toggle visibility of isAccrued and isReimbursed based on charge type
+                console.log('Toggling checkboxes based on charge type:', chargeType);
+                if (chargeType === 'revenue') {
+                    console.log('Showing isAccrued, hiding isReimbursed');
+                    $('#isAccrued').closest('.form-check').css('display', 'block');
+                    $('#isReimbursed').closest('.form-check').css('display', 'none');
+                    $('#isReimbursed').prop('checked', false);
+                } else if (chargeType === 'cost') {
+                    console.log('Showing isReimbursed, hiding isAccrued');
+                    $('#isAccrued').closest('.form-check').css('display', 'none');
+                    $('#isReimbursed').closest('.form-check').css('display', 'block');
+                    $('#isAccrued').prop('checked', false);
+                }
+                console.log('After initial toggle, checkbox visibility:', {
+                    isAccruedVisible: $('#isAccrued').closest('.form-check').is(':visible'),
+                    isReimbursedVisible: $('#isReimbursed').closest('.form-check').is(':visible'),
+                    isAccruedDisplay: $('#isAccrued').closest('.form-check').css('display'),
+                    isReimbursedDisplay: $('#isReimbursed').closest('.form-check').css('display')
+                });
+
+                // Allow change events to process after a short delay to avoid first script interference
+                setTimeout(() => {
+                    isInitialSetup = false;
+                    console.log('Initial setup complete, enabling change events:', isInitialSetup);
+                }, 500);
+
+                // Bind change event to maintain visibility on user-initiated charge type changes
+                $('input[name="chargeType"]').off('change.chargeType').on('change.chargeType', function() {
+                    if (isInitialSetup) {
+                        console.log('Ignoring change event during initial setup');
+                        return;
+                    }
+                    const selectedChargeType = $(this).val();
+                    console.log('Charge type changed to:', selectedChargeType);
+                    if (selectedChargeType === 'revenue') {
+                        console.log('Change event: showing isAccrued, hiding isReimbursed');
+                        $('#isAccrued').closest('.form-check').css('display', 'block');
+                        $('#isReimbursed').closest('.form-check').css('display', 'none');
+                        $('#isReimbursed').prop('checked', false);
+                    } else if (selectedChargeType === 'cost') {
+                        console.log('Change event: showing isReimbursed, hiding isAccrued');
+                        $('#isAccrued').closest('.form-check').css('display', 'none');
+                        $('#isReimbursed').closest('.form-check').css('display', 'block');
+                        $('#isAccrued').prop('checked', false);
+                    }
+                    console.log('After change event, checkbox visibility:', {
+                        isAccruedVisible: $('#isAccrued').closest('.form-check').is(
+                            ':visible'),
+                        isReimbursedVisible: $('#isReimbursed').closest('.form-check').is(
+                            ':visible'),
+                        isAccruedDisplay: $('#isAccrued').closest('.form-check').css(
+                            'display'),
+                        isReimbursedDisplay: $('#isReimbursed').closest('.form-check').css(
+                            'display')
+                    });
+                });
             });
 
 
 
-            // Delete Charge
             $(document).on('click', '.delete-charge', function() {
                 const $row = $(this).closest('tr');
                 const chargeData = $row.data('charge');
-                const chargeType = $row.data('type');
-                const chargeId = $row.data('charge-id'); // ChargeCodeId for auto charges, Id for manual
-                const isSecondary = $row.data('is-secondary');
+                const chargeType = $row.data('type'); // Revenue or Cost
+                const FITExpressChargeID = $row.data('charge-id'); // ChargeCodeId (auto) or Id (manual)
                 const isManual = chargeData.IsManual ?? false;
 
                 const confirmMessage = isManual ?
                     `Are you sure you want to delete the charge "${chargeData.ChargeName || chargeData.ChargeCode || 'Unknown'}"?` :
-                    `This is an auto-generated charge "${chargeData.ChargeName || chargeData.ChargeCode || 'Unknown'}". It will be removed from the current view. Proceed?`;
+                    `This is an auto-generated charge "${chargeData.ChargeName || chargeData.ChargeCode || 'Unknown'}". Proceed to delete?`;
 
                 Swal.fire({
-                    title: isManual ? 'Confirm Delete' : 'Confirm Delete Auto Charge',
+                    title: 'Confirm Delete',
                     text: confirmMessage,
                     icon: 'warning',
                     showCancelButton: true,
@@ -2700,74 +2842,59 @@
                 }).then((result) => {
                     if (!result.isConfirmed) return;
 
-                    if (isManual) {
-                        // Manual charges: Require ChargeID and make API call
-                        if (!chargeId || !window.App.shipmentId) {
-                            Swal.fire({
-                                title: 'Error',
-                                text: 'Missing Charge ID or Shipment ID for manual charge.',
-                                icon: 'error',
-                                confirmButtonText: 'Okay'
-                            });
-                            return;
-                        }
+                    // if (!FITExpressChargeID || !window.App.shipmentId) {
+                    //     Swal.fire({
+                    //         title: 'Error',
+                    //         text: 'Missing Charge ID or Shipment ID.',
+                    //         icon: 'error',
+                    //         confirmButtonText: 'Okay'
+                    //     });
+                    //     return;
+                    // }
 
-                        $.ajax({
-                            url: '/api/add-manual-charge',
-                            method: 'POST',
-                            data: {
-                                Action: 'Delete',
-                                ChargeID: chargeId,
-                                FitShipmentID: window.App.shipmentId,
-                                UserID: window.App.authUser.userId
-                            },
-                            dataType: 'json',
-                            beforeSend: function() {
-                                $('.overlay').show();
-                            },
-                            success: function(response) {
-                                console.log('Delete Charge Response:', response);
-                                if (response.Status === 'Success') {
-                                    handleDeleteSuccess();
-                                } else {
-                                    Swal.fire({
-                                        title: 'Error',
-                                        text: response.Remark ||
-                                            'Failed to delete charge.',
-                                        icon: 'error',
-                                        confirmButtonText: 'Okay'
-                                    });
-                                }
-                            },
-                            error: function(xhr) {
-                                console.error('Delete Charge API Error:', xhr
-                                    .responseJSON);
+                    // ✅ Unified API for both manual + auto
+                    $.ajax({
+                        url: '/api/add-manual-charge',
+                        method: 'POST',
+                        data: {
+                            Action: 'Delete',
+                            FITExpressChargeID: FITExpressChargeID,
+                            FitShipmentID: window.App.shipmentId,
+                            UserID: window.App.authUser.userId
+                        },
+                        dataType: 'json',
+                        beforeSend: function() {
+                            $('.overlay').show();
+                        },
+                        success: function(response) {
+                            console.log('Delete Charge Response:', response);
+                            if (response.Status === 'Success') {
+                                handleDeleteSuccess();
+                            } else {
                                 Swal.fire({
                                     title: 'Error',
-                                    text: xhr.responseJSON?.Remark || xhr
-                                        .responseJSON?.error ||
+                                    text: response.Remark ||
                                         'Failed to delete charge.',
                                     icon: 'error',
                                     confirmButtonText: 'Okay'
                                 });
-                            },
-                            complete: function() {
-                                $('.overlay').hide();
                             }
-                        });
-                    } else {
-                        // Auto charges: No ChargeID required, remove client-side only
-                        if (!window.App.shipmentId) {
+                        },
+                        error: function(xhr) {
+                            console.error('Delete Charge API Error:', xhr.responseJSON);
                             Swal.fire({
                                 title: 'Error',
-                                text: 'Missing Shipment ID.',
+                                text: xhr.responseJSON?.Remark || xhr
+                                    .responseJSON?.error ||
+                                    'Failed to delete charge.',
                                 icon: 'error',
                                 confirmButtonText: 'Okay'
                             });
-                            return;
+                        },
+                        complete: function() {
+                            $('.overlay').hide();
                         }
-                        handleDeleteSuccess();
-                    }
+                    });
 
                     function handleDeleteSuccess() {
                         Swal.fire({
@@ -2776,35 +2903,46 @@
                             icon: 'success',
                             confirmButtonText: 'Okay'
                         }).then(() => {
-                            // Remove the charge row
+                            // Remove row from table
                             $row.remove();
 
-                            // Update window.App arrays using ChargeCodeId for auto charges, Id for manual
+                            console.group(`🗑️ Deleting ${chargeType} charge`);
+                            console.log("Before update - window.App.revenue:", window.App
+                                .revenue);
+                            console.log("Before update - window.App.cost:", window.App
+                                .cost);
+
                             if (chargeType === 'Revenue') {
-                                window.App.revenue = window.App.revenue.filter(item => (item
-                                    .Id || item.ChargeCodeId) !== chargeId);
-                                console.log('Updated window.App.revenue:', window.App
+                                window.App.revenue = (window.App.revenue || []).filter(
+                                    item =>
+                                    (item.Id || item.ChargeCodeId) !==
+                                    FITExpressChargeID
+                                );
+                                console.log("✅ Updated window.App.revenue:", window.App
                                     .revenue);
                             } else if (chargeType === 'Cost') {
-                                window.App.cost = window.App.cost.filter(item => (item.Id ||
-                                    item.ChargeCodeId) !== chargeId);
-                                console.log('Updated window.App.cost:', window.App.cost);
+                                window.App.cost = (window.App.cost || []).filter(item =>
+                                    (item.Id || item.ChargeCodeId) !==
+                                    FITExpressChargeID
+                                );
+                                console.log("✅ Updated window.App.cost:", window.App.cost);
                             }
 
+                            console.groupEnd();
+
                             // Update totals
-                            const tableId = chargeType === 'Revenue' ? '#revenueTable' :
-                                '#costTable';
                             const totalId = chargeType === 'Revenue' ? '#revenueTotal' :
                                 '#costTotal';
                             const totalFooterId = chargeType === 'Revenue' ?
                                 '#revenueTotalFooter' : '#costTotalFooter';
+
                             let currentTotal = parseFloat($(totalId).text().replace(/,/g,
                                 '')) || 0;
                             currentTotal -= parseFloat(chargeData.AmtInBaseCurr) || 0;
                             $(totalId).text(currentTotal.toFixed(2));
                             $(totalFooterId).text(currentTotal.toFixed(2));
 
-                            // Update profit/loss
+                            // Recalc P/L
                             const revenueTotal = parseFloat($('#revenueTotal').text()
                                 .replace(/,/g, '')) || 0;
                             const costTotal = parseFloat($('#costTotal').text().replace(
@@ -2825,6 +2963,9 @@
                             $profitLossRow.find('td:eq(1)').html(
                                 `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
                             );
+
+                            console.log("📊 Totals recalculated -> Revenue:", revenueTotal,
+                                " Cost:", costTotal, " P/L:", returnValue.toFixed(2));
                         });
                     }
                 });
@@ -2837,23 +2978,30 @@
                 const $row = $(this).closest('tr');
                 const chargeData = $row.data('charge');
                 const chargeType = $row.data('type');
-                const chargeId = $row.data('charge-id');
+                const FITExpressChargeID = $row.data('charge-id');
                 const isSecondary = $row.data('is-secondary');
                 const isManual = chargeData.IsManual ?? false;
                 const editMode = $(this).data('edit-mode');
 
                 console.log('Edit Charge Data:', chargeData, 'Edit Mode:', editMode);
 
-                // Validate ChargeID for manual charges
-                if (isManual && !chargeId) {
-                    Swal.fire({
-                        title: 'Error',
-                        text: 'Missing Charge ID for manual charge.',
-                        icon: 'error',
-                        confirmButtonText: 'Okay'
-                    });
-                    return;
+                // Normalize UOM in chargeData for edit
+                if (chargeData.BasedOnUOM === 'KG') {
+                    chargeData.BasedOnUOM = 'KGS';
+                    $row.data('charge', chargeData);
+                    console.log('Normalized BasedOnUOM to KGS for edit');
                 }
+
+                // Validate FITExpressChargeID for manual charges
+                // if (isManual && !FITExpressChargeID) {
+                //     Swal.fire({
+                //         title: 'Error',
+                //         text: 'Missing Charge ID for manual charge.',
+                //         icon: 'error',
+                //         confirmButtonText: 'Okay'
+                //     });
+                //     return;
+                // }
 
                 // Warn for auto charges
                 if (!isManual) {
@@ -2873,25 +3021,33 @@
                 }
 
                 function proceedWithEdit() {
-                    // Set edit mode
-                    $('#addChargesModal').data('edit-mode', editMode);
-                    $('#addChargesModal').data('charge-row', $row);
-                    $('#addChargesModal').data('charge-type', chargeType);
-                    $('#addChargesModal').data('is-secondary', isSecondary);
-                    $('#addChargesModal').data('is-manual', isManual);
-                    $('#addChargesModal').data('charge-data', chargeData);
+                    // Store context on modal
+                    $('#addChargesModal').data({
+                        'edit-mode': editMode,
+                        'charge-row': $row,
+                        'charge-type': chargeType,
+                        'is-secondary': isSecondary,
+                        'is-manual': isManual,
+                        'charge-data': chargeData
+                    });
+
                     $('#addChargesModalLabel').text(isManual ? 'Edit Charge' : 'Edit Bill to Party');
                     $('#saveAndAddMore').prop('disabled', true);
 
-                    // Populate form fields (excluding select elements handled in shown.bs.modal)
-                    $('#chargeId').val(chargeId);
-                    $('#chargeCodeId').val(isManual ? '' : (chargeData.ChargeCodeId || chargeId));
+                    // Populate immediate fields
+                    $('#FITExpressChargeID').val(FITExpressChargeID);
+                    $('#chargeCodeId').val(isManual ? '' : (chargeData.ChargeCodeId || FITExpressChargeID));
                     $('#chargeCode').val(isManual ? (chargeData.ChargeCode || '') : (chargeData
                         .ChargeName || chargeData.ChargeCode || ''));
                     $('#description').val(chargeData.ChargeName ? chargeData.ChargeName.replace(
                         / \(Reimbursed\)| \(Accrued\)| \(Auto\)/, '') : '').prop('readonly', true);
                     $('#billToParty').val(chargeData.PartyName || '');
-                    $('#billToPartyCode').val(isSecondary ? null : (chargeData.PartyCode || ''));
+                    // ✅ Always use existing PartyCode if present
+                    $('#billToPartyCode').val(
+                        chargeData.PartyCode || ($('#addChargesModal').data('charge-row').data('charge')
+                            .PartyCode) || ''
+                    );
+
                     $('#quantity').val(chargeData.Quantity || 0);
                     $('#rate').val(chargeData.EstChargeRate || 0).prop('readonly', false);
                     $('#amount').val(chargeData.EstChargeAmount || 0).prop('readonly', true);
@@ -2905,33 +3061,6 @@
                     $('#isReimbursed').prop('checked', chargeData.IsReimbursed || false);
                     $('#isAccrued').prop('checked', chargeData.IsAccrued || false);
 
-                    // Restrict fields based on mode
-                    if (!isManual && editMode === 'bill-to-party') {
-                        $('#chargeCode, #description, #quantity, #rate, #amount, #amountInBaseCurrency, #exchangeRate, #taxApplicable, #billToPartyCode')
-                            .prop('readonly', true);
-                        $('#basedOn, #basedOn2, #isReimbursed, #isAccrued, input[name="chargeType"]').prop(
-                            'disabled', true);
-                        $('#billToParty, #remark').prop('readonly', false).prop('disabled', false);
-                    } else {
-                        // For manual charges, only specific fields are read-only
-                        $('#description, #amount, #amountInBaseCurrency, #taxApplicable').prop(
-                            'readonly', true);
-                        $('#chargeCode, #quantity, #exchangeRate, #remark, #billToParty, #billToPartyCode')
-                            .prop('readonly', false);
-                        $('#basedOn, #basedOn2, #isReimbursed, #isAccrued, input[name="chargeType"]').prop(
-                            'disabled', false);
-                    }
-
-                    // Adjust chargeType for secondary charges
-                    if (isSecondary) {
-                        const secondaryChargeType = chargeType === 'Revenue' ? 'cost' : 'revenue';
-                        $(`input[name="chargeType"][value="${secondaryChargeType}"]`).prop('checked', true);
-                        $('input[name="chargeType"]').prop('disabled', true);
-                    }
-
-                    // Trigger chargeType change
-                    $('input[name="chargeType"]').trigger('change');
-
                     // Open modal
                     $('#addChargesModal').modal('show');
 
@@ -2944,14 +3073,47 @@
             });
 
 
+
             // Edit Charge Function
+            // Add this mapping at the top of your script
+            const chargeNameToCodeMap = {
+                'AirFreight Import': 'AF',
+                'Fuel Surcharge': 'FS',
+                'Insurance charges': 'INS'
+                // Add more mappings as needed
+            };
+
+            // Helper function to get charge code from charge name
+            function getChargeCodeFromName(chargeName) {
+                return chargeNameToCodeMap[chargeName] || chargeName;
+            }
+
+
+
+            // Updated editCharge - unified API path + robust client update
+            // 🔗 Charge Name → Code mapping
+            const chargeMap = {
+                "Fuel Surcharge": "FSC",
+                "Insurance charges": "INS",
+                "AirFreight Import": "AF"
+            };
+
+            // 🔗 Reverse mapping (Code → Name)
+            const chargeMapReverse = Object.fromEntries(
+                Object.entries(chargeMap).map(([name, code]) => [code, name])
+            );
+
+            // Updated editCharge - unified API path + robust client update
             function editCharge() {
-                const chargeType = $('input[name="chargeType"]:checked').val();
+                const chargeTypeRadio = $('input[name="chargeType"]:checked').val();
                 const isSecondary = $('#addChargesModal').data('is-secondary');
                 const editMode = $('#addChargesModal').data('edit-mode');
-                const isManual = $('#addChargesModal').data('charge-row').data('charge').IsManual ?? false;
+                const $modalRow = $('#addChargesModal').data('charge-row');
+                const chargeRowData = $modalRow && $modalRow.data ? $modalRow.data('charge') : null;
+                const isManual = (chargeRowData && (chargeRowData.IsManual === true || chargeRowData.IsManual ===
+                    'true')) || false;
 
-                if (!chargeType) {
+                if (!chargeTypeRadio) {
                     Swal.fire({
                         title: 'Error',
                         text: 'Please select a charge type (Revenue or Cost).',
@@ -2961,8 +3123,8 @@
                     return;
                 }
 
-                const isReimbursed = chargeType === 'cost' && $('#isReimbursed').is(':checked');
-                const isAccrued = chargeType === 'revenue' && $('#isAccrued').is(':checked');
+                const isReimbursed = chargeTypeRadio === 'cost' && $('#isReimbursed').is(':checked');
+                const isAccrued = chargeTypeRadio === 'revenue' && $('#isAccrued').is(':checked');
 
                 const {
                     officeId,
@@ -2978,231 +3140,407 @@
                     return;
                 }
 
+                const rawName = $('#chargeCode option:selected').text().trim();
+                const rawCodeOrName = $('#chargeCode').val();
+                const selectedChargeName = chargeMapReverse[rawCodeOrName] || rawName;
+                const selectedChargeCode = chargeMap[rawName] || chargeMap[rawCodeOrName] || rawCodeOrName;
+
+                // Debugging logs for charge code mapping
+                console.log('Debug: rawName:', rawName);
+                console.log('Debug: rawCodeOrName:', rawCodeOrName);
+                console.log('Debug: chargeMapReverse[rawCodeOrName]:', chargeMapReverse[rawCodeOrName]);
+                console.log('Debug: chargeMap[rawName]:', chargeMap[rawName]);
+                console.log('Debug: selectedChargeName:', selectedChargeName);
+                console.log('Debug: selectedChargeCode:', selectedChargeCode);
+
                 const formData = {
                     Action: 'Edit',
-                    ChargeID: $('#chargeId').val(),
-                    ChargeCodeId: $('#chargeCodeId').val(), // For auto charges
-                    FitShipmentID: window.App.shipmentId,
-                    PartyCode: $('#billToPartyCode').val(),
-                    RevenueOrCost: chargeType.charAt(0).toUpperCase() + chargeType.slice(1).toLowerCase(),
+                    FITExpressChargeID: $('#FITExpressChargeID').val() || null,
+                    ChargeCodeId: selectedChargeName || null,
+                    FitShipmentID: window.App.shipmentId || window.App.requestId || null,
+                    PartyCode: $('#billToPartyCode').val() || (chargeRowData && chargeRowData.PartyCode) || '',
+                    RevenueOrCost: (chargeTypeRadio ? (chargeTypeRadio.charAt(0).toUpperCase() + chargeTypeRadio
+                        .slice(1).toLowerCase()) : ''),
                     ChargeType: isManual ? 'Manual' : 'Contract',
-                    ChargeCode: $('#chargeCode').val(),
+                    ChargeCode: selectedChargeCode || '',
                     Quantity: parseFloat($('#quantity').val()) || 0,
                     Rate: parseFloat($('#rate').val()) || 0,
                     AmtInChgCurr: parseFloat($('#amount').val()) || 0,
                     AmtInBaseCurr: parseFloat($('#amountInBaseCurrency').val()) || 0,
                     ExChangeRate: parseFloat($('#exchangeRate').val()) || 1,
-                    ChgCurr: $('#rateCurrency').find('option:selected').data('code') || '',
-                    BasedOnCode: $('#basedOn').val(),
+                    ChgCurr: ($('#rateCurrency').find('option:selected').data('code')) || $('#rateCurrency')
+                        .val() || '',
+                    BasedOnCode: $('#basedOn').val() || '',
                     BasedOnUOM: $('#basedOn2').val() || '',
-                    ChargeRemark: $('#remark').val(),
-                    UserID: window.App.authUser.userId || '',
-                    IsReimbursed: isReimbursed,
-                    IsAccrued: isAccrued
+                    ChargeRemark: $('#remark').val() || '',
+                    UserID: (window.App && window.App.authUser && window.App.authUser.userId) ? window.App
+                        .authUser.userId : '',
+                    IsReimbursed: !!isReimbursed,
+                    IsAccrued: !!isAccrued
                 };
 
-                console.log('editCharge formData:', formData);
-
-                // Client-side validation for manual charges
-                if (isManual && !formData.ChargeID) {
-                    Swal.fire({
-                        title: 'Error',
-                        text: 'Charge ID cannot be blank for manual charge.',
-                        icon: 'error',
-                        confirmButtonText: 'Okay'
-                    });
-                    return;
+                if (formData.BasedOnUOM === 'KG') {
+                    formData.BasedOnUOM = 'KGS';
+                    console.log('Normalized BasedOnUOM to KGS before editing');
                 }
 
-                // Validation for auto charges: Ensure Bill to Party is not blank
+                console.log('editCharge formData:', formData, 'chargeRowData:', chargeRowData);
+
                 if (!isManual && !formData.PartyCode) {
                     Swal.fire({
                         title: 'Error',
-                        text: 'Bill to Party cannot be blank for auto charges.',
+                        text: 'Bill to Party cannot be blank for contract (auto) charges.',
                         icon: 'error',
                         confirmButtonText: 'Okay'
                     });
                     return;
                 }
 
-                function submitCharge(chargeData, isSecondary, callback) {
-                    $.ajax({
-                        url: '/api/add-manual-charge',
-                        method: 'POST',
-                        data: chargeData,
-                        dataType: 'json',
-                        beforeSend: function() {
-                            $('#saveCharges, #saveAndAddMore').prop('disabled', true);
-                            $('.overlay').show();
-                        },
-                        success: function(response) {
-                            console.log('Edit Charge Response:', response);
-                            if (response.Status === 'Success') {
-                                callback(response);
-                            } else {
-                                Swal.fire({
-                                    title: 'Error',
-                                    text: response.Remark || 'Failed to update charge.',
-                                    icon: 'error',
-                                    confirmButtonText: 'Okay'
-                                });
-                                callback(null);
-                            }
-                        },
-                        error: function(xhr) {
-                            console.error('Edit Charge API Error:', xhr.responseJSON);
-                            Swal.fire({
-                                title: 'Error',
-                                text: xhr.responseJSON?.Remark || xhr.responseJSON?.error ||
-                                    'Failed to update charge.',
-                                icon: 'error',
-                                confirmButtonText: 'Okay'
-                            });
-                            callback(null);
-                        },
-                        complete: function() {
-                            $('#saveCharges, #saveAndAddMore').prop('disabled', false);
-                            $('.overlay').hide();
-                        }
-                    });
-                }
+                $('#saveCharges, #saveAndAddMore').prop('disabled', true);
+                $('.overlay').show();
 
-                function handleEditSuccess(response) {
-                    // Prepare updated charge data
-                    const chargeType = $('#addChargesModal').data('charge-type');
-                    const $row = $('#addChargesModal').data('charge-row');
-                    const chargeData = $row.data('charge');
-                    const oldAmount = parseFloat(chargeData.AmtInBaseCurr) || 0;
+                const updatedChargeData = {
+                    Id: formData.FITExpressChargeID,
+                    ChargeCodeId: formData.ChargeCodeId || selectedChargeName,
+                    ChargeCode: selectedChargeCode,
+                    ChargeName: selectedChargeName,
+                    AmtInBaseCurr: parseFloat(formData.AmtInBaseCurr) || (chargeRowData && parseFloat(
+                        chargeRowData.AmtInBaseCurr)) || 0,
+                    PartyCode: formData.PartyCode,
+                    PartyName: $('#billToParty').val() || (chargeRowData && chargeRowData.PartyName) || '',
+                    Quantity: parseFloat(formData.Quantity) || (chargeRowData && parseFloat(chargeRowData
+                        .Quantity)) || 0,
+                    EstChargeRate: parseFloat(formData.Rate) || (chargeRowData && parseFloat(chargeRowData
+                        .EstChargeRate)) || 0,
+                    EstChargeAmount: parseFloat(formData.AmtInChgCurr) || (chargeRowData && parseFloat(
+                        chargeRowData.EstChargeAmount)) || 0,
+                    BaseExchRate: parseFloat(formData.ExChangeRate) || (chargeRowData && parseFloat(
+                        chargeRowData.BaseExchRate)) || 1,
+                    ChgCurr: formData.ChgCurr || (chargeRowData && chargeRowData.ChgCurr) || '',
+                    BasedOnCode: formData.BasedOnCode || (chargeRowData && chargeRowData.BasedOnCode) || '',
+                    BasedOnUOM: (formData.BasedOnUOM || (chargeRowData && chargeRowData.BasedOnUOM) || '') ===
+                        'KG' ? 'KGS' : (formData.BasedOnUOM || (chargeRowData && chargeRowData.BasedOnUOM) ||
+                            ''),
+                    Remarks: formData.ChargeRemark || (chargeRowData && chargeRowData.Remarks) || '',
+                    IsManual: formData.ChargeType === 'Manual',
+                    IsReimbursed: !!formData.IsReimbursed,
+                    IsAccrued: !!formData.IsAccrued
+                };
 
-                    const updatedChargeData = {
-                        Id: formData.ChargeID,
-                        ChargeCodeId: isManual ? formData.ChargeID : formData
-                            .ChargeCodeId, // Use ChargeCodeId for auto charges
-                        ChargeCode: isManual ? formData.ChargeCode : (chargeData.ChargeName || chargeData
-                            .ChargeCode),
-                        ChargeName: isManual ? ($('#description').val() || formData.ChargeCode) : (chargeData
-                            .ChargeName || chargeData.ChargeCode),
-                        AmtInBaseCurr: isManual ? formData.AmtInBaseCurr : chargeData.AmtInBaseCurr,
-                        PartyCode: formData.PartyCode,
-                        PartyName: $('#billToParty').val(),
-                        Quantity: isManual ? formData.Quantity : chargeData.Quantity,
-                        EstChargeRate: isManual ? formData.Rate : chargeData.EstChargeRate,
-                        EstChargeAmount: isManual ? formData.AmtInChgCurr : chargeData.EstChargeAmount,
-                        BaseExchRate: isManual ? formData.ExChangeRate : chargeData.BaseExchRate,
-                        ChgCurr: isManual ? formData.ChgCurr : chargeData.ChgCurr,
-                        BasedOnCode: isManual ? formData.BasedOnCode : chargeData.BasedOnCode,
-                        BasedOnUOM: isManual ? formData.BasedOnUOM : chargeData.BasedOnUOM,
-                        Remarks: formData.ChargeRemark,
-                        IsManual: isManual,
-                        IsReimbursed: isManual ? formData.IsReimbursed : chargeData.IsReimbursed,
-                        IsAccrued: isManual ? formData.IsAccrued : chargeData.IsAccrued
-                    };
+                const appArray = (formData.RevenueOrCost || (chargeRowData && chargeRowData.RevenueOrCost) ||
+                        'Revenue') === 'Revenue' ?
+                    (window.App.revenue = window.App.revenue || []) :
+                    (window.App.cost = window.App.cost || []);
 
-                    // Update window.App arrays
-                    if (chargeType === 'Revenue') {
-                        window.App.revenue = window.App.revenue.map(item =>
-                            (item.Id || item.ChargeCodeId) === (isManual ? formData.ChargeID : formData
-                                .ChargeCodeId) ? updatedChargeData : item
-                        );
-                        console.log('Updated window.App.revenue:', window.App.revenue);
-                    } else if (chargeType === 'Cost') {
-                        window.App.cost = window.App.cost.map(item =>
-                            (item.Id || item.ChargeCodeId) === (isManual ? formData.ChargeID : formData
-                                .ChargeCodeId) ? updatedChargeData : item
-                        );
-                        console.log('Updated window.App.cost:', window.App.cost);
+                const oldIdentifier = (chargeRowData && (chargeRowData.Id || chargeRowData.ChargeCodeId)) || null;
+
+                const matchIndex = appArray.findIndex(item => {
+                    if (!item) return false;
+                    if (oldIdentifier && (item.Id === oldIdentifier || item.ChargeCodeId === oldIdentifier))
+                        return true;
+                    const itemChargeCode = item.ChargeCode || item.ChargeName || '';
+                    const itemParty = item.PartyCode || '';
+                    const targetChargeCode = chargeRowData && (chargeRowData.ChargeCode || chargeRowData
+                        .ChargeName) || updatedChargeData.ChargeCode;
+                    const targetParty = chargeRowData && chargeRowData.PartyCode || updatedChargeData
+                        .PartyCode;
+                    if (targetChargeCode && itemChargeCode === targetChargeCode && itemParty === (
+                            targetParty || '')) return true;
+                    return false;
+                });
+
+                if (!formData.FITExpressChargeID) {
+                    // Update window.App directly if no charge ID
+                    if (matchIndex !== -1) {
+                        appArray[matchIndex] = Object.assign({}, appArray[matchIndex], updatedChargeData);
+                        console.log('Updated existing item in window.App array at index', matchIndex, appArray[
+                            matchIndex]);
+                    } else {
+                        appArray.push(updatedChargeData);
+                        console.log('Pushed new item into window.App array', updatedChargeData);
                     }
 
-                    // Create new row HTML
+                    let $existingRow = $modalRow && $modalRow.length ? $modalRow : null;
+                    if (!$existingRow || !$existingRow.length) {
+                        const selectorId = (chargeRowData && (chargeRowData.Id || chargeRowData.ChargeCodeId)) ||
+                            updatedChargeData.ChargeCodeId;
+                        if (selectorId) {
+                            $existingRow = $(`tr[data-charge-id="${selectorId}"]`).first();
+                        }
+                    }
+
                     let chargeName = updatedChargeData.ChargeName || updatedChargeData.ChargeCode || 'Unknown';
                     if (isSecondary) {
-                        chargeName += formData.IsReimbursed ? ' (Reimbursed)' : formData.IsAccrued ? ' (Accrued)' :
-                            ' (Secondary)';
-                    } else if (!isManual) {
+                        chargeName += updatedChargeData.IsReimbursed ? ' (Reimbursed)' : updatedChargeData
+                            .IsAccrued ? ' (Accrued)' : ' (Secondary)';
+                    } else if (!updatedChargeData.IsManual) {
                         chargeName += ' (Auto)';
                     }
 
-                    const newRow = `
-                     <tr data-charge='${JSON.stringify(updatedChargeData)}' data-type="${chargeType}" data-charge-id="${updatedChargeData.Id || updatedChargeData.ChargeCodeId}" data-is-secondary="${isSecondary}">
-                     <td>${chargeName}</td>
-                   <td class="bill-to-party" data-party-code="${updatedChargeData.PartyCode || ''}">${updatedChargeData.PartyName || ''}</td>
-                    <td>${updatedChargeData.Remarks || ''}</td>
-                    <td class="optional-column text-end">${parseFloat(updatedChargeData.Quantity || 0).toFixed(2)}</td>
-                    <td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>
-                    <td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>
-                    <td class="optional-column text-end">${parseFloat(updatedChargeData.EstChargeRate || 0).toFixed(2)}</td>
-                 <td>${updatedChargeData.ChgCurr || ''}</td>
-                 <td class="text-end">${parseFloat(updatedChargeData.EstChargeAmount || 0).toFixed(2)}</td>
-                 <td class="text-end">${parseFloat(updatedChargeData.AmtInBaseCurr || 0).toFixed(2)}</td>
-                    <td class="text-center">
-                    <div class="btn-group btn-group-sm" role="group">
-                        <button class="btn btn-outline-primary edit-charge" title="${isManual ? 'Edit' : 'Edit Bill to Party'}" data-edit-mode="${isManual ? 'full' : 'bill-to-party'}">
-                            <i class="mdi mdi-pencil"></i>
-                        </button>
-                        <button class="btn btn-outline-danger delete-charge" title="Delete">
-                            <i class="mdi mdi-trash-can"></i>
-                        </button>
-                    </div>
-                 </td>
-                 </tr>  `;
+                    const $newRow = $('<tr>');
+                    $newRow.attr('data-charge', JSON.stringify(updatedChargeData));
+                    $newRow.attr('data-type', formData.RevenueOrCost || 'Revenue');
+                    $newRow.attr('data-charge-id', updatedChargeData.Id || updatedChargeData.ChargeCodeId || '');
+                    $newRow.attr('data-is-secondary', !!isSecondary);
 
+                    $newRow.append(`<td>${chargeName}</td>`);
+                    $newRow.append(
+                        `<td class="bill-to-party" data-party-code="${updatedChargeData.PartyCode || ''}">${updatedChargeData.PartyName || ''}</td>`
+                    );
+                    $newRow.append(`<td>${updatedChargeData.Remarks || ''}</td>`);
+                    $newRow.append(
+                        `<td class="optional-column text-end">${(parseFloat(updatedChargeData.Quantity) || 0).toFixed(2)}</td>`
+                    );
+                    $newRow.append(`<td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>`);
+                    $newRow.append(`<td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>`);
+                    $newRow.append(
+                        `<td class="optional-column text-end">${(parseFloat(updatedChargeData.EstChargeRate) || 0).toFixed(2)}</td>`
+                    );
+                    $newRow.append(`<td>${updatedChargeData.ChgCurr || ''}</td>`);
+                    $newRow.append(
+                        `<td class="text-end">${(parseFloat(updatedChargeData.EstChargeAmount) || 0).toFixed(2)}</td>`
+                    );
+                    $newRow.append(
+                        `<td class="text-end">${(parseFloat(updatedChargeData.AmtInBaseCurr) || 0).toFixed(2)}</td>`
+                    );
+                    $newRow.append(`
+                 <td class="text-center">
+                <div class="btn-group btn-group-sm" role="group">
+                <button class="btn btn-outline-primary edit-charge" title="${updatedChargeData.IsManual ? 'Edit' : 'Edit Bill to Party'}" data-edit-mode="${updatedChargeData.IsManual ? 'full' : 'bill-to-party'}">
+                    <i class="mdi mdi-pencil"></i>
+                </button>
+                <button class="btn btn-outline-danger delete-charge" title="Delete">
+                    <i class="mdi mdi-trash-can"></i>
+                </button>
+                </div>
+                 </td>`);
 
-                    // Replace the existing row
-                    $row.replaceWith(newRow);
+                    if ($existingRow && $existingRow.length) {
+                        $existingRow.replaceWith($newRow);
+                    } else {
+                        const tableSelector = (formData.RevenueOrCost || 'Revenue') === 'Revenue' ?
+                            '#revenueTable tbody' : '#costTable tbody';
+                        $(tableSelector).append($newRow);
+                    }
 
-                    // Update totals (only if amount changed)
-                    if (isManual && oldAmount !== formData.AmtInBaseCurr) {
-                        const tableId = chargeType === 'Revenue' ? '#revenueTable' : '#costTable';
-                        const totalId = chargeType === 'Revenue' ? '#revenueTotal' : '#costTotal';
-                        const totalFooterId = chargeType === 'Revenue' ? '#revenueTotalFooter' : '#costTotalFooter';
-                        let currentTotal = parseFloat($(totalId).text().replace(/,/g, '')) || 0;
-                        currentTotal = currentTotal - oldAmount + parseFloat(formData.AmtInBaseCurr);
-                        $(totalId).text(currentTotal.toFixed(2));
-                        $(totalFooterId).text(currentTotal.toFixed(2));
+                    (function recalcTotals() {
+                        const revenueTotal = (window.App.revenue || []).reduce((s, i) => s + (parseFloat(i
+                            .AmtInBaseCurr) || 0), 0);
+                        const costTotal = (window.App.cost || []).reduce((s, i) => s + (parseFloat(i
+                            .AmtInBaseCurr) || 0), 0);
 
-                        // Update profit/loss
-                        const revenueTotal = parseFloat($('#revenueTotal').text().replace(/,/g, '')) || 0;
-                        const costTotal = parseFloat($('#costTotal').text().replace(/,/g, '')) || 0;
+                        $('#revenueTotal, #revenueTotalFooter').text(revenueTotal.toFixed(2));
+                        $('#costTotal, #costTotalFooter').text(costTotal.toFixed(2));
+
                         const returnValue = revenueTotal - costTotal;
                         const percentage = costTotal <= 0 ? 0 : (returnValue / costTotal) * 100;
-
                         const $profitLossRow = $('tr.fs-4.border.bg-white');
-                        $profitLossRow.find('th').html(
-                            returnValue > 0 ?
-                            '<span class="text-bold" style="color: green">PROFIT</span>' :
-                            '<span class="text-bold" style="color: red">LOSS</span>'
-                        );
-                        $profitLossRow.find('td:eq(0)').html(
-                            `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${Math.abs(percentage).toFixed(2)}%</span>`
-                        );
-                        $profitLossRow.find('td:eq(1)').html(
-                            `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
-                        );
-                    }
+
+                        if ($profitLossRow.length) {
+                            $profitLossRow.find('th').html(returnValue > 0 ?
+                                '<span class="text-bold" style="color: green">PROFIT</span>' :
+                                '<span class="text-bold" style="color: red">LOSS</span>');
+                            $profitLossRow.find('td:eq(0)').html(
+                                `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${Math.abs(percentage).toFixed(2)}%</span>`
+                            );
+                            $profitLossRow.find('td:eq(1)').html(
+                                `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
+                            );
+                        }
+                    })();
 
                     Swal.fire({
                         title: 'Success',
-                        text: isManual ? 'Charge updated successfully.' :
+                        text: updatedChargeData.IsManual ? 'Charge updated successfully.' :
                             'Bill to Party updated successfully.',
                         icon: 'success',
                         confirmButtonText: 'Okay'
                     }).then(() => {
                         $('#addChargesModal').modal('hide');
                     });
+
+                    $('#saveCharges, #saveAndAddMore').prop('disabled', false);
+                    $('.overlay').hide();
+                    return;
                 }
 
-                if (isManual) {
-                    // Manual charges: Update via API
-                    submitCharge(formData, isSecondary, function(response) {
-                        if (response) {
-                            handleEditSuccess(response);
+                // API call for when FITExpressChargeID exists
+                $.ajax({
+                    url: '/api/add-manual-charge',
+                    method: 'POST',
+                    data: formData,
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log('Edit Charge API response:', response);
+
+                        if (!response) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'Empty server response.',
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return;
                         }
-                    });
-                } else {
-                    // Auto charges: Update client-side only
-                    handleEditSuccess(null);
-                }
+
+                        if (response.Status && response.Status !== 'Success') {
+                            const msg = response.Remark || response.message ||
+                                'Failed to update charge.';
+                            Swal.fire({
+                                title: 'Error',
+                                text: msg,
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return;
+                        }
+
+                        const returnedId = response.FITExpressChargeID || response.Id || (response
+                            .Data && response.Data.Id) || formData.FITExpressChargeID || null;
+                        const returnedChargeCodeId = response.ChargeCodeId || formData.ChargeCodeId || (
+                            chargeRowData && chargeRowData.ChargeCodeId) || null;
+
+                        updatedChargeData.Id = returnedId;
+                        updatedChargeData.ChargeCodeId = returnedChargeCodeId || selectedChargeName;
+
+                        if (matchIndex !== -1) {
+                            appArray[matchIndex] = Object.assign({}, appArray[matchIndex],
+                                updatedChargeData);
+                            console.log('Updated existing item in window.App array at index',
+                                matchIndex, appArray[matchIndex]);
+                        } else {
+                            appArray.push(updatedChargeData);
+                            console.log('Pushed new item into window.App array', updatedChargeData);
+                        }
+
+                        let $existingRow = $modalRow && $modalRow.length ? $modalRow : null;
+                        if (!$existingRow || !$existingRow.length) {
+                            const selectorId = (chargeRowData && (chargeRowData.Id || chargeRowData
+                                .ChargeCodeId)) || returnedId || returnedChargeCodeId;
+                            if (selectorId) {
+                                $existingRow = $(`tr[data-charge-id="${selectorId}"]`).first();
+                            }
+                        }
+
+                        let chargeName = updatedChargeData.ChargeName || updatedChargeData.ChargeCode ||
+                            'Unknown';
+                        if (isSecondary) {
+                            chargeName += updatedChargeData.IsReimbursed ? ' (Reimbursed)' :
+                                updatedChargeData.IsAccrued ? ' (Accrued)' : ' (Secondary)';
+                        } else if (!updatedChargeData.IsManual) {
+                            chargeName += ' (Auto)';
+                        }
+
+                        const $newRow = $('<tr>');
+                        $newRow.attr('data-charge', JSON.stringify(updatedChargeData));
+                        $newRow.attr('data-type', formData.RevenueOrCost || 'Revenue');
+                        $newRow.attr('data-charge-id', updatedChargeData.Id || updatedChargeData
+                            .ChargeCodeId || '');
+                        $newRow.attr('data-is-secondary', !!isSecondary);
+
+                        $newRow.append(`<td>${chargeName}</td>`);
+                        $newRow.append(
+                            `<td class="bill-to-party" data-party-code="${updatedChargeData.PartyCode || ''}">${updatedChargeData.PartyName || ''}</td>`
+                        );
+                        $newRow.append(`<td>${updatedChargeData.Remarks || ''}</td>`);
+                        $newRow.append(
+                            `<td class="optional-column text-end">${(parseFloat(updatedChargeData.Quantity) || 0).toFixed(2)}</td>`
+                        );
+                        $newRow.append(
+                            `<td class="optional-column">${updatedChargeData.BasedOnCode || ''}</td>`
+                        );
+                        $newRow.append(
+                            `<td class="optional-column">${updatedChargeData.BasedOnUOM || ''}</td>`
+                        );
+                        $newRow.append(
+                            `<td class="optional-column text-end">${(parseFloat(updatedChargeData.EstChargeRate) || 0).toFixed(2)}</td>`
+                        );
+                        $newRow.append(`<td>${updatedChargeData.ChgCurr || ''}</td>`);
+                        $newRow.append(
+                            `<td class="text-end">${(parseFloat(updatedChargeData.EstChargeAmount) || 0).toFixed(2)}</td>`
+                        );
+                        $newRow.append(
+                            `<td class="text-end">${(parseFloat(updatedChargeData.AmtInBaseCurr) || 0).toFixed(2)}</td>`
+                        );
+                        $newRow.append(`
+                         <td class="text-center">
+                        <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary edit-charge" title="${updatedChargeData.IsManual ? 'Edit' : 'Edit Bill to Party'}" data-edit-mode="${updatedChargeData.IsManual ? 'full' : 'bill-to-party'}">
+                        <i class="mdi mdi-pencil"></i>
+                        </button>
+                        <button class="btn btn-outline-danger delete-charge" title="Delete">
+                        <i class="mdi mdi-trash-can"></i>
+                        </button>
+                    </div>
+                     </td>`);
+
+                        if ($existingRow && $existingRow.length) {
+                            $existingRow.replaceWith($newRow);
+                        } else {
+                            const tableSelector = (formData.RevenueOrCost || 'Revenue') === 'Revenue' ?
+                                '#revenueTable tbody' : '#costTable tbody';
+                            $(tableSelector).append($newRow);
+                        }
+
+                        (function recalcTotals() {
+                            const revenueTotal = (window.App.revenue || []).reduce((s, i) => s + (
+                                parseFloat(i.AmtInBaseCurr) || 0), 0);
+                            const costTotal = (window.App.cost || []).reduce((s, i) => s + (
+                                parseFloat(i.AmtInBaseCurr) || 0), 0);
+
+                            $('#revenueTotal, #revenueTotalFooter').text(revenueTotal.toFixed(2));
+                            $('#costTotal, #costTotalFooter').text(costTotal.toFixed(2));
+
+                            const returnValue = revenueTotal - costTotal;
+                            const percentage = costTotal <= 0 ? 0 : (returnValue / costTotal) * 100;
+                            const $profitLossRow = $('tr.fs-4.border.bg-white');
+
+                            if ($profitLossRow.length) {
+                                $profitLossRow.find('th').html(returnValue > 0 ?
+                                    '<span class="text-bold" style="color: green">PROFIT</span>' :
+                                    '<span class="text-bold" style="color: red">LOSS</span>');
+                                $profitLossRow.find('td:eq(0)').html(
+                                    `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${Math.abs(percentage).toFixed(2)}%</span>`
+                                );
+                                $profitLossRow.find('td:eq(1)').html(
+                                    `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
+                                );
+                            }
+                        })();
+
+                        Swal.fire({
+                            title: 'Success',
+                            text: updatedChargeData.IsManual ? 'Charge updated successfully.' :
+                                'Bill to Party updated successfully.',
+                            icon: 'success',
+                            confirmButtonText: 'Okay'
+                        }).then(() => {
+                            $('#addChargesModal').modal('hide');
+                        });
+                    },
+                    error: function(xhr) {
+                        console.error('Edit Charge API error:', xhr);
+                        let msg = 'Failed to update charge.';
+                        try {
+                            const parsed = xhr.responseJSON || (xhr.responseText && JSON.parse(xhr
+                                .responseText));
+                            msg = parsed && (parsed.Remark || parsed.message || parsed.error) ? (parsed
+                                .Remark || parsed.message || parsed.error) : msg;
+                        } catch (e) {}
+                        Swal.fire({
+                            title: 'Error',
+                            text: msg,
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        });
+                    },
+                    complete: function() {
+                        $('#saveCharges, #saveAndAddMore').prop('disabled', false);
+                        $('.overlay').hide();
+                    }
+                });
             }
+
 
 
             // Save Charges button
@@ -3222,18 +3560,62 @@
                 addCharge(true);
             });
 
+
+            // Collect all charges (manual and contract)
+
             function collectAllCharges() {
-                console.log("📦 Collecting charges...");
+                console.log("📦 Collecting charges with null Id...");
                 console.log("Raw window.App.revenue:", window.App.revenue);
                 console.log("Raw window.App.cost:", window.App.cost);
 
+                // 📌 Charge dictionary (expand as needed)
+                const chargeDictionary = {
+                    FSC: "Fuel Surcharge",
+                    INC: "Insurance Charges",
+                    AF: "AirFreight Import"
+                    // add more...
+                };
+
+                // 🔎 Helper: map Code <-> Name
+                function getChargeDetails(item) {
+                    let code = item.ChargeCode || null;
+                    let name = item.ChargeName || null;
+
+                    // if only name is given → try to find code
+                    if (!code && name) {
+                        const foundCode = Object.keys(chargeDictionary)
+                            .find(key => chargeDictionary[key].toLowerCase() === name.toLowerCase());
+                        if (foundCode) code = foundCode;
+                    }
+
+                    // if only code is given → lookup name
+                    if (code && !name) {
+                        name = chargeDictionary[code] || code;
+                    }
+
+                    return {
+                        code,
+                        name
+                    };
+                }
+
+                // Normalize UOM
+                window.App.revenue = (window.App.revenue || []).map(item => ({
+                    ...item,
+                    BasedOnUOM: item.BasedOnUOM === 'KG' ? 'KGS' : item.BasedOnUOM
+                }));
+                window.App.cost = (window.App.cost || []).map(item => ({
+                    ...item,
+                    BasedOnUOM: item.BasedOnUOM === 'KG' ? 'KGS' : item.BasedOnUOM
+                }));
+
                 // ✅ Validation: check revenue charges for missing PartyCode
-                const invalidRevenue = (window.App.revenue || []).filter(
-                    r => !r.IsManual && (!r.PartyCode || r.PartyCode.trim() === '')
-                );
+                const invalidRevenue = (window.App.revenue || [])
+                    .filter(item => item.Id === null) // Only check unsaved charges
+                    .filter(r => !r.PartyCode || r.PartyCode.trim() === '');
 
                 if (invalidRevenue.length > 0) {
-                    console.warn(`⚠️ ${invalidRevenue.length} revenue charges missing PartyCode.`);
+                    console.warn(`⚠️ ${invalidRevenue.length} revenue charges with null Id missing PartyCode.`);
                     Swal.fire({
                         icon: 'warning',
                         title: 'Missing Bill Party',
@@ -3243,80 +3625,88 @@
                 }
 
                 const charges = [
-                    // 📌 Revenue charges (must have PartyCode)
+                    // 📌 Revenue charges (must have PartyCode, only null Id)
                     ...(window.App.revenue || [])
-                    .filter(item => !item.IsManual && item.PartyCode && item.PartyCode.trim() !== '')
-                    .map(item => ({
-                        Action: 'Add',
-                        ChargeID: item.Id || null,
-                        FitShipmentID: window.App.shipmentId,
-                        PartyCode: item.PartyCode, // guaranteed non-empty
-                        RevenueOrCost: 'Revenue',
-                        ChargeType: 'Contract',
-                        ChargeCode: item.ChargeCode || item.ChargeName || '',
-                        Quantity: parseFloat(item.Quantity) || 0,
-                        Rate: parseFloat(item.EstChargeRate) || 0,
-                        AmtInChgCurr: parseFloat(item.EstChargeAmount) || 0,
-                        AmtInBaseCurr: parseFloat(item.BaseAmount) || parseFloat(item.AmtInBaseCurr) ||
-                            0,
-                        ExChangeRate: parseFloat(item.BaseExchRate) || 1,
-                        ChgCurr: item.ChgCurr || (
-                            item.EstChargeCurrencyId === '28F69677-E4F1-44A2-89E4-E8698433750E' ?
-                            'KES' :
-                            'USD'
-                        ),
-                        BasedOnCode: item.BasedOnCode || (
-                            item.BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F' ?
-                            'Chargeable' :
-                            item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ?
-                            'Fixed' :
-                            ''
-                        ),
-                        BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KGS' : ''),
-                        ChargeRemark: item.Remarks || '',
-                        UserID: window.App.authUser.userId || '',
-                        IsReimbursed: item.IsReimbursed || false,
-                        IsAccrued: item.IsAccrued || false
-                    })),
+                    .filter(item => item.Id === null) // Only collect charges with null Id
+                    .map(item => {
+                        const {
+                            code,
+                            name
+                        } = getChargeDetails(item);
+                        return {
+                            Action: 'Add',
+                            FITExpressChargeID: item.Id || null, // Will always be null due to filter
+                            FitShipmentID: window.App.shipmentId,
+                            PartyCode: item.PartyCode,
+                            RevenueOrCost: 'Revenue',
+                            ChargeType: item.IsManual ? 'Manual' : 'Contract',
+                            ChargeCode: code,
+                            ChargeName: name,
+                            Quantity: parseFloat(item.Quantity) || 0,
+                            Rate: parseFloat(item.EstChargeRate) || 0,
+                            AmtInChgCurr: parseFloat(item.EstChargeAmount) || 0,
+                            AmtInBaseCurr: parseFloat(item.BaseAmount) || parseFloat(item.AmtInBaseCurr) ||
+                                0,
+                            ExChangeRate: parseFloat(item.BaseExchRate) || 1,
+                            ChgCurr: item.ChgCurr || (
+                                item.EstChargeCurrencyId === '28F69677-E4F1-44A2-89E4-E8698433750E' ?
+                                'KES' : 'USD'
+                            ),
+                            BasedOnCode: item.BasedOnCode || (
+                                item.BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F' ?
+                                'Chargeable' :
+                                item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ? 'Fixed' : ''
+                            ),
+                            BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KGS' : ''),
+                            ChargeRemark: item.Remarks || '',
+                            UserID: window.App.authUser.userId || '',
+                            IsReimbursed: item.IsReimbursed || false,
+                            IsAccrued: item.IsAccrued || false
+                        };
+                    }),
 
-                    // 📌 Cost charges (PartyCode optional → default null)
+                    // 📌 Cost charges (PartyCode optional, only null Id)
                     ...(window.App.cost || [])
-                    .filter(item => !item.IsManual) // no PartyCode check
-                    .map(item => ({
-                        Action: 'Add',
-                        ChargeID: item.Id || null,
-                        FitShipmentID: window.App.shipmentId,
-                        PartyCode: item.PartyCode || null, // allow null
-                        RevenueOrCost: 'Cost',
-                        ChargeType: 'Contract',
-                        ChargeCode: item.ChargeCode || item.ChargeName || '',
-                        Quantity: parseFloat(item.Quantity) || 0,
-                        Rate: parseFloat(item.EstChargeRate) || 0,
-                        AmtInChgCurr: parseFloat(item.EstChargeAmount) || 0,
-                        AmtInBaseCurr: parseFloat(item.BaseAmount) || parseFloat(item.AmtInBaseCurr) ||
-                            0,
-                        ExChangeRate: parseFloat(item.BaseExchRate) || 1,
-                        ChgCurr: item.ChgCurr || (
-                            item.EstChargeCurrencyId === '28F69677-E4F1-44A2-89E4-E8698433750E' ?
-                            'KES' :
-                            'USD'
-                        ),
-                        BasedOnCode: item.BasedOnCode || (
-                            item.BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F' ?
-                            'Chargeable' :
-                            item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ?
-                            'Fixed' :
-                            ''
-                        ),
-                        BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KG' : ''),
-                        ChargeRemark: item.Remarks || '',
-                        UserID: window.App.authUser.userId || '',
-                        IsReimbursed: item.IsReimbursed || false,
-                        IsAccrued: item.IsAccrued || false
-                    }))
+                    .filter(item => item.Id === null) // Only collect charges with null Id
+                    .map(item => {
+                        const {
+                            code,
+                            name
+                        } = getChargeDetails(item);
+                        return {
+                            Action: 'Add',
+                            FITExpressChargeID: item.Id || null, // Will always be null due to filter
+                            FitShipmentID: window.App.shipmentId,
+                            PartyCode: item.PartyCode || null,
+                            RevenueOrCost: 'Cost',
+                            ChargeType: item.IsManual ? 'Manual' : 'Contract',
+                            ChargeCode: code,
+                            ChargeName: name,
+                            Quantity: parseFloat(item.Quantity) || 0,
+                            Rate: parseFloat(item.EstChargeRate) || 0,
+                            AmtInChgCurr: parseFloat(item.EstChargeAmount) || 0,
+                            AmtInBaseCurr: parseFloat(item.BaseAmount) || parseFloat(item.AmtInBaseCurr) ||
+                                0,
+                            ExChangeRate: parseFloat(item.BaseExchRate) || 1,
+                            ChgCurr: item.ChgCurr || (
+                                item.EstChargeCurrencyId === '28F69677-E4F1-44A2-89E4-E8698433750E' ?
+                                'KES' : 'USD'
+                            ),
+                            BasedOnCode: item.BasedOnCode || (
+                                item.BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F' ?
+                                'Chargeable' :
+                                item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ? 'Fixed' : ''
+                            ),
+                            BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KGS' : ''),
+                            ChargeRemark: item.Remarks || '',
+                            UserID: window.App.authUser.userId || '',
+                            IsReimbursed: item.IsReimbursed || false,
+                            IsAccrued: item.IsAccrued || false
+                        };
+                    })
                 ];
 
-                console.log("➡️ Contract charges collected:", charges);
+                console.log("➡️ Charges with null Id collected (manual and contract):", charges);
                 return charges;
             }
 
@@ -3326,6 +3716,101 @@
             $("#bill-hint").show();
 
             // Save Charges button handler
+            // $('#saveAllCharges').on('click', function() {
+            //     console.log("💾 Save All Charges button clicked");
+
+            //     const charges = collectAllCharges();
+
+            //     if (charges.length === 0) {
+            //         console.warn("⚠️ No charges found to save.");
+            //         Swal.fire({
+            //             icon: 'warning',
+            //             title: 'No Charges',
+            //             text: 'Add bill party to charges first.',
+            //         });
+            //         return;
+            //     }
+
+            //     console.log(`🚀 Sending ${charges.length} charges to API...`);
+
+            //     // 🔹 Show loader
+            //     $('#loader').show();
+            //     $('#saveAllCharges').prop('disabled', true); // prevent double-clicks
+
+            //     const savePromises = charges.map((charge, i) => {
+            //         console.log(`➡️ Sending charge ${i + 1}:`, charge);
+            //         return $.ajax({
+            //             url: '/api/add-manual-charge',
+            //             method: 'POST',
+            //             data: JSON.stringify(charge),
+            //             contentType: 'application/json',
+            //             headers: {
+            //                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            //             }
+            //         }).then(res => {
+            //             console.log(`✅ Response for charge ${i + 1}:`, res);
+            //             return res;
+            //         }).catch(err => {
+            //             console.error(`❌ Error for charge ${i + 1}:`, err);
+            //             throw err;
+            //         });
+            //     });
+
+            //     Promise.all(savePromises)
+            //         .then(responses => {
+            //             console.log("📥 All API responses:", responses);
+
+            //             const success = responses.every(res => res.Status === 'Success');
+            //             if (success) {
+            //                 Swal.fire({
+            //                     icon: 'success',
+            //                     title: 'Success',
+            //                     text: 'All charges saved successfully!',
+            //                 }).then(() => {
+            //                     console.log("🔄 Refreshing UI...");
+
+            //                     $("#bill").prop("disabled", false);
+            //                     $("#bill-hint").hide();
+
+            //                     if ($.fn.DataTable.isDataTable('#revenueTable') && $.fn
+            //                         .DataTable.isDataTable('#costTable')) {
+            //                         console.log("Reloading DataTables...");
+            //                         $('#revenueTable').DataTable().ajax.reload();
+            //                         $('#costTable').DataTable().ajax.reload();
+            //                     } else {
+            //                         console.log("Reloading page for static tables...");
+            //                         window.location.reload();
+            //                     }
+            //                 });
+            //             } else {
+            //                 const errors = responses
+            //                     .filter(res => res.Status !== 'Success')
+            //                     .map(res => res.Remark)
+            //                     .join('; ');
+            //                 console.error("⚠️ Some charges failed:", errors);
+            //                 Swal.fire({
+            //                     icon: 'error',
+            //                     title: 'Error',
+            //                     text: 'Some charges failed to save: ' + errors,
+            //                 });
+            //             }
+            //         })
+            //         .catch(error => {
+            //             console.error("🔥 Fatal error while saving charges:", error);
+            //             Swal.fire({
+            //                 icon: 'error',
+            //                 title: 'Error',
+            //                 text: 'An error occurred while saving charges: ' + (error
+            //                     .responseJSON?.Remark || error.statusText),
+            //             });
+            //         })
+            //         .finally(() => {
+            //             // 🔹 Hide loader always at the end
+            //             $('#loader').hide();
+            //             $('#saveAllCharges').prop('disabled', false);
+            //         });
+            // });
+
             $('#saveAllCharges').on('click', function() {
                 console.log("💾 Save All Charges button clicked");
 
@@ -3336,12 +3821,16 @@
                     Swal.fire({
                         icon: 'warning',
                         title: 'No Charges',
-                        text: 'Add bill party to charges firt.',
+                        text: 'Add bill party to charges first.',
                     });
                     return;
                 }
 
                 console.log(`🚀 Sending ${charges.length} charges to API...`);
+
+                // 🔹 Show loader
+                $('#loader').show();
+                $('#saveAllCharges').prop('disabled', true); // prevent double-clicks
 
                 const savePromises = charges.map((charge, i) => {
                     console.log(`➡️ Sending charge ${i + 1}:`, charge);
@@ -3373,21 +3862,8 @@
                                 title: 'Success',
                                 text: 'All charges saved successfully!',
                             }).then(() => {
-                                console.log("🔄 Refreshing UI...");
-
-                                // Enable the Submit button + hide hint
-                                $("#bill").prop("disabled", false);
-                                $("#bill-hint").hide();
-
-                                if ($.fn.DataTable.isDataTable('#revenueTable') && $.fn
-                                    .DataTable.isDataTable('#costTable')) {
-                                    console.log("Reloading DataTables...");
-                                    $('#revenueTable').DataTable().ajax.reload();
-                                    $('#costTable').DataTable().ajax.reload();
-                                } else {
-                                    console.log("Reloading page for static tables...");
-                                    window.location.reload();
-                                }
+                                console.log("🔄 Reloading full page after saving charges...");
+                                window.location.reload(); // ✅ Full page reload
                             });
                         } else {
                             const errors = responses
@@ -3410,8 +3886,14 @@
                             text: 'An error occurred while saving charges: ' + (error
                                 .responseJSON?.Remark || error.statusText),
                         });
+                    })
+                    .finally(() => {
+                        // 🔹 Hide loader always at the end
+                        $('#loader').hide();
+                        $('#saveAllCharges').prop('disabled', false);
                     });
             });
+
 
 
             // Billing function (from original code, adapted to use window.App.revenue/cost)
