@@ -395,7 +395,9 @@ class SCMPushXML extends Command
         if (!$doc) {
             $errors = libxml_get_errors();
             Log::error($errors);
+            
             // log xml error in the submission details for the shipment
+
             if ($submission_exists) {
                 FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->ShipmentID)
                     ->update([

@@ -2470,7 +2470,7 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
                 dd($callResponse, 'no errors');
                 // extract your data here, for example
                 $shipmentId = $callResponse->Shipments->ProcessedShipment->ID;
-                $labelUrl = $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL;
+                $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL;
             }
         }
     );

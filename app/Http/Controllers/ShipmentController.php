@@ -3064,122 +3064,207 @@ class ShipmentController extends Controller
         }
     }
 
-    public function processShipmentEmirates($shipment)
-    {
-        $shipmentId = $shipment->Id;
-        $result = $this->executeEmiratesStoredProcedure($shipmentId);
+   public function processShipmentEmirates($shipment)
+{
+    Log::info('Starting processShipmentEmirates for shipment ID: ' . $shipment->Id);
 
-        // Check for failure in the stored procedure execution
-        if ($result['status'] === 'Failed') {
-            return [false, 'Failed to retrieve Emirate payload', $shipment->Id];
-        }
+    $shipmentId = $shipment->Id;
+    Log::info('Shipment ID: ' . $shipmentId);
 
-        // Extract the JSON payload from the stored procedure result
-        $jsonPayload = $result['jsonQuery'];
-        // Decode the JSON string to convert it into an array
-        $dataArray = json_decode($jsonPayload, true);
+    $result = $this->executeEmiratesStoredProcedure($shipmentId);
+    Log::info('Stored procedure result: ' . json_encode($result));
 
-        // Make a POST request to the Emirates API with the retrieved payload
-        $endpoint = '/api/Shipments/create';
-        $apiUrl = $this->apiBaseUrlEmirates . $endpoint;
-
-        $headers = [
-            'Content-Type' => 'application/json',
-            'Token' => $this->emirateApiKey,
-        ];
-
-        $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
-        // Check for HTTP request success
-        if ($response->successful()) {
-            $responseData = $response->json();
-
-            // Check for success in Emirates API response
-            if (isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])) {
-                // Shipment processed successfully
-                $shipmentNumber = $responseData['awbNumber'];
-
-                $labelUrl = $responseData['labelUrl'];
-
-                $labelContent = Http::get($labelUrl)->body();
-
-                $document_name = $shipmentNumber . '-Emirates-AWB.pdf';
-                $local_path = storage_path() . '/labels/' . $document_name;
-
-                file_put_contents($local_path, $labelContent);
-
-                $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
-
-                try {
-                    Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
-                } catch (Exception $ex) {
-                    Log::warning($ex->getMessage());
-                    return [false, $ex->getMessage(), null];
-                }
-
-
-                $this->processDocument([
-                    'shipmentID' => $shipment->Id,
-                    'pkgId' => $shipment->Id,
-                    'description' => 'EmiratesAWB',
-                    'documentName' => $document_name,
-                    'documentPath' => $remoteFilePath,
-                    'user' => Auth::user()->full_name,
-                ]);
-
-                $call_response = json_encode($responseData);
-
-                if (isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])) {
-                    // save the shipment response and no
-                    FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
-                        'UPSTrackingNo' => $shipmentNumber,
-                        'ShipmentStatus' => 'Submitted',
-                        'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
-                        'ShipmentDataSent' => json_encode($jsonPayload),
-                        'ZPLFileString' => $call_response,
-                    ]);
-                }
-                // update packages
-                DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
-                    'AWBFilePath' => 'KE-UPS/AWB/' . $document_name,
-                    'PackageTrackingNo' => $shipmentNumber,
-                    'AWBFileName' => $document_name
-                ]);
-
-                FacadesFile::delete($local_path);
-
-                return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
-            } else {
-                // Handle case where API response indicates failure
-                if (isset($responseData['detail']) && $responseData['detail'] === 'Product Code Not Matched!') {
-                    $errorMessage = $responseData['detail'];
-                } else {
-                    $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
-                }
-                return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
-            }
-        } else {
-            $responseData = $response->json();
-            // Failed HTTP request
-            // Check if the error detail exists in the response
-
-            if (isset($responseData['errors'])) {
-                // Extract and format unique detailed error messages
-                $errorDetails = [];
-                foreach ($responseData['errors'] as $error) {
-                    // Remove duplicates using array_unique
-                    $uniqueErrors = array_unique($error);
-                    $errorDetails = array_merge($errorDetails, $uniqueErrors);
-                }
-                // Remove duplicates from the final error message
-                $errorDetails = array_unique($errorDetails);
-                $errorMessage = implode("; ", $errorDetails);
-            } else {
-                $errorMessage = isset($responseData['error']) ? $responseData['error'] : 'Internal Server Error';
-            }
-            return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
-        }
+    // Check for failure in the stored procedure execution
+    if ($result['status'] === 'Failed') {
+        Log::error('Stored procedure failed for shipment ID: ' . $shipmentId);
+        return [false, 'Failed to retrieve Emirate payload', $shipment->Id];
     }
+
+    // Extract the JSON payload from the stored procedure result
+    $jsonPayload = $result['jsonQuery'];
+    Log::info('JSON Payload: ' . $jsonPayload);
+
+    // Decode the JSON string to convert it into an array
+    $dataArray = json_decode($jsonPayload, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        Log::error('JSON decoding failed: ' . json_last_error_msg());
+        return [false, 'Invalid JSON payload', $shipment->Id];
+    }
+    Log::info('Decoded Data Array: ' . json_encode($dataArray));
+
+    // Make a POST request to the Emirates API with the retrieved payload
+    $endpoint = '/api/Shipments/create';
+    $apiUrl = $this->apiBaseUrlEmirates . $endpoint;
+    Log::info('API URL: ' . $apiUrl);
+
+    $headers = [
+        'Content-Type' => 'application/json',
+        'Token' => $this->emirateApiKey,
+    ];
+    Log::info('Request Headers: ' . json_encode($headers));
+
+    $response = Http::withHeaders($headers)->post($apiUrl, $dataArray);
+    Log::info('POST Response Status: ' . $response->status());
+
+    // Check for HTTP request success
+    if ($response->successful()) {
+        $responseData = $response->json();
+       // Log only the first 500 characters to avoid huge logs
+        Log::info('Emirates API Response (truncated): ' . substr(json_encode($responseData), 0, 50) . '...');
+
+
+        // Check for success in Emirates API response
+        if (isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])) {
+            // Shipment processed successfully
+            $shipmentNumber = $responseData['awbNumber'];
+            $labelUrl = $responseData['labelUrl'];
+            Log::info('Shipment Number: ' . $shipmentNumber);
+            Log::info('Label URL: ' . $labelUrl);
+
+            // Ensure full URL for label
+            $labelUrl = strpos($labelUrl, 'http') === 0 ? $labelUrl : rtrim($this->apiBaseUrlEmirates, '/') . $labelUrl;
+            Log::info('Constructed Label URL: ' . $labelUrl);
+
+            // Get and validate label content with retry mechanism
+            $maxRetries = 3;
+            $retryCount = 0;
+            $labelContent = null;
+
+            while ($retryCount < $maxRetries) {
+                $labelResponse = Http::withHeaders([
+                    'Token' => $this->emirateApiKey,
+                    'Accept' => 'application/pdf',
+                ])->withOptions([
+                    'allow_redirects' => [
+                        'max' => 5,
+                        'strict' => true,
+                        'referer' => true,
+                        'protocols' => ['http', 'https'],
+                    ],
+                ])->get($labelUrl);
+                Log::info('Label Fetch Attempt ' . ($retryCount + 1) . ' Status: ' . $labelResponse->status());
+                Log::info('Label Response Headers: ' . json_encode($labelResponse->headers()));
+
+                if ($labelResponse->successful()) {
+                    $labelContent = $labelResponse->body();
+                    Log::info('Label Content Size: ' . strlen($labelContent) . ' bytes');
+                    Log::info('Label Content Preview: ' . substr($labelContent, 0, 10));
+
+                    if (strpos($labelContent, '%PDF') === 0) {
+                        break;
+                    }
+                    Log::warning('Invalid PDF content from labelUrl: ' . $labelUrl);
+                } else {
+                    Log::error('Label fetch failed: ' . $labelResponse->status() . ' - ' . $labelResponse->body());
+                }
+                $retryCount++;
+                sleep(2); // Wait 2 seconds before retrying
+            }
+
+            if ($labelContent === null) {
+                Log::error('Failed to fetch valid PDF after ' . $maxRetries . ' retries');
+                return [false, 'Failed to fetch valid PDF after retries', $shipment->Id];
+            }
+
+            // Save to local file
+            $document_name = $shipmentNumber . '-Emirates-AWB.pdf';
+            $local_path = storage_path('labels/' . $document_name);
+            $directory = storage_path('labels');
+            Log::info('Local File Path: ' . $local_path);
+
+            // Ensure directory exists
+            if (!is_dir($directory)) {
+                mkdir($directory, 0755, true);
+                Log::info('Created directory: ' . $directory);
+            }
+
+            $bytesWritten = file_put_contents($local_path, $labelContent);
+            if ($bytesWritten === false || $bytesWritten === 0) {
+                Log::error('Failed to write label file to: ' . $local_path);
+                return [false, 'Failed to write label file', $shipment->Id];
+            }
+            Log::info('Label file written: ' . $bytesWritten . ' bytes');
+
+            // Verify local file content
+            $localContent = file_get_contents($local_path);
+            Log::info('Local File Size After Write: ' . strlen($localContent) . ' bytes');
+            Log::info('Local File Content Preview: ' . substr($localContent, 0, 10));
+
+            $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
+
+            try {
+                Storage::disk('azure')->put($remoteFilePath, file_get_contents($local_path));
+                Log::info('File uploaded to Azure: ' . $remoteFilePath);
+            } catch (Exception $ex) {
+                Log::error('Azure upload failed: ' . $ex->getMessage());
+                return [false, 'Azure upload failed: ' . $ex->getMessage(), $shipment->Id];
+            }
+
+            $this->processDocument([
+                'shipmentID' => $shipment->Id,
+                'pkgId' => $shipment->Id,
+                'description' => 'EmiratesAWB',
+                'documentName' => $document_name,
+                'documentPath' => $remoteFilePath,
+                'user' => Auth::user()->full_name,
+            ]);
+            Log::info('Document processed for shipment ID: ' . $shipment->Id);
+
+            $call_response = json_encode($responseData);
+
+            if (isset($responseData['awbNumber']) && !empty($responseData['awbNumber'])) {
+                // Save the shipment response and tracking number
+                FIT_ExpressShipmentInfo::where('Id', $shipment->Id)->update([
+                    'UPSTrackingNo' => $shipmentNumber,
+                    'ShipmentStatus' => 'Submitted',
+                    'ProcessingStatus' => 'Processed',
+                    'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
+                    'ShipmentDataSent' => json_encode($jsonPayload),
+                    'ZPLFileString' => $call_response,
+                ]);
+                Log::info('Updated FIT_ExpressShipmentInfo for shipment ID: ' . $shipment->Id);
+            }
+
+            // Update packages
+            DB::table('FIT_ExpressProductDetails')->where('ExpressShipmentInfoID', $shipment->Id)->update([
+                'AWBFilePath' => 'KE-UPS/AWB/' . $document_name,
+                'PackageTrackingNo' => $shipmentNumber,
+                'AWBFileName' => $document_name
+            ]);
+            Log::info('Updated FIT_ExpressProductDetails for shipment ID: ' . $shipment->Id);
+
+            // Temporarily skip deletion for debugging
+            // FacadesFile::delete($local_path);
+            Log::info('Local file preserved for debugging: ' . $local_path);
+
+            return [true, 'Shipment processed successfully', $shipment->Id, $shipmentNumber, $labelUrl];
+        } else {
+            // Handle case where API response indicates failure
+            $errorMessage = $responseData['detail'] ?? $responseData['error'] ?? 'Internal Server Error';
+            Log::error('Emirates API error: ' . $errorMessage);
+            return [false, 'Emirates API error: ' . $errorMessage, $shipment->Id];
+        }
+    } else {
+        $responseData = $response->json();
+        Log::error('POST request failed: ' . $response->status() . ' - ' . json_encode($responseData));
+
+        if (isset($responseData['errors'])) {
+            // Extract and format unique detailed error messages
+            $errorDetails = [];
+            foreach ($responseData['errors'] as $error) {
+                $uniqueErrors = array_unique($error);
+                $errorDetails = array_merge($errorDetails, $uniqueErrors);
+            }
+            $errorDetails = array_unique($errorDetails);
+            $errorMessage = implode("; ", $errorDetails);
+        } else {
+            $errorMessage = $responseData['error'] ?? 'Internal Server Error';
+        }
+        Log::error('Emirates error: ' . $errorMessage);
+        return [false, 'Emirates error: ' . $errorMessage, $shipment->Id];
+    }
+}
+
 
     //SKYNET Stored Procedure
     private function executeSKYNETStoredProcedure($shipmentId)

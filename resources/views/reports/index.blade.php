@@ -12,15 +12,32 @@
 
     <div>
         <form role="form" method="POST" action="{{ route('reports.generate') }}" enctype="multipart/form-data">
-            @csrf <!-- Include CSRF token for security -->
+            @csrf
             <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="fromDate">From Date <span style="color: red;">*</span></label>
-                    <input type="date" class="form-control" id="fromDate" name="FromDate" />
+                <div class="col-md-4">
+                    <label for="reportType">Report Type <span style="color: red;">*</span></label>
+                    <select class="form-control" id="reportType" name="ReportType" required>
+                        <option value="">Select Report Type</option>
+                        <option value="Standard">Standard Report</option>
+                        <option value="Manifest">Manifest Report</option>
+                    </select>
+                    @error('ReportType')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
+                    <label for="fromDate">From Date <span style="color: red;">*</span></label>
+                    <input type="date" class="form-control" id="fromDate" name="FromDate" required />
+                    @error('FromDate')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="col-md-4">
                     <label for="toDate">To Date <span style="color: red;">*</span></label>
                     <input type="date" class="form-control" id="toDate" name="ToDate" required />
+                    @error('ToDate')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
             </div>
 
@@ -45,7 +62,6 @@
                     <select class="form-control" id="origin-country" name="Origin">
                         <option value=""></option>
                     </select>
-
                 </div>
                 <div class="col-md-3">
                     <label for="destination">Destination</label>
@@ -116,16 +132,25 @@
     <script>
         $(document).ready(function() {
             const defaultCode = ""; // Example default country code
-            countryList("#origin-country", defaultCode); // Populate the first dropdown
-            countryList("#destination-country", defaultCode); // Populate another dropdown
-
+            countryList("#origin-country", defaultCode);
+            countryList("#destination-country", defaultCode);
             populateServiceProviders();
+
+            // Optional: Add client-side validation or dynamic form adjustments based on ReportType
+            $('#reportType').on('change', function() {
+                const reportType = $(this).val();
+                // Example: Disable certain fields for Manifest Report if needed
+                if (reportType === 'Manifest') {
+                    // Add any specific logic, e.g., disable fields not relevant to Manifest
+                    console.log('Manifest Report selected');
+                } else if (reportType === 'Standard') {
+                    console.log('Standard Report selected');
+                }
+            });
         });
 
         function countryList(selector, code) {
-            // Append an empty option at the beginning
             $(selector).append('<option value=""></option>');
-            // Clear existing options except the first one
             $(`${selector} option:not(:first)`).remove();
 
             $.ajax({
@@ -133,14 +158,11 @@
                 type: "GET",
                 success: function(response) {
                     response.forEach((element) => {
-                        // Determine if the current country should be selected
                         let selected = element.CountCode == code ? "selected" : "";
-
-                        // Append the option with country name
                         $(selector).append(
                             `<option value="${element.CountryName}" ${selected}>
-                        ${element.CountryName}
-                    </option>`
+                                ${element.CountryName}
+                            </option>`
                         );
                     });
                 },
@@ -152,11 +174,7 @@
 
         function populateServiceProviders() {
             const selector = "#serviceProvider";
-
-            // Append an empty option at the beginning
             $(selector).append('<option value=""></option>');
-
-            // Clear existing options except the first one
             $(`${selector} option:not(:first)`).remove();
 
             $.ajax({
@@ -164,11 +182,10 @@
                 type: "GET",
                 success: function(response) {
                     response.forEach((provider) => {
-                        // Append the provider data as options
                         $(selector).append(
                             `<option value="${provider.Name}">
-                        ${provider.Name}
-                    </option>`
+                                ${provider.Name}
+                            </option>`
                         );
                     });
                 },
@@ -178,6 +195,4 @@
             });
         }
     </script>
-
-
 @endsection

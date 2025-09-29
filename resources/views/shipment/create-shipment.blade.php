@@ -352,8 +352,8 @@
                                             value="{{ $shipperCountry->ISDCode }}" name="shipFromPhoneNumberCode"
                                             id="shipFromPhoneNumberCode" readonly aria-readonly="true">
                                         <!---<select class="form-control form-control-sm" name="shipFromPhoneNumberCode" id="shipFromPhoneNumberCode">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <option value=""></option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </select> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <option value=""></option>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </select> -->
                                     </div>
                                     <div class="col-md-8">
                                         <label for="shipFromPhoneNumber">Phone Number <span
@@ -1012,6 +1012,7 @@
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
                             <div class="col-md-6 pl-1">
                                 <div class="row mt-1">
@@ -1555,14 +1556,6 @@
     <script src="{{ asset('js/shipment/validate-shipment.js') }}"></script>
     <script src="{{ asset('js/mpesa/mpesa.js') }}"></script>
 
-
-
-
-
-
-
-
-
     <script>
         let oldPackages = {!! json_encode(old('packages') ?? []) !!};
         let oldPackageSummary = {!! json_encode(old('packageSummary') ?? []) !!};
@@ -1832,10 +1825,10 @@
         //             if (response[0].CompanyName != null || response[0].CompanyName != undefined) {
         //                 response.forEach(function(currentValue, index, arr) {
         //                     $('#searchModalResults').append(`<a href="#" onclick="searchIndex(${index})" style="text-decoration: none;">
-    //                                             <span class="card card-sm card-body p-1 mb-1">
-    //                                                 ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
-    //                                             </span>
-    //                                         </a>`);
+         //                                             <span class="card card-sm card-body p-1 mb-1">
+         //                                                 ${currentValue.CompanyName} | ${currentValue.Country} | ${currentValue.City} | ${currentValue.PinCode} | ${currentValue.AddressLine1}
+          //                                             </span>
+        //                                         </a>`);
         //                     currentValue.index = index;
         //                     searchResults.push(currentValue);
         //                 });
@@ -1968,21 +1961,42 @@
 
 
         /*Append packages*/
+        // $('form').on('submit', function() {
+        //     let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
+        //     let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
+        //         oldPackageSummary;
+
+        //     $("<input>").attr({
+        //         'type': 'hidden',
+        //         'name': 'packages'
+        //     }).val(stringPackages).appendTo(this);
+
+        //     $("<input>").attr({
+        //         'type': 'hidden',
+        //         'name': 'packageSummary'
+        //     }).val(string_package_summary).appendTo(this);
+        // });
+
+
+
+
+
         $('form').on('submit', function() {
-            let stringPackages = packages.length > 0 ? JSON.stringify(packages) : oldPackages;
-            let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) :
-                oldPackageSummary;
+    let stringPackages = packages.length > 0 ? JSON.stringify(packages) : (Array.isArray(oldPackages) ? JSON.stringify(oldPackages) : oldPackages);
+    let string_package_summary = package_summary.length > 0 ? JSON.stringify(package_summary) : (Array.isArray(oldPackageSummary) ? JSON.stringify(oldPackageSummary) : oldPackageSummary);
 
-            $("<input>").attr({
-                'type': 'hidden',
-                'name': 'packages'
-            }).val(stringPackages).appendTo(this);
+    $("<input>").attr({
+        'type': 'hidden',
+        'name': 'packages'
+    }).val(stringPackages).appendTo(this);
 
-            $("<input>").attr({
-                'type': 'hidden',
-                'name': 'packageSummary'
-            }).val(string_package_summary).appendTo(this);
-        });
+    $("<input>").attr({
+        'type': 'hidden',
+        'name': 'packageSummary'
+    }).val(string_package_summary).appendTo(this);
+});
+
+
 
         /**? get user's bank charges*/
         let bank_charges = `{{ $user->bankCharges() }}`;
