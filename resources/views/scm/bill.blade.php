@@ -2229,7 +2229,6 @@
                 console.log('Skipping chargeType change trigger to preserve second script settings');
             });
 
-
             // Reset form on modal close
             $('#addChargesModal').on('hidden.bs.modal', function() {
                 console.log('Modal hidden, resetting form');
@@ -2316,7 +2315,6 @@
                     }
                 });
             });
-
 
             function updateAccordionUI(chargeData, chargeType, isSecondary = false, isReimbursed = false,
                 isAccrued = false) {
@@ -2424,7 +2422,6 @@
                     `<span class="text-bold" style="color: ${returnValue > 0 ? 'green' : 'red'}">${returnValue.toFixed(2)}</span>`
                 );
             }
-
 
             // Add Charge 2
 
@@ -2805,8 +2802,6 @@
                 });
             });
 
-
-
             $(document).on('click', '.delete-charge', function() {
                 const $row = $(this).closest('tr');
                 const chargeData = $row.data('charge');
@@ -2970,8 +2965,6 @@
                 });
             });
 
-
-
             // Edit Charge (used)
             $(document).on('click', '.edit-charge', function() {
                 const $row = $(this).closest('tr');
@@ -3071,7 +3064,6 @@
 
             });
 
-
             // Edit Charge Function
             // Add this mapping at the top of your script
             const chargeNameToCodeMap = {
@@ -3085,8 +3077,6 @@
             function getChargeCodeFromName(chargeName) {
                 return chargeNameToCodeMap[chargeName] || chargeName;
             }
-
-
 
             // Updated editCharge - unified API path + robust client update
             // 🔗 Charge Name → Code mapping
@@ -3539,7 +3529,6 @@
                 });
             }
 
-
             // Save Charges button
             $('#saveCharges').click(function() {
                 console.log('Save Charges button clicked, edit mode:', $('#addChargesModal').data(
@@ -3558,7 +3547,6 @@
             });
 
             // Collect all charges (manual and contract)
-
             function collectAllCharges() {
                 console.log("📦 Collecting charges with null Id...");
                 console.log("Raw window.App.revenue:", window.App.revenue);
@@ -3914,7 +3902,6 @@
                     });
                 });
             });
-
 
             // Accordion toggle button
             $('#buttonId').click(function() {

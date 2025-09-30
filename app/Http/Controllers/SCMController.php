@@ -701,7 +701,6 @@ class SCMController extends Controller
         return redirect()->back();
     }
 
-
     public function pushCharges($shipmentId)
     {
 
@@ -796,9 +795,6 @@ class SCMController extends Controller
                 break;
         }
     }
-
-
-
 
     public function bookingXMLData($booking_data)
     {
@@ -1077,8 +1073,6 @@ class SCMController extends Controller
 
         return [$verify_xml, $booking_xml, $errors];
     }
-
-
 
     public function bill($ship_id)
     {
@@ -1507,7 +1501,6 @@ class SCMController extends Controller
             return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
         }
     }
-
 
     public function shipmentData($shipment)
     {
