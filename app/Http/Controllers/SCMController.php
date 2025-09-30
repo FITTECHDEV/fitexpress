@@ -1193,7 +1193,7 @@ class SCMController extends Controller
                     '3AFAE74D-ACFF-4D56-BB7D-D133F75535C1' => 'FLEXI_TANK',
                     '6B4196AC-0C3C-48B1-9B81-E2D33F8A76CF' => 'FEET',
                     '56E989EF-6BA0-4AEF-B927-4A9AE9981050' => 'GALLON',
-                    'D3CC3993-D03F-4030-B872-EEF3016F9FF5' => 'GRAM',
+                    'D3CC3993-D03F-4030-B872-EEF3016F9FF5' => 'GRAMs',
                     '9D17B71B-5961-47FC-801B-99BFC8E24ADF' => 'HOUR',
                     '37BFD06C-323F-42C4-B69F-0F92945BA32D' => 'INCH',
                     'A0760724-FB80-44D8-B63D-7F7E07399CB7' => 'KELVIN',

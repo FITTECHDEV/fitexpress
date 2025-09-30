@@ -2672,37 +2672,23 @@
                     confirmButtonText: 'Okay'
                 }).then(() => {
                     if (!saveAndAddMore) {
+                        // Normal save - just close modal
                         $('#addChargesModal').modal('hide');
                     } else {
-                        $('#addChargesForm')[0].reset();
-                        $('#FITExpressChargeID').val('');
-                        $('#chargeCode').val('');
-                        $('#billToParty').val('');
-                        $('#billToPartyCode').val('');
-                        $('#description').val('');
-                        $('#taxApplicable').val('');
-                        $('#rateCurrency').val('');
-                        $('#exchangeRate').val('1.000000');
-                        $('#amount').val('0.00');
-                        $('#amountInBaseCurrency').val('0.00');
-                        $('#remark').val('');
-                        $('#basedOn').val('');
-                        $('#basedOn2').val('');
-                        $('#isReimbursed').prop('checked', false);
-                        $('#isAccrued').prop('checked', false);
-                        $('#secondaryBillToPartyContainer').hide();
-                        $('#secondaryBillToParty').val('');
-                        $('#secondaryBillToPartyCode').val('');
-                        $('#rateCurrency').removeData('populated');
-                        $('#basedOn').removeData('populated');
-                        $('#basedOn2').removeData('populated');
-                        $('#billToParty').removeData('validOptions isValid');
-                        $('#secondaryBillToParty').removeData('validOptions isValid');
-                        $('#rateCurrency').empty().append('<option value="">Select</option>');
-                        $('#basedOn').empty().append('<option value="">Select</option>');
-                        $('#basedOn2').empty().append('<option value="">Select</option>');
-                        populateCurrencyDropdown();
-                        populateBasedOnDropdown();
+                        // Save and Add More - force hide/show cycle
+
+                        // First, hide the modal completely
+                        $('#addChargesModal').modal('hide');
+
+                        // Wait for modal hide animation to complete, then reopen fresh
+                        setTimeout(() => {
+                            // Clear ALL modal data to prevent contamination from previous state
+                            $('#addChargesModal').removeData();
+
+                            // Reopen modal fresh - this will trigger shown.bs.modal event
+                            // which will repopulate all dropdowns automatically
+                            $('#addChargesModal').modal('show');
+                        }, 350); // 350ms allows Bootstrap's fade animation to complete
                     }
                 });
             }
@@ -2842,60 +2828,7 @@
                 }).then((result) => {
                     if (!result.isConfirmed) return;
 
-                    // if (!FITExpressChargeID || !window.App.shipmentId) {
-                    //     Swal.fire({
-                    //         title: 'Error',
-                    //         text: 'Missing Charge ID or Shipment ID.',
-                    //         icon: 'error',
-                    //         confirmButtonText: 'Okay'
-                    //     });
-                    //     return;
-                    // }
-
-                    // ✅ Unified API for both manual + auto
-                    $.ajax({
-                        url: '/api/add-manual-charge',
-                        method: 'POST',
-                        data: {
-                            Action: 'Delete',
-                            FITExpressChargeID: FITExpressChargeID,
-                            FitShipmentID: window.App.shipmentId,
-                            UserID: window.App.authUser.userId
-                        },
-                        dataType: 'json',
-                        beforeSend: function() {
-                            $('.overlay').show();
-                        },
-                        success: function(response) {
-                            console.log('Delete Charge Response:', response);
-                            if (response.Status === 'Success') {
-                                handleDeleteSuccess();
-                            } else {
-                                Swal.fire({
-                                    title: 'Error',
-                                    text: response.Remark ||
-                                        'Failed to delete charge.',
-                                    icon: 'error',
-                                    confirmButtonText: 'Okay'
-                                });
-                            }
-                        },
-                        error: function(xhr) {
-                            console.error('Delete Charge API Error:', xhr.responseJSON);
-                            Swal.fire({
-                                title: 'Error',
-                                text: xhr.responseJSON?.Remark || xhr
-                                    .responseJSON?.error ||
-                                    'Failed to delete charge.',
-                                icon: 'error',
-                                confirmButtonText: 'Okay'
-                            });
-                        },
-                        complete: function() {
-                            $('.overlay').hide();
-                        }
-                    });
-
+                    // Function to handle UI and window.App updates
                     function handleDeleteSuccess() {
                         Swal.fire({
                             title: 'Success',
@@ -2915,15 +2848,21 @@
                             if (chargeType === 'Revenue') {
                                 window.App.revenue = (window.App.revenue || []).filter(
                                     item =>
+                                    FITExpressChargeID ?
                                     (item.Id || item.ChargeCodeId) !==
-                                    FITExpressChargeID
+                                    FITExpressChargeID :
+                                    item.ChargeCode !== chargeData.ChargeCode || item
+                                    .PartyCode !== chargeData.PartyCode
                                 );
                                 console.log("✅ Updated window.App.revenue:", window.App
                                     .revenue);
                             } else if (chargeType === 'Cost') {
                                 window.App.cost = (window.App.cost || []).filter(item =>
+                                    FITExpressChargeID ?
                                     (item.Id || item.ChargeCodeId) !==
-                                    FITExpressChargeID
+                                    FITExpressChargeID :
+                                    item.ChargeCode !== chargeData.ChargeCode || item
+                                    .PartyCode !== chargeData.PartyCode
                                 );
                                 console.log("✅ Updated window.App.cost:", window.App.cost);
                             }
@@ -2942,7 +2881,7 @@
                             $(totalId).text(currentTotal.toFixed(2));
                             $(totalFooterId).text(currentTotal.toFixed(2));
 
-                            // Recalc P/L
+                            // Recalculate P/L
                             const revenueTotal = parseFloat($('#revenueTotal').text()
                                 .replace(/,/g, '')) || 0;
                             const costTotal = parseFloat($('#costTotal').text().replace(
@@ -2968,6 +2907,66 @@
                                 " Cost:", costTotal, " P/L:", returnValue.toFixed(2));
                         });
                     }
+
+                    // Check if charge has FITExpressChargeID
+                    if (!FITExpressChargeID || !window.App.shipmentId) {
+                        // Unsaved charge: remove from window.App and update UI
+                        if (!window.App.shipmentId) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'Missing Shipment ID.',
+                                icon: 'error',
+                                confirmButtonText: 'Okay'
+                            });
+                            return;
+                        }
+                        handleDeleteSuccess();
+                    } else {
+                        // Saved charge: proceed with API deletion
+                        $.ajax({
+                            url: '/api/add-manual-charge',
+                            method: 'POST',
+                            data: {
+                                Action: 'Delete',
+                                FITExpressChargeID: FITExpressChargeID,
+                                FitShipmentID: window.App.shipmentId,
+                                UserID: window.App.authUser.userId
+                            },
+                            dataType: 'json',
+                            beforeSend: function() {
+                                $('.overlay').show();
+                            },
+                            success: function(response) {
+                                console.log('Delete Charge Response:', response);
+                                if (response.Status === 'Success') {
+                                    handleDeleteSuccess();
+                                } else {
+                                    Swal.fire({
+                                        title: 'Error',
+                                        text: response.Remark ||
+                                            'Failed to delete charge.',
+                                        icon: 'error',
+                                        confirmButtonText: 'Okay'
+                                    });
+                                }
+                            },
+                            error: function(xhr) {
+                                console.error('Delete Charge API Error:', xhr
+                                    .responseJSON);
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: xhr.responseJSON?.Remark || xhr
+                                        .responseJSON?.error ||
+                                        'Failed to delete charge.',
+                                    icon: 'error',
+                                    confirmButtonText: 'Okay'
+                                });
+                            },
+                            complete: function() {
+                                $('.overlay').hide();
+                            }
+                        });
+                    }
                 });
             });
 
@@ -2985,23 +2984,21 @@
 
                 console.log('Edit Charge Data:', chargeData, 'Edit Mode:', editMode);
 
+                // DEBUG: Log the critical dropdown values
+                console.log('ChargeData dropdown values:', {
+                    ChgCurr: chargeData.ChgCurr,
+                    BasedOnCode: chargeData.BasedOnCode,
+                    BasedOnUOM: chargeData.BasedOnUOM,
+                    EstChargeCurrencyId: chargeData.EstChargeCurrencyId,
+                    BasedOnId: chargeData.BasedOnId
+                });
+
                 // Normalize UOM in chargeData for edit
                 if (chargeData.BasedOnUOM === 'KG') {
                     chargeData.BasedOnUOM = 'KGS';
                     $row.data('charge', chargeData);
                     console.log('Normalized BasedOnUOM to KGS for edit');
                 }
-
-                // Validate FITExpressChargeID for manual charges
-                // if (isManual && !FITExpressChargeID) {
-                //     Swal.fire({
-                //         title: 'Error',
-                //         text: 'Missing Charge ID for manual charge.',
-                //         icon: 'error',
-                //         confirmButtonText: 'Okay'
-                //     });
-                //     return;
-                // }
 
                 // Warn for auto charges
                 if (!isManual) {
@@ -3021,20 +3018,22 @@
                 }
 
                 function proceedWithEdit() {
-                    // Store context on modal
+                    // Store context on modal - THIS IS CRITICAL
                     $('#addChargesModal').data({
-                        'edit-mode': editMode,
+                        'edit-mode': editMode || 'full', // Set default edit mode if undefined
                         'charge-row': $row,
                         'charge-type': chargeType,
                         'is-secondary': isSecondary,
                         'is-manual': isManual,
-                        'charge-data': chargeData
+                        'charge-data': chargeData // This will be read in shown.bs.modal
                     });
+
+                    console.log('Modal data set:', $('#addChargesModal').data());
 
                     $('#addChargesModalLabel').text(isManual ? 'Edit Charge' : 'Edit Bill to Party');
                     $('#saveAndAddMore').prop('disabled', true);
 
-                    // Populate immediate fields
+                    // Populate immediate fields (non-dropdown)
                     $('#FITExpressChargeID').val(FITExpressChargeID);
                     $('#chargeCodeId').val(isManual ? '' : (chargeData.ChargeCodeId || FITExpressChargeID));
                     $('#chargeCode').val(isManual ? (chargeData.ChargeCode || '') : (chargeData
@@ -3042,12 +3041,7 @@
                     $('#description').val(chargeData.ChargeName ? chargeData.ChargeName.replace(
                         / \(Reimbursed\)| \(Accrued\)| \(Auto\)/, '') : '').prop('readonly', true);
                     $('#billToParty').val(chargeData.PartyName || '');
-                    // ✅ Always use existing PartyCode if present
-                    $('#billToPartyCode').val(
-                        chargeData.PartyCode || ($('#addChargesModal').data('charge-row').data('charge')
-                            .PartyCode) || ''
-                    );
-
+                    $('#billToPartyCode').val(chargeData.PartyCode || '');
                     $('#quantity').val(chargeData.Quantity || 0);
                     $('#rate').val(chargeData.EstChargeRate || 0).prop('readonly', false);
                     $('#amount').val(chargeData.EstChargeAmount || 0).prop('readonly', true);
@@ -3061,7 +3055,10 @@
                     $('#isReimbursed').prop('checked', chargeData.IsReimbursed || false);
                     $('#isAccrued').prop('checked', chargeData.IsAccrued || false);
 
-                    // Open modal
+                    // DO NOT set dropdown values here - let shown.bs.modal handle them
+                    console.log('Opening modal - dropdowns will be populated in shown.bs.modal');
+
+                    // Open modal - this will trigger shown.bs.modal which populates dropdowns
                     $('#addChargesModal').modal('show');
 
                     // Update Save button
@@ -3070,8 +3067,9 @@
                         editCharge();
                     });
                 }
-            });
 
+
+            });
 
 
             // Edit Charge Function
@@ -3559,7 +3557,6 @@
                 addCharge(true);
             });
 
-
             // Collect all charges (manual and contract)
 
             function collectAllCharges() {
@@ -3615,18 +3612,29 @@
 
                 if (invalidRevenue.length > 0) {
                     console.warn(`⚠️ ${invalidRevenue.length} revenue charges with null Id missing PartyCode.`);
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Missing Bill Party',
-                        text: 'Add bill party to revenue charges first.',
-                    });
-                    return []; // stop here → save won't run
+                    return {
+                        charges: [],
+                        message: 'Add bill party to revenue charges first.'
+                    };
+                }
+
+                // ✅ Validation: check cost charges for missing PartyCode
+                const invalidCost = (window.App.cost || [])
+                    .filter(item => item.Id === null) // Only check unsaved charges
+                    .filter(c => !c.PartyCode || c.PartyCode.trim() === '');
+
+                if (invalidCost.length > 0) {
+                    console.warn(`⚠️ ${invalidCost.length} cost charges with null Id missing PartyCode.`);
+                    return {
+                        charges: [],
+                        message: 'Add bill party to cost charges first.'
+                    };
                 }
 
                 const charges = [
                     // 📌 Revenue charges (must have PartyCode, only null Id)
                     ...(window.App.revenue || [])
-                    .filter(item => item.Id === null) // Only collect charges with null Id
+                    .filter(item => item.Id === null)
                     .map(item => {
                         const {
                             code,
@@ -3634,7 +3642,7 @@
                         } = getChargeDetails(item);
                         return {
                             Action: 'Add',
-                            FITExpressChargeID: item.Id || null, // Will always be null due to filter
+                            FITExpressChargeID: item.Id || null,
                             FitShipmentID: window.App.shipmentId,
                             PartyCode: item.PartyCode,
                             RevenueOrCost: 'Revenue',
@@ -3654,7 +3662,9 @@
                             BasedOnCode: item.BasedOnCode || (
                                 item.BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F' ?
                                 'Chargeable' :
-                                item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ? 'Fixed' : ''
+                                item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ?
+                                'Fixed' :
+                                ''
                             ),
                             BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KGS' : ''),
                             ChargeRemark: item.Remarks || '',
@@ -3664,9 +3674,9 @@
                         };
                     }),
 
-                    // 📌 Cost charges (PartyCode optional, only null Id)
+                    // 📌 Cost charges (must have PartyCode, only null Id)
                     ...(window.App.cost || [])
-                    .filter(item => item.Id === null) // Only collect charges with null Id
+                    .filter(item => item.Id === null)
                     .map(item => {
                         const {
                             code,
@@ -3674,9 +3684,9 @@
                         } = getChargeDetails(item);
                         return {
                             Action: 'Add',
-                            FITExpressChargeID: item.Id || null, // Will always be null due to filter
+                            FITExpressChargeID: item.Id || null,
                             FitShipmentID: window.App.shipmentId,
-                            PartyCode: item.PartyCode || null,
+                            PartyCode: item.PartyCode,
                             RevenueOrCost: 'Cost',
                             ChargeType: item.IsManual ? 'Manual' : 'Contract',
                             ChargeCode: code,
@@ -3694,7 +3704,9 @@
                             BasedOnCode: item.BasedOnCode || (
                                 item.BasedOnId === 'C2D05D30-2375-4B86-976E-E5A5845CD70F' ?
                                 'Chargeable' :
-                                item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ? 'Fixed' : ''
+                                item.BasedOnId === 'F84684EC-8FFA-47D3-A61D-78F783103F54' ?
+                                'Fixed' :
+                                ''
                             ),
                             BasedOnUOM: item.BasedOnUOM || (item.BasedOnCode === 'Chargeable' ? 'KGS' : ''),
                             ChargeRemark: item.Remarks || '',
@@ -3706,124 +3718,32 @@
                 ];
 
                 console.log("➡️ Charges with null Id collected (manual and contract):", charges);
-                return charges;
+                return {
+                    charges,
+                    message: null
+                };
             }
-
 
             // Initially disable submit and show hint
             // $("#bill").prop("disabled", true);
             $("#bill-hint").show();
 
-            // Save Charges button handler
-            // $('#saveAllCharges').on('click', function() {
-            //     console.log("💾 Save All Charges button clicked");
-
-            //     const charges = collectAllCharges();
-
-            //     if (charges.length === 0) {
-            //         console.warn("⚠️ No charges found to save.");
-            //         Swal.fire({
-            //             icon: 'warning',
-            //             title: 'No Charges',
-            //             text: 'Add bill party to charges first.',
-            //         });
-            //         return;
-            //     }
-
-            //     console.log(`🚀 Sending ${charges.length} charges to API...`);
-
-            //     // 🔹 Show loader
-            //     $('#loader').show();
-            //     $('#saveAllCharges').prop('disabled', true); // prevent double-clicks
-
-            //     const savePromises = charges.map((charge, i) => {
-            //         console.log(`➡️ Sending charge ${i + 1}:`, charge);
-            //         return $.ajax({
-            //             url: '/api/add-manual-charge',
-            //             method: 'POST',
-            //             data: JSON.stringify(charge),
-            //             contentType: 'application/json',
-            //             headers: {
-            //                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            //             }
-            //         }).then(res => {
-            //             console.log(`✅ Response for charge ${i + 1}:`, res);
-            //             return res;
-            //         }).catch(err => {
-            //             console.error(`❌ Error for charge ${i + 1}:`, err);
-            //             throw err;
-            //         });
-            //     });
-
-            //     Promise.all(savePromises)
-            //         .then(responses => {
-            //             console.log("📥 All API responses:", responses);
-
-            //             const success = responses.every(res => res.Status === 'Success');
-            //             if (success) {
-            //                 Swal.fire({
-            //                     icon: 'success',
-            //                     title: 'Success',
-            //                     text: 'All charges saved successfully!',
-            //                 }).then(() => {
-            //                     console.log("🔄 Refreshing UI...");
-
-            //                     $("#bill").prop("disabled", false);
-            //                     $("#bill-hint").hide();
-
-            //                     if ($.fn.DataTable.isDataTable('#revenueTable') && $.fn
-            //                         .DataTable.isDataTable('#costTable')) {
-            //                         console.log("Reloading DataTables...");
-            //                         $('#revenueTable').DataTable().ajax.reload();
-            //                         $('#costTable').DataTable().ajax.reload();
-            //                     } else {
-            //                         console.log("Reloading page for static tables...");
-            //                         window.location.reload();
-            //                     }
-            //                 });
-            //             } else {
-            //                 const errors = responses
-            //                     .filter(res => res.Status !== 'Success')
-            //                     .map(res => res.Remark)
-            //                     .join('; ');
-            //                 console.error("⚠️ Some charges failed:", errors);
-            //                 Swal.fire({
-            //                     icon: 'error',
-            //                     title: 'Error',
-            //                     text: 'Some charges failed to save: ' + errors,
-            //                 });
-            //             }
-            //         })
-            //         .catch(error => {
-            //             console.error("🔥 Fatal error while saving charges:", error);
-            //             Swal.fire({
-            //                 icon: 'error',
-            //                 title: 'Error',
-            //                 text: 'An error occurred while saving charges: ' + (error
-            //                     .responseJSON?.Remark || error.statusText),
-            //             });
-            //         })
-            //         .finally(() => {
-            //             // 🔹 Hide loader always at the end
-            //             $('#loader').hide();
-            //             $('#saveAllCharges').prop('disabled', false);
-            //         });
-            // });
-
             $('#saveAllCharges').on('click', function() {
                 console.log("💾 Save All Charges button clicked");
+                const {
+                    charges,
+                    message
+                } = collectAllCharges();
 
-                const charges = collectAllCharges();
-
-                if (charges.length === 0) {
-                    console.warn("⚠️ No charges found to save.");
+                if (message) {
                     Swal.fire({
                         icon: 'warning',
-                        title: 'No Charges',
-                        text: 'Add bill party to charges first.',
+                        title: 'Missing Bill Party',
+                        text: message,
                     });
                     return;
                 }
+
 
                 console.log(`🚀 Sending ${charges.length} charges to API...`);
 
@@ -3893,8 +3813,6 @@
                     });
             });
 
-
-
             // Billing function (from original code, adapted to use window.App.revenue/cost)
             function bill(id) {
                 return $.ajax({
@@ -3931,7 +3849,6 @@
                         break;
                 }
             }
-
 
             // Toggle show more/less columns
             $(document).on('click', '.toggle-columns', function() {
