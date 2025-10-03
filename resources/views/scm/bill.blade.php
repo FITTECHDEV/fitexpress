@@ -1027,7 +1027,7 @@
             // Fetch office map for Code-to-ID mapping
             let officeMap = null;
             $.ajax({
-                url: 'https://fitexpressuat.freightintime.com/fetch-offices',
+                url: 'https://fitexpress.freightintime.com/fetch-offices',
                 method: 'GET',
                 dataType: 'json',
                 success: function(data) {
@@ -3081,7 +3081,7 @@
             // Updated editCharge - unified API path + robust client update
             // 🔗 Charge Name → Code mapping
             const chargeMap = {
-                "Fuel Surcharge": "FSC",
+                "Fuel Surcharge": "FS",
                 "Insurance charges": "INS",
                 "AirFreight Import": "AF"
             };
@@ -3902,6 +3902,75 @@
                     });
                 });
             });
+
+            //  $('#bill').click(function() {
+            //     let id = $('#billId').val();
+
+            //     // Step 1: Retrieve service type (assuming it's in shipmentData or needs an API call)
+            //     // For this example, assume service type is available in window.App or shipmentData
+            //     // If not, you may need to fetch it via AJAX
+            //     const shipmentData =
+            //     @json($shipmentData ?? []); // Assuming shipmentData is passed from Laravel
+            //     const serviceType = shipmentData.length > 0 ? shipmentData[0].ServiceType : null;
+
+            //     // Step 2: Calculate profit
+            //     const revenueTotal = (window.App.revenue || []).reduce((sum, item) => sum + (parseFloat(item
+            //         .AmtInBaseCurr) || 0), 0);
+            //     const costTotal = (window.App.cost || []).reduce((sum, item) => sum + (parseFloat(item
+            //         .AmtInBaseCurr) || 0), 0);
+            //     const profit = revenueTotal - costTotal;
+
+            //     // Step 3: Validate for Export service type
+            //     if (serviceType && serviceType.toLowerCase() === 'export' && profit === 0) {
+            //         Swal.fire({
+            //             title: 'Validation Error',
+            //             text: 'For Export service type, profit must not be zero. Please adjust revenue or cost charges.',
+            //             icon: 'error',
+            //             confirmButtonText: 'Okay'
+            //         });
+            //         return; // Prevent submission
+            //     }
+
+            //     // Proceed with billing if validation passes
+            //     toggleProcessing('processing');
+            //     let response = bill(id);
+
+            //     response.then(resp => {
+            //         console.log('Bill Response:', resp);
+            //         if (resp.status) {
+            //             toggleProcessing('success');
+            //             Swal.fire({
+            //                 title: resp.title,
+            //                 text: resp.message,
+            //                 icon: 'success',
+            //                 confirmButtonText: 'Okay'
+            //             }).then(() => {
+            //                 window.location.reload();
+            //             });
+            //         } else {
+            //             toggleProcessing('failed');
+            //             Swal.fire({
+            //                 title: resp.title,
+            //                 text: resp.message,
+            //                 icon: 'warning',
+            //                 confirmButtonText: 'Okay'
+            //             }).then(() => {
+            //                 window.location.reload();
+            //             });
+            //         }
+            //     }).catch(err => {
+            //         toggleProcessing('failed');
+            //         console.error('Bill Error:', err);
+            //         Swal.fire({
+            //             title: 'Error',
+            //             text: 'Failed to process billing.',
+            //             icon: 'error',
+            //             confirmButtonText: 'Okay'
+            //         }).then(() => {
+            //             window.location.reload();
+            //         });
+            //     });
+            // });
 
             // Accordion toggle button
             $('#buttonId').click(function() {

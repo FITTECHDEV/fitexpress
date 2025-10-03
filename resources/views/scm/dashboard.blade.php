@@ -63,11 +63,11 @@
         font-weight: 600;
         color: #343a40;
     }
-
+/*
     #dashboardTable tbody tr:hover {
         background-color: #35597e;
         transform: translateY(-1px);
-    }
+    } */
 
     /* Status Badges */
     .status-badge {
@@ -487,7 +487,7 @@
                     scrollX: true,
                     autoWidth: true,
                     caseInsensitive: true, // Case-insensitive searching
-                    pageLength: 25,
+                    pageLength: 10,
                     lengthMenu: [10, 25, 50, 100],
                     buttons: [{
                             extend: 'colvis',

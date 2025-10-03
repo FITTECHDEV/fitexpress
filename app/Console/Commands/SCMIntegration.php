@@ -482,7 +482,7 @@ class SCMIntegration extends Command
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082UAT',
+                CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082',
                 CURLOPT_HTTPHEADER => array('Content-Type: application/x-www-form-urlencoded'),
             )
         );

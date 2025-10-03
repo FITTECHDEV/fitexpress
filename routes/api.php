@@ -65,6 +65,8 @@ Route::get('/exchange-rate', [SCMController::class, 'getExchangeRate']);
 Route::post('/add-manual-charge', [SCMController::class, 'addManualCharge'])->name('addManualCharge');
 Route::post('/saveShipmentInfo', [SCMController::class, 'saveShipmentInfo'])->name('api.saveShipmentInfo');
 Route::post('/update-contract-charge', [SCMController::class, 'updateContractCharge'])->name('api.updateContractCharge');
+Route::post('/shipments/datatable', [SCMController::class, 'datatable'])->name('shipments.datatable');
+
 
 
 

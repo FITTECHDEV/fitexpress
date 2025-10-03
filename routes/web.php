@@ -2486,3 +2486,4 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
     );
 });
 Route::post('/validate-receiver-account', [ShipmentController::class, 'ajaxValidateReceiverAccount'])->name('shipment.validateReceiverAccount');
+Route::post('/shipments/datatable', [ShipmentController::class, 'datatable'])->name('shipments.datatable');

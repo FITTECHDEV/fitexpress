@@ -177,7 +177,7 @@ class SCMController extends Controller
         }
 
         // Define the date range for the last 3 months
-        $startDate = now()->subMonths(3);
+        $startDate = now()->subMonths(1);//changed from now()->subMonths(3) to two weeks
         $endDate = now();
 
         // Fetch submission details for the last 3 months
@@ -241,6 +241,8 @@ class SCMController extends Controller
         // Return the view with data
         return view('scm.dashboard', compact('subDetails', 'final_stats', 'totalShipmentsLast3Months'));
     }
+
+
 
     public function stats()
     {
