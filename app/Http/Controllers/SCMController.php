@@ -655,40 +655,172 @@ class SCMController extends Controller
     //     return ['status' => true, 'message' => 'All Intergration Was successful.', 'title' => 'Shipment Status'];
     // }
 
-    public function handleSubmit(Request $request, $shipment_id)
+    // public function handleSubmit(Request $request, $shipment_id)
+    // {
+    //     Log::info('handleSubmit called', ['shipment_id' => $shipment_id]);
+
+    //     try {
+    //         $exitCode = Artisan::call('SCM:Integration', ['shipment_id' => $shipment_id]);
+    //         $output = Artisan::output();
+    //         Log::info('SCM:Integration command executed', [
+    //             'shipment_id' => $shipment_id,
+    //             'exit_code' => $exitCode,
+    //             'output' => $output,
+    //         ]);
+
+    //         if ($exitCode !== 0) {
+    //             Log::error('SCM:Integration command failed', [
+    //                 'shipment_id' => $shipment_id,
+    //                 'exit_code' => $exitCode,
+    //                 'output' => $output,
+    //             ]);
+    //             throw new \Exception('SCM Integration failed: ' . $output);
+    //         }
+
+    //         return [
+    //             'status' => true,
+    //             'message' => 'Check INTEGRATION REPORT for XML errors for ' . $shipment_id,
+    //             'title' => 'SCM Integration'
+    //         ];
+    //     } catch (\Exception $e) {
+    //         Log::error('Error in handleSubmit', [
+    //             'shipment_id' => $shipment_id,
+    //             'error' => $e->getMessage(),
+    //             'trace' => $e->getTraceAsString(),
+    //         ]);
+    //         throw new \Exception('Failed to trigger SCM Integration: ' . $e->getMessage());
+    //     }
+    // }
+
+
+    public function handleSubmit($shipment_id)
     {
-        Log::info('handleSubmit called', ['shipment_id' => $shipment_id]);
+        Log::info('handleSubmit called', [
+            'shipment_id' => $shipment_id,
+            'timestamp' => now()->toDateTimeString(),
+            'raw_input' => $shipment_id,
+            'input_length' => strlen($shipment_id),
+        ]);
 
         try {
+            // Extract UUID from shipment_id using regex
+            $uuidPattern = '/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/';
+            if (preg_match($uuidPattern, $shipment_id, $matches)) {
+                $shipment_id = $matches[0];
+                Log::info('Extracted UUID from shipment_id', [
+                    'extracted_uuid' => $shipment_id,
+                ]);
+            } else {
+                $message = 'Invalid shipment ID format. Must contain a valid UUID.';
+                Log::warning($message, ['shipment_id' => $shipment_id]);
+                return [
+                    'status' => false,
+                    'message' => $message,
+                    'title' => 'SCM Integration Error',
+                ];
+            }
+
+            // Check if shipment exists
+            $shipmentExists = FIT_ExpressShipmentInfo::where('Id', $shipment_id)->exists();
+            if (!$shipmentExists) {
+                $message = "Shipment ID {$shipment_id} not found.";
+                Log::warning($message, ['shipment_id' => $shipment_id]);
+                return [
+                    'status' => false,
+                    'message' => $message,
+                    'title' => 'SCM Integration Error',
+                ];
+            }
+
+            // Call SCM:Integration command
             $exitCode = Artisan::call('SCM:Integration', ['shipment_id' => $shipment_id]);
             $output = Artisan::output();
+
+            // Log raw output for debugging
+            Log::debug('SCM:Integration raw output', [
+                'shipment_id' => $shipment_id,
+                'raw_output' => substr($output, 0, 1000),
+            ]);
+
+            // Get message from FIT_ExpressSubmissionDetails.FileRespondReceived
+            $submission = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $shipment_id)
+                ->select('FileRespondReceived')
+                ->first();
+
+            $message = $submission && $submission->FileRespondReceived
+                ? $submission->FileRespondReceived
+                : null;
+
+            // Fallback to JSON output if FileRespondReceived is empty
+            if (!$message) {
+                $messages = json_decode($output, true);
+                if ($messages === null) {
+                    // Fallback: Extract error message from raw output
+                    $message = preg_match('/ERROR: (.+)/', $output, $matches)
+                        ? $matches[1]
+                        : 'No specific message returned from SCM integration.';
+                    Log::warning('Failed to parse SCM:Integration JSON output', [
+                        'shipment_id' => $shipment_id,
+                        'json_error' => json_last_error_msg(),
+                        'raw_output' => substr($output, 0, 1000),
+                    ]);
+                } else {
+                    $message = $messages[$shipment_id] ?? ($messages['global'] ?? 'No specific message returned from SCM integration.');
+                }
+            }
+
+            // Log command execution with FileRespondReceived
             Log::info('SCM:Integration command executed', [
                 'shipment_id' => $shipment_id,
                 'exit_code' => $exitCode,
-                'output' => $output,
+                'output' => substr($output, 0, 1000),
+                'file_respond_received' => $submission ? $submission->FileRespondReceived : 'NULL',
+                'message' => $message,
             ]);
 
             if ($exitCode !== 0) {
                 Log::error('SCM:Integration command failed', [
                     'shipment_id' => $shipment_id,
                     'exit_code' => $exitCode,
-                    'output' => $output,
+                    'message' => $message,
                 ]);
-                throw new \Exception('SCM Integration failed: ' . $output);
+                return [
+                    'status' => false,
+                    'message' => $message,
+                    'title' => 'SCM Integration Error',
+                ];
+            }
+
+            // Check if the message indicates a failure
+            if (strpos(strtolower($message), 'success') === false) {
+                Log::warning('SCM:Integration completed with non-success message', [
+                    'shipment_id' => $shipment_id,
+                    'message' => $message,
+                ]);
+                return [
+                    'status' => false,
+                    'message' => $message,
+                    'title' => 'SCM Integration Error',
+                ];
             }
 
             return [
                 'status' => true,
-                'message' => 'Check INTEGRATION REPORT for XML errors for ' . $shipment_id,
-                'title' => 'SCM Integration'
+                'message' => $message,
+                'title' => 'SCM Integration',
             ];
         } catch (\Exception $e) {
+            $message = 'Failed to trigger SCM Integration: ' . $e->getMessage();
             Log::error('Error in handleSubmit', [
                 'shipment_id' => $shipment_id,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
-            throw new \Exception('Failed to trigger SCM Integration: ' . $e->getMessage());
+            return [
+                'status' => false,
+                'message' => $message,
+                'title' => 'SCM Integration Error',
+            ];
         }
     }
 

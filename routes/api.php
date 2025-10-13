@@ -67,5 +67,7 @@ Route::post('/saveShipmentInfo', [SCMController::class, 'saveShipmentInfo'])->na
 Route::post('/update-contract-charge', [SCMController::class, 'updateContractCharge'])->name('api.updateContractCharge');
 
 
+// Route::post('/rates/store', [SCMController::class, 'store'])->name('rates.store');
+
 
 

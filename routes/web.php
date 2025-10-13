@@ -301,7 +301,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/getFSCRates/{filter}/{variant}', [RateController::class, 'getFSCRates'])->name('getFSCRates');
     Route::post('rate/{rateID}', [RateController::class, 'getRate'])->name('rates.getRate'); // load rates view
     Route::get('rate/get-model-data', [RateController::class, 'modelData'])->name('rates.modelData');
-    Route::post('rate', [RateController::class, 'store'])->name('rates.store');
+    Route::post('rates/store', [RateController::class, 'store'])->name('rates.store');
     Route::post('get-min-date', [RateController::class, 'getMinDate'])->name('rates.getMinDate');
 
     Route::resource('settings', SettingsController::class);
