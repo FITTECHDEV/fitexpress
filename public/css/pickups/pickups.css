@@ -1,0 +1,680 @@
+/* ============================================
+   PICKUP DASHBOARD STYLES
+   ============================================ */
+
+/* Defining custom styles for the Pickup dashboard */
+.container-fluid {
+    padding: 20px;
+    background-color: #f5f7fa;
+    margin-top: 20px;
+}
+
+/* Styling for the card components */
+.order-card {
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.order-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.card-block {
+    padding: 20px;
+    color: #fff;
+}
+
+.card-block h6 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+}
+
+.card-block h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.card-block h2 i {
+    font-size: 2rem;
+    margin-right: 10px;
+}
+
+/* Specific background colors for cards with vibrant gradients */
+.bg-requests {
+    background: linear-gradient(135deg, #ff6f00 0%, #ff9800 100%);
+}
+
+.bg-allocated {
+    background: linear-gradient(135deg, #1e88e5 0%, #4fc3f7 100%);
+}
+
+.bg-picked {
+    background: linear-gradient(135deg, #7b1fa2 0%, #ab47bc 100%);
+}
+
+.bg-delivered {
+    background: linear-gradient(135deg, #00c853 0%, #4caf50 100%);
+}
+
+.bg-total {
+    background: linear-gradient(135deg, #ff8f00 0%, #ffca28 100%);
+}
+
+/* ============================================
+   TABLE STYLES
+   ============================================ */
+
+/* Table styling */
+.table-responsive {
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.table {
+    background-color: #fff;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table th {
+    background-color: #0d47a1;
+    color: #fff;
+    font-weight: 700;
+    padding: 16px;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    border-bottom: 2px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+}
+
+.table th:last-child {
+    border-right: none;
+}
+
+.table td {
+    padding: 14px;
+    vertical-align: middle;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-bottom: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.table td:last-child {
+    border-right: none;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #e3f2fd;
+    transform: scale(1.01);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   ACTION BUTTONS
+   ============================================ */
+
+/* Action buttons styling */
+.action-btn {
+    margin: 0 2px;
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.btn-view {
+    background-color: #1e88e5;
+    border-color: #1e88e5;
+    color: white;
+}
+
+.btn-view:hover {
+    background-color: #1565c0;
+    border-color: #1565c0;
+    color: white;
+}
+
+.btn-allocate {
+    background-color: #7b1fa2;
+    border-color: #7b1fa2;
+    color: white;
+}
+
+.btn-allocate:hover {
+    background-color: #6a1b9a;
+    border-color: #6a1b9a;
+    color: white;
+}
+
+.btn-cancel {
+    background-color: #d32f2f;
+    border-color: #d32f2f;
+    color: white;
+}
+
+.btn-cancel:hover {
+    background-color: #c62828;
+    border-color: #c62828;
+    color: white;
+}
+
+/* ============================================
+   MODAL STYLES (Generic)
+   ============================================ */
+
+/* Modal styling */
+.modal-content {
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    background-color: #0d47a1;
+    color: #fff;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.form-control-sm {
+    font-size: 0.85rem;
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-control-sm:focus {
+    border-color: #1e88e5;
+    box-shadow: 0 0 5px rgba(30, 136, 229, 0.5);
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #212121;
+}
+
+.btn-primary {
+    background-color: #1e88e5;
+    border-color: #1e88e5;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #1565c0;
+    border-color: #1565c0;
+}
+
+.btn-secondary {
+    background-color: #546e7a;
+    border-color: #546e7a;
+}
+
+.btn-secondary:hover {
+    background-color: #455a64;
+    border-color: #455a64;
+}
+
+/* ============================================
+   DATATABLE SPECIFIC STYLING
+   ============================================ */
+
+/* DataTables specific styling */
+#pickupsTable_filter input {
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+#pickupsTable_wrapper {
+    margin-top: 20px;
+}
+
+#newPickupButton {
+    margin-left: 10px;
+    background-color: #1e88e5;
+    border-color: #1e88e5;
+}
+
+#newPickupButton:hover {
+    background-color: #1565c0;
+}
+
+/* ============================================
+   MODERN SHIPPER FORM MODAL STYLES
+   ============================================ */
+
+/* Modern Form Modal Container */
+.modern-form-modal {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+/* Modal Header Styling */
+.modern-modal-header {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 12px 12px 0 0;
+}
+
+.modern-modal-header .modal-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modern-modal-header .modal-subtitle {
+    font-size: 0.85rem;
+    opacity: 0.95;
+    margin-top: 6px;
+    margin-left: 28px;
+}
+
+.modern-modal-header .close {
+    color: white;
+    opacity: 0.8;
+    font-size: 1.5rem;
+    transition: opacity 0.3s ease;
+}
+
+.modern-modal-header .close:hover {
+    opacity: 1;
+}
+
+/* Modal Body Styling */
+.modern-modal-body {
+    padding: 20px;
+    background-color: #f8f9fa;
+    max-height: 60vh;
+    overflow-y: auto;
+    margin-top: 0;
+}
+
+.modern-modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modern-modal-body::-webkit-scrollbar-track {
+    background: #e9ecef;
+    border-radius: 10px;
+}
+
+.modern-modal-body::-webkit-scrollbar-thumb {
+    background: #1e88e5;
+    border-radius: 10px;
+}
+
+.modern-modal-body::-webkit-scrollbar-thumb:hover {
+    background: #1565c0;
+}
+
+/* Form Section Cards */
+.form-section {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #1e88e5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.form-section:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Section Title with Number Badge */
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e88e5;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #1e88e5, #1565c0);
+    color: white;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Form Group Styling */
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #212121;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.required {
+    color: #d32f2f;
+    font-weight: 700;
+}
+
+/* Modern Input Fields */
+.modern-input {
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    background-color: #fafafa;
+}
+
+.modern-input:focus {
+    border-color: #1e88e5;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+    outline: none;
+}
+
+.modern-input::placeholder {
+    color: #9e9e9e;
+}
+
+.input-group .modern-input {
+    border-left: none;
+}
+
+.input-group .modern-input:first-child {
+    border-left: 2px solid #e0e0e0;
+}
+
+/* Phone Code Select */
+.phone-code {
+    max-width: 100px !important;
+}
+
+/* ============================================
+   SHIPPER AUTOCOMPLETE SUGGESTIONS
+   ============================================ */
+
+.shipper-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid #1e88e5;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.suggestions-list {
+    padding: 0;
+}
+
+.suggestion-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid #e0e0e0;
+    transition: background-color 0.2s ease;
+}
+
+.suggestion-item:hover {
+    background-color: #f0f7ff;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item strong {
+    color: #1e88e5;
+}
+
+/* Modal Footer */
+.modern-modal-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modern-modal-footer .btn {
+    padding: 8px 20px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.modern-modal-footer .btn-primary {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    border: none;
+    box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+    color: white;
+}
+
+.modern-modal-footer .btn-primary:hover {
+    box-shadow: 0 6px 16px rgba(30, 136, 229, 0.4);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.modern-modal-footer .btn-secondary {
+    background-color: #e0e0e0;
+    color: #212121;
+    border: none;
+}
+
+.modern-modal-footer .btn-secondary:hover {
+    background-color: #d0d0d0;
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   MODAL CENTERING & POSITIONING
+   ============================================ */
+
+/* Center the modal vertically and horizontally */
+.modal-dialog {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+    max-height: 90vh;
+    width: auto;
+    max-width: 90%;
+}
+
+/* Specific centering for modal-xl to ensure it behaves correctly */
+.modal-xl {
+    max-width: 1140px;
+    width: 90%;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* Tablets (768px and below) */
+@media (max-width: 768px) {
+    .order-card {
+        margin-bottom: 15px;
+    }
+
+    .card-block h2 {
+        font-size: 1.5rem;
+    }
+
+    .modal-dialog {
+        max-width: 90%;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+    }
+
+    .action-btn {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+    }
+
+    .modern-modal-header {
+        padding: 12px;
+    }
+
+    .modern-modal-header .modal-title {
+        font-size: 1.1rem;
+    }
+
+    .modern-modal-header .modal-subtitle {
+        font-size: 0.8rem;
+        margin-left: 24px;
+    }
+
+    .modern-modal-body {
+        padding: 15px;
+        max-height: 55vh;
+    }
+
+    .form-section {
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+    }
+
+    .table th {
+        padding: 12px;
+        font-size: 0.9rem;
+    }
+
+    .table td {
+        padding: 10px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Mobile (576px and below) */
+@media (max-width: 576px) {
+    .container-fluid {
+        padding: 10px;
+    }
+
+    .card-block h6 {
+        font-size: 0.9rem;
+    }
+
+    .card-block h2 {
+        font-size: 1.3rem;
+    }
+
+    .table th,
+    .table td {
+        font-size: 0.8rem;
+        padding: 8px;
+    }
+
+    .modal-dialog {
+        max-width: 95%;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+    }
+
+    .modern-modal-header {
+        padding: 10px;
+    }
+
+    .modern-modal-header .modal-title {
+        font-size: 0.95rem;
+    }
+
+    .modern-modal-header .modal-subtitle {
+        font-size: 0.75rem;
+    }
+
+    .modern-modal-body {
+        padding: 12px;
+        max-height: 50vh;
+    }
+
+    .form-section {
+        padding: 10px;
+        border-left-width: 3px;
+    }
+
+    .section-title {
+        font-size: 0.9rem;
+    }
+
+    .form-group label {
+        font-size: 0.85rem;
+    }
+
+    .modern-input {
+        padding: 8px 10px;
+        font-size: 0.85rem;
+    }
+
+    .phone-code {
+        max-width: 80px !important;
+    }
+
+    .modern-modal-footer {
+        padding: 12px 15px;
+        gap: 8px;
+    }
+
+    .modern-modal-footer .btn {
+        padding: 6px 14px;
+        font-size: 0.85rem;
+    }
+}

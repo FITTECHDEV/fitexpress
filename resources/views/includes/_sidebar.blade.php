@@ -41,7 +41,7 @@
             </li>
         @endcan
 
-             @can('add-fit-express-user')
+        @can('add-fit-express-user')
             <li class="nav-item {{ \request()->is('/rates') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ url('/rates') }}">
                     <i class="mdi mdi-airplane-check" style="font-size: 18px;"></i>
@@ -50,6 +50,23 @@
             </li>
         @endcan
 
+        {{-- @can('add-fit-express-user')
+            <li class="nav-item {{ \request()->is('pickups') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ route('pickups.index') }}">
+                    <i class="mdi mdi-truck-delivery" style="font-size: 18px;"></i>
+                    <span class="menu-title">Pick Up</span>
+                </a>
+            </li>
+        @endcan --}}
+
+        @can('add-fit-express-user')
+            <li class="nav-item {{ \request()->is('pickups/dashboard') ? 'active' : '' }}">
+                <a class="nav-link active" href="{{ route('pickups.dashboard') }}">
+                    <i class="mdi mdi-truck-delivery" style="font-size: 18px;"></i>
+                    <span class="menu-title">Pick up Dash</span>
+                </a>
+            </li>
+        @endcan
 
         @can('add-fit-express-user')
             <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">
