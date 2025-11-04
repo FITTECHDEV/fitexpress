@@ -523,7 +523,7 @@
 
             </div>
         </div>
-    @endsection
+@endsection
 
 
 
@@ -534,7 +534,7 @@
         window.isCustomerUser = {{ !($isAdmin ?? false) ? 'true' : 'false' }};
     </script>
 
-    @section('scripts')
+@section('scripts')
         <script>
             $(document).ready(function() {
                 let currentFilter = 'all';
@@ -934,8 +934,6 @@
                     });
                 });
 
-
-
                 // Open new pickup modal
                 $(document).on('click', '#newPickupButton', function() {
                     $('#newPickupModal').modal('show');
@@ -1328,4 +1326,4 @@
                 }
             });
         </script>
-    @endsection
+@endsection
