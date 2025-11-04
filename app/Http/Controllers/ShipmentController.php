@@ -1881,7 +1881,7 @@ class ShipmentController extends Controller
                                                                     <span style="font-size:8px;">Amt Paid:</span>
                                                                     <span style="font-size:10px;">
                                                                          <b>' . ((number_format((float) $shipment->NetPayable, 2) <= 0) ? 'N/A ' : 'KES ' .
-                number_format($shipment->NetPayable, 2) . '/-') . ' </b>
+                                                                                number_format($shipment->NetPayable, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
                                                                 <td>
@@ -1903,26 +1903,34 @@ class ShipmentController extends Controller
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                                <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
                                                         <table>
                                                             <tr>
                                                                 <td>
                                                                     <span style="font-size:8px;">Transaction ID:</span>
                                                                     <span style="font-size:8px;">
                                                                         <b>' . $shipment->RefNo . '</b>
-                                                                    </span>
-                                                                </td>
-                                                                <td>
-                                                                    <span style="font-size:8px;">Declared Value in ' . $shipment->DeclaredValueCurr . ':</span>
-                                                                    <span style="font-size:10px;">
-                                                                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : " $shipment->DeclaredValueCurr " .
-                number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
-                                                                    </span>
-                                                                </td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-                                                </tr>
+                                                             </span>
+                </td>
+                <td>
+                    <span style="font-size:8px;">Declared Value in ' . $shipment->DeclaredValueCurr . ':</span>
+                    <span style="font-size:10px;">
+                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : " $shipment->DeclaredValueCurr " .
+            number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <span style="font-size:8px;">Date Submitted:</span>
+                    <span style="font-size:10px;">
+                        <b>' . date('d-M-Y') . '</b>
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </td>
+</tr>
                                             </table>
                                         </td>
                                     </tr>

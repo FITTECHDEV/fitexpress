@@ -55,6 +55,7 @@ use Ups\Shipping;
 use Yajra\DataTables\Facades\DataTables;
 
 
+
 Route::get('/track', function () {
     return view('wordpress');
 });
@@ -679,9 +680,9 @@ Route::get('create-submission/{id}', function ($id) {
         ->whereNull('DeletedOn')
         ->first();
 
-     // dd([
-     //     "Id" => Str::uuid(),
-        //     "Shipper" => $ship_from_party_details->CompanyName,
+    // dd([
+    //     "Id" => Str::uuid(),
+    //     "Shipper" => $ship_from_party_details->CompanyName,
     //     "Consignee" => $ship_to_party_details->CompanyName,
     //     "Destination" => $ship_to_party_details->Country,
     //     "Origin" => $ship_from_party_details->Country,
@@ -2491,19 +2492,29 @@ Route::post('/validate-receiver-account', [ShipmentController::class, 'ajaxValid
 
 
 
+
+
 Route::get('/pickups', [PickupController::class, 'index'])->name('pickups.index');
 Route::get('/pickups/dashboard', [PickupController::class, 'dashboard'])->name('pickups.dashboard');
-Route::get('/pickups/create/step1', [PickupController::class, 'createStep1'])->name('pickups.create.step1');
-Route::post('/pickups/store/step1', [PickupController::class, 'storeStep1'])->name('pickups.store.step1');
-Route::get('/pickups/create/step2', [PickupController::class, 'createStep2'])->name('pickups.create.step2');
-Route::post('/pickups/store/step2', [PickupController::class, 'storeStep2'])->name('pickups.store.step2');
-Route::get('/getPickups/{filter}', [PickupController::class, 'getPickups']);
-Route::post('/pickups/cancel/{id}', [PickupController::class, 'cancel']);
-Route::post('/pickups/allocate/{id}', [PickupController::class, 'allocate']);
+
 Route::middleware(['auth'])->group(function () {
-    Route::get('/api/shippers', [PickupController::class, 'getShippers']);
-    Route::get('/api/shippers/{code}', [PickupController::class, 'getShipperDetails']);
+    // Specific routes FIRST (most specific to least specific)
+    Route::get('/pickups/get/{filter?}', [PickupController::class, 'getPickups'])->name('pickups.get');
+    Route::get('/pickups/drivers', [PickupController::class, 'getDrivers'])->name('pickups.drivers');
+    Route::get('/pickups/get-user-client-code', [PickupController::class, 'getUserClientCode'])->name('pickups.getUserClientCode'); // MOVED HERE
+
+    // API routes
+    Route::get('/api/shippers', [PickupController::class, 'getShippers'])->name('shippers.get');
+    Route::get('/api/shippers/{code}', [PickupController::class, 'getShipperDetails'])->name('shippers.details');
 
     // Debug route - REMOVE AFTER TESTING
-    Route::get('/api/debug-session', [PickupController::class, 'debugSession']);
+    Route::get('/api/debug-session', [PickupController::class, 'debugSession'])->name('debug.session');
+
+    // POST routes
+    Route::post('/pickups/store', [PickupController::class, 'store'])->name('pickups.store');
+  Route::post('/pickups/allocate', [PickupController::class, 'allocate'])->name('pickups.allocate');
+Route::post('/pickups/cancel', [PickupController::class, 'cancel'])->name('pickups.cancel');
+
+    // Wildcard route LAST (catches everything else)
+    Route::get('/pickups/{id}', [PickupController::class, 'show'])->name('pickups.show');
 });

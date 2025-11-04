@@ -4,426 +4,769 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use App\Models\FIT_ExpressPickupRequest;
+use Illuminate\Support\Facades\DB;
+use App\Models\FIT_ExpressPickupAllocation;
+use Ramsey\Uuid\Uuid;
+use PDO;
+use Carbon\Carbon;
+use App\Models\UserProfile;
 
 class PickupController extends Controller
 {
-    /**
-     * Display the pickup index page
-     */
-    public function index()
-    {
-        return view('pickups.index');
-    }
+
 
     /**
-     * Display the pickup dashboard with hardcoded stats
+     * Display the pickup dashboard with stats
      */
     public function dashboard()
     {
-        // Hardcoded stats for testing
+        // Base query that applies customer filter if user is a customer
+        $baseQuery = function () {
+            $query = FIT_ExpressPickupRequest::where('IsActive', true)
+                ->where('IsDeleted', false);
+
+            // If user is a customer, only show their pickups
+            $customerCode = $this->getCustomerCode();
+            if ($customerCode) {
+                $query->where('CustomerCode', $customerCode);
+            }
+
+            return $query;
+        };
+
         $stats = (object) [
-            'Requested' => 15,
-            'Allocated' => 8,
-            'Picked' => 12,
-            'Delivered' => 25,
-            'Total' => 60
+            'requests' => $baseQuery()->where('Status', 'Request')->count(),
+            'pending_pickup' => $baseQuery()->where('Status', 'Pending Pickup')->count(),
+            'allocated' => $baseQuery()->where('Status', 'Allocated')->count(),
+            'picked' => $baseQuery()->where('Status', 'Picked')->count(),
+            'delivered' => $baseQuery()->where('Status', 'Delivered')->count(),
+            'cancelled' => $baseQuery()->where('Status', 'Cancelled')->count(), // ADD THIS LINE
+            'overdue' => $baseQuery()
+                ->whereNotIn('Status', ['Picked', 'Delivered', 'Cancelled'])
+                ->whereRaw("RequestedPickupDate < DATEADD(HOUR, 3, GETDATE())")
+                ->count(),
+            'total' => $baseQuery()->count(),
         ];
 
-        return view('pickups.dashboard', compact('stats'));
+        // Determine if user is admin
+        $isAdmin = false;
+        $user = Auth::user();
+        if ($user) {
+            $profile = UserProfile::where('UserID', $user->ID)->first();
+            $isAdmin = $profile && $profile->IsAdmin == 1;
+        }
+
+        return view('pickups.dashboard', compact('stats', 'isAdmin'));
     }
 
-    /**
-     * Show step 1 of pickup creation
-     */
-    // public function createStep1()
-    // {
-    //     return view('pickups.create_step1');
-    // }
-
-    // /**
-    //  * Store step 1 data and redirect to step 2
-    //  */
-    // public function storeStep1(Request $request)
-    // {
-    //     $validated = $request->validate([
-    //         'client_code' => 'required|string|max:255',
-    //         'name' => 'required|string|max:255',
-    //         'address' => 'required|string|max:500',
-    //     ]);
-
-    //     $request->session()->put('pickup_step1', $validated);
-
-    //     return redirect()->route('pickups.create.step2');
-    // }
-
-    // /**
-    //  * Show step 2 of pickup creation
-    //  */
-    // public function createStep2()
-    // {
-    //     if (!session('pickup_step1')) {
-    //         return redirect()->route('pickups.create.step1')->with('error', 'Please complete step 1 first.');
-    //     }
-
-    //     return view('pickups.create_step2');
-    // }
-
-    // /**
-    //  * Store step 2 data and complete pickup creation
-    //  */
-    // public function storeStep2(Request $request)
-    // {
-    //     $validated = $request->validate([
-    //         'product_type' => 'required|string|in:Electronics,Clothing,Perishables,Other',
-    //         'weight' => 'required|numeric|min:0.1',
-    //         'pickup_date' => 'required|date|after_or_equal:today',
-    //         'pickup_time' => 'required',
-    //     ]);
-
-    //     // Combine step 1 and step 2 data
-    //     $step1Data = session('pickup_step1', []);
-    //     $pickupData = array_merge($step1Data, $validated);
-
-    //     // In production, save to database (e.g., Pickup::create($pickupData))
-    //     // For now, simulate success
-    //     $request->session()->forget('pickup_step1');
-
-    //     return redirect()->route('pickups.index')->with('success', 'Pickup request submitted successfully.');
-    // }
 
     /**
      * Get pickups data for DataTable
      */
     public function getPickups($filter = 'all')
     {
-        // Hardcoded pickup data for testing
-        $allPickups = [
-            [
-                'id' => 1,
-                'client_code' => 'CLI001',
-                'name' => 'John Doe Electronics',
-                'address' => '123 Westlands Ave, Nairobi',
-                'product_type' => 'Electronics',
-                'weight' => 15.5,
-                'pickup_date' => '2025-10-15',
-                'pickup_time' => '09:00 AM',
-                'request_date' => '2025-10-13',
-                'status' => 'Request',
-                'phone' => '+254712345678',
-                'driver_name' => null,
-                'vehicle' => null,
-                'notes' => 'Handle with care - fragile items'
-            ],
-            [
-                'id' => 2,
-                'client_code' => 'CLI002',
-                'name' => 'Jane Smith Traders',
-                'address' => '456 Kilimani Rd, Nairobi',
-                'product_type' => 'Documents',
-                'weight' => 2.0,
-                'pickup_date' => '2025-10-14',
-                'pickup_time' => '10:30 AM',
-                'request_date' => '2025-10-12',
-                'status' => 'Allocated',
-                'phone' => '+254723456789',
-                'driver_name' => 'Mike Johnson',
-                'vehicle' => 'KCC 789Z',
-                'notes' => 'Urgent delivery required'
-            ],
-            [
-                'id' => 3,
-                'client_code' => 'CLI003',
-                'name' => 'ABC Manufacturing Ltd',
-                'address' => '789 Industrial Area, Nairobi',
-                'product_type' => 'Machinery Parts',
-                'weight' => 125.0,
-                'pickup_date' => '2025-10-13',
-                'pickup_time' => '08:00 AM',
-                'request_date' => '2025-10-10',
-                'status' => 'Picked',
-                'phone' => '+254734567890',
-                'driver_name' => 'John Doe',
-                'vehicle' => 'KAA 123X',
-                'notes' => 'Heavy load - use forklift'
-            ],
-            [
-                'id' => 4,
-                'client_code' => 'CLI004',
-                'name' => 'Fresh Foods Suppliers',
-                'address' => '321 Parklands, Nairobi',
-                'product_type' => 'Perishables',
-                'weight' => 45.5,
-                'pickup_date' => '2025-10-12',
-                'pickup_time' => '06:00 AM',
-                'request_date' => '2025-10-11',
-                'status' => 'Delivered',
-                'phone' => '+254745678901',
-                'driver_name' => 'Jane Smith',
-                'vehicle' => 'KBB 456Y',
-                'notes' => 'Temperature controlled delivery'
-            ],
-            [
-                'id' => 5,
-                'client_code' => 'CLI005',
-                'name' => 'Tech Solutions Kenya',
-                'address' => '567 Upper Hill, Nairobi',
-                'product_type' => 'IT Equipment',
-                'weight' => 22.3,
-                'pickup_date' => '2025-10-15',
-                'pickup_time' => '02:00 PM',
-                'request_date' => '2025-10-13',
-                'status' => 'Request',
-                'phone' => '+254756789012',
-                'driver_name' => null,
-                'vehicle' => null,
-                'notes' => 'Security clearance required'
-            ],
-            [
-                'id' => 6,
-                'client_code' => 'CLI006',
-                'name' => 'Mega Supermarket',
-                'address' => '890 Ngong Road, Nairobi',
-                'product_type' => 'Groceries',
-                'weight' => 78.0,
-                'pickup_date' => '2025-10-14',
-                'pickup_time' => '11:00 AM',
-                'request_date' => '2025-10-13',
-                'status' => 'Allocated',
-                'phone' => '+254767890123',
-                'driver_name' => 'Mike Johnson',
-                'vehicle' => 'KCC 789Z',
-                'notes' => 'Multiple packages'
-            ],
-            [
-                'id' => 7,
-                'client_code' => 'CLI007',
-                'name' => 'Fashion Hub Ltd',
-                'address' => '234 Mombasa Road, Nairobi',
-                'product_type' => 'Apparel',
-                'weight' => 18.5,
-                'pickup_date' => '2025-10-13',
-                'pickup_time' => '03:30 PM',
-                'request_date' => '2025-10-12',
-                'status' => 'Picked',
-                'phone' => '+254778901234',
-                'driver_name' => 'John Doe',
-                'vehicle' => 'KAA 123X',
-                'notes' => 'Keep dry'
-            ],
-            [
-                'id' => 8,
-                'client_code' => 'CLI008',
-                'name' => 'Pharma Distributors',
-                'address' => '456 Thika Road, Nairobi',
-                'product_type' => 'Medical Supplies',
-                'weight' => 12.8,
-                'pickup_date' => '2025-10-12',
-                'pickup_time' => '07:00 AM',
-                'request_date' => '2025-10-11',
-                'status' => 'Delivered',
-                'phone' => '+254789012345',
-                'driver_name' => 'Jane Smith',
-                'vehicle' => 'KBB 456Y',
-                'notes' => 'Temperature sensitive'
-            ],
-            [
-                'id' => 9,
-                'client_code' => 'CLI009',
-                'name' => 'Building Materials Co.',
-                'address' => '678 Outering Road, Nairobi',
-                'product_type' => 'Construction Materials',
-                'weight' => 250.0,
-                'pickup_date' => '2025-10-15',
-                'pickup_time' => '08:30 AM',
-                'request_date' => '2025-10-13',
-                'status' => 'Request',
-                'phone' => '+254790123456',
-                'driver_name' => null,
-                'vehicle' => null,
-                'notes' => 'Requires truck with crane'
-            ],
-            [
-                'id' => 10,
-                'client_code' => 'CLI010',
-                'name' => 'Office Supplies Plus',
-                'address' => '901 Riverside Drive, Nairobi',
-                'product_type' => 'Office Equipment',
-                'weight' => 35.2,
-                'pickup_date' => '2025-10-14',
-                'pickup_time' => '01:00 PM',
-                'request_date' => '2025-10-13',
-                'status' => 'Allocated',
-                'phone' => '+254701234567',
-                'driver_name' => 'Mike Johnson',
-                'vehicle' => 'KCC 789Z',
-                'notes' => 'Signature required on delivery'
-            ],
-            [
-                'id' => 11,
-                'client_code' => 'CLI011',
-                'name' => 'Automotive Parts Ltd',
-                'address' => '123 Enterprise Road, Nairobi',
-                'product_type' => 'Auto Parts',
-                'weight' => 68.5,
-                'pickup_date' => '2025-10-11',
-                'pickup_time' => '09:30 AM',
-                'request_date' => '2025-10-10',
-                'status' => 'Cancelled',
-                'phone' => '+254712345679',
-                'driver_name' => null,
-                'vehicle' => null,
-                'notes' => 'Cancelled by customer'
-            ],
-            [
-                'id' => 12,
-                'client_code' => 'CLI012',
-                'name' => 'Green Farms Produce',
-                'address' => '345 Waiyaki Way, Nairobi',
-                'product_type' => 'Agricultural Products',
-                'weight' => 95.0,
-                'pickup_date' => '2025-10-13',
-                'pickup_time' => '05:30 AM',
-                'request_date' => '2025-10-12',
-                'status' => 'Picked',
-                'phone' => '+254723456780',
-                'driver_name' => 'John Doe',
-                'vehicle' => 'KAA 123X',
-                'notes' => 'Early morning pickup required'
-            ]
-        ];
+        try {
+            $query = FIT_ExpressPickupRequest::with('allocation')
+                ->where('IsActive', true)
+                ->where('IsDeleted', false);
 
-        // Filter data based on status
-        $filteredPickups = $this->filterPickups($allPickups, $filter);
+            // Apply customer filter if user is a customer (not admin)
+            $customerCode = $this->getCustomerCode();
+            if ($customerCode) {
+                $query->where('CustomerCode', $customerCode);
+            }
 
-        return response()->json([
-            'data' => array_values($filteredPickups) // Ensure array is indexed for DataTables
-        ]);
-    }
+            switch (strtolower($filter)) {
+                case 'requests':
+                    $query->where('Status', 'Request');
+                    break;
+                case 'pending_pickup':
+                    $query->where('Status', 'Pending Pickup');
+                    break;
+                case 'allocated':
+                    $query->where('Status', 'Allocated');
+                    break;
+                case 'picked':
+                    $query->where('Status', 'Picked');
+                    break;
+                case 'delivered':
+                    $query->where('Status', 'Delivered');
+                    break;
+                case 'cancelled':  // ADD THIS CASE
+                    $query->where('Status', 'Cancelled');
+                    break;
+                case 'overdue':
+                    $query->whereNotIn('Status', ['Picked', 'Delivered', 'Cancelled'])
+                        ->whereRaw("RequestedPickupDate < DATEADD(HOUR, 3, GETDATE())");
+                    break;
+                case 'all':
+                default:
+                    break;
+            }
 
-    /**
-     * Filter pickups based on status
-     */
-    private function filterPickups($pickups, $filter)
-    {
-        switch (strtolower($filter)) {
-            case 'requested':
-                return array_filter($pickups, function ($pickup) {
-                    return $pickup['status'] === 'Request';
-                });
-            case 'allocated':
-                return array_filter($pickups, function ($pickup) {
-                    return $pickup['status'] === 'Allocated';
-                });
-            case 'picked':
-                return array_filter($pickups, function ($pickup) {
-                    return $pickup['status'] === 'Picked';
-                });
-            case 'delivered':
-                return array_filter($pickups, function ($pickup) {
-                    return $pickup['status'] === 'Delivered';
-                });
-            case 'all':
-            default:
-                return $pickups;
-        }
-    }
+            // Sort by pickup number - handles both KE and KEP prefixes
+            $query->orderByRaw("
+            CASE
+                WHEN PickupRequestNo LIKE 'KEP%' THEN CAST(SUBSTRING(PickupRequestNo, 4, LEN(PickupRequestNo) - 3) AS BIGINT)
+                WHEN PickupRequestNo LIKE 'KE%' THEN CAST(SUBSTRING(PickupRequestNo, 3, LEN(PickupRequestNo) - 2) AS BIGINT)
+                ELSE 0
+            END DESC
+        ");
 
-    /**
-     * Cancel a pickup
-     */
-    public function cancel(Request $request, $id)
-    {
-        $request->validate([
-            'reason' => 'required|string|max:500'
-        ]);
+            $pickups = $query->get()->map(function ($pickup) {
+                // ... rest of your existing code
+                $allocation = $pickup->allocation;
 
-        // Find pickup in hardcoded data (for testing)
-        $allPickups = $this->getPickups('all')->getData()->data;
-        $pickup = array_filter($allPickups, function ($p) use ($id) {
-            return $p['id'] == $id;
-        });
+                $requestDate = 'N/A';
+                if ($pickup->CreatedOn) {
+                    try {
+                        $requestDate = \Carbon\Carbon::parse($pickup->CreatedOn)->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        Log::warning('Invalid CreatedOn in list', ['id' => $pickup->Id, 'raw' => $pickup->CreatedOn]);
+                    }
+                }
 
-        if (empty($pickup)) {
+                $pickupDateFormatted = 'Not scheduled';
+                if ($pickup->RequestedPickupDate && strlen($pickup->RequestedPickupDate) >= 14) {
+                    $clean = substr(preg_replace('/\D/', '', $pickup->RequestedPickupDate), 0, 14);
+                    if (strlen($clean) === 14) {
+                        try {
+                            $carbonDate = \Carbon\Carbon::createFromFormat('YmdHis', $clean);
+                            if ($carbonDate) {
+                                $pickupDateFormatted = $carbonDate->format('Y-m-d H:i');
+                            }
+                        } catch (\Exception $e) {
+                            Log::warning('Failed to parse RequestedPickupDate in list', [
+                                'id' => $pickup->Id,
+                                'raw' => $pickup->RequestedPickupDate,
+                                'cleaned' => $clean
+                            ]);
+                        }
+                    }
+                }
+
+                $finalPickupDate = ($allocation && $allocation->AllocatedOn)
+                    ? \Carbon\Carbon::parse($allocation->AllocatedOn)->format('Y-m-d H:i')
+                    : $pickupDateFormatted;
+
+                return [
+                    'id' => $pickup->Id,
+                    'pickup_no' => $pickup->PickupRequestNo ?? 'N/A',
+                    'customer_name' => $pickup->CompanyName,
+                    'DT_RowId' => 'row_' . $pickup->Id,
+                    'DT_RowData' => ['pickup_id' => $pickup->Id],
+                    'address' => trim($pickup->AddressLine1 . ' ' . ($pickup->AddressLine2 ?? '')),
+                    'request_date' => $requestDate,
+                    'pickup_date' => $finalPickupDate,
+                    'status' => $pickup->Status ?? 'Request',
+                    'driver_name' => $allocation ? ($allocation->AllocatedTo ?? 'Not assigned') : 'Not assigned',
+                    'vehicle' => $allocation ? ($allocation->VehicleNo ?? 'N/A') : 'N/A',
+                    'phone' => ($pickup->ContactPhoneNoCode ?? '') . ' ' . ($pickup->ContactPhoneNo ?? ''),
+                    'notes' => $pickup->ShipmentInstruction ?? ($allocation ? ($allocation->AllocationRemark ?? 'No notes') : 'No notes')
+                ];
+            });
+
             return response()->json([
-                'status' => 'error',
-                'message' => 'Pickup not found'
-            ], 404);
+                'data' => $pickups
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error fetching pickups', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error fetching pickups: ' . $e->getMessage()
+            ], 500);
         }
+    }
 
-        // Simulate updating status and reason
-        $pickup = array_shift($pickup);
-        $pickup['status'] = 'Cancelled';
-        $pickup['notes'] = $request->reason;
+    /**
+     * Store a new pickup request using stored procedure
+     */
+    /**
+     * Store a new pickup request using stored procedure
+     */
+    public function store(Request $request)
+    {
+        try {
+            Log::info('Pickup creation request data', [
+                'input' => $request->all(),
+                'user'  => Auth::user() ? Auth::user()->name : 'Guest'
+            ]);
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Pickup cancelled successfully',
-            'data' => [
-                'pickup_id' => $id,
-                'reason' => $request->reason,
-                'cancelled_at' => now()->toDateTimeString()
-            ]
-        ]);
+            $validated = $request->validate([
+                'shippersAccountNumber'   => 'required|string|max:50',
+                'shipFromName'            => 'required|string|max:100',
+                'shipFromAttentionName'   => 'nullable|string|max:100',
+                'shipFromAddressLineOne'  => 'required|string|max:200',
+                'shipFromAddressLineTwo'  => 'nullable|string|max:200',
+                'shipFromCity'            => 'required|string|max:100',
+                'shipFromProvinceState'   => 'nullable|string|max:50',
+                'shipFromPostalZipCode'   => 'nullable|string|max:20',
+                'shipFromEmail'           => 'nullable|email|max:100',
+                'shipFromPhoneNumberCode' => 'nullable|string|max:20',
+                'shipFromPhoneNumber'     => 'required|string|max:50',
+                'packageType'             => 'required|string|max:50',
+                'packageQuantity'         => 'required|integer|min:1',
+                'pickupDate'              => 'required|date|after_or_equal:today',
+                'pickupTime'              => 'required|string',
+            ]);
+
+            $user          = Auth::user()->name ?? 'System';
+            $officeCode    = Session::get('SysCountryCode', 'UPS');
+            $countryCode   = Session::get('CountryCode', 'KE');
+            $provinceCode  = $request->input('provinceCode', '');
+
+            $pickupDateTime      = \Carbon\Carbon::parse("{$validated['pickupDate']} {$validated['pickupTime']}");
+            $submittedDatetime   = now()->format('YmdHis');
+            $requestedPickupDate = $pickupDateTime->format('YmdHis');
+
+            $inputJson = json_encode([
+                'OperationType'       => 'PickupRequest',
+                'SubmittedDatetime'   => $submittedDatetime,
+                'SubmittedBy'         => $user,
+                'Action'              => 'Add',
+                'OfficeCode'          => $officeCode,
+                'CustomerCode'        => $validated['shippersAccountNumber'],
+                'CompanyName'         => $validated['shipFromName'],
+                'AttentionName'       => $validated['shipFromAttentionName'] ?? '',
+                'AddressLine1'        => $validated['shipFromAddressLineOne'],
+                'AddressLine2'        => $validated['shipFromAddressLineTwo'] ?? '',
+                'City'                => $validated['shipFromCity'],
+                'ProvinceName'        => $validated['shipFromProvinceState'] ?? '',
+                'ProvinceCode'        => $provinceCode,
+                'PinCode'             => $validated['shipFromPostalZipCode'] ?? '',
+                'CountryCode'         => $countryCode,
+                'ContactPhoneNoCode'  => $validated['shipFromPhoneNumberCode'] ?? '+254',
+                'ContactPhoneNo'      => $validated['shipFromPhoneNumber'],
+                'ContractEmailID'     => $validated['shipFromEmail'] ?? '',
+                'ShipmentInstruction' => $validated['shipFromAttentionName']
+                    ? 'Contact: ' . $validated['shipFromAttentionName']
+                    : 'Pickup Request',
+                'TotalPackage'        => $validated['packageQuantity'],
+                'PackageType'         => $validated['packageType'],
+                'RequestedPickupDate' => $requestedPickupDate,
+            ], JSON_UNESCAPED_SLASHES);
+
+            Log::info('SP Input JSON', ['json' => $inputJson]);
+
+            // Execute SP
+            $pdo = DB::connection()->getPdo();
+            $sql = "
+             SET NOCOUNT ON;
+
+            DECLARE @OutputJson VARCHAR(MAX);
+            EXEC sp_FIT_ExpressPickupRequest @InputJson = :inputJson, @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+            ";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->bindParam(':inputJson', $inputJson, \PDO::PARAM_STR);
+            $stmt->execute();
+
+            $result = $stmt->fetch(\PDO::FETCH_ASSOC);
+            $outputJson = $result['OutputJson'] ?? null;
+
+            Log::info('SP Raw Output', ['output' => $outputJson]);
+
+            // Handle output
+            if ($outputJson === null) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pickup request created successfully',
+                    'remarks' => []
+                ]);
+            }
+
+            $response = json_decode($outputJson, true);
+
+            if (!is_array($response) || !isset($response['Status'])) {
+                Log::error('Invalid SP Output JSON', ['output' => $outputJson]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid response from stored procedure',
+                    'raw' => $outputJson
+                ], 500);
+            }
+
+            $isSuccess = false;
+            $remarks = [];
+
+            if (isset($response['Status']) && $response['Status'] === 'Success') {
+                $isSuccess = true;
+            }
+
+            if (isset($response['Remarks']) && is_array($response['Remarks'])) {
+                foreach ($response['Remarks'] as $r) {
+                    if (isset($r['Remark'])) {
+                        $remark = trim($r['Remark']);
+                        $remarks[] = $remark;
+                        if (strcasecmp($remark, 'Success') === 0) {
+                            $isSuccess = true;
+                        }
+                    }
+                }
+            }
+
+            if ($isSuccess) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pickup request created successfully',
+                    'remarks' => $remarks
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create pickup request',
+                'errors' => $remarks
+            ], 422);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::error('Validation failed', ['errors' => $e->errors()]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Unexpected error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Show a specific pickup
+     */
+    public function show($id)
+    {
+        try {
+            $query = FIT_ExpressPickupRequest::with('allocation')
+                ->where('Id', $id)
+                ->where('IsActive', true)
+                ->where('IsDeleted', false);
+
+            // Apply customer filter if user is a customer
+            $customerCode = $this->getCustomerCode();
+            if ($customerCode) {
+                $query->where('CustomerCode', $customerCode);
+            }
+
+            $pickup = $query->first();
+
+            if (!$pickup) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pickup not found or you do not have permission to view it'
+                ], 404);
+            }
+
+            $allocation = $pickup->allocation;
+
+            // ... rest of your existing code remains the same
+
+            // === Parse Request Date (CreatedOn) ===
+            $requestDate = 'N/A';
+            if ($pickup->CreatedOn) {
+                try {
+                    $requestDate = \Carbon\Carbon::parse($pickup->CreatedOn)->format('Y-m-d H:i');
+                } catch (\Exception $e) {
+                    Log::warning('Invalid CreatedOn format', ['id' => $pickup->Id, 'raw' => $pickup->CreatedOn]);
+                }
+            }
+
+            // === Parse Pickup Date (RequestedPickupDate) - Robust ===
+            $pickupDate = 'Not scheduled';
+            if ($pickup->RequestedPickupDate && strlen($pickup->RequestedPickupDate) >= 14) {
+                $clean = substr(preg_replace('/\D/', '', $pickup->RequestedPickupDate), 0, 14);
+                if (strlen($clean) === 14) {
+                    try {
+                        $carbonDate = \Carbon\Carbon::createFromFormat('YmdHis', $clean);
+                        if ($carbonDate) {
+                            $pickupDate = $carbonDate->format('Y-m-d H:i');
+                        }
+                    } catch (\Exception $e) {
+                        Log::warning('Failed to parse RequestedPickupDate', [
+                            'id' => $pickup->Id,
+                            'raw' => $pickup->RequestedPickupDate,
+                            'cleaned' => $clean
+                        ]);
+                    }
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'id' => $pickup->Id,
+                    'pickup_request_no' => $pickup->PickupRequestNo,
+                    'customer_name' => $pickup->CompanyName,
+                    'customer_code' => $pickup->CustomerCode,
+                    'attention_name' => $pickup->AttentionName,
+                    'phone' => ($pickup->ContactPhoneNoCode ?? '') . ' ' . ($pickup->ContactPhoneNo ?? ''),
+                    'email' => $pickup->ContractEmailID,
+                    'address' => trim($pickup->AddressLine1 . ' ' . ($pickup->AddressLine2 ?? '') . ', ' .
+                        $pickup->City . ', ' . ($pickup->Province ?? '') . ' ' .
+                        ($pickup->PinCode ?? '') . ', ' . ($pickup->Country ?? '')),
+                    'status' => $pickup->Status,
+                    'package_type' => $pickup->PackageType,
+                    'total_packages' => $pickup->TotalPackage,
+                    'request_date' => $requestDate,
+                    'pickup_date' => $pickupDate,
+                    'driver_name' => $allocation ? ($allocation->AllocatedTo ?? 'Not assigned') : 'Not assigned',
+                    'vehicle' => $allocation ? ($allocation->VehicleNo ?? 'N/A') : 'N/A',
+                    'notes' => $pickup->ShipmentInstruction ?? 'No notes',
+                    'allocation_notes' => $allocation ? ($allocation->AllocationRemark ?? 'No notes') : 'No notes'
+                ]
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error fetching pickup details', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error fetching pickup details: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
      * Allocate a driver to a pickup
      */
-    public function allocate(Request $request, $id)
-    {
-        $request->validate([
-            'driver' => 'required',
-            'vehicle' => 'required'
+ 
+public function allocate(Request $request)
+{
+    try {
+        $validated = $request->validate([
+            'pickupId' => 'required|string',
+            'driverName' => 'required|string|max:100',
+            'driverPhone' => 'required|string|max:50',
+            'vehicleNo' => 'required|string|max:50',
+            'vehicleType' => 'required|string|max:50',
+            'notes' => 'nullable|string|max:200'
         ]);
 
-        // Find pickup in hardcoded data (for testing)
-        $allPickups = $this->getPickups('all')->getData()->data;
-        $pickup = array_filter($allPickups, function ($p) use ($id) {
-            return $p['id'] == $id;
-        });
+        // Get the pickup request using GUID
+        $query = FIT_ExpressPickupRequest::where('Id', $validated['pickupId'])
+            ->where('IsActive', true)
+            ->where('IsDeleted', false);
 
-        if (empty($pickup)) {
+        $customerCode = $this->getCustomerCode();
+        if ($customerCode) {
+            $query->where('CustomerCode', $customerCode);
+        }
+
+        $pickup = $query->first();
+
+        if (!$pickup) {
             return response()->json([
-                'status' => 'error',
-                'message' => 'Pickup not found'
+                'success' => false,
+                'message' => 'Pickup not found or you do not have permission to allocate it'
             ], 404);
         }
 
-        // Simulate updating driver and vehicle
-        $pickup = array_shift($pickup);
-        $pickup['status'] = 'Allocated';
-        $pickup['driver_name'] = $request->driver;
-        $pickup['vehicle'] = $request->vehicle;
+        // CRITICAL: SP needs these
+        $pickupRequestNo = $pickup->PickupRequestNo;
+        $officeCode = $pickup->OfficeCode;
+
+        if (empty($pickupRequestNo) || empty($officeCode)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid pickup data: missing request number or office code'
+            ], 400);
+        }
+
+        $user = Auth::user()->name ?? 'System';
+
+        // EXACT 14-digit format: YYYYMMDDHHMMSS
+        $now = now();
+        $submittedDatetime = $now->format('YmdHis'); // e.g., 20251104171533
+
+        // BUILD JSON EXACTLY AS SP EXPECTS
+        $inputJson = json_encode([
+            'OperationType' => 'PickupAllocation',
+            'SubmittedDatetime' => $submittedDatetime,
+            'SubmittedBy' => $user,
+            'Action' => 'Add',
+            'OfficeCode' => $officeCode,
+            'PickupRequestNo' => $pickupRequestNo,
+            'AllocatedTo' => $validated['driverName'],
+            'AllocatedToPhoneNo' => $validated['driverPhone'],
+            'AllocationRemark' => $validated['notes'] ?? '',
+            'VehicleNo' => $validated['vehicleNo'],
+            'VehicleType' => $validated['vehicleType']
+        ], JSON_UNESCAPED_SLASHES);
+
+        Log::info('SP Input JSON', [
+            'pickup_no' => $pickupRequestNo,
+            'office_code' => $officeCode,
+            'input_json' => $inputJson
+        ]);
+
+        // Execute SP
+        $pdo = DB::connection()->getPdo();
+        $sql = "
+            SET NOCOUNT ON;
+            DECLARE @OutputJson NVARCHAR(MAX);
+            EXEC sp_FIT_ExpressPickupAllocation_Add
+                @InputJson = :inputJson,
+                @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        $outputJson = $result['OutputJson'] ?? null;
+
+        Log::info('SP Output', ['output' => $outputJson]);
+
+        if (!$outputJson) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No response from stored procedure'
+            ], 500);
+        }
+
+        $response = json_decode($outputJson, true);
+
+        if (!is_array($response) || !isset($response['Status'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid SP response format',
+                'raw' => $outputJson
+            ], 500);
+        }
+
+        $remarks = $response['Remarks'] ?? [];
+        $remarkTexts = array_column($remarks, 'Remark');
+
+        $isSuccess = ($response['Status'] === 'Success') ||
+                     in_array(true, array_map(fn($r) => stripos($r, 'sucessfully') !== false, $remarkTexts));
+
+        if ($isSuccess) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Driver allocated successfully',
+                'remarks' => $remarkTexts
+            ]);
+        }
 
         return response()->json([
-            'status' => 'success',
-            'message' => 'Pickup allocated successfully',
-            'data' => [
-                'pickup_id' => $id,
-                'driver_id' => $request->driver,
-                'vehicle' => $request->vehicle,
-                'scheduled_time' => $pickup['pickup_date'] . ' ' . $pickup['pickup_time']
-            ]
+            'success' => false,
+            'message' => 'Failed to allocate driver',
+            'errors' => $remarkTexts
+        ], 422);
+
+    } catch (\Exception $e) {
+        Log::error('Allocation Error', [
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
         ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Server error: ' . $e->getMessage()
+        ], 500);
     }
+}
+
     /**
-     * Get office ID from session (matching your existing implementation)
+     * Cancel a pickup request
+     */
+    /**
+     * Cancel a pickup request using stored procedure
+     */
+    public function cancel(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'pickupId' => 'required|string',
+                'reason' => 'required|string'
+            ]);
+
+            // Get the pickup to retrieve the PickupRequestNo
+            $query = FIT_ExpressPickupRequest::where('Id', $validated['pickupId'])
+                ->where('IsActive', true)
+                ->where('IsDeleted', false);
+
+            // Apply customer filter if user is a customer
+            $customerCode = $this->getCustomerCode();
+            if ($customerCode) {
+                $query->where('CustomerCode', $customerCode);
+            }
+
+            $pickup = $query->first();
+
+            if (!$pickup) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pickup not found or you do not have permission to cancel it'
+                ], 404);
+            }
+
+            $user = Auth::user()->name ?? 'System';
+            $officeCode = Session::get('SysCountryCode', 'UPS');
+            $submittedDatetime = now()->format('YmdHis');
+
+            // Prepare JSON input for stored procedure
+            $inputJson = json_encode([
+                'OperationType' => 'PickupRequest',
+                'SubmittedDatetime' => $submittedDatetime,
+                'SubmittedBy' => $user,
+                'Action' => 'Cancel',
+                'OfficeCode' => $officeCode,
+                'PickupRequestNo' => $pickup->PickupRequestNo,
+                'CancelledRemark' => $validated['reason']
+            ], JSON_UNESCAPED_SLASHES);
+
+            Log::info('Cancelling pickup request', [
+                'pickup_no' => $pickup->PickupRequestNo,
+                'user' => $user,
+                'input_json' => $inputJson
+            ]);
+
+            // Execute stored procedure
+            $pdo = DB::connection()->getPdo();
+            $sql = "
+            SET NOCOUNT ON;
+            DECLARE @OutputJson VARCHAR(MAX);
+            EXEC sp_FIT_ExpressPickupRequest @InputJson = :inputJson, @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+        ";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->bindParam(':inputJson', $inputJson, \PDO::PARAM_STR);
+            $stmt->execute();
+
+            $result = $stmt->fetch(\PDO::FETCH_ASSOC);
+            $outputJson = $result['OutputJson'] ?? null;
+
+            Log::info('SP Cancel Output', ['output' => $outputJson]);
+
+            // Handle output
+            if ($outputJson === null) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pickup cancelled successfully'
+                ]);
+            }
+
+            $response = json_decode($outputJson, true);
+
+            if (!is_array($response) || !isset($response['Status'])) {
+                Log::error('Invalid SP Output JSON', ['output' => $outputJson]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid response from stored procedure'
+                ], 500);
+            }
+
+            $isSuccess = false;
+            $remarks = [];
+
+            if (isset($response['Status']) && $response['Status'] === 'Success') {
+                $isSuccess = true;
+            }
+
+            if (isset($response['Remarks']) && is_array($response['Remarks'])) {
+                foreach ($response['Remarks'] as $r) {
+                    if (isset($r['Remark'])) {
+                        $remark = trim($r['Remark']);
+                        $remarks[] = $remark;
+                        if (stripos($remark, 'sucessfully') !== false) {
+                            $isSuccess = true;
+                        }
+                    }
+                }
+            }
+
+            if ($isSuccess) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pickup cancelled successfully',
+                    'remarks' => $remarks
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to cancel pickup',
+                'errors' => $remarks
+            ], 422);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Error cancelling pickup', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error cancelling pickup: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get drivers for allocation (hardcoded)
+     */
+    public function getDrivers()
+    {
+        try {
+            $drivers = [
+                ['id' => '1', 'name' => 'John Doe', 'vehicle' => 'KAA 123X', 'label' => 'John Doe - Vehicle: KAA 123X'],
+                ['id' => '2', 'name' => 'Jane Smith', 'vehicle' => 'KBB 456Y', 'label' => 'Jane Smith - Vehicle: KBB 456Y'],
+                ['id' => '3', 'name' => 'Mike Johnson', 'vehicle' => 'KCC 789Z', 'label' => 'Mike Johnson - Vehicle: KCC 789Z']
+            ];
+
+            return response()->json([
+                'success' => true,
+                'data' => $drivers
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error fetching drivers', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error fetching drivers: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get office ID from session
      */
     private function getOfficeId()
     {
-        // Get from session first (primary source)
         $officeId = Session::get('CountryId', '');
         $officeCode = Session::get('SysCountryCode', 'UPS');
 
-        // Validate office ID format (GUID)
         $isValidGuid = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $officeId);
 
-        // Fallback to default UPS office if invalid
         if (!$officeId || !$isValidGuid) {
-            $officeId = '3392D0A1-6882-4060-8F3E-AB4400A46C57'; // Default UPS Office ID
+            $officeId = '3392D0A1-6882-4060-8F3E-AB4400A46C57';
             $officeCode = 'UPS';
             Log::warning('Invalid or missing OfficeID, falling back to UPS', [
                 'session_office_id' => Session::get('CountryId'),
@@ -465,7 +808,6 @@ class PickupController extends Controller
                 $shipperCode
             ]);
 
-
             if (empty($results)) {
                 return response()->json([
                     'success' => false,
@@ -492,6 +834,7 @@ class PickupController extends Controller
                     'shipFromCountryOrTerritory' => $shipper->Country_Name ?? '',
                     'countryCode' => $shipper->Country_Code ?? '',
                     'stateCode' => $shipper->State_Code ?? '',
+                    'provinceCode' => $shipper->State_Code ?? '',
                     'portName' => $shipper->PortName ?? '',
                     'portCode' => $shipper->PortCode ?? ''
                 ]
@@ -560,6 +903,112 @@ class PickupController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error fetching shippers: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get the customer/shipper code for the current user
+     * Returns null if user is admin or has no profile (should see all pickups)
+     */
+    private function getCustomerCode()
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            Log::warning('No authenticated user found');
+            return null;
+        }
+
+        // Load user profile if not already loaded
+        if (!$user->relationLoaded('profile')) {
+            $user->load('profile');
+        }
+
+        $profile = $user->profile;
+
+        // If no profile exists, treat as admin (can see all pickups)
+        if (!$profile) {
+            Log::info('User has no profile, treating as admin', [
+                'user_id' => $user->ID,
+                'user_name' => $user->FirstName
+            ]);
+            return null;
+        }
+
+        // If user is admin (IsAdmin = 1), return null (they see all pickups)
+        if ($profile->IsAdmin == 1) {
+            Log::info('Admin user accessing pickups', [
+                'user_id' => $user->ID,
+                'client_code' => $profile->ClientCode
+            ]);
+            return null;
+        }
+
+        // Return the ClientCode (shipper account number) for customer users
+        Log::info('Customer user accessing pickups', [
+            'user_id' => $user->ID,
+            'client_code' => $profile->ClientCode
+        ]);
+
+        return $profile->ClientCode;
+    }
+
+    /**
+     * Check if current user is a customer (not admin)
+     */
+    private function isCustomerUser()
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return false;
+        }
+
+        if (!$user->relationLoaded('profile')) {
+            $user->load('profile');
+        }
+
+        $profile = $user->profile;
+
+        // No profile = not a customer (probably internal staff/admin)
+        if (!$profile) {
+            return false;
+        }
+
+        // Customer if IsAdmin is 0
+        return $profile->IsAdmin == 0;
+    }
+    /**
+     * Get the current user's client code if they are a customer
+     */
+    public function getUserClientCode()
+    {
+        try {
+            $customerCode = $this->getCustomerCode();
+
+            if ($customerCode) {
+                return response()->json([
+                    'success' => true,
+                    'clientCode' => $customerCode,
+                    'isCustomer' => true
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'clientCode' => null,
+                'isCustomer' => false
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error getting user client code', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error getting user information'
             ], 500);
         }
     }
