@@ -2514,6 +2514,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pickups/store', [PickupController::class, 'store'])->name('pickups.store');
   Route::post('/pickups/allocate', [PickupController::class, 'allocate'])->name('pickups.allocate');
 Route::post('/pickups/cancel', [PickupController::class, 'cancel'])->name('pickups.cancel');
+// Milestone update route
+Route::post('/pickups/milestone', [PickupController::class, 'updateMilestone'])->name('pickups.milestone');
 
     // Wildcard route LAST (catches everything else)
     Route::get('/pickups/{id}', [PickupController::class, 'show'])->name('pickups.show');

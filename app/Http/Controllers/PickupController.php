@@ -13,6 +13,8 @@ use Ramsey\Uuid\Uuid;
 use PDO;
 use Carbon\Carbon;
 use App\Models\UserProfile;
+use Illuminate\Support\Facades\Validator;
+
 
 class PickupController extends Controller
 {
@@ -41,11 +43,11 @@ class PickupController extends Controller
             'requests' => $baseQuery()->where('Status', 'Request')->count(),
             'pending_pickup' => $baseQuery()->where('Status', 'Pending Pickup')->count(),
             'allocated' => $baseQuery()->where('Status', 'Allocated')->count(),
-            'picked' => $baseQuery()->where('Status', 'Picked')->count(),
-            'delivered' => $baseQuery()->where('Status', 'Delivered')->count(),
-            'cancelled' => $baseQuery()->where('Status', 'Cancelled')->count(), // ADD THIS LINE
+            'picked' => $baseQuery()->where('Status', 'Picked')->count(), // ✅ This will now count correctly
+            'delivered' => $baseQuery()->whereIn('Status', ['Received At Hub', 'Delivered'])->count(), // ✅ Fixed to include both
+            'cancelled' => $baseQuery()->where('Status', 'Cancelled')->count(),
             'overdue' => $baseQuery()
-                ->whereNotIn('Status', ['Picked', 'Delivered', 'Cancelled'])
+                ->whereNotIn('Status', ['Picked', 'Delivered', 'Cancelled', 'Received At Hub']) // ✅ Added 'Received At Hub' to exclusion
                 ->whereRaw("RequestedPickupDate < DATEADD(HOUR, 3, GETDATE())")
                 ->count(),
             'total' => $baseQuery()->count(),
@@ -90,16 +92,16 @@ class PickupController extends Controller
                     $query->where('Status', 'Allocated');
                     break;
                 case 'picked':
-                    $query->where('Status', 'Picked');
+                    $query->where('Status', 'Picked'); // ✅ This will now work
                     break;
                 case 'delivered':
-                    $query->where('Status', 'Delivered');
+                    $query->whereIn('Status', ['Received At Hub', 'Delivered']); // ✅ Fixed
                     break;
-                case 'cancelled':  // ADD THIS CASE
+                case 'cancelled':
                     $query->where('Status', 'Cancelled');
                     break;
                 case 'overdue':
-                    $query->whereNotIn('Status', ['Picked', 'Delivered', 'Cancelled'])
+                    $query->whereNotIn('Status', ['Picked', 'Delivered', 'Cancelled', 'Received At Hub']) // ✅ Added 'Received At Hub'
                         ->whereRaw("RequestedPickupDate < DATEADD(HOUR, 3, GETDATE())");
                     break;
                 case 'all':
@@ -163,6 +165,7 @@ class PickupController extends Controller
                     'pickup_date' => $finalPickupDate,
                     'status' => $pickup->Status ?? 'Request',
                     'driver_name' => $allocation ? ($allocation->AllocatedTo ?? 'Not assigned') : 'Not assigned',
+                    'driver_phone' => $pickup->allocation->AllocatedToPhoneNo ?? null,
                     'vehicle' => $allocation ? ($allocation->VehicleNo ?? 'N/A') : 'N/A',
                     'phone' => ($pickup->ContactPhoneNoCode ?? '') . ' ' . ($pickup->ContactPhoneNo ?? ''),
                     'notes' => $pickup->ShipmentInstruction ?? ($allocation ? ($allocation->AllocationRemark ?? 'No notes') : 'No notes')
@@ -184,7 +187,7 @@ class PickupController extends Controller
             ], 500);
         }
     }
-
+    //----------------
     /**
      * Store a new pickup request using stored procedure
      */
@@ -346,7 +349,7 @@ class PickupController extends Controller
     }
 
     /**
-     * Show a specific pickup
+     * Get a specific pickup by ID
      */
     public function show($id)
     {
@@ -367,67 +370,31 @@ class PickupController extends Controller
             if (!$pickup) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Pickup not found or you do not have permission to view it'
+                    'message' => 'Pickup not found'
                 ], 404);
             }
 
-            $allocation = $pickup->allocation;
-
-            // ... rest of your existing code remains the same
-
-            // === Parse Request Date (CreatedOn) ===
-            $requestDate = 'N/A';
-            if ($pickup->CreatedOn) {
-                try {
-                    $requestDate = \Carbon\Carbon::parse($pickup->CreatedOn)->format('Y-m-d H:i');
-                } catch (\Exception $e) {
-                    Log::warning('Invalid CreatedOn format', ['id' => $pickup->Id, 'raw' => $pickup->CreatedOn]);
-                }
-            }
-
-            // === Parse Pickup Date (RequestedPickupDate) - Robust ===
-            $pickupDate = 'Not scheduled';
-            if ($pickup->RequestedPickupDate && strlen($pickup->RequestedPickupDate) >= 14) {
-                $clean = substr(preg_replace('/\D/', '', $pickup->RequestedPickupDate), 0, 14);
-                if (strlen($clean) === 14) {
-                    try {
-                        $carbonDate = \Carbon\Carbon::createFromFormat('YmdHis', $clean);
-                        if ($carbonDate) {
-                            $pickupDate = $carbonDate->format('Y-m-d H:i');
-                        }
-                    } catch (\Exception $e) {
-                        Log::warning('Failed to parse RequestedPickupDate', [
-                            'id' => $pickup->Id,
-                            'raw' => $pickup->RequestedPickupDate,
-                            'cleaned' => $clean
-                        ]);
-                    }
-                }
-            }
+            $data = [
+                'id' => $pickup->Id,
+                'pickup_request_no' => $pickup->PickupRequestNo,
+                'customer_name' => $pickup->CompanyName,
+                'phone' => $pickup->ContactPhoneNoCode . $pickup->ContactPhoneNo,
+                'address' => trim($pickup->AddressLine1 . ' ' . $pickup->AddressLine2 . ', ' . $pickup->City),
+                'status' => $pickup->Status,
+                'request_date' => $pickup->CreatedOn ? Carbon::parse($pickup->CreatedOn)->format('Y-m-d H:i') : 'N/A',
+                'pickup_date' => $pickup->RequestedPickupDate ? Carbon::parse($pickup->RequestedPickupDate)->format('Y-m-d H:i') : 'N/A',
+                'notes' => $pickup->ShipmentInstruction,
+                'driver_name' => $pickup->allocation->AllocatedTo ?? null,
+                'driver_phone' => $pickup->allocation->AllocatedToPhoneNo ?? null,
+                'vehicle' => $pickup->allocation->VehicleNo ?? null,
+                'cancelled_by' => $pickup->CancelledBy ?? null,
+                'cancelled_on' => $pickup->CancelledOn ? Carbon::parse($pickup->CancelledOn)->format('Y-m-d H:i') : null,
+                'cancel_reason' => $pickup->CancelledRemark ?? null,
+            ];
 
             return response()->json([
                 'success' => true,
-                'data' => [
-                    'id' => $pickup->Id,
-                    'pickup_request_no' => $pickup->PickupRequestNo,
-                    'customer_name' => $pickup->CompanyName,
-                    'customer_code' => $pickup->CustomerCode,
-                    'attention_name' => $pickup->AttentionName,
-                    'phone' => ($pickup->ContactPhoneNoCode ?? '') . ' ' . ($pickup->ContactPhoneNo ?? ''),
-                    'email' => $pickup->ContractEmailID,
-                    'address' => trim($pickup->AddressLine1 . ' ' . ($pickup->AddressLine2 ?? '') . ', ' .
-                        $pickup->City . ', ' . ($pickup->Province ?? '') . ' ' .
-                        ($pickup->PinCode ?? '') . ', ' . ($pickup->Country ?? '')),
-                    'status' => $pickup->Status,
-                    'package_type' => $pickup->PackageType,
-                    'total_packages' => $pickup->TotalPackage,
-                    'request_date' => $requestDate,
-                    'pickup_date' => $pickupDate,
-                    'driver_name' => $allocation ? ($allocation->AllocatedTo ?? 'Not assigned') : 'Not assigned',
-                    'vehicle' => $allocation ? ($allocation->VehicleNo ?? 'N/A') : 'N/A',
-                    'notes' => $pickup->ShipmentInstruction ?? 'No notes',
-                    'allocation_notes' => $allocation ? ($allocation->AllocationRemark ?? 'No notes') : 'No notes'
-                ]
+                'data' => $data
             ]);
         } catch (\Exception $e) {
             Log::error('Error fetching pickup details', [
@@ -445,79 +412,79 @@ class PickupController extends Controller
     /**
      * Allocate a driver to a pickup
      */
- 
-public function allocate(Request $request)
-{
-    try {
-        $validated = $request->validate([
-            'pickupId' => 'required|string',
-            'driverName' => 'required|string|max:100',
-            'driverPhone' => 'required|string|max:50',
-            'vehicleNo' => 'required|string|max:50',
-            'vehicleType' => 'required|string|max:50',
-            'notes' => 'nullable|string|max:200'
-        ]);
 
-        // Get the pickup request using GUID
-        $query = FIT_ExpressPickupRequest::where('Id', $validated['pickupId'])
-            ->where('IsActive', true)
-            ->where('IsDeleted', false);
+    public function allocate(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'pickupId' => 'required|string',
+                'driverName' => 'required|string|max:100',
+                'driverPhone' => 'required|string|max:50',
+                'vehicleNo' => 'required|string|max:50',
+                'vehicleType' => 'required|string|max:50',
+                'notes' => 'nullable|string|max:200'
+            ]);
 
-        $customerCode = $this->getCustomerCode();
-        if ($customerCode) {
-            $query->where('CustomerCode', $customerCode);
-        }
+            // Get the pickup request using GUID
+            $query = FIT_ExpressPickupRequest::where('Id', $validated['pickupId'])
+                ->where('IsActive', true)
+                ->where('IsDeleted', false);
 
-        $pickup = $query->first();
+            $customerCode = $this->getCustomerCode();
+            if ($customerCode) {
+                $query->where('CustomerCode', $customerCode);
+            }
 
-        if (!$pickup) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Pickup not found or you do not have permission to allocate it'
-            ], 404);
-        }
+            $pickup = $query->first();
 
-        // CRITICAL: SP needs these
-        $pickupRequestNo = $pickup->PickupRequestNo;
-        $officeCode = $pickup->OfficeCode;
+            if (!$pickup) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pickup not found or you do not have permission to allocate it'
+                ], 404);
+            }
 
-        if (empty($pickupRequestNo) || empty($officeCode)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid pickup data: missing request number or office code'
-            ], 400);
-        }
+            // CRITICAL: SP needs these
+            $pickupRequestNo = $pickup->PickupRequestNo;
+            $officeCode = $pickup->OfficeCode;
 
-        $user = Auth::user()->name ?? 'System';
+            if (empty($pickupRequestNo) || empty($officeCode)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid pickup data: missing request number or office code'
+                ], 400);
+            }
 
-        // EXACT 14-digit format: YYYYMMDDHHMMSS
-        $now = now();
-        $submittedDatetime = $now->format('YmdHis'); // e.g., 20251104171533
+            $user = Auth::user()->name ?? 'System';
 
-        // BUILD JSON EXACTLY AS SP EXPECTS
-        $inputJson = json_encode([
-            'OperationType' => 'PickupAllocation',
-            'SubmittedDatetime' => $submittedDatetime,
-            'SubmittedBy' => $user,
-            'Action' => 'Add',
-            'OfficeCode' => $officeCode,
-            'PickupRequestNo' => $pickupRequestNo,
-            'AllocatedTo' => $validated['driverName'],
-            'AllocatedToPhoneNo' => $validated['driverPhone'],
-            'AllocationRemark' => $validated['notes'] ?? '',
-            'VehicleNo' => $validated['vehicleNo'],
-            'VehicleType' => $validated['vehicleType']
-        ], JSON_UNESCAPED_SLASHES);
+            // EXACT 14-digit format: YYYYMMDDHHMMSS
+            $now = now();
+            $submittedDatetime = $now->format('YmdHis'); // e.g., 20251104171533
 
-        Log::info('SP Input JSON', [
-            'pickup_no' => $pickupRequestNo,
-            'office_code' => $officeCode,
-            'input_json' => $inputJson
-        ]);
+            // BUILD JSON EXACTLY AS SP EXPECTS
+            $inputJson = json_encode([
+                'OperationType' => 'PickupAllocation',
+                'SubmittedDatetime' => $submittedDatetime,
+                'SubmittedBy' => $user,
+                'Action' => 'Add',
+                'OfficeCode' => $officeCode,
+                'PickupRequestNo' => $pickupRequestNo,
+                'AllocatedTo' => $validated['driverName'],
+                'AllocatedToPhoneNo' => $validated['driverPhone'],
+                'AllocationRemark' => $validated['notes'] ?? '',
+                'VehicleNo' => $validated['vehicleNo'],
+                'VehicleType' => $validated['vehicleType']
+            ], JSON_UNESCAPED_SLASHES);
 
-        // Execute SP
-        $pdo = DB::connection()->getPdo();
-        $sql = "
+            Log::info('SP Input JSON', [
+                'pickup_no' => $pickupRequestNo,
+                'office_code' => $officeCode,
+                'input_json' => $inputJson
+            ]);
+
+            // Execute SP
+            $pdo = DB::connection()->getPdo();
+            $sql = "
             SET NOCOUNT ON;
             DECLARE @OutputJson NVARCHAR(MAX);
             EXEC sp_FIT_ExpressPickupAllocation_Add
@@ -526,63 +493,62 @@ public function allocate(Request $request)
             SELECT @OutputJson AS OutputJson;
         ";
 
-        $stmt = $pdo->prepare($sql);
-        $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
-        $stmt->execute();
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        $outputJson = $result['OutputJson'] ?? null;
+            $stmt = $pdo->prepare($sql);
+            $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
+            $stmt->execute();
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+            $outputJson = $result['OutputJson'] ?? null;
 
-        Log::info('SP Output', ['output' => $outputJson]);
+            Log::info('SP Output', ['output' => $outputJson]);
 
-        if (!$outputJson) {
+            if (!$outputJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No response from stored procedure'
+                ], 500);
+            }
+
+            $response = json_decode($outputJson, true);
+
+            if (!is_array($response) || !isset($response['Status'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid SP response format',
+                    'raw' => $outputJson
+                ], 500);
+            }
+
+            $remarks = $response['Remarks'] ?? [];
+            $remarkTexts = array_column($remarks, 'Remark');
+
+            $isSuccess = ($response['Status'] === 'Success') ||
+                in_array(true, array_map(fn($r) => stripos($r, 'sucessfully') !== false, $remarkTexts));
+
+            if ($isSuccess) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Driver allocated successfully',
+                    'remarks' => $remarkTexts
+                ]);
+            }
+
             return response()->json([
                 'success' => false,
-                'message' => 'No response from stored procedure'
-            ], 500);
-        }
-
-        $response = json_decode($outputJson, true);
-
-        if (!is_array($response) || !isset($response['Status'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid SP response format',
-                'raw' => $outputJson
-            ], 500);
-        }
-
-        $remarks = $response['Remarks'] ?? [];
-        $remarkTexts = array_column($remarks, 'Remark');
-
-        $isSuccess = ($response['Status'] === 'Success') ||
-                     in_array(true, array_map(fn($r) => stripos($r, 'sucessfully') !== false, $remarkTexts));
-
-        if ($isSuccess) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Driver allocated successfully',
-                'remarks' => $remarkTexts
+                'message' => 'Failed to allocate driver',
+                'errors' => $remarkTexts
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Allocation Error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Server error: ' . $e->getMessage()
+            ], 500);
         }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to allocate driver',
-            'errors' => $remarkTexts
-        ], 422);
-
-    } catch (\Exception $e) {
-        Log::error('Allocation Error', [
-            'error' => $e->getMessage(),
-            'trace' => $e->getTraceAsString()
-        ]);
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Server error: ' . $e->getMessage()
-        ], 500);
     }
-}
 
     /**
      * Cancel a pickup request
@@ -1012,7 +978,232 @@ public function allocate(Request $request)
             ], 500);
         }
     }
+    /**
+     * Update pickup milestone (arrival/pickup confirmation)
+     */
+    public function updateMilestone(Request $request)
+    {
+        try {
+            // Validate the request
+            $validated = $request->validate([
+                'pickupId' => 'required|uuid',
+                'arrivalTime' => 'nullable|date',
+                'pickupTime' => 'nullable|date',
+                'receivedTime' => 'nullable|date',
+                'pickupRemark' => 'nullable|string|max:200',
+            ]);
 
+            // Get the pickup request details
+            $query = FIT_ExpressPickupRequest::where('Id', $validated['pickupId'])
+                ->where('IsActive', true)
+                ->where('IsDeleted', false);
+
+            // Apply customer filter if user is a customer
+            $customerCode = $this->getCustomerCode();
+            if ($customerCode) {
+                $query->where('CustomerCode', $customerCode);
+            }
+
+            $pickup = $query->first();
+
+            if (!$pickup) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pickup request not found or you do not have permission to update it'
+                ], 404);
+            }
+
+            // Check if pickup is in a valid status for milestone updates
+            $validStatuses = ['Allocated', 'Arrived', 'Picked'];
+            if (!in_array($pickup->Status, $validStatuses)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pickup status does not allow milestone updates. Current status: ' . $pickup->Status
+                ], 400);
+            }
+
+            $user = Auth::user()->name ?? 'System';
+            $officeCode = Session::get('SysCountryCode', 'UPS');
+            $submittedDatetime = now()->format('YmdHis');
+
+            // Prepare the JSON input for the stored procedure
+            $inputData = [
+                'OperationType' => 'PickupMilestoneUpdate',
+                'SubmittedDatetime' => $submittedDatetime,
+                'SubmittedBy' => $user,
+                'Action' => 'Add',
+                'OfficeCode' => $officeCode,
+                'PickupRequestNo' => $pickup->PickupRequestNo,
+            ];
+
+            // Add arrival time if provided (First milestone)
+            if ($request->filled('arrivalTime')) {
+                $arrivalTime = Carbon::parse($request->arrivalTime);
+                $inputData['ArrivalAtLocation'] = $arrivalTime->format('YmdHis');
+            }
+
+            // Add departure/pickup time if provided (Second milestone)
+            if ($request->filled('pickupTime')) {
+                $pickupTime = Carbon::parse($request->pickupTime);
+                $inputData['DepartureFromLocation'] = $pickupTime->format('YmdHis');
+
+                // Pickup remark is required when setting pickup time
+                if ($request->filled('pickupRemark')) {
+                    $inputData['PickupRemark'] = $request->pickupRemark;
+                }
+            }
+
+            // Add received at hub time if provided (Third milestone)
+            if ($request->filled('receivedTime')) {
+                $receivedTime = Carbon::parse($request->receivedTime);
+                $inputData['ReceivedAtHub'] = $receivedTime->format('YmdHis');
+            }
+
+            // Convert to JSON string
+            $inputJson = json_encode($inputData, JSON_UNESCAPED_SLASHES);
+
+            // ============================================================
+            // COMPREHENSIVE LOGGING FOR SSMS TESTING
+            // ============================================================
+            Log::info('=== MILESTONE UPDATE - FULL DETAILS ===');
+            Log::info('Request Data:', [
+                'pickup_id' => $validated['pickupId'],
+                'arrival_time_raw' => $request->arrivalTime ?? 'NULL',
+                'pickup_time_raw' => $request->pickupTime ?? 'NULL',
+                'received_time_raw' => $request->receivedTime ?? 'NULL',
+                'pickup_remark' => $request->pickupRemark ?? 'NULL'
+            ]);
+
+            Log::info('Pickup Details:', [
+                'pickup_no' => $pickup->PickupRequestNo,
+                'current_status' => $pickup->Status,
+                'office_code' => $officeCode,
+                'customer_code' => $pickup->CustomerCode ?? 'NULL'
+            ]);
+
+            Log::info('User Info:', [
+                'user' => $user,
+                'submitted_datetime' => $submittedDatetime
+            ]);
+
+            // LOG THE EXACT JSON FOR SSMS TESTING
+            Log::info('JSON Input (Raw):', ['json' => $inputJson]);
+
+            // LOG FORMATTED JSON FOR EASY COPY-PASTE TO SSMS
+            Log::info('JSON Input (Formatted for SSMS):');
+            Log::info('DECLARE @InputJson VARCHAR(MAX) = \'' . str_replace("'", "''", $inputJson) . '\'');
+            Log::info('DECLARE @OutputJson VARCHAR(MAX)');
+            Log::info('EXEC sp_FIT_ExpressPickupRequest @InputJson = @InputJson, @OutputJson = @OutputJson OUTPUT');
+            Log::info('SELECT @OutputJson AS OutputJson');
+
+            // LOG ARRAY STRUCTURE
+            Log::info('Input Data Array:', $inputData);
+
+            Log::info('===========================================');
+
+            // Execute stored procedure
+            $pdo = DB::connection()->getPdo();
+            $sql = "
+            SET NOCOUNT ON;
+            DECLARE @OutputJson VARCHAR(MAX);
+            EXEC sp_FIT_ExpressPickupRequest @InputJson = :inputJson, @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+        ";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->bindParam(':inputJson', $inputJson, \PDO::PARAM_STR);
+            $stmt->execute();
+
+            $result = $stmt->fetch(\PDO::FETCH_ASSOC);
+            $outputJson = $result['OutputJson'] ?? null;
+
+            // LOG THE SP OUTPUT
+            Log::info('SP Output (Raw):', ['output' => $outputJson]);
+
+            if ($outputJson) {
+                $outputDecoded = json_decode($outputJson, true);
+                Log::info('SP Output (Decoded):', $outputDecoded ?? ['error' => 'Failed to decode JSON']);
+            }
+
+            // Handle output
+            if ($outputJson === null) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Milestone updated successfully'
+                ]);
+            }
+
+            $response = json_decode($outputJson, true);
+
+            if (!is_array($response) || !isset($response['Status'])) {
+                Log::error('Invalid SP Output JSON', ['output' => $outputJson]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid response from stored procedure'
+                ], 500);
+            }
+
+            $isSuccess = false;
+            $remarks = [];
+
+            if (isset($response['Status']) && $response['Status'] === 'Success') {
+                $isSuccess = true;
+            }
+
+            if (isset($response['Remarks']) && is_array($response['Remarks'])) {
+                foreach ($response['Remarks'] as $r) {
+                    if (isset($r['Remark'])) {
+                        $remark = trim($r['Remark']);
+                        $remarks[] = $remark;
+                        // Check for success indicators in remarks
+                        if (
+                            stripos($remark, 'sucessfully') !== false ||
+                            stripos($remark, 'successfully') !== false ||
+                            stripos($remark, 'updated') !== false
+                        ) {
+                            $isSuccess = true;
+                        }
+                    }
+                }
+            }
+
+            if ($isSuccess) {
+                Log::info('Milestone Update SUCCESS', ['remarks' => $remarks]);
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Milestone updated successfully',
+                    'remarks' => $remarks
+                ]);
+            }
+
+            Log::warning('Milestone Update FAILED', ['errors' => $remarks]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update milestone',
+                'errors' => $remarks
+            ], 422);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::error('Validation Error:', ['errors' => $e->errors()]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Exception in Milestone Update:', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'pickup_id' => $request->pickupId ?? 'unknown'
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating milestone: ' . $e->getMessage()
+            ], 500);
+        }
+    }
     /**
      * Debug endpoint to check session values
      */

@@ -729,3 +729,470 @@
         font-size: 0.85rem;
     }
 }
+/* -------------------------------------------------
+   Milestone Modal – Complete Responsive Styles (3 Stages)
+   ------------------------------------------------- */
+
+.milestone-card {
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 15px;           /* Reduced to 15px to fit 3 cards better */
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.milestone-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.milestone-card.active {
+    border-color: #17a2b8;
+    box-shadow: 0 0 15px rgba(23, 162, 184, 0.3);
+}
+
+.milestone-card.completed {
+    border-color: #28a745;
+    background-color: #f0f9f4;
+}
+
+.milestone-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 10px 15px;              /* Reduced padding for 3 cards */
+    display: flex;
+    align-items: center;
+    border-bottom: none;
+}
+
+.milestone-card.completed .milestone-header {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.milestone-card.active .milestone-header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.milestone-number {
+    background: rgba(255, 255, 255, 0.3);
+    width: 32px;                     /* Slightly smaller for 3 cards */
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 16px;                 /* Slightly smaller font */
+    margin-right: 10px;
+    transition: all 0.3s ease;
+}
+
+.milestone-card.completed .milestone-number {
+    background: rgba(255, 255, 255, 0.9);
+    color: #11998e;
+}
+
+.milestone-title {
+    margin: 0;
+    font-size: 15px;                 /* Slightly smaller for 3 cards */
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.milestone-body {
+    padding: 15px;                   /* Reduced padding for 3 cards */
+    background: #f8f9fa;
+}
+
+.milestone-card.completed .milestone-body {
+    background: #f0f9f4;
+}
+
+/* Custom Control Styling */
+.custom-control-label {
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+    padding-left: 0.5rem;
+}
+
+.custom-control-input:disabled ~ .custom-control-label {
+    color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.custom-control-input:checked ~ .custom-control-label {
+    font-weight: 600;
+}
+
+/* Form Controls */
+#arrivalDetails,
+#pickupDetails,
+#hubDetails {
+    animation: slideDown 0.3s ease-out;
+    margin-top: 12px;                /* Slightly reduced spacing */
+    padding: 12px;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-control-sm {
+    border-radius: 4px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control-sm:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.form-group {
+    margin-bottom: 0.75rem;          /* Reduced margin for 3 cards */
+}
+
+/* Character Counter */
+#remarkCount {
+    font-weight: bold;
+    color: #17a2b8;
+    transition: color 0.3s ease;
+}
+
+.form-text.text-muted {
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+}
+
+/* Progress Tracker */
+.progress-tracker {
+    margin-top: 15px;                /* Reduced from 20px */
+}
+
+.progress-tracker .progress {
+    height: 25px;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 12px;
+    background-color: #e9ecef;
+    overflow: visible;
+}
+
+.progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    transition: width 0.6s ease;
+}
+
+.progress-bar strong {
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Info Alert Card */
+.alert-info {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 15px;             /* Reduced spacing */
+}
+
+.alert-info strong {
+    color: #0d47a1;
+}
+
+.alert-info .badge {
+    padding: 0.35em 0.65em;
+    font-size: 0.9rem;
+}
+
+/* -------------------------------------------------
+   Modal Scrollable Body – Responsive Height Fix
+   ------------------------------------------------- */
+
+#milestoneModal .modal-dialog {
+    max-width: 800px;
+    margin: 1.75rem auto;
+}
+
+#milestoneModal .modal-content {
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    border: none;
+}
+
+#milestoneModal .modal-header {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom: none;
+    padding: 1rem 1.5rem;
+}
+
+#milestoneModal .modal-header .modal-title {
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+#milestoneModal .modal-header .close {
+    text-shadow: none;
+    opacity: 1;
+    transition: transform 0.2s ease;
+}
+
+#milestoneModal .modal-header .close:hover {
+    transform: scale(1.1);
+}
+
+#milestoneModal .modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 1.25rem;                /* Slightly reduced for 3 cards */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Custom scrollbar for webkit browsers */
+#milestoneModal .modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+#milestoneModal .modal-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#milestoneModal .modal-body::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+#milestoneModal .modal-body::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Medium screens (768px – 991px): tighter height to prevent overflow */
+@media (min-width: 768px) and (max-width: 991px) {
+    #milestoneModal .modal-body {
+        max-height: 65vh;            /* More room needed for 3 cards */
+    }
+
+    .milestone-body {
+        padding: 12px;
+    }
+
+    .milestone-card {
+        margin-bottom: 12px;
+    }
+}
+
+/* Small screens (below 768px) */
+@media (max-width: 767px) {
+    #milestoneModal .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+
+    #milestoneModal .modal-body {
+        max-height: 70vh;            /* More height for 3 cards on mobile */
+        padding: 1rem;
+    }
+
+    .milestone-body {
+        padding: 12px;
+    }
+
+    .milestone-header {
+        padding: 8px 12px;
+    }
+
+    .milestone-number {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+        margin-right: 8px;
+    }
+
+    .milestone-title {
+        font-size: 13px;
+    }
+
+    .alert-info .row > div {
+        margin-bottom: 0.5rem;
+    }
+
+    .milestone-card {
+        margin-bottom: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Extra small screens (below 576px) */
+@media (max-width: 575px) {
+    #milestoneModal .modal-body {
+        max-height: 75vh;            /* Even more height on very small screens */
+        padding: 0.75rem;
+    }
+
+    .milestone-card {
+        margin-bottom: 8px;
+    }
+
+    .milestone-body {
+        padding: 10px;
+    }
+
+    #arrivalDetails,
+    #pickupDetails,
+    #hubDetails {
+        padding: 10px;
+        margin-top: 10px;
+    }
+}
+
+/* Footer styling */
+#milestoneModal .modal-footer {
+    padding: 12px 20px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+#milestoneModal .modal-footer .btn {
+    min-width: 120px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+#milestoneModal .modal-footer .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+#milestoneModal .modal-footer .btn-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    border: none;
+}
+
+#milestoneModal .modal-footer .btn-info:hover {
+    background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+}
+
+#milestoneModal .modal-footer .btn-info:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Loading state animation */
+.btn .fa-spinner {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Badge styling in info card */
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+/* Required field indicator */
+.text-danger {
+    font-weight: bold;
+}
+
+/* Textarea counter warning colors */
+#remarkCount.warning {
+    color: #ffc107;
+}
+
+#remarkCount.danger {
+    color: #dc3545;
+}
+
+/* Focus states for better accessibility */
+.custom-control-input:focus ~ .custom-control-label::before {
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* Smooth transitions for card state changes */
+.milestone-card,
+.milestone-header,
+.milestone-number,
+.milestone-body {
+    transition: all 0.3s ease-in-out;
+}
+
+/* Print styles - hide modal backdrop */
+@media print {
+    #milestoneModal,
+    .modal-backdrop {
+        display: none !important;
+    }
+}
+
+/* Badge color variations for different statuses */
+.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+/* Ensure third milestone card styling */
+#hubMilestone {
+    /* Inherits all milestone-card styles */
+}
+
+#hubMilestone.completed .milestone-header {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+#hubMilestone.active .milestone-header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+/* Compact mode for very tall modals */
+@media (min-height: 900px) {
+    #milestoneModal .modal-body {
+        max-height: 75vh;            /* More room on tall screens */
+    }
+}
+
+@media (max-height: 700px) {
+    #milestoneModal .modal-body {
+        max-height: 55vh;            /* Less room on short screens */
+    }
+
+    .milestone-card {
+        margin-bottom: 10px;
+    }
+
+    .milestone-body {
+        padding: 10px;
+    }
+
+    .alert-info {
+        margin-bottom: 10px;
+    }
+}
