@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
 
 
+
 class DataTablesController extends Controller
 {
     public function __construct()
@@ -149,7 +150,7 @@ class DataTablesController extends Controller
                 }
 
                 $text = $row->Status;
-                
+
 
 
                 if ($user->can('process-shipment') && $row->ProcessingStatus == 'PendingSubmission') {

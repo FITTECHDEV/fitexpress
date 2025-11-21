@@ -1,0 +1,452 @@
+/* ========================================
+   TCRA Dashboard Custom Styles
+   ======================================== */
+
+/* Pickup Dashboard Style Cards */
+.order-card {
+    color: #fff;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.order-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+}
+
+.order-card .card-block {
+    padding: 20px;
+}
+
+.order-card h6 {
+    font-size: 14px;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.order-card h2 {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.order-card h2 i {
+    font-size: 40px;
+    opacity: 0.5;
+}
+
+.order-card p {
+    font-size: 12px;
+    margin: 5px 0 0 0;
+    opacity: 0.9;
+}
+
+/* Card Colors - Matching sequence */
+.bg-pending {
+    background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+}
+
+.bg-failed {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+}
+
+.bg-submitted {
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+}
+
+.bg-total {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+}
+
+.f-left {
+    float: left;
+}
+
+.m-b-20 {
+    margin-bottom: 20px;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.m-b-0 {
+    margin-bottom: 0;
+}
+
+/* Page Title */
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0;
+}
+
+.page-title i {
+    color: #667eea;
+    margin-right: 10px;
+}
+
+/* DataTable Styling */
+#tcraTable {
+    width: 100% !important;
+}
+
+#tcraTable thead th {
+    background-color: #0d47a1 !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    padding: 12px !important;
+    text-transform: uppercase !important;
+    font-size: 0.85rem !important;
+    white-space: nowrap !important;
+    border: none !important;
+    letter-spacing: 0.5px;
+}
+
+#tcraTable tbody td {
+    vertical-align: middle;
+    padding: 12px 10px;
+    border-bottom: 1px solid #dee2e6;
+    font-size: 0.875rem;
+}
+
+#tcraTable tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+#tcraTable tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Make sure DataTables controls are styled */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_processing,
+.dataTables_wrapper .dataTables_paginate {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    border: 1px solid #d1d8e0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    margin-left: 8px;
+}
+
+.dataTables_wrapper .dataTables_length select {
+    border: 1px solid #d1d8e0;
+    border-radius: 6px;
+    padding: 4px 8px;
+    margin: 0 8px;
+}
+
+/* AWB Column */
+.awb-main {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+/* Shipment Type Badge - Light Colors */
+.badge-success-light {
+    background-color: #d4edda !important;
+    color: #155724 !important;
+    border: 1px solid #c3e6cb;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-danger-light {
+    background-color: #f8d7da !important;
+    color: #721c24 !important;
+    border: 1px solid #f5c6cb;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* TCRA Status Badges */
+.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-success {
+    background-color: #28a745;
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-danger {
+    background-color: #dc3545;
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+}
+
+/* Action Icons */
+.tcra-action-icons {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.btn-icon:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-icon i {
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Response Remark in Table */
+.remark-text {
+    display: inline-block;
+    padding: 4px 8px;
+    background: #fff3cd;
+    border-left: 3px solid #ffc107;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    max-width: 250px;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+/* Receipt Number */
+.text-success {
+    color: #28a745 !important;
+    font-weight: 600;
+}
+
+/* Weight Column */
+.weight-column strong {
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+/* Modal Styles */
+.modal-header {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-header .modal-title {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-header.bg-info {
+    background-color: #17a2b8 !important;
+}
+
+/* Response Details */
+.response-details .row {
+    margin-bottom: 15px;
+}
+
+.response-details strong {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.response-details .badge-lg {
+    font-size: 1rem;
+    padding: 8px 16px;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 8px;
+    border: none;
+    margin-bottom: 20px;
+}
+
+.alert i {
+    margin-right: 8px;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+/* Pagination Styling */
+.pagination {
+    margin-top: 20px;
+}
+
+.pagination .page-link {
+    color: #0d47a1;
+    border-radius: 6px;
+    margin: 0 2px;
+    border: 1px solid #dee2e6;
+    padding: 8px 12px;
+}
+
+.pagination .page-link:hover {
+    background-color: #0d47a1;
+    color: white;
+    border-color: #0d47a1;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #0d47a1;
+    border-color: #0d47a1;
+}
+
+/* Loading Animation */
+.mdi-spin {
+    animation: mdi-spin 1s infinite linear;
+}
+
+@keyframes mdi-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Table Responsive Container */
+.table-responsive {
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    background: white;
+    padding: 20px;
+}
+
+/* Empty table message */
+.dataTables_empty {
+    padding: 40px !important;
+    text-align: center;
+    color: #6c757d;
+    font-size: 1rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .order-card {
+        margin-bottom: 10px;
+    }
+
+    .order-card .card-block {
+        padding: 15px;
+    }
+
+    .order-card h2 {
+        font-size: 24px;
+    }
+
+    .order-card h2 i {
+        font-size: 30px;
+    }
+
+    #tcraTable thead th {
+        font-size: 0.75rem !important;
+        padding: 8px !important;
+    }
+
+    #tcraTable tbody td {
+        font-size: 0.75rem;
+        padding: 8px;
+    }
+
+    .tcra-action-icons {
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .btn-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .btn-icon i {
+        font-size: 14px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .order-card,
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_paginate {
+        display: none;
+    }
+
+    #tcraTable {
+        width: 100% !important;
+    }
+
+    #tcraTable thead th {
+        background-color: #0d47a1 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+    }
+}

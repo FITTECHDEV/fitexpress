@@ -39,19 +39,26 @@ class PickupController extends Controller
             return $query;
         };
 
-        $stats = (object) [
-            'requests' => $baseQuery()->where('Status', 'Request')->count(),
-            'pending_pickup' => $baseQuery()->where('Status', 'Pending Pickup')->count(),
-            'allocated' => $baseQuery()->where('Status', 'Allocated')->count(),
-            'picked' => $baseQuery()->where('Status', 'Picked')->count(), // ✅ This will now count correctly
-            'delivered' => $baseQuery()->whereIn('Status', ['Received At Hub', 'Delivered'])->count(), // ✅ Fixed to include both
-            'cancelled' => $baseQuery()->where('Status', 'Cancelled')->count(),
-            'overdue' => $baseQuery()
-                ->whereNotIn('Status', ['Picked', 'Delivered', 'Cancelled', 'Received At Hub']) // ✅ Added 'Received At Hub' to exclusion
-                ->whereRaw("RequestedPickupDate < DATEADD(HOUR, 3, GETDATE())")
-                ->count(),
-            'total' => $baseQuery()->count(),
-        ];
+       $stats = (object) [
+        'requests' => $baseQuery()->where('Status', 'Request')->count(),
+        'pending_pickup' => $baseQuery()->where('Status', 'Pending Pickup')->count(),
+        'allocated' => $baseQuery()->where('Status', 'Allocated')->count(),
+
+        // ➕ NEW: Add the 'arrived' status count
+        'arrived' => $baseQuery()->where('Status', 'Arrived')->count(),
+
+        'picked' => $baseQuery()->where('Status', 'Picked')->count(),
+        'delivered' => $baseQuery()->whereIn('Status', ['Received At Hub', 'Delivered'])->count(),
+        'cancelled' => $baseQuery()->where('Status', 'Cancelled')->count(),
+
+        'overdue' => $baseQuery()
+            // 📝 UPDATED: Added 'Arrived' to the list of statuses to exclude
+            ->whereNotIn('Status', ['Arrived', 'Picked', 'Delivered', 'Cancelled', 'Received At Hub'])
+            ->whereRaw("RequestedPickupDate < DATEADD(HOUR, 3, GETDATE())")
+            ->count(),
+
+        'total' => $baseQuery()->count(),
+    ];
 
         // Determine if user is admin
         $isAdmin = false;
@@ -90,6 +97,9 @@ class PickupController extends Controller
                     break;
                 case 'allocated':
                     $query->where('Status', 'Allocated');
+                    break;
+                case 'arrived':
+                    $query->where('Status', 'Arrived');
                     break;
                 case 'picked':
                     $query->where('Status', 'Picked'); // ✅ This will now work
@@ -187,6 +197,7 @@ class PickupController extends Controller
             ], 500);
         }
     }
+
     //----------------
     /**
      * Store a new pickup request using stored procedure

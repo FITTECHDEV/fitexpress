@@ -2520,3 +2520,13 @@ Route::post('/pickups/milestone', [PickupController::class, 'updateMilestone'])-
     // Wildcard route LAST (catches everything else)
     Route::get('/pickups/{id}', [PickupController::class, 'show'])->name('pickups.show');
 });
+
+Route::prefix('tcra')->middleware(['auth'])->group(function () {
+    Route::get('/', [App\Http\Controllers\TcraController::class, 'index'])->name('tcra.index');
+    Route::post('/submit/{shipmentId}', [App\Http\Controllers\TcraController::class, 'submit'])->name('tcra.submit');
+    Route::get('/view-json/{shipmentId}', [App\Http\Controllers\TcraController::class, 'viewJson'])->name('tcra.viewJson');
+    Route::get('/view-response/{shipmentId}', [App\Http\Controllers\TcraController::class, 'viewResponse'])->name('tcra.viewResponse');
+});
+Route::get('/tcra/get/{filter?}', [App\Http\Controllers\TcraController::class, 'getFiltered'])
+    ->name('tcra.getFiltered')
+    ->middleware(['auth']);

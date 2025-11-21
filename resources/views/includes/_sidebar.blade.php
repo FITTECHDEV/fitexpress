@@ -50,20 +50,22 @@
             </li>
         @endcan
 
-        {{-- @can('add-fit-express-user')
-            <li class="nav-item {{ \request()->is('pickups') ? 'active' : '' }}">
-                <a class="nav-link active" href="{{ route('pickups.index') }}">
-                    <i class="mdi mdi-truck-delivery" style="font-size: 18px;"></i>
-                    <span class="menu-title">Pick Up</span>
-                </a>
-            </li>
-        @endcan --}}
+
 
         @can('view-rate-calculator')
             <li class="nav-item {{ \request()->is('pickups/dashboard') ? 'active' : '' }}">
                 <a class="nav-link active" href="{{ route('pickups.dashboard') }}">
                     <i class="mdi mdi-truck-delivery" style="font-size: 18px;"></i>
                     <span class="menu-title">Pickup Request</span>
+                </a>
+            </li>
+        @endcan
+
+        @can('view-rate-calculator')
+            <li class="nav-item {{ \request()->is('tcra*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('tcra.index') }}">
+                    <i class="mdi mdi-file-document-outline menu-icon"></i>
+                    <span class="menu-title">TCRA</span>
                 </a>
             </li>
         @endcan
