@@ -9,6 +9,7 @@ use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ProcessingController;
 use App\Http\Controllers\RateController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PickupController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -52,6 +53,7 @@ use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Yajra\DataTables\Facades\DataTables;
+
 
 Route::get('/track', function () {
     return view('wordpress');
@@ -301,7 +303,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/getFSCRates/{filter}/{variant}', [RateController::class, 'getFSCRates'])->name('getFSCRates');
     Route::post('rate/{rateID}', [RateController::class, 'getRate'])->name('rates.getRate'); // load rates view
     Route::get('rate/get-model-data', [RateController::class, 'modelData'])->name('rates.modelData');
-    Route::post('rate', [RateController::class, 'store'])->name('rates.store');
+    Route::post('rates/store', [RateController::class, 'store'])->name('rates.store');
     Route::post('get-min-date', [RateController::class, 'getMinDate'])->name('rates.getMinDate');
 
     Route::resource('settings', SettingsController::class);
@@ -2487,3 +2489,36 @@ Route::group(['prefix' => 'aramex-test', 'middleware' => ['web']], function () {
 });
 Route::post('/validate-receiver-account', [ShipmentController::class, 'ajaxValidateReceiverAccount'])->name('shipment.validateReceiverAccount');
 Route::post('/shipments/datatable', [ShipmentController::class, 'datatable'])->name('shipments.datatable');
+
+
+
+
+
+
+
+Route::get('/pickups', [PickupController::class, 'index'])->name('pickups.index');
+Route::get('/pickups/dashboard', [PickupController::class, 'dashboard'])->name('pickups.dashboard');
+
+Route::middleware(['auth'])->group(function () {
+    // Specific routes FIRST (most specific to least specific)
+    Route::get('/pickups/get/{filter?}', [PickupController::class, 'getPickups'])->name('pickups.get');
+    Route::get('/pickups/drivers', [PickupController::class, 'getDrivers'])->name('pickups.drivers');
+    Route::get('/pickups/get-user-client-code', [PickupController::class, 'getUserClientCode'])->name('pickups.getUserClientCode'); // MOVED HERE
+
+    // API routes
+    Route::get('/api/shippers', [PickupController::class, 'getShippers'])->name('shippers.get');
+    Route::get('/api/shippers/{code}', [PickupController::class, 'getShipperDetails'])->name('shippers.details');
+
+    // Debug route - REMOVE AFTER TESTING
+    Route::get('/api/debug-session', [PickupController::class, 'debugSession'])->name('debug.session');
+
+    // POST routes
+    Route::post('/pickups/store', [PickupController::class, 'store'])->name('pickups.store');
+  Route::post('/pickups/allocate', [PickupController::class, 'allocate'])->name('pickups.allocate');
+Route::post('/pickups/cancel', [PickupController::class, 'cancel'])->name('pickups.cancel');
+// Milestone update route
+Route::post('/pickups/milestone', [PickupController::class, 'updateMilestone'])->name('pickups.milestone');
+
+    // Wildcard route LAST (catches everything else)
+    Route::get('/pickups/{id}', [PickupController::class, 'show'])->name('pickups.show');
+});

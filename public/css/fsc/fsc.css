@@ -1,0 +1,254 @@
+/* Defining custom styles for the FSC dashboard */
+.container-fluid {
+    padding: 20px;
+    background-color: #f5f7fa;
+    margin-top: 20px;
+}
+
+/* Styling for the card components */
+.order-card {
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.order-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.card-block {
+    padding: 20px;
+    color: #fff;
+}
+
+.card-block h6 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+}
+
+.card-block h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.card-block h2 i {
+    font-size: 2rem;
+    margin-right: 10px;
+}
+
+/* Specific background colors for cards with more vibrant gradients */
+.bg-c-blue {
+    background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 70%);
+}
+
+.bg-c-green {
+    background: linear-gradient(135deg, #22c55e 0%, #14532d 70%);
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #78350f 100%);
+}
+
+.bg-inactive-revenue {
+    background: linear-gradient(135deg, #64748b 0%, #a7c1e6 70%); /* slate-blue/gray tone */
+}
+
+.bg-inactive-cost {
+    background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%); /* teal distinct from green */
+}
+
+
+/* Table styling */
+/* Table styling */
+.table-responsive {
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.table {
+    background-color: #fff;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table th {
+    background-color: #0d47a1;
+    color: #fff;
+    font-weight: 700;
+    padding: 16px;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    border-bottom: 2px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+}
+
+.table th:last-child {
+    border-right: none;
+}
+
+.table td {
+    padding: 14px;
+    vertical-align: middle;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-bottom: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.table td:last-child {
+    border-right: none;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #146aa8;
+    transform: scale(1.01);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal styling */
+.modal-content {
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    background-color: #0d47a1;
+    /* Vibrant dark blue */
+    color: #fff;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.form-control-sm {
+    font-size: 0.85rem;
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-control-sm:focus {
+    border-color: #1e88e5;
+    /* Vibrant blue */
+    box-shadow: 0 0 5px rgba(30, 136, 229, 0.5);
+}
+
+.form-control-sm.is-invalid {
+    border-color: #d81b60;
+    /* Vibrant red for invalid */
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #212121;
+}
+
+.btn-sm {
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border-radius: 5px;
+}
+
+.btn-primary {
+    background-color: #1e88e5;
+    /* Vibrant blue */
+    border-color: #1e88e5;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #1565c0;
+    /* Darker vibrant blue */
+    border-color: #1565c0;
+}
+
+.btn-secondary {
+    background-color: #546e7a;
+    border-color: #546e7a;
+}
+
+.btn-secondary:hover {
+    background-color: #455a64;
+    border-color: #455a64;
+}
+
+/* DataTables specific styling */
+#ratesTable_filter input {
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+#ratesTable_wrapper {
+    margin-top: 20px;
+}
+
+#newRateButton {
+    margin-left: 10px;
+    background-color: #1e88e5;
+    /* Vibrant blue */
+    border-color: #1e88e5;
+}
+
+#newRateButton:hover {
+    background-color: #1565c0;
+    /* Darker vibrant blue */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .order-card {
+        margin-bottom: 15px;
+    }
+
+    .card-block h2 {
+        font-size: 1.5rem;
+    }
+
+    .modal-dialog {
+        max-width: 95%;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding: 10px;
+    }
+
+    .card-block h6 {
+        font-size: 0.9rem;
+    }
+
+    .card-block h2 {
+        font-size: 1.3rem;
+    }
+
+    .table th,
+    .table td {
+        font-size: 0.8rem;
+        padding: 8px;
+    }
+}

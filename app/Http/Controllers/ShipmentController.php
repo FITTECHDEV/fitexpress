@@ -931,75 +931,183 @@ class ShipmentController extends Controller
     // }
 
 
-  public function getFITExpressRate($data = [], $calc = false)
-    {
-        $user = Auth::user();
-        // dd(request());
-        if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
-            $params = [
-                'ClientCode' => \request()->ClientCode,
-                'OriginCountry' => \request()->OriginCountry,
-                'DestCountryCode' => \request()->DestCountryCode,
-                'ServiceType' => \request()->ServiceType,
-                'WeightinKG' => \request()->WeightinKG,
-                'DeclaredValue' => \request()->InsuranceRequired ? \request()->DeclaredValue : 0,
-                'DeclaredValueCurr' => \request()->DeclaredValueCurr,
-                'ChargeType' => \request()->ChargeType,
-                'FreightType' => \request()->FreightType,
-                'OfficeID' => $user->OfficeID,
-                'PackageType' => \request()->PackageType
-            ];
-        } else {
-            $params = [
-                'ClientCode' => $data['ClientCode'],
-                'OriginCountry' => $data['OriginCountry'],
-                'DestCountryCode' => $data['DestCountryCode'],
-                'ServiceType' => $data['ServiceType'],
-                'WeightinKG' => $data['WeightinKG'],
-                'DeclaredValue' => $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0,
-                'DeclaredValueCurr' => $data['DeclaredValueCurr'],
-                'ChargeType' => $data['ChargeType'],
-                'FreightType' => $data['FreightType'],
-                'OfficeID' => $user->OfficeID,
-                'PackageType' => $data['PackageType']
-            ];
-        }
-             // Override OfficeID based on OriginCountry
-        $officeMap = [
-            'KE' => '3392D0A1-6882-4060-8F3E-AB4400A46C57',
-            'TZ' => 'C74E2E59-0579-466B-85CF-AF9B00A0A707',
-            // Add other countries and OfficeIDs as needed
+//   public function getFITExpressRate($data = [], $calc = false)
+//     {
+//         $user = Auth::user();
+//         // dd(request());
+//         if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
+//             $params = [
+//                 'ClientCode' => \request()->ClientCode,
+//                 'OriginCountry' => \request()->OriginCountry,
+//                 'DestCountryCode' => \request()->DestCountryCode,
+//                 'ServiceType' => \request()->ServiceType,
+//                 'WeightinKG' => \request()->WeightinKG,
+//                 'DeclaredValue' => \request()->InsuranceRequired ? \request()->DeclaredValue : 0,
+//                 'DeclaredValueCurr' => \request()->DeclaredValueCurr,
+//                 'ChargeType' => \request()->ChargeType,
+//                 'FreightType' => \request()->FreightType,
+//                 'OfficeID' => $user->OfficeID,
+//                 'PackageType' => \request()->PackageType
+//             ];
+//         } else {
+//             $params = [
+//                 'ClientCode' => $data['ClientCode'],
+//                 'OriginCountry' => $data['OriginCountry'],
+//                 'DestCountryCode' => $data['DestCountryCode'],
+//                 'ServiceType' => $data['ServiceType'],
+//                 'WeightinKG' => $data['WeightinKG'],
+//                 'DeclaredValue' => $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0,
+//                 'DeclaredValueCurr' => $data['DeclaredValueCurr'],
+//                 'ChargeType' => $data['ChargeType'],
+//                 'FreightType' => $data['FreightType'],
+//                 'OfficeID' => $user->OfficeID,
+//                 'PackageType' => $data['PackageType']
+//             ];
+//         }
+//              // Override OfficeID based on OriginCountry
+//         $officeMap = [
+//             'KE' => '3392D0A1-6882-4060-8F3E-AB4400A46C57',
+//             'TZ' => 'C74E2E59-0579-466B-85CF-AF9B00A0A707',
+//             // Add other countries and OfficeIDs as needed
+//         ];
+
+//         $params['OfficeID'] = $officeMap[$params['OriginCountry']] ?? $user->OfficeID;
+//         // Prepare the SQL query with parameter binding
+//         $sql = "
+//         SET NOCOUNT ON;
+//         EXEC [dbo].[Get_ServiceProviderRates]
+//             @ClientCode = :ClientCode,
+//             @OriginCountry = :OriginCountry,
+//             @DestCountryCode = :DestCountryCode,
+//             @ServiceType = :ServiceType,
+//             @WeightinKG = :WeightinKG,
+//             @DeclaredValue = :DeclaredValue,
+//             @DeclaredValueCurr = :DeclaredValueCurr,
+//             @ChargeType = :ChargeType,
+//             @FreightType = :FreightType,
+//             @OfficeID = :OfficeID,
+//             @PackageType = :PackageType;
+//         ";
+
+//         try {
+//             // Execute the SQL query with parameter binding
+//             $response = DB::select($sql, $params);
+
+//             return response()->json($response);
+//         } catch (\Exception $e) {
+//             // Handle exceptions (e.g., log error, return error response)
+//             return response()->json(['error' => $e->getMessage()], 500);
+//         }
+//     }
+
+public function getFITExpressRate($data = [], $calc = false)
+{
+    $user = Auth::user();
+
+    // Log everything being received
+    Log::info('=== FIT Express Rate Called ===', [
+        'method' => \request()->method(),
+        'is_ajax' => \request()->ajax(),
+        'calc' => $calc,
+        'request_all' => \request()->all(),
+        'data_array' => $data,
+        'user_office_id' => $user->OfficeID
+    ]);
+
+    if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
+        $params = [
+            'ClientCode' => \request()->ClientCode,
+            'OriginCountry' => \request()->OriginCountry,
+            'DestCountryCode' => \request()->DestCountryCode,
+            'ServiceType' => \request()->ServiceType,
+            'WeightinKG' => \request()->WeightinKG,
+            'DeclaredValue' => \request()->InsuranceRequired ? \request()->DeclaredValue : 0,
+            'DeclaredValueCurr' => \request()->DeclaredValueCurr,
+            'ChargeType' => \request()->ChargeType,
+            'FreightType' => \request()->FreightType,
+            'OfficeID' => $user->OfficeID,
+            'PackageType' => \request()->PackageType
         ];
-
-        $params['OfficeID'] = $officeMap[$params['OriginCountry']] ?? $user->OfficeID;
-        // Prepare the SQL query with parameter binding
-        $sql = "
-        SET NOCOUNT ON;
-        EXEC [dbo].[Get_ServiceProviderRates]
-            @ClientCode = :ClientCode,
-            @OriginCountry = :OriginCountry,
-            @DestCountryCode = :DestCountryCode,
-            @ServiceType = :ServiceType,
-            @WeightinKG = :WeightinKG,
-            @DeclaredValue = :DeclaredValue,
-            @DeclaredValueCurr = :DeclaredValueCurr,
-            @ChargeType = :ChargeType,
-            @FreightType = :FreightType,
-            @OfficeID = :OfficeID,
-            @PackageType = :PackageType;
-        ";
-
-        try {
-            // Execute the SQL query with parameter binding
-            $response = DB::select($sql, $params);
-
-            return response()->json($response);
-        } catch (\Exception $e) {
-            // Handle exceptions (e.g., log error, return error response)
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+    } else {
+        $params = [
+            'ClientCode' => $data['ClientCode'],
+            'OriginCountry' => $data['OriginCountry'],
+            'DestCountryCode' => $data['DestCountryCode'],
+            'ServiceType' => $data['ServiceType'],
+            'WeightinKG' => $data['WeightinKG'],
+            'DeclaredValue' => $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0,
+            'DeclaredValueCurr' => $data['DeclaredValueCurr'],
+            'ChargeType' => $data['ChargeType'],
+            'FreightType' => $data['FreightType'],
+            'OfficeID' => $user->OfficeID,
+            'PackageType' => $data['PackageType']
+        ];
     }
 
+    // Override OfficeID based on OriginCountry
+    $officeMap = [
+        'KE' => '3392D0A1-6882-4060-8F3E-AB4400A46C57',
+        'TZ' => 'C74E2E59-0579-466B-85CF-AF9B00A0A707',
+        // Add other countries and OfficeIDs as needed
+    ];
+
+    $params['OfficeID'] = $officeMap[$params['OriginCountry']] ?? $user->OfficeID;
+
+    // Log final params
+    Log::info('Final params before execution', $params);
+
+    // Use positional parameters instead of named parameters
+    $sql = "
+    SET NOCOUNT ON;
+    EXEC [dbo].[Get_ServiceProviderRates]
+        @ClientCode = ?,
+        @OriginCountry = ?,
+        @DestCountryCode = ?,
+        @ServiceType = ?,
+        @WeightinKG = ?,
+        @DeclaredValue = ?,
+        @DeclaredValueCurr = ?,
+        @ChargeType = ?,
+        @FreightType = ?,
+        @OfficeID = ?,
+        @PackageType = ?;
+    ";
+
+    try {
+        // Execute the SQL query with positional parameter binding
+        $response = DB::select($sql, [
+            $params['ClientCode'],           // 1
+            $params['OriginCountry'],        // 2
+            $params['DestCountryCode'],      // 3
+            $params['ServiceType'],          // 4
+            $params['WeightinKG'],           // 5
+            $params['DeclaredValue'],        // 6
+            $params['DeclaredValueCurr'],    // 7
+            $params['ChargeType'],           // 8
+            $params['FreightType'],          // 9
+            $params['OfficeID'],             // 10
+            $params['PackageType']           // 11
+        ]);
+
+        Log::info('Get_ServiceProviderRates Success', [
+            'params' => $params,
+            'result_count' => count($response)
+        ]);
+
+        return response()->json($response);
+    } catch (\Exception $e) {
+        // Log the full error with parameters
+        Log::error('Get_ServiceProviderRates Failed', [
+            'error_message' => $e->getMessage(),
+            'error_code' => $e->getCode(),
+            'params' => $params,
+            'sql' => $sql,
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
 
     // Function to return service providers as JSON
     public function getServiceProviders()
@@ -1295,13 +1403,13 @@ class ShipmentController extends Controller
                     <tcpdf method="write1DBarcode" params="' . $params . '" />
                 </td>
             </tr>
-        </table>
-        &nbsp;
-        ';
+            </table>
+         &nbsp;
+            ';
 
-        $html .=
+         $html .=
             '
-        <table style="font-size:10px; padding-bottom:10px;">
+         <table style="font-size:10px; padding-bottom:10px;">
             <tr>
                 <td style="font-size:12px;">
                     <table>
@@ -1881,7 +1989,7 @@ class ShipmentController extends Controller
                                                                     <span style="font-size:8px;">Amt Paid:</span>
                                                                     <span style="font-size:10px;">
                                                                          <b>' . ((number_format((float) $shipment->NetPayable, 2) <= 0) ? 'N/A ' : 'KES ' .
-                number_format($shipment->NetPayable, 2) . '/-') . ' </b>
+                                                                                number_format($shipment->NetPayable, 2) . '/-') . ' </b>
                                                                     </span>
                                                                 </td>
                                                                 <td>
@@ -1903,26 +2011,34 @@ class ShipmentController extends Controller
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
+                                                                <td style="width:100%; border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black;">
                                                         <table>
                                                             <tr>
                                                                 <td>
                                                                     <span style="font-size:8px;">Transaction ID:</span>
                                                                     <span style="font-size:8px;">
                                                                         <b>' . $shipment->RefNo . '</b>
-                                                                    </span>
-                                                                </td>
-                                                                <td>
-                                                                    <span style="font-size:8px;">Declared Value in ' . $shipment->DeclaredValueCurr . ':</span>
-                                                                    <span style="font-size:10px;">
-                                                                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : " $shipment->DeclaredValueCurr " .
-                number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
-                                                                    </span>
-                                                                </td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-                                                </tr>
+                                                             </span>
+                </td>
+                <td>
+                    <span style="font-size:8px;">Declared Value in ' . $shipment->DeclaredValueCurr . ':</span>
+                    <span style="font-size:10px;">
+                        <b>' . ((number_format((float) $shipment->DeclaredValue, 2) <= 0) ? 'N/A ' : " $shipment->DeclaredValueCurr " .
+            number_format($shipment->DeclaredValue, 2) . '/-') . ' </b>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <span style="font-size:8px;">Date Submitted:</span>
+                    <span style="font-size:10px;">
+                        <b>' . date('d-M-Y') . '</b>
+                    </span>
+                </td>
+            </tr>
+              </table>
+            </td>
+         </tr>
                                             </table>
                                         </td>
                                     </tr>
@@ -1966,8 +2082,8 @@ class ShipmentController extends Controller
                     </table>
                 </td>
             </tr>
-        </table>
-        ';
+         </table>
+         ';
 
 
 

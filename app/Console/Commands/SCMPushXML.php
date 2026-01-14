@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class SCMPushXML extends Command
 {
-    protected $signature = 'SCM:PushXML {booking_info?}';
+     protected $signature = 'SCM:PushXML {booking_info?}';
     protected $description = 'Push XML Requests To SCM (Create Booking), Push Charges, and Documents';
 
     public function __construct()

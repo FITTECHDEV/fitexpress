@@ -30,8 +30,8 @@
                     </div>
 
                     <div class="ml-4 text-lg text-gray-500 uppercase tracking-wider">
-                        {{-- @yield('message') --}}
-                        {{ $message}}
+                        @yield('message')
+                        {{-- {{ $message}} --}}
                     </div>
                 </div>
             </div>

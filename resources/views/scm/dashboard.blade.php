@@ -487,7 +487,7 @@
                     scrollX: true,
                     autoWidth: true,
                     caseInsensitive: true, // Case-insensitive searching
-                    pageLength: 10,
+                    pageLength: 25,
                     lengthMenu: [10, 25, 50, 100],
                     buttons: [{
                             extend: 'colvis',

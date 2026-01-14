@@ -53,10 +53,21 @@ class SCMIntegration extends Command
                       AND FI.IsDeleted = 0
                       AND FI.ShipmentStatus IN ('Delivered', 'Submitted')
                       AND FI.ProcessingStatus = 'Processed'
-                      AND FI.SCMBookingID IS NULL
-                      AND SD.FileRespondReceived IS NULL
+                       AND FI.SCMBookingID IS NULL
+                      AND (SD.FileRespondReceived IS NULL
+                           OR SD.FileRespondReceived NOT LIKE '%Success%')
                       AND FI.Id = ?
                 ", [$shipmentId]);
+
+                //TO FIX PROCESSED STATUS REPLACE AND FI.ProcessingStatus = 'Processed' IN QUERRY ABOVE
+                // AND (
+                //     FI.ProcessingStatus = 'Processed'
+                //     OR (
+                //         FI.ProcessingStatus IN ('PendingSubmission', 'Processing')
+                //         AND SD.FileRespondSend IS NULL
+                //     )
+                // )
+
 
                 // Debug if no rows were returned
                 if (count($pending_booking_shipments) === 0) {
@@ -79,7 +90,9 @@ class SCMIntegration extends Command
                         if (!in_array($row['ShipmentStatus'], ['Delivered', 'Submitted'])) $failedConditions[] = "ShipmentStatus not in (Delivered, Submitted)";
                         if ($row['ProcessingStatus'] != 'Processed') $failedConditions[] = "ProcessingStatus != 'Processed'";
                         if (!empty($row['SCMBookingID'])) $failedConditions[] = "SCMBookingID not null";
-                        if (!empty($row['FileRespondReceived'])) $failedConditions[] = "FileRespondReceived not null";
+                        if (!empty($row['FileRespondReceived']) && str_contains($row['FileRespondReceived'], 'Success')) {
+                            $failedConditions[] = "FileRespondReceived contains 'Success'";
+                        }
 
                         Log::warning("Shipment {$shipmentId} did not meet pending conditions", [
                             'row' => $row,
@@ -103,7 +116,8 @@ class SCMIntegration extends Command
                       AND FI.ShipmentStatus IN ('Delivered', 'Submitted')
                       AND FI.ProcessingStatus = 'Processed'
                       AND FI.SCMBookingID IS NULL
-                      AND SD.FileRespondReceived IS NULL
+                      AND (SD.FileRespondReceived IS NULL
+                           OR SD.FileRespondReceived NOT LIKE '%Success%')
                 ");
             }
 
@@ -117,9 +131,20 @@ class SCMIntegration extends Command
             foreach ($pending_booking_shipments as $booking_shipment) {
                 $this->info('Processing shipment ID: ' . $booking_shipment->Id);
 
-                // Check if FileRespondSend is null and generate XML if needed
-                if (is_null($booking_shipment->FileRespondSend)) {
-                    $this->info("FileRespondSend is null for shipment ID: {$booking_shipment->Id}. Generating XML via stored procedure.");
+                // Regenerate XML if FileRespondSend is null or if FileRespondReceived does not indicate success
+                if (
+                    is_null($booking_shipment->FileRespondSend) ||
+                    !str_contains($booking_shipment->FileRespondReceived, 'Success')
+                ) {
+                    $this->info("Regenerating XML for shipment ID: {$booking_shipment->Id} (FileRespondSend: " . (is_null($booking_shipment->FileRespondSend) ? 'NULL' : 'exists') . ", FileRespondReceived: " . ($booking_shipment->FileRespondReceived ?? 'NULL') . ")");
+
+                    // Reset FileRespondReceived to allow fresh processing
+                    FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->Id)
+                        ->update([
+                            'FileRespondReceived' => null,
+                            'LastModifiedBy' => 'System',
+                            'LastModifiedOn' => Carbon::now(),
+                        ]);
 
                     // Execute the stored procedure to generate XML
                     $sp_results = DB::select(
@@ -158,7 +183,7 @@ class SCMIntegration extends Command
                         'xml_length' => strlen($sp_result->XMLstring)
                     ]);
 
-                    // Update FIT_ExpressSubmissionDetails with the generated XML
+                    // Update or create FIT_ExpressSubmissionDetails with the generated XML
                     $submission_exists = FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->Id)->exists();
                     if ($submission_exists) {
                         FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $booking_shipment->Id)
@@ -191,7 +216,6 @@ class SCMIntegration extends Command
             ]);
 
             return 0;
-
         } catch (\Throwable $e) {
             Log::error('SCM:Integration failed', [
                 'error' => $e->getMessage(),

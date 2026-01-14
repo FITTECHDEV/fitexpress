@@ -1,0 +1,861 @@
+/* ============================================
+   PICKUP DASHBOARD STYLES – CLEANED & OPTIMIZED
+   ============================================ */
+
+/* Core Layout */
+.container-fluid {
+    padding: 20px;
+    background-color: #f5f7fa;
+    margin-top: 20px;
+}
+
+@media (max-width: 645px) {
+    .container-fluid {
+        padding: 10px;
+    }
+}
+
+/* Dashboard Cards */
+.order-card {
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.order-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.card-block {
+    padding: 20px;
+    color: #fff;
+}
+
+.card-block h6 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+}
+
+.card-block h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.card-block h2 i {
+    font-size: 2rem;
+    margin-right: 10px;
+}
+
+/* Card Color Themes */
+.bg-requests   { background-color: #007bff; } /* FIT Express 007bff */
+.bg-allocated  { background-color: #28a745; } /* Windows Sign In    #28a745*/
+.bg-picked     { background-color: #17a2b8; } /* FIT Express UAT */
+.bg-delivered  { background-color: #28a745; color: #111; } /* D365 LIVE ffc107 */
+.bg-total      { background-color: #dc3545; } /* BIZ PRO */
+.bg-cancelled  { background-color: #6c757d; } /* IT Infrastructure */
+.bg-overdue    { background-color: #fd7e14; } /* Overdue */
+.bg-arrived    { background-color: #6610f2; } /* Arrived */
+
+/* ============================================
+   TABLE STYLES
+   ============================================ */
+
+.table-responsive {
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.table {
+    background-color: #fff;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table th {
+    background-color: #0d47a1;
+    color: #fff;
+    font-weight: 700;
+    padding: 16px;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    border-bottom: 2px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+}
+
+.table th:last-child {
+    border-right: none;
+}
+
+.table td {
+    padding: 14px;
+    vertical-align: middle;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-bottom: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+}
+
+.table td:last-child {
+    border-right: none;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #0e2c42;
+}
+
+/* ============================================
+   ACTION BUTTONS
+   ============================================ */
+
+.action-btn {
+    margin: 0 2px;
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.btn-view {
+    background-color: #1e88e5;
+    border-color: #1e88e5;
+    color: white;
+}
+
+.btn-view:hover {
+    background-color: #1565c0;
+    border-color: #1565c0;
+}
+
+.btn-allocate {
+    background-color: #7b1fa2;
+    border-color: #7b1fa2;
+    color: white;
+}
+
+.btn-allocate:hover {
+    background-color: #6a1b9a;
+    border-color: #6a1b9a;
+}
+
+.btn-cancel {
+    background-color: #d32f2f;
+    border-color: #d32f2f;
+    color: white;
+}
+
+.btn-cancel:hover {
+    background-color: #c62828;
+    border-color: #c62828;
+}
+
+/* Primary & Secondary Buttons (Global) */
+.btn-primary,
+#newPickupButton,
+.modern-modal-footer .btn-primary {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+}
+
+.btn-primary:hover,
+#newPickupButton:hover,
+.modern-modal-footer .btn-primary:hover {
+    box-shadow: 0 6px 16px rgba(30, 136, 229, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-secondary,
+.modern-modal-footer .btn-secondary {
+    background-color: #e0e0e0;
+    color: #212121;
+    border: none;
+}
+
+.btn-secondary:hover,
+.modern-modal-footer .btn-secondary:hover {
+    background-color: #d0d0d0;
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   MODERN FORM MODAL (Primary Theme)
+   ============================================ */
+
+.modern-form-modal,
+#milestoneModal .modal-content {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.modern-modal-header,
+#milestoneModal .modal-header {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 12px 12px 0 0;
+}
+
+#milestoneModal .modal-header {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+}
+
+.modern-modal-header .modal-title,
+#milestoneModal .modal-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modern-modal-header .modal-subtitle {
+    font-size: 0.85rem;
+    opacity: 0.95;
+    margin-top: 6px;
+    margin-left: 28px;
+}
+
+.modern-modal-header .close,
+#milestoneModal .modal-header .close {
+    color: white;
+    opacity: 0.8;
+    font-size: 1.5rem;
+    transition: opacity 0.3s ease;
+}
+
+.modern-modal-header .close:hover,
+#milestoneModal .modal-header .close:hover {
+    opacity: 1;
+}
+
+.modern-modal-body,
+#milestoneModal .modal-body {
+    padding: 20px;
+    background-color: #f8f9fa;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+#milestoneModal .modal-body {
+    max-height: 70vh;
+    padding: 1.25rem;
+}
+
+.modern-modal-body::-webkit-scrollbar,
+#milestoneModal .modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modern-modal-body::-webkit-scrollbar-track,
+#milestoneModal .modal-body::-webkit-scrollbar-track {
+    background: #e9ecef;
+    border-radius: 10px;
+}
+
+.modern-modal-body::-webkit-scrollbar-thumb,
+#milestoneModal .modal-body::-webkit-scrollbar-thumb {
+    background: #1e88e5;
+    border-radius: 10px;
+}
+
+.modern-modal-body::-webkit-scrollbar-thumb:hover,
+#milestoneModal .modal-body::-webkit-scrollbar-thumb:hover {
+    background: #1565c0;
+}
+
+/* Form Sections */
+.form-section {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #1e88e5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.form-section:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e88e5;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #1e88e5, #1565c0);
+    color: white;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #212121;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.required { color: #d32f2f; font-weight: 700; }
+
+/* Modern Inputs */
+.modern-input {
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    background-color: #fafafa;
+}
+
+.modern-input:focus {
+    border-color: #1e88e5;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+    outline: none;
+}
+
+.modern-input::placeholder {
+    color: #9e9e9e;
+}
+
+.modern-input[type="datetime-local"] {
+    padding-right: 30px;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%239e9e9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y1="10"></line></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+}
+
+.modern-input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.input-group .modern-input {
+    border-left: none;
+}
+
+.input-group .modern-input:first-child {
+    border-left: 2px solid #e0e0e0;
+}
+
+.phone-code {
+    max-width: 100px !important;
+}
+
+/* Shipper Autocomplete */
+.shipper-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid #1e88e5;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.suggestion-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid #e0e0e0;
+    transition: background-color 0.2s ease;
+}
+
+.suggestion-item:hover {
+    background-color: #f0f7ff;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item strong {
+    color: #1e88e5;
+}
+
+/* Modal Footer */
+.modern-modal-footer,
+#milestoneModal .modal-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modern-modal-footer .btn,
+#milestoneModal .modal-footer .btn {
+    padding: 8px 20px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Modal Centering */
+.modal-dialog {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+    max-height: 90vh;
+    width: auto;
+    max-width: 90%;
+}
+
+.modal-xl {
+    max-width: 1140px;
+    width: 90%;
+}
+
+/* DataTables */
+#pickupsTable_filter input {
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+#pickupsTable_wrapper {
+    margin-top: 20px;
+}
+
+#newPickupButton {
+    margin-left: 10px;
+}
+
+/* ============================================
+   SEPARATE MILESTONE MODALS - ARRIVAL, PICKUP, HUB
+   ============================================ */
+
+/* Character Counter */
+#pickupRemarkCount {
+    font-weight: bold;
+    color: #17a2b8;
+    transition: color 0.3s ease;
+}
+
+#pickupRemarkCount.warning { color: #ffc107; }
+#pickupRemarkCount.danger { color: #dc3545; }
+
+/* Readonly Input for Time Fields */
+input[readonly].form-control {
+    background-color: #e9ecef;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+/* Info Alert Styling */
+.alert-info {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 15px;
+}
+
+.alert-info strong {
+    color: #0d47a1;
+}
+
+/* Card Styling for Modals */
+#arrivalModal .card,
+#pickupConfirmModal .card,
+#hubReceptionModal .card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+#arrivalModal .card-body,
+#pickupConfirmModal .card-body,
+#hubReceptionModal .card-body {
+    padding: 15px;
+    background-color: #fff;
+}
+
+/* ============================================
+   MODAL RESPONSIVE FIXES FOR SMALL DEVICES
+   ============================================ */
+
+/* Base Modal Styling - Override Bootstrap defaults */
+.modal-dialog {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+    max-height: 90vh;
+    width: auto;
+    max-width: 90%;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-content {
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1 1 auto;
+}
+
+.modal-header,
+.modal-footer {
+    flex-shrink: 0;
+}
+
+/* ============================================
+   ARRIVAL, PICKUP CONFIRM, HUB RECEPTION MODALS
+   ============================================ */
+
+/* Mobile Devices (iPhone 12, etc.) */
+@media (max-width: 768px) {
+    .modal-dialog {
+        max-width: 95% !important;
+        width: 95% !important;
+        max-height: 95vh !important;
+    }
+
+    .modal-content {
+        max-height: 95vh !important;
+    }
+
+    /* Compact Header */
+    #arrivalModal .modal-header,
+    #pickupConfirmModal .modal-header,
+    #hubReceptionModal .modal-header {
+        padding: 10px 15px !important;
+    }
+
+    #arrivalModal .modal-title,
+    #pickupConfirmModal .modal-title,
+    #hubReceptionModal .modal-title {
+        font-size: 1rem !important;
+    }
+
+    /* Scrollable Body with Proper Height */
+    #arrivalModal .modal-body,
+    #pickupConfirmModal .modal-body,
+    #hubReceptionModal .modal-body {
+        max-height: calc(95vh - 140px) !important; /* Account for header + footer */
+        overflow-y: auto !important;
+        padding: 12px !important;
+    }
+
+    /* Compact Info Card */
+    #arrivalModal .alert-info,
+    #pickupConfirmModal .alert-info,
+    #hubReceptionModal .alert-info {
+        padding: 8px !important;
+        margin-bottom: 10px !important;
+        font-size: 0.85rem !important;
+    }
+
+    #arrivalModal .alert-info p,
+    #pickupConfirmModal .alert-info p,
+    #hubReceptionModal .alert-info p {
+        margin-bottom: 4px !important;
+        font-size: 0.8rem !important;
+    }
+
+    #arrivalModal .alert-info strong,
+    #pickupConfirmModal .alert-info strong,
+    #hubReceptionModal .alert-info strong {
+        font-size: 0.8rem !important;
+    }
+
+    /* Compact Card */
+    #arrivalModal .card,
+    #pickupConfirmModal .card,
+    #hubReceptionModal .card {
+        margin-bottom: 10px !important;
+    }
+
+    #arrivalModal .card-body,
+    #pickupConfirmModal .card-body,
+    #hubReceptionModal .card-body {
+        padding: 10px !important;
+    }
+
+    #arrivalModal .card-body h6,
+    #pickupConfirmModal .card-body h6,
+    #hubReceptionModal .card-body h6 {
+        font-size: 0.9rem !important;
+        margin-bottom: 8px !important;
+    }
+
+    #arrivalModal .alert,
+    #pickupConfirmModal .alert,
+    #hubReceptionModal .alert {
+        padding: 8px 10px !important;
+        font-size: 0.8rem !important;
+        margin-bottom: 8px !important;
+    }
+
+    /* Compact Form Groups */
+    #arrivalModal .form-group,
+    #pickupConfirmModal .form-group,
+    #hubReceptionModal .form-group {
+        margin-bottom: 8px !important;
+    }
+
+    #arrivalModal .form-group label,
+    #pickupConfirmModal .form-group label,
+    #hubReceptionModal .form-group label {
+        font-size: 0.85rem !important;
+        margin-bottom: 4px !important;
+    }
+
+    #arrivalModal .form-control,
+    #pickupConfirmModal .form-control,
+    #hubReceptionModal .form-control {
+        font-size: 0.85rem !important;
+        padding: 6px 10px !important;
+    }
+
+    #arrivalModal textarea.form-control,
+    #pickupConfirmModal textarea.form-control,
+    #hubReceptionModal textarea.form-control {
+        min-height: 60px !important;
+    }
+
+    #arrivalModal .form-text,
+    #pickupConfirmModal .form-text,
+    #hubReceptionModal .form-text {
+        font-size: 0.75rem !important;
+        margin-top: 2px !important;
+    }
+
+    /* Compact Footer - CRITICAL */
+    #arrivalModal .modal-footer,
+    #pickupConfirmModal .modal-footer,
+    #hubReceptionModal .modal-footer {
+        padding: 8px 12px !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    #arrivalModal .modal-footer .btn,
+    #pickupConfirmModal .modal-footer .btn,
+    #hubReceptionModal .modal-footer .btn {
+        font-size: 0.85rem !important;
+        padding: 6px 12px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Ensure footer stays visible */
+    #arrivalModal .modal-footer,
+    #pickupConfirmModal .modal-footer,
+    #hubReceptionModal .modal-footer {
+        position: sticky !important;
+        bottom: 0 !important;
+        background: #f8f9fa !important;
+        z-index: 1000 !important;
+        border-top: 1px solid #dee2e6 !important;
+    }
+}
+
+/* Extra Small Devices (iPhone SE, small phones) */
+@media (max-width: 575px) {
+    .modal-dialog {
+        max-width: 98% !important;
+        width: 98% !important;
+        max-height: 98vh !important;
+    }
+
+    .modal-content {
+        max-height: 98vh !important;
+    }
+
+    /* Even more compact header */
+    #arrivalModal .modal-header,
+    #pickupConfirmModal .modal-header,
+    #hubReceptionModal .modal-header {
+        padding: 8px 12px !important;
+    }
+
+    #arrivalModal .modal-title,
+    #pickupConfirmModal .modal-title,
+    #hubReceptionModal .modal-title {
+        font-size: 0.9rem !important;
+    }
+
+    #arrivalModal .modal-title i,
+    #pickupConfirmModal .modal-title i,
+    #hubReceptionModal .modal-title i {
+        font-size: 0.9rem !important;
+    }
+
+    /* Adjust body height for smaller screens */
+    #arrivalModal .modal-body,
+    #pickupConfirmModal .modal-body,
+    #hubReceptionModal .modal-body {
+        max-height: calc(98vh - 120px) !important; /* Smaller header + footer */
+        padding: 10px !important;
+    }
+
+    /* Ultra compact info card */
+    #arrivalModal .alert-info,
+    #pickupConfirmModal .alert-info,
+    #hubReceptionModal .alert-info {
+        padding: 6px !important;
+        font-size: 0.75rem !important;
+    }
+
+    /* Single column layout for info */
+    #arrivalModal .alert-info .row,
+    #pickupConfirmModal .alert-info .row,
+    #hubReceptionModal .alert-info .row {
+        display: block !important;
+    }
+
+    #arrivalModal .alert-info .col-md-6,
+    #pickupConfirmModal .alert-info .col-md-6,
+    #hubReceptionModal .alert-info .col-md-6 {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* Stack footer buttons vertically on very small screens */
+    #arrivalModal .modal-footer,
+    #pickupConfirmModal .modal-footer,
+    #hubReceptionModal .modal-footer {
+        flex-direction: row !important;
+        padding: 6px 10px !important;
+    }
+
+    #arrivalModal .modal-footer .btn,
+    #pickupConfirmModal .modal-footer .btn,
+    #hubReceptionModal .modal-footer .btn {
+        font-size: 0.8rem !important;
+        padding: 5px 10px !important;
+        flex: 1 !important;
+    }
+}
+
+/* Landscape Mode for Small Devices */
+@media (max-width: 768px) and (orientation: landscape) {
+    .modal-dialog {
+        max-height: 95vh !important;
+    }
+
+    .modal-content {
+        max-height: 95vh !important;
+    }
+
+    #arrivalModal .modal-body,
+    #pickupConfirmModal .modal-body,
+    #hubReceptionModal .modal-body {
+        max-height: calc(95vh - 110px) !important;
+    }
+}
+
+/* Smooth Scrolling for Modal Body */
+#arrivalModal .modal-body,
+#pickupConfirmModal .modal-body,
+#hubReceptionModal .modal-body {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Custom Scrollbar for Modal Body (Webkit browsers) */
+#arrivalModal .modal-body::-webkit-scrollbar,
+#pickupConfirmModal .modal-body::-webkit-scrollbar,
+#hubReceptionModal .modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#arrivalModal .modal-body::-webkit-scrollbar-track,
+#pickupConfirmModal .modal-body::-webkit-scrollbar-track,
+#hubReceptionModal .modal-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#arrivalModal .modal-body::-webkit-scrollbar-thumb,
+#pickupConfirmModal .modal-body::-webkit-scrollbar-thumb,
+#hubReceptionModal .modal-body::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+#arrivalModal .modal-body::-webkit-scrollbar-thumb:hover,
+#pickupConfirmModal .modal-body::-webkit-scrollbar-thumb:hover,
+#hubReceptionModal .modal-body::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Fix for iOS Safari */
+@supports (-webkit-touch-callout: none) {
+    #arrivalModal .modal-body,
+    #pickupConfirmModal .modal-body,
+    #hubReceptionModal .modal-body {
+        -webkit-overflow-scrolling: touch !important;
+    }
+}
+
+/* Print */
+@media print {
+    #arrivalModal,
+    #pickupConfirmModal,
+    #hubReceptionModal,
+    .modal-backdrop {
+        display: none !important;
+    }
+}
+
+
