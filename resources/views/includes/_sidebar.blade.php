@@ -61,6 +61,9 @@
             </li>
         @endcan
 
+
+
+
         @can('view-rate-calculator')
             <li class="nav-item {{ \request()->is('tcra*') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('tcra.index') }}">
@@ -69,6 +72,15 @@
                 </a>
             </li>
         @endcan
+
+        {{-- @can('view-rate-calculator')
+            <li class="nav-item {{ \request()->is('ar*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('ar.index') }}">
+                    <i class="mdi mdi-bank menu-icon"></i>
+                    <span class="menu-title">AR</span>
+                </a>
+            </li>
+        @endcan --}}
 
         @can('add-fit-express-user')
             <li class="nav-item {{ \request()->is('/settings') ? 'active' : '' }}">

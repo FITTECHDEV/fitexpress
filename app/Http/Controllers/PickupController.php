@@ -363,62 +363,79 @@ class PickupController extends Controller
      * Get a specific pickup by ID
      */
     public function show($id)
-    {
-        try {
-            $query = FIT_ExpressPickupRequest::with('allocation')
-                ->where('Id', $id)
-                ->where('IsActive', true)
-                ->where('IsDeleted', false);
+{
+    try {
+        $query = FIT_ExpressPickupRequest::with('allocation')
+            ->where('Id', $id)
+            ->where('IsActive', true)
+            ->where('IsDeleted', false);
 
-            // Apply customer filter if user is a customer
-            $customerCode = $this->getCustomerCode();
-            if ($customerCode) {
-                $query->where('CustomerCode', $customerCode);
-            }
+        // Apply customer filter if user is a customer
+        $customerCode = $this->getCustomerCode();
+        if ($customerCode) {
+            $query->where('CustomerCode', $customerCode);
+        }
 
-            $pickup = $query->first();
+        $pickup = $query->first();
 
-            if (!$pickup) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Pickup not found'
-                ], 404);
-            }
-
-            $data = [
-                'id' => $pickup->Id,
-                'pickup_request_no' => $pickup->PickupRequestNo,
-                'customer_name' => $pickup->CompanyName,
-                'phone' => $pickup->ContactPhoneNoCode . $pickup->ContactPhoneNo,
-                'address' => trim($pickup->AddressLine1 . ' ' . $pickup->AddressLine2 . ', ' . $pickup->City),
-                'status' => $pickup->Status,
-                'request_date' => $pickup->CreatedOn ? Carbon::parse($pickup->CreatedOn)->format('Y-m-d H:i') : 'N/A',
-                'pickup_date' => $pickup->RequestedPickupDate ? Carbon::parse($pickup->RequestedPickupDate)->format('Y-m-d H:i') : 'N/A',
-                'notes' => $pickup->ShipmentInstruction,
-                'driver_name' => $pickup->allocation->AllocatedTo ?? null,
-                'driver_phone' => $pickup->allocation->AllocatedToPhoneNo ?? null,
-                'vehicle' => $pickup->allocation->VehicleNo ?? null,
-                'cancelled_by' => $pickup->CancelledBy ?? null,
-                'cancelled_on' => $pickup->CancelledOn ? Carbon::parse($pickup->CancelledOn)->format('Y-m-d H:i') : null,
-                'cancel_reason' => $pickup->CancelledRemark ?? null,
-            ];
-
-            return response()->json([
-                'success' => true,
-                'data' => $data
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Error fetching pickup details', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
+        if (!$pickup) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error fetching pickup details: ' . $e->getMessage()
-            ], 500);
+                'message' => 'Pickup not found'
+            ], 404);
         }
+
+        $data = [
+            'id' => $pickup->Id,
+            'pickup_request_no' => $pickup->PickupRequestNo,
+            'customer_name' => $pickup->CompanyName,
+            'phone' => $pickup->ContactPhoneNoCode . $pickup->ContactPhoneNo,
+            'address' => trim($pickup->AddressLine1 . ' ' . $pickup->AddressLine2 . ', ' . $pickup->City),
+            'status' => $pickup->Status,
+            'request_date' => $pickup->CreatedOn ? Carbon::parse($pickup->CreatedOn)->format('Y-m-d H:i') : 'N/A',
+            'pickup_date' => $pickup->RequestedPickupDate ? Carbon::parse($pickup->RequestedPickupDate)->format('Y-m-d H:i') : 'N/A',
+            'notes' => $pickup->ShipmentInstruction,
+            'driver_name' => $pickup->allocation->AllocatedTo ?? null,
+            'driver_phone' => $pickup->allocation->AllocatedToPhoneNo ?? null,
+            'vehicle' => $pickup->allocation->VehicleNo ?? null,
+            'vehicle_type' => $pickup->allocation->VehicleType ?? null,
+
+            // ✅ MILESTONE DATES - These are the important additions:
+            'allocated_date' => $pickup->allocation && $pickup->allocation->AllocatedOn
+                ? Carbon::parse($pickup->allocation->AllocatedOn)->format('Y-m-d H:i')
+                : null,
+            'arrived_date' => $pickup->allocation && $pickup->allocation->ArrivalAtLocation
+                ? Carbon::parse($pickup->allocation->ArrivalAtLocation)->format('Y-m-d H:i')
+                : null,
+            'picked_date' => $pickup->allocation && $pickup->allocation->DepartureFromLocation
+                ? Carbon::parse($pickup->allocation->DepartureFromLocation)->format('Y-m-d H:i')
+                : null,
+            'received_date' => $pickup->allocation && $pickup->allocation->ReceivedAtHub
+                ? Carbon::parse($pickup->allocation->ReceivedAtHub)->format('Y-m-d H:i')
+                : null,
+            'picked_remark' => $pickup->allocation->PickupRemark ?? null,
+
+            'cancelled_by' => $pickup->CancelledBy ?? null,
+            'cancelled_on' => $pickup->CancelledOn ? Carbon::parse($pickup->CancelledOn)->format('Y-m-d H:i') : null,
+            'cancel_reason' => $pickup->CancelledRemark ?? null,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $data
+        ]);
+    } catch (\Exception $e) {
+        Log::error('Error fetching pickup details', [
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error fetching pickup details: ' . $e->getMessage()
+        ], 500);
     }
+}
 
     /**
      * Allocate a driver to a pickup

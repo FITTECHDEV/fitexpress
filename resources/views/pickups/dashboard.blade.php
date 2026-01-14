@@ -140,100 +140,205 @@
                             </button>
                         </div>
                         <div class="modal-body">
-                            <!-- Status Badge - Prominent at Top -->
-                            <div class="text-center mb-4">
-                                <span id="viewStatusBadge" class="badge badge-lg"
-                                    style="font-size: 1.1rem; padding: 12px 24px; border-radius: 8px;">
-                                    <i class="fa fa-circle mr-2"></i>
-                                    <span id="viewStatus">-</span>
-                                </span>
-                            </div>
-
-                            <!-- Request Details Section -->
-                            <div class="mb-4">
-                                <h6 class="font-weight-bold text-uppercase mb-3"
-                                    style="color: #0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 8px;">
-                                    <i class="fa fa-info-circle mr-2"></i>Request Details
-                                </h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Request No</strong></p>
-                                        <p class="mb-3"><span id="viewPickupNo">-</span></p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Request Date</strong></p>
-                                        <p class="mb-3"><span id="viewRequestDate">-</span></p>
-                                    </div>
+                            <!-- Compact Top Section: Request Info and Status -->
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Request No</small>
+                                    <strong><span id="viewPickupNo">-</span></strong>
                                 </div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Customer</strong></p>
-                                        <p class="mb-3"><span id="viewCustomer">-</span></p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Phone</strong></p>
-                                        <p class="mb-3"><span id="viewPhone">-</span></p>
-                                    </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Request Date</small>
+                                    <strong><span id="viewRequestDate">-</span></strong>
                                 </div>
-                                <p class="mb-2"><strong>Pickup Date</strong></p>
-                                <p class="mb-3"><span id="viewPickupDate">-</span></p>
-                            </div>
-
-                            <!-- Allocation Details Section -->
-                            <div class="mb-4">
-                                <h6 class="font-weight-bold text-uppercase mb-3"
-                                    style="color: #0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 8px;">
-                                    <i class="fa fa-truck mr-2"></i>Allocation Details
-                                </h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Driver Name</strong></p>
-                                        <p class="mb-3"><span id="viewDriver">-</span></p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Contact No</strong></p>
-                                        <p class="mb-3"><span id="viewDriverPhone">-</span></p>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Vehicle No</strong></p>
-                                        <p class="mb-3"><span id="viewVehicle">-</span></p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p class="mb-2"><strong>Type</strong></p>
-                                        <p class="mb-3"><span id="viewVehicleType">-</span></p>
-                                    </div>
+                                <div class="col-md-4 text-center">
+                                    <span id="viewStatusBadge" class="badge badge-lg"
+                                        style="font-size: 0.95rem; padding: 8px 16px; border-radius: 6px;">
+                                        <i class="fa fa-circle mr-1" style="font-size: 0.7rem;"></i>
+                                        <span id="viewStatus">-</span>
+                                    </span>
                                 </div>
                             </div>
 
-                            <!-- Additional Information Section -->
-                            <div class="mb-4">
+                            <!-- Milestone Tracking Section - Now First -->
+                            <div class="mb-3">
                                 <h6 class="font-weight-bold text-uppercase mb-3"
-                                    style="color: #0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 8px;">
-                                    <i class="fa fa-comment mr-2"></i>Additional Information
+                                    style="color: #0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 6px; font-size: 0.9rem;">
+                                    <i class="fa fa-map-signs mr-2"></i>Milestone Tracking
                                 </h6>
-                                <p class="mb-2"><strong>Pickup Remark</strong></p>
-                                <p class="mb-3"><span id="viewNotes">-</span></p>
 
-                                <p class="mb-2"><strong>Picked Remark</strong></p>
-                                <p class="mb-3"><span id="viewPickedRemark">-</span></p>
+                                <!-- Milestone 1: Allocated -->
+                                <div class="row mb-2 align-items-center">
+                                    <div class="col-1 text-center">
+                                        <div
+                                            style="width: 16px; height: 16px; border-radius: 50%; background-color: #28a745; display: inline-block;">
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <strong style="font-size: 0.95rem;">Allocated</strong>
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <span id="viewAllocatedDate" class="text-muted"
+                                            style="font-size: 0.9rem;">-</span>
+                                    </div>
+                                </div>
+
+                                <!-- Milestone 2: Arrived -->
+                                <div class="row mb-2 align-items-center">
+                                    <div class="col-1 text-center">
+                                        <div
+                                            style="width: 16px; height: 16px; border-radius: 50%; background-color: #6610f2; display: inline-block;">
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <strong style="font-size: 0.95rem;">Arrived at Location</strong>
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <span id="viewArrivedDate" class="text-muted" style="font-size: 0.9rem;">-</span>
+                                    </div>
+                                </div>
+
+                                <!-- Milestone 3: Picked -->
+                                <div class="row mb-2 align-items-center">
+                                    <div class="col-1 text-center">
+                                        <div
+                                            style="width: 16px; height: 16px; border-radius: 50%; background-color: #17a2b8; display: inline-block;">
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <strong style="font-size: 0.95rem;">Picked from Customer</strong>
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <span id="viewPickedDate" class="text-muted" style="font-size: 0.9rem;">-</span>
+                                    </div>
+                                </div>
+
+                                <!-- Milestone 4: Received -->
+                                <div class="row align-items-center">
+                                    <div class="col-1 text-center">
+                                        <div
+                                            style="width: 16px; height: 16px; border-radius: 50%; background-color: #007bff; display: inline-block;">
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <strong style="font-size: 0.95rem;">Received at Hub</strong>
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <span id="viewReceivedDate" class="text-muted"
+                                            style="font-size: 0.9rem;">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Collapsible Request Details Section - Now Second and Collapsible -->
+                            <div class="mb-2">
+                                <div class="card">
+                                    <div class="card-header"
+                                        style="background-color: #f8f9fa; cursor: pointer; padding: 10px 15px;"
+                                        data-toggle="collapse" data-target="#requestDetailsCollapse"
+                                        aria-expanded="false">
+                                        <h6 class="mb-0 font-weight-bold" style="color: #0d47a1; font-size: 0.9rem;">
+                                            <i class="fa fa-info-circle mr-2"></i>Request Details
+                                            <i class="fa fa-chevron-down float-right"></i>
+                                        </h6>
+                                    </div>
+                                    <div id="requestDetailsCollapse" class="collapse">
+                                        <div class="card-body" style="padding: 15px;">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block mb-1">Customer</small>
+                                                    <p class="mb-2"><span id="viewCustomer">-</span></p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block mb-1">Phone</small>
+                                                    <p class="mb-2"><span id="viewPhone">-</span></p>
+                                                </div>
+                                            </div>
+                                            <small class="text-muted d-block mb-1">Pickup Date</small>
+                                            <p class="mb-0"><span id="viewPickupDate">-</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Collapsible Allocation Details Section -->
+                            <div class="mb-2">
+                                <div class="card">
+                                    <div class="card-header"
+                                        style="background-color: #f8f9fa; cursor: pointer; padding: 10px 15px;"
+                                        data-toggle="collapse" data-target="#allocationDetailsCollapse"
+                                        aria-expanded="false">
+                                        <h6 class="mb-0 font-weight-bold" style="color: #0d47a1; font-size: 0.9rem;">
+                                            <i class="fa fa-truck mr-2"></i>Allocation Details
+                                            <i class="fa fa-chevron-down float-right"></i>
+                                        </h6>
+                                    </div>
+                                    <div id="allocationDetailsCollapse" class="collapse">
+                                        <div class="card-body" style="padding: 15px;">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block mb-1">Driver Name</small>
+                                                    <p class="mb-2"><span id="viewDriver">-</span></p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block mb-1">Contact No</small>
+                                                    <p class="mb-2"><span id="viewDriverPhone">-</span></p>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block mb-1">Vehicle No</small>
+                                                    <p class="mb-2"><span id="viewVehicle">-</span></p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block mb-1">Type</small>
+                                                    <p class="mb-0"><span id="viewVehicleType">-</span></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Collapsible Additional Information Section -->
+                            <div class="mb-2">
+                                <div class="card">
+                                    <div class="card-header"
+                                        style="background-color: #f8f9fa; cursor: pointer; padding: 10px 15px;"
+                                        data-toggle="collapse" data-target="#additionalInfoCollapse"
+                                        aria-expanded="false">
+                                        <h6 class="mb-0 font-weight-bold" style="color: #0d47a1; font-size: 0.9rem;">
+                                            <i class="fa fa-comment mr-2"></i>Additional Information
+                                            <i class="fa fa-chevron-down float-right"></i>
+                                        </h6>
+                                    </div>
+                                    <div id="additionalInfoCollapse" class="collapse">
+                                        <div class="card-body" style="padding: 15px;">
+                                            <small class="text-muted d-block mb-1">Pickup Remark</small>
+                                            <p class="mb-2"><span id="viewNotes">-</span></p>
+
+                                            <small class="text-muted d-block mb-1">Picked Remark</small>
+                                            <p class="mb-0"><span id="viewPickedRemark">-</span></p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Cancellation Info - Only shown if cancelled -->
                             <div id="cancelInfoSection" style="display: none;">
-                                <div class="alert alert-danger">
-                                    <h6 class="mb-2"><i class="fa fa-ban"></i> Cancellation Information</h6>
-                                    <p class="mb-1"><strong>Cancelled By:</strong> <span id="viewCancelledBy">-</span>
-                                    </p>
-                                    <p class="mb-1"><strong>Cancelled On:</strong> <span id="viewCancelledOn">-</span>
-                                    </p>
-                                    <p class="mb-0"><strong>Reason:</strong> <span id="viewCancelReason">-</span></p>
+                                <div class="alert alert-danger" style="padding: 10px 15px;">
+                                    <h6 class="mb-2" style="font-size: 0.9rem;"><i class="fa fa-ban"></i> Cancellation
+                                        Information</h6>
+                                    <p class="mb-1" style="font-size: 0.85rem;"><strong>Cancelled By:</strong> <span
+                                            id="viewCancelledBy">-</span></p>
+                                    <p class="mb-1" style="font-size: 0.85rem;"><strong>Cancelled On:</strong> <span
+                                            id="viewCancelledOn">-</span></p>
+                                    <p class="mb-0" style="font-size: 0.85rem;"><strong>Reason:</strong> <span
+                                            id="viewCancelReason">-</span></p>
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <div class="modal-footer" style="padding: 10px 15px;">
+                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
                         </div>
                     </div>
                 </div>
@@ -1128,8 +1233,6 @@
                             $('#viewStatus').text(pickup.status);
                             $('#viewRequestDate').text(pickup.request_date);
                             $('#viewPickupDate').text(pickup.pickup_date);
-                            $('#viewAddress').text(pickup.address);
-                            $('#viewNotes').text(pickup.notes || 'N/A');
 
                             // Driver info
                             $('#viewDriver').text(pickup.driver_name || 'Not Allocated');
@@ -1137,17 +1240,25 @@
                             $('#viewVehicle').text(pickup.vehicle || 'N/A');
                             $('#viewVehicleType').text(pickup.vehicle_type || 'N/A');
 
+                            // Milestone dates
+                            $('#viewAllocatedDate').text(pickup.allocated_date ||
+                                'Not yet allocated');
+                            $('#viewArrivedDate').text(pickup.arrived_date ||
+                                'Not yet arrived');
+                            $('#viewPickedDate').text(pickup.picked_date || 'Not yet picked');
+                            $('#viewReceivedDate').text(pickup.received_date ||
+                                'Not yet received');
+
                             // Additional Information
+                            $('#viewNotes').text(pickup.notes || 'N/A');
                             $('#viewPickedRemark').text(pickup.picked_remark || 'N/A');
 
-                            // ✅ ADD STATUS BADGE STYLING HERE
+                            // Status badge styling
                             const statusBadge = $('#viewStatusBadge');
                             const status = pickup.status;
 
-                            // Remove all existing classes
                             statusBadge.removeClass().addClass('badge badge-lg');
 
-                            // Apply color based on status
                             switch (status) {
                                 case 'Request':
                                     statusBadge.css({
@@ -1205,7 +1316,7 @@
                                     });
                             }
 
-                            // Cancellation info - only show if cancelled
+                            // Cancellation info
                             if (pickup.status === 'Cancelled') {
                                 $('#viewCancelledBy').text(pickup.cancelled_by || 'N/A');
                                 $('#viewCancelledOn').text(pickup.cancelled_on || 'N/A');

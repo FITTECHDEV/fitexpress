@@ -10,6 +10,8 @@ use App\Http\Controllers\ProcessingController;
 use App\Http\Controllers\RateController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PickupController;
+use App\Http\Controllers\ARController;
+use App\Http\Controllers\TcraSnapshotController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -2530,3 +2532,29 @@ Route::prefix('tcra')->middleware(['auth'])->group(function () {
 Route::get('/tcra/get/{filter?}', [App\Http\Controllers\TcraController::class, 'getFiltered'])
     ->name('tcra.getFiltered')
     ->middleware(['auth']);
+
+
+
+
+Route::middleware(['auth'])->group(function () {
+    // AR Routes
+    Route::get('/ar', [ARController::class, 'index'])->name('ar.index');
+    Route::get('/ar/get/{filter}', [ARController::class, 'getFiltered'])->name('ar.getFiltered');
+    Route::post('/ar/submit/{shipmentId}', [ARController::class, 'submit'])->name('ar.submit');
+    Route::get('/ar/view-json/{shipmentId}', [ARController::class, 'viewJson'])->name('ar.viewJson');
+    Route::get('/ar/view-response/{shipmentId}', [ARController::class, 'viewResponse'])->name('ar.viewResponse');
+});
+
+Route::prefix('tcra')->middleware(['auth'])->group(function () {
+    Route::get('/', [App\Http\Controllers\TcraController::class, 'index'])->name('tcra.index');
+    Route::post('/submit/{id}', [App\Http\Controllers\TcraController::class, 'submit'])->name('tcra.submit');
+    Route::get('/view-json/{id}', [App\Http\Controllers\TcraController::class, 'viewJson'])->name('tcra.view-json');
+    Route::get('/view-response/{id}', [App\Http\Controllers\TcraController::class, 'viewResponse'])->name('tcra.view-response');
+
+    // Snapshot Routes
+    Route::post('/snapshot/load', [App\Http\Controllers\TcraController::class, 'loadSnapshot'])->name('tcra.snapshot.load');
+    Route::post('/snapshot/submit', [App\Http\Controllers\TcraController::class, 'submitSnapshot'])->name('tcra.snapshot.submit');
+    Route::post('/snapshot/resubmit', [App\Http\Controllers\TcraController::class, 'resubmitMissing'])->name('tcra.snapshot.resubmit');
+});
+
+

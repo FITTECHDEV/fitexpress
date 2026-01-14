@@ -320,6 +320,7 @@
                                         </thead>
                                         <tbody>
                                             @foreach ($revenue as $item)
+
                                                 @php
                                                     // Normalize BasedOnCode and BasedOnUOM
                                                     if ($item->IsManual ?? false) {
@@ -336,6 +337,7 @@
                                                                     : '');
                                                         $basedOnUOM = $basedOnCode === 'Chargeable' ? 'KGS' : '';
                                                     }
+
                                                     $chgCurr =
                                                         $item->EstChargeCurrencyId ===
                                                         '28F69677-E4F1-44A2-89E4-E8698433750E'
@@ -364,6 +366,7 @@
                                                     // Do not overwrite Id for non-manual charges; preserve backend value or set to null
                                                     $item->Id = $item->IsManual ? $item->Id ?? '' : $item->Id ?? null;
                                                 @endphp
+
                                                 <tr data-charge='@json($item)' data-type="Revenue"
                                                     data-charge-id="{{ $item->Id }}"
                                                     data-is-secondary="{{ $item->IsReimbursed || $item->IsAccrued ? 'true' : 'false' }}">
@@ -3901,74 +3904,7 @@
                 });
             });
 
-            //  $('#bill').click(function() {
-            //     let id = $('#billId').val();
 
-            //     // Step 1: Retrieve service type (assuming it's in shipmentData or needs an API call)
-            //     // For this example, assume service type is available in window.App or shipmentData
-            //     // If not, you may need to fetch it via AJAX
-            //     const shipmentData =
-            //     @json($shipmentData ?? []); // Assuming shipmentData is passed from Laravel
-            //     const serviceType = shipmentData.length > 0 ? shipmentData[0].ServiceType : null;
-
-            //     // Step 2: Calculate profit
-            //     const revenueTotal = (window.App.revenue || []).reduce((sum, item) => sum + (parseFloat(item
-            //         .AmtInBaseCurr) || 0), 0);
-            //     const costTotal = (window.App.cost || []).reduce((sum, item) => sum + (parseFloat(item
-            //         .AmtInBaseCurr) || 0), 0);
-            //     const profit = revenueTotal - costTotal;
-
-            //     // Step 3: Validate for Export service type
-            //     if (serviceType && serviceType.toLowerCase() === 'export' && profit === 0) {
-            //         Swal.fire({
-            //             title: 'Validation Error',
-            //             text: 'For Export service type, profit must not be zero. Please adjust revenue or cost charges.',
-            //             icon: 'error',
-            //             confirmButtonText: 'Okay'
-            //         });
-            //         return; // Prevent submission
-            //     }
-
-            //     // Proceed with billing if validation passes
-            //     toggleProcessing('processing');
-            //     let response = bill(id);
-
-            //     response.then(resp => {
-            //         console.log('Bill Response:', resp);
-            //         if (resp.status) {
-            //             toggleProcessing('success');
-            //             Swal.fire({
-            //                 title: resp.title,
-            //                 text: resp.message,
-            //                 icon: 'success',
-            //                 confirmButtonText: 'Okay'
-            //             }).then(() => {
-            //                 window.location.reload();
-            //             });
-            //         } else {
-            //             toggleProcessing('failed');
-            //             Swal.fire({
-            //                 title: resp.title,
-            //                 text: resp.message,
-            //                 icon: 'warning',
-            //                 confirmButtonText: 'Okay'
-            //             }).then(() => {
-            //                 window.location.reload();
-            //             });
-            //         }
-            //     }).catch(err => {
-            //         toggleProcessing('failed');
-            //         console.error('Bill Error:', err);
-            //         Swal.fire({
-            //             title: 'Error',
-            //             text: 'Failed to process billing.',
-            //             icon: 'error',
-            //             confirmButtonText: 'Okay'
-            //         }).then(() => {
-            //             window.location.reload();
-            //         });
-            //     });
-            // });
 
             // Accordion toggle button
             $('#buttonId').click(function() {

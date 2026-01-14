@@ -48,10 +48,10 @@ class AppAzure extends BaseAzure
                 throw new Exception("User not found for LoginID: $login_id");
             }
 
-            // Check if the user has the required permission
-            if (!$user->hasPermissionTo('FIT-Express-Access')) {
-                throw new UnauthorizedException('You do not have permission to access FIT Express');
-            }
+           // Check if the user has the required permission
+if (!$user->hasPermissionTo('FIT-Express-Access')) {
+    throw new UnauthorizedException(403, 'You do not have permission to access FIT Express');
+}
 
             // Log in the user using their EmployeeCode
             Auth::loginUsingId($user->EmployeeCode);

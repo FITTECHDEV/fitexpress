@@ -45,22 +45,26 @@
     opacity: 0.9;
 }
 
-/* Card Colors - Matching sequence */
+/* Pending - Warm sunset orange to light peach */
 .bg-pending {
-    background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+    background: linear-gradient(135deg, #ffb347 0%, #ffcc33 100%);
 }
 
+/* Failed - Bold crimson to deep magenta */
 .bg-failed {
-    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    background: linear-gradient(135deg, #e52d27 0%, #b31217 100%);
 }
 
+/* Submitted - Vibrant mint green to teal */
 .bg-submitted {
-    background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
 }
 
+/* Total - Cool ocean blue gradient */
 .bg-total {
     background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
 }
+
 
 .f-left {
     float: left;
@@ -449,4 +453,42 @@
         color: white !important;
         -webkit-print-color-adjust: exact;
     }
+}
+/* AR Table Styling - Same as TCRA */
+#arTable {
+    width: 100% !important;
+}
+
+#arTable thead th {
+    background-color: #0d47a1 !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    padding: 12px !important;
+    text-transform: uppercase !important;
+    font-size: 0.85rem !important;
+    white-space: nowrap !important;
+    border: none !important;
+    letter-spacing: 0.5px;
+}
+
+#arTable tbody td {
+    vertical-align: middle;
+    padding: 12px 10px;
+    border-bottom: 1px solid #dee2e6;
+    font-size: 0.875rem;
+}
+
+#arTable tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+#arTable tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Active Card State */
+.active-card {
+    box-shadow: 0 0 20px rgba(13, 71, 161, 0.5) !important;
+    transform: scale(1.03) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
 }
