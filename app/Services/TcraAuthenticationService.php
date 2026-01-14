@@ -10,20 +10,19 @@ class TcraAuthenticationService
 {
     private string $pfxPath;
     private string $pfxPassword;
-    
     private string $pfxAlias;
-
     private string $integrationId;
     private string $tokenId;
 
     public function __construct()
     {
-        $this->pfxPath     = storage_path('tcra/keys/TCRAPOSTSprivate.pfx');
-        $this->pfxPassword = 'POSTT06159CRAUUZW';
-        $this->pfxAlias    = 'TCRAPOSTS';
+        // Use environment variables for production flexibility
+        $this->pfxPath     = storage_path(env('TCRA_PFX_PATH', 'tcra/keys/TCRAPOSTSprivate.pfx'));
+        $this->pfxPassword = env('TCRA_PFX_PASSWORD', 'POSTT06159CRAUUZW');
+        $this->pfxAlias    = env('TCRA_PFX_ALIAS', 'TCRAPOSTS');
 
-        $this->integrationId = '1007';
-        $this->tokenId       = 'e3faf60e-f280-473a-afc3-d2afe7e2fc4d';
+        $this->integrationId = env('TCRA_INTEGRATION_ID', '1007');
+        $this->tokenId       = env('TCRA_TOKEN_ID', 'e3faf60e-f280-473a-afc3-d2afe7e2fc4d');
 
         $this->validateKeyFiles();
     }
