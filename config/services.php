@@ -41,6 +41,23 @@ return [
         'api_key' => env('SKYNET_API_KEY'),
     ],
 
+ 'tcra' => [
+    'base_url' => env('TCRA_BASE_URL', 'https://196.32.240.71:9443'),  // Remove /v1/api/
+    'operator_code' => env('TCRA_OPERATOR_CODE', '1007'),
+    'integration_id' => env('TCRA_INTEGRATION_ID', '1007'),
+    'token_id' => env('TCRA_TOKEN_ID'),
+    'verify_ssl' => env('TCRA_VERIFY_SSL', false),
+    'timeout' => env('TCRA_TIMEOUT', 60),
+    'retries' => env('TCRA_RETRIES', 3),
+    'retry_delay' => env('TCRA_RETRY_DELAY', 500),
+
+    'keys' => [
+        'private_key' => storage_path(env('TCRA_PRIVATE_KEY_PATH', 'tcra/keys/fit_private_key.pem')),
+        'public_key' => storage_path(env('TCRA_PUBLIC_KEY_PATH', 'tcra/keys/fit_public_key.pem')),
+        'tcra_public_key' => storage_path(env('TCRA_TCRA_PUBLIC_KEY_PATH', 'tcra/keys/tcra_public_key.pem')),
+    ],
+],
+
 
 
 ];

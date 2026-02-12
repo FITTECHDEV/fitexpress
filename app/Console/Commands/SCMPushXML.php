@@ -529,7 +529,7 @@ class SCMPushXML extends Command
                         Declare @ShipmentInfoID as Uniqueidentifier,
                         @Status as Varchar(30),
                         @Remark as Varchar(1000)
-                        Exec [dbo].[Sp_AddFITExpressCharges]
+                        Exec [dbo].[sp_FITExpress_AddCharges]
                         @ShipmentInfoID = ?,
                         @status=@status OUTPUT,
                         @Remark =@Remark OUTPUT

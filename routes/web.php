@@ -111,7 +111,8 @@ Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])-
 
 Route::get('/get-pol-pod/{locationType}', [ShipmentController::class, 'getPOLPOD'])->name('get-pol-pod');
 Route::get('/currency-autocomplete', [ShipmentController::class, 'getCurrency'])->name('currency.autocomplete');
-
+Route::post('/shipment/mark-delivered/{id}', [ShipmentController::class, 'markDelivered'])
+    ->name('shipment.markDelivered');
 
 // Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
 Route::post('/push-scm/{id}', [SCMController::class, 'handleSubmit'])->name('push.scm');
@@ -160,7 +161,7 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
         @ShipmentInfoID as Uniqueidentifier,
         @Status as Varchar(30),
         @Remark as Varchar(1000)
-            Exec [dbo].[Sp_AddFITExpressCharges]
+            Exec [dbo].[sp_FITExpress_AddCharges]
         @ShipmentInfoID = ?,
         @status=@status OUTPUT,
         @Remark =@Remark OUTPUT
@@ -2521,4 +2522,37 @@ Route::post('/pickups/milestone', [PickupController::class, 'updateMilestone'])-
 
     // Wildcard route LAST (catches everything else)
     Route::get('/pickups/{id}', [PickupController::class, 'show'])->name('pickups.show');
+});
+Route::prefix('tcra')->middleware(['auth'])->group(function () {
+    Route::get('/', [App\Http\Controllers\TcraController::class, 'index'])->name('tcra.index');
+    Route::post('/submit/{shipmentId}', [App\Http\Controllers\TcraController::class, 'submit'])->name('tcra.submit');
+    Route::get('/view-json/{shipmentId}', [App\Http\Controllers\TcraController::class, 'viewJson'])->name('tcra.viewJson');
+    Route::get('/view-response/{shipmentId}', [App\Http\Controllers\TcraController::class, 'viewResponse'])->name('tcra.viewResponse');
+});
+Route::get('/tcra/get/{filter?}', [App\Http\Controllers\TcraController::class, 'getFiltered'])
+    ->name('tcra.getFiltered')
+    ->middleware(['auth']);
+
+
+
+
+Route::middleware(['auth'])->group(function () {
+    // AR Routes
+    Route::get('/ar', [ARController::class, 'index'])->name('ar.index');
+    Route::get('/ar/get/{filter}', [ARController::class, 'getFiltered'])->name('ar.getFiltered');
+    Route::post('/ar/submit/{shipmentId}', [ARController::class, 'submit'])->name('ar.submit');
+    Route::get('/ar/view-json/{shipmentId}', [ARController::class, 'viewJson'])->name('ar.viewJson');
+    Route::get('/ar/view-response/{shipmentId}', [ARController::class, 'viewResponse'])->name('ar.viewResponse');
+});
+
+Route::prefix('tcra')->middleware(['auth'])->group(function () {
+    Route::get('/', [App\Http\Controllers\TcraController::class, 'index'])->name('tcra.index');
+    Route::post('/submit/{id}', [App\Http\Controllers\TcraController::class, 'submit'])->name('tcra.submit');
+    Route::get('/view-json/{id}', [App\Http\Controllers\TcraController::class, 'viewJson'])->name('tcra.view-json');
+    Route::get('/view-response/{id}', [App\Http\Controllers\TcraController::class, 'viewResponse'])->name('tcra.view-response');
+
+    // Snapshot Routes
+    Route::post('/snapshot/load', [App\Http\Controllers\TcraController::class, 'loadSnapshot'])->name('tcra.snapshot.load');
+    Route::post('/snapshot/submit', [App\Http\Controllers\TcraController::class, 'submitSnapshot'])->name('tcra.snapshot.submit');
+    Route::post('/snapshot/resubmit', [App\Http\Controllers\TcraController::class, 'resubmitMissing'])->name('tcra.snapshot.resubmit');
 });

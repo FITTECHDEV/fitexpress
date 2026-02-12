@@ -570,18 +570,15 @@
                         </div>
                     </div>
 
-
                     <br>
                     <div class="row">
                         <div class="col-md-6">
-
                             @if (!str_contains($shipmentData[3]->FileRespondReceived, 'Success'))
                                 <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
                                     data-bs-target="#addChargesModal">
                                     Add Charges <i class="mdi mdi-plus"></i>
                                 </button>
                             @endif
-
                         </div>
                         <div class="col-md-6">
                             <table class="table table-sm table-striped w-100">

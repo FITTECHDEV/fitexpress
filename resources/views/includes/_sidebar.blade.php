@@ -61,6 +61,16 @@
             </li>
         @endcan
 
+          @can('view-rate-calculator')
+            <li class="nav-item {{ \request()->is('tcra*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('tcra.index') }}">
+                    <i class="mdi mdi-file-document-outline menu-icon"></i>
+                    <span class="menu-title">TCRA</span>
+                </a>
+            </li>
+        @endcan
+
+
 
 
         @can('add-fit-express-user')

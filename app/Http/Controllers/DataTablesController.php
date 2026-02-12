@@ -149,7 +149,7 @@ class DataTablesController extends Controller
                 }
 
                 $text = $row->Status;
-                
+
 
 
                 if ($user->can('process-shipment') && $row->ProcessingStatus == 'PendingSubmission') {
@@ -181,37 +181,80 @@ class DataTablesController extends Controller
             ->editColumn('Created_By', function ($row) {
                 return $row->FirstName . ' ' . $row->LastName;
             })
-            ->addColumn('Functions', function ($shipment) use ($user) {
-                // show icon
-                $process = $user->can('process-shipment');
-                $html = '';
 
-                if ($user->can('view-shipment')) {
-                    $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process]);
-                    $html .= '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="View"></span></a>';
-                }
+            // ->addColumn('Functions', function ($shipment) use ($user) {
+            //     // show icon
+            //     $process = $user->can('process-shipment');
+            //     $html = '';
 
-                // copy
-                if ($user->can('copy-shipment') && ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')) {
-                    $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy' => true]);
-                    $html .= '<a href="' . $url . '" class="text-primary h5" title="Copy" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>';
-                }
+            //     if ($user->can('view-shipment')) {
+            //         $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process]);
+            //         $html .= '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="View"></span></a>';
+            //     }
 
-                // reciept
-                if ($user->can('view-shipment-receipt') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')) {
-                    $html .= '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
-                            <span class="mdi mdi-receipt" title="Receipt"></span></a>';
-                }
+            //     // copy
+            //     if ($user->can('copy-shipment') && ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')) {
+            //         $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy' => true]);
+            //         $html .= '<a href="' . $url . '" class="text-primary h5" title="Copy" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>';
+            //     }
 
-                // waybill
-                if ($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && $shipment->ProcessingStatus == 'Submitted') {
-                    $html .= '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" title="SP AWB" target="_blank">
-                        <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
-                        </a>';
-                }
+            //     // reciept
+            //     if ($user->can('view-shipment-receipt') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')) {
+            //         $html .= '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
+            //                 <span class="mdi mdi-receipt" title="Receipt"></span></a>';
+            //     }
 
-                return $html;
-            })
+            //     // waybill
+            //     if ($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && $shipment->ProcessingStatus == 'Submitted') {
+            //         $html .= '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" title="SP AWB" target="_blank">
+            //             <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
+            //             </a>';
+            //     }
+
+            //     return $html;
+            // })
+             ->addColumn('Functions', function ($shipment) use ($user) {
+    // show icon
+    $process = $user->can('process-shipment');
+    $html = '';
+
+    if ($user->can('view-shipment')) {
+        $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process]);
+        $html .= '<a href="' . $url . '" class="text-info h5"><span class="mdi mdi-information" title="View"></span></a>';
+    }
+
+    // copy
+    if ($user->can('copy-shipment') && ($shipment->ShipmentStatus == 'Submitted' || $shipment->ShipmentStatus == 'Delivered') && ($shipment->ProcessingStatus == 'Submitted')) {
+        $url = URL::signedRoute('shipment.show', ['id' => $shipment->Id, 'process' => $process, 'copy' => true]);
+        $html .= '<a href="' . $url . '" class="text-primary h5" title="Copy" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12V1Z"/></svg></a>';
+    }
+
+    // reciept
+    if ($user->can('view-shipment-receipt') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered')) {
+        $html .= '<a href="/azure/Receipt/' . $shipment->ReceiptNo . '-Receipt.pdf" class="text-primary h5" target="_blank">
+                <span class="mdi mdi-receipt" title="Receipt"></span></a>';
+
+        // Mark as Delivered button - only for Submitted status
+        if ($shipment->ShipmentStatus === 'Submitted') {
+            $html .= '<button class="btn btn-link text-success h5 p-0 mark-delivered"
+                        data-id="' . $shipment->Id . '"
+                        data-awb="' . $shipment->ShipmentNo . '"
+                        title="Mark as Delivered">
+                        <i class="mdi mdi-check-circle"></i>
+                      </button>';
+        }
+    }
+
+    // waybill
+    if ($user->can('view-sp-waybill') && ($shipment->ShipmentStatus === 'Submitted' || $shipment->ShipmentStatus === 'Delivered') && $shipment->ProcessingStatus == 'Submitted') {
+        $html .= '<a href="/azure/AWB/' . $shipment->TrackingNo . '?&multiple=true" title="SP AWB" target="_blank">
+            <span class="' . (($shipment->ServiceType == "Local") ? "mdi mdi-truck-delivery" : "mdi mdi-airplane-takeoff") . '"></span>
+            </a>';
+    }
+
+    return $html;
+})
+
             ->rawColumns(['Chg_Weight', 'Shipper', 'Consignee', 'ShipmentNo', 'TrackingNo', 'Service_Type', 'Status', 'Functions'])
             ->make(true);
     }
