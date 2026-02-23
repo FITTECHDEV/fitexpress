@@ -6,295 +6,309 @@
 
     <style>
         /* General Dashboard Styling */
-.transparent {
-    background: transparent;
-}
+        .transparent {
+            background: transparent;
+        }
 
-.card {
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    transition: box-shadow 0.2s; /* Only transition box-shadow */
-}
+        .card {
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.2s;
+            /* Only transition box-shadow */
+        }
 
-.card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Removed transform to prevent blinking */
-}
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            /* Removed transform to prevent blinking */
+        }
 
 
 
-.card-body {
-    padding: 1.5rem;
-}
+        .card-body {
+            padding: 1.5rem;
+        }
 
-.fs-30 {
-    font-size: 1.75rem;
-    font-weight: bold;
-}
+        .fs-30 {
+            font-size: 1.75rem;
+            font-weight: bold;
+        }
 
-.badge-secondary {
-    background-color: #6c757d;
-    color: white;
-    padding: 0.4rem 0.8rem;
-    border-radius: 10px;
-    font-size: 0.85rem;
-}
+        .badge-secondary {
+            background-color: #6c757d;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
 
-/* Status Icons */
-.status-icon {
-    margin-right: 0.5rem;
-    font-size: 1.2rem;
-    vertical-align: middle;
-}
+        /* Status Icons */
+        .status-icon {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+            vertical-align: middle;
+        }
 
-/* Table Styling */
-#shipmentTable {
-    font-size: 0.9rem;
-    border-collapse: separate;
-    border-spacing: 0;
-}
+        /* Table Styling */
+        #shipmentTable {
+            font-size: 0.9rem;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
 
-#shipmentTable th,
-#shipmentTable td {
-    white-space: nowrap;
-    padding: 0.75rem;
-    vertical-align: middle;
-}
+        #shipmentTable th,
+        #shipmentTable td {
+            white-space: nowrap;
+            padding: 0.75rem;
+            vertical-align: middle;
+        }
 
-#shipmentTable th {
-    background-color: #f8f9fa;
-    font-weight: 600;
-    color: #343a40;
-}
+        #shipmentTable th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #343a40;
+        }
 
-#shipmentTable tbody tr:hover {
-    background-color: #35597e;
-    transform: translateY(-1px);
-}
+        #shipmentTable tbody tr:hover {
+            background-color: #35597e;
+            transform: translateY(-1px);
+        }
 
-/* Status Badges */
-.status-badge {
-    padding: 0.5rem 1rem;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
+        /* Status Badges */
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
 
-.status-badge:hover {
-    transform: scale(1.05);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
+        .status-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
 
-.status-pending {
-    background-color: #fff3cd;
-    color: #856404;
-}
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
 
-.status-submitted {
-    background-color: #d1ecf1;
-    color: #0c5460;
-}
+        .status-submitted {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
 
-.status-delivered {
-    background-color: #d4edda;
-    color: #155724;
-}
+        .status-delivered {
+            background-color: #d4edda;
+            color: #155724;
+        }
 
-.status-pending-cancel {
-    background-color: #e2e3e5;
-    color: #383d41;
-}
+        .status-pending-cancel {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
 
-.status-cancelled {
-    background-color: #f8d7da;
-    color: #721c24;
-}
+        .status-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
 
-/* Error Alert */
-.alert-container {
-    margin-bottom: 1.5rem;
-}
+        /* Error Alert */
+        .alert-container {
+            margin-bottom: 1.5rem;
+        }
 
-.alert {
-    border-radius: 8px;
-}
+        .alert {
+            border-radius: 8px;
+        }
 
-/* Modal Styling */
-.modal-lg {
-    max-width: 80%;
-}
+        /* Modal Styling */
+        .modal-lg {
+            max-width: 80%;
+        }
 
-.modal {
-    z-index: 1055;
-}
+        .modal {
+            z-index: 1055;
+        }
 
-.modal-content {
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
-    transform: translateZ(0); /* Optional: Force GPU acceleration */
-}
+        .modal-content {
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+            transform: translateZ(0);
+            /* Optional: Force GPU acceleration */
+        }
 
-.modal-header {
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
-}
+        .modal-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
 
-.modal-body {
-    font-size: 0.9rem;
-    line-height: 1.6;
-}
+        .modal-body {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
 
-.modal-backdrop {
-    z-index: 1050;
-    background-color: rgba(0, 0, 0, 0.85);
-    transition: opacity 0.3s linear;
-}
+        .modal-backdrop {
+            z-index: 1050;
+            background-color: rgba(0, 0, 0, 0.85);
+            transition: opacity 0.3s linear;
+        }
 
-/* Loading Spinner */
-.overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 1050;
-    display: none;
-    justify-content: center;
-    align-items: center;
-}
+        /* Loading Spinner */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
 
-.spinner {
-    border: 4px solid #f3f3f3;
-    border-top: 4px solid #3498db;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    animation: spin 1s linear infinite;
-}
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
 
-@keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
-}
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
 
-/* DataTables Controls Styling */
-.dataTables_length,
-.dt-buttons {
-    display: inline-flex;
-    align-items: center;
-    margin-right: 1rem;
-}
+            100% {
+                transform: rotate(360deg);
+            }
+        }
 
-.dt-buttons {
-    margin-bottom: 0;
-}
+        /* DataTables Controls Styling */
+        .dataTables_length,
+        .dt-buttons {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 1rem;
+        }
 
-.dataTables_length label {
-    margin-bottom: 0;
-    font-weight: 500;
-}
+        .dt-buttons {
+            margin-bottom: 0;
+        }
 
-.dataTables_length select {
-    margin-left: 0.5rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    font-size: 0.9rem;
-}
+        .dataTables_length label {
+            margin-bottom: 0;
+            font-weight: 500;
+        }
 
-.dt-button {
-    background-color: #007bff;
-    color: white;
-    border-radius: 4px;
-    padding: 0.4rem 0.75rem;
-    font-size: 0.9rem;
-    margin-right: 0.5rem;
-    border: none;
-    cursor: pointer;
-}
+        .dataTables_length select {
+            margin-left: 0.5rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
 
-.dt-button:hover {
-    background-color: #0056b3;
-}
+        .dt-button {
+            background-color: #007bff;
+            color: white;
+            border-radius: 4px;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+            border: none;
+            cursor: pointer;
+        }
 
-/* Retain Second Dashboard's Button Styling */
-.btn-secondary {
-    color: #212529;
-    background-color: #f5f6f724;
-    border: 0;
-}
+        .dt-button:hover {
+            background-color: #0056b3;
+        }
 
-.btn-secondary:hover {
-    background-color: #f5f6f724;
-}
+        /* Retain Second Dashboard's Button Styling */
+        .btn-secondary {
+            color: #212529;
+            background-color: #f5f6f724;
+            border: 0;
+        }
 
-.btn-secondary a {
-    text-decoration: none;
-}
+        .btn-secondary:hover {
+            background-color: #f5f6f724;
+        }
 
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-    .card {
-        margin-bottom: 1.5rem;
-    }
-    .fs-30 {
-        font-size: 1.5rem;
-    }
-    #shipmentTable {
-        font-size: 0.8rem;
-    }
-    #shipmentTable th,
-    #shipmentTable td {
-        padding: 0.5rem;
-    }
-}
+        .btn-secondary a {
+            text-decoration: none;
+        }
 
-@media (max-width: 576px) {
-    .card-body {
-        padding: 1rem;
-    }
-    .fs-30 {
-        font-size: 1.25rem;
-    }
-    .status-badge {
-        font-size: 0.75rem;
-        padding: 0.4rem 0.8rem;
-    }
-}
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .card {
+                margin-bottom: 1.5rem;
+            }
 
-@media (max-width: 768px) {
-    .card {
-        margin-bottom: 1.5rem;
-    }
-    .fs-30 {
-        font-size: 1.5rem;
-    }
-    #dashboardTable {
-        font-size: 0.8rem;
-    }
-    #dashboardTable th,
-    #dashboardTable td {
-        padding: 0.5rem;
-    }
-}
+            .fs-30 {
+                font-size: 1.5rem;
+            }
 
-@media (max-width: 576px) {
-    .card-body {
-        padding: 1rem;
-    }
-    .fs-30 {
-        font-size: 1.25rem;
-    }
-    .status-badge {
-        font-size: 0.75rem;
-        padding: 0.4rem 0.8rem;
-    }
-}
+            #shipmentTable {
+                font-size: 0.8rem;
+            }
+
+            #shipmentTable th,
+            #shipmentTable td {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 1rem;
+            }
+
+            .fs-30 {
+                font-size: 1.25rem;
+            }
+
+            .status-badge {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                margin-bottom: 1.5rem;
+            }
+
+            .fs-30 {
+                font-size: 1.5rem;
+            }
+
+            #dashboardTable {
+                font-size: 0.8rem;
+            }
+
+            #dashboardTable th,
+            #dashboardTable td {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 1rem;
+            }
+
+            .fs-30 {
+                font-size: 1.25rem;
+            }
+
+            .status-badge {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
     </style>
 
 @endsection
@@ -555,6 +569,7 @@
                             );
                         }
                     } catch (error) {
+                        vvvv
                         console.error('Error checking shipment count vs table:', error);
                     }
                 }
@@ -1197,6 +1212,60 @@
                 $('#importManualWaybillNo').removeClass('is-invalid').prop('disabled', false);
                 $('#importwaybillError').addClass('d-none').html('');
                 $('#proceedImport').prop('disable', false);
+            });
+
+
+            // Add this inside $(function() { ... }) block, after your existing code
+
+            $(document).on('click', '.mark-delivered', function() {
+                const id = $(this).data('id');
+                const awb = $(this).data('awb');
+                const btn = $(this);
+
+                swal({
+                    title: "Mark as Delivered",
+                    text: "Mark shipment " + awb + " as Delivered?",
+                    icon: "warning",
+                    buttons: {
+                        cancel: "Cancel",
+                        confirm: "Mark Delivered"
+                    },
+                    dangerMode: false,
+                }).then((willMark) => {
+                    if (willMark) {
+                        btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin"></i>');
+
+                        $.ajax({
+                            url: '/shipment/mark-delivered/' + id,
+                            method: 'POST',
+                            data: {
+                                _token: '{{ csrf_token() }}'
+                            },
+                            success: function(response) {
+                                swal({
+                                    title: "Success!",
+                                    text: response.message,
+                                    icon: "success",
+                                    button: "OK"
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function(xhr) {
+                                const error = xhr.responseJSON?.message ||
+                                    'Failed to mark as delivered';
+                                swal({
+                                    title: "Error",
+                                    text: error,
+                                    icon: "error",
+                                    button: "OK"
+                                });
+                                btn.prop('disabled', false).html(
+                                    '<i class="mdi mdi-check-circle"></i>');
+                            }
+                        });
+                    }
+                });
             });
         });
     </script>

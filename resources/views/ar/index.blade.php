@@ -75,7 +75,7 @@
                             <i class="mdi mdi-check-circle-outline f-left"></i>
                             <span>{{ $stats['submitted'] }}</span>
                         </h2>
-                        <p class="m-b-0">Successfully Submitted</p>
+                        <p class="m-b-0">itted</p>
                     </div>
                 </div>
             </div>

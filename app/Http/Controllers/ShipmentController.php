@@ -5662,4 +5662,173 @@ class ShipmentController extends Controller
             ], 500);
         }
     }
+
+
+public function markDelivered($shipmentId)
+{
+    try {
+        // Log 1: What we received
+        Log::info('Mark Delivered - Step 1: Request received', [
+            'shipment_id_received' => $shipmentId,
+            'shipment_id_type' => gettype($shipmentId),
+            'shipment_id_length' => strlen($shipmentId),
+            'user' => Auth::user()->LoginID ?? 'UNKNOWN'
+        ]);
+
+        // Log 2: Attempting to find shipment
+        Log::info('Mark Delivered - Step 2: Querying database', [
+            'shipment_id' => $shipmentId,
+            'connection' => 'sqlsrv',
+            'table' => 'FIT_ExpressShipmentInfo'
+        ]);
+
+        $shipment = DB::connection('sqlsrv')
+            ->table('FIT_ExpressShipmentInfo')
+            ->where('Id', $shipmentId)
+            ->first();
+
+        // Log 3: Query result
+        Log::info('Mark Delivered - Step 3: Query result', [
+            'found' => $shipment ? 'YES' : 'NO',
+            'shipment_no' => $shipment->UPSShipmentNo ?? 'NOT FOUND',
+            'current_status' => $shipment->ShipmentStatus ?? 'N/A',
+            'processing_status' => $shipment->ProcessingStatus ?? 'N/A',
+            'office_code' => $shipment->OfficeCode ?? 'N/A',
+            'id_from_db' => $shipment->Id ?? 'N/A'
+        ]);
+
+        if (!$shipment) {
+            Log::warning('Mark Delivered - Step 3b: Shipment not found', [
+                'shipment_id' => $shipmentId
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Shipment not found'
+            ], 404);
+        }
+
+        // Log 4: Status check
+        Log::info('Mark Delivered - Step 4: Checking current status', [
+            'shipment_no' => $shipment->UPSShipmentNo,
+            'current_status' => $shipment->ShipmentStatus,
+            'is_already_delivered' => $shipment->ShipmentStatus === 'Delivered' ? 'YES' : 'NO'
+        ]);
+
+        if ($shipment->ShipmentStatus === 'Delivered') {
+            Log::warning('Mark Delivered - Step 4b: Already delivered', [
+                'shipment_no' => $shipment->UPSShipmentNo
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Shipment is already marked as Delivered'
+            ], 400);
+        }
+
+        // Check if TCRA record exists
+        $tcraRecord = DB::connection('sqlsrv')
+            ->table('TCRA_FITExpressShipmentInfo')
+            ->where('FITExpressShipmentInfo', $shipmentId)
+            ->first();
+
+        Log::info('Mark Delivered - Step 4c: TCRA record check', [
+            'tcra_exists' => $tcraRecord ? 'YES' : 'NO',
+            'tcra_status' => $tcraRecord->Status ?? 'N/A'
+        ]);
+
+        // Log 5: Attempting update
+        Log::info('Mark Delivered - Step 5: Attempting update', [
+            'shipment_id' => $shipmentId,
+            'shipment_no' => $shipment->UPSShipmentNo,
+            'from_status' => $shipment->ShipmentStatus,
+            'to_status' => 'Delivered',
+            'modified_by' => Auth::user()->LoginID ?? 'System',
+            'modified_on' => now()->toDateTimeString(),
+            'will_update_tcra' => $tcraRecord ? 'YES' : 'NO'
+        ]);
+
+        // Update FIT_ExpressShipmentInfo
+        $updated = DB::connection('sqlsrv')
+            ->table('FIT_ExpressShipmentInfo')
+            ->where('Id', $shipmentId)
+            ->update([
+                'ShipmentStatus' => 'Delivered',
+                'LastModifiedOn' => now(),
+                'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
+            ]);
+
+        // Log 6: Update result
+        Log::info('Mark Delivered - Step 6: FIT_ExpressShipmentInfo update executed', [
+            'rows_affected' => $updated,
+            'shipment_id' => $shipmentId,
+            'shipment_no' => $shipment->UPSShipmentNo
+        ]);
+
+        // If TCRA record exists, update it too
+        if ($tcraRecord) {
+            $tcraUpdated = DB::connection('sqlsrv')
+                ->table('TCRA_FITExpressShipmentInfo')
+                ->where('FITExpressShipmentInfo', $shipmentId)
+                ->update([
+                    'Status' => 'Delivered',
+                    'LastModifiedOn' => now(),
+                    'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
+                ]);
+
+            Log::info('Mark Delivered - Step 6b: TCRA table update executed', [
+                'rows_affected' => $tcraUpdated,
+                'tcra_id' => $tcraRecord->Id
+            ]);
+        }
+
+        // Log 7: Verify update
+        $verifyShipment = DB::connection('sqlsrv')
+            ->table('FIT_ExpressShipmentInfo')
+            ->where('Id', $shipmentId)
+            ->first();
+
+        $verifyTcra = $tcraRecord ? DB::connection('sqlsrv')
+            ->table('TCRA_FITExpressShipmentInfo')
+            ->where('FITExpressShipmentInfo', $shipmentId)
+            ->first() : null;
+
+        Log::info('Mark Delivered - Step 7: Verification query', [
+            'shipment_no' => $verifyShipment->UPSShipmentNo ?? 'N/A',
+            'shipment_status_after_update' => $verifyShipment->ShipmentStatus ?? 'N/A',
+            'tcra_status_after_update' => $verifyTcra->Status ?? 'N/A',
+            'last_modified_on' => $verifyShipment->LastModifiedOn ?? 'N/A',
+            'last_modified_by' => $verifyShipment->LastModifiedBy ?? 'N/A',
+            'update_confirmed' => $verifyShipment->ShipmentStatus === 'Delivered' ? 'YES' : 'NO'
+        ]);
+
+        // Log 8: Success
+        Log::info('Mark Delivered - Step 8: Success', [
+            'shipment_id' => $shipmentId,
+            'shipment_no' => $shipment->UPSShipmentNo,
+            'marked_by' => Auth::user()->LoginID,
+            'tcra_also_updated' => $tcraRecord ? 'YES' : 'NO'
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Shipment ' . $shipment->UPSShipmentNo . ' marked as Delivered'
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Mark Delivered - EXCEPTION', [
+            'shipment_id' => $shipmentId,
+            'error_message' => $e->getMessage(),
+            'error_file' => $e->getFile(),
+            'error_line' => $e->getLine(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+
+
 }

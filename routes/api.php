@@ -7,6 +7,8 @@ use App\Http\Controllers\API\Mobile\AppConfigController;
 use App\Http\Controllers\API\SCMAPIController;
 use App\Http\Controllers\SCMController;
 use App\Http\Controllers\TrackingDataController;
+use App\Http\Controllers\DukqaDocumentController;
+use App\Http\Controllers\DukqaAuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -65,7 +67,17 @@ Route::get('/exchange-rate', [SCMController::class, 'getExchangeRate']);
 Route::post('/add-manual-charge', [SCMController::class, 'addManualCharge'])->name('addManualCharge');
 Route::post('/saveShipmentInfo', [SCMController::class, 'saveShipmentInfo'])->name('api.saveShipmentInfo');
 Route::post('/update-contract-charge', [SCMController::class, 'updateContractCharge'])->name('api.updateContractCharge');
+Route::prefix('dukqa')->group(function () {
+    // Step 1: Generate token
+    Route::post('/auth/token', [DukqaAuthController::class, 'generateToken']);
 
+    // Step 2: Upload documents
+    Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
+});
+
+Route::post('/dukqa/quote-charges', [DukqaDocumentController::class, 'receiveQuoteCharges']);
+
+Route::get('/dukqa/documents', [DukqaDocumentController::class, 'getDocuments']);
 
 // Route::post('/rates/store', [SCMController::class, 'store'])->name('rates.store');
 

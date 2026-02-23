@@ -12,6 +12,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PickupController;
 use App\Http\Controllers\ARController;
 use App\Http\Controllers\TcraSnapshotController;
+use App\Http\Controllers\DukqaDocumentController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -114,6 +115,8 @@ Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])-
 
 Route::get('/get-pol-pod/{locationType}', [ShipmentController::class, 'getPOLPOD'])->name('get-pol-pod');
 Route::get('/currency-autocomplete', [ShipmentController::class, 'getCurrency'])->name('currency.autocomplete');
+Route::post('/shipment/mark-delivered/{id}', [ShipmentController::class, 'markDelivered'])
+    ->name('shipment.markDelivered');
 
 
 // Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
@@ -163,7 +166,7 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
         @ShipmentInfoID as Uniqueidentifier,
         @Status as Varchar(30),
         @Remark as Varchar(1000)
-            Exec [dbo].[Sp_AddFITExpressCharges]
+            Exec [dbo].[sp_FITExpress_AddCharges]
         @ShipmentInfoID = ?,
         @status=@status OUTPUT,
         @Remark =@Remark OUTPUT
@@ -198,6 +201,7 @@ Route::get('/push-charges/{chargeID}', function ($chargeID) {
 
     return redirect()->back();
 })->name('push-charges')->middleware(['auth', 'signed']);
+
 /**
  * Manually push documents to SCM
  */
@@ -211,6 +215,8 @@ Route::get('/push-documents/{documentID}', function ($documentID) {
 	Declare
 	@ShipmentInfoID as Uniqueidentifier,
 	@Status as Varchar(30),
+
+    ;
 	@Remark as Varchar(1000)
 		Exec [dbo].[Sp_AddDocumentRecord]
 	@ShipmentInfoID = ?,
@@ -2556,5 +2562,8 @@ Route::prefix('tcra')->middleware(['auth'])->group(function () {
     Route::post('/snapshot/submit', [App\Http\Controllers\TcraController::class, 'submitSnapshot'])->name('tcra.snapshot.submit');
     Route::post('/snapshot/resubmit', [App\Http\Controllers\TcraController::class, 'resubmitMissing'])->name('tcra.snapshot.resubmit');
 });
-
+// Dukqa document upload endpoint
+Route::prefix('dukqa')->group(function () {
+    Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
+});
 

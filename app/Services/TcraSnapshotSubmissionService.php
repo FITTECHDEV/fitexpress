@@ -116,50 +116,93 @@ class TcraSnapshotSubmissionService
         }
     }
 
-    private function callStoredProcedure(string $date, string $officeCode): array
-    {
-        $result = DB::connection('sqlsrv')->select('
-            SET NOCOUNT ON;
+    // private function callStoredProcedure(string $date, string $officeCode): array
+    // {
+    //     $result = DB::connection('sqlsrv')->select('
+    //         SET NOCOUNT ON;
 
-            DECLARE @Output VARCHAR(MAX);
-            DECLARE @SubmissionJson VARCHAR(MAX);
+    //         DECLARE @Output VARCHAR(MAX);
+    //         DECLARE @SubmissionJson VARCHAR(MAX);
 
-            EXEC sp_TCRAVerificationSubmit
-                @SubmittedDate = ?,
-                @OfficeCode = ?,
-                @Output = @Output OUTPUT,
-                @SubmissionJson = @SubmissionJson OUTPUT;
+    //         EXEC sp_TCRAVerificationSubmit
+    //             @SubmittedDate = ?,
+    //             @OfficeCode = ?,
+    //             @Output = @Output OUTPUT,
+    //             @SubmissionJson = @SubmissionJson OUTPUT;
 
-            SELECT @Output AS Output, @SubmissionJson AS SubmissionJson;
-        ', [$date, $officeCode]);
+    //         SELECT @Output AS Output, @SubmissionJson AS SubmissionJson;
+    //     ', [$date, $officeCode]);
 
-        if (empty($result)) {
-            throw new Exception('Stored procedure returned no results');
-        }
+    //     if (empty($result)) {
+    //         throw new Exception('Stored procedure returned no results');
+    //     }
 
-        $output = json_decode($result[0]->Output, true);
+    //     $output = json_decode($result[0]->Output, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new Exception('Invalid JSON from SP Output: ' . json_last_error_msg());
-        }
+    //     if (json_last_error() !== JSON_ERROR_NONE) {
+    //         throw new Exception('Invalid JSON from SP Output: ' . json_last_error_msg());
+    //     }
 
-        $status = $output['Status'] ?? 'Failed';
-        $remarks = [];
+    //     $status = $output['Status'] ?? 'Failed';
+    //     $remarks = [];
 
-        if (isset($output['Remarks'])) {
-            $remarksData = is_string($output['Remarks']) ? json_decode($output['Remarks'], true) : $output['Remarks'];
-            if (is_array($remarksData)) {
-                $remarks = array_column($remarksData, 'Remark');
-            }
-        }
+    //     if (isset($output['Remarks'])) {
+    //         $remarksData = is_string($output['Remarks']) ? json_decode($output['Remarks'], true) : $output['Remarks'];
+    //         if (is_array($remarksData)) {
+    //             $remarks = array_column($remarksData, 'Remark');
+    //         }
+    //     }
 
-        return [
-            'status'  => $status,
-            'remarks' => $remarks,
-            'json'    => $result[0]->SubmissionJson
-        ];
+    //     return [
+    //         'status'  => $status,
+    //         'remarks' => $remarks,
+    //         'json'    => $result[0]->SubmissionJson
+    //     ];
+    // }
+private function callStoredProcedure(string $date, string $officeCode): array
+{
+    $result = DB::connection('sqlsrv')->select('
+        SET NOCOUNT ON;
+
+        DECLARE @Output VARCHAR(MAX);
+        DECLARE @SubmissionJson VARCHAR(MAX);
+
+        EXEC sp_TCRAVerificationSubmit
+            @SubmittedDate = ?,
+            @OfficeCode = ?,
+            @Output = @Output OUTPUT,
+            @SubmissionJson = @SubmissionJson OUTPUT;
+
+        SELECT @Output AS Output, @SubmissionJson AS SubmissionJson;
+    ', [$date, $officeCode]);
+
+    if (empty($result)) {
+        throw new Exception('Stored procedure returned no results');
     }
 
+    // Parse the output
+    $output = json_decode($result[0]->Output, true);
+
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        throw new Exception('Invalid JSON from SP Output: ' . json_last_error_msg());
+    }
+
+    $status = $output['Status'] ?? 'Failed';
+    $remarks = [];
+
+    if (isset($output['Remarks'])) {
+        $remarksData = is_string($output['Remarks']) ? json_decode($output['Remarks'], true) : $output['Remarks'];
+        if (is_array($remarksData)) {
+            $remarks = array_column($remarksData, 'Remark');
+        }
+    }
+
+    return [
+        'status' => $status,
+        'remarks' => $remarks,
+        'json' => $result[0]->SubmissionJson
+    ];
+}
     private function transformToTcraFormat(array $spData): array
     {
         if (empty($spData) || !isset($spData[0])) {
@@ -171,9 +214,9 @@ class TcraSnapshotSubmissionService
         $msgInfo = [
             'timestamp'     => $event['msgInfo']['timestamp'] ?? $event['msgInfo.timestamp'] ?? null,
             'msgId'         => $event['msgInfo']['msgId'] ?? $event['msgInfo.msgId'] ?? null,
-            'operationCode' => $event['msgInfo']['operationCode'] ?? $event['msgInfo.operationCode'] ?? 'OT01',
+            'operationCode' => $event['msgInfo']['operationCode'] ?? $event['msgInfo.operationCode'] ?? 'OT06',
             'operatorCode'  => $event['msgInfo']['operatorCode'] ?? $event['msgInfo.operatorCode'] ?? '1007',
-            'operationType' => 'OT05',
+            'operationType' => 'OT04',
         ];
 
         $txnInfo = $event['txnInfo'] ?? [];

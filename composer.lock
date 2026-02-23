@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d72935a2b47a86176efc1ab7092ef6f6",
+    "content-hash": "e3c59061f0070baa0af9213d13ed81de",
     "packages": [
         {
             "name": "academe/laravel-azure-file-storage-driver",
@@ -3138,6 +3138,7 @@
                 "issues": "https://github.com/thephpleague/flysystem-azure-blob-storage/issues",
                 "source": "https://github.com/thephpleague/flysystem-azure-blob-storage/tree/master"
             },
+            "abandoned": "azure-oss/storage-blob-flysystem",
             "time": "2020-08-09T13:19:24+00:00"
         },
         {

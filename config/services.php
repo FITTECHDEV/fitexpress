@@ -57,4 +57,26 @@ return [
     ],
 ],
 
+
+    // ... your existing services
+
+    'dukqa' => [
+        'api_token' => env('DUKQA_API_TOKEN'),
+    ],
+
+   'dukqa' => [
+    'master_key' => env('DUKQA_MASTER_KEY'),
+],
+
+'dukqa' => [
+    'last_mile' => [
+        'client_id'     => env('DUKQA_FIT_LAST_MILE_CLIENT_ID'),
+        'client_secret' => env('DUKQA_FIT_LAST_MILE_CLIENT_SECRET'),
+        'base_url'      => env('DUKQA_FIT_LAST_MILE_BASE_URL'),
+        'token_url'     => env('DUKQA_FIT_LAST_MILE_TOKEN_URL'),
+        'events_url'    => env('DUKQA_FIT_LAST_MILE_EVENTS_URL'),
+    ],
+],
+
+
 ];

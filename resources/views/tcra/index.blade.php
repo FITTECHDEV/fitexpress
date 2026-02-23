@@ -42,56 +42,64 @@
         <div class="row justify-content-start mb-3">
             <!-- Pending -->
             <div class="col-md-3 col-lg-3 col-xl-auto p-1 m-0 flex-fill">
-                <div class="card bg-pending order-card mb-1 stat-card" data-status="Pending" style="cursor: pointer;">
+                <div class="card bg-pending order-card mb-1" data-status="Pending" style="cursor: pointer;">
                     <div class="card-block">
-                        <h6 class="m-b-20">PENDING</h6>
-                        <h2 class="text-right">
-                            <i class="mdi mdi-clock-alert-outline f-left"></i>
-                            <span>{{ $stats['pending'] }}</span>
-                        </h2>
-                        <p class="m-b-0">Awaiting Submission</p>
+                        <div class="order-card-icon">
+                            <i class="mdi mdi-clock-alert-outline"></i>
+                        </div>
+                        <div class="order-card-content">
+                            <h6>PENDING</h6>
+                            <h2>{{ $stats['pending'] }}</h2>
+                            <p>Awaiting Submission</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Failed -->
             <div class="col-md-3 col-lg-3 col-xl-auto p-1 m-0 flex-fill">
-                <div class="card bg-failed order-card mb-1 stat-card" data-status="Failed" style="cursor: pointer;">
+                <div class="card bg-failed order-card mb-1" data-status="Failed" style="cursor: pointer;">
                     <div class="card-block">
-                        <h6 class="m-b-20">FAILED</h6>
-                        <h2 class="text-right">
-                            <i class="mdi mdi-alert-circle-outline f-left"></i>
-                            <span>{{ $stats['failed'] }}</span>
-                        </h2>
-                        <p class="m-b-0">Need Re-submission</p>
+                        <div class="order-card-icon">
+                            <i class="mdi mdi-alert-circle-outline"></i>
+                        </div>
+                        <div class="order-card-content">
+                            <h6>FAILED</h6>
+                            <h2>{{ $stats['failed'] }}</h2>
+                            <p>Need Re-submission</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Submitted -->
             <div class="col-md-3 col-lg-3 col-xl-auto p-1 m-0 flex-fill">
-                <div class="card bg-submitted order-card mb-1 stat-card" data-status="Success" style="cursor: pointer;">
+                <div class="card bg-submitted order-card mb-1" data-status="Success" style="cursor: pointer;">
                     <div class="card-block">
-                        <h6 class="m-b-20">SUBMITTED</h6>
-                        <h2 class="text-right">
-                            <i class="mdi mdi-check-circle-outline f-left"></i>
-                            <span>{{ $stats['submitted'] }}</span>
-                        </h2>
-                        <p class="m-b-0">Successfully Submitted</p>
+                        <div class="order-card-icon">
+                            <i class="mdi mdi-check-circle-outline"></i>
+                        </div>
+                        <div class="order-card-content">
+                            <h6>SUBMITTED</h6>
+                            <h2>{{ $stats['submitted'] }}</h2>
+                            <p>Successfully Submitted</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Total -->
             <div class="col-md-3 col-lg-3 col-xl-auto p-1 m-0 flex-fill">
-                <div class="card bg-total order-card mb-1 stat-card" data-status="all" style="cursor: pointer;">
+                <div class="card bg-total order-card mb-1" data-status="all" style="cursor: pointer;">
                     <div class="card-block">
-                        <h6 class="m-b-20">TOTAL SHIPMENTS</h6>
-                        <h2 class="text-right">
-                            <i class="mdi mdi-package-variant-closed f-left"></i>
-                            <span>{{ $stats['total'] }}</span>
-                        </h2>
-                        <p class="m-b-0">Last 3 Months</p>
+                        <div class="order-card-icon">
+                            <i class="mdi mdi-package-variant-closed"></i>
+                        </div>
+                        <div class="order-card-content">
+                            <h6>TOTAL SHIPMENTS</h6>
+                            <h2>{{ $stats['total'] }}</h2>
+                            <p>Last 3 Months</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -248,6 +256,10 @@
                 </div>
             </div>
         </div>
+
+
+
+
     </div>
 
     <!-- View Response Modal -->
@@ -277,154 +289,183 @@
     <!-- Snapshot Verification Modal -->
     <div class="modal fade" id="snapshotModal" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
+            <div class="modal-content snapshot-modal">
+                <div class="modal-header">
                     <h5 class="modal-title">
                         <i class="mdi mdi-calendar-check"></i> Daily Snapshot Verification
                     </h5>
-                    <button type="button" class="close text-white" data-dismiss="modal">
+                    <button type="button" class="close" data-dismiss="modal">
                         <span>&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
                     <!-- Date Selector -->
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <label>Select Date:</label>
-                            <input type="date" class="form-control" id="snapshotDate"
-                                value="{{ date('Y-m-d', strtotime('-1 day')) }}">
-                        </div>
-                        <div class="col-md-4">
-                            <label>Office Code:</label>
-                            <select class="form-control" id="snapshotOffice">
-                                <option value="AR">AR - Main Office</option>
-                                <option value="TZ">TZ - Tanzania</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label>&nbsp;</label><br>
-                            <button class="btn btn-primary btn-block" id="loadSnapshotBtn">
-                                <i class="mdi mdi-magnify"></i> Load Snapshot Data
-                            </button>
+                    <div class="snapshot-filters">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="filter-label">
+                                        <i class="mdi mdi-calendar"></i> Select Date
+                                    </label>
+                                    <input type="date" class="form-control" id="snapshotDate"
+                                        value="{{ date('Y-m-d', strtotime('-1 day')) }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="filter-label">
+                                        <i class="mdi mdi-office-building"></i> Office Code
+                                    </label>
+                                    <select class="form-control" id="snapshotOffice">
+                                        <option value="AR">AR - Main Office</option>
+                                        {{-- <option value="TZ">TZ - Tanzania</option> --}}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="filter-label">&nbsp;</label>
+                                    <button class="btn btn-primary btn-block load-btn" id="loadSnapshotBtn">
+                                        <i class="mdi mdi-magnify"></i> Load Snapshot Data
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Loading Indicator -->
-                    <div id="snapshotLoading" class="text-center" style="display: none;">
-                        <i class="mdi mdi-loading mdi-spin" style="font-size: 48px;"></i>
-                        <p>Loading snapshot data...</p>
+                    <div id="snapshotLoading" class="loading-container" style="display: none;">
+                        <div class="loading-spinner">
+                            <i class="mdi mdi-loading mdi-spin"></i>
+                        </div>
+                        <p class="loading-text">Loading snapshot data...</p>
                     </div>
 
                     <!-- Summary Cards -->
                     <div id="snapshotSummary" style="display: none;">
-                        <div class="row mb-3">
-                            <div class="col-md-3">
-                                <div class="card bg-info text-white">
-                                    <div class="card-body">
-                                        <h6>Total Shipments</h6>
-                                        <h3 id="totalShipments">0</h3>
+                        <div class="summary-cards">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="stat-card stat-card-info">
+                                        <div class="stat-icon">
+                                            <i class="mdi mdi-package-variant"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <h6 class="stat-label">Total Shipments</h6>
+                                            <h3 class="stat-value" id="totalShipments">0</h3>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card bg-success text-white">
-                                    <div class="card-body">
-                                        <h6>Verified by TCRA</h6>
-                                        <h3 id="verifiedCount">0</h3>
+                                <div class="col-md-3">
+                                    <div class="stat-card stat-card-success">
+                                        <div class="stat-icon">
+                                            <i class="mdi mdi-check-circle"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <h6 class="stat-label">Verified by TCRA</h6>
+                                            <h3 class="stat-value" id="verifiedCount">0</h3>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card bg-warning text-white">
-                                    <div class="card-body">
-                                        <h6>Missing from TCRA</h6>
-                                        <h3 id="missingCount">0</h3>
+                                <div class="col-md-3">
+                                    <div class="stat-card stat-card-warning">
+                                        <div class="stat-icon">
+                                            <i class="mdi mdi-alert-circle"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <h6 class="stat-label">Missing from TCRA</h6>
+                                            <h3 class="stat-value" id="missingCount">0</h3>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card bg-primary text-white">
-                                    <div class="card-body">
-                                        <h6>Last Snapshot</h6>
-                                        <small id="lastSnapshot">Never</small>
+                                <div class="col-md-3">
+                                    <div class="stat-card stat-card-primary">
+                                        <div class="stat-icon">
+                                            <i class="mdi mdi-clock-outline"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <h6 class="stat-label">Last Snapshot</h6>
+                                            <small class="stat-timestamp" id="lastSnapshot">Never</small>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Action Buttons -->
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <button class="btn btn-success" id="submitSnapshotBtn">
-                                    <i class="mdi mdi-send"></i> Submit Snapshot to TCRA
-                                </button>
-                                <button class="btn btn-warning" id="resubmitMissingBtn" style="display: none;">
-                                    <i class="mdi mdi-refresh"></i> Resubmit Missing Shipments
-                                </button>
-                            </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success action-btn" id="submitSnapshotBtn">
+                                <i class="mdi mdi-send"></i> Submit Snapshot to TCRA
+                            </button>
+                            <button class="btn btn-warning action-btn" id="resubmitMissingBtn" style="display: none;">
+                                <i class="mdi mdi-refresh"></i> Resubmit Missing Shipments
+                            </button>
                         </div>
 
                         <!-- Tabs -->
-                        <ul class="nav nav-tabs" role="tablist">
-                            <li class="nav-item">
-                                <a class="nav-link active" data-toggle="tab" href="#verifiedTab">
-                                    <i class="mdi mdi-check-circle text-success"></i> Verified (<span
-                                        id="verifiedTabCount">0</span>)
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" data-toggle="tab" href="#missingTab">
-                                    <i class="mdi mdi-alert-circle text-warning"></i> Missing (<span
-                                        id="missingTabCount">0</span>)
-                                </a>
-                            </li>
-                        </ul>
+                        <div class="snapshot-tabs">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#verifiedTab">
+                                        <i class="mdi mdi-check-circle"></i> Verified
+                                        <span class="badge badge-success" id="verifiedTabCount">0</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#missingTab">
+                                        <i class="mdi mdi-alert-circle"></i> Missing
+                                        <span class="badge badge-warning" id="missingTabCount">0</span>
+                                    </a>
+                                </li>
+                            </ul>
 
-                        <!-- Tab Content -->
-                        <div class="tab-content mt-3">
-                            <!-- Verified Tab -->
-                            <div id="verifiedTab" class="tab-pane fade show active">
-                                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                                    <table class="table table-sm table-bordered">
-                                        <thead class="bg-success text-white sticky-top">
-                                            <tr>
-                                                <th>Message ID</th>
-                                                <th>Tracking Number</th>
-                                                <th>Submitted On</th>
-                                                <th>TCRA Receipt</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="verifiedTableBody">
-                                            <tr>
-                                                <td colspan="4" class="text-center">No data loaded</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                            <!-- Tab Content -->
+                            <div class="tab-content">
+                                <!-- Verified Tab -->
+                                <div id="verifiedTab" class="tab-pane fade show active">
+                                    <div class="table-responsive snapshot-table">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Message ID</th>
+                                                    <th>Tracking Number</th>
+                                                    <th>Submitted On</th>
+                                                    <th>TCRA Receipt</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="verifiedTableBody">
+                                                <tr>
+                                                    <td colspan="4" class="text-center text-muted">No data loaded</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Missing Tab -->
-                            <div id="missingTab" class="tab-pane fade">
-                                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                                    <table class="table table-sm table-bordered">
-                                        <thead class="bg-warning text-dark sticky-top">
-                                            <tr>
-                                                <th>
-                                                    <input type="checkbox" id="selectAllMissing">
-                                                </th>
-                                                <th>Message ID</th>
-                                                <th>Tracking Number</th>
-                                                <th>Submitted On</th>
-                                                <th>Status</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="missingTableBody">
-                                            <tr>
-                                                <td colspan="6" class="text-center">No data loaded</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                <!-- Missing Tab -->
+                                <div id="missingTab" class="tab-pane fade">
+                                    <div class="table-responsive snapshot-table">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th width="40">
+                                                        <input type="checkbox" id="selectAllMissing"
+                                                            class="custom-checkbox">
+                                                    </th>
+                                                    <th>Message ID</th>
+                                                    <th>Tracking Number</th>
+                                                    <th>Submitted On</th>
+                                                    <th>Status</th>
+                                                    <th width="100">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="missingTableBody">
+                                                <tr>
+                                                    <td colspan="6" class="text-center text-muted">No data loaded</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -444,7 +485,7 @@
     <script>
         $(document).ready(function() {
             // Stat card click filtering
-            $('.stat-card').click(function() {
+            $('.order-card').click(function() {
                 const status = $(this).data('status');
                 $('#statusFilter').val(status);
                 applyFilters();
@@ -456,26 +497,50 @@
                 const awb = $(this).data('awb');
                 const btn = $(this);
 
-                if (confirm('Submit shipment ' + awb + ' to TCRA?')) {
-                    btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin"></i>');
+                swal({
+                    title: "Confirm Submission",
+                    text: "Submit shipment " + awb + " to TCRA?",
+                    icon: "warning",
+                    buttons: {
+                        cancel: "Cancel",
+                        confirm: "Submit"
+                    },
+                    dangerMode: false,
+                }).then((willSubmit) => {
+                    if (willSubmit) {
+                        btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin"></i>');
 
-                    $.ajax({
-                        url: '/tcra/submit/' + id,
-                        method: 'POST',
-                        data: {
-                            _token: '{{ csrf_token() }}'
-                        },
-                        success: function(response) {
-                            alert('Success: ' + response.message);
-                            location.reload();
-                        },
-                        error: function(xhr) {
-                            const error = xhr.responseJSON?.message || 'Submission failed';
-                            alert('Error: ' + error);
-                            btn.prop('disabled', false).html('<i class="mdi mdi-send"></i>');
-                        }
-                    });
-                }
+                        $.ajax({
+                            url: '/tcra/submit/' + id,
+                            method: 'POST',
+                            data: {
+                                _token: '{{ csrf_token() }}'
+                            },
+                            success: function(response) {
+                                swal({
+                                    title: "Success!",
+                                    text: response.message,
+                                    icon: "success",
+                                    button: "OK"
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function(xhr) {
+                                const error = xhr.responseJSON?.message ||
+                                    'Submission failed';
+                                swal({
+                                    title: "Error",
+                                    text: error,
+                                    icon: "error",
+                                    button: "OK"
+                                });
+                                btn.prop('disabled', false).html(
+                                    '<i class="mdi mdi-send"></i>');
+                            }
+                        });
+                    }
+                });
             });
 
             // View JSON button
@@ -749,7 +814,8 @@
                         },
                         success: function(response) {
                             alert(
-                                `Success: ${response.success_count} resubmitted, ${response.failed_count} failed`);
+                                `Success: ${response.success_count} resubmitted, ${response.failed_count} failed`
+                            );
                             $('#loadSnapshotBtn').click(); // Reload
                         },
                         error: function(xhr) {
