@@ -106,7 +106,7 @@
                     <div class="card-body p-0">
                         <p class="mb-1">All Shipment</p>
                         <p>
-                            <span class="fs-30">{{ number_format($total) }}</sp)an>
+                            <span class="fs-30">{{ number_format($total) }}</span>
                         </p>
 
                     </div>

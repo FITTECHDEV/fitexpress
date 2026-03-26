@@ -320,7 +320,6 @@
                                         </thead>
                                         <tbody>
                                             @foreach ($revenue as $item)
-
                                                 @php
                                                     // Normalize BasedOnCode and BasedOnUOM
                                                     if ($item->IsManual ?? false) {
@@ -3554,14 +3553,20 @@
                 const chargeDictionary = {
                     FSC: "Fuel Surcharge",
                     INC: "Insurance Charges",
-                    AF: "AirFreight Import"
-                    // add more...
+                    AF: "AirFreight Import",
+                    FCEXEMP: "Freight Charges" // ✅ added
                 };
 
                 // 🔎 Helper: map Code <-> Name
                 function getChargeDetails(item) {
                     let code = item.ChargeCode || null;
                     let name = item.ChargeName || null;
+
+                    // ✅ Fix: if code looks like a name (contains spaces), treat it as a name
+                    if (code && code.includes(' ')) {
+                        name = code;
+                        code = null;
+                    }
 
                     // if only name is given → try to find code
                     if (!code && name) {
@@ -3593,7 +3598,7 @@
 
                 // ✅ Validation: check revenue charges for missing PartyCode
                 const invalidRevenue = (window.App.revenue || [])
-                    .filter(item => item.Id === null) // Only check unsaved charges
+                    .filter(item => item.Id === null)
                     .filter(r => !r.PartyCode || r.PartyCode.trim() === '');
 
                 if (invalidRevenue.length > 0) {
@@ -3606,7 +3611,7 @@
 
                 // ✅ Validation: check cost charges for missing PartyCode
                 const invalidCost = (window.App.cost || [])
-                    .filter(item => item.Id === null) // Only check unsaved charges
+                    .filter(item => item.Id === null)
                     .filter(c => !c.PartyCode || c.PartyCode.trim() === '');
 
                 if (invalidCost.length > 0) {

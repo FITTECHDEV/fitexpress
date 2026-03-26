@@ -38,10 +38,11 @@ class SCMController extends Controller
         // // Define the date range for the last 3 months
         // $startDate = now()->subMonths(1); //changed from now()->subMonths(3) to two weeks
         // $endDate = now();
-        
+
         // Define the date range for the last 3 weeks
-          $startDate = now()->subWeeks(3);
-          $endDate = now();
+        $startDate = now()->subMonths(4);
+        $endDate = now();
+
 
 
         // Fetch submission details for the last 3 months
@@ -946,579 +947,591 @@ class SCMController extends Controller
     }
 
 
-public function bill($ship_id)
-{
-    try {
-        Log::info('bill function called:', ['ship_id' => $ship_id]);
-
-        // Retrieve shipment data
-        $shipmentData = $this->shipmentData($ship_id);
-
-        if (!$shipmentData[0]) {
-            Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
-            Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
-            return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Shipment Information Not Found');
-        }
-
-        // Log shipment details for debugging
-        Log::info('Shipment details retrieved:', [
-            'ship_id' => $ship_id,
-            'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-            'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-            'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-            'office_code' => $shipmentData[0]->OfficeCode ?? 'N/A',
-        ]);
-
-        // Initialize arrays
-        $cost = [];
-        $revenue = [];
-        $cost_total = 0;
-        $revenue_total = 0;
-        $manual_charges = [];
-        $useManualChargesList = false;
-
-        // First, try to get charges from sp_FITExpressChargeList (all charges including modifications)
-        Log::info('Calling sp_FITExpressChargeList first to check for existing charges:', ['ship_id' => $ship_id]);
+    public function bill($ship_id)
+    {
         try {
-            $all_charges = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressChargeList] ?', [$ship_id]);
-            Log::info('sp_FITExpressChargeList raw result:', [
+            Log::info('bill function called:', ['ship_id' => $ship_id]);
+
+            // Retrieve shipment data
+            $shipmentData = $this->shipmentData($ship_id);
+
+            if (!$shipmentData[0]) {
+                Log::warning('Shipment not found:', ['ship_id' => $ship_id]);
+                Alert::info('Shipment Information', 'Shipment Information Not Found')->persistent(true, true);
+                return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Shipment Information Not Found');
+            }
+
+            // Log shipment details for debugging
+            Log::info('Shipment details retrieved:', [
                 'ship_id' => $ship_id,
-                'result_count' => count($all_charges),
-                'first_result_keys' => !empty($all_charges) ? array_keys((array)$all_charges[0]) : []
+                'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                'office_code' => $shipmentData[0]->OfficeCode ?? 'N/A',
             ]);
 
-            // Check for error objects with empty property name
-            if (!empty($all_charges) && is_object($all_charges[0])) {
-                // Check all property names for error indicators
-                $properties = get_object_vars($all_charges[0]);
-                foreach ($properties as $key => $value) {
-                    if (empty($key) || $key === '' || strpos($value, 'Error Message') !== false) {
-                        Log::error('sp_FITExpressChargeList returned error object:', [
-                            'ship_id' => $ship_id,
-                            'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                            'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                            'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                            'error_property_name' => $key,
-                            'error_message' => $value,
-                            'all_properties' => $properties
-                        ]);
+            // Initialize arrays
+            $cost = [];
+            $revenue = [];
+            $cost_total = 0;
+            $revenue_total = 0;
+            $manual_charges = [];
+            $useManualChargesList = false;
 
+            // First, try to get charges from sp_FITExpressChargeList (all charges including modifications)
+            Log::info('Calling sp_FITExpressChargeList first to check for existing charges:', ['ship_id' => $ship_id]);
+            try {
+                $all_charges = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressChargeList] ?', [$ship_id]);
+                Log::info('sp_FITExpressChargeList raw result:', [
+                    'ship_id' => $ship_id,
+                    'result_count' => count($all_charges),
+                    'first_result_keys' => !empty($all_charges) ? array_keys((array)$all_charges[0]) : []
+                ]);
+
+                // Check for error objects with empty property name
+                if (!empty($all_charges) && is_object($all_charges[0])) {
+                    // Check all property names for error indicators
+                    $properties = get_object_vars($all_charges[0]);
+                    foreach ($properties as $key => $value) {
+                        if (empty($key) || $key === '' || strpos($value, 'Error Message') !== false) {
+                            Log::error('sp_FITExpressChargeList returned error object:', [
+                                'ship_id' => $ship_id,
+                                'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                                'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                                'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                                'error_property_name' => $key,
+                                'error_message' => $value,
+                                'all_properties' => $properties
+                            ]);
+
+                            $all_charges = [];
+                            break;
+                        }
+                    }
+                }
+            } catch (\Illuminate\Database\QueryException $e) {
+                Log::error('sp_FITExpressChargeList query exception:', [
+                    'ship_id' => $ship_id,
+                    'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                    'error_message' => $e->getMessage(),
+                    'error_code' => $e->getCode(),
+                ]);
+                $all_charges = [];
+            }
+
+            // Check if we have valid charges from sp_FITExpressChargeList
+            if (!empty($all_charges)) {
+                // Check for error messages
+                if (isset($all_charges[0]) && property_exists($all_charges[0], 'ErrorMessage')) {
+                    Log::info('sp_FITExpressChargeList returned error message:', [
+                        'ship_id' => $ship_id,
+                        'error_message' => $all_charges[0]->ErrorMessage
+                    ]);
+
+                    if ($all_charges[0]->ErrorMessage === 'No Charges Present for the Shipment ID shared.............') {
+                        Log::info('No charges found in sp_FITExpressChargeList, will use sp_FITExpressRateCharge:', ['ship_id' => $ship_id]);
                         $all_charges = [];
-                        break;
+                    } elseif ($all_charges[0]->ErrorMessage === 'The Shipment ID shared does not exists..................') {
+                        Log::warning('Invalid Shipment ID in sp_FITExpressChargeList:', ['ship_id' => $ship_id]);
+                        Alert::warning('Billing Issue', 'Invalid Shipment ID')->persistent(true, true);
+                        $all_charges = [];
+                    } else {
+                        Log::warning('Unexpected error in sp_FITExpressChargeList:', [
+                            'ship_id' => $ship_id,
+                            'error' => $all_charges[0]->ErrorMessage
+                        ]);
+                        $all_charges = [];
+                    }
+                } else {
+                    // Valid charges found, check if they have required fields
+                    $validCharges = array_filter($all_charges, function ($charge) {
+                        return property_exists($charge, 'ChargeID') &&
+                            property_exists($charge, 'Description') &&
+                            !empty($charge->ChargeID);
+                    });
+
+                    if (!empty($validCharges)) {
+                        $useManualChargesList = true;
+                        Log::info('Using sp_FITExpressChargeList data (charges exist):', [
+                            'ship_id' => $ship_id,
+                            'total_charges' => count($all_charges),
+                            'valid_charges' => count($validCharges)
+                        ]);
+                    } else {
+                        Log::info('sp_FITExpressChargeList returned data but no valid charges found:', ['ship_id' => $ship_id]);
+                        $all_charges = [];
                     }
                 }
             }
-        } catch (\Illuminate\Database\QueryException $e) {
-            Log::error('sp_FITExpressChargeList query exception:', [
-                'ship_id' => $ship_id,
-                'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                'error_message' => $e->getMessage(),
-                'error_code' => $e->getCode(),
-            ]);
-            $all_charges = [];
-        }
 
-        // Check if we have valid charges from sp_FITExpressChargeList
-        if (!empty($all_charges)) {
-            // Check for error messages
-            if (isset($all_charges[0]) && property_exists($all_charges[0], 'ErrorMessage')) {
-                Log::info('sp_FITExpressChargeList returned error message:', [
-                    'ship_id' => $ship_id,
-                    'error_message' => $all_charges[0]->ErrorMessage
-                ]);
+            if ($useManualChargesList && !empty($all_charges)) {
+                // Use sp_FITExpressChargeList data - process all charges
+                $manual_charges = $all_charges;
 
-                if ($all_charges[0]->ErrorMessage === 'No Charges Present for the Shipment ID shared.............') {
-                    Log::info('No charges found in sp_FITExpressChargeList, will use sp_FITExpressRateCharge:', ['ship_id' => $ship_id]);
-                    $all_charges = [];
-                } elseif ($all_charges[0]->ErrorMessage === 'The Shipment ID shared does not exists..................') {
-                    Log::warning('Invalid Shipment ID in sp_FITExpressChargeList:', ['ship_id' => $ship_id]);
-                    Alert::warning('Billing Issue', 'Invalid Shipment ID')->persistent(true, true);
-                    $all_charges = [];
-                } else {
-                    Log::warning('Unexpected error in sp_FITExpressChargeList:', [
-                        'ship_id' => $ship_id,
-                        'error' => $all_charges[0]->ErrorMessage
-                    ]);
-                    $all_charges = [];
-                }
-            } else {
-                // Valid charges found, check if they have required fields
-                $validCharges = array_filter($all_charges, function ($charge) {
-                    return property_exists($charge, 'ChargeID') &&
-                        property_exists($charge, 'Description') &&
-                        !empty($charge->ChargeID);
-                });
-
-                if (!empty($validCharges)) {
-                    $useManualChargesList = true;
-                    Log::info('Using sp_FITExpressChargeList data (charges exist):', [
-                        'ship_id' => $ship_id,
-                        'total_charges' => count($all_charges),
-                        'valid_charges' => count($validCharges)
-                    ]);
-                } else {
-                    Log::info('sp_FITExpressChargeList returned data but no valid charges found:', ['ship_id' => $ship_id]);
-                    $all_charges = [];
-                }
-            }
-        }
-
-        if ($useManualChargesList && !empty($all_charges)) {
-            // Use sp_FITExpressChargeList data - process all charges
-            $manual_charges = $all_charges;
-
-            // UOMId → readable UOM mapping (for auto charges or unmapped manual)
-            $uomIdMapping = [
-                '7A9DBCDB-E905-4099-A883-F8B49917CD01' => 'BAG',
-                'B137F30A-BF2C-43B9-8C4E-D05AC225B374' => 'BARREL',
-                '6BEE7D65-7C6C-41ED-834C-E506764BACB2' => 'BUNDLE',
-                '037E18C8-31F2-460F-9469-23DA9CFFD116' => 'BALE',
-                '4320E550-04E2-4E25-95A6-B5A73CE36178' => 'BOX',
-                'D3CC3993-D03F-4030-B873-EEF3016F9FF5' => 'CELSIUS',
-                'B8EA4A74-95ED-4599-8FC7-CDAFB757EC4A' => 'CAN',
-                'E09CBE56-234A-42ED-9848-52955655C0F8' => 'CC',
-                'E83B62F1-3CDF-442C-B525-6ECB99363C71' => 'CFT',
-                '3A1757F3-9459-4DC5-8FAD-0B29E0D9674D' => 'CIN',
-                '245E3A87-AED2-4ADE-9D57-AC54D83191AD' => 'CBM',
-                'A17B5E1D-147A-4CAB-907D-A5545F3BF2C3' => 'CUBIC_YARD',
-                'A1D0F785-4C55-4A31-AC54-63A8BB3FD2FC' => 'CM',
-                'B105E39A-1A37-4CBB-924C-137D75AE5D5D' => 'COIL',
-                'A2F77BDE-ACDB-4AD0-811F-86C296FA7E45' => 'CONE',
-                '35DD366E-4B75-40A9-A340-B940BC7C4AAA' => 'CRATE',
-                '41335D8E-CBCC-4FF1-8270-47BF70DF1759' => 'CARTON',
-                '79043F28-D32C-47BC-B385-A9509FBB476B' => 'CARAT',
-                '015C0FCA-FF56-4F55-9C0D-5D805C4C305D' => 'CYLINDER',
-                '24925A9D-8AF1-486A-BF7A-5B3C0031A48E' => 'DAY',
-                '41198517-C502-4033-8FC6-B6AE6FECE737' => 'DOZEN',
-                '7F25DF12-BD71-4DC9-8D50-701BC4EC1DE8' => 'DRUM',
-                'A1D0F780-4C55-4A31-AC54-63A8BB3FD2FC' => 'FAHRENHEIT',
-                'BE7AB1CB-819F-482A-B455-11CF07ECD42B' => 'FIREDRUM',
-                '3AFAE74D-ACFF-4D56-BB7D-D133F75535C1' => 'FLEXI_TANK',
-                '6B4196AC-0C3C-48B1-9B81-E2D33F8A76CF' => 'FEET',
-                '56E989EF-6BA0-4AEF-B927-4A9AE9981050' => 'GALLON',
-                'D3CC3993-D03F-4030-B872-EEF3016F9FF5' => 'GRAMs',
-                '9D17B71B-5961-47FC-801B-99BFC8E24ADF' => 'HOUR',
-                '37BFD06C-323F-42C4-B69F-0F92945BA32D' => 'INCH',
-                'A0760724-FB80-44D8-B63D-7F7E07399CB7' => 'KELVIN',
-                'EF5BE790-4F82-4F73-8044-963AF5E3F895' => 'KG',
-                '4BA521FD-47AA-4506-AC63-52B2CB7B399F' => 'KM_PER_GALLON',
-                '04D050B9-1058-4F15-96AE-424524381F18' => 'KM_PER_HOUR',
-                'DF5F926D-E69C-4371-BBD4-3AC9D326E16D' => 'KM_PER_KG',
-                '8CB41FAB-8DD9-4B4D-AD75-D558B4B26D70' => 'KM_PER_LITRE',
-                '0D076E88-360A-46C7-AEFC-5FD6038A3C2B' => 'KM_PER_SECOND',
-                '570DBFD9-D797-4DB2-B6FD-4C805F5ECE79' => 'KM',
-                'AD2E685B-269D-41E7-9271-BC21AC7B97F8' => 'KNOT',
-                '92BBD7E0-B2D6-4900-8FF6-BCB1FA214553' => 'POUND',
-                '1A5EC807-9BC4-44C0-BE54-0BD8D9D54668' => 'LITRE',
-                '5D015C26-B086-462A-87F3-0E2AE9B9AC26' => 'MINUTE',
-                'F72292FB-39A0-4A87-B0C0-5F3CBA059A14' => 'MILE',
-                '5959D052-1B5A-4891-A9B9-048C7C157E71' => 'MILE_PER_GALLON',
-                'AEB63586-32EA-463D-A523-C1810020FE58' => 'MILE_PER_HOUR',
-                '842EB17D-41AA-46B9-8ED2-1E2A3EE048DF' => 'MILE_PER_KG',
-                '5AF9284B-076A-4649-A921-AFB3F879214D' => 'MILE_PER_LITRE',
-                '98A0A093-FD49-408D-A104-1B761AEC1597' => 'MILE_PER_MINUTE',
-                'E82A3E5A-C7C9-4A04-95A5-3C0142526D72' => 'MILE_PER_SECOND',
-                'F37B9D3B-41BA-4C76-8091-56E2299BF4D0' => 'ML',
-                'ADDEBEBF-811E-46B0-8775-B4C815C826A2' => 'METER_PER_HOUR',
-                'B20CA25C-6576-4F7B-80D1-D79C63BF3240' => 'METER_PER_MINUTE',
-                '950008AC-A4E4-4B9C-93B9-6430DB214E95' => 'METER_PER_SECOND',
-                'D3CC3994-D03F-4030-B873-EEF3016F9FF5' => 'METER',
-                '470BA662-616B-4390-987A-BC5B6837316C' => 'OUNCE',
-                'A864F274-FD36-45FA-9B6F-44802107088F' => 'PAIL',
-                '87201001-40FC-41EB-A61B-A0F1A41F0079' => 'PAIR',
-                '9D0ED076-A501-4AC2-B2CF-1AC07CA5DF55' => 'PIECE',
-                'BDBC6A5B-333F-4179-9E35-6B888CD5D26C' => 'PACKAGE',
-                '116B8BFE-FD80-438C-87D5-75713046FC64' => 'PALLET',
-                'A6F6A952-9A76-42CD-BCC4-2C521FE6924C' => 'POUCH',
-                '91087D4B-8A7A-4E02-8331-B84188855CB3' => 'RACK',
-                'E80D94F3-E840-48F8-9FF8-8DE8CAA884B3' => 'ROLL',
-                '79098F2A-CFED-4493-846B-CEA7EC6EAC1D' => 'SET',
-                '7EE18261-872F-4C0F-8781-733D11ED29E6' => 'SHEET',
-                '2E4BA940-22A7-47F4-8B6F-A52AA731853F' => 'SPOOL',
-                '2E4FDFD0-F689-47E6-854A-D0ECCBE8D3A6' => 'SQ_CM',
-                '0483CBDF-C419-4541-88C5-585237CE61CB' => 'SQ_FT',
-                '8BCD8D43-B78A-4AFD-86D5-3826634DD8BC' => 'SQ_INCH',
-                '38AE8265-425B-4884-84B4-2EA28DE6ED2D' => 'SQ_METER',
-                '895AAE5B-A0C9-4AC8-BD4D-29A1DC01D2CD' => 'SQ_YARD',
-                'A4F55D9F-5E17-4709-A6B0-5B1B979EDA87' => 'SECOND',
-                '45C168B5-C660-4257-AC8D-2EE312EDE78E' => 'STRIP',
-                '1C449588-A9C9-440A-8FF1-38E2BBDA77FD' => 'TIN',
-                'A1D0F780-4C55-4A31-AC50-63A8BB3FD2FC' => 'TON',
-                'FA0E27BD-F8D8-454D-809B-BB702CC6812D' => 'TOTE',
-                'A0C15EA3-9F97-46EB-9FC9-E338C812C3B7' => 'TRAY',
-                'B6E832A1-6843-4AF4-AD7C-48674295A8EE' => 'UNIT',
-                'DED81893-7367-4EE4-A4AC-2A319028EE11' => 'WOODEN_CASE',
-                'BD7867D2-1A11-4B64-BFDA-506ECBE529E6' => 'YARD',
-            ];
-
-            foreach ($all_charges as $charge) {
-                // Skip if charge lacks required properties
-                if (!property_exists($charge, 'ChargeID') || !property_exists($charge, 'Description')) {
-                    Log::warning('Skipping invalid charge entry from sp_FITExpressChargeList:', [
-                        'ship_id' => $ship_id,
-                        'charge_properties' => array_keys((array)$charge)
-                    ]);
-                    continue;
-                }
-
-                // Determine if charge is manual
-                $isManual = (bool) ($charge->IsManual ?? ($charge->ChargeType === 'Manual' ? true : false));
-
-                // Map fields to match expected structure
-                $mapped_charge = (object) [
-                    'Id' => $charge->ChargeID,
-                    'ChargeCodeId' => $charge->ChargeCodeId ?? null,
-                    'ChargeName' => $charge->Description,
-                    'Quantity' => (float) ($charge->Quantity ?? 0),
-                    'BasedOnId' => $charge->BasedOnId ?? null,
-                    'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
-                    'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
-                    'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
-                    'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
-                    'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
-                    'BaseExchRate' => (float) ($charge->BaseExchRate ?? 1),
-                    'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
-                    'Remarks' => $charge->Remarks ?? null,
-                    'PartyName' => $charge->Debtor ?? null,
-                    'PartyCode' => $charge->DebtorCode ?? null,
-                    'IsManual' => $isManual,
-                    'ChgCurr' => $charge->EstCurrencyCode ?? null,
-                    'BasedOnCode' => $charge->Code ?? 'Unknown',
-                    'BasedOnUOM' => $isManual && in_array($charge->Code ?? '', ['Shipment', 'Fixed']) ? null : (isset($charge->UOMId) ? ($uomIdMapping[$charge->UOMId] ?? ($charge->UOM ?? '')) : ($charge->UOM ?? '')),
-                    'IsReimbursed' => (bool) ($charge->IsReimbursed ?? false),
-                    'IsAccrued' => (bool) ($charge->IsAccrued ?? false),
-                    'ChargeType' => $charge->ChargeType ?? 'Contract',
+                // UOMId → readable UOM mapping (for auto charges or unmapped manual)
+                $uomIdMapping = [
+                    '7A9DBCDB-E905-4099-A883-F8B49917CD01' => 'BAG',
+                    'B137F30A-BF2C-43B9-8C4E-D05AC225B374' => 'BARREL',
+                    '6BEE7D65-7C6C-41ED-834C-E506764BACB2' => 'BUNDLE',
+                    '037E18C8-31F2-460F-9469-23DA9CFFD116' => 'BALE',
+                    '4320E550-04E2-4E25-95A6-B5A73CE36178' => 'BOX',
+                    'D3CC3993-D03F-4030-B873-EEF3016F9FF5' => 'CELSIUS',
+                    'B8EA4A74-95ED-4599-8FC7-CDAFB757EC4A' => 'CAN',
+                    'E09CBE56-234A-42ED-9848-52955655C0F8' => 'CC',
+                    'E83B62F1-3CDF-442C-B525-6ECB99363C71' => 'CFT',
+                    '3A1757F3-9459-4DC5-8FAD-0B29E0D9674D' => 'CIN',
+                    '245E3A87-AED2-4ADE-9D57-AC54D83191AD' => 'CBM',
+                    'A17B5E1D-147A-4CAB-907D-A5545F3BF2C3' => 'CUBIC_YARD',
+                    'A1D0F785-4C55-4A31-AC54-63A8BB3FD2FC' => 'CM',
+                    'B105E39A-1A37-4CBB-924C-137D75AE5D5D' => 'COIL',
+                    'A2F77BDE-ACDB-4AD0-811F-86C296FA7E45' => 'CONE',
+                    '35DD366E-4B75-40A9-A340-B940BC7C4AAA' => 'CRATE',
+                    '41335D8E-CBCC-4FF1-8270-47BF70DF1759' => 'CARTON',
+                    '79043F28-D32C-47BC-B385-A9509FBB476B' => 'CARAT',
+                    '015C0FCA-FF56-4F55-9C0D-5D805C4C305D' => 'CYLINDER',
+                    '24925A9D-8AF1-486A-BF7A-5B3C0031A48E' => 'DAY',
+                    '41198517-C502-4033-8FC6-B6AE6FECE737' => 'DOZEN',
+                    '7F25DF12-BD71-4DC9-8D50-701BC4EC1DE8' => 'DRUM',
+                    'A1D0F780-4C55-4A31-AC54-63A8BB3FD2FC' => 'FAHRENHEIT',
+                    'BE7AB1CB-819F-482A-B455-11CF07ECD42B' => 'FIREDRUM',
+                    '3AFAE74D-ACFF-4D56-BB7D-D133F75535C1' => 'FLEXI_TANK',
+                    '6B4196AC-0C3C-48B1-9B81-E2D33F8A76CF' => 'FEET',
+                    '56E989EF-6BA0-4AEF-B927-4A9AE9981050' => 'GALLON',
+                    'D3CC3993-D03F-4030-B872-EEF3016F9FF5' => 'GRAMs',
+                    '9D17B71B-5961-47FC-801B-99BFC8E24ADF' => 'HOUR',
+                    '37BFD06C-323F-42C4-B69F-0F92945BA32D' => 'INCH',
+                    'A0760724-FB80-44D8-B63D-7F7E07399CB7' => 'KELVIN',
+                    'EF5BE790-4F82-4F73-8044-963AF5E3F895' => 'KG',
+                    '4BA521FD-47AA-4506-AC63-52B2CB7B399F' => 'KM_PER_GALLON',
+                    '04D050B9-1058-4F15-96AE-424524381F18' => 'KM_PER_HOUR',
+                    'DF5F926D-E69C-4371-BBD4-3AC9D326E16D' => 'KM_PER_KG',
+                    '8CB41FAB-8DD9-4B4D-AD75-D558B4B26D70' => 'KM_PER_LITRE',
+                    '0D076E88-360A-46C7-AEFC-5FD6038A3C2B' => 'KM_PER_SECOND',
+                    '570DBFD9-D797-4DB2-B6FD-4C805F5ECE79' => 'KM',
+                    'AD2E685B-269D-41E7-9271-BC21AC7B97F8' => 'KNOT',
+                    '92BBD7E0-B2D6-4900-8FF6-BCB1FA214553' => 'POUND',
+                    '1A5EC807-9BC4-44C0-BE54-0BD8D9D54668' => 'LITRE',
+                    '5D015C26-B086-462A-87F3-0E2AE9B9AC26' => 'MINUTE',
+                    'F72292FB-39A0-4A87-B0C0-5F3CBA059A14' => 'MILE',
+                    '5959D052-1B5A-4891-A9B9-048C7C157E71' => 'MILE_PER_GALLON',
+                    'AEB63586-32EA-463D-A523-C1810020FE58' => 'MILE_PER_HOUR',
+                    '842EB17D-41AA-46B9-8ED2-1E2A3EE048DF' => 'MILE_PER_KG',
+                    '5AF9284B-076A-4649-A921-AFB3F879214D' => 'MILE_PER_LITRE',
+                    '98A0A093-FD49-408D-A104-1B761AEC1597' => 'MILE_PER_MINUTE',
+                    'E82A3E5A-C7C9-4A04-95A5-3C0142526D72' => 'MILE_PER_SECOND',
+                    'F37B9D3B-41BA-4C76-8091-56E2299BF4D0' => 'ML',
+                    'ADDEBEBF-811E-46B0-8775-B4C815C826A2' => 'METER_PER_HOUR',
+                    'B20CA25C-6576-4F7B-80D1-D79C63BF3240' => 'METER_PER_MINUTE',
+                    '950008AC-A4E4-4B9C-93B9-6430DB214E95' => 'METER_PER_SECOND',
+                    'D3CC3994-D03F-4030-B873-EEF3016F9FF5' => 'METER',
+                    '470BA662-616B-4390-987A-BC5B6837316C' => 'OUNCE',
+                    'A864F274-FD36-45FA-9B6F-44802107088F' => 'PAIL',
+                    '87201001-40FC-41EB-A61B-A0F1A41F0079' => 'PAIR',
+                    '9D0ED076-A501-4AC2-B2CF-1AC07CA5DF55' => 'PIECE',
+                    'BDBC6A5B-333F-4179-9E35-6B888CD5D26C' => 'PACKAGE',
+                    '116B8BFE-FD80-438C-87D5-75713046FC64' => 'PALLET',
+                    'A6F6A952-9A76-42CD-BCC4-2C521FE6924C' => 'POUCH',
+                    '91087D4B-8A7A-4E02-8331-B84188855CB3' => 'RACK',
+                    'E80D94F3-E840-48F8-9FF8-8DE8CAA884B3' => 'ROLL',
+                    '79098F2A-CFED-4493-846B-CEA7EC6EAC1D' => 'SET',
+                    '7EE18261-872F-4C0F-8781-733D11ED29E6' => 'SHEET',
+                    '2E4BA940-22A7-47F4-8B6F-A52AA731853F' => 'SPOOL',
+                    '2E4FDFD0-F689-47E6-854A-D0ECCBE8D3A6' => 'SQ_CM',
+                    '0483CBDF-C419-4541-88C5-585237CE61CB' => 'SQ_FT',
+                    '8BCD8D43-B78A-4AFD-86D5-3826634DD8BC' => 'SQ_INCH',
+                    '38AE8265-425B-4884-84B4-2EA28DE6ED2D' => 'SQ_METER',
+                    '895AAE5B-A0C9-4AC8-BD4D-29A1DC01D2CD' => 'SQ_YARD',
+                    'A4F55D9F-5E17-4709-A6B0-5B1B979EDA87' => 'SECOND',
+                    '45C168B5-C660-4257-AC8D-2EE312EDE78E' => 'STRIP',
+                    '1C449588-A9C9-440A-8FF1-38E2BBDA77FD' => 'TIN',
+                    'A1D0F780-4C55-4A31-AC50-63A8BB3FD2FC' => 'TON',
+                    'FA0E27BD-F8D8-454D-809B-BB702CC6812D' => 'TOTE',
+                    'A0C15EA3-9F97-46EB-9FC9-E338C812C3B7' => 'TRAY',
+                    'B6E832A1-6843-4AF4-AD7C-48674295A8EE' => 'UNIT',
+                    'DED81893-7367-4EE4-A4AC-2A319028EE11' => 'WOODEN_CASE',
+                    'BD7867D2-1A11-4B64-BFDA-506ECBE529E6' => 'YARD',
                 ];
 
-                // Log mapped charge for debugging
-                Log::info('Mapped charge from sp_FITExpressChargeList:', [
+                foreach ($all_charges as $charge) {
+                    // Skip if charge lacks required properties
+                    if (!property_exists($charge, 'ChargeID') || !property_exists($charge, 'Description')) {
+                        Log::warning('Skipping invalid charge entry from sp_FITExpressChargeList:', [
+                            'ship_id' => $ship_id,
+                            'charge_properties' => array_keys((array)$charge)
+                        ]);
+                        continue;
+                    }
+
+                    // Determine if charge is manual
+                    $isManual = (bool) ($charge->IsManual ?? ($charge->ChargeType === 'Manual' ? true : false));
+
+                    // Map fields to match expected structure
+                    $mapped_charge = (object) [
+                        'Id' => $charge->ChargeID,
+                        'ChargeCodeId' => $charge->ChargeCodeId ?? null,
+                        'ChargeName' => $charge->Description,
+                        'Quantity' => (float) ($charge->Quantity ?? 0),
+                        'BasedOnId' => $charge->BasedOnId ?? null,
+                        'EstChargeRate' => (float) ($charge->EstChargeRate ?? 0),
+                        'EstChargeCurrencyId' => $charge->EstChargeCurrencyId ?? null,
+                        'EstChargeAmount' => (float) ($charge->EstChargeAmount ?? 0),
+                        'EstChargeDiscountPerc' => (float) ($charge->EstChargeDiscountPerc ?? 0),
+                        'EstDiscountAmount' => (float) ($charge->EstDiscountAmount ?? 0),
+                        'BaseExchRate' => (float) ($charge->BaseExchRate ?? 1),
+                        'BaseAmount' => (float) ($charge->BaseAmount ?? 0),
+                        'Remarks' => $charge->Remarks ?? null,
+                        'PartyName' => $charge->Debtor ?? null,
+                        'PartyCode' => $charge->DebtorCode ?? null,
+                        'IsManual' => $isManual,
+                        'ChgCurr' => $charge->EstCurrencyCode ?? null,
+                        'BasedOnCode' => $charge->Code ?? 'Unknown',
+                        'BasedOnUOM' => $isManual && in_array($charge->Code ?? '', ['Shipment', 'Fixed']) ? null : (isset($charge->UOMId) ? ($uomIdMapping[$charge->UOMId] ?? ($charge->UOM ?? '')) : ($charge->UOM ?? '')),
+                        'IsReimbursed' => (bool) ($charge->IsReimbursed ?? false),
+                        'IsAccrued' => (bool) ($charge->IsAccrued ?? false),
+                        'ChargeType' => $charge->ChargeType ?? 'Contract',
+                    ];
+
+                    // Log mapped charge for debugging
+                    Log::info('Mapped charge from sp_FITExpressChargeList:', [
+                        'ship_id' => $ship_id,
+                        'charge_id' => $mapped_charge->Id,
+                        'charge_name' => $mapped_charge->ChargeName,
+                        'base_amount' => $mapped_charge->BaseAmount,
+                        'is_revenue' => $charge->IsRevenue ?? 'not_set',
+                        'is_manual' => $mapped_charge->IsManual,
+                        'charge_type' => $mapped_charge->ChargeType,
+                        'based_on_uom' => $mapped_charge->BasedOnUOM,
+                        'based_on_code' => $mapped_charge->BasedOnCode,
+                        'uom_id' => $charge->UOMId ?? 'missing',
+                        'uom_raw' => $charge->UOM ?? 'missing',
+                    ]);
+
+                    // Map to revenue or cost based on IsRevenue
+                    if (isset($charge->IsRevenue) && $charge->IsRevenue == 1) {
+                        $revenue[] = $mapped_charge;
+                        $revenue_total += $mapped_charge->BaseAmount;
+                    } else {
+                        $cost[] = $mapped_charge;
+                        $cost_total += $mapped_charge->BaseAmount;
+                    }
+                }
+
+                Log::info('Using sp_FITExpressChargeList - Final totals:', [
                     'ship_id' => $ship_id,
-                    'charge_id' => $mapped_charge->Id,
-                    'charge_name' => $mapped_charge->ChargeName,
-                    'base_amount' => $mapped_charge->BaseAmount,
-                    'is_revenue' => $charge->IsRevenue ?? 'not_set',
-                    'is_manual' => $mapped_charge->IsManual,
-                    'charge_type' => $mapped_charge->ChargeType,
-                    'based_on_uom' => $mapped_charge->BasedOnUOM,
-                    'based_on_code' => $mapped_charge->BasedOnCode,
-                    'uom_id' => $charge->UOMId ?? 'missing',
-                    'uom_raw' => $charge->UOM ?? 'missing',
+                    'cost_total' => $cost_total,
+                    'revenue_total' => $revenue_total,
+                    'cost_charges' => count($cost),
+                    'revenue_charges' => count($revenue)
+                ]);
+            } else {
+                // No charges found in sp_FITExpressChargeList, use sp_FITExpressRateCharge (fresh generation)
+                Log::info('No existing charges found, generating fresh charges using sp_FITExpressRateCharge:', ['ship_id' => $ship_id]);
+
+                // Log context before calling rate charge SP
+                Log::info('Context before calling sp_FITExpressRateCharge:', [
+                    'ship_id' => $ship_id,
+                    'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                    'service_provider_code' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                    'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                    'origin_country' => $shipmentData[1]->Country ?? 'N/A',
+                    'dest_country' => $shipmentData[2]->Country ?? 'N/A',
+                    'weight_kg' => $shipmentData[0]->TotalChgWeight ?? 0,
+                    'bill_to_party' => $shipmentData[0]->BillToPartyCode ?? 'N/A',
                 ]);
 
-                // Map to revenue or cost based on IsRevenue
-                if (isset($charge->IsRevenue) && $charge->IsRevenue == 1) {
-                    $revenue[] = $mapped_charge;
-                    $revenue_total += $mapped_charge->BaseAmount;
-                } else {
-                    $cost[] = $mapped_charge;
-                    $cost_total += $mapped_charge->BaseAmount;
+                // Call stored procedure for Cost
+                Log::info('Calling sp_FITExpressRateCharge for Cost:', ['ship_id' => $ship_id]);
+                try {
+                    $cost = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                        $ship_id, // @RequestID
+                        'Cost'    // @RevenueCost
+                    ]);
+                    Log::info('sp_FITExpressRateCharge Cost raw result:', [
+                        'ship_id' => $ship_id,
+                        'result_count' => count($cost),
+                        'first_result_keys' => !empty($cost) ? array_keys((array)$cost[0]) : [],
+                        'first_result_sample' => !empty($cost) ? (array)$cost[0] : null
+                    ]);
+
+                    // Check for error objects with empty property name
+                    if (!empty($cost) && is_object($cost[0])) {
+                        $properties = get_object_vars($cost[0]);
+                        foreach ($properties as $key => $value) {
+                            if (empty($key) || $key === '' || strpos($value, 'Error Message') !== false) {
+                                Log::error('sp_FITExpressRateCharge returned error object for Cost:', [
+                                    'ship_id' => $ship_id,
+                                    'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                                    'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                                    'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                                    'origin_country' => $shipmentData[1]->Country ?? 'N/A',
+                                    'dest_country' => $shipmentData[2]->Country ?? 'N/A',
+                                    'error_property_name' => $key,
+                                    'error_message' => $value,
+                                    'all_properties' => $properties,
+                                    'probable_cause' => 'Region mapping missing for service provider or domestic route configuration issue'
+                                ]);
+
+                                $cost = [];
+                                break;
+                            }
+                        }
+                    }
+                } catch (\Illuminate\Database\QueryException $e) {
+                    Log::error('sp_FITExpressRateCharge query exception for Cost:', [
+                        'ship_id' => $ship_id,
+                        'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                        'error_message' => $e->getMessage(),
+                        'error_code' => $e->getCode(),
+                        'context' => [
+                            'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                            'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                            'origin' => $shipmentData[1]->Country ?? 'N/A',
+                            'destination' => $shipmentData[2]->Country ?? 'N/A',
+                        ]
+                    ]);
+                    $cost = [];
+                }
+
+                // Check for errors in the result
+                if (!empty($cost) && isset($cost[0]->Remarks) && str_contains($cost[0]->Remarks, 'Failed')) {
+                    Log::error('sp_FITExpressRateCharge failed for Cost (Remarks):', [
+                        'ship_id' => $ship_id,
+                        'remarks' => $cost[0]->Remarks,
+                        'shipment_context' => [
+                            'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                            'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                            'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                        ]
+                    ]);
+                    Alert::warning('Billing Issue', $cost[0]->Remarks)->persistent(true, true);
+                    $cost = [];
+                }
+
+                // Calculate total cost
+                $cost_total = empty($cost) ? 0 : array_sum(array_map(function ($c) {
+                    return (float)($c->BaseAmount ?? 0);
+                }, $cost));
+
+                Log::info('sp_FITExpressRateCharge Cost Output:', ['cost_count' => count($cost), 'cost_total' => $cost_total]);
+
+                // Call stored procedure for Revenue
+                Log::info('Calling sp_FITExpressRateCharge for Revenue:', ['ship_id' => $ship_id]);
+                try {
+                    $revenue = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
+                        $ship_id, // @RequestID
+                        'Revenue' // @RevenueCost
+                    ]);
+                    Log::info('sp_FITExpressRateCharge Revenue raw result:', [
+                        'ship_id' => $ship_id,
+                        'result_count' => count($revenue),
+                        'first_result_keys' => !empty($revenue) ? array_keys((array)$revenue[0]) : [],
+                        'first_result_sample' => !empty($revenue) ? (array)$revenue[0] : null
+                    ]);
+
+                    // Check for error objects with empty property name
+                    if (!empty($revenue) && is_object($revenue[0])) {
+                        $properties = get_object_vars($revenue[0]);
+                        foreach ($properties as $key => $value) {
+                            if (empty($key) || $key === '' || strpos($value, 'Error Message') !== false) {
+                                Log::error('sp_FITExpressRateCharge returned error object for Revenue:', [
+                                    'ship_id' => $ship_id,
+                                    'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                                    'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                                    'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                                    'origin_country' => $shipmentData[1]->Country ?? 'N/A',
+                                    'dest_country' => $shipmentData[2]->Country ?? 'N/A',
+                                    'error_property_name' => $key,
+                                    'error_message' => $value,
+                                    'all_properties' => $properties,
+                                    'probable_cause' => 'Region mapping missing for service provider or domestic route configuration issue'
+                                ]);
+
+                                $revenue = [];
+                                break;
+                            }
+                        }
+                    }
+                } catch (\Illuminate\Database\QueryException $e) {
+                    Log::error('sp_FITExpressRateCharge query exception for Revenue:', [
+                        'ship_id' => $ship_id,
+                        'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                        'error_message' => $e->getMessage(),
+                        'error_code' => $e->getCode(),
+                        'context' => [
+                            'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                            'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                            'origin' => $shipmentData[1]->Country ?? 'N/A',
+                            'destination' => $shipmentData[2]->Country ?? 'N/A',
+                        ]
+                    ]);
+                    $revenue = [];
+                }
+
+                // Check for errors in the result
+                if (!empty($revenue) && isset($revenue[0]->Remarks) && str_contains($revenue[0]->Remarks, 'Failed')) {
+                    Log::error('sp_FITExpressRateCharge failed for Revenue (Remarks):', [
+                        'ship_id' => $ship_id,
+                        'remarks' => $revenue[0]->Remarks,
+                        'shipment_context' => [
+                            'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
+                            'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
+                            'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
+                        ]
+                    ]);
+                    Alert::warning('Billing Issue', $revenue[0]->Remarks)->persistent(true, true);
+                    $revenue = [];
+                }
+
+                // Calculate total revenue
+                $revenue_total = empty($revenue) ? 0 : array_sum(array_map(function ($c) {
+                    return (float)($c->BaseAmount ?? 0);
+                }, $revenue));
+
+                Log::info('sp_FITExpressRateCharge Revenue Output:', ['revenue_count' => count($revenue), 'revenue_total' => $revenue_total]);
+
+                // Process contract charges from sp_FITExpressRateCharge
+                if (!empty($cost)) {
+                    foreach ($cost as &$charge) {
+                        if (!property_exists($charge, 'Description')) {
+                            Log::warning('Skipping invalid contract cost charge entry:', [
+                                'ship_id' => $ship_id,
+                                'charge_properties' => array_keys((array)$charge)
+                            ]);
+                            continue;
+                        }
+
+                        // Convert to object with consistent structure
+                        $originalCharge = $charge;
+                        $charge = (object) [
+                            'Id' => $originalCharge->ChargeID ?? null,
+                            'ChargeCodeId' => $originalCharge->ChargeCodeId ?? null,
+                            'ChargeCode' => $originalCharge->ChargeCode ?? null,
+                            'ChargeName' => $originalCharge->Description,
+                            'Quantity' => (float) ($originalCharge->Quantity ?? 0),
+                            'BasedOnId' => $originalCharge->BasedOnId ?? null,
+                            'EstChargeRate' => (float) ($originalCharge->EstChargeRate ?? 0),
+                            'EstChargeCurrencyId' => $originalCharge->EstChargeCurrencyId ?? null,
+                            'EstChargeAmount' => (float) ($originalCharge->EstChargeAmount ?? 0),
+                            'EstChargeDiscountPerc' => (float) ($originalCharge->EstChargeDiscountPerc ?? 0),
+                            'EstDiscountAmount' => (float) ($originalCharge->EstDiscountAmount ?? 0),
+                            'BaseExchRate' => (float) ($originalCharge->BaseExchRate ?? 1),
+                            'BaseAmount' => (float) ($originalCharge->BaseAmount ?? 0),
+                            'Remarks' => $originalCharge->Remarks ?? null,
+                            'PartyName' => $originalCharge->Debtor ?? null,
+                            'PartyCode' => $originalCharge->DebtorCode ?? null,
+                            'IsManual' => false,
+                            'ChgCurr' => $originalCharge->EstCurrencyCode ?? null,
+                            'BasedOnCode' => $originalCharge->Code ?? 'Unknown',
+                            'BasedOnUOM' => in_array($originalCharge->Code ?? '', ['Shipment', 'Fixed']) ? null : ($originalCharge->UOMType ?? ''),
+                            'IsReimbursed' => false,
+                            'IsAccrued' => false,
+                            'ChargeType' => $originalCharge->ChargeType ?? 'Contract',
+                        ];
+
+                        // ✅ Hardcoded fix: ensure contract charges always use code not name
+                        if ($charge->ChargeName === 'Freight Charges' && $charge->ChargeType === 'Contract') {
+                            $charge->ChargeCode = 'FCEXEMP';
+                        }
+                    }
+                }
+
+                if (!empty($revenue)) {
+                    foreach ($revenue as &$charge) {
+                        if (!property_exists($charge, 'Description')) {
+                            Log::warning('Skipping invalid contract revenue charge entry:', [
+                                'ship_id' => $ship_id,
+                                'charge_properties' => array_keys((array)$charge)
+                            ]);
+                            continue;
+                        }
+
+                        // Convert to object with consistent structure
+                        $originalCharge = $charge;
+                        $charge = (object) [
+                            'Id' => $originalCharge->ChargeID ?? null,
+                            'ChargeCodeId' => $originalCharge->ChargeCodeId ?? null,
+                            'ChargeCode' => $originalCharge->ChargeCode ?? null,
+                            'ChargeName' => $originalCharge->Description,
+                            'Quantity' => (float) ($originalCharge->Quantity ?? 0),
+                            'BasedOnId' => $originalCharge->BasedOnId ?? null,
+                            'EstChargeRate' => (float) ($originalCharge->EstChargeRate ?? 0),
+                            'EstChargeCurrencyId' => $originalCharge->EstChargeCurrencyId ?? null,
+                            'EstChargeAmount' => (float) ($originalCharge->EstChargeAmount ?? 0),
+                            'EstChargeDiscountPerc' => (float) ($originalCharge->EstChargeDiscountPerc ?? 0),
+                            'EstDiscountAmount' => (float) ($originalCharge->EstDiscountAmount ?? 0),
+                            'BaseExchRate' => (float) ($originalCharge->BaseExchRate ?? 1),
+                            'BaseAmount' => (float) ($originalCharge->BaseAmount ?? 0),
+                            'Remarks' => $originalCharge->Remarks ?? null,
+                            'PartyName' => $originalCharge->Debtor ?? null,
+                            'PartyCode' => $originalCharge->DebtorCode ?? null,
+                            'IsManual' => false,
+                            'ChgCurr' => $originalCharge->EstCurrencyCode ?? null,
+                            'BasedOnCode' => $originalCharge->Code ?? 'Unknown',
+                            'BasedOnUOM' => in_array($originalCharge->Code ?? '', ['Shipment', 'Fixed']) ? null : ($originalCharge->UOMType ?? ''),
+                            'IsReimbursed' => false,
+                            'IsAccrued' => false,
+                            'ChargeType' => $originalCharge->ChargeType ?? 'Contract',
+                        ];
+
+                        // ✅ Hardcoded fix: ensure contract charges always use code not name
+                        if ($charge->ChargeName === 'Freight Charges' && $charge->ChargeType === 'Contract') {
+                            $charge->ChargeCode = 'FCEXEMP';
+                        }
+                    }
                 }
             }
 
-            Log::info('Using sp_FITExpressChargeList - Final totals:', [
+            // Final validation log
+            Log::info('Final billing data before view:', [
                 'ship_id' => $ship_id,
                 'cost_total' => $cost_total,
                 'revenue_total' => $revenue_total,
                 'cost_charges' => count($cost),
-                'revenue_charges' => count($revenue)
+                'revenue_charges' => count($revenue),
+                'used_manual_charges_list' => $useManualChargesList
             ]);
-        } else {
-            // No charges found in sp_FITExpressChargeList, use sp_FITExpressRateCharge (fresh generation)
-            Log::info('No existing charges found, generating fresh charges using sp_FITExpressRateCharge:', ['ship_id' => $ship_id]);
 
-            // Log context before calling rate charge SP
-            Log::info('Context before calling sp_FITExpressRateCharge:', [
+            // Check for zero cost and revenue
+            if ($cost_total == 0 && $revenue_total == 0) {
+                Log::warning('Both cost and revenue are 0 for shipment:', [
+                    'ship_id' => $ship_id,
+                    'provider' => $shipmentData[0]->ServiceProviderCode ?? 'unknown',
+                    'service_type' => $shipmentData[0]->ServiceType ?? 'N/A'
+                ]);
+            }
+
+            // Update the database
+            $bill_Data = [
+                'SubmissionStatus' => 'Ready_For_Billing',
+                'Revenue' => (float) number_format($revenue_total, 2, '.', ''),
+                'Cost' => (float) number_format($cost_total, 2, '.', ''),
+                'LastModifiedBy' => Auth::user()->full_name,
+                'LastModifiedOn' => Carbon::now(),
+            ];
+
+            FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
+                ->update($bill_Data);
+
+            // Return the bill view
+            return view('scm.bill', compact([
+                'shipmentData',
+                'cost',
+                'revenue',
+                'cost_total',
+                'revenue_total',
+                'manual_charges'
+            ]));
+        } catch (\Exception $e) {
+            Log::error('Error in bill method:', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
                 'ship_id' => $ship_id,
-                'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                'service_provider_code' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                'origin_country' => $shipmentData[1]->Country ?? 'N/A',
-                'dest_country' => $shipmentData[2]->Country ?? 'N/A',
-                'weight_kg' => $shipmentData[0]->TotalChgWeight ?? 0,
-                'bill_to_party' => $shipmentData[0]->BillToPartyCode ?? 'N/A',
+                'file' => $e->getFile(),
+                'line' => $e->getLine()
             ]);
-
-            // Call stored procedure for Cost
-            Log::info('Calling sp_FITExpressRateCharge for Cost:', ['ship_id' => $ship_id]);
-            try {
-                $cost = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
-                    $ship_id, // @RequestID
-                    'Cost'    // @RevenueCost
-                ]);
-                Log::info('sp_FITExpressRateCharge Cost raw result:', [
-                    'ship_id' => $ship_id,
-                    'result_count' => count($cost),
-                    'first_result_keys' => !empty($cost) ? array_keys((array)$cost[0]) : [],
-                    'first_result_sample' => !empty($cost) ? (array)$cost[0] : null
-                ]);
-
-                // Check for error objects with empty property name
-                if (!empty($cost) && is_object($cost[0])) {
-                    $properties = get_object_vars($cost[0]);
-                    foreach ($properties as $key => $value) {
-                        if (empty($key) || $key === '' || strpos($value, 'Error Message') !== false) {
-                            Log::error('sp_FITExpressRateCharge returned error object for Cost:', [
-                                'ship_id' => $ship_id,
-                                'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                                'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                                'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                                'origin_country' => $shipmentData[1]->Country ?? 'N/A',
-                                'dest_country' => $shipmentData[2]->Country ?? 'N/A',
-                                'error_property_name' => $key,
-                                'error_message' => $value,
-                                'all_properties' => $properties,
-                                'probable_cause' => 'Region mapping missing for service provider or domestic route configuration issue'
-                            ]);
-
-                            $cost = [];
-                            break;
-                        }
-                    }
-                }
-            } catch (\Illuminate\Database\QueryException $e) {
-                Log::error('sp_FITExpressRateCharge query exception for Cost:', [
-                    'ship_id' => $ship_id,
-                    'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                    'error_message' => $e->getMessage(),
-                    'error_code' => $e->getCode(),
-                    'context' => [
-                        'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                        'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                        'origin' => $shipmentData[1]->Country ?? 'N/A',
-                        'destination' => $shipmentData[2]->Country ?? 'N/A',
-                    ]
-                ]);
-                $cost = [];
-            }
-
-            // Check for errors in the result
-            if (!empty($cost) && isset($cost[0]->Remarks) && str_contains($cost[0]->Remarks, 'Failed')) {
-                Log::error('sp_FITExpressRateCharge failed for Cost (Remarks):', [
-                    'ship_id' => $ship_id,
-                    'remarks' => $cost[0]->Remarks,
-                    'shipment_context' => [
-                        'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                        'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                        'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                    ]
-                ]);
-                Alert::warning('Billing Issue', $cost[0]->Remarks)->persistent(true, true);
-                $cost = [];
-            }
-
-            // Calculate total cost
-            $cost_total = empty($cost) ? 0 : array_sum(array_map(function ($c) {
-                return (float)($c->BaseAmount ?? 0);
-            }, $cost));
-
-            Log::info('sp_FITExpressRateCharge Cost Output:', ['cost_count' => count($cost), 'cost_total' => $cost_total]);
-
-            // Call stored procedure for Revenue
-            Log::info('Calling sp_FITExpressRateCharge for Revenue:', ['ship_id' => $ship_id]);
-            try {
-                $revenue = DB::select('SET NOCOUNT ON; EXEC [dbo].[sp_FITExpressRateCharge] ?, ?', [
-                    $ship_id, // @RequestID
-                    'Revenue' // @RevenueCost
-                ]);
-                Log::info('sp_FITExpressRateCharge Revenue raw result:', [
-                    'ship_id' => $ship_id,
-                    'result_count' => count($revenue),
-                    'first_result_keys' => !empty($revenue) ? array_keys((array)$revenue[0]) : [],
-                    'first_result_sample' => !empty($revenue) ? (array)$revenue[0] : null
-                ]);
-
-                // Check for error objects with empty property name
-                if (!empty($revenue) && is_object($revenue[0])) {
-                    $properties = get_object_vars($revenue[0]);
-                    foreach ($properties as $key => $value) {
-                        if (empty($key) || $key === '' || strpos($value, 'Error Message') !== false) {
-                            Log::error('sp_FITExpressRateCharge returned error object for Revenue:', [
-                                'ship_id' => $ship_id,
-                                'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                                'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                                'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                                'origin_country' => $shipmentData[1]->Country ?? 'N/A',
-                                'dest_country' => $shipmentData[2]->Country ?? 'N/A',
-                                'error_property_name' => $key,
-                                'error_message' => $value,
-                                'all_properties' => $properties,
-                                'probable_cause' => 'Region mapping missing for service provider or domestic route configuration issue'
-                            ]);
-
-                            $revenue = [];
-                            break;
-                        }
-                    }
-                }
-            } catch (\Illuminate\Database\QueryException $e) {
-                Log::error('sp_FITExpressRateCharge query exception for Revenue:', [
-                    'ship_id' => $ship_id,
-                    'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                    'error_message' => $e->getMessage(),
-                    'error_code' => $e->getCode(),
-                    'context' => [
-                        'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                        'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                        'origin' => $shipmentData[1]->Country ?? 'N/A',
-                        'destination' => $shipmentData[2]->Country ?? 'N/A',
-                    ]
-                ]);
-                $revenue = [];
-            }
-
-            // Check for errors in the result
-            if (!empty($revenue) && isset($revenue[0]->Remarks) && str_contains($revenue[0]->Remarks, 'Failed')) {
-                Log::error('sp_FITExpressRateCharge failed for Revenue (Remarks):', [
-                    'ship_id' => $ship_id,
-                    'remarks' => $revenue[0]->Remarks,
-                    'shipment_context' => [
-                        'shipment_no' => $shipmentData[0]->UPSShipmentNo ?? 'N/A',
-                        'service_provider' => $shipmentData[0]->ServiceProviderCode ?? 'N/A',
-                        'service_type' => $shipmentData[0]->ServiceType ?? 'N/A',
-                    ]
-                ]);
-                Alert::warning('Billing Issue', $revenue[0]->Remarks)->persistent(true, true);
-                $revenue = [];
-            }
-
-            // Calculate total revenue
-            $revenue_total = empty($revenue) ? 0 : array_sum(array_map(function ($c) {
-                return (float)($c->BaseAmount ?? 0);
-            }, $revenue));
-
-            Log::info('sp_FITExpressRateCharge Revenue Output:', ['revenue_count' => count($revenue), 'revenue_total' => $revenue_total]);
-
-            // Process contract charges from sp_FITExpressRateCharge
-            if (!empty($cost)) {
-                foreach ($cost as &$charge) {
-                    if (!property_exists($charge, 'Description')) {
-                        Log::warning('Skipping invalid contract cost charge entry:', [
-                            'ship_id' => $ship_id,
-                            'charge_properties' => array_keys((array)$charge)
-                        ]);
-                        continue;
-                    }
-
-                    // Convert to object with consistent structure
-                    $originalCharge = $charge;
-                    $charge = (object) [
-                        'Id' => $originalCharge->ChargeID ?? null,
-                        'ChargeCodeId' => $originalCharge->ChargeCodeId ?? null,
-                        'ChargeName' => $originalCharge->Description,
-                        'Quantity' => (float) ($originalCharge->Quantity ?? 0),
-                        'BasedOnId' => $originalCharge->BasedOnId ?? null,
-                        'EstChargeRate' => (float) ($originalCharge->EstChargeRate ?? 0),
-                        'EstChargeCurrencyId' => $originalCharge->EstChargeCurrencyId ?? null,
-                        'EstChargeAmount' => (float) ($originalCharge->EstChargeAmount ?? 0),
-                        'EstChargeDiscountPerc' => (float) ($originalCharge->EstChargeDiscountPerc ?? 0),
-                        'EstDiscountAmount' => (float) ($originalCharge->EstDiscountAmount ?? 0),
-                        'BaseExchRate' => (float) ($originalCharge->BaseExchRate ?? 1),
-                        'BaseAmount' => (float) ($originalCharge->BaseAmount ?? 0),
-                        'Remarks' => $originalCharge->Remarks ?? null,
-                        'PartyName' => $originalCharge->Debtor ?? null,
-                        'PartyCode' => $originalCharge->DebtorCode ?? null,
-                        'IsManual' => false,
-                        'ChgCurr' => $originalCharge->EstCurrencyCode ?? null,
-                        'BasedOnCode' => $originalCharge->Code ?? 'Unknown',
-                        'BasedOnUOM' => in_array($originalCharge->Code ?? '', ['Shipment', 'Fixed']) ? null : ($originalCharge->UOMType ?? ''),
-                        'IsReimbursed' => false,
-                        'IsAccrued' => false,
-                        'ChargeType' => $originalCharge->ChargeType ?? 'Contract',
-                    ];
-                }
-            }
-
-            if (!empty($revenue)) {
-                foreach ($revenue as &$charge) {
-                    if (!property_exists($charge, 'Description')) {
-                        Log::warning('Skipping invalid contract revenue charge entry:', [
-                            'ship_id' => $ship_id,
-                            'charge_properties' => array_keys((array)$charge)
-                        ]);
-                        continue;
-                    }
-
-                    // Convert to object with consistent structure
-                    $originalCharge = $charge;
-                    $charge = (object) [
-                        'Id' => $originalCharge->ChargeID ?? null,
-                        'ChargeCodeId' => $originalCharge->ChargeCodeId ?? null,
-                        'ChargeName' => $originalCharge->Description,
-                        'Quantity' => (float) ($originalCharge->Quantity ?? 0),
-                        'BasedOnId' => $originalCharge->BasedOnId ?? null,
-                        'EstChargeRate' => (float) ($originalCharge->EstChargeRate ?? 0),
-                        'EstChargeCurrencyId' => $originalCharge->EstChargeCurrencyId ?? null,
-                        'EstChargeAmount' => (float) ($originalCharge->EstChargeAmount ?? 0),
-                        'EstChargeDiscountPerc' => (float) ($originalCharge->EstChargeDiscountPerc ?? 0),
-                        'EstDiscountAmount' => (float) ($originalCharge->EstDiscountAmount ?? 0),
-                        'BaseExchRate' => (float) ($originalCharge->BaseExchRate ?? 1),
-                        'BaseAmount' => (float) ($originalCharge->BaseAmount ?? 0),
-                        'Remarks' => $originalCharge->Remarks ?? null,
-                        'PartyName' => $originalCharge->Debtor ?? null,
-                        'PartyCode' => $originalCharge->DebtorCode ?? null,
-                        'IsManual' => false,
-                        'ChgCurr' => $originalCharge->EstCurrencyCode ?? null,
-                        'BasedOnCode' => $originalCharge->Code ?? 'Unknown',
-                        'BasedOnUOM' => in_array($originalCharge->Code ?? '', ['Shipment', 'Fixed']) ? null : ($originalCharge->UOMType ?? ''),
-                        'IsReimbursed' => false,
-                        'IsAccrued' => false,
-                        'ChargeType' => $originalCharge->ChargeType ?? 'Contract',
-                    ];
-                }
-            }
+            return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
         }
-
-        // Final validation log
-        Log::info('Final billing data before view:', [
-            'ship_id' => $ship_id,
-            'cost_total' => $cost_total,
-            'revenue_total' => $revenue_total,
-            'cost_charges' => count($cost),
-            'revenue_charges' => count($revenue),
-            'used_manual_charges_list' => $useManualChargesList
-        ]);
-
-        // Check for zero cost and revenue
-        if ($cost_total == 0 && $revenue_total == 0) {
-            Log::warning('Both cost and revenue are 0 for shipment:', [
-                'ship_id' => $ship_id,
-                'provider' => $shipmentData[0]->ServiceProviderCode ?? 'unknown',
-                'service_type' => $shipmentData[0]->ServiceType ?? 'N/A'
-            ]);
-        }
-
-        // Update the database
-        $bill_Data = [
-            'SubmissionStatus' => 'Ready_For_Billing',
-            'Revenue' => (float) number_format($revenue_total, 2, '.', ''),
-            'Cost' => (float) number_format($cost_total, 2, '.', ''),
-            'LastModifiedBy' => Auth::user()->full_name,
-            'LastModifiedOn' => Carbon::now(),
-        ];
-
-        FIT_ExpressSubmissionDetail::where('ExpressShipmentInfoID', $ship_id)
-            ->update($bill_Data);
-
-        // Return the bill view
-        return view('scm.bill', compact([
-            'shipmentData',
-            'cost',
-            'revenue',
-            'cost_total',
-            'revenue_total',
-            'manual_charges'
-        ]));
-    } catch (\Exception $e) {
-        Log::error('Error in bill method:', [
-            'message' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
-            'ship_id' => $ship_id,
-            'file' => $e->getFile(),
-            'line' => $e->getLine()
-        ]);
-        return redirect()->to(URL::signedRoute('scm_dashboard'))->with('error', 'Failed to load bill: ' . $e->getMessage());
     }
-}
 
     public function shipmentData($shipment)
     {
@@ -1703,7 +1716,8 @@ public function bill($ship_id)
 
         $data['IsRevenue'] = ($type === 'cost') ? 0 : 1;
         $data['Description'] = $data['ChargeName'];
-        $data['ChargSeq'] = $data['ChargeSequence'];
+        // $data['ChargSeq'] = $data['ChargeSequence'];
+        $data['ChargSeq'] = $data['ChargeSequence'] ?? null;
 
         $data = Arr::except($data, ['ChargeName', 'ChargeSequence']);
 
@@ -2012,10 +2026,87 @@ public function bill($ship_id)
         }
     }
 
+    // public function getExchangeRate(Request $request)
+    // {
+    //     try {
+    //         $officeCode = trim(strtoupper($request->query('officeCode')));
+    //         $fromCurrency = trim(strtoupper($request->query('fromCurrency')));
+
+    //         if (empty($officeCode)) {
+    //             return response()->json(['error' => 'Office Code is required'], 400);
+    //         }
+
+    //         if (empty($fromCurrency)) {
+    //             return response()->json(['error' => 'From Currency is required'], 400);
+    //         }
+
+    //         // Log inputs and database for debugging
+    //         Log::info('Calling sp_GetCurrentExchangeRateUsingCode', [
+    //             'officeCode' => $officeCode,
+    //             'fromCurrency' => $fromCurrency,
+    //             'database' => DB::connection('sqlsrv')->getDatabaseName()
+    //         ]);
+
+    //         // Execute stored procedure with SET NOCOUNT ON
+    //         $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(50), @Remark VARCHAR(100), @ExRate DECIMAL(18,5); ' .
+    //             'EXEC dbo.sp_GetCurrentExchangeRateUsingCode ' .
+    //             '@OfficeCode = ?, @FromCurrency = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @ExRate = @ExRate OUTPUT; ' .
+    //             'SELECT @Status AS Status, @Remark AS Remark, @ExRate AS ExRate;';
+
+    //         $result = DB::connection('sqlsrv')->select($query, [
+    //             $officeCode,
+    //             $fromCurrency
+    //         ]);
+
+    //         // Extract output parameters
+    //         $status = $result[0]->Status ?? null;
+    //         $remark = $result[0]->Remark ?? null;
+    //         $exRate = $result[0]->ExRate ?? null;
+
+    //         // Log results
+    //         Log::info('sp_GetCurrentExchangeRateUsingCode Results', [
+    //             'officeCode' => $officeCode,
+    //             'fromCurrency' => $fromCurrency,
+    //             'status' => $status,
+    //             'remark' => $remark,
+    //             'exRate' => $exRate,
+    //             'database' => DB::connection('sqlsrv')->getDatabaseName()
+    //         ]);
+
+    //         if ($exRate === null) {
+    //             Log::warning('No valid exchange rate returned', [
+    //                 'officeCode' => $officeCode,
+    //                 'fromCurrency' => $fromCurrency,
+    //                 'status' => $status,
+    //                 'remark' => $remark
+    //             ]);
+    //             return response()->json([
+    //                 'error' => $remark ?? 'No valid exchange rate found for ' . $fromCurrency
+    //             ], 400);
+    //         }
+
+    //         return response()->json([
+    //             'status' => $status,
+    //             'remark' => $remark,
+    //             'exRate' => (float) $exRate
+    //         ], 200);
+    //     } catch (\Exception $e) {
+    //         Log::error('Exchange Rate Fetch Error', [
+    //             'message' => $e->getMessage(),
+    //             'file' => $e->getFile(),
+    //             'line' => $e->getLine(),
+    //             'stack' => $e->getTraceAsString(),
+    //             'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+    //             'query' => "EXEC dbo.sp_GetCurrentExchangeRateUsingCode @OfficeCode = '$officeCode', @FromCurrency = '$fromCurrency'"
+    //         ]);
+
+    //         return response()->json(['error' => 'Failed to fetch exchange rate: ' . $e->getMessage()], 500);
+    //     }
+    // }
     public function getExchangeRate(Request $request)
     {
         try {
-            $officeCode = trim(strtoupper($request->query('officeCode')));
+            $officeCode   = trim(strtoupper($request->query('officeCode')));
             $fromCurrency = trim(strtoupper($request->query('fromCurrency')));
 
             if (empty($officeCode)) {
@@ -2026,70 +2117,94 @@ public function bill($ship_id)
                 return response()->json(['error' => 'From Currency is required'], 400);
             }
 
-            // Log inputs and database for debugging
             Log::info('Calling sp_GetCurrentExchangeRateUsingCode', [
-                'officeCode' => $officeCode,
+                'officeCode'   => $officeCode,
                 'fromCurrency' => $fromCurrency,
-                'database' => DB::connection('sqlsrv')->getDatabaseName()
+                'database'     => DB::connection('sqlsrv')->getDatabaseName()
             ]);
 
-            // Execute stored procedure with SET NOCOUNT ON
-            $query = 'SET NOCOUNT ON; DECLARE @Status VARCHAR(50), @Remark VARCHAR(100), @ExRate DECIMAL(18,5); ' .
-                'EXEC dbo.sp_GetCurrentExchangeRateUsingCode ' .
-                '@OfficeCode = ?, @FromCurrency = ?, @Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @ExRate = @ExRate OUTPUT; ' .
-                'SELECT @Status AS Status, @Remark AS Remark, @ExRate AS ExRate;';
+            // Use raw PDO to iterate through ALL result sets — same as SSMS
+            $pdo  = DB::connection('sqlsrv')->getPdo();
+            $stmt = $pdo->prepare(
+                'DECLARE @Status VARCHAR(50), @Remark VARCHAR(100), @ExRate DECIMAL(18,5); ' .
+                    'EXEC dbo.sp_GetCurrentExchangeRateUsingCode ' .
+                    '@OfficeCode = ?, @FromCurrency = ?, ' .
+                    '@Status = @Status OUTPUT, @Remark = @Remark OUTPUT, @ExRate = @ExRate OUTPUT; ' .
+                    'SELECT @Status AS Status, @Remark AS Remark, @ExRate AS ExRate;'
+            );
 
-            $result = DB::connection('sqlsrv')->select($query, [
-                $officeCode,
-                $fromCurrency
-            ]);
+            $stmt->execute([$officeCode, $fromCurrency]);
 
-            // Extract output parameters
-            $status = $result[0]->Status ?? null;
-            $remark = $result[0]->Remark ?? null;
-            $exRate = $result[0]->ExRate ?? null;
+            // Walk through ALL result sets and find the one with Status/Remark/ExRate
+            $output = null;
+            do {
+                $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+                foreach ($rows as $row) {
+                    if (array_key_exists('Status', $row)) {
+                        $output = $row;
+                        break 2;
+                    }
+                }
+            } while ($stmt->nextRowset());
 
-            // Log results
+            $status = $output['Status'] ?? null;
+            $remark = $output['Remark'] ?? null;
+            $exRate = $output['ExRate'] ?? null;
+
             Log::info('sp_GetCurrentExchangeRateUsingCode Results', [
-                'officeCode' => $officeCode,
+                'officeCode'   => $officeCode,
                 'fromCurrency' => $fromCurrency,
-                'status' => $status,
-                'remark' => $remark,
-                'exRate' => $exRate,
-                'database' => DB::connection('sqlsrv')->getDatabaseName()
+                'status'       => $status,
+                'remark'       => $remark,
+                'exRate'       => $exRate,
+                'database'     => DB::connection('sqlsrv')->getDatabaseName()
             ]);
 
-            if ($exRate === null) {
+            // SP always returns Status=Success even when no rate found
+            // so ExRate is the real success indicator
+            if ($exRate === null || (float) $exRate === 0.0) {
                 Log::warning('No valid exchange rate returned', [
-                    'officeCode' => $officeCode,
+                    'officeCode'   => $officeCode,
                     'fromCurrency' => $fromCurrency,
-                    'status' => $status,
-                    'remark' => $remark
+                    'status'       => $status,
+                    'remark'       => $remark
                 ]);
                 return response()->json([
-                    'error' => $remark ?? 'No valid exchange rate found for ' . $fromCurrency
+                    'error' => 'No active exchange rate found for ' . $fromCurrency . ' in office ' . $officeCode
+                ], 400);
+            }
+
+            // Catch SP's own validation failures (blank inputs, unknown office/currency)
+            if ($status !== 'Success') {
+                Log::warning('sp_GetCurrentExchangeRateUsingCode failed', [
+                    'officeCode'   => $officeCode,
+                    'fromCurrency' => $fromCurrency,
+                    'status'       => $status,
+                    'remark'       => $remark
+                ]);
+                return response()->json([
+                    'error' => $remark ?? 'Failed to retrieve exchange rate'
                 ], 400);
             }
 
             return response()->json([
-                'status' => $status,
-                'remark' => $remark,
-                'exRate' => (float) $exRate
+                'status'  => $status,
+                'remark'  => $remark,
+                'exRate'  => (float) $exRate
             ], 200);
         } catch (\Exception $e) {
             Log::error('Exchange Rate Fetch Error', [
                 'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'stack' => $e->getTraceAsString(),
-                'sql' => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
-                'query' => "EXEC dbo.sp_GetCurrentExchangeRateUsingCode @OfficeCode = '$officeCode', @FromCurrency = '$fromCurrency'"
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+                'stack'   => $e->getTraceAsString(),
+                'sql'     => $e->getPrevious() ? $e->getPrevious()->getMessage() : 'No SQL error',
+                'query'   => "EXEC dbo.sp_GetCurrentExchangeRateUsingCode @OfficeCode = '$officeCode', @FromCurrency = '$fromCurrency'"
             ]);
 
             return response()->json(['error' => 'Failed to fetch exchange rate: ' . $e->getMessage()], 500);
         }
     }
-
     // public function addManualCharge(Request $request)
     // {
     //     try {
@@ -2213,7 +2328,7 @@ public function bill($ship_id)
     //         $response = $result[0] ?? (object) ['Status' => 'Failed', 'Remark' => 'No response from stored procedure', 'OutChargeID' => null];
 
     //         // Log results
-    //         Log::info('sp_FITExpressChargesAddorEdit Results', [
+    //         Log::info('', [
     //             'params' => $params,
     //             'status' => $response->Status,
     //             'remark' => $response->Remark,
