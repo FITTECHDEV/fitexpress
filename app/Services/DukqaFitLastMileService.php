@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class DukqaFitLastMileService
 {
@@ -23,14 +24,9 @@ class DukqaFitLastMileService
         $this->clientSecret = config('services.dukqa.last_mile.client_secret');
     }
 
-    /**
-     * Get or refresh the access token
-     */
     protected function getAccessToken()
     {
-        if ($this->accessToken) {
-            return $this->accessToken;
-        }
+        if ($this->accessToken) return $this->accessToken;
 
         $response = Http::asForm()->post($this->baseUrl . $this->tokenUrl, [
             'grant_type'    => 'client_credentials',
@@ -39,46 +35,70 @@ class DukqaFitLastMileService
         ]);
 
         if ($response->failed()) {
-            Log::error("Dukqa FIT Last Mile token request failed", [
-                'status' => $response->status(),
-                'body'   => $response->body(),
-            ]);
-            throw new \Exception("Failed to get Dukqa FIT Last Mile token: " . $response->body());
+            Log::error("Dukqa token request failed", ['body' => $response->body()]);
+            throw new \Exception("Failed to get Dukqa token");
         }
 
-        $data = $response->json();
-
-        $this->accessToken = $data['access_token'] ?? null;
-
-        if (!$this->accessToken) {
-            throw new \Exception("No access token returned from Dukqa FIT Last Mile");
-        }
-
+        $this->accessToken = $response->json('access_token');
         return $this->accessToken;
     }
 
     /**
-     * Send a shipment status update (milestone)
+     * Send all pending milestones to Dukqa
      */
-    public function sendShipmentEvent(array $payload)
+    public function sendPendingMilestones()
     {
-        $token = $this->getAccessToken();
+        $pending = DB::table('API_MilestoneDetails')
+            ->where('IsActive', 1)
+            ->where('IsDeleted', 0)
+            ->where('Status', 'Pending')
+            ->get();
 
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $token,
-            'Content-Type'  => 'application/json',
-        ])->post($this->baseUrl . $this->eventsUrl, $payload);
-
-        if ($response->failed()) {
-            Log::error("Dukqa FIT Last Mile event send failed", [
-                'status'  => $response->status(),
-                'body'    => $response->body(),
-                'payload' => $payload,
-            ]);
-
-            throw new \Exception("Failed to send shipment event to Dukqa: " . $response->body());
+        if ($pending->isEmpty()) {
+            Log::info("No pending milestones to send to Dukqa");
+            return 0;
         }
 
-        return $response->json();
+        $token = $this->getAccessToken();
+        $successCount = 0;
+
+        foreach ($pending as $record) {
+            try {
+                $payload = json_decode($record->DetailsinJson, true);
+
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type'  => 'application/json',
+                ])->post($this->baseUrl . $this->eventsUrl, $payload);
+
+                if ($response->successful()) {
+                    DB::table('API_MilestoneDetails')
+                        ->where('Id', $record->Id)
+                        ->update([
+                            'Status' => 'Sent',
+                        ]);
+
+                    Log::info("Milestone sent successfully", [
+                        'reference_no' => $record->ReferenceNo,
+                        'milestone'    => $record->MilestoneName,
+                    ]);
+
+                    $successCount++;
+                } else {
+                    Log::warning("Failed to send milestone", [
+                        'reference_no' => $record->ReferenceNo,
+                        'status'       => $response->status(),
+                        'body'         => $response->body(),
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::error("Exception sending milestone", [
+                    'reference_no' => $record->ReferenceNo,
+                    'error'        => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $successCount;
     }
 }

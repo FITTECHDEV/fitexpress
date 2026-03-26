@@ -22,6 +22,7 @@ use App\Models\FIT_ExpressProductDetail;
 use App\Models\FIT_ExpressShipmentInfo;
 use App\Models\FIT_ExpressSubmissionDetail;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\LmpOperationsController;
 use App\Models\Mpesa;
 use App\Models\SCMAPI;
 use App\Models\Surcharge;
@@ -2567,3 +2568,14 @@ Route::prefix('dukqa')->group(function () {
     Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
 });
 
+// ── ET eCom LMP Operations ────────────────────────────────────────────────────
+// Add inside your auth middleware group in routes/web.php
+
+Route::prefix('lmp')->name('lmp.')->middleware(['auth'])->group(function () {
+    Route::get('/',               [LmpOperationsController::class, 'index'])          ->name('index');
+    Route::get('load-info',       [LmpOperationsController::class, 'loadInfo'])       ->name('load-info');
+    Route::post('scan',           [LmpOperationsController::class, 'scan'])           ->name('scan');
+    Route::post('accept',         [LmpOperationsController::class, 'accept'])         ->name('accept');
+    Route::post('debag',          [LmpOperationsController::class, 'debag'])          ->name('debag');
+    Route::post('out-for-delivery',[LmpOperationsController::class, 'outForDelivery'])->name('out-for-delivery');
+});

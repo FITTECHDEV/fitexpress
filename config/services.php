@@ -58,17 +58,15 @@ return [
 ],
 
 
-    // ... your existing services
+    // // ... your existing services
 
-    'dukqa' => [
-        'api_token' => env('DUKQA_API_TOKEN'),
-    ],
+    // 'dukqa' => [
+    //     'api_token' => env('DUKQA_API_TOKEN'),
+    // ],
 
-   'dukqa' => [
-    'master_key' => env('DUKQA_MASTER_KEY'),
-],
+ 'dukqa' => [
+    'master_key' => env('DUKQA_MASTER_KEY', 'dukqa_master_key_xyz123abc456_static'), // use .env, fallback to hard-code
 
-'dukqa' => [
     'last_mile' => [
         'client_id'     => env('DUKQA_FIT_LAST_MILE_CLIENT_ID'),
         'client_secret' => env('DUKQA_FIT_LAST_MILE_CLIENT_SECRET'),

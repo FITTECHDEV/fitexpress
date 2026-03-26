@@ -78,6 +78,7 @@ Route::prefix('dukqa')->group(function () {
 Route::post('/dukqa/quote-charges', [DukqaDocumentController::class, 'receiveQuoteCharges']);
 
 Route::get('/dukqa/documents', [DukqaDocumentController::class, 'getDocuments']);
+Route::post('/dukqa/booking', [DukqaDocumentController::class, 'importBooking']);
 
 // Route::post('/rates/store', [SCMController::class, 'store'])->name('rates.store');
 

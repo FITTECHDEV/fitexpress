@@ -10,6 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use PDO;
 
 class UploadDocumentToAzure implements ShouldQueue
 {
@@ -80,9 +81,9 @@ class UploadDocumentToAzure implements ShouldQueue
             $uploadDuration = round((microtime(true) - $uploadStart) * 1000, 2);
 
             Log::info("Azure upload complete", [
-                'request_id' => $requestId,
-                'file_id'    => $fileId,
-                'uploadId'   => $uploadId,
+                'request_id'  => $requestId,
+                'file_id'     => $fileId,
+                'uploadId'    => $uploadId,
                 'duration_ms' => $uploadDuration,
             ]);
 
@@ -102,16 +103,19 @@ class UploadDocumentToAzure implements ShouldQueue
             $affected = DB::table('API_Integration_Stagging')
                 ->where('id', $uploadId)
                 ->update([
-                    'azure_path'      => $azurePath,
-                    'Status'          => 'success',
-                    'UploadedOn'      => now(),
-                    'LastModifiedOn'  => now(),
-                    'ResponseJson'    => json_encode([
-                        'azure_path'   => $azurePath,
-                        'duration_ms'  => $uploadDuration,
-                        'file_size'    => $fileSize,
+                    'azure_path'     => $azurePath,
+                    'Status'         => 'success',
+                    'UploadedOn'     => now(),
+                    'LastModifiedOn' => now(),
+                    'ResponseJson'   => json_encode([
+                        'azure_path'  => $azurePath,
+                        'duration_ms' => $uploadDuration,
+                        'file_size'   => $fileSize,
                     ]),
                 ]);
+
+            // === NEW: Call SP to register path in SCM ===
+            $this->notifySCMOfDocument($azurePath, $uploadId);
 
             Log::info("=== AZURE UPLOAD JOB SUCCESS ===", [
                 'request_id'         => $requestId,
@@ -120,12 +124,11 @@ class UploadDocumentToAzure implements ShouldQueue
                 'job_id'             => $this->job->getJobId() ?? 'n/a',
                 'original_filename'  => $this->documentData['original_filename'],
                 'azure_path'         => $azurePath,
-                'reference_id'       => $this->documentData['reference_id'] ?? null,
+                'reference_id'       => $this->documentData['reference_id'] ?? null, // NEW
                 'upload_duration_ms' => $uploadDuration,
                 'file_size_bytes'    => $fileSize,
                 'affected_rows'      => $affected,
             ]);
-
         } catch (\Exception $e) {
             Log::error("=== AZURE UPLOAD JOB FAILED ===", [
                 'request_id' => $requestId,
@@ -150,6 +153,70 @@ class UploadDocumentToAzure implements ShouldQueue
             }
 
             throw $e;
+        }
+    }
+
+    protected function notifySCMOfDocument($azurePath, $uploadId)
+    {
+        $shipmentNumber = $this->documentData['reference_id'] ?? 'unknown';
+        $documentType   = $this->documentData['metadata']['document_type'] ?? 'Unknown';
+        $submittedBy    = $this->documentData['metadata']['submitted_by'] ?? 'System';
+
+        $inputJson = json_encode([
+            'OperationType'     => 'DocumentationProcess',
+            'SubmittedDatetime' => now()->format('YmdHis'),
+            'SubmittedBy'       => $submittedBy,
+            'Action'            => 'Update',
+            'ReferenceNo'       => $shipmentNumber,
+            'ReferenceType'     => 'Job',
+            'DocumentType'      => $documentType,
+            'FilePath'          => $azurePath,
+        ], JSON_UNESCAPED_SLASHES);
+
+        try {
+            $pdo = DB::connection()->getPdo();
+
+            $sql = "
+            SET NOCOUNT ON;
+            DECLARE @OutputJson NVARCHAR(MAX);
+            EXEC [dbo].[sp_API_DocumentationProcess]
+                @InputJson  = :inputJson,
+                @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+        ";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
+            $stmt->execute();
+
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+            $output = $result['OutputJson'] ?? '{}';
+
+            $parsed = json_decode($output, true) ?? [];
+
+            Log::info("SCM notified of document upload", [
+                'shipment_number' => $shipmentNumber,
+                'azure_path'      => $azurePath,
+                'uploadId'        => $uploadId,
+                'sp_output'       => $parsed,
+            ]);
+
+            if (isset($parsed['Status']) && $parsed['Status'] === 'Success') {
+                DB::table('API_Integration_Stagging')
+                    ->where('id', $uploadId)
+                    ->update([
+                        'Description'    => 'SCM notified successfully',
+                        'LastModifiedOn' => now(),
+                    ]);
+            }
+        } catch (\Exception $e) {
+            Log::error("Failed to notify SCM", [
+                'shipment_number' => $shipmentNumber,
+                'azure_path'      => $azurePath,
+                'uploadId'        => $uploadId,
+                'error'           => $e->getMessage(),
+            ]);
+            // Do NOT re-throw — SCM notification is secondary
         }
     }
 
