@@ -8,6 +8,8 @@ use App\Http\Controllers\API\SCMAPIController;
 use App\Http\Controllers\SCMController;
 use App\Http\Controllers\TrackingDataController;
 use Illuminate\Http\Request;
+use App\Http\Controllers\DukqaDocumentController;
+use App\Http\Controllers\DukqaAuthController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -66,7 +68,39 @@ Route::post('/add-manual-charge', [SCMController::class, 'addManualCharge'])->na
 Route::post('/saveShipmentInfo', [SCMController::class, 'saveShipmentInfo'])->name('api.saveShipmentInfo');
 Route::post('/update-contract-charge', [SCMController::class, 'updateContractCharge'])->name('api.updateContractCharge');
 Route::post('/shipments/datatable', [SCMController::class, 'datatable'])->name('shipments.datatable');
+// ==============================================
+// PRODUCTION INTEGRATION API ROUTES
+// ==============================================
 
+Route::prefix('integration')->group(function () {
+
+    // Authentication
+    Route::post('/auth/token', [DukqaAuthController::class, 'generateToken']);
+
+    // Bookings
+    Route::post('/bookings/import', [DukqaDocumentController::class, 'importBooking']);
+
+    // Documents
+    Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
+    Route::get('/documents', [DukqaDocumentController::class, 'getDocuments']);
+
+    // Booking Status
+    Route::get('/bookings/status', [DukqaDocumentController::class, 'bookingStatus'])
+         ->name('integration.booking.status');
+
+    Route::get('/bookings/{booking_no}/details', [DukqaDocumentController::class, 'bookingDetail'])
+         ->name('integration.booking.detail');
+
+});
+
+// Optional: Keep old dukqa routes for backward compatibility (UAT + old partners)
+Route::prefix('dukqa')->group(function () {
+    Route::post('/auth/token', [DukqaAuthController::class, 'generateToken']);
+    Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
+    Route::get('/documents', [DukqaDocumentController::class, 'getDocuments']);
+    Route::post('/booking', [DukqaDocumentController::class, 'importBooking']);
+    Route::get('/bookings/status', [DukqaDocumentController::class, 'bookingStatus']);
+});
 
 
 

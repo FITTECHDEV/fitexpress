@@ -104,7 +104,7 @@
             <div class="col-md-2 mb-3  transparent">
                 <div class="card card-tale p-1" id="all" style="cursor:pointer">
                     <div class="card-body p-0">
-                        <p class="mb-1">All Shipment</p>
+                        <p class="mb-1">All Shipments</p>
                         <p>
                             <span class="fs-30">{{ number_format($total) }}</span>
                         </p>

@@ -20,18 +20,18 @@ class FIT_ExpressShipmentInfo extends Model
 
     //    protected $primaryKey = 'Id';
 
-//    protected $fillable = [
-//        'UPSShipmentNo',
-//        'UPSTrackingNo',
-//        'Filename',
-//        'ShipmentStatus',
-//        'ShipmentStatus',
-//        'IsDeleted',
-//        'IsActive',
-//        'CreatedBy',
-//        'ServiceProviderID',
-//        'ServiceProviderCode'
-//    ];
+    //    protected $fillable = [
+    //        'UPSShipmentNo',
+    //        'UPSTrackingNo',
+    //        'Filename',
+    //        'ShipmentStatus',
+    //        'ShipmentStatus',
+    //        'IsDeleted',
+    //        'IsActive',
+    //        'CreatedBy',
+    //        'ServiceProviderID',
+    //        'ServiceProviderCode'
+    //    ];
 
     protected $guarded = [];
 
@@ -124,66 +124,117 @@ class FIT_ExpressShipmentInfo extends Model
     }
 
 
+    // public function cleanStats($stats)
+    // {
+    //     // dd($stats);
+    //     $output = ['Processed' => 0, 'Pending' => 0, 'PendingSubmission' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
+    //     foreach ($stats as $key => $stat) {
+
+    //         if ($stat->ShipmentStatus == 'Pending') {
+    //             $output['Pending'] += $stat->StatusCount ?? 0;
+    //         }
+
+    //         if ($stat->ShipmentStatus == 'Submitted') {
+    //             $output['Submitted'] += $stat->StatusCount ?? 0;
+    //         }
+
+    //         if ($stat->ShipmentStatus == 'Delivered') {
+    //             $output['Delivered'] += $stat->StatusCount ?? 0;
+    //         }
+    //         if ($stat->ShipmentStatus == 'Cancelled') {
+    //             // dd($stat->StatusCount);
+    //             $output['Cancelled'] += $stat->StatusCount ?? 0;
+    //         }
+    //         if ($stat->ProcessingStatus == 'PendingSubmission') {
+    //             $output['PendingSubmission'] += $stat->ProcessingSt ?? 0;
+    //         }
+
+    //         if ($stat->ProcessingStatus == 'Processed') {
+    //             $output['Processed'] += $stat->Processed ?? 0;
+    //         }
+
+    //         // one stat
+    //         // switch ($stat->ShipmentStatus) {
+    //         //     case 'Pending':
+
+    //         //         break;
+    //         //     case 'PendingSubmission':
+    //         //         $output['PendingSubmission'] = $stat->StatusCount;
+
+    //         //         break;
+    //         //     case 'PendingCancel':
+    //         //         $output['PendingCancel'] = $stat->StatusCount;
+    //         //         break;
+
+    //         //     case 'Submitted':
+    //         //         $output['Submitted'] = $stat->StatusCount;
+
+    //         //         break;
+    //         //     case 'Delivered':
+    //         //         $output['Delivered'] = $stat->StatusCount;
+    //         //         break;
+    //         //     case 'Cancelled':
+    //         //         $output['Cancelled'] = $stat->StatusCount;
+    //         //         break;
+    //         //     default:
+    //         //         break;
+    //         // }
+    //     }
+    //     // dd($output);
+    //     $output = array_map(function ($arr) {
+    //         return (int)$arr;
+    //     }, $output);
+
+    //     return $output;
+    // }
+
     public function cleanStats($stats)
     {
-        // dd($stats);
-        $output = ['Processed' => 0, 'Pending' => 0, 'PendingSubmission' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
-        foreach ($stats as $key => $stat) {
+        $output = [
+            'Pending'           => 0,
+            'PendingSubmission' => 0,
+            'Submitted'         => 0,
+            'Delivered'         => 0,
+            'Cancelled'         => 0,
+            'PendingCancel'     => 0,
+        ];
 
-            if ($stat->ShipmentStatus == 'Pending') {
-                $output['Pending'] += $stat->StatusCount ?? 0;
+        foreach ($stats as $stat) {
+            $shipmentStatus   = trim($stat->ShipmentStatus ?? '');
+            $processingStatus = trim($stat->ProcessingStatus ?? '');
+            $count            = (int) ($stat->StatusCount ?? 0);
+            $procCount        = (int) ($stat->ProcessingSt ?? 0);
+
+            // Match your real data
+            if ($shipmentStatus === 'Pending') {
+                $output['Pending'] += $count;
             }
 
-            if ($stat->ShipmentStatus == 'Submitted') {
-                $output['Submitted'] += $stat->StatusCount ?? 0;
+            if ($shipmentStatus === 'Submitted') {
+                $output['Submitted'] += $count;
             }
 
-            if ($stat->ShipmentStatus == 'Delivered') {
-                $output['Delivered'] += $stat->StatusCount ?? 0;
-            }
-            if ($stat->ShipmentStatus == 'Cancelled') {
-                // dd($stat->StatusCount);
-                $output['Cancelled'] += $stat->StatusCount ?? 0;
-            }
-            if ($stat->ProcessingStatus == 'PendingSubmission') {
-                $output['PendingSubmission'] += $stat->ProcessingSt ?? 0;
+            if ($shipmentStatus === 'Delivered') {
+                $output['Delivered'] += $count;
             }
 
-            if ($stat->ProcessingStatus == 'Processed') {
-                $output['Processed'] += $stat->Processed ?? 0;
+            if ($shipmentStatus === 'Cancelled') {
+                $output['Cancelled'] += $count;
             }
 
-            // one stat
-            // switch ($stat->ShipmentStatus) {
-            //     case 'Pending':
+            // PendingSubmission (comes from ProcessingStatus in your data)
+            if ($processingStatus === 'PendingSubmission') {
+                $output['PendingSubmission'] += $procCount;
+            }
 
-            //         break;
-            //     case 'PendingSubmission':
-            //         $output['PendingSubmission'] = $stat->StatusCount;
-
-            //         break;
-            //     case 'PendingCancel':
-            //         $output['PendingCancel'] = $stat->StatusCount;
-            //         break;
-
-            //     case 'Submitted':
-            //         $output['Submitted'] = $stat->StatusCount;
-
-            //         break;
-            //     case 'Delivered':
-            //         $output['Delivered'] = $stat->StatusCount;
-            //         break;
-            //     case 'Cancelled':
-            //         $output['Cancelled'] = $stat->StatusCount;
-            //         break;
-            //     default:
-            //         break;
-            // }
+            // PendingCancel - flexible matching
+            if (stripos($shipmentStatus, 'PendingCancel') !== false || stripos($shipmentStatus, 'Pending Cancel') !== false) {
+                $output['PendingCancel'] += $count;
+            }
+            if (stripos($processingStatus, 'PendingCancel') !== false || stripos($processingStatus, 'Pending Cancel') !== false) {
+                $output['PendingCancel'] += $procCount;
+            }
         }
-        // dd($output);
-        $output = array_map(function ($arr) {
-            return (int)$arr;
-        }, $output);
 
         return $output;
     }
@@ -234,38 +285,38 @@ class FIT_ExpressShipmentInfo extends Model
 
     //     return $response;
     // }
-public function GetRate($data)
-{
-    $values = array_slice(array_values($data), 0, 10); // Take only the first 10 parameters
-    $response = [];
+    public function GetRate($data)
+    {
+        $values = array_slice(array_values($data), 0, 10); // Take only the first 10 parameters
+        $response = [];
 
-    try {
-        if ($data['chg_type'] == 'Revenue') {
-            // Call table-valued function for revenue
-            return DB::select("SELECT * FROM dbo.[Get_FITExpressRateTabular](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+        try {
+            if ($data['chg_type'] == 'Revenue') {
+                // Call table-valued function for revenue
+                return DB::select("SELECT * FROM dbo.[Get_FITExpressRateTabular](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+            }
+
+            switch ($data['provider']) {
+                case 'FED':
+                    // Call table-valued function for FedEx cost
+                    $response = DB::select("SELECT * FROM dbo.[Get_FEDRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+                    break;
+                case 'ARA':
+                    // Call table-valued function for Aramex cost
+                    $response = DB::select("SELECT * FROM dbo.[Get_ARARate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+                    break;
+                default:
+                    // Call table-valued function for other providers (EMX)
+                    $response = DB::select("SELECT * FROM dbo.[Get_NATRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+                    break;
+            }
+        } catch (\Exception $e) {
+            Log::error('GetRate Error:', ['message' => $e->getMessage(), 'data' => $data]);
+            return [];
         }
 
-        switch ($data['provider']) {
-            case 'FED':
-                // Call table-valued function for FedEx cost
-                $response = DB::select("SELECT * FROM dbo.[Get_FEDRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
-                break;
-            case 'ARA':
-                // Call table-valued function for Aramex cost
-                $response = DB::select("SELECT * FROM dbo.[Get_ARARate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
-                break;
-            default:
-                // Call table-valued function for other providers (EMX)
-                $response = DB::select("SELECT * FROM dbo.[Get_NATRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
-                break;
-        }
-    } catch (\Exception $e) {
-        Log::error('GetRate Error:', ['message' => $e->getMessage(), 'data' => $data]);
-        return [];
+        return $response;
     }
-
-    return $response;
-}
 
 
 

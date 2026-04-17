@@ -112,38 +112,75 @@ class ShipmentController extends Controller
      *
      * @return Response
      */
-    public function index()
-    {
-        $user = Auth::user();
-        if (!$user->can('view-fit-express-dashboard')) {
-            abort(401);
-        }
+    // public function index()
+    // {
+    //     $user = Auth::user();
+    //     if (!$user->can('view-fit-express-dashboard')) {
+    //         abort(401);
+    //     }
 
-        $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-            ->where('FIT_ExpressShipmentInfo.isActive', 1)
-            ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
-            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
+    //     $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+    //         ->where('FIT_ExpressShipmentInfo.isActive', 1)
+    //         ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
+    //         ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
 
-        // Filter by the office code of the logged-in user
-        $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
+    //     // Filter by the office code of the logged-in user
+    //     $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
 
-        if (!$user->can('view-all-shipment')) {
-            $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
-        }
+    //     if (!$user->can('view-all-shipment')) {
+    //         $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
+    //     }
 
-        $total = $all_shipments->count();
+    //     $total = $all_shipments->count();
 
-        $shipment_status = $all_shipments
-            ->select('ShipmentStatus', 'ProcessingStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'), DB::raw('COUNT(ProcessingStatus) AS ProcessingSt'))
-            ->groupBy('ShipmentStatus', 'ProcessingStatus')->get();
+    //     $shipment_status = $all_shipments
+    //         ->select('ShipmentStatus', 'ProcessingStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'), DB::raw('COUNT(ProcessingStatus) AS ProcessingSt'))
+    //         ->groupBy('ShipmentStatus', 'ProcessingStatus')->get();
 
-        $ship = new FIT_ExpressShipmentInfo();
-        $stats = $ship->cleanStats($shipment_status);
+    //     $ship = new FIT_ExpressShipmentInfo();
+    //     $stats = $ship->cleanStats($shipment_status);
 
-        return view('shipment.index', ['total' => $total, 'shipments' => $stats, 'user' => $user]);
+    //     return view('shipment.index', ['total' => $total, 'shipments' => $stats, 'user' => $user]);
+    // }
+
+public function index()
+{
+    $user = Auth::user();
+    if (!$user->can('view-fit-express-dashboard')) {
+        abort(401);
     }
 
+    $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+        ->where('FIT_ExpressShipmentInfo.isActive', 1)
+        ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
+        ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
 
+    // Only apply OfficeCode filter if user does NOT have "view all" permission
+    if (!$user->can('view-all-shipment')) {
+        $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
+    }
+
+    $total = $all_shipments->count();
+
+    $shipment_status = $all_shipments
+        ->select(
+            'ShipmentStatus',
+            'ProcessingStatus',
+            DB::raw('COUNT(ShipmentStatus) AS StatusCount'),
+            DB::raw('COUNT(ProcessingStatus) AS ProcessingSt')
+        )
+        ->groupBy('ShipmentStatus', 'ProcessingStatus')
+        ->get();
+
+    $ship = new FIT_ExpressShipmentInfo();
+    $stats = $ship->cleanStats($shipment_status);
+
+    return view('shipment.index', [
+        'total'     => $total,
+        'shipments' => $stats,
+        'user'      => $user
+    ]);
+}
     public function getProvinceState()
     {
         if (\request()->ajax()) {
