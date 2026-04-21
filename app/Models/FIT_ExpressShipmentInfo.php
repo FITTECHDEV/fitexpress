@@ -20,18 +20,18 @@ class FIT_ExpressShipmentInfo extends Model
 
     //    protected $primaryKey = 'Id';
 
-//    protected $fillable = [
-//        'UPSShipmentNo',
-//        'UPSTrackingNo',
-//        'Filename',
-//        'ShipmentStatus',
-//        'ShipmentStatus',
-//        'IsDeleted',
-//        'IsActive',
-//        'CreatedBy',
-//        'ServiceProviderID',
-//        'ServiceProviderCode'
-//    ];
+    //    protected $fillable = [
+    //        'UPSShipmentNo',
+    //        'UPSTrackingNo',
+    //        'Filename',
+    //        'ShipmentStatus',
+    //        'ShipmentStatus',
+    //        'IsDeleted',
+    //        'IsActive',
+    //        'CreatedBy',
+    //        'ServiceProviderID',
+    //        'ServiceProviderCode'
+    //    ];
 
     protected $guarded = [];
 
@@ -127,7 +127,7 @@ class FIT_ExpressShipmentInfo extends Model
     public function cleanStats($stats)
     {
         // dd($stats);
-        $output = ['Processed' => 0, 'Pending' => 0, 'PendingSubmission' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
+        $output = ['Processed' => 0, 'Pending' => 0, 'PendingSubmission' => 0, 'Submitted' => 0, 'InTransit' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
         foreach ($stats as $key => $stat) {
 
             if ($stat->ShipmentStatus == 'Pending') {
@@ -141,6 +141,11 @@ class FIT_ExpressShipmentInfo extends Model
             if ($stat->ShipmentStatus == 'Delivered') {
                 $output['Delivered'] += $stat->StatusCount ?? 0;
             }
+            // ADD THIS ↓
+            if ($stat->ShipmentStatus == 'InTransit') {
+                $output['InTransit'] += $stat->StatusCount ?? 0;
+            }
+            // ADD THIS ↑
             if ($stat->ShipmentStatus == 'Cancelled') {
                 // dd($stat->StatusCount);
                 $output['Cancelled'] += $stat->StatusCount ?? 0;
@@ -234,38 +239,38 @@ class FIT_ExpressShipmentInfo extends Model
 
     //     return $response;
     // }
-public function GetRate($data)
-{
-    $values = array_slice(array_values($data), 0, 10); // Take only the first 10 parameters
-    $response = [];
+    public function GetRate($data)
+    {
+        $values = array_slice(array_values($data), 0, 10); // Take only the first 10 parameters
+        $response = [];
 
-    try {
-        if ($data['chg_type'] == 'Revenue') {
-            // Call table-valued function for revenue
-            return DB::select("SELECT * FROM dbo.[Get_FITExpressRateTabular](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+        try {
+            if ($data['chg_type'] == 'Revenue') {
+                // Call table-valued function for revenue
+                return DB::select("SELECT * FROM dbo.[Get_FITExpressRateTabular](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+            }
+
+            switch ($data['provider']) {
+                case 'FED':
+                    // Call table-valued function for FedEx cost
+                    $response = DB::select("SELECT * FROM dbo.[Get_FEDRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+                    break;
+                case 'ARA':
+                    // Call table-valued function for Aramex cost
+                    $response = DB::select("SELECT * FROM dbo.[Get_ARARate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+                    break;
+                default:
+                    // Call table-valued function for other providers (EMX)
+                    $response = DB::select("SELECT * FROM dbo.[Get_NATRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+                    break;
+            }
+        } catch (\Exception $e) {
+            Log::error('GetRate Error:', ['message' => $e->getMessage(), 'data' => $data]);
+            return [];
         }
 
-        switch ($data['provider']) {
-            case 'FED':
-                // Call table-valued function for FedEx cost
-                $response = DB::select("SELECT * FROM dbo.[Get_FEDRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
-                break;
-            case 'ARA':
-                // Call table-valued function for Aramex cost
-                $response = DB::select("SELECT * FROM dbo.[Get_ARARate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
-                break;
-            default:
-                // Call table-valued function for other providers (EMX)
-                $response = DB::select("SELECT * FROM dbo.[Get_NATRate](?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
-                break;
-        }
-    } catch (\Exception $e) {
-        Log::error('GetRate Error:', ['message' => $e->getMessage(), 'data' => $data]);
-        return [];
+        return $response;
     }
-
-    return $response;
-}
 
 
 

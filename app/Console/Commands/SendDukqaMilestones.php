@@ -8,20 +8,19 @@ use Illuminate\Support\Facades\Log;
 
 class SendDukqaMilestones extends Command
 {
-    protected $signature = 'send:dukqa-milestones';
-    protected $description = 'Send all pending milestones to Dukqa FIT Last Mile';
+    protected $signature = 'dukqa:send-milestones'; //('dukqa:send-milestones')
+    protected $description = 'Send pending milestones from API_Integration_Stagging to Dukqa';
 
     public function handle(DukqaFitLastMileService $service)
     {
-        $this->info('Starting to send pending milestones to Dukqa...');
+        $this->info('🚀 Starting Dukqa Milestone Sender...');
 
         $sentCount = $service->sendPendingMilestones();
 
         if ($sentCount > 0) {
             $this->info("✅ Successfully sent {$sentCount} milestone(s) to Dukqa");
-            Log::info("Dukqa milestone command: Sent {$sentCount} records");
         } else {
-            $this->info('ℹ️ No pending milestones found to send');
+            $this->info('ℹ️ No pending milestones found.');
         }
 
         return 0;

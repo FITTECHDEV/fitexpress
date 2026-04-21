@@ -320,7 +320,6 @@
                                         </thead>
                                         <tbody>
                                             @foreach ($revenue as $item)
-
                                                 @php
                                                     // Normalize BasedOnCode and BasedOnUOM
                                                     if ($item->IsManual ?? false) {
@@ -3714,47 +3713,48 @@
             }
 
             function proceedWithBilling(id) {
-    toggleProcessing('processing');
+                toggleProcessing('processing');
 
-    bill(id)
-        .then(resp => {
-            console.log('Billing response:', resp);
+                bill(id)
+                    .then(resp => {
+                        console.log('Billing response:', resp);
 
-            if (resp.status) {
-                toggleProcessing('success');
-                Swal.fire({
-                    title: resp.title || 'Success',
-                    text: resp.message || 'Submitted successfully!',
-                    icon: 'success',
-                    confirmButtonText: 'Okay'
-                }).then(() => {
-                    window.location.reload();
-                });
-            } else {
-                toggleProcessing('failed');
-                Swal.fire({
-                    title: resp.title || 'Warning',
-                    text: resp.message || 'Submission did not complete as expected.',
-                    icon: 'warning',
-                    confirmButtonText: 'Okay'
-                }).then(() => {
-                    window.location.reload();
-                });
+                        if (resp.status) {
+                            toggleProcessing('success');
+                            Swal.fire({
+                                title: resp.title || 'Success',
+                                text: resp.message || 'Submitted successfully!',
+                                icon: 'success',
+                                confirmButtonText: 'Okay'
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        } else {
+                            toggleProcessing('failed');
+                            Swal.fire({
+                                title: resp.title || 'Warning',
+                                text: resp.message || 'Submission did not complete as expected.',
+                                icon: 'warning',
+                                confirmButtonText: 'Okay'
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        }
+                    })
+                    .catch(err => {
+                        toggleProcessing('failed');
+                        console.error('Billing error:', err);
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Failed to process submission: ' + (err.responseJSON?.message || err
+                                .statusText || 'Unknown error'),
+                            icon: 'error',
+                            confirmButtonText: 'Okay'
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    });
             }
-        })
-        .catch(err => {
-            toggleProcessing('failed');
-            console.error('Billing error:', err);
-            Swal.fire({
-                title: 'Error',
-                text: 'Failed to process submission: ' + (err.responseJSON?.message || err.statusText || 'Unknown error'),
-                icon: 'error',
-                confirmButtonText: 'Okay'
-            }).then(() => {
-                window.location.reload();
-            });
-        });
-}
 
             // Initially disable submit and show hint
             // $("#bill").prop("disabled", true);
@@ -3948,92 +3948,95 @@
             // });
 
             $('#bill').click(function() {
-    const billId = $('#billId').val();
+                const billId = $('#billId').val();
 
-    // Collect charges (same validation as the save button)
-    const { charges, message } = collectAllCharges();
+                // Collect charges (same validation as the save button)
+                const {
+                    charges,
+                    message
+                } = collectAllCharges();
 
-    if (message) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Missing Bill Party',
-            text: message,
-        });
-        return;
-    }
+                if (message) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Missing Bill Party',
+                        text: message,
+                    });
+                    return;
+                }
 
-    // If no charges to save → go straight to billing
-    if (charges.length === 0) {
-        proceedWithBilling(billId);
-        return;
-    }
+                // If no charges to save → go straight to billing
+                if (charges.length === 0) {
+                    proceedWithBilling(billId);
+                    return;
+                }
 
-    // There are charges → auto-save them first
-    console.log(`Auto-saving ${charges.length} charge(s) before submitting...`);
+                // There are charges → auto-save them first
+                console.log(`Auto-saving ${charges.length} charge(s) before submitting...`);
 
-    $('#loader').show();
-    $('#bill').prop('disabled', true);
-    $('#saveAllCharges').prop('disabled', true);
+                $('#loader').show();
+                $('#bill').prop('disabled', true);
+                $('#saveAllCharges').prop('disabled', true);
 
-    const savePromises = charges.map((charge, i) => {
-        console.log(`Auto-saving charge ${i + 1}:`, charge);
-        return $.ajax({
-            url: '/api/add-manual-charge',
-            method: 'POST',
-            data: JSON.stringify(charge),
-            contentType: 'application/json',
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        }).then(res => {
-            console.log(`Auto-save success for charge ${i + 1}:`, res);
-            return res;
-        }).catch(err => {
-            console.error(`Auto-save failed for charge ${i + 1}:`, err);
-            throw err;
-        });
-    });
-
-    Promise.all(savePromises)
-        .then(responses => {
-            const allSuccessful = responses.every(res => res.Status === 'Success');
-
-            if (allSuccessful) {
-                console.log("All charges auto-saved → proceeding to bill");
-                // Optional: show a quick message
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Charges Saved',
-                    text: 'Charges saved successfully. Submitting now...',
-                    timer: 1800,
-                    showConfirmButton: false
+                const savePromises = charges.map((charge, i) => {
+                    console.log(`Auto-saving charge ${i + 1}:`, charge);
+                    return $.ajax({
+                        url: '/api/add-manual-charge',
+                        method: 'POST',
+                        data: JSON.stringify(charge),
+                        contentType: 'application/json',
+                        headers: {
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        }
+                    }).then(res => {
+                        console.log(`Auto-save success for charge ${i + 1}:`, res);
+                        return res;
+                    }).catch(err => {
+                        console.error(`Auto-save failed for charge ${i + 1}:`, err);
+                        throw err;
+                    });
                 });
 
-                proceedWithBilling(billId);
-            } else {
-                const errors = responses
-                    .filter(res => res.Status !== 'Success')
-                    .map(res => res.Remark || 'Unknown error')
-                    .join('; ');
-                throw new Error(`Some charges failed: ${errors}`);
-            }
-        })
-        .catch(error => {
-            console.error("Auto-save failed:", error);
-            let errorMsg = error.responseJSON?.Remark || error.message || 'Unknown error';
+                Promise.all(savePromises)
+                    .then(responses => {
+                        const allSuccessful = responses.every(res => res.Status === 'Success');
 
-            Swal.fire({
-                icon: 'error',
-                title: 'Save Failed',
-                text: 'Could not save charges: ' + errorMsg,
+                        if (allSuccessful) {
+                            console.log("All charges auto-saved → proceeding to bill");
+                            // Optional: show a quick message
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Charges Saved',
+                                text: 'Charges saved successfully. Submitting now...',
+                                timer: 1800,
+                                showConfirmButton: false
+                            });
+
+                            proceedWithBilling(billId);
+                        } else {
+                            const errors = responses
+                                .filter(res => res.Status !== 'Success')
+                                .map(res => res.Remark || 'Unknown error')
+                                .join('; ');
+                            throw new Error(`Some charges failed: ${errors}`);
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Auto-save failed:", error);
+                        let errorMsg = error.responseJSON?.Remark || error.message || 'Unknown error';
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Save Failed',
+                            text: 'Could not save charges: ' + errorMsg,
+                        });
+                    })
+                    .finally(() => {
+                        $('#loader').hide();
+                        $('#bill').prop('disabled', false);
+                        $('#saveAllCharges').prop('disabled', false);
+                    });
             });
-        })
-        .finally(() => {
-            $('#loader').hide();
-            $('#bill').prop('disabled', false);
-            $('#saveAllCharges').prop('disabled', false);
-        });
-});
 
 
 

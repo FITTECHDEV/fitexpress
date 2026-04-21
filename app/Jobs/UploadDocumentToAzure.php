@@ -33,12 +33,12 @@ class UploadDocumentToAzure implements ShouldQueue
     {
         $requestId = $this->documentData['request_id'] ?? 'unknown';
         $fileId    = $this->documentData['file_id'] ?? 'unknown';
-        $uploadId  = $this->documentData['uploadId'] ?? null;
+        $recordId  = $this->documentData['record_id'] ?? null;   // Use record_id from service
 
         Log::info("=== AZURE UPLOAD JOB START ===", [
             'request_id' => $requestId,
             'file_id'    => $fileId,
-            'uploadId'   => $uploadId,
+            'record_id'  => $recordId,                    // Updated
             'job_id'     => $this->job->getJobId() ?? 'n/a',
             'attempt'    => $this->attempts(),
             'filename'   => $this->documentData['original_filename'] ?? 'unknown',
@@ -52,7 +52,7 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::info("Reading file from staging", [
                 'request_id' => $requestId,
                 'file_id'    => $fileId,
-                'uploadId'   => $uploadId,
+                'record_id'  => $recordId,
                 'path'       => $this->documentData['local_path'],
             ]);
 
@@ -62,7 +62,7 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::info("File read successfully", [
                 'request_id' => $requestId,
                 'file_id'    => $fileId,
-                'uploadId'   => $uploadId,
+                'record_id'  => $recordId,
                 'size_bytes' => $fileSize,
             ]);
 
@@ -71,7 +71,7 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::info("Uploading to Azure", [
                 'request_id' => $requestId,
                 'file_id'    => $fileId,
-                'uploadId'   => $uploadId,
+                'record_id'  => $recordId,
                 'azure_path' => $azurePath,
                 'container'  => config('filesystems.disks.azure.container'),
             ]);
@@ -83,7 +83,7 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::info("Azure upload complete", [
                 'request_id'  => $requestId,
                 'file_id'     => $fileId,
-                'uploadId'    => $uploadId,
+                'record_id'   => $recordId,
                 'duration_ms' => $uploadDuration,
             ]);
 
@@ -94,19 +94,22 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::info("Azure upload verified", [
                 'request_id' => $requestId,
                 'file_id'    => $fileId,
-                'uploadId'   => $uploadId,
+                'record_id'  => $recordId,
             ]);
 
+            // Delete local file after successful upload
             Storage::disk('local')->delete($this->documentData['local_path']);
 
-            // Update record on success
+            // === UPDATE RECORD USING NEW COLUMN NAMES ===
             $affected = DB::table('API_Integration_Stagging')
-                ->where('id', $uploadId)
+                ->where('Id', $recordId)                       // New: use 'Id'
                 ->update([
-                    'azure_path'     => $azurePath,
+                    'AzurePath'      => $azurePath,            // New column name
+                    'FileSize'       => $fileSize,             // New column name
                     'Status'         => 'success',
-                    'UploadedOn'     => now(),
-                    'LastModifiedOn' => now(),
+                    'Description'    => 'Dukqa document uploaded to Azure successfully',
+                    'ProcessedOn'    => now(),                 // New column
+                    'CompletedOn'    => now(),                 // New column
                     'ResponseJson'   => json_encode([
                         'azure_path'  => $azurePath,
                         'duration_ms' => $uploadDuration,
@@ -114,17 +117,17 @@ class UploadDocumentToAzure implements ShouldQueue
                     ]),
                 ]);
 
-            // === NEW: Call SP to register path in SCM ===
-            $this->notifySCMOfDocument($azurePath, $uploadId);
+            // Notify SCM
+            $this->notifySCMOfDocument($azurePath, $recordId);
 
             Log::info("=== AZURE UPLOAD JOB SUCCESS ===", [
                 'request_id'         => $requestId,
                 'file_id'            => $fileId,
-                'uploadId'           => $uploadId,
+                'record_id'          => $recordId,
                 'job_id'             => $this->job->getJobId() ?? 'n/a',
                 'original_filename'  => $this->documentData['original_filename'],
                 'azure_path'         => $azurePath,
-                'reference_id'       => $this->documentData['reference_id'] ?? null, // NEW
+                'reference_id'       => $this->documentData['reference_id'] ?? null,
                 'upload_duration_ms' => $uploadDuration,
                 'file_size_bytes'    => $fileSize,
                 'affected_rows'      => $affected,
@@ -133,22 +136,21 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::error("=== AZURE UPLOAD JOB FAILED ===", [
                 'request_id' => $requestId,
                 'file_id'    => $fileId,
-                'uploadId'   => $uploadId,
+                'record_id'  => $recordId,
                 'job_id'     => $this->job->getJobId() ?? 'n/a',
                 'filename'   => $this->documentData['original_filename'],
                 'attempt'    => $this->attempts(),
                 'max_tries'  => $this->tries,
                 'error'      => $e->getMessage(),
-                'trace'      => $e->getTraceAsString(),
             ]);
 
-            if ($uploadId) {
+            if ($recordId) {
                 DB::table('API_Integration_Stagging')
-                    ->where('id', $uploadId)
+                    ->where('Id', $recordId)                   // New: use 'Id'
                     ->update([
                         'Status'         => 'failed',
-                        'error_message'  => substr($e->getMessage(), 0, 1000),
-                        'LastModifiedOn' => now(),
+                        'ErrorMessage'   => substr($e->getMessage(), 0, 1000),  // New column
+                        'LastModifiedOn' => now(),             // You still have this column
                     ]);
             }
 
@@ -156,7 +158,7 @@ class UploadDocumentToAzure implements ShouldQueue
         }
     }
 
-    protected function notifySCMOfDocument($azurePath, $uploadId)
+    protected function notifySCMOfDocument($azurePath, $recordId)
     {
         $shipmentNumber = $this->documentData['reference_id'] ?? 'unknown';
         $documentType   = $this->documentData['metadata']['document_type'] ?? 'Unknown';
@@ -177,13 +179,13 @@ class UploadDocumentToAzure implements ShouldQueue
             $pdo = DB::connection()->getPdo();
 
             $sql = "
-            SET NOCOUNT ON;
-            DECLARE @OutputJson NVARCHAR(MAX);
-            EXEC [dbo].[sp_API_DocumentationProcess]
-                @InputJson  = :inputJson,
-                @OutputJson = @OutputJson OUTPUT;
-            SELECT @OutputJson AS OutputJson;
-        ";
+                SET NOCOUNT ON;
+                DECLARE @OutputJson NVARCHAR(MAX);
+                EXEC [dbo].[sp_API_DocumentationProcess]
+                    @InputJson  = :inputJson,
+                    @OutputJson = @OutputJson OUTPUT;
+                SELECT @OutputJson AS OutputJson;
+            ";
 
             $stmt = $pdo->prepare($sql);
             $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
@@ -197,13 +199,13 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::info("SCM notified of document upload", [
                 'shipment_number' => $shipmentNumber,
                 'azure_path'      => $azurePath,
-                'uploadId'        => $uploadId,
+                'record_id'       => $recordId,
                 'sp_output'       => $parsed,
             ]);
 
             if (isset($parsed['Status']) && $parsed['Status'] === 'Success') {
                 DB::table('API_Integration_Stagging')
-                    ->where('id', $uploadId)
+                    ->where('Id', $recordId)
                     ->update([
                         'Description'    => 'SCM notified successfully',
                         'LastModifiedOn' => now(),
@@ -213,10 +215,9 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::error("Failed to notify SCM", [
                 'shipment_number' => $shipmentNumber,
                 'azure_path'      => $azurePath,
-                'uploadId'        => $uploadId,
+                'record_id'       => $recordId,
                 'error'           => $e->getMessage(),
             ]);
-            // Do NOT re-throw — SCM notification is secondary
         }
     }
 
@@ -233,12 +234,12 @@ class UploadDocumentToAzure implements ShouldQueue
     {
         $requestId = $this->documentData['request_id'] ?? 'unknown';
         $fileId    = $this->documentData['file_id'] ?? 'unknown';
-        $uploadId  = $this->documentData['uploadId'] ?? null;
+        $recordId  = $this->documentData['record_id'] ?? null;
 
         Log::error("=== AZURE UPLOAD JOB PERMANENTLY FAILED ===", [
             'request_id'     => $requestId,
             'file_id'        => $fileId,
-            'uploadId'       => $uploadId,
+            'record_id'      => $recordId,
             'job_id'         => $this->job->getJobId() ?? 'n/a',
             'filename'       => $this->documentData['original_filename'],
             'error'          => $exception->getMessage(),
@@ -246,12 +247,12 @@ class UploadDocumentToAzure implements ShouldQueue
             'total_attempts' => $this->tries,
         ]);
 
-        if ($uploadId) {
+        if ($recordId) {
             DB::table('API_Integration_Stagging')
-                ->where('id', $uploadId)
+                ->where('Id', $recordId)
                 ->update([
                     'Status'         => 'failed',
-                    'error_message'  => substr($exception->getMessage(), 0, 1000),
+                    'ErrorMessage'   => substr($exception->getMessage(), 0, 1000),
                     'LastModifiedOn' => now(),
                 ]);
         }
@@ -270,7 +271,7 @@ class UploadDocumentToAzure implements ShouldQueue
                 Log::info("Moved failed upload to failed folder", [
                     'request_id'  => $requestId,
                     'file_id'     => $fileId,
-                    'uploadId'    => $uploadId,
+                    'record_id'   => $recordId,
                     'failed_path' => $failedPath
                 ]);
             }
@@ -278,7 +279,7 @@ class UploadDocumentToAzure implements ShouldQueue
             Log::error("Failed to move file to failed folder", [
                 'request_id' => $requestId,
                 'file_id'    => $fileId,
-                'uploadId'   => $uploadId,
+                'record_id'  => $recordId,
                 'error'      => $e->getMessage()
             ]);
         }

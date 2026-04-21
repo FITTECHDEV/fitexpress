@@ -116,8 +116,9 @@ Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])-
 
 Route::get('/get-pol-pod/{locationType}', [ShipmentController::class, 'getPOLPOD'])->name('get-pol-pod');
 Route::get('/currency-autocomplete', [ShipmentController::class, 'getCurrency'])->name('currency.autocomplete');
-Route::post('/shipment/mark-delivered/{id}', [ShipmentController::class, 'markDelivered'])
-    ->name('shipment.markDelivered');
+Route::post('/shipment/mark-delivered/{id}', [ShipmentController::class, 'markDelivered'])->name('shipment.markDelivered');
+Route::post('/shipment/mark-in-transit/{id}', [ShipmentController::class, 'markInTransit'])->name('shipment.markInTransit');
+
 
 
 // Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
@@ -2579,3 +2580,5 @@ Route::prefix('lmp')->name('lmp.')->middleware(['auth'])->group(function () {
     Route::post('debag',          [LmpOperationsController::class, 'debag'])          ->name('debag');
     Route::post('out-for-delivery',[LmpOperationsController::class, 'outForDelivery'])->name('out-for-delivery');
 });
+Route::get('/dukqa/bookings/status', [DukqaDocumentController::class, 'bookingStatus'])
+     ->name('dukqa.booking.status');

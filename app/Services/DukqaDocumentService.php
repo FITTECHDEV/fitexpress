@@ -27,99 +27,90 @@ class DukqaDocumentService
             $fileId = uniqid('file_');
 
             Log::info("Processing individual file", [
-                'request_id'     => $requestId,
-                'file_id'        => $fileId,
-                'file_index'     => $index,
-                'original_name'  => $file->getClientOriginalName(),
-                'size'           => $file->getSize(),
-                'mime'           => $file->getMimeType(),
+                'request_id'    => $requestId,
+                'file_id'       => $fileId,
+                'file_index'    => $index,
+                'original_name' => $file->getClientOriginalName(),
+                'size'          => $file->getSize(),
+                'mime'          => $file->getMimeType(),
             ]);
 
             try {
                 // Organized folder structure
-                $folderPath = $this->basePath . '/' .
-                             date('Y-m-d') . '/' .
-                             ($referenceId ?? 'no-ref');
+                $folderPath = 'dukqa-staging/' . date('Y-m-d') . '/' . ($referenceId ?? 'no-ref');
 
                 // Unique filename
                 $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
 
-                // Store locally
-                $fullPath = $file->storeAs($folderPath, $filename, $this->stagingDisk);
+                $fullPath = $folderPath . '/' . $filename;
 
-                if (!$fullPath) {
-                    throw new \Exception("Failed to store file in staging");
+                // Store file locally
+                $storedPath = Storage::disk('local')->putFileAs(
+                    $folderPath,
+                    $file,
+                    $filename
+                );
+
+                if (!$storedPath) {
+                    throw new \Exception("Failed to store file locally");
                 }
 
-                Log::info("File staged successfully", [
-                    'request_id'        => $requestId,
-                    'file_id'           => $fileId,
-                    'original_filename' => $file->getClientOriginalName(),
-                    'staged_path'       => $fullPath,
-                    'file_size'         => $file->getSize(),
-                ]);
+                $fileSize = $file->getSize();
+                $mimeType = $file->getMimeType();
 
-                // Generate GUID for id
-                $uploadId = (string) Str::uuid();
+                // Generate record ID
+                $recordId = (string) Str::uuid();
 
-                // Create initial record
+                // === INSERT INTO NEW TABLE STRUCTURE ===
                 DB::table('API_Integration_Stagging')->insert([
-                    'id'                => $uploadId,
-                    'Reference_id'      => $referenceId,
-                    'original_filename' => $file->getClientOriginalName(),
-                    'Module'            => 'fitex',                          // adjust if needed
-                    'staged_path'       => $fullPath,
-                    'mime_type'         => $file->getMimeType(),
-                    'file_size_bytes'   => $file->getSize(),
+                    'Id'                => $recordId,
+                    'ReferenceID'       => $referenceId,                    // New column
+                    'Filename'          => $file->getClientOriginalName(),  // New column
+                    'Module'            => 'fitex',                         // As you requested earlier
+                    'StagedPath'        => $storedPath,                     // New column
+                    'AzurePath'         => null,                            // Will be filled later by job
+                    'FileType'          => $mimeType,                       // New column
+                    'FileSize'          => $fileSize,                       // New column
                     'Status'            => 'queued',
                     'Description'       => 'Dukqa document upload queued',
-                    'InboundJson'       => json_encode($metadata),
-                    'CreatedOn'         => now(),
-                    'LastModifiedOn'    => now(),
+                    'ErrorMessage'      => null,
+                    'CorespondenceJson' => json_encode($metadata),          // New column (was InboundJson)
+                    'ReceivedOn'        => now(),
+                    'ProcessedOn'       => null,
+                    'CompletedOn'       => null,
                 ]);
 
-                Log::info("Initial upload record created", [
+                Log::info("Initial record created in API_Integration_Stagging", [
                     'request_id' => $requestId,
                     'file_id'    => $fileId,
-                    'uploadId'   => $uploadId,
+                    'record_id'  => $recordId,
+                    'filename'   => $file->getClientOriginalName(),
                 ]);
 
-                // Queue job with uploadId
-                $jobData = [
+                // Dispatch job for Azure upload
+                UploadDocumentToAzure::dispatch([
+                    'record_id'         => $recordId,
+                    'local_path'        => $storedPath,
+                    'original_filename' => $file->getClientOriginalName(),
+                    'reference_id'      => $referenceId,
                     'request_id'        => $requestId,
                     'file_id'           => $fileId,
-                    'local_path'        => $fullPath,
-                    'original_filename' => $file->getClientOriginalName(),
-                    'file_size'         => $file->getSize(),
-                    'mime_type'         => $file->getMimeType(),
-                    'reference_id'      => $referenceId,
-                    'metadata'          => $metadata,
-                    'uploadId'          => $uploadId,
-                ];
-
-                UploadDocumentToAzure::dispatch($jobData);
-
-                Log::info("Job dispatched to queue", [
-                    'request_id' => $requestId,
-                    'file_id'    => $fileId,
-                    'uploadId'   => $uploadId,
-                    'queue'      => 'dukqa-uploads',
-                ]);
+                    'mime_type'         => $mimeType,
+                    'file_size'         => $fileSize,
+                ])->onQueue('dukqa-uploads');
 
                 $processedDocuments[] = [
                     'filename'     => $file->getClientOriginalName(),
-                    'staged_path'  => $fullPath,
+                    'staged_path'  => $storedPath,
                     'status'       => 'queued',
                     'reference_id' => $referenceId,
-                    'uploadId'     => $uploadId,  // included in response
+                    'record_id'    => $recordId,          // Returning new record_id
                 ];
-
             } catch (\Exception $e) {
                 Log::error("Failed to process file", [
                     'request_id' => $requestId,
                     'file_id'    => $fileId,
                     'error'      => $e->getMessage(),
-                    'trace'      => $e->getTraceAsString(),
                 ]);
 
                 $processedDocuments[] = [
@@ -130,14 +121,6 @@ class DukqaDocumentService
             }
         }
 
-        Log::info("Documents batch processing complete", [
-            'request_id'   => $requestId,
-            'total_files'  => count($files),
-            'successful'   => count(array_filter($processedDocuments, fn($doc) => $doc['status'] === 'queued')),
-            'failed'       => count(array_filter($processedDocuments, fn($doc) => $doc['status'] === 'failed')),
-        ]);
-
         return $processedDocuments;
     }
-    
 }
