@@ -51,11 +51,85 @@ class DukqaFitLastMileService
     /**
      * Send all pending milestones from API_Integration_Stagging
      */
+    // public function sendPendingMilestones()
+    // {
+    //     $pending = DB::table('API_Integration_Stagging')
+    //         ->where('Module', 'milestone')
+    //         ->where('Status', 'Pending')
+    //         ->whereNotNull('CorespondenceJson')
+    //         ->orderBy('ReceivedOn', 'asc')
+    //         ->get();
+
+    //     if ($pending->isEmpty()) {
+    //         Log::info("No pending milestones found in API_Integration_Stagging");
+    //         return 0;
+    //     }
+
+    //     Log::info("Found pending milestones to send", ['count' => $pending->count()]);
+
+    //     $token = $this->getAccessToken();
+    //     $successCount = 0;
+
+    //     foreach ($pending as $record) {
+    //         try {
+    //             $payload = json_decode($record->CorespondenceJson, true);
+
+    //             if (empty($payload) || !isset($payload['shipmentId'])) {
+    //                 Log::warning("Invalid milestone payload", [
+    //                     'record_id' => $record->Id,
+    //                     'reference_id' => $record->ReferenceID ?? null
+    //                 ]);
+    //                 continue;
+    //             }
+
+    //             $response = Http::withHeaders([
+    //                 'Authorization' => 'Bearer ' . $token,
+    //                 'Content-Type'  => 'application/json',
+    //             ])->post($this->baseUrl . $this->eventsUrl, $payload);
+
+    //             if ($response->successful()) {
+    //                 DB::table('API_Integration_Stagging')
+    //                     ->where('Id', $record->Id)
+    //                     ->update([
+    //                         'Status'       => 'Sent',
+    //                         'ProcessedOn'  => now(),
+    //                         'Description'  => 'Milestone sent to Dukqa successfully',
+    //                     ]);
+
+    //                 Log::info("Milestone sent successfully to Dukqa", [
+    //                     'record_id'    => $record->Id,
+    //                     'reference_id' => $record->ReferenceID,
+    //                     'milestone_name' => $record->Filename ?? 'N/A',
+    //                 ]);
+
+    //                 $successCount++;
+    //             } else {
+    //                 Log::warning("Failed to send milestone to Dukqa", [
+    //                     'record_id' => $record->Id,
+    //                     'status'    => $response->status(),
+    //                     'body'      => substr($response->body(), 0, 300),
+    //                 ]);
+    //             }
+    //         } catch (\Exception $e) {
+    //             Log::error("Exception sending milestone", [
+    //                 'record_id' => $record->Id,
+    //                 'error'     => $e->getMessage(),
+    //             ]);
+    //         }
+    //     }
+
+    //     Log::info("Dukqa milestone sending completed", [
+    //         'sent_count' => $successCount,
+    //         'total_found' => $pending->count()
+    //     ]);
+
+    //     return $successCount;
+    // }
     public function sendPendingMilestones()
     {
         $pending = DB::table('API_Integration_Stagging')
             ->where('Module', 'milestone')
-            ->where('Status', 'Pending')                    // Capital P - more consistent
+            ->where('Status', 'Pending')
             ->whereNotNull('CorespondenceJson')
             ->orderBy('ReceivedOn', 'asc')
             ->get();
@@ -76,8 +150,8 @@ class DukqaFitLastMileService
 
                 if (empty($payload) || !isset($payload['shipmentId'])) {
                     Log::warning("Invalid milestone payload", [
-                        'record_id' => $record->Id,
-                        'reference_id' => $record->ReferenceID ?? null
+                        'record_id'    => $record->Id,
+                        'reference_id' => $record->ReferenceID ?? null,
                     ]);
                     continue;
                 }
@@ -88,21 +162,37 @@ class DukqaFitLastMileService
                 ])->post($this->baseUrl . $this->eventsUrl, $payload);
 
                 if ($response->successful()) {
-                    DB::table('API_Integration_Stagging')
-                        ->where('Id', $record->Id)
-                        ->update([
-                            'Status'       => 'Sent',
-                            'ProcessedOn'  => now(),
-                            'Description'  => 'Milestone sent to Dukqa successfully',
+                    try {
+                        DB::statement("EXEC [dbo].[sp_API_ModuleStatusUpdate] @ModuleType = 'milestone', @ReferenceID = ?", [
+                            $record->Id
                         ]);
 
-                    Log::info("Milestone sent successfully to Dukqa", [
-                        'record_id'    => $record->Id,
-                        'reference_id' => $record->ReferenceID,
-                        'milestone_name' => $record->Filename ?? 'N/A',
-                    ]);
+                        $updated = DB::table('API_Integration_Stagging')
+                            ->where('Id', $record->Id)
+                            ->where('Status', 'Completed')
+                            ->exists();
 
-                    $successCount++;
+                        if (!$updated) {
+                            Log::warning("SP executed but record not updated", [
+                                'record_id'    => $record->Id,
+                                'reference_id' => $record->ReferenceID,
+                            ]);
+                        } else {
+                            Log::info("Milestone sent successfully to Dukqa", [
+                                'record_id'      => $record->Id,
+                                'reference_id'   => $record->ReferenceID,
+                                'milestone_name' => $record->Filename ?? 'N/A',
+                            ]);
+
+                            $successCount++;
+                        }
+                    } catch (\Exception $e) {
+                        Log::error("Failed to update milestone status via SP", [
+                            'record_id'    => $record->Id,
+                            'reference_id' => $record->ReferenceID,
+                            'error'        => $e->getMessage(),
+                        ]);
+                    }
                 } else {
                     Log::warning("Failed to send milestone to Dukqa", [
                         'record_id' => $record->Id,
@@ -119,8 +209,8 @@ class DukqaFitLastMileService
         }
 
         Log::info("Dukqa milestone sending completed", [
-            'sent_count' => $successCount,
-            'total_found' => $pending->count()
+            'sent_count'  => $successCount,
+            'total_found' => $pending->count(),
         ]);
 
         return $successCount;

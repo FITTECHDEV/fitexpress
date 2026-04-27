@@ -18,6 +18,10 @@ class ProcessBookingToSCM extends Command
 
         // Always log that the scheduler ran
         Log::info('SCM Booking Processor started by scheduler', [
+
+
+
+
             'time' => $startTime->toDateTimeString()
         ]);
 
@@ -101,6 +105,7 @@ class ProcessBookingToSCM extends Command
             }
 
             // Send XML to SCM
+
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $token,
                 'Accept'        => 'application/xml',
@@ -144,7 +149,7 @@ class ProcessBookingToSCM extends Command
                 DB::table('API_Integration_Stagging')
                     ->where('Id', $recordId)
                     ->update([
-                        'Status'        => 'Success',
+                        'Status'        => 'Completed',
                         'ResponseJson'  => $responseBody,
                         'ProcessedOn'   => now(),
                         'CompletedOn'   => now(),

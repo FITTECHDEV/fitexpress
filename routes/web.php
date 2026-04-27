@@ -2564,10 +2564,10 @@ Route::prefix('tcra')->middleware(['auth'])->group(function () {
     Route::post('/snapshot/submit', [App\Http\Controllers\TcraController::class, 'submitSnapshot'])->name('tcra.snapshot.submit');
     Route::post('/snapshot/resubmit', [App\Http\Controllers\TcraController::class, 'resubmitMissing'])->name('tcra.snapshot.resubmit');
 });
-// Dukqa document upload endpoint
-Route::prefix('dukqa')->group(function () {
-    Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
-});
+// // Dukqa document upload endpoint
+// Route::prefix('dukqa')->group(function () {
+//     Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
+// });
 
 // ── ET eCom LMP Operations ────────────────────────────────────────────────────
 // Add inside your auth middleware group in routes/web.php

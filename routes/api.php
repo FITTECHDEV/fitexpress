@@ -67,20 +67,42 @@ Route::get('/exchange-rate', [SCMController::class, 'getExchangeRate']);
 Route::post('/add-manual-charge', [SCMController::class, 'addManualCharge'])->name('addManualCharge');
 Route::post('/saveShipmentInfo', [SCMController::class, 'saveShipmentInfo'])->name('api.saveShipmentInfo');
 Route::post('/update-contract-charge', [SCMController::class, 'updateContractCharge'])->name('api.updateContractCharge');
-Route::prefix('dukqa')->group(function () {
-    // Step 1: Generate token
-    Route::post('/auth/token', [DukqaAuthController::class, 'generateToken']);
 
-    // Step 2: Upload documents
-    Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
-});
+// Route::prefix('dukqa')->group(function () {
+//     // Step 1: Generate token
+//     Route::post('/auth/token', [DukqaAuthController::class, 'generateToken']);
 
-Route::post('/dukqa/quote-charges', [DukqaDocumentController::class, 'receiveQuoteCharges']);
+//     // Step 2: Upload documents
+//     Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
+// });
 
-Route::get('/dukqa/documents', [DukqaDocumentController::class, 'getDocuments']);
-Route::post('/dukqa/booking', [DukqaDocumentController::class, 'importBooking']);
+// Route::post('/dukqa/quote-charges', [DukqaDocumentController::class, 'receiveQuoteCharges']);
+
+// Route::get('/dukqa/documents', [DukqaDocumentController::class, 'getDocuments']);
+// Route::post('/dukqa/booking', [DukqaDocumentController::class, 'importBooking']);
 
 // Route::post('/rates/store', [SCMController::class, 'store'])->name('rates.store');
 
+// Old dukqa endpoints (backward compatibility)
+Route::prefix('dukqa')->group(function () {
+    Route::post('/auth/token', [DukqaAuthController::class, 'generateToken']);
+    Route::post('/documents/upload', [DukqaDocumentController::class, 'receiveDocuments']);
+    Route::get('/documents', [DukqaDocumentController::class, 'getDocuments']);
+    Route::post('/quote-charges', [DukqaDocumentController::class, 'receiveQuoteCharges']);
+    Route::post('/booking', [DukqaDocumentController::class, 'importBooking']);
+});
 
+// NEW v1 Endpoints (Clean version)
+Route::prefix('v1')->group(function () {
 
+    Route::post('/Auth_token', [DukqaAuthController::class, 'generateToken']);
+
+    Route::post('/Shipment', [DukqaDocumentController::class, 'receiveDocuments']);
+
+    // This is the problematic one - make sure it's GET and exact name
+    Route::get('/CorrespondenceOut', [DukqaDocumentController::class, 'getDocuments']);
+
+    Route::post('/GetQuote', [DukqaDocumentController::class, 'receiveQuoteCharges']);
+
+    Route::post('/CorrespondenceIn', [DukqaDocumentController::class, 'importBooking']);
+});

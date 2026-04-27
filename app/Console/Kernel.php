@@ -58,7 +58,7 @@ class Kernel extends ConsoleKernel
 
 
 
-        //$schedule->command('scheduler:test')->everyMinute();
+        $schedule->command('scheduler:test')->everyMinute();
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
         if (App::environment() == "PRODUCTION") {

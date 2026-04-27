@@ -64,9 +64,10 @@ class DukqaDocumentService
                 // === INSERT INTO NEW TABLE STRUCTURE ===
                 DB::table('API_Integration_Stagging')->insert([
                     'Id'                => $recordId,
+                    'PartnerRefID'      => $metadata['partner_ref_id'] ?? null,
                     'ReferenceID'       => $referenceId,                    // New column
                     'Filename'          => $file->getClientOriginalName(),  // New column
-                    'Module'            => 'fitex',                         // As you requested earlier
+                    'Module'            => 'Document In',                         // As you requested earlier
                     'StagedPath'        => $storedPath,                     // New column
                     'AzurePath'         => null,                            // Will be filled later by job
                     'FileType'          => $mimeType,                       // New column
@@ -97,6 +98,14 @@ class DukqaDocumentService
                     'file_id'           => $fileId,
                     'mime_type'         => $mimeType,
                     'file_size'         => $fileSize,
+
+                    // ← Added / Improved for better document_type handling
+                    'document_type'     => $metadata['document_type']
+                        ?? $metadata['type']
+                        ?? $metadata['DocumentType']
+                        ?? 'Unknown',
+
+                    'metadata'          => $metadata ?? [],   // Keep full metadata as backup
                 ])->onQueue('dukqa-uploads');
 
                 $processedDocuments[] = [

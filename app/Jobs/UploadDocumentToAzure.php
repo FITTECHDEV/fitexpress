@@ -158,68 +158,173 @@ class UploadDocumentToAzure implements ShouldQueue
         }
     }
 
-    protected function notifySCMOfDocument($azurePath, $recordId)
-    {
-        $shipmentNumber = $this->documentData['reference_id'] ?? 'unknown';
-        $documentType   = $this->documentData['metadata']['document_type'] ?? 'Unknown';
-        $submittedBy    = $this->documentData['metadata']['submitted_by'] ?? 'System';
 
-        $inputJson = json_encode([
-            'OperationType'     => 'DocumentationProcess',
-            'SubmittedDatetime' => now()->format('YmdHis'),
-            'SubmittedBy'       => $submittedBy,
-            'Action'            => 'Update',
-            'ReferenceNo'       => $shipmentNumber,
-            'ReferenceType'     => 'Job',
-            'DocumentType'      => $documentType,
-            'FilePath'          => $azurePath,
-        ], JSON_UNESCAPED_SLASHES);
+// protected function notifySCMOfDocument($azurePath, $recordId)
+// {
+//     $shipmentNumber = $this->documentData['reference_id'] ?? 'unknown';
+//     $documentType   = $this->documentData['metadata']['document_type'] ?? 'Unknown';
+//     $submittedBy    = $this->documentData['metadata']['submitted_by'] ?? 'System';
 
-        try {
-            $pdo = DB::connection()->getPdo();
+//     $inputJson = json_encode([
+//         'OperationType'     => 'DocumentationProcess',
+//         'SubmittedDatetime' => now()->format('YmdHis'),
+//         'SubmittedBy'       => $submittedBy,
+//         'Action'            => 'Update',
+//         'ReferenceNo'       => $shipmentNumber,
+//         'ReferenceType'     => 'Job',
+//         'DocumentType'      => $documentType,
+//         'FilePath'          => $azurePath,
+//     ], JSON_UNESCAPED_SLASHES);
 
-            $sql = "
-                SET NOCOUNT ON;
-                DECLARE @OutputJson NVARCHAR(MAX);
-                EXEC [dbo].[sp_API_DocumentationProcess]
-                    @InputJson  = :inputJson,
-                    @OutputJson = @OutputJson OUTPUT;
-                SELECT @OutputJson AS OutputJson;
-            ";
+//     Log::info("Sending payload to sp_API_DocumentationProcess", [
+//         'shipment_number' => $shipmentNumber,
+//         'record_id'       => $recordId,
+//         'input_json'      => $inputJson,
+//     ]);
 
-            $stmt = $pdo->prepare($sql);
-            $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
-            $stmt->execute();
+//     try {
+//         $pdo = DB::connection()->getPdo();
 
-            $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $output = $result['OutputJson'] ?? '{}';
+//         $sql = "
+//             SET NOCOUNT ON;
+//             DECLARE @OutputJson NVARCHAR(MAX);
+//             EXEC [dbo].[sp_API_DocumentationProcess]
+//                 @InputJson  = :inputJson,
+//                 @OutputJson = @OutputJson OUTPUT;
+//             SELECT @OutputJson AS OutputJson;
+//         ";
 
-            $parsed = json_decode($output, true) ?? [];
+//         $stmt = $pdo->prepare($sql);
+//         $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
+//         $stmt->execute();
 
-            Log::info("SCM notified of document upload", [
-                'shipment_number' => $shipmentNumber,
-                'azure_path'      => $azurePath,
-                'record_id'       => $recordId,
-                'sp_output'       => $parsed,
-            ]);
+//         $result = $stmt->fetch(PDO::FETCH_ASSOC);
+//         $output = $result['OutputJson'] ?? '{}';
 
-            if (isset($parsed['Status']) && $parsed['Status'] === 'Success') {
-                DB::table('API_Integration_Stagging')
-                    ->where('Id', $recordId)
-                    ->update([
-                        'Description'    => 'SCM notified successfully',
-                        'LastModifiedOn' => now(),
-                    ]);
-            }
-        } catch (\Exception $e) {
-            Log::error("Failed to notify SCM", [
-                'shipment_number' => $shipmentNumber,
-                'azure_path'      => $azurePath,
-                'record_id'       => $recordId,
-                'error'           => $e->getMessage(),
-            ]);
+//         $parsed = json_decode($output, true) ?? [];
+
+//         Log::info("SCM notified of document upload", [
+//             'shipment_number' => $shipmentNumber,
+//             'azure_path'      => $azurePath,
+//             'record_id'       => $recordId,
+//             'sp_output'       => $parsed,
+//         ]);
+
+//         if (isset($parsed['Status']) && $parsed['Status'] === 'Success') {
+//             DB::table('API_Integration_Stagging')
+//                 ->where('Id', $recordId)
+//                 ->update([
+//                     'Description'    => 'SCM notified successfully',
+//                     'ReceivedOn'     => now(),
+//                 ]);
+//         }
+//     } catch (\Exception $e) {
+//         Log::error("Failed to notify SCM", [
+//             'shipment_number' => $shipmentNumber,
+//             'azure_path'      => $azurePath,
+//             'record_id'       => $recordId,
+//             'error'           => $e->getMessage(),
+//         ]);
+//     }
+// }
+
+protected function notifySCMOfDocument($azurePath, $recordId)
+{
+    $shipmentNumber = $this->documentData['reference_id'] ?? 'unknown';
+
+    // Prioritize document_type from top level, then metadata
+    $documentType = $this->documentData['document_type']
+                 ?? $this->documentData['metadata']['document_type']
+                 ?? $this->documentData['metadata']['type']
+                 ?? $this->documentData['metadata']['DocumentType']
+                 ?? basename($this->documentData['original_filename'] ?? 'Unknown');
+
+    $submittedBy = $this->documentData['metadata']['submitted_by'] ?? 'System';
+
+    $inputJson = json_encode([
+        'OperationType'     => 'DocumentationProcess',
+        'SubmittedDatetime' => now()->format('YmdHis'),
+        'SubmittedBy'       => $submittedBy,
+        'Action'            => 'Update',
+        'ReferenceNo'       => $shipmentNumber,
+        'ReferenceType'     => 'Job',
+        'DocumentType'      => $documentType,
+        'FilePath'          => $azurePath,
+    ], JSON_UNESCAPED_SLASHES);
+
+    Log::info("Sending payload to sp_API_DocumentationProcess", [
+        'shipment_number' => $shipmentNumber,
+        'record_id'       => $recordId,
+        'document_type'   => $documentType,           // ← Now visible in logs
+        'input_json'      => $inputJson,
+    ]);
+
+    try {
+        $pdo = DB::connection()->getPdo();
+
+        $sql = "
+            SET NOCOUNT ON;
+            DECLARE @OutputJson NVARCHAR(MAX);
+            EXEC [dbo].[sp_API_DocumentationProcess]
+                @InputJson  = :inputJson,
+                @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':inputJson', $inputJson, PDO::PARAM_STR);
+        $stmt->execute();
+
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        $output = $result['OutputJson'] ?? '{}';
+
+        $parsed = json_decode($output, true) ?? [];
+
+        Log::info("SCM notified of document upload", [
+            'shipment_number' => $shipmentNumber,
+            'azure_path'      => $azurePath,
+            'record_id'       => $recordId,
+            'sp_output'       => $parsed,
+        ]);
+
+        if (isset($parsed['Status']) && $parsed['Status'] === 'Success') {
+            DB::table('API_Integration_Stagging')
+                ->where('Id', $recordId)
+                ->update([
+                    'Status'        => 'completed',
+                    'Description'   => 'SCM notified successfully',
+                    'CompletedOn'   => now(),
+                    'ResponseJson'  => $output,
+                ]);
+        } else if (isset($parsed['Status']) && $parsed['Status'] === 'Failed') {
+            DB::table('API_Integration_Stagging')
+                ->where('Id', $recordId)
+                ->update([
+                    'Status'        => 'failed',
+                    'Description'   => 'SCM notification failed',
+                    'ErrorMessage'  => substr($parsed['Remark'] ?? 'Unknown error', 0, 1000),
+                    'CompletedOn'   => now(),
+                    'ResponseJson'  => $output,
+                ]);
         }
+    } catch (\Exception $e) {
+        Log::error("Failed to notify SCM", [
+            'shipment_number' => $shipmentNumber,
+            'azure_path'      => $azurePath,
+            'record_id'       => $recordId,
+            'error'           => $e->getMessage(),
+        ]);
+
+        DB::table('API_Integration_Stagging')
+            ->where('Id', $recordId)
+            ->update([
+                'Status'        => 'failed',
+                'Description'   => 'Exception occurred during SCM notification',
+                'ErrorMessage'  => substr($e->getMessage(), 0, 1000),
+                'CompletedOn'   => now(),
+            ]);
     }
+}
 
     protected function buildAzurePath()
     {
@@ -230,58 +335,113 @@ class UploadDocumentToAzure implements ShouldQueue
         return "dukqa-documents/{$date}/{$referenceFolder}/{$filename}";
     }
 
+    // public function failed(\Throwable $exception)
+    // {
+    //     $requestId = $this->documentData['request_id'] ?? 'unknown';
+    //     $fileId    = $this->documentData['file_id'] ?? 'unknown';
+    //     $recordId  = $this->documentData['record_id'] ?? null;
+
+    //     Log::error("=== AZURE UPLOAD JOB PERMANENTLY FAILED ===", [
+    //         'request_id'     => $requestId,
+    //         'file_id'        => $fileId,
+    //         'record_id'      => $recordId,
+    //         'job_id'         => $this->job->getJobId() ?? 'n/a',
+    //         'filename'       => $this->documentData['original_filename'],
+    //         'error'          => $exception->getMessage(),
+    //         'reference_id'   => $this->documentData['reference_id'] ?? null,
+    //         'total_attempts' => $this->tries,
+    //     ]);
+
+    //     if ($recordId) {
+    //         DB::table('API_Integration_Stagging')
+    //             ->where('Id', $recordId)
+    //             ->update([
+    //                 'Status'         => 'failed',
+    //                 'ErrorMessage'   => substr($exception->getMessage(), 0, 1000),
+    //                 'LastModifiedOn' => now(),
+    //             ]);
+    //     }
+
+    //     try {
+    //         if (Storage::disk('local')->exists($this->documentData['local_path'])) {
+    //             $failedPath = str_replace('dukqa-staging', 'dukqa-failed', $this->documentData['local_path']);
+
+    //             $failedDir = dirname($failedPath);
+    //             if (!Storage::disk('local')->exists($failedDir)) {
+    //                 Storage::disk('local')->makeDirectory($failedDir);
+    //             }
+
+    //             Storage::disk('local')->move($this->documentData['local_path'], $failedPath);
+
+    //             Log::info("Moved failed upload to failed folder", [
+    //                 'request_id'  => $requestId,
+    //                 'file_id'     => $fileId,
+    //                 'record_id'   => $recordId,
+    //                 'failed_path' => $failedPath
+    //             ]);
+    //         }
+    //     } catch (\Exception $e) {
+    //         Log::error("Failed to move file to failed folder", [
+    //             'request_id' => $requestId,
+    //             'file_id'    => $fileId,
+    //             'record_id'  => $recordId,
+    //             'error'      => $e->getMessage()
+    //         ]);
+    //     }
+    // }
+
     public function failed(\Throwable $exception)
-    {
-        $requestId = $this->documentData['request_id'] ?? 'unknown';
-        $fileId    = $this->documentData['file_id'] ?? 'unknown';
-        $recordId  = $this->documentData['record_id'] ?? null;
+{
+    $requestId = $this->documentData['request_id'] ?? 'unknown';
+    $fileId    = $this->documentData['file_id'] ?? 'unknown';
+    $recordId  = $this->documentData['record_id'] ?? null;
 
-        Log::error("=== AZURE UPLOAD JOB PERMANENTLY FAILED ===", [
-            'request_id'     => $requestId,
-            'file_id'        => $fileId,
-            'record_id'      => $recordId,
-            'job_id'         => $this->job->getJobId() ?? 'n/a',
-            'filename'       => $this->documentData['original_filename'],
-            'error'          => $exception->getMessage(),
-            'reference_id'   => $this->documentData['reference_id'] ?? null,
-            'total_attempts' => $this->tries,
-        ]);
+    Log::error("=== AZURE UPLOAD JOB PERMANENTLY FAILED ===", [
+        'request_id'     => $requestId,
+        'file_id'        => $fileId,
+        'record_id'      => $recordId,
+        'job_id'         => $this->job->getJobId() ?? 'n/a',
+        'filename'       => $this->documentData['original_filename'],
+        'error'          => $exception->getMessage(),
+        'reference_id'   => $this->documentData['reference_id'] ?? null,
+        'total_attempts' => $this->tries,
+    ]);
 
-        if ($recordId) {
-            DB::table('API_Integration_Stagging')
-                ->where('Id', $recordId)
-                ->update([
-                    'Status'         => 'failed',
-                    'ErrorMessage'   => substr($exception->getMessage(), 0, 1000),
-                    'LastModifiedOn' => now(),
-                ]);
-        }
+    if ($recordId) {
+        DB::table('API_Integration_Stagging')
+            ->where('Id', $recordId)
+            ->update([
+                'Status'         => 'failed',
+                'ErrorMessage'   => substr($exception->getMessage(), 0, 1000),
+                'CompletedOn'    => now(),
+            ]);
+    }
 
-        try {
-            if (Storage::disk('local')->exists($this->documentData['local_path'])) {
-                $failedPath = str_replace('dukqa-staging', 'dukqa-failed', $this->documentData['local_path']);
+    try {
+        if (Storage::disk('local')->exists($this->documentData['local_path'])) {
+            $failedPath = str_replace('dukqa-staging', 'dukqa-failed', $this->documentData['local_path']);
 
-                $failedDir = dirname($failedPath);
-                if (!Storage::disk('local')->exists($failedDir)) {
-                    Storage::disk('local')->makeDirectory($failedDir);
-                }
-
-                Storage::disk('local')->move($this->documentData['local_path'], $failedPath);
-
-                Log::info("Moved failed upload to failed folder", [
-                    'request_id'  => $requestId,
-                    'file_id'     => $fileId,
-                    'record_id'   => $recordId,
-                    'failed_path' => $failedPath
-                ]);
+            $failedDir = dirname($failedPath);
+            if (!Storage::disk('local')->exists($failedDir)) {
+                Storage::disk('local')->makeDirectory($failedDir);
             }
-        } catch (\Exception $e) {
-            Log::error("Failed to move file to failed folder", [
-                'request_id' => $requestId,
-                'file_id'    => $fileId,
-                'record_id'  => $recordId,
-                'error'      => $e->getMessage()
+
+            Storage::disk('local')->move($this->documentData['local_path'], $failedPath);
+
+            Log::info("Moved failed upload to failed folder", [
+                'request_id'  => $requestId,
+                'file_id'     => $fileId,
+                'record_id'   => $recordId,
+                'failed_path' => $failedPath
             ]);
         }
+    } catch (\Exception $e) {
+        Log::error("Failed to move file to failed folder", [
+            'request_id' => $requestId,
+            'file_id'    => $fileId,
+            'record_id'  => $recordId,
+            'error'      => $e->getMessage()
+        ]);
     }
+}
 }
