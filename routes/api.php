@@ -92,17 +92,28 @@ Route::prefix('dukqa')->group(function () {
     Route::post('/booking', [DukqaDocumentController::class, 'importBooking']);
 });
 
-// NEW v1 Endpoints (Clean version)
-Route::prefix('v1')->group(function () {
+// // NEW v1 Endpoints (Clean version)
+// Route::prefix('v1')->group(function () {
 
-    Route::post('/Auth_token', [DukqaAuthController::class, 'generateToken']);
+//     Route::post('/Auth_token', [DukqaAuthController::class, 'generateToken']);
 
-    Route::post('/Shipment', [DukqaDocumentController::class, 'receiveDocuments']);
+//     Route::post('/Shipment', [DukqaDocumentController::class, 'receiveDocuments']);
 
-    // This is the problematic one - make sure it's GET and exact name
-    Route::get('/CorrespondenceOut', [DukqaDocumentController::class, 'getDocuments']);
+//     // This is the problematic one - make sure it's GET and exact name
+//     Route::get('/CorrespondenceOut', [DukqaDocumentController::class, 'getDocuments']);
 
-    Route::post('/GetQuote', [DukqaDocumentController::class, 'receiveQuoteCharges']);
+//     Route::post('/GetQuote', [DukqaDocumentController::class, 'receiveQuoteCharges']);
 
-    Route::post('/CorrespondenceIn', [DukqaDocumentController::class, 'importBooking']);
+//     Route::post('/CorrespondenceIn', [DukqaDocumentController::class, 'importBooking']);
+// });
+
+
+// TEMP TEST ROUTE - Remove later
+Route::get('/test', function () {
+    return response()->json([
+        'success' => true,
+        'message' => 'Test route is working',
+        'server_time' => now()->toDateTimeString(),
+        'php_version' => phpversion()
+    ]);
 });

@@ -13,6 +13,7 @@ use App\Http\Controllers\PickupController;
 use App\Http\Controllers\ARController;
 use App\Http\Controllers\TcraSnapshotController;
 use App\Http\Controllers\DukqaDocumentController;
+use App\Http\Controllers\DukqaAuthController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -2582,3 +2583,20 @@ Route::prefix('lmp')->name('lmp.')->middleware(['auth'])->group(function () {
 });
 Route::get('/dukqa/bookings/status', [DukqaDocumentController::class, 'bookingStatus'])
      ->name('dukqa.booking.status');
+
+     // NEW v1 Endpoints (Clean version)
+Route::prefix('v1')->group(function () {
+
+    Route::post('/Auth_token', [DukqaAuthController::class, 'generateToken']);
+
+    Route::post('/CorrespondenceIn', [DukqaDocumentController::class, 'receiveDocuments']);
+
+    // This is the problematic one - make sure it's GET and exact name
+    Route::get('/CorrespondenceOut', [DukqaDocumentController::class, 'getDocuments']);
+
+    Route::post('/GetQuote', [DukqaDocumentController::class, 'receiveQuoteCharges']);
+
+    Route::post('/Shipment', [DukqaDocumentController::class, 'importBooking']);
+
+    Route::post('/GetList', [DukqaDocumentController::class, 'getDocumentList']);
+});
