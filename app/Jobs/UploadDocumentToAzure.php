@@ -150,8 +150,8 @@ class UploadDocumentToAzure implements ShouldQueue
                     ->update([
                         'Status'         => 'failed',
                         'ErrorMessage'   => substr($e->getMessage(), 0, 1000),  // New column
-                        'LastModifiedOn' => now(),             // You still have this column
-                    ]);
+                          'CompletedOn'  => now(),   // ← was LastModifiedOn
+            ]);
             }
 
             throw $e;

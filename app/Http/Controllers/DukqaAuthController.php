@@ -79,4 +79,5 @@ class DukqaAuthController extends Controller
         'expires_in_seconds' => $expiresAt->diffInSeconds(now()),
     ], 200);
 }
+
 }

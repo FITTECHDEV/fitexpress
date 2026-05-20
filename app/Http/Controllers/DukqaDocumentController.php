@@ -92,102 +92,8 @@ class DukqaDocumentController extends Controller
      */
 
 
-    // public function receiveDocuments(Request $request)
-    // {
-    //     $requestId = uniqid('req_');
-
-    //     Log::info("=== DUKQA UPLOAD REQUEST START ===", [
-    //         'request_id'   => $requestId,
-    //         'has_files'    => $request->hasFile('documents'),
-    //         'file_count'   => $request->hasFile('documents') ? count($request->file('documents')) : 0,
-    //         'reference_id' => $request->input('reference_id'),
-    //     ]);
-
-    //     // Authenticate with temporary token
-    //     $authResult = $this->authenticate($request);
-
-    //     if (!$authResult['valid']) {
-    //         Log::warning("AUTHENTICATION FAILED", [
-    //             'request_id' => $requestId,
-    //             'reason'     => $authResult['reason'],
-    //         ]);
-
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => $authResult['message']
-    //         ], 401);
-    //     }
-
-    //     Log::info("Authentication successful", [
-    //         'request_id' => $requestId,
-    //         'token_id'   => $authResult['token_id']
-    //     ]);
-
-    //     // Validation
-    //     $validator = Validator::make($request->all(), [
-    //         'documents'     => 'required|array|min:1|max:10',
-    //         'documents.*'   => 'file|mimes:pdf,doc,docx,jpg,jpeg,png,xlsx,xls|max:10240',
-    //         'reference_id'  => 'nullable|string|max:255',
-    //         //    'metadata'      => 'nullable|array',
-    //     ]);
-
-    //     if ($validator->fails()) {
-    //         Log::error("VALIDATION FAILED", [
-    //             'request_id' => $requestId,
-    //             'errors'     => $validator->errors()->toArray(),
-    //         ]);
-
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Validation failed',
-    //             'errors'  => $validator->errors()
-    //         ], 422);
-    //     }
-
-    //     $referenceId = $request->input('reference_id');
-    //     $metadata    = $request->input('metadata', []);
-
-    //     try {
-    //         // Process and queue documents
-    //         $result = $this->documentService->processDocuments(
-    //             $request->file('documents'),
-    //             $metadata,
-    //             $referenceId,
-    //             $requestId
-    //         );
-
-    //         // Mark token as used (single-use)
-    //         DB::table('API_Integration_tokens')
-    //             ->where('id', $authResult['token_id'])
-    //             ->update([
-    //                 'is_used' => true,
-    //                 'used_at' => now(),
-    //             ]);
-
-    //         Log::info("=== DUKQA UPLOAD REQUEST SUCCESS ===", [
-    //             'request_id'      => $requestId,
-    //             'processed_count' => count($result),
-    //             'reference_id'    => $referenceId,
-    //         ]);
-
-    //         return response()->json([
-    //             'success' => true,
-    //             'message' => 'Documents received and queued for processing',
-    //             'data'    => $result
-    //         ], 200);
-    //     } catch (\Exception $e) {
-    //         Log::error("=== DUKQA UPLOAD REQUEST FAILED ===", [
-    //             'request_id' => $requestId,
-    //             'error'      => $e->getMessage(),
-    //             'trace'      => $e->getTraceAsString(),
-    //         ]);
-
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Failed to process documents'
-    //         ], 500);
-    //     }
-    // }
+    
+    
     public function receiveDocuments(Request $request)
     {
         $requestId = uniqid('req_');
@@ -958,6 +864,7 @@ class DukqaDocumentController extends Controller
     //         ], 500);
     //     }
     // }
+
     public function importBooking(Request $request)
     {
         $requestId = uniqid('booking_');
@@ -1069,4 +976,93 @@ class DukqaDocumentController extends Controller
             ], 500);
         }
     }
+
+    public function getDocumentList(Request $request)
+{
+    $requestId = uniqid('getlist_');
+
+    Log::info("=== DUKQA GET DOCUMENT LIST REQUEST START ===", [
+        'request_id' => $requestId,
+    ]);
+
+    $authResult = $this->authenticate($request);
+
+    if (!$authResult['valid']) {
+        Log::warning("GET LIST AUTH FAILED", ['request_id' => $requestId]);
+        return response()->json([
+            'success' => false,
+            'message' => $authResult['message']
+        ], 401);
+    }
+
+    Log::info("Get list authentication successful", ['request_id' => $requestId]);
+
+    $inputJson = $request->getContent();
+
+    if (empty($inputJson) || json_decode($inputJson) === null) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid or empty JSON payload'
+        ], 422);
+    }
+
+    Log::info("DUKQA GET LIST PAYLOAD RECEIVED", [
+        'request_id' => $requestId,
+        'payload'    => json_decode($inputJson, true),
+    ]);
+
+    try {
+        $result = DB::select("
+            SET NOCOUNT ON;
+            DECLARE @OutputJson NVARCHAR(MAX);
+            EXEC dbo.sp_API_GetDocumentList
+                @InputJson = ?,
+                @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS Output;
+        ", [$inputJson]);
+
+        if (empty($result) || !isset($result[0]->Output)) {
+            throw new \Exception("Stored procedure did not return output");
+        }
+
+        $output = $result[0]->Output;
+
+        // SP uses WITHOUT_ARRAY_WRAPPER so output is a single object — wrap to parse
+        $wrappedOutput = '[' . $output . ']';
+        $parsed = json_decode($wrappedOutput, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            Log::warning("SP output is not valid JSON", [
+                'request_id' => $requestId,
+                'raw_output' => $output,
+                'json_error' => json_last_error_msg(),
+            ]);
+        }
+
+        Log::info("=== DUKQA GET LIST REQUEST SUCCESS ===", [
+            'request_id'    => $requestId,
+            'output_length' => strlen($output),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Document list retrieved successfully',
+            'data'    => $parsed ?? $output,
+        ], 200);
+
+    } catch (\Exception $e) {
+        Log::error("=== DUKQA GET LIST REQUEST FAILED ===", [
+            'request_id' => $requestId,
+            'error'      => $e->getMessage(),
+            'trace'      => $e->getTraceAsString(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to retrieve document list',
+            'error'   => $e->getMessage()
+        ], 500);
+    }
+}
+
 }
