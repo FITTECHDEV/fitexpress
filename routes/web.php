@@ -2547,11 +2547,12 @@ Route::middleware(['auth'])->group(function () {
 
 Route::prefix('tcra')->middleware(['auth'])->group(function () {
     Route::get('/', [App\Http\Controllers\TcraController::class, 'index'])->name('tcra.index');
+    Route::get('/datatables', [App\Http\Controllers\TcraController::class, 'datatables'])->name('tcra.datatables');
     Route::post('/submit/{id}', [App\Http\Controllers\TcraController::class, 'submit'])->name('tcra.submit');
     Route::get('/view-json/{id}', [App\Http\Controllers\TcraController::class, 'viewJson'])->name('tcra.view-json');
     Route::get('/view-response/{id}', [App\Http\Controllers\TcraController::class, 'viewResponse'])->name('tcra.view-response');
 
-    // Snapshot Routes
+    // Snapshot Route
     Route::post('/snapshot/load', [App\Http\Controllers\TcraController::class, 'loadSnapshot'])->name('tcra.snapshot.load');
     Route::post('/snapshot/submit', [App\Http\Controllers\TcraController::class, 'submitSnapshot'])->name('tcra.snapshot.submit');
     Route::post('/snapshot/resubmit', [App\Http\Controllers\TcraController::class, 'resubmitMissing'])->name('tcra.snapshot.resubmit');

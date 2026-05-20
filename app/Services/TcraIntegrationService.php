@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Services\TcraAuthenticationService;
 use Exception;
@@ -69,7 +70,6 @@ class TcraIntegrationService
                 'message_id' => $messageId,
                 'tcra_response' => $tcraResponse
             ];
-
         } catch (Exception $e) {
             // === SAVE FAILURE TO SHIPMENT TABLE (optional but useful) ===
             $this->saveTcraFailureToShipment($shipmentId, $e->getMessage());
@@ -114,7 +114,7 @@ class TcraIntegrationService
         ];
     }
 
-    private function sendToTcraApiWithRetry(array $payload, string $messageId): array
+    public function sendToTcraApiWithRetry(array $payload, string $messageId): array
     {
         $attempt = 0;
         $lastException = null;
@@ -129,7 +129,6 @@ class TcraIntegrationService
                 }
 
                 return $this->sendToTcraApi($payload, $messageId);
-
             } catch (Exception $e) {
                 $lastException = $e;
                 Log::warning("TCRA: Attempt {$attempt} failed", [
@@ -160,7 +159,7 @@ class TcraIntegrationService
 
     private function sendToTcraApi(array $payload, string $messageId): array
     {
-        $fullUrl = $this->baseUrl . '/v2/api/events';
+        $fullUrl = $this->baseUrl . '/v1/api/events';
 
         $result = $this->authService->signAndSendEvents($fullUrl, $payload);
 
@@ -195,7 +194,7 @@ class TcraIntegrationService
     }
 
     // === NEW: Save success response to TCRA_FITExpressShipmentInfo ===
-    private function saveTcraResponseToShipment(string $shipmentId, string $messageId, array $tcraResponse): void
+    public function saveTcraResponseToShipment(string $shipmentId, string $messageId, array $tcraResponse): void
     {
         DB::connection('sqlsrv')->table('TCRA_FITExpressShipmentInfo')
             ->where('Id', $shipmentId)
@@ -222,4 +221,194 @@ class TcraIntegrationService
                 'LastModifiedOn' => now(),
             ]);
     }
+
+    public function pushPendingShipments(): array
+    {
+        $pending = DB::connection('sqlsrv')
+            ->table('TCRA_FITExpressShipmentInfo')
+            ->where('Status', 'Pending')
+            ->whereNotNull('FileSubmissionJson')
+            ->limit(10)
+            ->get(['Id', 'FileSubmissionJson']);
+
+        $results = ['success' => 0, 'failed' => 0, 'skipped' => 0];
+
+        foreach ($pending as $shipment) {
+            $shipmentId = $shipment->Id;
+
+            $payload = json_decode($shipment->FileSubmissionJson, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE || empty($payload)) {
+                Log::warning('TCRA Push Pending: invalid or empty FileSubmissionJson, skipping', [
+                    'shipment_id' => $shipmentId,
+                ]);
+                $results['skipped']++;
+                continue;
+            }
+
+            $messageId = $payload['eventsList'][0]['msgInfo']['msgId'] ?? 'unknown';
+
+            try {
+                $tcraResponse = $this->sendToTcraApiWithRetry($payload, $messageId);
+
+                $this->saveTcraResponseToShipment($shipmentId, $messageId, $tcraResponse);
+
+                Log::info('TCRA Push Pending: success', [
+                    'shipment_id' => $shipmentId,
+                    'message_id'  => $messageId,
+                    'txn_id'      => $tcraResponse['msgResponse']['txnId'] ?? null,
+                ]);
+
+                $results['success']++;
+            } catch (Exception $e) {
+                $this->saveTcraFailureToShipment($shipmentId, $e->getMessage());
+
+                Log::error('TCRA Push Pending: failed', [
+                    'shipment_id' => $shipmentId,
+                    'message_id'  => $messageId,
+                    'error'       => $e->getMessage(),
+                ]);
+
+                $results['failed']++;
+            }
+        }
+
+        return $results;
+    }
+
+    public function pushSingleShipment(string $shipmentId): void
+    {
+        // Get the LATEST TCRA row for this shipment (most important change)
+        $shipment = DB::connection('sqlsrv')
+            ->table('TCRA_FITExpressShipmentInfo')
+            ->where('FITExpressShipmentInfo', $shipmentId)   // This is the correct linking column
+            ->whereNotNull('FileSubmissionJson')
+            ->orderByDesc('LastModifiedOn')
+            ->orderByDesc('CreatedOn')
+            ->first(['Id', 'FileSubmissionJson', 'Milestone', 'Status']);
+
+        if (!$shipment) {
+            Log::warning('TCRA pushSingleShipment: No TCRA record found', [
+                'shipment_id' => $shipmentId,
+            ]);
+            return;
+        }
+
+        $tcraRowId = $shipment->Id;
+        $payload   = json_decode($shipment->FileSubmissionJson, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE || empty($payload)) {
+            Log::warning('TCRA pushSingleShipment: Invalid FileSubmissionJson', [
+                'shipment_id' => $shipmentId,
+                'tcra_row_id' => $tcraRowId,
+            ]);
+            return;
+        }
+
+        $messageId = $payload['eventsList'][0]['msgInfo']['msgId'] ?? 'unknown';
+        $currentMilestone = $shipment->Milestone ?? 'Unknown';
+
+        Log::info('TCRA pushSingleShipment: Attempting push', [
+            'shipment_id' => $shipmentId,
+            'tcra_row_id' => $tcraRowId,
+            'milestone'   => $currentMilestone,
+            'message_id'  => $messageId,
+        ]);
+
+        try {
+            $tcraResponse = $this->sendToTcraApiWithRetry($payload, $messageId);
+
+            $this->saveTcraResponseToShipment($tcraRowId, $messageId, $tcraResponse);
+
+            // Mark as Sent
+            DB::connection('sqlsrv')
+                ->table('TCRA_FITExpressShipmentInfo')
+                ->where('Id', $tcraRowId)
+                ->update(['Status' => 'Success']);
+
+            Log::info('TCRA pushSingleShipment: SUCCESS', [
+                'shipment_id' => $shipmentId,
+                'tcra_row_id' => $tcraRowId,
+                'milestone'   => $currentMilestone,
+                'message_id'  => $messageId,
+                'txn_id'      => $tcraResponse['msgResponse']['txnId'] ?? null,
+            ]);
+        } catch (\Exception $e) {
+            $this->saveTcraFailureToShipment($tcraRowId, $e->getMessage());
+
+            Log::error('TCRA pushSingleShipment: FAILED', [
+                'shipment_id' => $shipmentId,
+                'tcra_row_id' => $tcraRowId,
+                'milestone'   => $currentMilestone,
+                'error'       => $e->getMessage(),
+            ]);
+
+            throw $e;   // Re-throw so controller knows it failed
+        }
+    }
+
+public function submitByTcraId(string $tcraRowId): void
+{
+    $shipment = DB::connection('sqlsrv')
+        ->table('TCRA_FITExpressShipmentInfo')
+        ->select(['Id', 'FITExpressShipmentInfo', 'FileSubmissionJson', 'Milestone', 'Status'])
+        ->where('Id', $tcraRowId)
+        ->first();
+
+    if (!$shipment) {
+        Log::warning('TCRA submitByTcraId: No TCRA record found', [
+            'tcra_row_id' => $tcraRowId,
+        ]);
+        return;
+    }
+
+    $payload = json_decode($shipment->FileSubmissionJson, true);
+
+    if (json_last_error() !== JSON_ERROR_NONE || empty($payload)) {
+        Log::warning('TCRA submitByTcraId: Invalid FileSubmissionJson', [
+            'tcra_row_id' => $tcraRowId,
+        ]);
+        return;
+    }
+
+    $messageId        = $payload['eventsList'][0]['msgInfo']['msgId'] ?? 'unknown';
+    $currentMilestone = $shipment->Milestone ?? 'Unknown';
+
+    Log::info('TCRA submitByTcraId: Attempting push', [
+        'tcra_row_id' => $tcraRowId,
+        'milestone'   => $currentMilestone,
+        'message_id'  => $messageId,
+    ]);
+
+    try {
+        $tcraResponse = $this->sendToTcraApiWithRetry($payload, $messageId);
+
+        $this->saveTcraResponseToShipment($tcraRowId, $messageId, $tcraResponse);
+
+        DB::connection('sqlsrv')
+            ->table('TCRA_FITExpressShipmentInfo')
+            ->where('Id', $tcraRowId)
+            ->update(['Status' => 'Success']);
+
+        Log::info('TCRA submitByTcraId: SUCCESS', [
+            'tcra_row_id' => $tcraRowId,
+            'milestone'   => $currentMilestone,
+            'message_id'  => $messageId,
+            'txn_id'      => $tcraResponse['msgResponse']['txnId'] ?? null,
+        ]);
+
+    } catch (\Exception $e) {
+        $this->saveTcraFailureToShipment($tcraRowId, $e->getMessage());
+
+        Log::error('TCRA submitByTcraId: FAILED', [
+            'tcra_row_id' => $tcraRowId,
+            'milestone'   => $currentMilestone,
+            'error'       => $e->getMessage(),
+        ]);
+
+        throw $e;
+    }
+}
+
+
 }
