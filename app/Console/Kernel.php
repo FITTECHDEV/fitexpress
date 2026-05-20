@@ -34,8 +34,8 @@ class Kernel extends ConsoleKernel
     {   // ====================== DUKQA PROJECT SCHEDULERS ======================
 
         //1. Process pending bookings → send XML to SCM
-        $schedule->command('scm:process-bookings')
-             ->everyFiveMinutes();
+        // $schedule->command('scm:process-bookings')
+        //      ->everyFiveMinutes();
 
 
         // // 2. Process document uploads to Azure (the queue worker)
@@ -44,9 +44,9 @@ class Kernel extends ConsoleKernel
         //     ->withoutOverlapping();
 
         // // 3. Send pending milestones to Dukqa (Last Mile)
-        $schedule->command('dukqa:send-milestones')
-            ->everyFiveMinutes()
-            ->withoutOverlapping();
+        // $schedule->command('dukqa:send-milestones')
+        //     ->everyFiveMinutes()
+        //     ->withoutOverlapping();
 
         // // 4. Clean up old/used temporary tokens
         // $schedule->command('dukqa:cleanup-tokens')
@@ -56,9 +56,11 @@ class Kernel extends ConsoleKernel
         // $schedule->command('dukqa:cleanup-staging')
         //     ->dailyAt('03:00');
 
+        $schedule->command('tcra:push-pending')
+            ->everyFiveMinutes()
+            ->withoutOverlapping();
 
-
-        $schedule->command('scheduler:test')->everyMinute();
+        // $schedule->command('scheduler:test')->everyMinute();
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
         if (App::environment() == "PRODUCTION") {

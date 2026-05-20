@@ -25,7 +25,6 @@ class TcraSnapshotSubmissionService
         $this->retries = config('services.tcra.retries', 3);
         $this->retryDelay = config('services.tcra.retry_delay', 500);
     }
-
     public function submitSnapshot(string $date, string $officeCode = 'AR'): array
     {
         try {
@@ -50,8 +49,9 @@ class TcraSnapshotSubmissionService
                 throw new Exception('Invalid JSON from SP: ' . json_last_error_msg());
             }
 
-            $messageId = $payload[0]['msgInfo']['msgId'] ??
-                         $payload[0]['msgInfo.msgId'] ?? 'unknown';
+            $messageId = $payload[0]['msgInfo']['msgId']
+                ?? $payload[0]['msgInfo.msgId']
+                ?? 'unknown';
 
             Log::info('TCRA Snapshot: JSON generated', [
                 'message_id' => $messageId,
@@ -64,45 +64,44 @@ class TcraSnapshotSubmissionService
 
             $this->saveSnapshotResponse($date, $messageId, $tcraResponse, $spResult['json']);
 
-            // Build richer log context
+            // ==================== IMPROVED RESPONSE PROCESSING ====================
+            $missingMsgIds = $tcraResponse['txnInfo']['missingMsgIds']
+                ?? $tcraResponse['missingMsgIds']
+                ?? [];
+
+            $missingCount = count($missingMsgIds);
+
             $logContext = [
-                'date'       => $date,
-                'message_id' => $messageId,
+                'date'        => $date,
+                'message_id'  => $messageId,
+                'response_type' => $missingCount > 0 || isset($tcraResponse['txnInfo']) ? 'reconciliation' : 'submission',
+                'missing_count' => $missingCount,
             ];
 
-            if (isset($tcraResponse['missingMsgIds'])) {
-                $missingCount = count($tcraResponse['missingMsgIds']);
-                $logContext['response_type']   = 'reconciliation';
-                $logContext['missing_count']   = $missingCount;
-                $logContext['status']          = $missingCount === 0 ? 'all_present' : 'some_missing';
-                $logContext['missing_msg_ids'] = $missingCount > 0 ? array_column($tcraResponse['missingMsgIds'], 'msgId') : [];
+            if ($missingCount > 0) {
+                $logContext['missing_msg_ids'] = array_column($missingMsgIds, 'msgId');
+                $logContext['status'] = 'some_missing';
+                Log::warning('TCRA Snapshot: Some messages are still missing at TCRA', $logContext);
             } else {
-                $logContext['response_type'] = 'submission';
-                $logContext['code']          = $tcraResponse['msgResponse']['code'] ?? 'unknown';
-                $logContext['txn_id']        = $tcraResponse['msgResponse']['txnId'] ?? null;
+                $logContext['status'] = 'success';
+                Log::info('TCRA Snapshot: Processed successfully', $logContext);
             }
-
-            Log::info('TCRA Snapshot: Processed successfully', $logContext);
 
             // Build return value
             $returnData = [
-                'success'       => true,
-                'message_id'    => $messageId,
-                'response_type' => $logContext['response_type'] ?? 'unknown',
-                'details'       => $tcraResponse
+                'success'        => true,
+                'message_id'     => $messageId,
+                'response_type'  => $logContext['response_type'],
+                'missing_count'  => $missingCount,
+                'all_received'   => $missingCount === 0,
+                'details'        => $tcraResponse
             ];
 
-            if (isset($tcraResponse['missingMsgIds'])) {
-                $missingCount = count($tcraResponse['missingMsgIds']);
-                $returnData['missing_count'] = $missingCount;
-                $returnData['all_received']  = $missingCount === 0;
-                if ($missingCount > 0) {
-                    $returnData['missing_msg_ids'] = array_column($tcraResponse['missingMsgIds'], 'msgId');
-                }
+            if ($missingCount > 0) {
+                $returnData['missing_msg_ids'] = array_column($missingMsgIds, 'msgId');
             }
 
             return $returnData;
-
         } catch (Exception $e) {
             $this->saveSnapshotFailure($date, $e->getMessage());
 
@@ -115,6 +114,94 @@ class TcraSnapshotSubmissionService
             throw $e;
         }
     }
+    // public function submitSnapshot(string $date, string $officeCode = 'AR'): array
+    // {
+    //     try {
+    //         Log::info('TCRA Snapshot: Starting submission', [
+    //             'date' => $date,
+    //             'office_code' => $officeCode
+    //         ]);
+
+    //         $spResult = $this->callStoredProcedure($date, $officeCode);
+
+    //         if ($spResult['status'] !== 'Success') {
+    //             throw new Exception("SP Failed: " . implode(', ', $spResult['remarks']));
+    //         }
+
+    //         if (empty($spResult['json'])) {
+    //             throw new Exception('No shipments found for the specified date');
+    //         }
+
+    //         $payload = json_decode($spResult['json'], true);
+
+    //         if (json_last_error() !== JSON_ERROR_NONE) {
+    //             throw new Exception('Invalid JSON from SP: ' . json_last_error_msg());
+    //         }
+
+    //         $messageId = $payload[0]['msgInfo']['msgId'] ??
+    //             $payload[0]['msgInfo.msgId'] ?? 'unknown';
+
+    //         Log::info('TCRA Snapshot: JSON generated', [
+    //             'message_id' => $messageId,
+    //             'shipment_count' => count($payload[0]['txnInfo'] ?? [])
+    //         ]);
+
+    //         $tcraPayload = $this->transformToTcraFormat($payload);
+
+    //         $tcraResponse = $this->sendToTcraWithRetry($tcraPayload, $messageId);
+
+    //         $this->saveSnapshotResponse($date, $messageId, $tcraResponse, $spResult['json']);
+
+    //         // Build richer log context
+    //         $logContext = [
+    //             'date'       => $date,
+    //             'message_id' => $messageId,
+    //         ];
+
+    //         if (isset($tcraResponse['missingMsgIds'])) {
+    //             $missingCount = count($tcraResponse['missingMsgIds']);
+    //             $logContext['response_type']   = 'reconciliation';
+    //             $logContext['missing_count']   = $missingCount;
+    //             $logContext['status']          = $missingCount === 0 ? 'all_present' : 'some_missing';
+    //             $logContext['missing_msg_ids'] = $missingCount > 0 ? array_column($tcraResponse['missingMsgIds'], 'msgId') : [];
+    //         } else {
+    //             $logContext['response_type'] = 'submission';
+    //             $logContext['code']          = $tcraResponse['msgResponse']['code'] ?? 'unknown';
+    //             $logContext['txn_id']        = $tcraResponse['msgResponse']['txnId'] ?? null;
+    //         }
+
+    //         Log::info('TCRA Snapshot: Processed successfully', $logContext);
+
+    //         // Build return value
+    //         $returnData = [
+    //             'success'       => true,
+    //             'message_id'    => $messageId,
+    //             'response_type' => $logContext['response_type'] ?? 'unknown',
+    //             'details'       => $tcraResponse
+    //         ];
+
+    //         if (isset($tcraResponse['missingMsgIds'])) {
+    //             $missingCount = count($tcraResponse['missingMsgIds']);
+    //             $returnData['missing_count'] = $missingCount;
+    //             $returnData['all_received']  = $missingCount === 0;
+    //             if ($missingCount > 0) {
+    //                 $returnData['missing_msg_ids'] = array_column($tcraResponse['missingMsgIds'], 'msgId');
+    //             }
+    //         }
+
+    //         return $returnData;
+    //     } catch (Exception $e) {
+    //         $this->saveSnapshotFailure($date, $e->getMessage());
+
+    //         Log::error('TCRA Snapshot: Submission failed', [
+    //             'date'  => $date,
+    //             'error' => $e->getMessage(),
+    //             'trace' => $e->getTraceAsString()
+    //         ]);
+
+    //         throw $e;
+    //     }
+    // }
 
     // private function callStoredProcedure(string $date, string $officeCode): array
     // {
@@ -159,9 +246,9 @@ class TcraSnapshotSubmissionService
     //         'json'    => $result[0]->SubmissionJson
     //     ];
     // }
-private function callStoredProcedure(string $date, string $officeCode): array
-{
-    $result = DB::connection('sqlsrv')->select('
+    private function callStoredProcedure(string $date, string $officeCode): array
+    {
+        $result = DB::connection('sqlsrv')->select('
         SET NOCOUNT ON;
 
         DECLARE @Output VARCHAR(MAX);
@@ -176,33 +263,33 @@ private function callStoredProcedure(string $date, string $officeCode): array
         SELECT @Output AS Output, @SubmissionJson AS SubmissionJson;
     ', [$date, $officeCode]);
 
-    if (empty($result)) {
-        throw new Exception('Stored procedure returned no results');
-    }
-
-    // Parse the output
-    $output = json_decode($result[0]->Output, true);
-
-    if (json_last_error() !== JSON_ERROR_NONE) {
-        throw new Exception('Invalid JSON from SP Output: ' . json_last_error_msg());
-    }
-
-    $status = $output['Status'] ?? 'Failed';
-    $remarks = [];
-
-    if (isset($output['Remarks'])) {
-        $remarksData = is_string($output['Remarks']) ? json_decode($output['Remarks'], true) : $output['Remarks'];
-        if (is_array($remarksData)) {
-            $remarks = array_column($remarksData, 'Remark');
+        if (empty($result)) {
+            throw new Exception('Stored procedure returned no results');
         }
-    }
 
-    return [
-        'status' => $status,
-        'remarks' => $remarks,
-        'json' => $result[0]->SubmissionJson
-    ];
-}
+        // Parse the output
+        $output = json_decode($result[0]->Output, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new Exception('Invalid JSON from SP Output: ' . json_last_error_msg());
+        }
+
+        $status = $output['Status'] ?? 'Failed';
+        $remarks = [];
+
+        if (isset($output['Remarks'])) {
+            $remarksData = is_string($output['Remarks']) ? json_decode($output['Remarks'], true) : $output['Remarks'];
+            if (is_array($remarksData)) {
+                $remarks = array_column($remarksData, 'Remark');
+            }
+        }
+
+        return [
+            'status' => $status,
+            'remarks' => $remarks,
+            'json' => $result[0]->SubmissionJson
+        ];
+    }
     private function transformToTcraFormat(array $spData): array
     {
         if (empty($spData) || !isset($spData[0])) {
@@ -244,7 +331,6 @@ private function callStoredProcedure(string $date, string $officeCode): array
                 }
 
                 return $this->sendToTcra($payload, $messageId);
-
             } catch (Exception $e) {
                 $lastException = $e;
                 Log::warning("TCRA Snapshot: Attempt {$attempt} failed", [
@@ -297,35 +383,49 @@ private function callStoredProcedure(string $date, string $officeCode): array
             throw new Exception('Invalid JSON response from TCRA: ' . json_last_error_msg());
         }
 
-        // Reconciliation response handling (main path now)
-        if (isset($responseData['msgInfo']) && isset($responseData['missingMsgIds'])) {
-            $missingCount = count($responseData['missingMsgIds']);
+        // ==================== FIXED RECONCILIATION HANDLING ====================
+        if (isset($responseData['msgInfo'])) {
 
-            if ($missingCount > 0) {
-                Log::warning('TCRA Snapshot: Reconciliation - MISSING MESSAGES DETECTED', [
-                    'message_id'      => $messageId,
-                    'missing_count'   => $missingCount,
-                    'missing_msg_ids' => array_column($responseData['missingMsgIds'], 'msgId'),
-                    'total_sent'      => count($payload['txnInfo'] ?? [])
-                ]);
-                // IMPORTANT: We do NOT throw here — caller will handle re-triggering
-            } else {
-                Log::info('TCRA Snapshot: Reconciliation - All messages already received', [
-                    'message_id' => $messageId
-                ]);
+            // missingMsgIds can be directly under root or inside txnInfo
+            $missingMsgIds = null;
+
+            if (isset($responseData['txnInfo']['missingMsgIds'])) {
+                $missingMsgIds = $responseData['txnInfo']['missingMsgIds'];
+            } elseif (isset($responseData['missingMsgIds'])) {
+                $missingMsgIds = $responseData['missingMsgIds'];
             }
 
-            return $responseData;
+            if ($missingMsgIds !== null) {
+                $missingCount = count($missingMsgIds);
+
+                if ($missingCount > 0) {
+                    Log::warning('TCRA Snapshot: Reconciliation - MISSING MESSAGES DETECTED', [
+                        'message_id'      => $messageId,
+                        'missing_count'   => $missingCount,
+                        'missing_msg_ids' => array_column($missingMsgIds, 'msgId'),
+                        'total_sent'      => count($payload['txnInfo'] ?? [])
+                    ]);
+                } else {
+                    Log::info('TCRA Snapshot: Reconciliation - All messages already received', [
+                        'message_id' => $messageId
+                    ]);
+                }
+
+                return $responseData;   // Return full response for further processing
+            }
         }
 
-        // Fallback for possible submission-style response
+        // Fallback: Original success response format (msgResponse)
         if (isset($responseData['msgResponse'])) {
             $responseCode = $responseData['msgResponse']['code'] ?? null;
             if ($responseCode !== 'RC00') {
                 throw new Exception("TCRA API Error [{$responseCode}]: " . ($responseData['msgResponse']['message'] ?? 'Unknown error'));
             }
             return $responseData;
-        } elseif (is_array($responseData) && !empty($responseData) && isset($responseData[0]['msgResponse'])) {
+        }
+
+        // Fallback: Array format
+        if (is_array($responseData) && !empty($responseData) && isset($responseData[0]['msgResponse'])) {
             $responseItem = $responseData[0];
             $responseCode = $responseItem['msgResponse']['code'] ?? null;
             if ($responseCode !== 'RC00') {
@@ -334,6 +434,7 @@ private function callStoredProcedure(string $date, string $officeCode): array
             return $responseItem;
         }
 
+        // If we reach here, format is truly unknown
         throw new Exception('Invalid/unknown response format from TCRA API: ' . json_encode($responseData));
     }
 

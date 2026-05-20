@@ -54,57 +54,58 @@ use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Illuminate\Support\Facades\File as FacadesFile;
+use App\Services\TcraIntegrationService;
 
 
 class ShipmentController extends Controller
 {
     public $SysCountryCode;
-    /**
-     *
-     */
+    public $CountryId;           // You were using it but not declaring it
+
     protected $upsLoginID;
     protected $upsLoginPassword;
     protected $upsApiID;
 
-    // Fetch the Skynet API base URL from the .env file
     private $apiBaseUrl;
-
-    // Fetch the Skynet API key from the .env file
     private $apiKey;
 
-    //Emirates
+    // Emirates
     private $apiBaseUrlEmirates;
     private $trackBaseUrlEmirates;
-
-    //Fetch Emirates API KEY from the .env file
     private $emirateApiKey;
 
-    //UPS
+    // UPS
     private $upsBaseUrl;
-
     private $upsUserName;
     private $upsPassword;
 
-    public function __construct()
+    // TCRA Service
+    protected TcraIntegrationService $tcraService;
+
+    public function __construct(TcraIntegrationService $tcraService)
     {
         $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
+
+        // Store TCRA Service
+        $this->tcraService = $tcraService;
+
+        // Session values
         $this->SysCountryCode = Session::get('SysCountryCode');
-        $this->CountryId = Session::get('CountryId');
+        $this->CountryId      = Session::get('CountryId');
 
+        // Skynet
         $this->apiBaseUrl = env('SKYNET_BASE_URL');
-        $this->apiKey = env('SKYNET_API_KEY');
+        $this->apiKey     = env('SKYNET_API_KEY');
 
-        // dd($this->apiBaseUrl, $this->apiKey);
-
+        // Emirates
         $this->apiBaseUrlEmirates = env('EMIRATES_BASE_URL');
-        $this->emirateApiKey = env('EMIRATES_API_kEY');
+        $this->emirateApiKey      = env('EMIRATES_API_kEY');
         $this->trackBaseUrlEmirates = env('EMIRATES_TRACk_URL');
 
-        // dd($this->apiBaseUrlEmirates,$this->emirateApiKey );
-
-        $this->upsBaseUrl = env("UPS_BASE_URL");
-        $this->upsUserName = env('UPS_USERNAME');
-        $this->upsPassword = env('UPS_PASSWORD');
+        // UPS
+        $this->upsBaseUrl   = env('UPS_BASE_URL');
+        $this->upsUserName  = env('UPS_USERNAME');
+        $this->upsPassword  = env('UPS_PASSWORD');
     }
 
     /**
@@ -112,38 +113,70 @@ class ShipmentController extends Controller
      *
      * @return Response
      */
+    // public function index()
+    // {
+    //     $user = Auth::user();
+    //     if (!$user->can('view-fit-express-dashboard')) {
+    //         abort(401);
+    //     }
+
+    //     $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+    //         ->where('FIT_ExpressShipmentInfo.isActive', 1)
+    //         ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
+    //         ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
+
+    //     // Filter by the office code of the logged-in user
+    //     $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
+
+    //     if (!$user->can('view-all-shipment')) {
+    //         $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
+    //     }
+
+    //     $total = $all_shipments->count();
+
+    //     $shipment_status = $all_shipments
+    //         ->select('ShipmentStatus', 'ProcessingStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'), DB::raw('COUNT(ProcessingStatus) AS ProcessingSt'))
+    //         ->groupBy('ShipmentStatus', 'ProcessingStatus')->get();
+
+    //     $ship = new FIT_ExpressShipmentInfo();
+    //     $stats = $ship->cleanStats($shipment_status);
+
+    //     return view('shipment.index', ['total' => $total, 'shipments' => $stats, 'user' => $user]);
+    // }
+
     public function index()
     {
         $user = Auth::user();
-        if (!$user->can('view-fit-express-dashboard')) {
-            abort(401);
-        }
 
         $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
             ->where('FIT_ExpressShipmentInfo.isActive', 1)
             ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
             ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
 
-        // Filter by the office code of the logged-in user
+        // Still filtering by user's office (keep or remove depending on your need)
         $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
-
-        if (!$user->can('view-all-shipment')) {
-            $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.CreatedBy', $user->LoginID);
-        }
 
         $total = $all_shipments->count();
 
         $shipment_status = $all_shipments
-            ->select('ShipmentStatus', 'ProcessingStatus', DB::raw('COUNT(ShipmentStatus) AS StatusCount'), DB::raw('COUNT(ProcessingStatus) AS ProcessingSt'))
-            ->groupBy('ShipmentStatus', 'ProcessingStatus')->get();
+            ->select(
+                'ShipmentStatus',
+                'ProcessingStatus',
+                DB::raw('COUNT(ShipmentStatus) AS StatusCount'),
+                DB::raw('COUNT(ProcessingStatus) AS ProcessingSt')
+            )
+            ->groupBy('ShipmentStatus', 'ProcessingStatus')
+            ->get();
 
         $ship = new FIT_ExpressShipmentInfo();
         $stats = $ship->cleanStats($shipment_status);
 
-        return view('shipment.index', ['total' => $total, 'shipments' => $stats, 'user' => $user]);
+        return view('shipment.index', [
+            'total' => $total,
+            'shipments' => $stats,
+            'user' => $user
+        ]);
     }
-
-
     public function getProvinceState()
     {
         if (\request()->ajax()) {
@@ -670,44 +703,48 @@ class ShipmentController extends Controller
                 $process_shipment = [true, ''];
 
                 if ($request->serviceType != "Local" && $request->serviceType != "LocalD" && ($authUser->can('process-shipment'))) {
-                    // todo: pass in the sp
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
                     } else if ($request->serviceType === "Import") {
                         // bypassed submission to sp
                         FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
-                            'UPSTrackingNo' => $request->waybillno,
-                            'ShipmentStatus' => 'Submitted',
+                            'UPSTrackingNo'    => $request->waybillno,
+                            'ShipmentStatus'   => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
+                            'UPSSubmitDate'    => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     } else {
                         // bypassed submission to sp
                         FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
-                            'UPSTrackingNo' => "BYPASSED_SP",
-                            'ShipmentStatus' => 'Submitted',
+                            'UPSTrackingNo'    => "BYPASSED_SP",
+                            'ShipmentStatus'   => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
+                            'UPSSubmitDate'    => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     }
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
-                        'UPSTrackingNo' => uniqid(),
-                        'ShipmentStatus' => 'Submitted',
+                        'UPSTrackingNo'    => uniqid(),
+                        'ShipmentStatus'   => 'Submitted',
                         'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
-                        'ZPLFileString' => '{}',
+                        'UPSSubmitDate'    => $request->SubmitionDate ?? Carbon::now(),
+                        'ZPLFileString'    => '{}',
                     ]);
                     if (($request->serviceType != "Local" && $request->serviceType != "LocalD")) {
                         $this->processDocument([
-                            'shipmentID' => $shipinfoID,
-                            'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
-                            'description' => 'AramexAWB',
+                            'shipmentID'   => $shipinfoID,
+                            'pkgId'        => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                            'description'  => 'AramexAWB',
                             'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
                             'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
-                            'user' => $authUser->full_name,
+                            'user'         => $authUser->full_name,
                         ]);
                     }
+                }
+
+                // ✅ Only call TCRA if processing succeeded
+                if ($process_shipment[0]) {
+                    $this->callTcraStatusUpdate((string) $shipinfoID, $authUser->full_name);
                 }
 
                 if (!$process_shipment[0]) {
@@ -816,6 +853,106 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
+    // private function callTcraStatusUpdate(string $shipmentId, string $submittedBy): void
+    // {
+    //     try {
+    //         $inputJson = json_encode([
+    //             'FITExpressID'   => $shipmentId,
+    //             'ActivityStatus' => 'Submitted',
+    //             'SubmittedBy'    => $submittedBy,
+    //             'ReasonID'       => null,
+    //             'ReasonRemark'   => null,
+    //         ]);
+
+    //         $result = DB::connection('sqlsrv')->select("
+    //         SET NOCOUNT ON;
+    //         DECLARE @OutputJson VARCHAR(2000);
+    //         EXEC dbo.sp_FITExpress_Statusupdate
+    //             @InputJson  = ?,
+    //             @OutputJson = @OutputJson OUTPUT;
+    //         SELECT @OutputJson AS OutputJson;
+    //     ", [$inputJson]);
+
+    //         $output = json_decode($result[0]->OutputJson ?? 'null', true);
+
+    //         Log::info('sp_FITExpress_Statusupdate - Result', [
+    //             'shipment_id' => $shipmentId,
+    //             'status'      => $output['Status'] ?? 'Unknown',
+    //             'remarks'     => $output['Remarks'] ?? [],
+    //         ]);
+
+    //         if (($output['Status'] ?? '') === 'Failed') {
+    //             Log::warning('sp_FITExpress_Statusupdate - Returned Failed', [
+    //                 'shipment_id' => $shipmentId,
+    //                 'remarks'     => $output['Remarks'] ?? [],
+    //             ]);
+    //         }
+    //     } catch (Exception $e) {
+    //         Log::error('sp_FITExpress_Statusupdate - Exception', [
+    //             'shipment_id' => $shipmentId,
+    //             'error'       => $e->getMessage(),
+    //         ]);
+    //     }
+    // }
+
+    private function callTcraStatusUpdate(string $shipmentId, string $submittedBy): void
+    {
+        try {
+            $inputJson = json_encode([
+                'FITExpressID'   => $shipmentId,
+                'ActivityStatus' => 'Submitted',
+                'SubmittedBy'    => $submittedBy,
+                'ReasonID'       => null,
+                'ReasonRemark'   => null,
+            ]);
+
+            $pdo  = DB::connection('sqlsrv')->getPdo();
+            $stmt = $pdo->prepare("
+            SET NOCOUNT ON;
+            DECLARE @OutputJson VARCHAR(2000);
+            EXEC dbo.sp_FITExpress_Statusupdate
+                @InputJson  = ?,
+                @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+        ");
+
+            $stmt->execute([$inputJson]);
+
+            $output = null;
+            do {
+                $rows = $stmt->fetchAll(\PDO::FETCH_OBJ);
+                foreach ($rows as $row) {
+                    if (isset($row->OutputJson)) {
+                        $output = json_decode($row->OutputJson, true);
+                        break 2;
+                    }
+                }
+            } while ($stmt->nextRowset());
+
+            Log::info('sp_FITExpress_Statusupdate - Result', [
+                'shipment_id' => $shipmentId,
+                'status'      => $output['Status'] ?? 'Unknown',
+                'remarks'     => $output['Remarks'] ?? [],
+            ]);
+
+            if (($output['Status'] ?? '') === 'Failed') {
+                Log::warning('sp_FITExpress_Statusupdate - Returned Failed', [
+                    'shipment_id' => $shipmentId,
+                    'remarks'     => $output['Remarks'] ?? [],
+                ]);
+                return;
+            }
+
+            // Push to TCRA immediately after Submitted
+            $this->tcraService->pushSingleShipment($shipmentId);
+        } catch (\Exception $e) {
+            Log::error('sp_FITExpress_Statusupdate - Exception', [
+                'shipment_id' => $shipmentId,
+                'error'       => $e->getMessage(),
+            ]);
+            // Swallowed — TCRA failure must not roll back shipment creation
+        }
+    }
 
     // public function getFITExpressRate($data = [], $calc = false)
     // {
@@ -5656,189 +5793,14 @@ class ShipmentController extends Controller
     }
 
 
-    public function markDelivered($shipmentId)
-    {
-        try {
-            // Log 1: What we received
-            Log::info('Mark Delivered - Step 1: Request received', [
-                'shipment_id_received' => $shipmentId,
-                'shipment_id_type' => gettype($shipmentId),
-                'shipment_id_length' => strlen($shipmentId),
-                'user' => Auth::user()->LoginID ?? 'UNKNOWN'
-            ]);
 
-            // Log 2: Attempting to find shipment
-            Log::info('Mark Delivered - Step 2: Querying database', [
-                'shipment_id' => $shipmentId,
-                'connection' => 'sqlsrv',
-                'table' => 'FIT_ExpressShipmentInfo'
-            ]);
 
-            $shipment = DB::connection('sqlsrv')
-                ->table('FIT_ExpressShipmentInfo')
-                ->where('Id', $shipmentId)
-                ->first();
-
-            // Log 3: Query result
-            Log::info('Mark Delivered - Step 3: Query result', [
-                'found' => $shipment ? 'YES' : 'NO',
-                'shipment_no' => $shipment->UPSShipmentNo ?? 'NOT FOUND',
-                'current_status' => $shipment->ShipmentStatus ?? 'N/A',
-                'processing_status' => $shipment->ProcessingStatus ?? 'N/A',
-                'office_code' => $shipment->OfficeCode ?? 'N/A',
-                'id_from_db' => $shipment->Id ?? 'N/A'
-            ]);
-
-            if (!$shipment) {
-                Log::warning('Mark Delivered - Step 3b: Shipment not found', [
-                    'shipment_id' => $shipmentId
-                ]);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Shipment not found'
-                ], 404);
-            }
-
-            // Log 4: Status check
-            Log::info('Mark Delivered - Step 4: Checking current status', [
-                'shipment_no' => $shipment->UPSShipmentNo,
-                'current_status' => $shipment->ShipmentStatus,
-                'is_already_delivered' => $shipment->ShipmentStatus === 'Delivered' ? 'YES' : 'NO'
-            ]);
-
-            if ($shipment->ShipmentStatus === 'Delivered') {
-                Log::warning('Mark Delivered - Step 4b: Already delivered', [
-                    'shipment_no' => $shipment->UPSShipmentNo
-                ]);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Shipment is already marked as Delivered'
-                ], 400);
-            }
-
-            // ADD THIS BLOCK ↓
-            if ($shipment->ShipmentStatus !== 'InTransit') {
-                Log::warning('Mark Delivered - Step 4c: Cannot mark delivered, not InTransit', [
-                    'shipment_no' => $shipment->UPSShipmentNo,
-                    'current_status' => $shipment->ShipmentStatus
-                ]);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Only In Transit shipments can be marked as Delivered'
-                ], 400);
-            }
-            // ADD THIS BLOCK ↑
-
-            // Check if TCRA record exists
-            $tcraRecord = DB::connection('sqlsrv')
-                ->table('TCRA_FITExpressShipmentInfo')
-                ->where('FITExpressShipmentInfo', $shipmentId)
-                ->first();
-
-            Log::info('Mark Delivered - Step 4c: TCRA record check', [
-                'tcra_exists' => $tcraRecord ? 'YES' : 'NO',
-                'tcra_status' => $tcraRecord->Status ?? 'N/A'
-            ]);
-
-            // Log 5: Attempting update
-            Log::info('Mark Delivered - Step 5: Attempting update', [
-                'shipment_id' => $shipmentId,
-                'shipment_no' => $shipment->UPSShipmentNo,
-                'from_status' => $shipment->ShipmentStatus,
-                'to_status' => 'Delivered',
-                'modified_by' => Auth::user()->LoginID ?? 'System',
-                'modified_on' => now()->toDateTimeString(),
-                'will_update_tcra' => $tcraRecord ? 'YES' : 'NO'
-            ]);
-
-            // Update FIT_ExpressShipmentInfo
-            $updated = DB::connection('sqlsrv')
-                ->table('FIT_ExpressShipmentInfo')
-                ->where('Id', $shipmentId)
-                ->update([
-                    'ShipmentStatus' => 'Delivered',
-                    'LastModifiedOn' => now(),
-                    'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
-                ]);
-
-            // Log 6: Update result
-            Log::info('Mark Delivered - Step 6: FIT_ExpressShipmentInfo update executed', [
-                'rows_affected' => $updated,
-                'shipment_id' => $shipmentId,
-                'shipment_no' => $shipment->UPSShipmentNo
-            ]);
-
-            // If TCRA record exists, update it too
-            if ($tcraRecord) {
-                $tcraUpdated = DB::connection('sqlsrv')
-                    ->table('TCRA_FITExpressShipmentInfo')
-                    ->where('FITExpressShipmentInfo', $shipmentId)
-                    ->update([
-                        'Status' => 'Delivered',
-                        'LastModifiedOn' => now(),
-                        'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
-                    ]);
-
-                Log::info('Mark Delivered - Step 6b: TCRA table update executed', [
-                    'rows_affected' => $tcraUpdated,
-                    'tcra_id' => $tcraRecord->Id
-                ]);
-            }
-
-            // Log 7: Verify update
-            $verifyShipment = DB::connection('sqlsrv')
-                ->table('FIT_ExpressShipmentInfo')
-                ->where('Id', $shipmentId)
-                ->first();
-
-            $verifyTcra = $tcraRecord ? DB::connection('sqlsrv')
-                ->table('TCRA_FITExpressShipmentInfo')
-                ->where('FITExpressShipmentInfo', $shipmentId)
-                ->first() : null;
-
-            Log::info('Mark Delivered - Step 7: Verification query', [
-                'shipment_no' => $verifyShipment->UPSShipmentNo ?? 'N/A',
-                'shipment_status_after_update' => $verifyShipment->ShipmentStatus ?? 'N/A',
-                'tcra_status_after_update' => $verifyTcra->Status ?? 'N/A',
-                'last_modified_on' => $verifyShipment->LastModifiedOn ?? 'N/A',
-                'last_modified_by' => $verifyShipment->LastModifiedBy ?? 'N/A',
-                'update_confirmed' => $verifyShipment->ShipmentStatus === 'Delivered' ? 'YES' : 'NO'
-            ]);
-
-            // Log 8: Success
-            Log::info('Mark Delivered - Step 8: Success', [
-                'shipment_id' => $shipmentId,
-                'shipment_no' => $shipment->UPSShipmentNo,
-                'marked_by' => Auth::user()->LoginID,
-                'tcra_also_updated' => $tcraRecord ? 'YES' : 'NO'
-            ]);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Shipment ' . $shipment->UPSShipmentNo . ' marked as Delivered'
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Mark Delivered - EXCEPTION', [
-                'shipment_id' => $shipmentId,
-                'error_message' => $e->getMessage(),
-                'error_file' => $e->getFile(),
-                'error_line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-   public function markInTransit($shipmentId)
+public function markInTransit($shipmentId)
 {
     try {
         Log::info('Mark InTransit - Step 1: Request received', [
-            'shipment_id_received' => $shipmentId,
-            'user' => Auth::user()->LoginID ?? 'UNKNOWN'
+            'shipment_id' => $shipmentId,
+            'user'        => Auth::user()->LoginID ?? 'UNKNOWN'
         ]);
 
         $shipment = DB::connection('sqlsrv')
@@ -5846,45 +5808,169 @@ class ShipmentController extends Controller
             ->where('Id', $shipmentId)
             ->first();
 
-        Log::info('Mark InTransit - Step 2: Query result', [
-            'found' => $shipment ? 'YES' : 'NO',
-            'shipment_no' => $shipment->UPSShipmentNo ?? 'NOT FOUND',
-            'current_status' => $shipment->ShipmentStatus ?? 'N/A',
-        ]);
-
         if (!$shipment) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Shipment not found'
-            ], 404);
+            return response()->json(['success' => false, 'message' => 'Shipment not found'], 404);
         }
 
         if ($shipment->ShipmentStatus !== 'Submitted') {
-            Log::warning('Mark InTransit - Step 3: Cannot mark InTransit, not Submitted', [
-                'shipment_no' => $shipment->UPSShipmentNo,
-                'current_status' => $shipment->ShipmentStatus
-            ]);
             return response()->json([
                 'success' => false,
                 'message' => 'Only Submitted shipments can be marked as In Transit'
             ], 400);
         }
 
-        $updated = DB::connection('sqlsrv')
-            ->table('FIT_ExpressShipmentInfo')
-            ->where('Id', $shipmentId)
-            ->update([
-                'ShipmentStatus' => 'InTransit',
-                'LastModifiedOn' => now(),
-                'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
-            ]);
+        $this->callStatusUpdateSP($shipmentId, 'InTransit', Auth::user()->LoginID ?? 'System');
 
-        Log::info('Mark InTransit - Step 4: Update executed', [
-            'rows_affected' => $updated,
-            'shipment_no' => $shipment->UPSShipmentNo
+        Log::info('Mark InTransit - Success', [
+            'shipment_id' => $shipmentId,
+            'shipment_no' => $shipment->UPSShipmentNo,
+            'marked_by'   => Auth::user()->LoginID
         ]);
 
-        // Check and update TCRA record if exists
+        return response()->json([
+            'success' => true,
+            'message' => 'Shipment ' . $shipment->UPSShipmentNo . ' marked as In Transit'
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Mark InTransit - EXCEPTION', [
+            'shipment_id'   => $shipmentId,
+            'error_message' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+   public function markDelivered($shipmentId)
+{
+    try {
+        Log::info('Mark Delivered - Step 1: Request received', [
+            'shipment_id' => $shipmentId,
+            'user'        => Auth::user()->LoginID ?? 'UNKNOWN'
+        ]);
+
+        $shipment = DB::connection('sqlsrv')
+            ->table('FIT_ExpressShipmentInfo')
+            ->where('Id', $shipmentId)
+            ->first();
+
+        if (!$shipment) {
+            return response()->json(['success' => false, 'message' => 'Shipment not found'], 404);
+        }
+
+        if ($shipment->ShipmentStatus === 'Delivered') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Shipment is already marked as Delivered'
+            ], 400);
+        }
+
+        if ($shipment->ShipmentStatus !== 'InTransit') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only In Transit shipments can be marked as Delivered'
+            ], 400);
+        }
+
+        $this->callStatusUpdateSP($shipmentId, 'Delivered', Auth::user()->LoginID ?? 'System');
+
+        Log::info('Mark Delivered - Success', [
+            'shipment_id' => $shipmentId,
+            'shipment_no' => $shipment->UPSShipmentNo,
+            'marked_by'   => Auth::user()->LoginID
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Shipment ' . $shipment->UPSShipmentNo . ' marked as Delivered'
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Mark Delivered - EXCEPTION', [
+            'shipment_id'   => $shipmentId,
+            'error_message' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+
+    private function callStatusUpdateSP(string $shipmentId, string $activityStatus, string $submittedBy)
+    {
+        Log::info('sp_FITExpress_Statusupdate - Called', [
+            'shipment_id'     => $shipmentId,
+            'activity_status' => $activityStatus,
+            'submitted_by'    => $submittedBy
+        ]);
+
+        $inputJson = json_encode([
+            'FITExpressID'   => $shipmentId,
+            'ActivityStatus' => $activityStatus,
+            'SubmittedBy'    => $submittedBy,
+            'ReasonID'       => null,
+            'ReasonRemark'   => null,
+        ]);
+
+        Log::info('sp_FITExpress_Statusupdate - Input JSON', [
+            'shipment_id' => $shipmentId,
+            'input_json'  => $inputJson
+        ]);
+
+        $pdo  = DB::connection('sqlsrv')->getPdo();
+        $stmt = $pdo->prepare("
+        SET NOCOUNT ON;
+        DECLARE @OutputJson VARCHAR(2000);
+        EXEC dbo.sp_FITExpress_Statusupdate
+            @InputJson  = ?,
+            @OutputJson = @OutputJson OUTPUT;
+        SELECT @OutputJson AS OutputJson;
+        ");
+
+        $stmt->execute([$inputJson]);
+
+        $output = null;
+        do {
+            $rows = $stmt->fetchAll(\PDO::FETCH_OBJ);
+            foreach ($rows as $row) {
+                if (isset($row->OutputJson)) {
+                    $output = json_decode($row->OutputJson, true);
+                    break 2;
+                }
+            }
+        } while ($stmt->nextRowset());
+
+        if (!$output) {
+            throw new \Exception('No response received from status update procedure.');
+        }
+
+        Log::info('sp_FITExpress_Statusupdate - Completed', [
+            'shipment_id' => $shipmentId,
+            'status'      => $output['Status'] ?? 'Unknown',
+            'remarks'     => $output['Remarks'] ?? []
+        ]);
+
+        if (($output['Status'] ?? '') === 'Failed') {
+            $errorMsg = collect($output['Remarks'] ?? [])
+                ->pluck('Remark')
+                ->join(' | ');
+
+            throw new \Exception('Status update failed: ' . ($errorMsg ?: 'Unknown error'));
+        }
+
+        return $output;
+    }
+
+
+    private function updateTCRAStatus($shipmentId, $newStatus)
+    {
         $tcraRecord = DB::connection('sqlsrv')
             ->table('TCRA_FITExpressShipmentInfo')
             ->where('FITExpressShipmentInfo', $shipmentId)
@@ -5895,38 +5981,10 @@ class ShipmentController extends Controller
                 ->table('TCRA_FITExpressShipmentInfo')
                 ->where('FITExpressShipmentInfo', $shipmentId)
                 ->update([
-                    'Status' => 'InTransit',
-                    'LastModifiedOn' => now(),
-                    'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
+                    'Status'          => $newStatus,
+                    'LastModifiedOn'  => now(),
+                    'LastModifiedBy'  => Auth::user()->LoginID ?? 'System'
                 ]);
-
-            Log::info('Mark InTransit - Step 4b: TCRA table also updated', [
-                'tcra_id' => $tcraRecord->Id
-            ]);
         }
-
-        Log::info('Mark InTransit - Step 5: Success', [
-            'shipment_no' => $shipment->UPSShipmentNo,
-            'marked_by' => Auth::user()->LoginID
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Shipment ' . $shipment->UPSShipmentNo . ' marked as In Transit'
-        ]);
-
-    } catch (\Exception $e) {
-        Log::error('Mark InTransit - EXCEPTION', [
-            'shipment_id' => $shipmentId,
-            'error_message' => $e->getMessage(),
-            'error_file' => $e->getFile(),
-            'error_line' => $e->getLine(),
-        ]);
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Error: ' . $e->getMessage()
-        ], 500);
     }
-}
 }

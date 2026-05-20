@@ -25,108 +25,15 @@ class TcraController extends Controller
     public function index(Request $request)
     {
         try {
-            $statusFilter = $request->input('status', 'all');
+            $statusFilter = $request->input('status', 'Pending');
             $shipmentType = $request->input('shipment_type', 'all');
-            $search = $request->input('search', '');
-            $dateFrom = $request->input('date_from');
-            $dateTo = $request->input('date_to');
+            $search       = $request->input('search', '');
+            $dateFrom     = $request->input('date_from');
+            $dateTo       = $request->input('date_to');
 
-            $query = DB::connection('sqlsrv')
-                ->table('TCRA_FITExpressShipmentInfo')
-                ->select([
-                    'Id',
-                    'OfficeCode',
-                    'ServiceType',
-                    'UPSShipmentNo',
-                    'UPSTrackingNo',
-                    'FromName',
-                    'ToName',
-                    'FromCountry',
-                    'ToCountry',
-                    'GoodDescription',
-                    'TotalPackages',
-                    'TotalChgWeight',
-                    'TotalDeclaredValue',
-                    'TotalDeclaredValueCurr',
-                    'CreatedOn',
-                    'Status as TCRAStatus',
-                    'SendOn as TCRASubmittedOn',
-                    'ResponseTrxID as TCRAReceiptNo',
-                    'ResponseCode as TCRAResponseCode',
-                    'ResponseStatus as TCRAResponseMessage'
-                ])
-                ->where('IsDeleted', 0);
-
-            // Date filtering
-            if (!empty($dateFrom) && !empty($dateTo)) {
-                $query->whereBetween('CreatedOn', [$dateFrom . ' 00:00:00', $dateTo . ' 23:59:59']);
-            } elseif (!empty($dateFrom)) {
-                $query->where('CreatedOn', '>=', $dateFrom . ' 00:00:00');
-            } elseif (!empty($dateTo)) {
-                $query->where('CreatedOn', '<=', $dateTo . ' 23:59:59');
-            }
-
-            // Shipment type filtering
-            if ($shipmentType !== 'all') {
-                $query->where('ServiceType', $shipmentType);
-            }
-
-            // Search filtering
-            if (!empty($search)) {
-                $query->where(function($q) use ($search) {
-                    $q->where('UPSShipmentNo', 'LIKE', "%{$search}%")
-                      ->orWhere('UPSTrackingNo', 'LIKE', "%{$search}%")
-                      ->orWhere('FromName', 'LIKE', "%{$search}%")
-                      ->orWhere('ToName', 'LIKE', "%{$search}%");
-                });
-            }
-
-            // Status filtering - Fixed logic
-            if ($statusFilter !== 'all') {
-                if ($statusFilter === 'Pending') {
-                    $query->where(function($q) {
-                        $q->whereNull('Status')
-                          ->orWhere('Status', '=', '')
-                          ->orWhereNotIn('Status', ['Success', 'Failed']);
-                    });
-                } else {
-                    $query->where('Status', $statusFilter);
-                }
-            }
-
-            $shipments = $query->orderBy('CreatedOn', 'desc')->paginate(50);
-
-            // Transform shipment data
-            $shipments->getCollection()->transform(function($shipment) {
-                $shipment->ShipmentID = $shipment->Id;
-                $shipment->MasterAirwayBill = $shipment->UPSShipmentNo ?? '-';
-                $shipment->HouseAirwayBill = $shipment->UPSTrackingNo ?? '-';
-                $shipment->ShipmentType = $shipment->ServiceType;
-                $shipment->Shipper = $shipment->FromName;
-                $shipment->Consignee = $shipment->ToName;
-                $shipment->Origin = $shipment->FromCountry;
-                $shipment->Destination = $shipment->ToCountry;
-                $shipment->Weight = $shipment->TotalChgWeight;
-                $shipment->Pieces = $shipment->TotalPackages;
-                $shipment->ShipmentDate = $shipment->CreatedOn;
-
-                // Robust status handling
-                $dbStatus = trim($shipment->TCRAStatus ?? '');
-                $shipment->TCRAStatus = in_array($dbStatus, ['Success', 'Failed']) ? $dbStatus : 'Pending';
-
-                $shipment->TCRASubmittedOn = $shipment->TCRASubmittedOn;
-                $shipment->TCRAReceiptNo = $shipment->TCRAReceiptNo;
-                $shipment->TCRAResponseCode = $shipment->TCRAResponseCode;
-                $shipment->TCRAResponseMessage = $shipment->TCRAResponseMessage;
-
-                return $shipment;
-            });
-
-            // Get statistics based on current filters
             $stats = $this->getStatistics($dateFrom, $dateTo, $shipmentType, $search);
 
-            return view('tcra.index', compact('shipments', 'stats', 'statusFilter', 'shipmentType', 'search', 'dateFrom', 'dateTo'));
-
+            return view('tcra.index', compact('stats', 'statusFilter', 'shipmentType', 'search', 'dateFrom', 'dateTo'));
         } catch (\Exception $e) {
             Log::error('TCRA Dashboard Error', [
                 'error' => $e->getMessage(),
@@ -136,59 +43,19 @@ class TcraController extends Controller
         }
     }
 
-    public function submit(Request $request, $shipmentId)
+    public function submit(Request $request, $tcraRowId)
     {
         try {
-            $shipment = DB::connection('sqlsrv')
-                ->table('TCRA_FITExpressShipmentInfo')
-                ->where('Id', $shipmentId)
-                ->orWhere('UPSShipmentNo', $shipmentId)
-                ->first();
-
-            if (!$shipment) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Shipment not found'
-                ], 404);
-            }
-
-            $operationType = 'OT01';
-
-            Log::info('TCRA Submission Started', [
-                'shipment_id' => $shipment->Id,
-                'awb' => $shipment->UPSShipmentNo,
-                'operation_type' => $operationType
-            ]);
-
-            $result = $this->tcraService->sendShipmentEvent(
-                $shipment->Id,
-                $operationType
-            );
-
-            $response = $result['tcra_response']['msgResponse'];
-
-            Log::info('TCRA Submission Success', [
-                'shipment_id' => $shipment->Id,
-                'message_id' => $result['message_id'],
-                'receipt_no' => $response['txnId'] ?? null,
-                'response_code' => $response['code'] ?? null
-            ]);
+            $this->tcraService->submitByTcraId($tcraRowId);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Successfully submitted to TCRA',
-                'messageId' => $result['message_id'],
-                'receiptNo' => $response['txnId'] ?? null,
-                'responseCode' => $response['code'] ?? null,
-                'responseMessage' => $response['message'] ?? null,
-                'submittedOn' => now()->toDateTimeString()
             ]);
-
         } catch (\Exception $e) {
             Log::error('TCRA Submission Failed', [
-                'shipment_id' => $shipmentId,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'tcra_row_id' => $tcraRowId,
+                'error'       => $e->getMessage(),
             ]);
 
             return response()->json([
@@ -198,53 +65,36 @@ class TcraController extends Controller
         }
     }
 
+
+
     public function viewJson($shipmentId)
     {
         try {
             $shipment = DB::connection('sqlsrv')
                 ->table('TCRA_FITExpressShipmentInfo')
+                ->select(['Id', 'FileSubmissionJson'])
                 ->where('Id', $shipmentId)
-                ->orWhere('UPSShipmentNo', $shipmentId)
                 ->first();
 
             if (!$shipment) {
                 return response()->json(['error' => 'Shipment not found'], 404);
             }
 
-            $result = DB::connection('sqlsrv')->select('
-                SET NOCOUNT ON;
-                DECLARE @Status VARCHAR(20);
-                DECLARE @Remark VARCHAR(200);
-                DECLARE @TCRAJson VARCHAR(MAX);
-
-                EXEC sp_TCRAJson
-                    @ShipmentID = ?,
-                    @Status = @Status OUTPUT,
-                    @Remark = @Remark OUTPUT,
-                    @TCRAJson = @TCRAJson OUTPUT;
-
-                SELECT @Status AS Status, @Remark AS Remark, @TCRAJson AS TCRAJson;
-            ', [$shipment->Id]);
-
-            if (empty($result) || $result[0]->Status !== 'Success') {
-                return response()->json([
-                    'error' => 'Failed to generate JSON',
-                    'message' => $result[0]->Remark ?? 'Unknown error'
-                ], 500);
+            if (empty($shipment->FileSubmissionJson)) {
+                return response()->json(['error' => 'No submission JSON found for this shipment'], 404);
             }
 
-            $json = json_decode($result[0]->TCRAJson, true);
+            $json = json_decode($shipment->FileSubmissionJson, true);
 
             return response()->json([
                 'shipmentId' => $shipmentId,
-                'json' => $json,
-                'formatted' => json_encode($json, JSON_PRETTY_PRINT)
+                'json'       => $json,
+                'formatted'  => json_encode($json, JSON_PRETTY_PRINT)
             ]);
-
         } catch (\Exception $e) {
             Log::error('View JSON Error', [
                 'shipment_id' => $shipmentId,
-                'error' => $e->getMessage()
+                'error'       => $e->getMessage()
             ]);
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -285,7 +135,6 @@ class TcraController extends Controller
                 'remark' => $shipment->ResponseStatus ?? 'No remarks',
                 'messageId' => $shipment->ResponseCode ?? 'N/A'
             ]);
-
         } catch (\Exception $e) {
             Log::error('View Response Error', [
                 'shipment_id' => $shipmentId,
@@ -294,216 +143,128 @@ class TcraController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
-    // ========== SNAPSHOT METHODS ==========
-
-    // public function loadSnapshot(Request $request)
-    // {
-    //     try {
-    //         $validated = $request->validate([
-    //             'date' => 'required|date',
-    //             'office' => 'required|string|max:5'
-    //         ]);
-
-    //         $date = $validated['date'];
-    //         $office = $validated['office'];
-
-    //         // Get all shipments submitted on this date
-    //         $allShipments = DB::connection('sqlsrv')
-    //             ->table('TCRA_FITExpressShipmentInfo')
-    //             ->select([
-    //                 'Id',
-    //                 'UPSTrackingNo',
-    //                 'SentMessageID',
-    //                 'SendOn',
-    //                 'ResponseTrxID',
-    //                 'Status'
-    //             ])
-    //             ->whereDate('SendOn', $date)
-    //             ->where('Status', 'Success')
-    //             ->orderBy('SendOn', 'asc')
-    //             ->get();
-
-    //         // Get TCRA's verification response (if exists)
-    //         $verification = DB::connection('sqlsrv')
-    //             ->table('TCRA_FITExpressVerification')
-    //             ->whereDate('MessageDate', $date)
-    //             ->first();
-
-    //         $verifiedIds = [];
-    //         if ($verification && $verification->ResponseJsonFile) {
-    //             $response = json_decode($verification->ResponseJsonFile, true);
-    //             // Parse TCRA's response to get list of verified message IDs
-    //             if (isset($response['msgResponse']['verifiedIds'])) {
-    //                 $verifiedIds = $response['msgResponse']['verifiedIds'];
-    //             } elseif (isset($response['msgResponse']['missingIds'])) {
-    //                 // If TCRA sends missing IDs, we need to calculate verified
-    //                 $missingIds = $response['msgResponse']['missingIds'];
-    //                 $allIds = $allShipments->pluck('SentMessageID')->toArray();
-    //                 $verifiedIds = array_diff($allIds, $missingIds);
-    //             }
-    //         }
-
-    //         // Categorize shipments
-    //         $verified = [];
-    //         $missing = [];
-
-    //         foreach ($allShipments as $shipment) {
-    //             $item = [
-    //                 'id' => $shipment->Id,
-    //                 'message_id' => $shipment->SentMessageID,
-    //                 'tracking_number' => $shipment->UPSTrackingNo,
-    //                 'submitted_on' => Carbon::parse($shipment->SendOn)->format('Y-m-d H:i:s'),
-    //                 'tcra_receipt' => $shipment->ResponseTrxID
-    //             ];
-
-    //             if (in_array($shipment->SentMessageID, $verifiedIds)) {
-    //                 $verified[] = $item;
-    //             } else {
-    //                 $missing[] = $item;
-    //             }
-    //         }
-
-    //         return response()->json([
-    //             'success' => true,
-    //             'total' => $allShipments->count(),
-    //             'verified' => $verified,
-    //             'missing' => $missing,
-    //             'last_snapshot' => $verification ? Carbon::parse($verification->SubmittedOn)->format('Y-m-d H:i:s') : null
-    //         ]);
-
-    //     } catch (\Exception $e) {
-    //         Log::error('TCRA Load Snapshot Error', [
-    //             'error' => $e->getMessage(),
-    //             'trace' => $e->getTraceAsString()
-    //         ]);
-
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => $e->getMessage()
-    //         ], 500);
-    //     }
-    // }
-
     public function loadSnapshot(Request $request)
-{
-    try {
-        $validated = $request->validate([
-            'date'   => 'required|date',
-            'office' => 'required|string|max:5'
-        ]);
-
-        $date   = $validated['date'];
-        $office = $validated['office'];
-
-        // Get all shipments that were successfully sent on this date
-        $allShipments = DB::connection('sqlsrv')
-            ->table('TCRA_FITExpressShipmentInfo')
-            ->select([
-                'Id',
-                'UPSTrackingNo',
-                'SentMessageID',
-                'SendOn',
-                'ResponseTrxID',
-                'Status'
-            ])
-            ->whereDate('SendOn', $date)
-            ->where('Status', 'Success')
-            ->orderBy('SendOn', 'asc')
-            ->get();
-
-        // Get the most recent TCRA verification response for this date
-        $verification = DB::connection('sqlsrv')
-            ->table('TCRA_FITExpressVerification')
-            ->whereDate('MessageDate', $date)
-            ->orderBy('SubmittedOn', 'desc')
-            ->first();
-
-        $verifiedIds = [];
-        $missingIdsFromTCRA = [];
-
-        if ($verification && $verification->ResponseJsonFile) {
-            $response = json_decode($verification->ResponseJsonFile, true);
-
-            // ────────────────────────────────────────────────
-            // Handle current reconciliation format (what your logs show)
-            if (isset($response['missingMsgIds']) && is_array($response['missingMsgIds'])) {
-                $missingIdsFromTCRA = collect($response['missingMsgIds'])
-                    ->pluck('msgId')
-                    ->filter(fn($id) => !empty($id))
-                    ->map(fn($id) => trim($id))           // normalize just in case
-                    ->values()
-                    ->toArray();
-
-                // Verified = all sent minus what TCRA reports as missing
-                $allSentIds = $allShipments->pluck('SentMessageID')->toArray();
-                $verifiedIds = array_diff($allSentIds, $missingIdsFromTCRA);
-            }
-            // Fallback for possible older / alternative formats (keep if you had them before)
-            elseif (isset($response['msgResponse']['verifiedIds'])) {
-                $verifiedIds = (array) $response['msgResponse']['verifiedIds'];
-            } elseif (isset($response['msgResponse']['missingIds'])) {
-                $missingIdsFromTCRA = (array) $response['msgResponse']['missingIds'];
-                $allSentIds = $allShipments->pluck('SentMessageID')->toArray();
-                $verifiedIds = array_diff($allSentIds, $missingIdsFromTCRA);
-            }
-            // ────────────────────────────────────────────────
-
-            // Debug log – very useful right now
-            Log::debug('TCRA loadSnapshot - parsed reconciliation', [
-                'date'              => $date,
-                'verification_id'   => $verification->Id ?? null,
-                'submitted_on'      => $verification->SubmittedOn ?? null,
-                'raw_response_keys' => array_keys($response ?? []),
-                'missing_count'     => count($missingIdsFromTCRA),
-                'missing_ids_sample'=> $missingIdsFromTCRA ? array_slice($missingIdsFromTCRA, 0, 3) : [],
-                'verified_count'    => count($verifiedIds),
-                'all_sent_count'    => $allShipments->count(),
+    {
+        try {
+            $validated = $request->validate([
+                'date'   => 'required|date',
+                'office' => 'required|string|max:5'
             ]);
-        }
 
-        // Build response items
-        $verified = [];
-        $missing  = [];
+            $date   = $validated['date'];
+            $office = $validated['office'];
 
-        foreach ($allShipments as $shipment) {
-            $item = [
-                'id'              => $shipment->Id,
-                'message_id'      => $shipment->SentMessageID,
-                'tracking_number' => $shipment->UPSTrackingNo,
-                'submitted_on'    => Carbon::parse($shipment->SendOn)->format('Y-m-d H:i:s'),
-                'tcra_receipt'    => $shipment->ResponseTrxID
-            ];
+            // Get ALL successful/processed shipments for this date
+            // Changed from Status = 'Success' to include 'Sent' status
+            $allShipments = DB::connection('sqlsrv')
+                ->table('TCRA_FITExpressShipmentInfo')
+                ->select([
+                    'Id',
+                    'UPSTrackingNo',
+                    'SentMessageID',
+                    'SendOn',
+                    'ResponseTrxID',
+                    'Status'
+                ])
+                ->whereDate('SendOn', $date)
+                ->whereIn('Status', ['Sent', 'Success'])  // FIXED: Include both statuses
+                ->orderBy('SendOn', 'asc')
+                ->get();
 
-            if (in_array($shipment->SentMessageID, $verifiedIds)) {
-                $verified[] = $item;
-            } else {
-                $missing[] = $item;
+            // Get latest verification record
+            $verification = DB::connection('sqlsrv')
+                ->table('TCRA_FITExpressVerification')
+                ->whereDate('MessageDate', $date)
+                ->orderBy('SubmittedOn', 'desc')
+                ->first();
+
+            $verifiedIds = [];
+            $missingIdsFromTCRA = [];
+
+            if ($verification && $verification->ResponseJsonFile) {
+                $response = json_decode($verification->ResponseJsonFile, true);
+
+                // FIXED: Handle correct nested structure
+                $missingList = [];
+
+                if (isset($response['txnInfo']['missingMsgIds'])) {
+                    $missingList = $response['txnInfo']['missingMsgIds'];
+                } elseif (isset($response['missingMsgIds'])) {
+                    $missingList = $response['missingMsgIds'];
+                }
+
+                if (!empty($missingList) && is_array($missingList)) {
+                    $missingIdsFromTCRA = collect($missingList)
+                        ->pluck('msgId')
+                        ->filter(fn($id) => !empty($id))
+                        ->map(fn($id) => trim($id))
+                        ->values()
+                        ->toArray();
+                }
+
+                // Debug log
+                Log::debug('TCRA loadSnapshot - parsed reconciliation', [
+                    'date'              => $date,
+                    'verification_id'   => $verification->Id ?? null,
+                    'submitted_on'      => $verification->SubmittedOn ?? null,
+                    'raw_response_keys' => array_keys($response ?? []),
+                    'missing_count'     => count($missingIdsFromTCRA),
+                    'missing_ids_sample' => $missingIdsFromTCRA ? array_slice($missingIdsFromTCRA, 0, 5) : [],
+                    'verified_count'    => count($verifiedIds),
+                    'all_sent_count'    => $allShipments->count(),
+                ]);
             }
+
+            // Build verified vs missing lists
+            $verified = [];
+            $missing  = [];
+
+            foreach ($allShipments as $shipment) {
+                $item = [
+                    'id'              => $shipment->Id,
+                    'message_id'      => $shipment->SentMessageID,
+                    'tracking_number' => $shipment->UPSTrackingNo,
+                    'submitted_on'    => Carbon::parse($shipment->SendOn)->format('Y-m-d H:i:s'),
+                    'tcra_receipt'    => $shipment->ResponseTrxID ?? null,
+                    'status'          => $shipment->Status  // Added status for debugging
+                ];
+
+                if (in_array($shipment->SentMessageID, $missingIdsFromTCRA)) {
+                    $missing[] = $item;
+                } else {
+                    $verified[] = $item;
+                }
+            }
+
+            return response()->json([
+                'success'       => true,
+                'total'         => $allShipments->count(),
+                'verified'      => $verified,
+                'missing'       => $missing,
+                'verified_count' => count($verified),
+                'missing_count' => count($missing),
+                'last_snapshot' => $verification
+                    ? Carbon::parse($verification->SubmittedOn)->format('Y-m-d H:i:s')
+                    : null,
+                'debug_info'    => [  // Added debug info
+                    'date_queried'    => $date,
+                    'office'          => $office,
+                    'statuses_checked' => ['Sent', 'Success'],
+                    'verification_exists' => !is_null($verification)
+                ]
+            ]);
+        } catch (\Exception $e) {
+            Log::error('TCRA Load Snapshot Error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
         }
-
-        return response()->json([
-            'success'       => true,
-            'total'         => $allShipments->count(),
-            'verified'      => $verified,
-            'missing'       => $missing,
-            'last_snapshot' => $verification
-                ? Carbon::parse($verification->SubmittedOn)->format('Y-m-d H:i:s')
-                : null
-        ]);
-
-    } catch (\Exception $e) {
-        Log::error('TCRA Load Snapshot Error', [
-            'error' => $e->getMessage(),
-            'trace' => $e->getTraceAsString()
-        ]);
-
-        return response()->json([
-            'success' => false,
-            'message' => $e->getMessage()
-        ], 500);
     }
-}
 
     public function submitSnapshot(Request $request)
     {
@@ -525,7 +286,6 @@ class TcraController extends Controller
                 'tcra_txn_id' => $result['tcra_response']['msgResponse']['txnId'] ?? null,
                 'response_code' => $result['tcra_response']['msgResponse']['code'] ?? null
             ]);
-
         } catch (\Exception $e) {
             Log::error('TCRA Submit Snapshot Error', [
                 'error' => $e->getMessage(),
@@ -568,7 +328,6 @@ class TcraController extends Controller
                 'failed_count' => $failedCount,
                 'errors' => $errors
             ]);
-
         } catch (\Exception $e) {
             Log::error('TCRA Resubmit Missing Error', [
                 'error' => $e->getMessage(),
@@ -608,20 +367,20 @@ class TcraController extends Controller
 
             // Apply search filter
             if (!empty($search)) {
-                $baseQuery->where(function($q) use ($search) {
+                $baseQuery->where(function ($q) use ($search) {
                     $q->where('UPSShipmentNo', 'LIKE', "%{$search}%")
-                      ->orWhere('UPSTrackingNo', 'LIKE', "%{$search}%")
-                      ->orWhere('FromName', 'LIKE', "%{$search}%")
-                      ->orWhere('ToName', 'LIKE', "%{$search}%");
+                        ->orWhere('UPSTrackingNo', 'LIKE', "%{$search}%")
+                        ->orWhere('FromName', 'LIKE', "%{$search}%")
+                        ->orWhere('ToName', 'LIKE', "%{$search}%");
                 });
             }
 
             $total = (clone $baseQuery)->count();
 
-            $pending = (clone $baseQuery)->where(function($q) {
+            $pending = (clone $baseQuery)->where(function ($q) {
                 $q->whereNull('Status')
-                  ->orWhere('Status', '=', '')
-                  ->orWhereNotIn('Status', ['Success', 'Failed']);
+                    ->orWhere('Status', '=', '')
+                    ->orWhereNotIn('Status', ['Success', 'Failed']);
             })->count();
 
             $submitted = (clone $baseQuery)->where('Status', 'Success')->count();
@@ -638,7 +397,6 @@ class TcraController extends Controller
                 'imports' => $imports,
                 'exports' => $exports,
             ];
-
         } catch (\Exception $e) {
             Log::error('TCRA Statistics Error', ['error' => $e->getMessage()]);
             return [
@@ -650,5 +408,147 @@ class TcraController extends Controller
                 'exports' => 0,
             ];
         }
+    }
+
+    public function datatables(Request $request)
+    {
+        $query = DB::connection('sqlsrv')
+            ->table('TCRA_FITExpressShipmentInfo')
+            ->select([
+                'Id',
+                'FITExpressShipmentInfo',
+                'ServiceType',
+                'UPSShipmentNo',
+                'UPSTrackingNo',
+                'FromName',
+                'ToName',
+                'FromCountry',
+                'ToCountry',
+                'TotalPackages',
+                'TotalChgWeight',
+                'Milestone',
+                'Status',
+                'SendOn',
+            ])
+            ->where('IsDeleted', 0);
+
+        // Global search — across all statuses
+        if ($request->filled('search.value')) {
+            $search = $request->input('search.value');
+            $query->where(function ($q) use ($search) {
+                $q->where('UPSShipmentNo', 'LIKE', "%{$search}%")
+                    ->orWhere('UPSTrackingNo', 'LIKE', "%{$search}%")
+                    ->orWhere('FromName',      'LIKE', "%{$search}%")
+                    ->orWhere('ToName',        'LIKE', "%{$search}%");
+            });
+        }
+
+        // Status filter — ignored when a search term is present
+        $search = $request->input('search.value', '');
+        $status = $request->input('status_filter', 'Pending');
+
+        if (empty($search) && $status !== 'all') {
+            if ($status === 'Pending') {
+                $query->where(function ($q) {
+                    $q->whereNull('Status')
+                        ->orWhere('Status', '=', '')
+                        ->orWhereNotIn('Status', ['Success', 'Failed']);
+                });
+            } else {
+                $query->where('Status', $status);
+            }
+        }
+
+        // Shipment type filter
+        $shipmentType = $request->input('shipment_type_filter', 'all');
+        if ($shipmentType !== 'all') {
+            $query->where('ServiceType', $shipmentType);
+        }
+
+        // Date filters
+        $dateFrom = $request->input('date_from_filter');
+        $dateTo   = $request->input('date_to_filter');
+        if ($dateFrom && $dateTo) {
+            $query->whereBetween('CreatedOn', [$dateFrom . ' 00:00:00', $dateTo . ' 23:59:59']);
+        } elseif ($dateFrom) {
+            $query->where('CreatedOn', '>=', $dateFrom . ' 00:00:00');
+        } elseif ($dateTo) {
+            $query->where('CreatedOn', '<=', $dateTo . ' 23:59:59');
+        }
+
+        $totalFiltered = $query->count();
+        $total         = DB::connection('sqlsrv')
+            ->table('TCRA_FITExpressShipmentInfo')
+            ->where('IsDeleted', 0)
+            ->count();
+
+        // Ordering
+        $start  = $request->input('start', 0);
+        $length = $request->input('length', 10);
+
+        $rows = $query->orderBy('CreatedOn', 'desc')
+            ->skip($start)
+            ->take($length)
+            ->get();
+
+        $data = $rows->map(function ($shipment) {
+            $dbStatus    = trim($shipment->Status ?? '');
+            $tcraStatus  = in_array($dbStatus, ['Success', 'Failed']) ? $dbStatus : 'Pending';
+            $milestone   = $shipment->Milestone ?? '-';
+            $submittedOn = $shipment->SendOn
+                ? \Carbon\Carbon::parse($shipment->SendOn)->format('Y-m-d H:i:s')
+                : '-';
+
+            // Status badge
+            $statusBadge = match ($tcraStatus) {
+                'Success' => '<span class="badge badge-success"><i class="mdi mdi-check-circle"></i> Success</span>',
+                'Failed'  => '<span class="badge badge-danger"><i class="mdi mdi-close-circle"></i> Failed</span>',
+                default   => '<span class="badge badge-warning"><i class="mdi mdi-clock-outline"></i> Pending</span>',
+            };
+
+            // Type badge
+            $typeBadge = $shipment->ServiceType === 'Import'
+                ? '<span class="badge badge-danger"><i class="mdi mdi-arrow-down-bold"></i> Import</span>'
+                : '<span class="badge badge-success"><i class="mdi mdi-arrow-up-bold"></i> Export</span>';
+
+            // Actions
+            $actions = '<div class="btn-group">';
+            if (in_array($tcraStatus, ['Pending', 'Failed'])) {
+                $actions .= '<button class="btn btn-sm btn-primary submit-btn"
+                data-id="' . $shipment->Id . '"
+                data-awb="' . $shipment->UPSShipmentNo . '" title="Submit to TCRA">
+                <i class="mdi mdi-send"></i>
+            </button>';
+            }
+            $actions .= '<button class="btn btn-sm btn-info view-json-btn" data-id="' . $shipment->Id . '" title="View JSON">
+            <i class="mdi mdi-code-json"></i>
+        </button>';
+            $actions .= '<button class="btn btn-sm btn-success view-response-btn" data-id="' . $shipment->Id . '" title="View Response">
+            <i class="mdi mdi-eye"></i>
+        </button>';
+            $actions .= '</div>';
+
+            return [
+                'awb'        => '<span class="awb-main">' . ($shipment->UPSShipmentNo ?? '-') . '</span>'
+                    . ($shipment->UPSTrackingNo ? '<br><small class="text-muted">' . $shipment->UPSTrackingNo . '</small>' : ''),
+                'shipper'    => $shipment->FromName ?? '-',
+                'consignee'  => $shipment->ToName ?? '-',
+                'type'       => $typeBadge,
+                'origin'     => $shipment->FromCountry ?? '-',
+                'destination' => $shipment->ToCountry ?? '-',
+                'weight'     => '<strong>' . number_format($shipment->TotalChgWeight ?? 0, 2) . '</strong> kg<br><small>' . ($shipment->TotalPackages ?? 0) . ' pcs</small>',
+                'milestone'  => $milestone !== '-' ? '<span class="badge badge-info">' . $milestone . '</span>' : '<span class="text-muted">-</span>',
+                'status'     => $statusBadge,
+                'submitted'  => $submittedOn,
+                'actions'    => $actions,
+            ];
+        });
+
+        return response()->json([
+            'draw'            => intval($request->input('draw')),
+            'recordsTotal'    => $total,
+            'recordsFiltered' => $totalFiltered,
+            'data'            => $data,
+        ]);
     }
 }

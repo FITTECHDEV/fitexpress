@@ -116,10 +116,13 @@
             </div>
             <div class="col-md-2">
                 <select class="form-control" id="statusFilter">
-                    <option value="all">All Statuses</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Failed">Failed</option>
-                    <option value="Success">Success</option>
+                    <option value="all" {{ ($statusFilter ?? 'Pending') === 'all' ? 'selected' : '' }}>All Statuses
+                    </option>
+                    <option value="Pending" {{ ($statusFilter ?? 'Pending') === 'Pending' ? 'selected' : '' }}>Pending
+                    </option>
+                    <option value="Failed" {{ ($statusFilter ?? 'Pending') === 'Failed' ? 'selected' : '' }}>Failed</option>
+                    <option value="Success" {{ ($statusFilter ?? 'Pending') === 'Success' ? 'selected' : '' }}>Success
+                    </option>
                 </select>
             </div>
             <div class="col-md-3">
@@ -147,88 +150,21 @@
                                 <th>Origin</th>
                                 <th>Destination</th>
                                 <th>Weight/Pcs</th>
+                                <th>Milestone</th>
                                 <th>TCRA Status</th>
                                 <th>Submitted</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($shipments as $shipment)
-                                <tr>
-                                    <td>
-                                        <span class="awb-main">{{ $shipment->MasterAirwayBill }}</span>
-                                        @if ($shipment->HouseAirwayBill && $shipment->HouseAirwayBill !== '-')
-                                            <br><small class="text-muted">{{ $shipment->HouseAirwayBill }}</small>
-                                        @endif
-                                    </td>
-                                    <td>{{ $shipment->Shipper }}</td>
-                                    <td>{{ $shipment->Consignee }}</td>
-                                    <td>
-                                        @if ($shipment->ShipmentType === 'Import')
-                                            <span class="badge badge-danger"><i class="mdi mdi-arrow-down-bold"></i>
-                                                Import</span>
-                                        @else
-                                            <span class="badge badge-success"><i class="mdi mdi-arrow-up-bold"></i>
-                                                Export</span>
-                                        @endif
-                                    </td>
-                                    <td>{{ $shipment->Origin }}</td>
-                                    <td>{{ $shipment->Destination }}</td>
-                                    <td>
-                                        <strong>{{ number_format($shipment->Weight ?? 0, 2) }}</strong> kg
-                                        <br><small>{{ $shipment->Pieces ?? 0 }} pcs</small>
-                                    </td>
-                                    <td>
-                                        @if ($shipment->TCRAStatus === 'Pending')
-                                            <span class="badge badge-warning"><i class="mdi mdi-clock-outline"></i>
-                                                Pending</span>
-                                        @elseif($shipment->TCRAStatus === 'Success')
-                                            <span class="badge badge-success"><i class="mdi mdi-check-circle"></i>
-                                                Success</span>
-                                        @elseif($shipment->TCRAStatus === 'Failed')
-                                            <span class="badge badge-danger"><i class="mdi mdi-close-circle"></i>
-                                                Failed</span>
-                                        @else
-                                            <span class="badge badge-secondary">Unknown</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if ($shipment->TCRASubmittedOn)
-                                            {{ \Carbon\Carbon::parse($shipment->TCRASubmittedOn)->format('Y-m-d') }}
-                                            <br><small>{{ \Carbon\Carbon::parse($shipment->TCRASubmittedOn)->format('H:i:s') }}</small>
-                                        @else
-                                            -
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="btn-group">
-                                            @if ($shipment->TCRAStatus === 'Pending' || $shipment->TCRAStatus === 'Failed')
-                                                <button class="btn btn-sm btn-primary submit-btn"
-                                                    data-id="{{ $shipment->Id }}"
-                                                    data-awb="{{ $shipment->MasterAirwayBill }}" title="Submit to TCRA">
-                                                    <i class="mdi mdi-send"></i>
-                                                </button>
-                                            @endif
-                                            <button class="btn btn-sm btn-info view-json-btn"
-                                                data-id="{{ $shipment->Id }}" title="View JSON">
-                                                <i class="mdi mdi-code-json"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-success view-response-btn"
-                                                data-id="{{ $shipment->Id }}" title="View Response">
-                                                <i class="mdi mdi-eye"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
                         </tbody>
                     </table>
                 </div>
 
                 <!-- Pagination -->
-                <div class="mt-3">
+                {{-- <div class="mt-3">
                     {{ $shipments->links() }}
-                </div>
+                </div> --}}
             </div>
         </div>
     </div>
@@ -484,12 +420,7 @@
 @section('scripts')
     <script>
         $(document).ready(function() {
-            // Stat card click filtering
-            $('.order-card').click(function() {
-                const status = $(this).data('status');
-                $('#statusFilter').val(status);
-                applyFilters();
-            });
+
 
             // Submit button
             $(document).on('click', '.submit-btn', function() {
@@ -613,38 +544,123 @@
                 });
             });
 
-            // Apply filters function
-            function applyFilters() {
-                const shipmentType = $('#shipmentTypeFilter').val();
-                const status = $('#statusFilter').val();
-                const search = $('#searchBox').val();
-                const dateFrom = $('#dateFrom').val();
-                const dateTo = $('#dateTo').val();
-
-                let url = '{{ route('tcra.index') }}?';
-                if (shipmentType !== 'all') url += 'shipment_type=' + shipmentType + '&';
-                if (status !== 'all') url += 'status=' + status + '&';
-                if (search) url += 'search=' + search + '&';
-                if (dateFrom) url += 'date_from=' + dateFrom + '&';
-                if (dateTo) url += 'date_to=' + dateTo;
-
-                window.location.href = url;
-            }
-
-            // Filter change listeners
-            $('#shipmentTypeFilter, #statusFilter').change(function() {
-                applyFilters();
-            });
-
-            $('#searchBox').on('keypress', function(e) {
-                if (e.which === 13) {
-                    applyFilters();
+            // Initialize DataTables
+            var table = $('#tcraTable').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: '{{ route('tcra.datatables') }}',
+                    type: 'GET',
+                    data: function(d) {
+                        d.status_filter = $('#statusFilter').val();
+                        d.shipment_type_filter = $('#shipmentTypeFilter').val();
+                        d.date_from_filter = $('#dateFrom').val();
+                        d.date_to_filter = $('#dateTo').val();
+                    },
+                    error: function(xhr, error, thrown) {
+                        console.log('Status:', xhr.status);
+                        console.log('Response:', xhr.responseText);
+                    }
+                },
+                columns: [{
+                        data: 'awb',
+                        name: 'UPSShipmentNo'
+                    },
+                    {
+                        data: 'shipper',
+                        name: 'FromName'
+                    },
+                    {
+                        data: 'consignee',
+                        name: 'ToName'
+                    },
+                    {
+                        data: 'type',
+                        name: 'ServiceType',
+                        orderable: false
+                    },
+                    {
+                        data: 'origin',
+                        name: 'FromCountry'
+                    },
+                    {
+                        data: 'destination',
+                        name: 'ToCountry'
+                    },
+                    {
+                        data: 'weight',
+                        name: 'TotalChgWeight',
+                        orderable: false
+                    },
+                    {
+                        data: 'milestone',
+                        name: 'Milestone',
+                        orderable: false
+                    },
+                    {
+                        data: 'status',
+                        name: 'Status',
+                        orderable: false
+                    },
+                    {
+                        data: 'submitted',
+                        name: 'SendOn'
+                    },
+                    // {
+                    //     data: 'actions',
+                    //     name: 'actions',
+                    //     orderable: false,
+                    //     searchable: false
+                    // },
+                    {
+                        data: 'actions',
+                        name: 'actions',
+                        orderable: false,
+                        searchable: false,
+                        width: '120px'
+                    },
+                ],
+                dom: 'lrtip', // removes default DataTables search box since we have our own
+                pageLength: 10,
+                order: [
+                    [9, 'desc']
+                ],
+                language: {
+                    processing: '<i class="mdi mdi-loading mdi-spin"></i> Loading...',
+                    emptyTable: 'No shipments found',
+                    zeroRecords: 'No matching shipments found',
                 }
             });
 
-            $('#dateFrom, #dateTo').change(function() {
-                applyFilters();
+            // Stat card click filtering
+            $('.order-card').click(function() {
+                const status = $(this).data('status');
+                $('#statusFilter').val(status);
+                table.draw();
             });
+
+            // Filter change listeners
+            $('#shipmentTypeFilter, #statusFilter').change(function() {
+                table.draw();
+            });
+
+            $('#dateFrom, #dateTo').change(function() {
+                table.draw();
+            });
+
+            // Search with debounce — global, no page reload
+            let searchTimer;
+            $('#searchBox').on('input', function() {
+                clearTimeout(searchTimer);
+                var val = $(this).val();
+                searchTimer = setTimeout(function() {
+                    table.search(val).draw();
+                }, 600);
+            });
+
+
+
+
             // Snapshot functionality
             $('#snapshotBtn').click(function() {
                 $('#snapshotModal').modal('show');
