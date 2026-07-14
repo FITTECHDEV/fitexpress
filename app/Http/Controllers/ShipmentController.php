@@ -177,6 +177,7 @@ class ShipmentController extends Controller
             'user' => $user
         ]);
     }
+    
     public function getProvinceState()
     {
         if (\request()->ajax()) {
@@ -853,47 +854,7 @@ class ShipmentController extends Controller
         return redirect()->route('shipment.index');
     }
 
-    // private function callTcraStatusUpdate(string $shipmentId, string $submittedBy): void
-    // {
-    //     try {
-    //         $inputJson = json_encode([
-    //             'FITExpressID'   => $shipmentId,
-    //             'ActivityStatus' => 'Submitted',
-    //             'SubmittedBy'    => $submittedBy,
-    //             'ReasonID'       => null,
-    //             'ReasonRemark'   => null,
-    //         ]);
 
-    //         $result = DB::connection('sqlsrv')->select("
-    //         SET NOCOUNT ON;
-    //         DECLARE @OutputJson VARCHAR(2000);
-    //         EXEC dbo.sp_FITExpress_Statusupdate
-    //             @InputJson  = ?,
-    //             @OutputJson = @OutputJson OUTPUT;
-    //         SELECT @OutputJson AS OutputJson;
-    //     ", [$inputJson]);
-
-    //         $output = json_decode($result[0]->OutputJson ?? 'null', true);
-
-    //         Log::info('sp_FITExpress_Statusupdate - Result', [
-    //             'shipment_id' => $shipmentId,
-    //             'status'      => $output['Status'] ?? 'Unknown',
-    //             'remarks'     => $output['Remarks'] ?? [],
-    //         ]);
-
-    //         if (($output['Status'] ?? '') === 'Failed') {
-    //             Log::warning('sp_FITExpress_Statusupdate - Returned Failed', [
-    //                 'shipment_id' => $shipmentId,
-    //                 'remarks'     => $output['Remarks'] ?? [],
-    //             ]);
-    //         }
-    //     } catch (Exception $e) {
-    //         Log::error('sp_FITExpress_Statusupdate - Exception', [
-    //             'shipment_id' => $shipmentId,
-    //             'error'       => $e->getMessage(),
-    //         ]);
-    //     }
-    // }
 
     private function callTcraStatusUpdate(string $shipmentId, string $submittedBy): void
     {

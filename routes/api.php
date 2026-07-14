@@ -9,6 +9,7 @@ use App\Http\Controllers\SCMController;
 use App\Http\Controllers\TrackingDataController;
 use App\Http\Controllers\DukqaDocumentController;
 use App\Http\Controllers\DukqaAuthController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -117,3 +118,4 @@ Route::get('/test', function () {
         'php_version' => phpversion()
     ]);
 });
+ // Important for Twilio

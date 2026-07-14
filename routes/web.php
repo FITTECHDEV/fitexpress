@@ -58,6 +58,8 @@ use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Yajra\DataTables\Facades\DataTables;
+use App\Http\Controllers\WhatsAppWebhookController;
+use App\Http\Controllers\WhatsAppATWebhookController;
 
 
 
@@ -2601,3 +2603,7 @@ Route::prefix('v1')->group(function () {
 
     Route::post('/GetList', [DukqaDocumentController::class, 'getDocumentList']);
 });
+
+Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])
+     ->withoutMiddleware(['csrf']);
+Route::post('/webhook/at-whatsapp', [WhatsAppATWebhookController::class, 'handle']);

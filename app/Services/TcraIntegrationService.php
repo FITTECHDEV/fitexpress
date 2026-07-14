@@ -347,11 +347,74 @@ class TcraIntegrationService
         }
     }
 
+// public function submitByTcraId(string $tcraRowId): void
+// {
+//     $shipment = DB::connection('sqlsrv')
+//         ->table('TCRA_FITExpressShipmentInfo')
+//         ->select(['Id', 'FITExpressShipmentInfo', 'FileSubmissionJson', 'Milestone', 'Status'])
+//         ->where('Id', $tcraRowId)
+//         ->first();
+
+//     if (!$shipment) {
+//         Log::warning('TCRA submitByTcraId: No TCRA record found', [
+//             'tcra_row_id' => $tcraRowId,
+//         ]);
+//         return;
+//     }
+
+//     $payload = json_decode($shipment->FileSubmissionJson, true);
+
+//     if (json_last_error() !== JSON_ERROR_NONE || empty($payload)) {
+//         Log::warning('TCRA submitByTcraId: Invalid FileSubmissionJson', [
+//             'tcra_row_id' => $tcraRowId,
+//         ]);
+//         return;
+//     }
+
+//     $messageId        = $payload['eventsList'][0]['msgInfo']['msgId'] ?? 'unknown';
+//     $currentMilestone = $shipment->Milestone ?? 'Unknown';
+
+//     Log::info('TCRA submitByTcraId: Attempting push', [
+//         'tcra_row_id' => $tcraRowId,
+//         'milestone'   => $currentMilestone,
+//         'message_id'  => $messageId,
+//     ]);
+
+//     try {
+//         $tcraResponse = $this->sendToTcraApiWithRetry($payload, $messageId);
+
+//         $this->saveTcraResponseToShipment($tcraRowId, $messageId, $tcraResponse);
+
+//         DB::connection('sqlsrv')
+//             ->table('TCRA_FITExpressShipmentInfo')
+//             ->where('Id', $tcraRowId)
+//             ->update(['Status' => 'Success']);
+
+//         Log::info('TCRA submitByTcraId: SUCCESS', [
+//             'tcra_row_id' => $tcraRowId,
+//             'milestone'   => $currentMilestone,
+//             'message_id'  => $messageId,
+//             'txn_id'      => $tcraResponse['msgResponse']['txnId'] ?? null,
+//         ]);
+
+//     } catch (\Exception $e) {
+//         $this->saveTcraFailureToShipment($tcraRowId, $e->getMessage());
+
+//         Log::error('TCRA submitByTcraId: FAILED', [
+//             'tcra_row_id' => $tcraRowId,
+//             'milestone'   => $currentMilestone,
+//             'error'       => $e->getMessage(),
+//         ]);
+
+//         throw $e;
+//     }
+// }
+
 public function submitByTcraId(string $tcraRowId): void
 {
     $shipment = DB::connection('sqlsrv')
         ->table('TCRA_FITExpressShipmentInfo')
-        ->select(['Id', 'FITExpressShipmentInfo', 'FileSubmissionJson', 'Milestone', 'Status'])
+        ->select(['Id', 'FITExpressShipmentInfo', 'Milestone', 'Status'])
         ->where('Id', $tcraRowId)
         ->first();
 
@@ -362,17 +425,56 @@ public function submitByTcraId(string $tcraRowId): void
         return;
     }
 
+    $shipmentGuid     = $shipment->FITExpressShipmentInfo;
+    $currentMilestone = $shipment->Milestone ?? 'Unknown';
+
+    Log::info('TCRA submitByTcraId: Building JSON via SP', [
+        'tcra_row_id' => $tcraRowId,
+        'shipment_id' => $shipmentGuid,
+        'milestone'   => $currentMilestone,
+    ]);
+
+    // Call the SP — it builds and saves FileSubmissionJson, returns @Status/@Remark
+    $spResult = DB::connection('sqlsrv')->selectOne("
+        SET NOCOUNT ON;
+        DECLARE @Status varchar(20), @Remark varchar(200);
+        EXEC sp_TCRAJson
+            @ShipmentID    = :shipment_id,
+            @Activitystatus = :activity_status,
+            @Status        = @Status OUTPUT,
+            @Remark        = @Remark OUTPUT;
+        SELECT @Status AS [Status], @Remark AS [Remark];
+    ", [
+        'shipment_id'     => $shipmentGuid,
+        'activity_status' => $currentMilestone,
+    ]);
+
+    if (!$spResult || $spResult->Status !== 'Success') {
+        $remark = $spResult->Remark ?? 'No response from SP';
+        Log::error('TCRA submitByTcraId: SP returned failure', [
+            'tcra_row_id' => $tcraRowId,
+            'remark'      => $remark,
+        ]);
+        throw new \RuntimeException("sp_TCRAJson failed: {$remark}");
+    }
+
+    // Re-fetch the row now that the SP has written FileSubmissionJson
+    $shipment = DB::connection('sqlsrv')
+        ->table('TCRA_FITExpressShipmentInfo')
+        ->select(['Id', 'FileSubmissionJson'])
+        ->where('Id', $tcraRowId)
+        ->first();
+
     $payload = json_decode($shipment->FileSubmissionJson, true);
 
     if (json_last_error() !== JSON_ERROR_NONE || empty($payload)) {
-        Log::warning('TCRA submitByTcraId: Invalid FileSubmissionJson', [
+        Log::warning('TCRA submitByTcraId: Invalid FileSubmissionJson after SP run', [
             'tcra_row_id' => $tcraRowId,
         ]);
-        return;
+        throw new \RuntimeException('FileSubmissionJson is empty or invalid after SP execution');
     }
 
-    $messageId        = $payload['eventsList'][0]['msgInfo']['msgId'] ?? 'unknown';
-    $currentMilestone = $shipment->Milestone ?? 'Unknown';
+    $messageId = $payload['eventsList'][0]['msgInfo']['msgId'] ?? 'unknown';
 
     Log::info('TCRA submitByTcraId: Attempting push', [
         'tcra_row_id' => $tcraRowId,
@@ -409,6 +511,5 @@ public function submitByTcraId(string $tcraRowId): void
         throw $e;
     }
 }
-
 
 }

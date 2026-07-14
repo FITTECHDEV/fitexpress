@@ -41,9 +41,9 @@ return [
         //     'retry_after' => 90,
         //     'after_commit' => false,
         // ],
-         'database' => [
+        'database' => [
             'driver' => 'database',
-            'table' => 'API_Integration_Tracker',
+            'table' => 'API_Integration_Tracker - NR',
             'queue' => 'default',
             'retry_after' => 90,
             'after_commit' => false,

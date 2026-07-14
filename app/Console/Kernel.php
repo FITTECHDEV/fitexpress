@@ -56,9 +56,9 @@ class Kernel extends ConsoleKernel
         // $schedule->command('dukqa:cleanup-staging')
         //     ->dailyAt('03:00');
 
-        $schedule->command('tcra:push-pending')
-            ->everyFiveMinutes()
-            ->withoutOverlapping();
+        // $schedule->command('tcra:push-pending')
+        //     ->everyFiveMinutes()
+        //     ->withoutOverlapping();
 
         // $schedule->command('scheduler:test')->everyMinute();
         // $schedule->command('inspire')->hourly();
