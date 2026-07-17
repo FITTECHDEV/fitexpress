@@ -2607,3 +2607,4 @@ Route::prefix('v1')->group(function () {
 Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])
      ->withoutMiddleware(['csrf']);
 Route::post('/webhook/at-whatsapp', [WhatsAppATWebhookController::class, 'handle']);
+Route::post('/whatsapp/webhook/status', [WhatsAppWebhookController::class, 'statusCallback']);

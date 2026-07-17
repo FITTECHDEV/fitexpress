@@ -22,6 +22,7 @@ class VerifyCsrfToken extends Middleware
         'v1/GetQuote',
         'v1/CorrespondenceIn',
         'whatsapp/webhook',
+        'whatsapp/webhook/status',
     ];
 
     public function handle($request, Closure $next)

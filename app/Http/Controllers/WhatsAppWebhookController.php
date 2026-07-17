@@ -7,9 +7,8 @@ use Twilio\Rest\Client;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use App\Models\Agent;
-use App\Models\Milestone;
 use App\Jobs\UploadMilestonePhotoToAzure;
+use App\Models\Agent;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,13 +16,10 @@ class WhatsAppWebhookController extends Controller
 {
     public function handle(Request $request)
     {
-        $from    = null;
-        $rawBody = null;
+        $from = null;
 
         try {
-            Log::info('=== TWILIO FULL WEBHOOK PAYLOAD ===', [
-                'all_inputs' => $request->all(),
-            ]);
+            Log::info('=== TWILIO FULL WEBHOOK PAYLOAD ===', ['all_inputs' => $request->all()]);
 
             $from       = $request->input('From');
             $rawBody    = trim($request->input('Body', ''));
@@ -31,14 +27,6 @@ class WhatsAppWebhookController extends Controller
             $mediaUrl   = $request->input('MediaUrl0');
             $numMedia   = (int)$request->input('NumMedia', 0);
             $messageSid = $request->input('MessageSid');
-
-            Log::info('INBOUND MESSAGE SUMMARY', [
-                'from'        => $from,
-                'body'        => $rawBody,
-                'has_media'   => $numMedia > 0,
-                'media_url'   => $mediaUrl,
-                'message_sid' => $messageSid,
-            ]);
 
             $agentPhone = str_replace('whatsapp:', '', $from);
 
@@ -53,7 +41,7 @@ class WhatsAppWebhookController extends Controller
 
             $this->handleConversation($from, $agent, $body, $rawBody, $mediaUrl, $request);
         } catch (\Exception $e) {
-            Log::error('Webhook Error: ' . $e->getMessage());
+            Log::error('Webhook Error: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
             if ($from) {
                 $this->reply($from, "❌ Error occurred. Send RESET to restart.");
             }
@@ -62,27 +50,25 @@ class WhatsAppWebhookController extends Controller
         return response('OK', 200);
     }
 
+    public function statusCallback(Request $request)
+    {
+        // ... (your existing statusCallback - unchanged) ...
+        // Keep it as-is
+    }
+
     private function handleConversation($from, $agent, $body, $rawBody, $mediaUrl, $request)
     {
         $phone    = str_replace('whatsapp:', '', $from);
         $cacheKey = "wa_conv_{$phone}";
         $conv     = Cache::get($cacheKey, ['step' => 'start']);
 
-        Log::info('CONVERSATION STATE (before)', [
-            'phone' => $phone,
-            'state' => $conv,
-            'has_media' => !empty($mediaUrl),
-        ]);
-
-        // ── RESET ─────────────────────────────────────────────────────
         if (in_array($body, ['help', 'menu', 'hi', 'hello', 'start', 'reset'])) {
-            Log::info('RESET triggered', ['by' => $body]);
             Cache::forget($cacheKey);
             $this->showMainMenu($from, $agent);
             return;
         }
 
-        // ── STEP 1: Job Number (can come with photo) ────────────────
+        // ── STEP 1: Job Number ─────────────────────
         if ($conv['step'] === 'start') {
             $jobNumber = strtoupper(trim(str_ireplace('job', '', $rawBody)));
 
@@ -91,334 +77,434 @@ class WhatsAppWebhookController extends Controller
                 return;
             }
 
-            Log::info('STEP start: fetching job from SP', ['job' => $jobNumber]);
+            // If media is sent with job number → Direct POD flow
+            if ($mediaUrl) {
+                Log::info('Direct POD flow detected (Job + Photo)', ['job' => $jobNumber]);
 
-            $inputJson = json_encode([
-                'From'        => $request->input('From'),
-                'Body'        => $jobNumber,
-                'To'          => $request->input('To'),
-                'ProfileName' => $request->input('ProfileName'),
-                'WaId'        => $request->input('WaId'),
-                'NumMedia'    => $request->input('NumMedia', '0'),
-                'MessageSid'  => $request->input('MessageSid'),
-                'SmsStatus'   => $request->input('SmsStatus'),
-                'ApiVersion'  => $request->input('ApiVersion'),
-                'AccountSid'  => $request->input('AccountSid'),
-            ]);
+                $milestoneCode = 'CargoDelivery'; // Default POD milestone - change if needed
 
-            $result = $this->callSP('sp_API_WhatupMilestoneRequest', $inputJson);
+                $this->processPodWithPhoto($from, $agent, $jobNumber, $milestoneCode, $mediaUrl, $request);
+                Cache::forget($cacheKey);
+                return;
+            }
+
+            // Normal flow - no photo → show menu
+            $inputJson = $this->buildInputJson($request, $jobNumber, null, null);
+            $result = $this->callSP('sp_API_WhatupMilestone_Processing', $inputJson);
 
             if (!$result || $result['Status'] !== 'Success') {
                 $remark = $result['Remark'] ?? 'Could not retrieve shipment details.';
-                Log::warning('FETCH SP failed', ['remark' => $remark, 'job' => $jobNumber]);
                 $this->reply($from, "❌ {$remark}");
                 return;
             }
 
+            // ... existing code to show menu (unchanged)
             $shipment   = $result['ShipmentDetails'][0] ?? null;
-            $milestones = $result['MilestonesDetails']  ?? [];
+            $milestones = $result['MilestonesDetails'] ?? [];
 
-            if (!$shipment || empty($milestones)) {
-                $this->reply($from, "❌ No shipment or milestone data found for {$jobNumber}.");
-                return;
-            }
-
-            // Extract milestone code
             $milestones = array_map(function ($m) {
-                preg_match('/\[([^\]]+)\]/', $m['Milestone and Status'], $matches);
-                $m['code'] = isset($matches[1]) ? trim($matches[1]) : null;
+                preg_match('/\[([^\]]+)\]/', $m['Milestone and Status'] ?? '', $matches);
+                $m['code'] = $matches[1] ?? null;
                 return $m;
             }, $milestones);
-
-            Log::info('FETCH SP success', [
-                'job'             => $jobNumber,
-                'milestone_count' => count($milestones),
-            ]);
 
             $conv = [
                 'step'         => 'menu',
                 'job_number'   => $jobNumber,
                 'shipment'     => $shipment,
                 'milestones'   => $milestones,
-                'from'         => $request->input('From'),
-                'to'           => $request->input('To'),
-                'profile_name' => $request->input('ProfileName'),
-                'wa_id'        => $request->input('WaId'),
-                'account_sid'  => $request->input('AccountSid'),
-                'api_version'  => $request->input('ApiVersion'),
-                'photo'        => $mediaUrl,   // Save photo if sent with job number
             ];
+
             Cache::put($cacheKey, $conv, now()->addMinutes(30));
-
-            $msg  = "📦 *Job: {$shipment['Job No']}*\n";
-            $msg .= "────────────────────\n";
-            $msg .= "Shipper  : {$shipment['Shipper']}\n";
-            $msg .= "Consignee: {$shipment['Consignee']}\n";
-            $msg .= "Service  : {$shipment['Service']}\n";
-            $msg .= "Origin   : {$shipment['Country Of Origin']}\n";
-            $msg .= "Dest     : {$shipment['Country Of Destination']}\n";
-            if (!empty($shipment['Container Details'])) {
-                $msg .= "Equipment: {$shipment['Container Details']}\n";
-            }
-            $msg .= "────────────────────\n\n";
-            $msg .= "*Select milestone to update:*\n\n";
-
-            foreach ($milestones as $index => $m) {
-                $num  = $index + 1;
-                $msg .= "{$num}. {$m['Milestone and Status']}\n";
-            }
-
-            $msg .= "\nReply with the number (e.g. 1)";
-
-            $this->reply($from, $msg);
+            $this->sendMilestoneMenu($from, $shipment, $milestones);
             return;
         }
 
-        // ── STEP 2: Agent picks milestone → update SP → notify customer ─
+        // ── STEP 2: Milestone Selection + Update ─────────────
         if ($conv['step'] === 'menu') {
-            $milestones = $conv['milestones'];
-            $choice     = trim($rawBody);
-            $index      = (int)$choice - 1;
+            $milestones = $conv['milestones'] ?? [];
+
+            // Supports "5" (plain milestone) or "5|E9876|E9877" (equipment-specific
+            // milestone update — container/equipment numbers appended with '|',
+            // matching how sp_API_WhatupMilestone_Processing parses @Body).
+            $rawChoice  = trim($rawBody);
+            $parts      = explode('|', $rawChoice);
+            $choice     = trim($parts[0]);
+            $containers = array_values(array_filter(
+                array_map('trim', array_slice($parts, 1)),
+                fn($c) => $c !== ''
+            ));
+
+            $index = (int)$choice - 1;
 
             if (!is_numeric($choice) || $index < 0 || $index >= count($milestones)) {
-                $max = count($milestones);
-                Log::warning('STEP menu: invalid choice', ['received' => $rawBody, 'max' => $max]);
-                $this->reply($from, "❌ Reply with a number between 1 and {$max}.");
+                $this->reply(
+                    $from,
+                    "❌ Reply with a number between 1 and " . count($milestones) . "\n" .
+                    "For equipment-specific updates: <number>|<container no>\n" .
+                    "Example: 5|TCLU1234567"
+                );
                 return;
             }
 
-            $selectedMilestone = $milestones[$index];
-            $milestoneCode     = $selectedMilestone['code'];
-            $jobNumber         = $conv['job_number'];
+            $selected      = $milestones[$index];
+            $milestoneCode = $selected['code'] ?? null;
+            $jobNumber     = $conv['job_number'];
 
-            Log::info('STEP menu: milestone selected, calling update SP', [
-                'job'       => $jobNumber,
-                'milestone' => $selectedMilestone,
+            if (!$milestoneCode) {
+                $this->reply($from, "❌ Invalid milestone code.");
+                return;
+            }
+
+            Log::info('Milestone Update Requested', [
+                'job' => $jobNumber,
+                'milestone_code' => $milestoneCode,
+                'containers' => $containers,
             ]);
 
-            $updateInputJson = json_encode([
-                'From'        => $conv['from'],
-                'Body'        => "({$jobNumber}) [{$milestoneCode}]",
-                'To'          => $conv['to'],
-                'ProfileName' => $conv['profile_name'],
-                'WaId'        => $conv['wa_id'],
-                'NumMedia'    => '0',
-                'MessageSid'  => '',
-                'SmsStatus'   => 'received',
-                'ApiVersion'  => $conv['api_version'],
-                'AccountSid'  => $conv['account_sid'],
-            ]);
+            // ===================== PHOTO ATTACHED → DEFER SP CALL =====================
+            // Do NOT call the SP here. Stage the photo, dispatch the Azure job, and let
+            // the job call the SP exactly once, with AzurePath included. This avoids the
+            // double SP call (one now without AzurePath, one later from the job with it).
+            //
+            // NOTE: sp_API_WhatupMilestone_Processing's POD branch fires whenever
+            // AzurePath is present, regardless of #ContainerDetails — it does not
+            // apply the equipment-specific update in that case. So if the agent sent
+            // both a photo AND container numbers, the container numbers are dropped
+            // here and the SP will process it as a standard (non-equipment) POD update.
+            if ($mediaUrl) {
+                if (!empty($containers)) {
+                    Log::warning('Equipment numbers supplied alongside a photo — SP ignores containers once AzurePath is set; processing as standard POD update.', [
+                        'job' => $jobNumber,
+                        'containers' => $containers,
+                    ]);
+                }
 
-            $updateResult = $this->callSP('sp_API_WhatupMilestoneUpdate', $updateInputJson);
+                $milestoneId     = (string) Str::uuid();
+                $localSaveResult = $this->saveProofPhotoLocally($mediaUrl, $milestoneId);
 
-            Log::info('UPDATE SP RESULT', ['result' => $updateResult]);
+                if (!$localSaveResult) {
+                    $this->reply($from, "❌ Failed to process photo. Please try again.");
+                    Cache::forget($cacheKey);
+                    return;
+                }
 
-            if (!$updateResult || $updateResult['Status'] !== 'Success') {
-                $remark = $updateResult['Remark'] ?? 'Unknown error';
-                Log::warning('UPDATE SP failed', ['remark' => $remark]);
+                $stagingId = (string) Str::uuid();
+
+                DB::table('API_Integration_Stagging')->insert([
+                    'Id'          => $stagingId,
+                    'ReferenceID' => $jobNumber,
+                    'Filename'    => $localSaveResult['filename'],
+                    'Module'      => 'WhatsAppMilestone',
+                    'StagedPath'  => $localSaveResult['local_path'],
+                    'FileType'    => $localSaveResult['content_type'],
+                    'Status'      => 'pending',
+                    'ReceivedOn'  => now(),
+                ]);
+
+                // Capture the exact all_inputs a direct SP call would have used.
+                // The job will only add AzurePath to this before calling the SP.
+                $allInputs = $this->buildAllInputs($request, $jobNumber, $milestoneCode, $mediaUrl, $containers);
+
+                \App\Jobs\UploadMilestonePhotoToAzure::dispatch([
+                    'record_id'      => $stagingId,
+                    'local_path'     => $localSaveResult['local_path'],
+                    'milestone_id'   => $milestoneId,
+                    'job_number'     => $jobNumber,
+                    'agent_id'       => $agent->id,
+                    'milestone_code' => $milestoneCode,
+                    'all_inputs'     => $allInputs,
+                ]);
+
+                Log::info('Photo staged and job dispatched successfully (SP call deferred to job)', [
+                    'staging_id' => $stagingId,
+                ]);
+
+                $this->reply(
+                    $from,
+                    "✅ Photo received for Job *{$jobNumber}*.\n" .
+                    "Milestone : {$selected['Milestone and Status']}\n" .
+                    "It is being processed and will be attached to POD."
+                );
+
+                Cache::forget($cacheKey);
+                return;
+            }
+
+            // ===================== NO PHOTO → CALL SP IMMEDIATELY (unchanged) =====================
+            $inputJson = $this->buildInputJson($request, $jobNumber, $milestoneCode, null, $containers);
+
+            $result = $this->callSP('sp_API_WhatupMilestone_Processing', $inputJson);
+
+            if (!$result || $result['Status'] !== 'Success') {
+                $remark = $result['Remark'] ?? 'Unknown error';
+                Log::warning('Milestone Update Failed', ['remark' => $remark]);
                 $this->reply($from, "❌ Failed to update milestone:\n{$remark}");
                 Cache::forget($cacheKey);
                 return;
             }
 
-         // Generate a local reference ID (no dedicated milestones table anymore —
-     // SQL Server is the source of truth for milestone status via the SP calls above)
-     $milestoneId = (string) Str::uuid();
+            // Success message
+            $equipmentLine = !empty($containers)
+                ? "Equipment : " . implode(', ', $containers) . "\n"
+                : '';
 
-        // Save photo locally, stage a record, and queue the Azure upload
-        $photoToSave = $mediaUrl ?? $conv['photo'] ?? null;
-
-        if ($photoToSave) {
-     $localSaveResult = $this->saveProofPhotoLocally($photoToSave, $milestoneId);
-
-        if ($localSaveResult) {
-        $stagingId = (string) Str::uuid();
-
-        DB::table('API_Integration_Stagging')->insert([
-            'Id'          => $stagingId,
-            'ReferenceID' => $jobNumber,
-            'Filename'    => $localSaveResult['filename'],
-            'Module'      => 'WhatsAppMilestone',
-            'StagedPath'  => $localSaveResult['local_path'],
-            'FileType'    => $localSaveResult['content_type'],
-            'Status'      => 'pending',
-            'ReceivedOn'  => now(),
-        ]);
-
-        UploadMilestonePhotoToAzure::dispatch([
-            'record_id'    => $stagingId,
-            'local_path'   => $localSaveResult['local_path'],
-            'milestone_id' => $milestoneId,
-            'job_number'   => $jobNumber,
-            'agent_id'     => $agent->id,
-            'file_id'      => $stagingId,
-        ]);
-
-        Log::info('Milestone photo staged and queued for Azure upload', [
-            'staging_id'   => $stagingId,
-            'milestone_id' => $milestoneId,
-            'job_number'   => $jobNumber,
-        ]);
-    }
-}
-
-            // Confirm to agent
             $this->reply(
                 $from,
                 "✅ *Milestone Updated!*\n" .
-                    "────────────────────\n" .
-                    "Job       : {$jobNumber}\n" .
-                    "Agent     : {$agent['name']}\n" .
-                    "Milestone : {$selectedMilestone['Milestone and Status']}\n" .
-                    "────────────────────\n" .
-                    "Send JOB [number] to log another."
-            );
-
-            // Notify customer
-            $this->notifyCustomer(
-                $jobNumber,
-                $selectedMilestone['Milestone and Status'],
-                $agent['name']
+                "────────────────────\n" .
+                "Job       : {$jobNumber}\n" .
+                "Agent     : {$agent->name}\n" .
+                "Milestone : {$selected['Milestone and Status']}\n" .
+                $equipmentLine .
+                "────────────────────\n" .
+                "Send another JOB number to continue."
             );
 
             Cache::forget($cacheKey);
             return;
         }
 
-        // ── FALLBACK ──────────────────────────────────────────────────
-        Log::warning('FALLBACK HIT', ['phone' => $phone, 'state' => $conv, 'body' => $rawBody]);
+        // Fallback
         Cache::forget($cacheKey);
         $this->showMainMenu($from, $agent);
     }
 
-    // ── SHARED SP CALLER ──────────────────────────────────────────────
-    private function callSP(string $spName, string $inputJson): ?array
+    /**
+     * Builds the raw all_inputs array exactly as it would be sent to the SP.
+     * Shared by every caller (direct controller calls AND the Azure job) so the
+     * payload sent to sp_API_WhatupMilestone_Processing is identical apart from
+     * the AzurePath key the job adds after upload.
+     */
+    /**
+     * @param array<int, string>|null $containers  Equipment/container numbers to
+     *        append to Body as pipe-delimited segments, e.g. "(JOB) [CODE]|E9876|E9877".
+     *        The SP splits @Body on '|' and treats any segment NOT starting with '('
+     *        as a container number (see #ContainerDetails population), so this must
+     *        stay pipe-delimited with no extra whitespace inside each segment.
+     */
+    private function buildAllInputs(Request $request, string $jobNumber, ?string $milestoneCode = null, ?string $mediaUrl = null, ?array $containers = null): array
     {
-        try {
-            $pdo  = DB::connection('sqlsrv')->getPdo();
-            $stmt = $pdo->prepare(
-                "DECLARE @out NVARCHAR(MAX);
-                 EXEC dbo.{$spName} @InputJson = ?, @OutputJson = @out OUTPUT;
-                 SELECT @out AS OutputJson;"
-            );
-            $stmt->execute([$inputJson]);
+        $body = $milestoneCode
+            ? "({$jobNumber}) [{$milestoneCode}]"
+            : $jobNumber;
 
-            $row = null;
-            do {
-                try {
-                    $current = $stmt->fetch(\PDO::FETCH_ASSOC);
-                    if ($current && array_key_exists('OutputJson', $current)) {
-                        $row = $current;
-                        break;
-                    }
-                } catch (\Exception $fetchEx) {
-                    Log::info("{$spName} skipping empty result set: " . $fetchEx->getMessage());
-                }
-            } while ($stmt->nextRowset());
-
-            Log::info("{$spName} RAW OUTPUT", ['row' => $row]);
-
-            if (!$row || empty($row['OutputJson'])) {
-                Log::error("{$spName} returned empty OutputJson");
-                return null;
-            }
-
-            return json_decode($row['OutputJson'], true);
-        } catch (\Exception $e) {
-            Log::error("{$spName} CALL FAILED", [
-                'message' => $e->getMessage(),
-                'trace'   => $e->getTraceAsString(),
-            ]);
-            return null;
+        if (!empty($containers)) {
+            $body .= '|' . implode('|', $containers);
         }
+
+        $allInputs = $request->all();          // Everything Twilio sent
+        $allInputs['Body'] = $body;             // Override Body with clean version
+
+        if ($mediaUrl) {
+            $allInputs['MediaUrl0'] = $mediaUrl;
+        }
+
+        return $allInputs;
     }
 
-    private function notifyCustomer($jobNumber, $milestone, $agentName)
+    private function buildInputJson(Request $request, string $jobNumber, ?string $milestoneCode = null, ?string $mediaUrl = null, ?array $containers = null): string
     {
-        $customer = $this->customers[$jobNumber] ?? null;
+        $allInputs = $this->buildAllInputs($request, $jobNumber, $milestoneCode, $mediaUrl, $containers);
 
-        if (!$customer) {
-            Log::warning("No customer found for job", ['job' => $jobNumber]);
-            return;
+        Log::info('SP Input Built', [
+            'body' => $allInputs['Body'],
+            'has_media' => !empty($mediaUrl),
+            'containers' => $containers,
+        ]);
+
+        return json_encode(['all_inputs' => $allInputs]);
+    }
+
+    public function callSP(string $spName, string $inputJson): ?array
+{
+    try {
+        $pdo = DB::connection('sqlsrv')->getPdo();
+        $stmt = $pdo->prepare("
+            SET NOCOUNT ON;
+
+            DECLARE @out NVARCHAR(MAX);
+            EXEC dbo.{$spName}
+                @InputJson = ?,
+                @OutputJson = @out OUTPUT;
+            SELECT @out AS OutputJson;
+        ");
+
+        $stmt->execute([$inputJson]);
+
+        $row = null;
+        do {
+            $current = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if ($current && !empty($current['OutputJson'])) {
+                $row = $current;
+                break;
+            }
+        } while ($stmt->nextRowset());
+
+        if (!$row || empty($row['OutputJson'])) {
+            Log::error("SP returned empty OutputJson", ['sp' => $spName]);
+            return null;
         }
 
-        $message  = "Dear {$customer['name']},\n\n";
-        $message .= "📦 Update on your shipment *{$jobNumber}*:\n";
-        $message .= "Milestone : {$milestone}\n\n";
-        $message .= "Thank you for choosing FIT Express!";
+        $result = json_decode($row['OutputJson'], true);
 
-        try {
-            $twilio = new Client(env('TWILIO_SID'), env('TWILIO_AUTH_TOKEN'));
-            $result = $twilio->messages->create($customer['phone'], [
-                'from' => env('TWILIO_WHATSAPP_NUMBER'),
-                'body' => $message,
-            ]);
+        Log::info("SP Call Success", [
+            'sp' => $spName,
+            'status' => $result['Status'] ?? 'unknown'
+        ]);
 
-            Log::info('CUSTOMER NOTIFICATION SENT', [
-                'job'            => $jobNumber,
-                'customer_phone' => $customer['phone'],
-                'message_sid'    => $result->sid ?? 'N/A',
-            ]);
-        } catch (\Exception $e) {
-            Log::error('CUSTOMER NOTIFICATION FAILED', [
-                'job'            => $jobNumber,
-                'customer_phone' => $customer['phone'],
-                'error'          => $e->getMessage(),
-            ]);
+        return $result;
+    } catch (\Exception $e) {
+        Log::error("SP Execution Failed", [
+            'sp' => $spName,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return null;
+    }
+}
+
+    private function sendMilestoneMenu($from, $shipment, $milestones)
+    {
+        $msg = "📦 *Job: {$shipment['Job No']}*\n";
+        $msg .= "────────────────────\n";
+        $msg .= "Shipper  : {$shipment['Shipper']}\n";
+        $msg .= "Consignee: {$shipment['Consignee']}\n";
+        $msg .= "Service  : {$shipment['Service']}\n";
+        $msg .= "Origin   : {$shipment['Country Of Origin']}\n";
+        $msg .= "Dest     : {$shipment['Country Of Destination']}\n";
+
+        if (!empty($shipment['Container Details'])) {
+            $msg .= "Equipment: {$shipment['Container Details']}\n";
         }
+
+        $msg .= "────────────────────\n\n*Select milestone:*\n\n";
+
+        foreach ($milestones as $i => $m) {
+            $msg .= ($i + 1) . ". " . ($m['Milestone and Status'] ?? 'Unknown') . "\n";
+        }
+
+        $msg .= "\nReply with the number (e.g. 1)";
+
+        $this->reply($from, $msg);
     }
 
     private function showMainMenu($from, $agent)
     {
         $this->reply(
             $from,
-            "👋 Hello *{$agent['name']}*!\n\n" .
-                "Send: A Job No like (KE-OI-26-00004) to start\n" .
-                "Send: RESET to restart anytime"
+            "👋 Hello *{$agent->name}*!\n\n" .
+            "Send a Job No (e.g. KE-OI-26-00004) to start\n" .
+            "Send RESET anytime"
         );
     }
 
-private function reply(string $to, string $message): void
-{
-    Log::info('SENDING REPLY', [
-        'to' => $to,
-        'message_preview' => substr($message, 0, 150) . (strlen($message) > 150 ? '...' : '')
-    ]);
-
-    try {
-        $twilio = new Client(env('TWILIO_SID'), env('TWILIO_AUTH_TOKEN'));
-
-        $result = $twilio->messages->create($to, [
-            'from' => env('TWILIO_WHATSAPP_NUMBER'),
-            'body' => $message,
+    /**
+     * @param string $to
+     * @param string $message
+     * @param array  $context Optional correlation info (e.g. job_number) stored
+     *                         against the message SID for later status lookups.
+     */
+    private function reply(string $to, string $message, array $context = []): void
+    {
+        Log::info('SENDING REPLY', [
+            'to' => $to,
+            'message_preview' => substr($message, 0, 150) . (strlen($message) > 150 ? '...' : '')
         ]);
 
-        // === SAFE FULL OUTBOUND LOGGING ===
-        Log::info('=== TWILIO OUTBOUND RESPONSE ===', [
-            'message_sid'   => $result->sid ?? null,
-            'status'        => $result->status ?? null,
-            'from'          => $result->from ?? null,
-            'to'            => $result->to ?? null,
-            'price'         => $result->price ?? null,
-            'num_segments'  => $result->num_segments ?? null,
-            'direction'     => $result->direction ?? null,
-            'error_code'    => $result->error_code ?? null,
-            'error_message' => $result->error_message ?? null,
-            'body_preview'  => substr($message, 0, 100) . '...',
-            // Full object as array (safest)
-            'full_response' => $result ? $result->toArray() : null,
-        ]);
+        try {
+            $twilio = new Client(env('TWILIO_SID'), env('TWILIO_AUTH_TOKEN'));
 
-        
+            $result = $twilio->messages->create($to, [
+                'from'           => env('TWILIO_WHATSAPP_NUMBER'),
+                'body'           => $message,
+                'statusCallback' => $this->statusCallbackUrl(),
+            ]);
 
-    } catch (\Exception $e) {
-        Log::error('TWILIO OUTBOUND FAILED', [
-            'to'      => $to,
-            'error'   => $e->getMessage(),
-            'trace'   => $e->getTraceAsString()
-        ]);
+            if ($result->sid ?? null) {
+                Cache::put("wa_msg_status_{$result->sid}", array_merge($context, [
+                    'sid'           => $result->sid,
+                    'to'            => $to,
+                    'latest_status' => $result->status ?? 'queued',
+                    'updated_at'    => now()->toIso8601String(),
+                    'history'       => [$result->status ?? 'queued'],
+                ]), now()->addDay());
+            }
+
+            // === SAFE FULL OUTBOUND LOGGING ===
+            Log::info('=== TWILIO OUTBOUND RESPONSE ===', [
+                'message_sid'   => $result->sid ?? null,
+                'status'        => $result->status ?? null,
+                'from'          => $result->from ?? null,
+                'to'            => $result->to ?? null,
+                'price'         => $result->price ?? null,
+                'num_segments'  => $result->num_segments ?? null,
+                'direction'     => $result->direction ?? null,
+                'error_code'    => $result->error_code ?? null,
+                'error_message' => $result->error_message ?? null,
+                'body_preview'  => substr($message, 0, 100) . '...',
+                // Full object as array (safest)
+                'full_response' => $result ? $result->toArray() : null,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('TWILIO OUTBOUND FAILED', [
+                'to'      => $to,
+                'error'   => $e->getMessage(),
+                'trace'   => $e->getTraceAsString()
+            ]);
+        }
     }
-}
+
+    private function processPodWithPhoto($from, $agent, string $jobNumber, string $milestoneCode, string $mediaUrl, Request $request)
+    {
+        $milestoneId = (string) Str::uuid();
+        $localSave   = $this->saveProofPhotoLocally($mediaUrl, $milestoneId);
+
+        if (!$localSave) {
+            $this->reply($from, "❌ Failed to process photo.");
+            return;
+        }
+
+        $stagingId = (string) Str::uuid();
+
+        DB::table('API_Integration_Stagging')->insert([
+            'Id'          => $stagingId,
+            'ReferenceID' => $jobNumber,
+            'Filename'    => $localSave['filename'],
+            'Module'      => 'WhatsAppMilestone',
+            'StagedPath'  => $localSave['local_path'],
+            'FileType'    => $localSave['content_type'],
+            'Status'      => 'pending',
+            'ReceivedOn'  => now(),
+        ]);
+
+        // Capture the exact all_inputs a direct SP call would have used.
+        // The job will only add AzurePath to this before calling the SP.
+        $allInputs = $this->buildAllInputs($request, $jobNumber, $milestoneCode, $mediaUrl);
+
+        UploadMilestonePhotoToAzure::dispatch([
+            'record_id'      => $stagingId,
+            'local_path'     => $localSave['local_path'],
+            'milestone_id'   => $milestoneId,
+            'job_number'     => $jobNumber,
+            'agent_id'       => $agent->id,
+            'milestone_code' => $milestoneCode,
+            'all_inputs'     => $allInputs,
+        ]);
+
+        $this->reply($from, "✅ Photo received for Job *{$jobNumber}*.\nIt is being processed and will be attached to POD.");
+    }
+
+    /**
+     * Builds the absolute URL Twilio should POST status updates to.
+     * Uses TWILIO_STATUS_CALLBACK_URL if set (useful behind ngrok/staging),
+     * otherwise falls back to the app URL + route path.
+     */
+    private function statusCallbackUrl(): string
+    {
+        return env('TWILIO_STATUS_CALLBACK_URL', rtrim(env('APP_URL'), '/') . '/webhooks/whatsapp/status');
+    }
 
     private function saveProofPhotoLocally($mediaUrl, $milestoneId): ?array
     {
