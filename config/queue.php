@@ -34,9 +34,18 @@ return [
             'driver' => 'sync',
         ],
 
+        // 'database' => [
+        //     'driver' => 'database',
+        //     'table' => 'jobs',
+        //     'queue' => 'default',
+        //     'retry_after' => 90,
+        //     'after_commit' => false,
+        // ],
+
+
         'database' => [
             'driver' => 'database',
-            'table' => 'jobs',
+            'table' => 'API_Integration_Tracker',
             'queue' => 'default',
             'retry_after' => 90,
             'after_commit' => false,

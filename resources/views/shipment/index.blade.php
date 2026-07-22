@@ -73,6 +73,18 @@
             transform: translateY(-1px);
         }
 
+        .dataTables_wrapper {
+            width: 100% !important;
+        }
+
+        div.dataTables_scrollBody {
+            width: 100% !important;
+        }
+
+        div.dataTables_scrollHead {
+            width: 100% !important;
+        }
+
         /* Status Badges */
         .status-badge {
             padding: 0.5rem 1rem;
@@ -309,6 +321,51 @@
                 padding: 0.4rem 0.8rem;
             }
         }
+
+        /* Functions column */
+        .fn-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            margin: 1px;
+            font-size: 14px;
+            transition: opacity 0.2s, transform 0.15s;
+            text-decoration: none;
+            vertical-align: middle;
+        }
+
+        .fn-btn:hover {
+            opacity: 0.85;
+            transform: scale(1.12);
+        }
+
+        .fn-btn-info {
+            background-color: #17a2b8;
+            color: #fff !important;
+        }
+
+        .fn-btn-primary {
+            background-color: #007bff;
+            color: #fff !important;
+        }
+
+        .fn-btn-success {
+            background-color: #28a745;
+            color: #fff !important;
+        }
+
+        .fn-btn-warning {
+            background-color: #0787ff;
+            color: #212529 !important;
+        }
+
+        .fn-btn-receipt {
+            background-color: #6c757d;
+            color: #fff !important;
+        }
     </style>
 
 @endsection
@@ -457,12 +514,30 @@
                 </div>
             @endif
 
-            <div class="col-md-2 mb-3 transparent">
-                <div class="card bg-success p-1" id="delivered" style="cursor:pointer">
-                    <div class="card-body p-0 text-light">
-                        <p class="mb-1"><i class="fas fa-check-circle status-icon"></i>Delivered</p>
-                        <p>
-                            <span class="fs-30">{{ number_format($shipments['Delivered'] ?? 0) }}</span>
+            <div class="col-md-2 transparent p-0">
+                {{-- In Transit --}}
+                <div class="card p-1 mb-2" id="inTransit" style="cursor:pointer; background-color: #0d6efd;">
+                    <div class="d-flex flex-row justify-content-between">
+                        <div class="col-* text-white"><i class="fas fa-truck status-icon"></i>In Transit</div>
+                        <div class="col-* text-white">{{ number_format($shipments['InTransit'] ?? 0) }}</div>
+                        <div class="col-*">
+                            <span class="badge badge-secondary">
+                                @php
+                                    $inTransit = $shipments['InTransit'] ?? 0;
+                                    $totalValue = $total ?? 0;
+                                    $percentage = $totalValue == 0 ? 0 : ($inTransit / $totalValue) * 100;
+                                @endphp
+                                ({{ number_format($percentage, 2) }} %)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {{-- Delivered --}}
+                <div class="card bg-success p-1" id="delivered" style="cursor:pointer;">
+                    <div class="d-flex flex-row justify-content-between">
+                        <div class="col-* text-white"><i class="fas fa-check-circle status-icon"></i>Delivered</div>
+                        <div class="col-* text-white">{{ number_format($shipments['Delivered'] ?? 0) }}</div>
+                        <div class="col-*">
                             <span class="badge badge-secondary">
                                 @php
                                     $delivered = $shipments['Delivered'] ?? 0;
@@ -479,14 +554,16 @@
                                 @endphp
                                 ({{ number_format($percentage, 2) }} %)
                             </span>
-                        </p>
+                        </div>
                     </div>
                 </div>
             </div>
+
             <div class="col-md-2 mb-3 transparent">
                 <div class="card bg-secondary p-1" id="pendingCancel" style="cursor:pointer">
                     <div class="card-body p-0">
-                        <p class="mb-1 text-white"><i class="fas fa-exclamation-circle status-icon"></i>Pending Cancel</p>
+                        <p class="mb-1 text-white"><i class="fas fa-exclamation-circle status-icon"></i>Pending Cancel
+                        </p>
                         <p>
                             <span class="fs-30 text-white">{{ number_format($shipments['PendingCancel'] ?? 0) }}</span>
                             <span class="badge badge-secondary">
@@ -648,7 +725,8 @@
                         <div class="modal-dialog" role="document">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number</h5>
+                                    <h5 class="modal-title" id="exportManualLabel">Enter Export Manual Waybill Number
+                                    </h5>
                                 </div>
                                 <div class="modal-body">
                                     <form id="manualWaybillForm">
@@ -671,7 +749,8 @@
                         <div class="modal-dialog" role="document">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="localManualLabel">Enter Local Manual Waybill Number</h5>
+                                    <h5 class="modal-title" id="localManualLabel">Enter Local Manual Waybill Number
+                                    </h5>
                                 </div>
                                 <div class="modal-body">
                                     <form id="manualLocalWaybillForm">
@@ -694,7 +773,8 @@
                         <div class="modal-dialog" role="document">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number</h5>
+                                    <h5 class="modal-title" id="importManualLabel">Enter Import Manual Waybill Number
+                                    </h5>
                                 </div>
                                 <div class="modal-body">
                                     <form id="importManualWaybillForm">
@@ -749,7 +829,8 @@
                 processing: true,
                 stateSave: true,
                 scrollX: true,
-                autoWidth: true,
+                autoWidth: false,
+                scrollCollapse: true,
                 bPaginate: true,
                 ajax: '{!! route('shipmentTable.data') !!}',
                 fixedColumns: {
@@ -1031,6 +1112,9 @@
             $('#submitted').on('click', function() {
                 searchTable('Submitted');
             });
+            $('#inTransit').on('click', function() {
+                searchTable('InTransit');
+            });
             $('#delivered').on('click', function() {
                 searchTable('Delivered');
             });
@@ -1214,8 +1298,57 @@
                 $('#proceedImport').prop('disable', false);
             });
 
+            $(document).on('click', '.mark-in-transit', function() {
+                const id = $(this).data('id');
+                const awb = $(this).data('awb');
+                const btn = $(this);
 
-           
+                swal({
+                    title: "Mark as In Transit",
+                    text: "Mark shipment " + awb + " as In Transit?",
+                    icon: "info",
+                    buttons: {
+                        cancel: "Cancel",
+                        confirm: "Mark In Transit"
+                    },
+                    dangerMode: false,
+                }).then((willMark) => {
+                    if (willMark) {
+                        btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin"></i>');
+
+                        $.ajax({
+                            url: '/shipment/mark-in-transit/' + id,
+                            method: 'POST',
+                            data: {
+                                _token: '{{ csrf_token() }}'
+                            },
+                            success: function(response) {
+                                swal({
+                                    title: "Success!",
+                                    text: response.message,
+                                    icon: "success",
+                                    button: "OK"
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function(xhr) {
+                                const error = xhr.responseJSON?.message ||
+                                    'Failed to mark as In Transit';
+                                swal({
+                                    title: "Error",
+                                    text: error,
+                                    icon: "error",
+                                    button: "OK"
+                                });
+                                btn.prop('disabled', false).html(
+                                    '<i class="mdi mdi-truck-fast"></i>');
+                            }
+                        });
+                    }
+                });
+            });
+            // Add this inside $(function() { ... }) block, after your existing code
 
             $(document).on('click', '.mark-delivered', function() {
                 const id = $(this).data('id');
@@ -1267,6 +1400,9 @@
                     }
                 });
             });
+
+
+
         });
     </script>
 @endsection

@@ -32,6 +32,16 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        $schedule->command('tcra:push-pending')
+            ->everyFiveMinutes()
+            ->withoutOverlapping();
+
+        $schedule->command('tcra:submit-snapshot')
+        ->dailyAt('17:00')
+        ->timezone('Africa/Nairobi')
+        ->withoutOverlapping();
+
+            // $schedule->command('scheduler:test')->everyMinute();
         // $schedule->command('inspire')->hourly();
         //  $schedule->command('File:Upload')->everyMinute();
        if (App::environment() == "PRODUCTION") {
@@ -41,8 +51,8 @@ class Kernel extends ConsoleKernel
     // $schedule->command('track:aramex-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
     // $schedule->command('track:emirates-shipments')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
     // $schedule->command('test:scheduler')->everyMinute()->appendOutputTo(storage_path('logs/scheduler.log'))->withoutOverlapping();
-}
-else{
+    }
+    else{
             // $schedule->command('SCM:PushXML')->everyFiveMinutes()->withoutOverlapping();
             // $schedule->command('Shipment:StatusUpdate')->dailyAt('18:00')->withoutOverlapping();
         //    $schedule->command('SCM:Integration')->cron('*/49 * * * *')->withoutOverlapping();

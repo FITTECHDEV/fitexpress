@@ -143,6 +143,128 @@ class TcraController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+    // public function loadSnapshot(Request $request)
+    // {
+    //     try {
+    //         $validated = $request->validate([
+    //             'date'   => 'required|date',
+    //             'office' => 'required|string|max:5'
+    //         ]);
+
+    //         $date   = $validated['date'];
+    //         $office = $validated['office'];
+
+    //         // Get ALL successful/processed shipments for this date
+    //         // Changed from Status = 'Success' to include 'Sent' status
+    //         $allShipments = DB::connection('sqlsrv')
+    //             ->table('TCRA_FITExpressShipmentInfo')
+    //             ->select([
+    //                 'Id',
+    //                 'UPSTrackingNo',
+    //                 'SentMessageID',
+    //                 'SendOn',
+    //                 'ResponseTrxID',
+    //                 'Status'
+    //             ])
+    //             ->whereDate('SendOn', $date)
+    //             ->whereIn('Status', ['Sent', 'Success'])  // FIXED: Include both statuses
+    //             ->orderBy('SendOn', 'asc')
+    //             ->get();
+
+    //         // Get latest verification record
+    //         $verification = DB::connection('sqlsrv')
+    //             ->table('TCRA_FITExpressVerification')
+    //             ->whereDate('MessageDate', $date)
+    //             ->orderBy('SubmittedOn', 'desc')
+    //             ->first();
+
+    //         $verifiedIds = [];
+    //         $missingIdsFromTCRA = [];
+
+    //         if ($verification && $verification->ResponseJsonFile) {
+    //             $response = json_decode($verification->ResponseJsonFile, true);
+
+    //             // FIXED: Handle correct nested structure
+    //             $missingList = [];
+
+    //             if (isset($response['txnInfo']['missingMsgIds'])) {
+    //                 $missingList = $response['txnInfo']['missingMsgIds'];
+    //             } elseif (isset($response['missingMsgIds'])) {
+    //                 $missingList = $response['missingMsgIds'];
+    //             }
+
+    //             if (!empty($missingList) && is_array($missingList)) {
+    //                 $missingIdsFromTCRA = collect($missingList)
+    //                     ->pluck('msgId')
+    //                     ->filter(fn($id) => !empty($id))
+    //                     ->map(fn($id) => trim($id))
+    //                     ->values()
+    //                     ->toArray();
+    //             }
+
+    //             // Debug log
+    //             Log::debug('TCRA loadSnapshot - parsed reconciliation', [
+    //                 'date'              => $date,
+    //                 'verification_id'   => $verification->Id ?? null,
+    //                 'submitted_on'      => $verification->SubmittedOn ?? null,
+    //                 'raw_response_keys' => array_keys($response ?? []),
+    //                 'missing_count'     => count($missingIdsFromTCRA),
+    //                 'missing_ids_sample' => $missingIdsFromTCRA ? array_slice($missingIdsFromTCRA, 0, 5) : [],
+    //                 'verified_count'    => count($verifiedIds),
+    //                 'all_sent_count'    => $allShipments->count(),
+    //             ]);
+    //         }
+
+    //         // Build verified vs missing lists
+    //         $verified = [];
+    //         $missing  = [];
+
+    //         foreach ($allShipments as $shipment) {
+    //             $item = [
+    //                 'id'              => $shipment->Id,
+    //                 'message_id'      => $shipment->SentMessageID,
+    //                 'tracking_number' => $shipment->UPSTrackingNo,
+    //                 'submitted_on'    => Carbon::parse($shipment->SendOn)->format('Y-m-d H:i:s'),
+    //                 'tcra_receipt'    => $shipment->ResponseTrxID ?? null,
+    //                 'status'          => $shipment->Status  // Added status for debugging
+    //             ];
+
+    //             if (in_array($shipment->SentMessageID, $missingIdsFromTCRA)) {
+    //                 $missing[] = $item;
+    //             } else {
+    //                 $verified[] = $item;
+    //             }
+    //         }
+
+    //         return response()->json([
+    //             'success'       => true,
+    //             'total'         => $allShipments->count(),
+    //             'verified'      => $verified,
+    //             'missing'       => $missing,
+    //             'verified_count' => count($verified),
+    //             'missing_count' => count($missing),
+    //             'last_snapshot' => $verification
+    //                 ? Carbon::parse($verification->SubmittedOn)->format('Y-m-d H:i:s')
+    //                 : null,
+    //             'debug_info'    => [  // Added debug info
+    //                 'date_queried'    => $date,
+    //                 'office'          => $office,
+    //                 'statuses_checked' => ['Sent', 'Success'],
+    //                 'verification_exists' => !is_null($verification)
+    //             ]
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         Log::error('TCRA Load Snapshot Error', [
+    //             'error' => $e->getMessage(),
+    //             'trace' => $e->getTraceAsString()
+    //         ]);
+
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => $e->getMessage()
+    //         ], 500);
+    //     }
+    // }
     public function loadSnapshot(Request $request)
     {
         try {
@@ -154,8 +276,6 @@ class TcraController extends Controller
             $date   = $validated['date'];
             $office = $validated['office'];
 
-            // Get ALL successful/processed shipments for this date
-            // Changed from Status = 'Success' to include 'Sent' status
             $allShipments = DB::connection('sqlsrv')
                 ->table('TCRA_FITExpressShipmentInfo')
                 ->select([
@@ -167,55 +287,46 @@ class TcraController extends Controller
                     'Status'
                 ])
                 ->whereDate('SendOn', $date)
-                ->whereIn('Status', ['Sent', 'Success'])  // FIXED: Include both statuses
+                ->whereIn('Status', ['Sent', 'Success'])
                 ->orderBy('SendOn', 'asc')
                 ->get();
 
-            // Get latest verification record
             $verification = DB::connection('sqlsrv')
                 ->table('TCRA_FITExpressVerification')
                 ->whereDate('MessageDate', $date)
                 ->orderBy('SubmittedOn', 'desc')
                 ->first();
 
-            $verifiedIds = [];
-            $missingIdsFromTCRA = [];
-
-            if ($verification && $verification->ResponseJsonFile) {
-                $response = json_decode($verification->ResponseJsonFile, true);
-
-                // FIXED: Handle correct nested structure
-                $missingList = [];
-
-                if (isset($response['txnInfo']['missingMsgIds'])) {
-                    $missingList = $response['txnInfo']['missingMsgIds'];
-                } elseif (isset($response['missingMsgIds'])) {
-                    $missingList = $response['missingMsgIds'];
-                }
-
-                if (!empty($missingList) && is_array($missingList)) {
-                    $missingIdsFromTCRA = collect($missingList)
-                        ->pluck('msgId')
-                        ->filter(fn($id) => !empty($id))
-                        ->map(fn($id) => trim($id))
-                        ->values()
-                        ->toArray();
-                }
-
-                // Debug log
-                Log::debug('TCRA loadSnapshot - parsed reconciliation', [
-                    'date'              => $date,
-                    'verification_id'   => $verification->Id ?? null,
-                    'submitted_on'      => $verification->SubmittedOn ?? null,
-                    'raw_response_keys' => array_keys($response ?? []),
-                    'missing_count'     => count($missingIdsFromTCRA),
-                    'missing_ids_sample' => $missingIdsFromTCRA ? array_slice($missingIdsFromTCRA, 0, 5) : [],
-                    'verified_count'    => count($verifiedIds),
-                    'all_sent_count'    => $allShipments->count(),
+            // No verification record = snapshot not yet submitted to TCRA
+            if (!$verification) {
+                return response()->json([
+                    'success'        => true,
+                    'total'          => $allShipments->count(),
+                    'verified'       => [],
+                    'missing'        => [],
+                    'verified_count' => 0,
+                    'missing_count'  => 0,
+                    'last_snapshot'  => null,
                 ]);
             }
 
-            // Build verified vs missing lists
+            // Verification record exists — parse TCRA's missing IDs
+            $missingIdsFromTCRA = [];
+            $response = json_decode($verification->ResponseJsonFile, true);
+
+            $missingList = $response['txnInfo']['missingMsgIds']
+                ?? $response['missingMsgIds']
+                ?? [];
+
+            if (!empty($missingList) && is_array($missingList)) {
+                $missingIdsFromTCRA = collect($missingList)
+                    ->pluck('msgId')
+                    ->filter(fn($id) => !empty($id))
+                    ->map(fn($id) => trim($id))
+                    ->values()
+                    ->toArray();
+            }
+
             $verified = [];
             $missing  = [];
 
@@ -226,7 +337,7 @@ class TcraController extends Controller
                     'tracking_number' => $shipment->UPSTrackingNo,
                     'submitted_on'    => Carbon::parse($shipment->SendOn)->format('Y-m-d H:i:s'),
                     'tcra_receipt'    => $shipment->ResponseTrxID ?? null,
-                    'status'          => $shipment->Status  // Added status for debugging
+                    'status'          => $shipment->Status
                 ];
 
                 if (in_array($shipment->SentMessageID, $missingIdsFromTCRA)) {
@@ -237,21 +348,13 @@ class TcraController extends Controller
             }
 
             return response()->json([
-                'success'       => true,
-                'total'         => $allShipments->count(),
-                'verified'      => $verified,
-                'missing'       => $missing,
+                'success'        => true,
+                'total'          => $allShipments->count(),
+                'verified'       => $verified,
+                'missing'        => $missing,
                 'verified_count' => count($verified),
-                'missing_count' => count($missing),
-                'last_snapshot' => $verification
-                    ? Carbon::parse($verification->SubmittedOn)->format('Y-m-d H:i:s')
-                    : null,
-                'debug_info'    => [  // Added debug info
-                    'date_queried'    => $date,
-                    'office'          => $office,
-                    'statuses_checked' => ['Sent', 'Success'],
-                    'verification_exists' => !is_null($verification)
-                ]
+                'missing_count'  => count($missing),
+                'last_snapshot'  => Carbon::parse($verification->SubmittedOn)->format('Y-m-d H:i:s'),
             ]);
         } catch (\Exception $e) {
             Log::error('TCRA Load Snapshot Error', [
@@ -265,7 +368,6 @@ class TcraController extends Controller
             ], 500);
         }
     }
-
     public function submitSnapshot(Request $request)
     {
         try {

@@ -26,6 +26,7 @@ class AppAzure extends BaseAzure
      * @param array $profile
      * @return mixed
      */
+    
     protected function success(Request $request, $access_token, $refresh_token, $profile)
     {
         try {
@@ -76,6 +77,62 @@ class AppAzure extends BaseAzure
         }
     }
 
+// protected function success(Request $request, $access_token, $refresh_token, $profile)
+// {
+//     try {
+//         $graph = new Graph();
+//         $graph->setAccessToken($access_token);
+
+//         $graph_user = $graph->createRequest("GET", "/me")
+//             ->setReturnType(GraphUser::class)
+//             ->execute();
+
+//         $login_id = explode('@', $graph_user->getUserPrincipalName())[0];
+
+//         // === EXTRA DEBUG FOR THIS USER ===
+//         Log::info("=== AZURE LOGIN DEBUG START ===");
+//         Log::info("Azure LoginID: " . $login_id);
+
+//         $users = User::where('LoginID', $login_id)->get();
+//         Log::info("Found users with this LoginID: " . $users->count());
+
+//         $user = $users->first();
+
+//         if (!$user) {
+//             throw new Exception("User not found for LoginID: $login_id");
+//         }
+
+//         Log::info("User ID: " . $user->ID);
+//         Log::info("EmployeeCode: " . $user->EmployeeCode);
+//         Log::info("OfficeCode: " . $user->OfficeCode);
+//         Log::info("Has Permission: " . ($user->hasPermissionTo('FIT-Express-Access') ? 'YES' : 'NO'));
+//         Log::info("Roles: " . implode(', ', $user->getRoleNames()->toArray()));
+
+//         // === LOGIN ===
+//         Auth::login($user);                    // Changed from loginUsingId
+//         $request->session()->regenerate(true); // Very important
+
+//         // Store session data
+//         Session::put('SysCountryCode', $user->OfficeCode ?? 'UNKNOWN');
+
+//         $UserOfficeMappings = OfficeMapping::where('UserID', $user->ID)->get();
+//         Session::put('UserOfficeMappings', $UserOfficeMappings);
+
+//         Log::info("Session regenerated. Auth ID now: " . Auth::id());
+//         Log::info("=== AZURE LOGIN DEBUG END ===");
+
+//         return redirect()->intended('/dashboard')   // Change to your actual dashboard route
+//                         ->with('success', 'Logged in successfully');
+
+//     } catch (UnauthorizedException $ex) {
+//         Log::warning("Permission error for {$login_id}: " . $ex->getMessage());
+//         Auth::logout();
+//         return redirect()->route('login')->withErrors('You do not have permission to access FIT Express.');
+//     } catch (Exception $ex) {
+//         Log::error("Azure login error for {$login_id}: " . $ex->getMessage(), ['trace' => $ex->getTraceAsString()]);
+//         return redirect()->route('login')->withErrors('Login failed. Please contact admin.');
+//     }
+// }
     /**
      * Handle failed Azure authentication.
      *

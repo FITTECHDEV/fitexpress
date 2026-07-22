@@ -10,6 +10,7 @@ use App\Http\Controllers\ProcessingController;
 use App\Http\Controllers\RateController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PickupController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use App\Mail\ShipmentWeighed;
 use App\Models\Fedex;
 use App\Models\FIT_ExpressDocument;
@@ -111,8 +112,8 @@ Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])-
 
 Route::get('/get-pol-pod/{locationType}', [ShipmentController::class, 'getPOLPOD'])->name('get-pol-pod');
 Route::get('/currency-autocomplete', [ShipmentController::class, 'getCurrency'])->name('currency.autocomplete');
-Route::post('/shipment/mark-delivered/{id}', [ShipmentController::class, 'markDelivered'])
-    ->name('shipment.markDelivered');
+Route::post('/shipment/mark-delivered/{id}', [ShipmentController::class, 'markDelivered'])->name('shipment.markDelivered');
+Route::post('/shipment/mark-in-transit/{id}', [ShipmentController::class, 'markInTransit'])->name('shipment.markInTransit');
 
 // Route::get('/scmIntergration/{id?}', [SCMController::class, 'generateAndPushXML'])->middleware(['auth']);
 Route::post('/push-scm/{id}', [SCMController::class, 'handleSubmit'])->name('push.scm');
@@ -2557,3 +2558,9 @@ Route::prefix('tcra')->middleware(['auth'])->group(function () {
     Route::post('/snapshot/submit', [App\Http\Controllers\TcraController::class, 'submitSnapshot'])->name('tcra.snapshot.submit');
     Route::post('/snapshot/resubmit', [App\Http\Controllers\TcraController::class, 'resubmitMissing'])->name('tcra.snapshot.resubmit');
 });
+Route::get('/admin/rerun-awb/{shipmentId}', [ShipmentController::class, 'rerunAWB'])
+    ->middleware(['auth']);
+    
+Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])
+     ->withoutMiddleware(['csrf']);
+Route::post('/whatsapp/webhook/status', [WhatsAppWebhookController::class, 'statusCallback']);

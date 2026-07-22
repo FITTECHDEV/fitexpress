@@ -124,117 +124,71 @@ class FIT_ExpressShipmentInfo extends Model
     }
 
 
-    // public function cleanStats($stats)
-    // {
-    //     // dd($stats);
-    //     $output = ['Processed' => 0, 'Pending' => 0, 'PendingSubmission' => 0, 'Submitted' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
-    //     foreach ($stats as $key => $stat) {
-
-    //         if ($stat->ShipmentStatus == 'Pending') {
-    //             $output['Pending'] += $stat->StatusCount ?? 0;
-    //         }
-
-    //         if ($stat->ShipmentStatus == 'Submitted') {
-    //             $output['Submitted'] += $stat->StatusCount ?? 0;
-    //         }
-
-    //         if ($stat->ShipmentStatus == 'Delivered') {
-    //             $output['Delivered'] += $stat->StatusCount ?? 0;
-    //         }
-    //         if ($stat->ShipmentStatus == 'Cancelled') {
-    //             // dd($stat->StatusCount);
-    //             $output['Cancelled'] += $stat->StatusCount ?? 0;
-    //         }
-    //         if ($stat->ProcessingStatus == 'PendingSubmission') {
-    //             $output['PendingSubmission'] += $stat->ProcessingSt ?? 0;
-    //         }
-
-    //         if ($stat->ProcessingStatus == 'Processed') {
-    //             $output['Processed'] += $stat->Processed ?? 0;
-    //         }
-
-    //         // one stat
-    //         // switch ($stat->ShipmentStatus) {
-    //         //     case 'Pending':
-
-    //         //         break;
-    //         //     case 'PendingSubmission':
-    //         //         $output['PendingSubmission'] = $stat->StatusCount;
-
-    //         //         break;
-    //         //     case 'PendingCancel':
-    //         //         $output['PendingCancel'] = $stat->StatusCount;
-    //         //         break;
-
-    //         //     case 'Submitted':
-    //         //         $output['Submitted'] = $stat->StatusCount;
-
-    //         //         break;
-    //         //     case 'Delivered':
-    //         //         $output['Delivered'] = $stat->StatusCount;
-    //         //         break;
-    //         //     case 'Cancelled':
-    //         //         $output['Cancelled'] = $stat->StatusCount;
-    //         //         break;
-    //         //     default:
-    //         //         break;
-    //         // }
-    //     }
-    //     // dd($output);
-    //     $output = array_map(function ($arr) {
-    //         return (int)$arr;
-    //     }, $output);
-
-    //     return $output;
-    // }
-
-    public function cleanStats($stats)
+       public function cleanStats($stats)
     {
-        $output = [
-            'Pending'           => 0,
-            'PendingSubmission' => 0,
-            'Submitted'         => 0,
-            'Delivered'         => 0,
-            'Cancelled'         => 0,
-            'PendingCancel'     => 0,
-        ];
+        // dd($stats);
+        $output = ['Processed' => 0, 'Pending' => 0, 'PendingSubmission' => 0, 'Submitted' => 0, 'InTransit' => 0, 'Delivered' => 0, 'Cancelled' => 0, 'PendingCancel' => 0];
+        foreach ($stats as $key => $stat) {
 
-        foreach ($stats as $stat) {
-            $shipmentStatus   = trim($stat->ShipmentStatus ?? '');
-            $processingStatus = trim($stat->ProcessingStatus ?? '');
-            $count            = (int) ($stat->StatusCount ?? 0);
-            $procCount        = (int) ($stat->ProcessingSt ?? 0);
-
-            // Match your real data
-            if ($shipmentStatus === 'Pending') {
-                $output['Pending'] += $count;
+            if ($stat->ShipmentStatus == 'Pending') {
+                $output['Pending'] += $stat->StatusCount ?? 0;
             }
 
-            if ($shipmentStatus === 'Submitted') {
-                $output['Submitted'] += $count;
+            if ($stat->ShipmentStatus == 'Submitted') {
+                $output['Submitted'] += $stat->StatusCount ?? 0;
             }
 
-            if ($shipmentStatus === 'Delivered') {
-                $output['Delivered'] += $count;
+            if ($stat->ShipmentStatus == 'Delivered') {
+                $output['Delivered'] += $stat->StatusCount ?? 0;
+            }
+            // ADD THIS ↓
+            if ($stat->ShipmentStatus == 'InTransit') {
+                $output['InTransit'] += $stat->StatusCount ?? 0;
+            }
+            // ADD THIS ↑
+            if ($stat->ShipmentStatus == 'Cancelled') {
+                // dd($stat->StatusCount);
+                $output['Cancelled'] += $stat->StatusCount ?? 0;
+            }
+            if ($stat->ProcessingStatus == 'PendingSubmission') {
+                $output['PendingSubmission'] += $stat->ProcessingSt ?? 0;
             }
 
-            if ($shipmentStatus === 'Cancelled') {
-                $output['Cancelled'] += $count;
+            if ($stat->ProcessingStatus == 'Processed') {
+                $output['Processed'] += $stat->Processed ?? 0;
             }
 
-            // PendingSubmission (comes from ProcessingStatus in your data)
-            if ($processingStatus === 'PendingSubmission') {
-                $output['PendingSubmission'] += $procCount;
-            }
+            // one stat
+            // switch ($stat->ShipmentStatus) {
+            //     case 'Pending':
 
-            // PendingCancel - flexible matching
-            if (stripos($shipmentStatus, 'PendingCancel') !== false || stripos($shipmentStatus, 'Pending Cancel') !== false) {
-                $output['PendingCancel'] += $count;
-            }
-            if (stripos($processingStatus, 'PendingCancel') !== false || stripos($processingStatus, 'Pending Cancel') !== false) {
-                $output['PendingCancel'] += $procCount;
-            }
+            //         break;
+            //     case 'PendingSubmission':
+            //         $output['PendingSubmission'] = $stat->StatusCount;
+
+            //         break;
+            //     case 'PendingCancel':
+            //         $output['PendingCancel'] = $stat->StatusCount;
+            //         break;
+
+            //     case 'Submitted':
+            //         $output['Submitted'] = $stat->StatusCount;
+
+            //         break;
+            //     case 'Delivered':
+            //         $output['Delivered'] = $stat->StatusCount;
+            //         break;
+            //     case 'Cancelled':
+            //         $output['Cancelled'] = $stat->StatusCount;
+            //         break;
+            //     default:
+            //         break;
+            // }
         }
+        // dd($output);
+        $output = array_map(function ($arr) {
+            return (int)$arr;
+        }, $output);
 
         return $output;
     }

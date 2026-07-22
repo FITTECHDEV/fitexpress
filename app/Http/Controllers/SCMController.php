@@ -223,11 +223,11 @@ class SCMController extends Controller
             $milestoneDetails = $output[0]->JsonQuery;
 
             // Log the milestone details
-            Log::info('Milestone details', ['milestoneDetails' => $milestoneDetails]);
+            // Log::info('Milestone details', ['milestoneDetails' => $milestoneDetails]);
 
             // Handle null or empty JsonQuery
             if (is_null($milestoneDetails) || empty($milestoneDetails)) {
-                Log::warning('Milestone details are null or empty', ['shipmentNo' => $shipmentNo]);
+                // Log::warning('Milestone details are null or empty', ['shipmentNo' => $shipmentNo]);
                 return response()->json(['status' => 'Failed', 'remark' => 'No milestone details found for the given shipment number'], 404);
             }
 

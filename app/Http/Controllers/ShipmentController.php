@@ -54,6 +54,7 @@ use Ups\Entity\ShipTo;
 use Ups\Entity\UnitOfMeasurement;
 use Ups\Shipping;
 use Illuminate\Support\Facades\File as FacadesFile;
+use App\Services\TcraIntegrationService;
 
 
 class ShipmentController extends Controller
@@ -85,27 +86,54 @@ class ShipmentController extends Controller
     private $upsUserName;
     private $upsPassword;
 
-    public function __construct()
+    protected TcraIntegrationService $tcraService;
+    public function __construct(TcraIntegrationService $tcraService)
     {
         $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
+
+        // Store TCRA Service
+        $this->tcraService = $tcraService;
+
+        // Session values
         $this->SysCountryCode = Session::get('SysCountryCode');
-        $this->CountryId = Session::get('CountryId');
+        $this->CountryId      = Session::get('CountryId');
 
+        // Skynet
         $this->apiBaseUrl = env('SKYNET_BASE_URL');
-        $this->apiKey = env('SKYNET_API_KEY');
+        $this->apiKey     = env('SKYNET_API_KEY');
 
-        // dd($this->apiBaseUrl, $this->apiKey);
-
+        // Emirates
         $this->apiBaseUrlEmirates = env('EMIRATES_BASE_URL');
-        $this->emirateApiKey = env('EMIRATES_API_kEY');
+        $this->emirateApiKey      = env('EMIRATES_API_kEY');
         $this->trackBaseUrlEmirates = env('EMIRATES_TRACk_URL');
 
-        // dd($this->apiBaseUrlEmirates,$this->emirateApiKey );
-
-        $this->upsBaseUrl = env("UPS_BASE_URL");
-        $this->upsUserName = env('UPS_USERNAME');
-        $this->upsPassword = env('UPS_PASSWORD');
+        // UPS
+        $this->upsBaseUrl   = env('UPS_BASE_URL');
+        $this->upsUserName  = env('UPS_USERNAME');
+        $this->upsPassword  = env('UPS_PASSWORD');
     }
+
+    // public function __construct()
+    // {
+    //     $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
+    //     $this->SysCountryCode = Session::get('SysCountryCode');
+    //     $this->CountryId = Session::get('CountryId');
+
+    //     $this->apiBaseUrl = env('SKYNET_BASE_URL');
+    //     $this->apiKey = env('SKYNET_API_KEY');
+
+    //     // dd($this->apiBaseUrl, $this->apiKey);
+
+    //     $this->apiBaseUrlEmirates = env('EMIRATES_BASE_URL');
+    //     $this->emirateApiKey = env('EMIRATES_API_kEY');
+    //     $this->trackBaseUrlEmirates = env('EMIRATES_TRACk_URL');
+
+    //     // dd($this->apiBaseUrlEmirates,$this->emirateApiKey );
+
+    //     $this->upsBaseUrl = env("UPS_BASE_URL");
+    //     $this->upsUserName = env('UPS_USERNAME');
+    //     $this->upsPassword = env('UPS_PASSWORD');
+    // }
 
     /**
      * Display a listing of the resource.
@@ -143,44 +171,44 @@ class ShipmentController extends Controller
     //     return view('shipment.index', ['total' => $total, 'shipments' => $stats, 'user' => $user]);
     // }
 
-public function index()
-{
-    $user = Auth::user();
-    if (!$user->can('view-fit-express-dashboard')) {
-        abort(401);
+    public function index()
+    {
+        $user = Auth::user();
+        if (!$user->can('view-fit-express-dashboard')) {
+            abort(401);
+        }
+
+        $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
+            ->where('FIT_ExpressShipmentInfo.isActive', 1)
+            ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
+            ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
+
+        // Only apply OfficeCode filter if user does NOT have "view all" permission
+        if (!$user->can('view-all-shipment')) {
+            $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
+        }
+
+        $total = $all_shipments->count();
+
+        $shipment_status = $all_shipments
+            ->select(
+                'ShipmentStatus',
+                'ProcessingStatus',
+                DB::raw('COUNT(ShipmentStatus) AS StatusCount'),
+                DB::raw('COUNT(ProcessingStatus) AS ProcessingSt')
+            )
+            ->groupBy('ShipmentStatus', 'ProcessingStatus')
+            ->get();
+
+        $ship = new FIT_ExpressShipmentInfo();
+        $stats = $ship->cleanStats($shipment_status);
+
+        return view('shipment.index', [
+            'total'     => $total,
+            'shipments' => $stats,
+            'user'      => $user
+        ]);
     }
-
-    $all_shipments = FIT_ExpressShipmentInfo::whereNull('FIT_ExpressShipmentInfo.DeletedOn')
-        ->where('FIT_ExpressShipmentInfo.isActive', 1)
-        ->where('FIT_ExpressShipmentInfo.isDeleted', 0)
-        ->whereBetween('FIT_ExpressShipmentInfo.CreatedOn', [now()->subMonths(3), now()]);
-
-    // Only apply OfficeCode filter if user does NOT have "view all" permission
-    if (!$user->can('view-all-shipment')) {
-        $all_shipments = $all_shipments->where('FIT_ExpressShipmentInfo.OfficeCode', $user->OfficeCode);
-    }
-
-    $total = $all_shipments->count();
-
-    $shipment_status = $all_shipments
-        ->select(
-            'ShipmentStatus',
-            'ProcessingStatus',
-            DB::raw('COUNT(ShipmentStatus) AS StatusCount'),
-            DB::raw('COUNT(ProcessingStatus) AS ProcessingSt')
-        )
-        ->groupBy('ShipmentStatus', 'ProcessingStatus')
-        ->get();
-
-    $ship = new FIT_ExpressShipmentInfo();
-    $stats = $ship->cleanStats($shipment_status);
-
-    return view('shipment.index', [
-        'total'     => $total,
-        'shipments' => $stats,
-        'user'      => $user
-    ]);
-}
     public function getProvinceState()
     {
         if (\request()->ajax()) {
@@ -219,6 +247,7 @@ public function index()
      * @param Request $request
      * @return Response
      */
+
     public function store(Request $request)
     {
         // dd($request->all());
@@ -707,44 +736,48 @@ public function index()
                 $process_shipment = [true, ''];
 
                 if ($request->serviceType != "Local" && $request->serviceType != "LocalD" && ($authUser->can('process-shipment'))) {
-                    // todo: pass in the sp
                     if ($request->has('submitToServiceProvider')) {
                         $process_shipment = $this->processShipment($shipinfoID, $creation[2]);
                     } else if ($request->serviceType === "Import") {
                         // bypassed submission to sp
                         FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
-                            'UPSTrackingNo' => $request->waybillno,
-                            'ShipmentStatus' => 'Submitted',
+                            'UPSTrackingNo'    => $request->waybillno,
+                            'ShipmentStatus'   => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
+                            'UPSSubmitDate'    => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     } else {
                         // bypassed submission to sp
                         FIT_ExpressShipmentInfo::where('Id', $shipinfoID)->update([
-                            'UPSTrackingNo' => "BYPASSED_SP",
-                            'ShipmentStatus' => 'Submitted',
+                            'UPSTrackingNo'    => "BYPASSED_SP",
+                            'ShipmentStatus'   => 'Submitted',
                             'ProcessingStatus' => 'Processed',
-                            'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
+                            'UPSSubmitDate'    => $request->SubmitionDate ?? Carbon::now(),
                         ]);
                     }
                 } else if ($authUser->can('process-shipment')) {
                     FIT_ExpressShipmentInfo::where('id', $shipinfoID)->update([
-                        'UPSTrackingNo' => uniqid(),
-                        'ShipmentStatus' => 'Submitted',
+                        'UPSTrackingNo'    => uniqid(),
+                        'ShipmentStatus'   => 'Submitted',
                         'ProcessingStatus' => 'Processed',
-                        'UPSSubmitDate' => $request->SubmitionDate ?? Carbon::now(),
-                        'ZPLFileString' => '{}',
+                        'UPSSubmitDate'    => $request->SubmitionDate ?? Carbon::now(),
+                        'ZPLFileString'    => '{}',
                     ]);
                     if (($request->serviceType != "Local" && $request->serviceType != "LocalD")) {
                         $this->processDocument([
-                            'shipmentID' => $shipinfoID,
-                            'pkgId' => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
-                            'description' => 'AramexAWB',
+                            'shipmentID'   => $shipinfoID,
+                            'pkgId'        => 'E44C9C93-BD51-4EB8-87AD-AC3FD02CFC85',
+                            'description'  => 'AramexAWB',
                             'documentName' => '1Z9W376F0400146576-AWB-label(s).pdf',
                             'documentPath' => 'KE-UPS/AWB/1Z9W376F0400146576-AWB-label(s).pdf',
-                            'user' => $authUser->full_name,
+                            'user'         => $authUser->full_name,
                         ]);
                     }
+                }
+
+                // ✅ Only call TCRA if processing succeeded
+                if ($process_shipment[0]) {
+                    $this->callTcraStatusUpdate((string) $shipinfoID, $authUser->full_name);
                 }
 
                 if (!$process_shipment[0]) {
@@ -851,6 +884,67 @@ public function index()
             }
         }
         return redirect()->route('shipment.index');
+    }
+
+
+
+    private function callTcraStatusUpdate(string $shipmentId, string $submittedBy): void
+    {
+        try {
+            $inputJson = json_encode([
+                'FITExpressID'   => $shipmentId,
+                'ActivityStatus' => 'Submitted',
+                'SubmittedBy'    => $submittedBy,
+                'ReasonID'       => null,
+                'ReasonRemark'   => null,
+            ]);
+
+            $pdo  = DB::connection('sqlsrv')->getPdo();
+            $stmt = $pdo->prepare("
+            SET NOCOUNT ON;
+            DECLARE @OutputJson VARCHAR(2000);
+            EXEC dbo.sp_FITExpress_Statusupdate
+                @InputJson  = ?,
+                @OutputJson = @OutputJson OUTPUT;
+            SELECT @OutputJson AS OutputJson;
+        ");
+
+            $stmt->execute([$inputJson]);
+
+            $output = null;
+            do {
+                $rows = $stmt->fetchAll(\PDO::FETCH_OBJ);
+                foreach ($rows as $row) {
+                    if (isset($row->OutputJson)) {
+                        $output = json_decode($row->OutputJson, true);
+                        break 2;
+                    }
+                }
+            } while ($stmt->nextRowset());
+
+            Log::info('sp_FITExpress_Statusupdate - Result', [
+                'shipment_id' => $shipmentId,
+                'status'      => $output['Status'] ?? 'Unknown',
+                'remarks'     => $output['Remarks'] ?? [],
+            ]);
+
+            if (($output['Status'] ?? '') === 'Failed') {
+                Log::warning('sp_FITExpress_Statusupdate - Returned Failed', [
+                    'shipment_id' => $shipmentId,
+                    'remarks'     => $output['Remarks'] ?? [],
+                ]);
+                return;
+            }
+
+            // Push to TCRA immediately after Submitted
+            $this->tcraService->pushSingleShipment($shipmentId);
+        } catch (\Exception $e) {
+            Log::error('sp_FITExpress_Statusupdate - Exception', [
+                'shipment_id' => $shipmentId,
+                'error'       => $e->getMessage(),
+            ]);
+            // Swallowed — TCRA failure must not roll back shipment creation
+        }
     }
 
 
@@ -1084,7 +1178,6 @@ public function index()
         return $response;
     }
 
-
     public function generateFITAWB($shipmentID, $waybillno)
     {
 
@@ -1185,38 +1278,65 @@ public function index()
         // add a page
         $pdf->AddPage();
 
+        // $style = array(
+        //     'position' => 'C',
+        //     'align' => '',
+        //     'stretch' => true,
+        //     'fitwidth' => true,
+        //     'cellfitalign' => '',
+        //     'border' => false,
+        //     'hpadding' => 'auto',
+        //     'vpadding' => 'auto',
+        //     'fgcolor' => array(0, 0, 0),
+        //     'bgcolor' => array(),
+        //     //247, 249, 250
+        //     'text' => true,
+        //     'font' => 'helvetica',
+        //     'fontsize' => 8,
+        //     'stretchtext' => 4
+        // );
+        // $sl_arr = explode('_', $shipment->ServiceLevel);
+        // $service_class = in_array('ECONOMY', $sl_arr) ? 'ECONOMY' : 'PRIORITY';
+        // //dd($shipment, $service_class);
+
+        // $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
+        // $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
+
+        // $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, '', '', '', $style, "N"]);
+
+        $sl_arr = explode('_', $shipment->ServiceLevel);
+        $service_class = in_array('ECONOMY', $sl_arr) ? 'ECONOMY' : 'PRIORITY';
+
+        $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == ""))
+            ? $shipment->localTrackingNo()
+            : ($shipment->UPSShipmentNo ?? $waybillno);
+
+        $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
+
+        // ==================== BARCODE STYLE ====================
         $style = array(
-            'position' => 'C',
-            'align' => '',
-            'stretch' => true,
-            'fitwidth' => true,
-            'cellfitalign' => '',
             'border' => false,
-            'hpadding' => 'auto',
             'vpadding' => 'auto',
+            'hpadding' => 'auto',
             'fgcolor' => array(0, 0, 0),
-            'bgcolor' => array(),
-            //247, 249, 250
+            'bgcolor' => false,
             'text' => true,
             'font' => 'helvetica',
             'fontsize' => 8,
-            'stretchtext' => 4
+            'stretchtext' => 0
         );
-        $sl_arr = explode('_', $shipment->ServiceLevel);
-        $service_class = in_array('ECONOMY', $sl_arr) ? 'ECONOMY' : 'PRIORITY';
-        //dd($shipment, $service_class);
 
-        $awb_number = (($waybillno == NULL) && ($shipment->UPSShipmentNo == "")) ? $shipment->localTrackingNo() : ($shipment->UPSShipmentNo ?? $waybillno);
-        $service_type = $shipment->ServiceType == 'LocalD' ? 'Local' : $shipment->ServiceType;
-        $params = $pdf->serializeTCPDFtagParameters([$awb_number, "C93", 65, 1, '', '', '', $style, "N"]);
 
+
+
+        // =================================================================
         $html = '
         <table style="font-size:10px; padding-top:10px; width:100%;">
             <tr>
                 <td>
                     <img src="/images/logo2.jpg" alt="" style="width: 80px; height:65px;">
                 </td>
-                <td style="width: 65px;">
+                <td style="width: 15px;">
                 </td>
                 <td style="width: 135px; text-align: right;">
                     <span style="font-size:14px;"><strong>AirWay Bill</strong></span> <br>
@@ -1252,19 +1372,17 @@ public function index()
                         </tr>
                     </table>
                 </td>
-                <td style="width: 30px;">
+                <td style="width: 15px;">
                 </td>
-                <td style="padding-left:100px; width: 230px;">
-                    <tcpdf method="write1DBarcode" params="' . $params . '" />
-                </td>
+
             </tr>
-            </table>
-         &nbsp;
-            ';
+        </table>
+        &nbsp;
+        ';
 
         $html .=
             '
-         <table style="font-size:10px; padding-bottom:10px;">
+            <table style="font-size:10px; padding-bottom:10px;">
             <tr>
                 <td style="font-size:12px;">
                     <table>
@@ -1891,8 +2009,8 @@ public function index()
                     </span>
                 </td>
             </tr>
-              </table>
-            </td>
+            </table>
+         </td>
          </tr>
                                             </table>
                                         </td>
@@ -1937,16 +2055,42 @@ public function index()
                     </table>
                 </td>
             </tr>
-         </table>
-         ';
+        </table>
+        ';
 
+
+        // ==================== GENERATE BARCODE (Top-Right Position) ====================
+        Log::info('AWB Barcode - Positioning', ['awb_number' => $awb_number]);
+
+        // output the HTML content first
+        $pdf->writeHTML($html, true, false, true, false, '');
+
+        // $pdf->SetXY(145, 8);
+
+        $pdf->write1DBarcode(
+            $awb_number,
+            'C93',
+            145,
+            1,
+            55,
+            23,
+            0.4,
+            $style,
+            'N'
+        );
+
+        Log::info('AWB Barcode Debug - AFTER write1DBarcode', [
+            'awb_number' => $awb_number,
+            'final_x'    => $pdf->GetX(),
+            'final_y'    => $pdf->GetY(),
+            'page'       => $pdf->getPage(),
+        ]);
 
 
 
 
         // <img src="/images/ups/LOGO_S.gif" alt="">
-        // output the HTML content
-        $pdf->writeHTML($html, true, false, true, false, '');
+
 
         $local_awb_file_name = $awb_number . '-AWB-label(s).pdf';
         $local_file_path = storage_path() . '/invoices/' . $local_awb_file_name;
@@ -1988,6 +2132,64 @@ public function index()
 
         return [true, 'FIT AWB Created', $awb_number];
     }
+
+    public function rerunAWB($shipmentId)
+    {
+        try {
+            $shipment = FIT_ExpressShipmentInfo::where('Id', $shipmentId)
+                ->whereNull('DeletedOn')
+                ->where('IsDeleted', 0)
+                ->first();
+
+            if (!$shipment) {
+                return response()->json(['error' => 'Shipment not found'], 404);
+            }
+
+            // Store current status before rerun
+            $currentStatus            = $shipment->ShipmentStatus;
+            $currentProcessingStatus  = $shipment->ProcessingStatus;
+
+            Log::info('Rerunning AWB', [
+                'shipmentId'        => $shipmentId,
+                'awb'               => $shipment->UPSShipmentNo,
+                'currentStatus'     => $currentStatus,
+                'processingStatus'  => $currentProcessingStatus,
+            ]);
+
+            [$success, $message, $awbNumber] = $this->generateFITAWB($shipmentId, $shipment->UPSShipmentNo);
+
+            // Restore original status — generateFITAWB() always overwrites it
+            FIT_ExpressShipmentInfo::where('Id', $shipmentId)->update([
+                'ShipmentStatus'   => $currentStatus,
+                'ProcessingStatus' => $currentProcessingStatus,
+            ]);
+
+            Log::info('Status restored after rerun', [
+                'shipmentId'       => $shipmentId,
+                'restoredStatus'   => $currentStatus,
+                'restoredProcessing' => $currentProcessingStatus,
+            ]);
+
+            return response()->json([
+                'success'            => $success,
+                'message'            => $message,
+                'awb_number'         => $awbNumber,
+                'shipmentId'         => $shipmentId,
+                'status_restored_to' => $currentProcessingStatus,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Rerun AWB failed', [
+                'shipmentId' => $shipmentId,
+                'error'      => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'error'      => $e->getMessage(),
+                'shipmentId' => $shipmentId,
+            ], 500);
+        }
+    }
+
 
 
     /**
@@ -3228,203 +3430,204 @@ public function index()
 
 
     public function processShipmentAramex($shipment, $shipmentPackages, $ref = null)
-{
-    Log::info('processShipmentAramex START', [
-        'shipment_id' => $shipment->Id,
-        'tracking_before' => $shipment->UPSTrackingNo ?? 'none',
-        'ref' => $ref ?? 'none',
-        'document_type' => $shipment->DocumentType ?? 'unknown',
-    ]);
-
-    if (!empty($shipment->UPSTrackingNo)) {
-        Log::info('processShipmentAramex: Already submitted - early exit');
-        return [false, 'Shipment Already Submitted To Service Provider', ''];
-    }
-
-    $phone = $shipment->ShipFromContactPhoneNoCode . '' . $shipment->ShipFromContactPhoneNo;
-    $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
-
-    Log::debug('processShipmentAramex: Phone numbers built', [
-        'shipper_phone' => $phone,
-        'consignee_phone' => $phone2,
-    ]);
-
-    try {
-        $documentTypeInfo = $this->getAramexDocumentType($shipment->DocumentType);
-
-        Log::debug('processShipmentAramex: Prepared document type', [
-            'docType' => $shipment->DocumentType,
-            'aramex_type' => $documentTypeInfo[0] ?? 'unknown',
-            'customs_value' => $documentTypeInfo[1] ?? 0,
+    {
+        Log::info('processShipmentAramex START', [
+            'shipment_id' => $shipment->Id,
+            'tracking_before' => $shipment->UPSTrackingNo ?? 'none',
+            'ref' => $ref ?? 'none',
+            'document_type' => $shipment->DocumentType ?? 'unknown',
         ]);
 
-        $shipment_data = [
-            'shipper' => [
-                'name' => trim($shipment->ShipFromAttentionName ?? ''),
-                'company_name' => $shipment->ShipFromCompanyName ?? '',
-                'email' => $shipment->ShipFromContractEmailID ?? '',
-                'phone' => $phone,
-                'cell_phone' => $phone,
-                'country_code' => $shipment->ShipFromCountryCode ?? '',
-                'city' => $shipment->ShipFromCity ?? '',
-                'zip_code' => $shipment->ShipFromPinCode ?? '',
-                'line1' => $shipment->ShipFromAddressLine1 ?? '',
-                'line2' => $shipment->ShipFromAddressLine2 ?? '',
-                'line3' => null,
-            ],
-            'consignee' => [
-                'name' => trim($shipment->ShipToAttentionName ?? ''),
-                'company_name' => $shipment->ShipToCompanyName ?? '',
-                'email' => $shipment->ShipToContractEmailID ?? '',
-                'phone' => $phone2,
-                'cell_phone' => $phone2,
-                'country_code' => $shipment->ShipToCountryCode ?? '',
-                'city' => $shipment->ShipToCity ?? '',
-                'zip_code' => $shipment->ShipToPinCode ?? '',
-                'line1' => $shipment->ShipToAddressLine1 ?? '',
-                'line2' => $shipment->ShipToAddressLine2 ?? '',
-                'line3' => null,
-            ],
-            'shipping_date_time' => time() + 50000,
-            'due_date' => time() + 60000,
-            'comments' => null,
-            'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM' : null,
-            'pickup_location' => 'at reception',
-            'product_type' => $documentTypeInfo[0],
-            'customs_value_amount' => $documentTypeInfo[1],
-            'pickup_guid' => null,
-            'weight' => $shipment->TotalChgWeight,
-            'number_of_pieces' => $shipment->TotalPackages,
-            'description' => $shipment->GoodsDescription ?? 'Goods',
-            'reference1' => $shipmentPackages[0]->ProductReferenceNo1 ?? '',
-            'reference2' => $shipmentPackages[0]->ProductReferenceNo2 ?? '',
-            'foreign_hawb' => null,
-            'shipper_reference' => $ref,
-            'consignee_reference' => null,
-        ];
-
-        Log::debug('processShipmentAramex: Full payload being sent to Aramex', [
-            'full_payload' => $shipment_data,
-            'payload_summary' => [
-                'shipper_country' => $shipment_data['shipper']['country_code'],
-                'consignee_country' => $shipment_data['consignee']['country_code'],
-                'weight' => $shipment_data['weight'],
-                'pieces' => $shipment_data['number_of_pieces'],
-                'product_type' => $shipment_data['product_type'],
-                'customs_value_amount' => $shipment_data['customs_value_amount'],
-                'services' => $shipment_data['services'],
-                'ref1' => $shipment_data['reference1'],
-                'ref2' => $shipment_data['reference2'],
-                'shipper_reference' => $shipment_data['shipper_reference'],
-            ],
-        ]);
-
-        $callResponse = Aramex::createShipment($shipment_data);
-
-        Log::debug('processShipmentAramex: Raw Aramex response received', [
-            'response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
-        ]);
-
-    } catch (Exception $ex) {
-        Log::error('processShipmentAramex: Exception during Aramex call', [
-            'message' => $ex->getMessage(),
-            'file' => $ex->getFile(),
-            'line' => $ex->getLine(),
-            'trace' => $ex->getTraceAsString(),
-            'partial_response' => isset($callResponse)
-                ? json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
-                : 'no response captured',
-        ]);
-        return [false, $ex->getMessage()];
-    }
-
-    if (!empty($callResponse->error)) {
-        $errors = [];
-        foreach ($callResponse->errors ?? [] as $errorObject) {
-            $errors[] = '<li>' . ($errorObject->Code ?? 'UNKNOWN') . ':' . ($errorObject->Message ?? 'No message') . '</li>';
+        if (!empty($shipment->UPSTrackingNo)) {
+            Log::info('processShipmentAramex: Already submitted - early exit');
+            return [false, 'Shipment Already Submitted To Service Provider', ''];
         }
 
-        $errorHtml = implode('', $errors);
-        Log::warning('processShipmentAramex: Aramex returned errors', [
-            'error_count' => count($errors),
-            'errors_html' => $errorHtml,
-            'full_error_response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+        $phone = $shipment->ShipFromContactPhoneNoCode . '' . $shipment->ShipFromContactPhoneNo;
+        $phone2 = $shipment->ShipToContactPhoneNoCode . '' . $shipment->ShipToContactPhoneNo;
+
+        Log::debug('processShipmentAramex: Phone numbers built', [
+            'shipper_phone' => $phone,
+            'consignee_phone' => $phone2,
         ]);
 
-        return [false, $errorHtml];
-    }
+        try {
+            $documentTypeInfo = $this->getAramexDocumentType($shipment->DocumentType);
 
-    // Success path
-    try {
-        $shipmentId = $callResponse->Shipments->ProcessedShipment->ID ?? null;
-        $labelUrl = $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL ?? null;
+            $customsValueAmount = $documentTypeInfo[1] ?? (float) ($shipment->TotalDeclaredValue ?? 0);
 
-        Log::debug('processShipmentAramex: Parsing success response', [
-            'shipmentId' => $shipmentId,
-            'labelUrl' => $labelUrl,
-        ]);
-
-        if (!$shipmentId || !$labelUrl) {
-            Log::error('processShipmentAramex: Missing shipmentId or labelUrl in success response', [
-                'full_response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            Log::debug('processShipmentAramex: Prepared document type', [
+                'docType' => $shipment->DocumentType,
+                'aramex_type' => $documentTypeInfo[0] ?? 'unknown',
+                'customs_value' => $customsValueAmount,
+                'declared_value_on_record' => $shipment->TotalDeclaredValue ?? null,
             ]);
-            return [false, 'Invalid response from Aramex - missing ID or label'];
+
+            $shipment_data = [
+                'shipper' => [
+                    'name' => trim($shipment->ShipFromAttentionName ?? ''),
+                    'company_name' => $shipment->ShipFromCompanyName ?? '',
+                    'email' => $shipment->ShipFromContractEmailID ?? '',
+                    'phone' => $phone,
+                    'cell_phone' => $phone,
+                    'country_code' => $shipment->ShipFromCountryCode ?? '',
+                    'city' => $shipment->ShipFromCity ?? '',
+                    'zip_code' => $shipment->ShipFromPinCode ?? '',
+                    'line1' => $shipment->ShipFromAddressLine1 ?? '',
+                    'line2' => $shipment->ShipFromAddressLine2 ?? '',
+                    'line3' => null,
+                ],
+                'consignee' => [
+                    'name' => trim($shipment->ShipToAttentionName ?? ''),
+                    'company_name' => $shipment->ShipToCompanyName ?? '',
+                    'email' => $shipment->ShipToContractEmailID ?? '',
+                    'phone' => $phone2,
+                    'cell_phone' => $phone2,
+                    'country_code' => $shipment->ShipToCountryCode ?? '',
+                    'city' => $shipment->ShipToCity ?? '',
+                    'zip_code' => $shipment->ShipToPinCode ?? '',
+                    'line1' => $shipment->ShipToAddressLine1 ?? '',
+                    'line2' => $shipment->ShipToAddressLine2 ?? '',
+                    'line3' => null,
+                ],
+                'shipping_date_time' => time() + 50000,
+                'due_date' => time() + 60000,
+                'comments' => null,
+                'services' => ($shipment->PaymentTerms == 'F/D') ? 'FRDM' : null,
+                'pickup_location' => 'at reception',
+                'product_type' => $documentTypeInfo[0],
+                'customs_value_amount' => $customsValueAmount,
+                'pickup_guid' => null,
+                'weight' => $shipment->TotalChgWeight,
+                'number_of_pieces' => $shipment->TotalPackages,
+                'description' => $shipment->GoodsDescription ?? 'Goods',
+                'reference1' => $shipmentPackages[0]->ProductReferenceNo1 ?? '',
+                'reference2' => $shipmentPackages[0]->ProductReferenceNo2 ?? '',
+                'foreign_hawb' => null,
+                'shipper_reference' => $ref,
+                'consignee_reference' => null,
+            ];
+
+            Log::debug('processShipmentAramex: Full payload being sent to Aramex', [
+                'full_payload' => $shipment_data,
+                'payload_summary' => [
+                    'shipper_country' => $shipment_data['shipper']['country_code'],
+                    'consignee_country' => $shipment_data['consignee']['country_code'],
+                    'weight' => $shipment_data['weight'],
+                    'pieces' => $shipment_data['number_of_pieces'],
+                    'product_type' => $shipment_data['product_type'],
+                    'customs_value_amount' => $shipment_data['customs_value_amount'],
+                    'services' => $shipment_data['services'],
+                    'ref1' => $shipment_data['reference1'],
+                    'ref2' => $shipment_data['reference2'],
+                    'shipper_reference' => $shipment_data['shipper_reference'],
+                ],
+            ]);
+
+            $callResponse = Aramex::createShipment($shipment_data);
+
+            Log::debug('processShipmentAramex: Raw Aramex response received', [
+                'response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            ]);
+        } catch (Exception $ex) {
+            Log::error('processShipmentAramex: Exception during Aramex call', [
+                'message' => $ex->getMessage(),
+                'file' => $ex->getFile(),
+                'line' => $ex->getLine(),
+                'trace' => $ex->getTraceAsString(),
+                'partial_response' => isset($callResponse)
+                    ? json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+                    : 'no response captured',
+            ]);
+            return [false, $ex->getMessage()];
         }
 
-        $document_name = 'Aramex-AWB-' . $shipmentId . '.pdf';
+        if (!empty($callResponse->error)) {
+            $errors = [];
+            foreach ($callResponse->errors ?? [] as $errorObject) {
+                $errors[] = '<li>' . ($errorObject->Code ?? 'UNKNOWN') . ':' . ($errorObject->Message ?? 'No message') . '</li>';
+            }
 
-        Log::notice('processShipmentAramex: Aramex success - downloading label', [
-            'shipmentId' => $shipmentId,
-            'labelUrl' => $labelUrl,
-        ]);
+            $errorHtml = implode('', $errors);
+            Log::warning('processShipmentAramex: Aramex returned errors', [
+                'error_count' => count($errors),
+                'errors_html' => $errorHtml,
+                'full_error_response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            ]);
 
-        $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
+            return [false, $errorHtml];
+        }
 
-        Storage::disk('azure')->put($remoteFilePath, file_get_contents($labelUrl));
+        // Success path
+        try {
+            $shipmentId = $callResponse->Shipments->ProcessedShipment->ID ?? null;
+            $labelUrl = $callResponse->Shipments->ProcessedShipment->ShipmentLabel->LabelURL ?? null;
 
-        Log::info('processShipmentAramex: Label uploaded to Azure', ['path' => $remoteFilePath]);
+            Log::debug('processShipmentAramex: Parsing success response', [
+                'shipmentId' => $shipmentId,
+                'labelUrl' => $labelUrl,
+            ]);
 
-        $this->processDocument([
-            'shipmentID' => $shipment->Id,
-            'pkgId' => $shipmentPackages[0]->Id ?? null,
-            'description' => 'AramexAWB',
-            'documentName' => $document_name,
-            'documentPath' => $remoteFilePath,
-            'user' => Auth::user()->full_name,
-        ]);
+            if (!$shipmentId || !$labelUrl) {
+                Log::error('processShipmentAramex: Missing shipmentId or labelUrl in success response', [
+                    'full_response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+                ]);
+                return [false, 'Invalid response from Aramex - missing ID or label'];
+            }
 
-        $call_response = json_encode($callResponse);
+            $document_name = 'Aramex-AWB-' . $shipmentId . '.pdf';
 
-        FIT_ExpressShipmentInfo::where('id', $shipment->Id)->update([
-            'UPSTrackingNo' => $shipmentId,
-            'ShipmentStatus' => 'Submitted',
-            'ProcessingStatus' => 'Processed',
-            'UPSSubmitDate' => request()->SubmitionDate ?? Carbon::now(),
-            'ShipmentDataSent' => json_encode($shipment_data),
-            'ZPLFileString' => $call_response,
-        ]);
+            Log::notice('processShipmentAramex: Aramex success - downloading label', [
+                'shipmentId' => $shipmentId,
+                'labelUrl' => $labelUrl,
+            ]);
 
-        Log::info('processShipmentAramex: SUCCESS - shipment processed', [
-            'trackingNo' => $shipmentId,
-            'document_name' => $document_name,
-            'azure_path' => $remoteFilePath,
-        ]);
+            $remoteFilePath = 'KE-UPS/AWB/' . $document_name;
 
-        return [true, 'Shipment Created !!', $shipmentId];
+            Storage::disk('azure')->put($remoteFilePath, file_get_contents($labelUrl));
 
-    } catch (Exception $ex) {
-        Log::error('processShipmentAramex: Failed in success path (label/download/update)', [
-            'message' => $ex->getMessage(),
-            'file' => $ex->getFile(),
-            'line' => $ex->getLine(),
-            'trace' => $ex->getTraceAsString(),
-            'full_response' => isset($callResponse)
-                ? json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
-                : 'no response captured',
-        ]);
-        return [false, 'Failed to process Aramex label/upload: ' . $ex->getMessage()];
+            Log::info('processShipmentAramex: Label uploaded to Azure', ['path' => $remoteFilePath]);
+
+            $this->processDocument([
+                'shipmentID' => $shipment->Id,
+                'pkgId' => $shipmentPackages[0]->Id ?? null,
+                'description' => 'AramexAWB',
+                'documentName' => $document_name,
+                'documentPath' => $remoteFilePath,
+                'user' => Auth::user()->full_name,
+            ]);
+
+            $call_response = json_encode($callResponse);
+
+            FIT_ExpressShipmentInfo::where('id', $shipment->Id)->update([
+                'UPSTrackingNo' => $shipmentId,
+                'ShipmentStatus' => 'Submitted',
+                'ProcessingStatus' => 'Processed',
+                'UPSSubmitDate' => request()->SubmitionDate ?? Carbon::now(),
+                'ShipmentDataSent' => json_encode($shipment_data),
+                'ZPLFileString' => $call_response,
+            ]);
+
+            Log::info('processShipmentAramex: SUCCESS - shipment processed', [
+                'trackingNo' => $shipmentId,
+                'document_name' => $document_name,
+                'azure_path' => $remoteFilePath,
+            ]);
+
+            return [true, 'Shipment Created !!', $shipmentId];
+        } catch (Exception $ex) {
+            Log::error('processShipmentAramex: Failed in success path (label/download/update)', [
+                'message' => $ex->getMessage(),
+                'file' => $ex->getFile(),
+                'line' => $ex->getLine(),
+                'trace' => $ex->getTraceAsString(),
+                'full_response' => isset($callResponse)
+                    ? json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+                    : 'no response captured',
+            ]);
+            return [false, 'Failed to process Aramex label/upload: ' . $ex->getMessage()];
+        }
     }
-}
 
 
     /**
@@ -3434,11 +3637,11 @@ public function index()
     public function getAramexDocumentType($documentType): array
     {
         if ($documentType == 'ExpSaverL' || $documentType == 'ExpSaveLEO') {
-            return ['PLX', 0]; //letter
+            return ['PLX', 0]; // letter
         } else if ($documentType == 'ExpSaverD') {
-            return ['PDX', 0]; //document
+            return ['PDX', 0]; // document
         } else {
-            return ['PPX', 1]; // parcel
+            return ['PPX', null]; // parcel — real value supplied by caller
         }
     }
 
@@ -6146,22 +6349,13 @@ public function index()
         }
     }
 
-    public function markDelivered($shipmentId)
+
+    public function markInTransit($shipmentId)
     {
         try {
-            // Log 1: What we received
-            Log::info('Mark Delivered - Step 1: Request received', [
-                'shipment_id_received' => $shipmentId,
-                'shipment_id_type' => gettype($shipmentId),
-                'shipment_id_length' => strlen($shipmentId),
-                'user' => Auth::user()->LoginID ?? 'UNKNOWN'
-            ]);
-
-            // Log 2: Attempting to find shipment
-            Log::info('Mark Delivered - Step 2: Querying database', [
+            Log::info('Mark InTransit - Step 1: Request received', [
                 'shipment_id' => $shipmentId,
-                'connection' => 'sqlsrv',
-                'table' => 'FIT_ExpressShipmentInfo'
+                'user'        => Auth::user()->LoginID ?? 'UNKNOWN'
             ]);
 
             $shipment = DB::connection('sqlsrv')
@@ -6169,125 +6363,79 @@ public function index()
                 ->where('Id', $shipmentId)
                 ->first();
 
-            // Log 3: Query result
-            Log::info('Mark Delivered - Step 3: Query result', [
-                'found' => $shipment ? 'YES' : 'NO',
-                'shipment_no' => $shipment->UPSShipmentNo ?? 'NOT FOUND',
-                'current_status' => $shipment->ShipmentStatus ?? 'N/A',
-                'processing_status' => $shipment->ProcessingStatus ?? 'N/A',
-                'office_code' => $shipment->OfficeCode ?? 'N/A',
-                'id_from_db' => $shipment->Id ?? 'N/A'
-            ]);
-
             if (!$shipment) {
-                Log::warning('Mark Delivered - Step 3b: Shipment not found', [
-                    'shipment_id' => $shipmentId
-                ]);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Shipment not found'
-                ], 404);
+                return response()->json(['success' => false, 'message' => 'Shipment not found'], 404);
             }
 
-            // Log 4: Status check
-            Log::info('Mark Delivered - Step 4: Checking current status', [
+            if ($shipment->ShipmentStatus !== 'Submitted') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only Submitted shipments can be marked as In Transit'
+                ], 400);
+            }
+
+            $this->callStatusUpdateSP($shipmentId, 'InTransit', Auth::user()->LoginID ?? 'System');
+
+            Log::info('Mark InTransit - Success', [
+                'shipment_id' => $shipmentId,
                 'shipment_no' => $shipment->UPSShipmentNo,
-                'current_status' => $shipment->ShipmentStatus,
-                'is_already_delivered' => $shipment->ShipmentStatus === 'Delivered' ? 'YES' : 'NO'
+                'marked_by'   => Auth::user()->LoginID
             ]);
 
+            return response()->json([
+                'success' => true,
+                'message' => 'Shipment ' . $shipment->UPSShipmentNo . ' marked as In Transit'
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Mark InTransit - EXCEPTION', [
+                'shipment_id'   => $shipmentId,
+                'error_message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function markDelivered($shipmentId)
+    {
+        try {
+            Log::info('Mark Delivered - Step 1: Request received', [
+                'shipment_id' => $shipmentId,
+                'user'        => Auth::user()->LoginID ?? 'UNKNOWN'
+            ]);
+
+            $shipment = DB::connection('sqlsrv')
+                ->table('FIT_ExpressShipmentInfo')
+                ->where('Id', $shipmentId)
+                ->first();
+
+            if (!$shipment) {
+                return response()->json(['success' => false, 'message' => 'Shipment not found'], 404);
+            }
+
             if ($shipment->ShipmentStatus === 'Delivered') {
-                Log::warning('Mark Delivered - Step 4b: Already delivered', [
-                    'shipment_no' => $shipment->UPSShipmentNo
-                ]);
                 return response()->json([
                     'success' => false,
                     'message' => 'Shipment is already marked as Delivered'
                 ], 400);
             }
 
-            // Check if TCRA record exists
-            $tcraRecord = DB::connection('sqlsrv')
-                ->table('TCRA_FITExpressShipmentInfo')
-                ->where('FITExpressShipmentInfo', $shipmentId)
-                ->first();
-
-            Log::info('Mark Delivered - Step 4c: TCRA record check', [
-                'tcra_exists' => $tcraRecord ? 'YES' : 'NO',
-                'tcra_status' => $tcraRecord->Status ?? 'N/A'
-            ]);
-
-            // Log 5: Attempting update
-            Log::info('Mark Delivered - Step 5: Attempting update', [
-                'shipment_id' => $shipmentId,
-                'shipment_no' => $shipment->UPSShipmentNo,
-                'from_status' => $shipment->ShipmentStatus,
-                'to_status' => 'Delivered',
-                'modified_by' => Auth::user()->LoginID ?? 'System',
-                'modified_on' => now()->toDateTimeString(),
-                'will_update_tcra' => $tcraRecord ? 'YES' : 'NO'
-            ]);
-
-            // Update FIT_ExpressShipmentInfo
-            $updated = DB::connection('sqlsrv')
-                ->table('FIT_ExpressShipmentInfo')
-                ->where('Id', $shipmentId)
-                ->update([
-                    'ShipmentStatus' => 'Delivered',
-                    'LastModifiedOn' => now(),
-                    'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
-                ]);
-
-            // Log 6: Update result
-            Log::info('Mark Delivered - Step 6: FIT_ExpressShipmentInfo update executed', [
-                'rows_affected' => $updated,
-                'shipment_id' => $shipmentId,
-                'shipment_no' => $shipment->UPSShipmentNo
-            ]);
-
-            // If TCRA record exists, update it too
-            if ($tcraRecord) {
-                $tcraUpdated = DB::connection('sqlsrv')
-                    ->table('TCRA_FITExpressShipmentInfo')
-                    ->where('FITExpressShipmentInfo', $shipmentId)
-                    ->update([
-                        'Status' => 'Delivered',
-                        'LastModifiedOn' => now(),
-                        'LastModifiedBy' => Auth::user()->LoginID ?? 'System'
-                    ]);
-
-                Log::info('Mark Delivered - Step 6b: TCRA table update executed', [
-                    'rows_affected' => $tcraUpdated,
-                    'tcra_id' => $tcraRecord->Id
-                ]);
+            if ($shipment->ShipmentStatus !== 'InTransit') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only In Transit shipments can be marked as Delivered'
+                ], 400);
             }
 
-            // Log 7: Verify update
-            $verifyShipment = DB::connection('sqlsrv')
-                ->table('FIT_ExpressShipmentInfo')
-                ->where('Id', $shipmentId)
-                ->first();
+            $this->callStatusUpdateSP($shipmentId, 'Delivered', Auth::user()->LoginID ?? 'System');
 
-            $verifyTcra = $tcraRecord ? DB::connection('sqlsrv')
-                ->table('TCRA_FITExpressShipmentInfo')
-                ->where('FITExpressShipmentInfo', $shipmentId)
-                ->first() : null;
-
-            Log::info('Mark Delivered - Step 7: Verification query', [
-                'shipment_no' => $verifyShipment->UPSShipmentNo ?? 'N/A',
-                'shipment_status_after_update' => $verifyShipment->ShipmentStatus ?? 'N/A',
-                'tcra_status_after_update' => $verifyTcra->Status ?? 'N/A',
-                'last_modified_on' => $verifyShipment->LastModifiedOn ?? 'N/A',
-                'last_modified_by' => $verifyShipment->LastModifiedBy ?? 'N/A',
-                'update_confirmed' => $verifyShipment->ShipmentStatus === 'Delivered' ? 'YES' : 'NO'
-            ]);
-
-            // Log 8: Success
-            Log::info('Mark Delivered - Step 8: Success', [
+            Log::info('Mark Delivered - Success', [
                 'shipment_id' => $shipmentId,
                 'shipment_no' => $shipment->UPSShipmentNo,
-                'marked_by' => Auth::user()->LoginID,
-                'tcra_also_updated' => $tcraRecord ? 'YES' : 'NO'
+                'marked_by'   => Auth::user()->LoginID
             ]);
 
             return response()->json([
@@ -6296,11 +6444,8 @@ public function index()
             ]);
         } catch (\Exception $e) {
             Log::error('Mark Delivered - EXCEPTION', [
-                'shipment_id' => $shipmentId,
+                'shipment_id'   => $shipmentId,
                 'error_message' => $e->getMessage(),
-                'error_file' => $e->getFile(),
-                'error_line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
             ]);
 
             return response()->json([
@@ -6308,5 +6453,71 @@ public function index()
                 'message' => 'Error: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+
+    private function callStatusUpdateSP(string $shipmentId, string $activityStatus, string $submittedBy)
+    {
+        Log::info('sp_FITExpress_Statusupdate - Called', [
+            'shipment_id'     => $shipmentId,
+            'activity_status' => $activityStatus,
+            'submitted_by'    => $submittedBy
+        ]);
+
+        $inputJson = json_encode([
+            'FITExpressID'   => $shipmentId,
+            'ActivityStatus' => $activityStatus,
+            'SubmittedBy'    => $submittedBy,
+            'ReasonID'       => null,
+            'ReasonRemark'   => null,
+        ]);
+
+        Log::info('sp_FITExpress_Statusupdate - Input JSON', [
+            'shipment_id' => $shipmentId,
+            'input_json'  => $inputJson
+        ]);
+
+        $pdo  = DB::connection('sqlsrv')->getPdo();
+        $stmt = $pdo->prepare("
+        SET NOCOUNT ON;
+        DECLARE @OutputJson VARCHAR(2000);
+        EXEC dbo.sp_FITExpress_Statusupdate
+            @InputJson  = ?,
+            @OutputJson = @OutputJson OUTPUT;
+        SELECT @OutputJson AS OutputJson;
+        ");
+
+        $stmt->execute([$inputJson]);
+
+        $output = null;
+        do {
+            $rows = $stmt->fetchAll(\PDO::FETCH_OBJ);
+            foreach ($rows as $row) {
+                if (isset($row->OutputJson)) {
+                    $output = json_decode($row->OutputJson, true);
+                    break 2;
+                }
+            }
+        } while ($stmt->nextRowset());
+
+        if (!$output) {
+            throw new \Exception('No response received from status update procedure.');
+        }
+
+        Log::info('sp_FITExpress_Statusupdate - Completed', [
+            'shipment_id' => $shipmentId,
+            'status'      => $output['Status'] ?? 'Unknown',
+            'remarks'     => $output['Remarks'] ?? []
+        ]);
+
+        if (($output['Status'] ?? '') === 'Failed') {
+            $errorMsg = collect($output['Remarks'] ?? [])
+                ->pluck('Remark')
+                ->join(' | ');
+
+            throw new \Exception('Status update failed: ' . ($errorMsg ?: 'Unknown error'));
+        }
+
+        return $output;
     }
 }

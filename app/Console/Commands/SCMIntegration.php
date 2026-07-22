@@ -749,4 +749,64 @@ public function handle()
 
         return ['status' => true, 'data' => $responseObj->access_token];
     }
+
+//     private function generateToken()
+// {
+//     $scm_url = (App::environment() == 'PRODUCTION')
+//         ? 'https://hhtapi.freightintime.com/token'
+//         : 'https://hhtuat.freightintime.com/token';
+
+//     $curl = curl_init();
+//     curl_setopt_array($curl, [
+//         CURLOPT_URL => $scm_url,
+//         CURLOPT_RETURNTRANSFER => true,
+//         CURLOPT_ENCODING => '',
+//         CURLOPT_MAXREDIRS => 10,
+//         CURLOPT_TIMEOUT => 30,
+//         CURLOPT_FOLLOWLOCATION => true,
+//         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+//         CURLOPT_CUSTOMREQUEST => 'POST',
+//         CURLOPT_POSTFIELDS => 'grant_type=password&username=fitexpress&password=Forwarder@8082',
+//         CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
+//     ]);
+
+//     $response = curl_exec($curl);
+//     $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+//     $curlError = curl_error($curl);
+//     curl_close($curl);
+
+//     // Log everything for debugging
+//     Log::info('Token request sent', [
+//         'url' => $scm_url,
+//         'http_code' => $httpCode,
+//         'curl_error' => $curlError,
+//         'response' => $response,
+//     ]);
+
+//     if ($curlError) {
+//         Log::error('cURL error in token generation', ['error' => $curlError]);
+//         return ['status' => false, 'data' => $curlError];
+//     }
+
+//     if ($httpCode !== 200) {
+//         Log::error('Token endpoint returned non-200', [
+//             'http_code' => $httpCode,
+//             'response' => $response
+//         ]);
+//         return ['status' => false, 'data' => "HTTP $httpCode"];
+//     }
+
+//     $responseObj = json_decode($response);
+
+//     if (!$responseObj || !isset($responseObj->access_token)) {
+//         Log::error('SCM token response missing access_token', [
+//             'response' => $response,
+//             'decoded' => $responseObj
+//         ]);
+//         return ['status' => false, 'data' => 'Missing access_token'];
+//     }
+
+//     return ['status' => true, 'data' => $responseObj->access_token];
+// }
+
 }
