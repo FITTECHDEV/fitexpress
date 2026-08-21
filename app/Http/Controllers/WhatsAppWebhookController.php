@@ -10,7 +10,10 @@ use Illuminate\Support\Facades\DB;
 use App\Jobs\UploadMilestonePhotoToAzure;
 use App\Models\Agent;
 use Illuminate\Support\Str;
+use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\WhatsappMilestonesExport;
 
 class WhatsAppWebhookController extends Controller
 {
@@ -368,8 +371,8 @@ public function statusCallback(Request $request)
 
             DECLARE @out NVARCHAR(MAX);
             EXEC dbo.{$spName}
-@InputJson= ?,
-@OutputJson= @out OUTPUT;
+            @InputJson= ?,
+            @OutputJson= @out OUTPUT;
             SELECT @out AS OutputJson;
         ");
 
@@ -649,4 +652,198 @@ private function reply(string $to, string $message, array $context = []): void
 
         return $map[$contentType] ?? 'jpg';
     }
+
+
+    /**
+ * Milestone process types this dashboard covers.
+ */
+private const MILESTONE_PROCESS_TYPES = [
+    'Milestone Update',
+    'Equipment based Milestone Update',
+    'POD Milestone Update',
+];
+
+/**
+ * Show the milestone updates dashboard.
+ */
+public function milestoneUpdates()
+{
+    return view('whatsapp-milestones.index');
+}
+
+/**
+ * Server-side DataTables feed for milestone updates.
+ */
+// public function milestoneUpdatesData(Request $request)
+// {
+//     $query = DB::table('dbo.API_Whatsapp_Communication')
+//         ->select([
+//             'Id',
+//             'ProcessType',
+//             'ProfileName',
+//             'MessageType',
+//             'SmsStatus',
+//             'Body',
+//             'To',
+//             'From',
+//             'errorCode',
+//             'errorMessage',
+//             'direction',
+//             'JobNo',
+//             'JobID',
+//             'ActivityName',
+//             'ActivityCode',
+//             'CreatedOn',
+//         ])
+//         ->whereIn('ProcessType', self::MILESTONE_PROCESS_TYPES);
+
+//     if ($request->filled('job_no')) {
+//         $query->where('JobNo', 'like', '%' . $request->job_no . '%');
+//     }
+
+//     if ($request->filled('status')) {
+//         $query->where('SmsStatus', $request->status);
+//     }
+
+//     if ($request->filled('process_type')) {
+//         $query->where('ProcessType', $request->process_type);
+//     }
+
+//     if ($request->filled('date_from')) {
+//         $query->whereDate('CreatedOn', '>=', $request->date_from);
+//     }
+
+//     if ($request->filled('date_to')) {
+//         $query->whereDate('CreatedOn', '<=', $request->date_to);
+//     }
+
+//     return DataTables::of($query)
+//         ->addColumn('status_badge', function ($row) {
+//             $class = match ($row->SmsStatus) {
+//                 'received' => 'badge-info',
+//                 'delivered' => 'badge-success',
+//                 'sent' => 'badge-primary',
+//                 'failed', 'undelivered' => 'badge-danger',
+//                 default => 'badge-secondary',
+//             };
+
+//             return '<span class="badge ' . $class . '">' . strtoupper($row->SmsStatus ?? '-') . '</span>';
+//         })
+//         ->addColumn('body_short', function ($row) {
+//             return Str::limit($row->Body, 60);
+//         })
+//         ->addColumn('actions', function ($row) {
+//             return '<button class="btn btn-xs btn-outline-primary view-details" data-id="' . $row->Id . '">View</button>';
+//         })
+//         ->rawColumns(['status_badge', 'actions'])
+//         ->make(true);
+// }
+
+/**
+ * Return raw inbound/outbound correspondence JSON for a row,
+ * used by the "View" modal.
+ */
+public function milestoneUpdateDetails(string $id)
+{
+    $record = DB::table('dbo.API_Whatsapp_Communication')
+        ->where('Id', $id)
+        ->first();
+
+    if (! $record) {
+        return response()->json(['message' => 'Not found'], 404);
+    }
+
+    return response()->json([
+        'errorCode' => $record->errorCode,
+        'errorMessage' => $record->errorMessage,
+        'inbound' => json_decode($record->CorespondenseInboundJson, true),
+        'outbound' => json_decode($record->CorespondenseOutboundJson, true),
+    ]);
+}
+/**
+ * Shared filtered query used by both the DataTable feed and the export.
+ */
+private function buildMilestoneQuery(Request $request)
+{
+    $query = DB::table('dbo.API_Whatsapp_Communication')
+        ->select([
+            'Id',
+            'ProcessType',
+            'ProfileName',
+            'MessageType',
+            'SmsStatus',
+            'Body',
+            'To',
+            'From',
+            'errorCode',
+            'errorMessage',
+            'direction',
+            'JobNo',
+            'JobID',
+            'ActivityName',
+            'ActivityCode',
+            'CreatedOn',
+        ])
+        ->whereIn('ProcessType', self::MILESTONE_PROCESS_TYPES);
+
+    if ($request->filled('job_no')) {
+        $query->where('JobNo', 'like', '%' . $request->job_no . '%');
+    }
+
+    if ($request->filled('status')) {
+        $query->where('SmsStatus', $request->status);
+    }
+
+    if ($request->filled('process_type')) {
+        $query->where('ProcessType', $request->process_type);
+    }
+
+    if ($request->filled('date_from')) {
+        $query->whereDate('CreatedOn', '>=', $request->date_from);
+    }
+
+    if ($request->filled('date_to')) {
+        $query->whereDate('CreatedOn', '<=', $request->date_to);
+    }
+
+    // no orderBy here — DataTables applies its own ORDER BY
+    // after wrapping this in a subquery for the count() call
+    return $query;
+}
+
+public function milestoneUpdatesData(Request $request)
+{
+    $query = $this->buildMilestoneQuery($request);
+
+    return DataTables::of($query)
+        ->addColumn('status_badge', function ($row) {
+            $class = match ($row->SmsStatus) {
+                'received' => 'badge-info',
+                'delivered' => 'badge-success',
+                'sent' => 'badge-primary',
+                'failed', 'undelivered' => 'badge-danger',
+            };
+
+            return '<span class="badge ' . $class . '">' . strtoupper($row->SmsStatus ?? '-') . '</span>';
+        })
+        ->addColumn('body_short', function ($row) {
+            return Str::limit($row->Body, 60);
+        })
+        ->addColumn('actions', function ($row) {
+            return '<button class="btn btn-xs btn-outline-primary view-details" data-id="' . $row->Id . '">View</button>';
+        })
+        ->rawColumns(['status_badge', 'actions'])
+        ->make(true);
+}
+
+public function milestoneUpdatesExport(Request $request)
+{
+    // export runs as a single direct SELECT, not wrapped in a count subquery,
+    // so ordering here is safe
+    $query = $this->buildMilestoneQuery($request)->orderByDesc('CreatedOn');
+
+    $filename = 'whatsapp-milestones-' . now()->format('Y-m-d_His') . '.xlsx';
+
+    return Excel::download(new WhatsappMilestonesExport($query), $filename);
+}
 }

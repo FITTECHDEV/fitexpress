@@ -3526,9 +3526,9 @@ class ShipmentController extends Controller
 
             $callResponse = Aramex::createShipment($shipment_data);
 
-            Log::debug('processShipmentAramex: Raw Aramex response received', [
-                'response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
-            ]);
+            // Log::debug('processShipmentAramex: Raw Aramex response received', [
+            //     'response' => json_encode($callResponse, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            // ]);
         } catch (Exception $ex) {
             Log::error('processShipmentAramex: Exception during Aramex call', [
                 'message' => $ex->getMessage(),
@@ -6520,4 +6520,92 @@ class ShipmentController extends Controller
 
         return $output;
     }
+
+    public function fakeFITExpressRate()
+{
+    // Accept the same parameters the real method expects
+    $params = [
+        'ClientCode'        => request('ClientCode'),
+        'OriginCountry'     => request('OriginCountry'),
+        'DestCountryCode'   => request('DestCountryCode'),
+        'ServiceType'       => request('ServiceType'),
+        'WeightinKG'        => request('WeightinKG'),
+        'DeclaredValue'     => request('DeclaredValue', 0),
+        'DeclaredValueCurr' => request('DeclaredValueCurr', 'USD'),
+        'ChargeType'        => request('ChargeType'),
+        'FreightType'       => request('FreightType'),
+        'PackageType'       => request('PackageType'),
+    ];
+
+    // Always return a successful-looking response (based on the KE→US case that returned 4 rates)
+    $fakeResponse = [
+        [
+            "ServiceProvider"     => "UPS",
+            "ServiceProviderCode" => "UPS",
+            "ServiceName"         => "UPS Express Saver",
+            "ServiceCode"         => "65",
+            "TransitDays"         => 3,
+            "BaseRate"            => 27.25,
+            "FuelSurcharge"       => 0.00,
+            "TotalRate"           => 27.25,
+            "Currency"            => "USD",
+            "Weight"              => (float) ($params['WeightinKG'] ?? 1),
+            "Origin"              => $params['OriginCountry'] ?? "KE",
+            "Destination"         => $params['DestCountryCode'] ?? "US",
+            "ChargeType"          => $params['ChargeType'] ?? "Revenue",
+            "FreightType"         => $params['FreightType'] ?? "Prepaid",
+        ],
+        [
+            "ServiceProvider"     => "DHL",
+            "ServiceProviderCode" => "DHL",
+            "ServiceName"         => "DHL Express Worldwide",
+            "ServiceCode"         => "P",
+            "TransitDays"         => 2,
+            "BaseRate"            => 31.50,
+            "FuelSurcharge"       => 1.20,
+            "TotalRate"           => 32.70,
+            "Currency"            => "USD",
+            "Weight"              => (float) ($params['WeightinKG'] ?? 1),
+            "Origin"              => $params['OriginCountry'] ?? "KE",
+            "Destination"         => $params['DestCountryCode'] ?? "US",
+            "ChargeType"          => $params['ChargeType'] ?? "Revenue",
+            "FreightType"         => $params['FreightType'] ?? "Prepaid",
+        ],
+        [
+            "ServiceProvider"     => "ARA",
+            "ServiceProviderCode" => "ARA",
+            "ServiceName"         => "ARA Economy",
+            "ServiceCode"         => "ECO",
+            "TransitDays"         => 5,
+            "BaseRate"            => 19.80,
+            "FuelSurcharge"       => 0.00,
+            "TotalRate"           => 19.80,
+            "Currency"            => "USD",
+            "Weight"              => (float) ($params['WeightinKG'] ?? 1),
+            "Origin"              => $params['OriginCountry'] ?? "KE",
+            "Destination"         => $params['DestCountryCode'] ?? "US",
+            "ChargeType"          => $params['ChargeType'] ?? "Revenue",
+            "FreightType"         => $params['FreightType'] ?? "Prepaid",
+        ],
+        [
+            "ServiceProvider"     => "FedEx",
+            "ServiceProviderCode" => "FDX",
+            "ServiceName"         => "FedEx International Priority",
+            "ServiceCode"         => "IP",
+            "TransitDays"         => 2,
+            "BaseRate"            => 34.10,
+            "FuelSurcharge"       => 2.15,
+            "TotalRate"           => 36.25,
+            "Currency"            => "USD",
+            "Weight"              => (float) ($params['WeightinKG'] ?? 1),
+            "Origin"              => $params['OriginCountry'] ?? "KE",
+            "Destination"         => $params['DestCountryCode'] ?? "US",
+            "ChargeType"          => $params['ChargeType'] ?? "Revenue",
+            "FreightType"         => $params['FreightType'] ?? "Prepaid",
+        ],
+    ];
+
+    return response()->json($fakeResponse);
+}
+
 }

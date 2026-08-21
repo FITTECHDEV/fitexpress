@@ -2537,14 +2537,7 @@ Route::get('/tcra/get/{filter?}', [App\Http\Controllers\TcraController::class, '
 
 
 
-Route::middleware(['auth'])->group(function () {
-    // AR Routes
-    Route::get('/ar', [ARController::class, 'index'])->name('ar.index');
-    Route::get('/ar/get/{filter}', [ARController::class, 'getFiltered'])->name('ar.getFiltered');
-    Route::post('/ar/submit/{shipmentId}', [ARController::class, 'submit'])->name('ar.submit');
-    Route::get('/ar/view-json/{shipmentId}', [ARController::class, 'viewJson'])->name('ar.viewJson');
-    Route::get('/ar/view-response/{shipmentId}', [ARController::class, 'viewResponse'])->name('ar.viewResponse');
-});
+
 
 Route::prefix('tcra')->middleware(['auth'])->group(function () {
     Route::get('/', [App\Http\Controllers\TcraController::class, 'index'])->name('tcra.index');
@@ -2560,7 +2553,13 @@ Route::prefix('tcra')->middleware(['auth'])->group(function () {
 });
 Route::get('/admin/rerun-awb/{shipmentId}', [ShipmentController::class, 'rerunAWB'])
     ->middleware(['auth']);
-    
+
 Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])
      ->withoutMiddleware(['csrf']);
 Route::post('/whatsapp/webhook/status', [WhatsAppWebhookController::class, 'statusCallback']);
+Route::get('/whatsapp-milestones', [WhatsAppWebhookController::class, 'milestoneUpdates'])->name('whatsapp-milestones.index');
+Route::get('/whatsapp-milestones/data', [WhatsAppWebhookController::class, 'milestoneUpdatesData'])->name('whatsapp-milestones.data');
+Route::get('/whatsapp-milestones/{id}/details', [WhatsAppWebhookController::class, 'milestoneUpdateDetails']);
+Route::get('whatsapp-milestones/export', [WhatsAppWebhookController::class, 'milestoneUpdatesExport'])->name('whatsapp-milestones.export');
+Route::get('fake-fitexpress-rates', [App\Http\Controllers\ShipmentController::class, 'fakeFITExpressRate'])
+    ->name('shipment.fakeFITExpressRate');
