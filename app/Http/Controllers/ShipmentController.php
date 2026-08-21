@@ -84,7 +84,8 @@ class ShipmentController extends Controller
 
     public function __construct(TcraIntegrationService $tcraService)
     {
-        $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access']);
+        $this->middleware(['auth', 'IsActive', 'can:FIT-Express-Access'])
+        ->except(['getFITExpressRate']);
 
         // Store TCRA Service
         $this->tcraService = $tcraService;
@@ -177,7 +178,7 @@ class ShipmentController extends Controller
             'user' => $user
         ]);
     }
-    
+
     public function getProvinceState()
     {
         if (\request()->ajax()) {
@@ -1027,50 +1028,85 @@ class ShipmentController extends Controller
     // }
 
 
-    public function getFITExpressRate($data = [], $calc = false)
-    {
-        $user = Auth::user();
-        // dd(request());
-        if (\request()->method() == 'GET' && \request()->ajax() && !$calc) {
-            $params = [
-                'ClientCode' => \request()->ClientCode,
-                'OriginCountry' => \request()->OriginCountry,
-                'DestCountryCode' => \request()->DestCountryCode,
-                'ServiceType' => \request()->ServiceType,
-                'WeightinKG' => \request()->WeightinKG,
-                'DeclaredValue' => \request()->InsuranceRequired ? \request()->DeclaredValue : 0,
-                'DeclaredValueCurr' => \request()->DeclaredValueCurr,
-                'ChargeType' => \request()->ChargeType,
-                'FreightType' => \request()->FreightType,
-                'OfficeID' => $user->OfficeID,
-                'PackageType' => \request()->PackageType
-            ];
-        } else {
-            $params = [
-                'ClientCode' => $data['ClientCode'],
-                'OriginCountry' => $data['OriginCountry'],
-                'DestCountryCode' => $data['DestCountryCode'],
-                'ServiceType' => $data['ServiceType'],
-                'WeightinKG' => $data['WeightinKG'],
-                'DeclaredValue' => $data['InsuranceRequired'] ? $data['DeclaredValue'] : 0,
-                'DeclaredValueCurr' => $data['DeclaredValueCurr'],
-                'ChargeType' => $data['ChargeType'],
-                'FreightType' => $data['FreightType'],
-                'OfficeID' => $user->OfficeID,
-                'PackageType' => $data['PackageType']
-            ];
-        }
-        // Override OfficeID based on OriginCountry
-        $officeMap = [
-            'KE' => '3392D0A1-6882-4060-8F3E-AB4400A46C57',
-            'TZ' => 'C74E2E59-0579-466B-85CF-AF9B00A0A707',
-            // Add other countries and OfficeIDs as needed
-        ];
+public function getFITExpressRate($data = [], $calc = false)
+{
+    $user = Auth::user();
 
-        $params['OfficeID'] = $officeMap[$params['OriginCountry']] ?? $user->OfficeID;
-        // Prepare the SQL query with parameter binding
-        $sql = "
+    /*
+    |--------------------------------------------------------------------------
+    | Build Parameters
+    |--------------------------------------------------------------------------
+    | If $data is provided, use it.
+    | Otherwise, use the GET request parameters.
+    */
+    if (empty($data)) {
+        $params = [
+            'ClientCode'        => request()->ClientCode,
+            'OriginCountry'     => request()->OriginCountry,
+            'DestCountryCode'   => request()->DestCountryCode,
+            'ServiceType'       => request()->ServiceType,
+            'WeightinKG'        => request()->WeightinKG,
+            'DeclaredValue'     => request()->InsuranceRequired
+                ? request()->DeclaredValue
+                : 0,
+            'DeclaredValueCurr' => request()->DeclaredValueCurr,
+            'ChargeType'        => request()->ChargeType,
+            'FreightType'      => request()->FreightType,
+            'OfficeID'         => $user?->OfficeID,
+            'PackageType'      => request()->PackageType,
+        ];
+    } else {
+        $params = [
+            'ClientCode'        => $data['ClientCode'],
+            'OriginCountry'     => $data['OriginCountry'],
+            'DestCountryCode'   => $data['DestCountryCode'],
+            'ServiceType'       => $data['ServiceType'],
+            'WeightinKG'        => $data['WeightinKG'],
+            'DeclaredValue'     => $data['InsuranceRequired']
+                ? $data['DeclaredValue']
+                : 0,
+            'DeclaredValueCurr' => $data['DeclaredValueCurr'],
+            'ChargeType'        => $data['ChargeType'],
+            'FreightType'       => $data['FreightType'],
+            'OfficeID'          => $user?->OfficeID,
+            'PackageType'       => $data['PackageType'],
+        ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Override OfficeID Based on Origin Country
+    |--------------------------------------------------------------------------
+    */
+    $officeMap = [
+        'KE' => '3392D0A1-6882-4060-8F3E-AB4400A46C57',
+        'TZ' => 'C74E2E59-0579-466B-85CF-AF9B00A0A707',
+        // Add other countries and OfficeIDs as needed
+    ];
+
+    $params['OfficeID'] = $officeMap[$params['OriginCountry']]
+        ?? ($user?->OfficeID);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Logging
+    |--------------------------------------------------------------------------
+    */
+    Log::info('getFITExpressRate called', [
+        'user_id'   => $user?->id,
+        'office_id' => $params['OfficeID'],
+        'params'    => $params,
+        'source'    => empty($data) ? 'request' : 'data',
+    ]);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Stored Procedure
+    |--------------------------------------------------------------------------
+    */
+    $sql = "
         SET NOCOUNT ON;
+
         EXEC [dbo].[Get_ServiceProviderRates]
             @ClientCode = :ClientCode,
             @OriginCountry = :OriginCountry,
@@ -1083,19 +1119,33 @@ class ShipmentController extends Controller
             @FreightType = :FreightType,
             @OfficeID = :OfficeID,
             @PackageType = :PackageType;
-        ";
+    ";
 
-        try {
-            // Execute the SQL query with parameter binding
-            $response = DB::select($sql, $params);
+    try {
+        $response = DB::select($sql, $params);
 
-            return response()->json($response);
-        } catch (\Exception $e) {
-            // Handle exceptions (e.g., log error, return error response)
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+        Log::info('getFITExpressRate success', [
+            'user_id'     => $user?->id,
+            'result_count' => count($response),
+            'params'      => $params,
+        ]);
+
+        return response()->json($response);
+
+    } catch (\Exception $e) {
+
+        Log::error('getFITExpressRate failed', [
+            'user_id' => $user?->id,
+            'params'  => $params,
+            'error'   => $e->getMessage(),
+            'trace'   => $e->getTraceAsString(),
+        ]);
+
+        return response()->json([
+            'error' => $e->getMessage()
+        ], 500);
     }
-
+}
 
     // Function to return service providers as JSON
     public function getServiceProviders()

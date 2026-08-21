@@ -50,11 +50,54 @@ class WhatsAppWebhookController extends Controller
         return response('OK', 200);
     }
 
-    public function statusCallback(Request $request)
-    {
-        // ... (your existing statusCallback - unchanged) ...
-        // Keep it as-is
+public function statusCallback(Request $request)
+{
+    $payload = $request->all();
+
+    $normalized = [
+        'sid'          => $payload['MessageSid'] ?? $payload['SmsSid'] ?? null,
+        'status'       => $payload['MessageStatus'] ?? $payload['SmsStatus'] ?? null,
+        'from'         => $payload['From'] ?? null,
+        'to'           => $payload['To'] ?? null,
+        'errorCode'    => $payload['ErrorCode'] ?? null,
+        'errorMessage' => $payload['ErrorMessage'] ?? null,
+        'dateUpdated'  => now()->toIso8601String(),
+    ];
+
+    Log::info('=== TWILIO STATUS CALLBACK ===', [
+        'sid'    => $normalized['sid'],
+        'status' => $normalized['status'],
+        'to'     => $normalized['to'],
+        'raw'    => $payload,
+    ]);
+
+    if (empty($normalized['sid'])) {
+        return response('OK', 200);
     }
+
+    // Cache-only — no SP call here. sp_API_WhatupMilestone_CallBack is now
+    // populated from reply()'s synchronous Twilio create() response instead.
+    $cacheKey = "wa_msg_status_{$normalized['sid']}";
+    $existing = Cache::get($cacheKey, []);
+
+    $tracked = array_merge($existing, [
+        'sid'           => $normalized['sid'],
+        'to'            => $normalized['to'],
+        'latest_status' => $normalized['status'],
+        'error_code'    => $normalized['errorCode'],
+        'error_message' => $normalized['errorMessage'],
+        'updated_at'    => $normalized['dateUpdated'],
+        'history'       => array_merge($existing['history'] ?? [], [$normalized['status']]),
+    ]);
+
+    Cache::put($cacheKey, $tracked, now()->addDay());
+
+    if (in_array($normalized['status'], ['failed', 'undelivered'])) {
+        Log::warning('WHATSAPP MESSAGE DELIVERY FAILED', $normalized);
+    }
+
+    return response('OK', 200);
+}
 
     private function handleConversation($from, $agent, $body, $rawBody, $mediaUrl, $request)
     {
@@ -81,7 +124,7 @@ class WhatsAppWebhookController extends Controller
             if ($mediaUrl) {
                 Log::info('Direct POD flow detected (Job + Photo)', ['job' => $jobNumber]);
 
-                $milestoneCode = 'CargoDelivery'; // Default POD milestone - change if needed
+                $milestoneCode = 'POD'; // Default POD milestone - change if needed
 
                 $this->processPodWithPhoto($from, $agent, $jobNumber, $milestoneCode, $mediaUrl, $request);
                 Cache::forget($cacheKey);
@@ -325,8 +368,8 @@ class WhatsAppWebhookController extends Controller
 
             DECLARE @out NVARCHAR(MAX);
             EXEC dbo.{$spName}
-                @InputJson = ?,
-                @OutputJson = @out OUTPUT;
+@InputJson= ?,
+@OutputJson= @out OUTPUT;
             SELECT @out AS OutputJson;
         ");
 
@@ -400,61 +443,79 @@ class WhatsAppWebhookController extends Controller
         );
     }
 
-    /**
-     * @param string $to
-     * @param string $message
-     * @param array  $context Optional correlation info (e.g. job_number) stored
-     *                         against the message SID for later status lookups.
-     */
-    private function reply(string $to, string $message, array $context = []): void
-    {
-        Log::info('SENDING REPLY', [
-            'to' => $to,
-            'message_preview' => substr($message, 0, 150) . (strlen($message) > 150 ? '...' : '')
+   /**
+ * @param string $to
+ * @param string $message
+ * @param array  $context Optional correlation info (e.g. job_number) stored
+ *                         against the message SID for later status lookups.
+ */
+private function reply(string $to, string $message, array $context = []): void
+{
+    Log::info('SENDING REPLY', [
+        'to' => $to,
+        'message_preview' => substr($message, 0, 150) . (strlen($message) > 150 ? '...' : '')
+    ]);
+
+    try {
+        $twilio = new Client(env('TWILIO_SID'), env('TWILIO_AUTH_TOKEN'));
+
+        $result = $twilio->messages->create($to, [
+            'from'           => env('TWILIO_WHATSAPP_NUMBER'),
+            'body'           => $message,
+            'statusCallback' => $this->statusCallbackUrl(),
         ]);
 
-        try {
-            $twilio = new Client(env('TWILIO_SID'), env('TWILIO_AUTH_TOKEN'));
-
-            $result = $twilio->messages->create($to, [
-                'from'           => env('TWILIO_WHATSAPP_NUMBER'),
-                'body'           => $message,
-                'statusCallback' => $this->statusCallbackUrl(),
-            ]);
-
-            if ($result->sid ?? null) {
-                Cache::put("wa_msg_status_{$result->sid}", array_merge($context, [
-                    'sid'           => $result->sid,
-                    'to'            => $to,
-                    'latest_status' => $result->status ?? 'queued',
-                    'updated_at'    => now()->toIso8601String(),
-                    'history'       => [$result->status ?? 'queued'],
-                ]), now()->addDay());
-            }
-
-            // === SAFE FULL OUTBOUND LOGGING ===
-            Log::info('=== TWILIO OUTBOUND RESPONSE ===', [
-                'message_sid'   => $result->sid ?? null,
-                'status'        => $result->status ?? null,
-                'from'          => $result->from ?? null,
-                'to'            => $result->to ?? null,
-                'price'         => $result->price ?? null,
-                'num_segments'  => $result->num_segments ?? null,
-                'direction'     => $result->direction ?? null,
-                'error_code'    => $result->error_code ?? null,
-                'error_message' => $result->error_message ?? null,
-                'body_preview'  => substr($message, 0, 100) . '...',
-                // Full object as array (safest)
-                'full_response' => $result ? $result->toArray() : null,
-            ]);
-        } catch (\Exception $e) {
-            Log::error('TWILIO OUTBOUND FAILED', [
-                'to'      => $to,
-                'error'   => $e->getMessage(),
-                'trace'   => $e->getTraceAsString()
-            ]);
+        if ($result->sid ?? null) {
+            Cache::put("wa_msg_status_{$result->sid}", array_merge($context, [
+                'sid'           => $result->sid,
+                'to'            => $to,
+                'latest_status' => $result->status ?? 'queued',
+                'updated_at'    => now()->toIso8601String(),
+                'history'       => [$result->status ?? 'queued'],
+            ]), now()->addDay());
         }
+
+        // === SAFE FULL OUTBOUND LOGGING ===
+        Log::info('=== TWILIO OUTBOUND RESPONSE ===', [
+            'message_sid'   => $result->sid ?? null,
+            'status'        => $result->status ?? null,
+            'from'          => $result->from ?? null,
+            'to'            => $result->to ?? null,
+            'price'         => $result->price ?? null,
+            'num_segments'  => $result->num_segments ?? null,
+            'direction'     => $result->direction ?? null,
+            'error_code'    => $result->error_code ?? null,
+            'error_message' => $result->error_message ?? null,
+            'body_preview'  => substr($message, 0, 100) . '...',
+            // Full object as array (safest)
+            'full_response' => $result ? $result->toArray() : null,
+        ]);
+
+        // === PUSH TO CALLBACK SP (full Twilio response, plus the two keys the SP needs) ===
+        if ($result->sid ?? null) {
+            $raw = $result->toArray();
+
+            // sp_API_WhatupMilestone_CallBack's OPENJSON only reads a subset of these
+            // (sid, status, Body, to, from, AccountSid, direction, price, priceUnit,
+            // errorCode, errorMessage, dateCreated, dateUpdated) and ignores the rest —
+            // sending everything anyway so the full response is preserved in
+            // CorespondenseInboundJson for audit purposes.
+            $allInputs = $raw;
+            $allInputs['Body']       = $raw['body'] ?? null;        // SP expects capital B
+            $allInputs['AccountSid'] = $raw['accountSid'] ?? null;  // SP expects capital A
+
+            $callbackInputJson = json_encode(['all_inputs' => $allInputs]);
+
+            $this->callSP('sp_API_WhatupMilestone_CallBack', $callbackInputJson);
+        }
+    } catch (\Exception $e) {
+        Log::error('TWILIO OUTBOUND FAILED', [
+            'to'      => $to,
+            'error'   => $e->getMessage(),
+            'trace'   => $e->getTraceAsString()
+        ]);
     }
+}
 
     private function processPodWithPhoto($from, $agent, string $jobNumber, string $milestoneCode, string $mediaUrl, Request $request)
     {

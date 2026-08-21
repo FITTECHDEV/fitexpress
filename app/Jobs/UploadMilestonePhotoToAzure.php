@@ -99,7 +99,7 @@ class UploadMilestonePhotoToAzure implements ShouldQueue
         }
     }
 
-    /**
+        /**
      * Calls sp_API_WhatupMilestone_Processing with the exact same all_inputs the
      * controller would have sent on a direct (no-photo) call — the ONLY difference
      * is the AzurePath key added here once the Azure upload has completed.
@@ -108,13 +108,25 @@ class UploadMilestonePhotoToAzure implements ShouldQueue
     {
         try {
             $allInputs = $this->allInputs;
-            $allInputs['AzurePath'] = $azureUrl;   // only field we're adding
+
+            // === CHANGED: Send relative path instead of full Azure URL ===
+            $container = env('AZURE_STORAGE_CONTAINER', 'fituatrepository');
+            $relativePath = parse_url($azureUrl, PHP_URL_PATH);
+            $relativePath = ltrim($relativePath, '/');
+
+            // Remove container name from the path if present
+            if (str_starts_with($relativePath, $container . '/')) {
+                $relativePath = substr($relativePath, strlen($container) + 1);
+            }
+
+            $allInputs['AzurePath'] = $relativePath;
 
             $inputJson = json_encode(['all_inputs' => $allInputs]);
 
             Log::info('SP Input Built (from job)', [
-                'body'      => $allInputs['Body'] ?? null,
-                'azure_url' => $azureUrl,
+                'body'       => $allInputs['Body'] ?? null,
+                'full_url'   => $azureUrl,
+                'azure_path' => $relativePath,   // This is what will be sent to SP
             ]);
 
             $pdo = DB::connection('sqlsrv')->getPdo();
@@ -141,7 +153,7 @@ class UploadMilestonePhotoToAzure implements ShouldQueue
                 Log::info("POD Milestone updated successfully via Azure Job", [
                     'job_number' => $this->jobNumber,
                     'milestone'  => $this->milestoneCode,
-                    'azure_url'  => $azureUrl
+                    'azure_path' => $relativePath
                 ]);
             } else {
                 Log::warning("POD SP update failed", ['result' => $result]);
@@ -150,4 +162,5 @@ class UploadMilestonePhotoToAzure implements ShouldQueue
             Log::error("Failed to complete POD update", ['error' => $e->getMessage()]);
         }
     }
+    
 }
